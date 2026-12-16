@@ -1,0 +1,946 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+% Notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\Z}{\mathcal{Z}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\pl}{\mathrm{PL}}
+\newcommand{\LSI}{\mathrm{LSI}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\clk}{\mathrm{clk}}
+\newcommand{\dw}{\mathrm{dw}}
+\newcommand{\base}{\mathrm{base}}
+\newcommand{\good}{\mathrm{good}}
+\newcommand{\shuf}{\mathrm{shuf}}
+\newcommand{\last}{\mathrm{last}}
+\newcommand{\vis}{\mathrm{vis}}
+\newcommand{\start}{\mathrm{start}}
+\newcommand{\Gibbs}{\mathrm{Gibbs}}
+\newcommand{\bdy}{\mathrm{bdy}}
+
+\title{\textbf{Hidden-State Privacy Amplification by Iteration:\\Quadratic Rates on Bounded Convex Domains and Non-Convex Separations}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish sharp upper and lower bounds for the hidden-state (last-iterate) differential privacy of multi-epoch projected noisy SGD under cyclic and randomly reshuffled sampling, covering both general convex losses on bounded domains and non-convex smooth separations.
+
+In the \emph{general convex} setting ($\beta$-smooth losses, step size $0 < \eta \le 2/\beta$, gradient sensitivity $2L$, noise scale $\sigma$), we first show that on $\R^d$ no $O(1)$ convergent bound holds: bulk R\'enyi divergence scales as $\Theta(\alpha L^2 E/(n\sigma^2))$ under both cyclic and shuffled scans. On a closed convex domain $\K$ of diameter $R$, let $\theta := RL/(\eta n\sigma^2)$. Prior shifted-divergence bounds give $D_\alpha \le O(\alpha\theta + \bdy)$ and $\varepsilon(\delta) \le O(\sqrt{\theta\log(1/\delta)} + \bdy)$ after burn-in $\Theta(Rn/(\eta L))$. Combining a dimension-free Dobrushin mixing block with zero-initial-shift privacy amplification by iteration (PABI), we prove quadratically tighter rates for $\theta \ll 1$:
+(i) for cyclic scans, $\varepsilon(\delta) \le O(\theta\log(1/\delta) + \theta^2\log(1/\delta) + \bdy)$ after faster burn-in $O((R/(\eta\sigma))^2\log(1/\delta))$;
+(ii) with \emph{zero burn-in} for all $E \ge 1$ and all real $\alpha \ge 1$ with $\alpha(\theta + L/(\sigma\sqrt{n})) \le c_0$, pure R\'enyi divergence satisfies $D_\alpha \le O(\alpha^2\theta^2 + \alpha L^2/(\sigma^2 r))$, matching the exact 1D Gibbs stationary scaling $\Theta(\theta^2)$ for fixed $\alpha$ with no logarithmic factors; and
+(iii) under random reshuffling, an epoch-shifted payoff schedule replaces $1/r$ by $(1+\log n)/n$ for KL unconditionally and for RDP whenever $8\alpha^2L^2/\sigma^2 \le 1$. This reconciles with the $\Omega(\alpha\theta)$ lower bounds of Altschuler--Talwar~(2022) and Bok--Su--Altschuler~(2024), which operate in the large-drift regime $\theta \gg 1$.
+
+In the \emph{non-convex smooth} setting, we prove three separations:
+(i) an explicit 1D $C^2$, $\beta$-smooth, $(\beta/2, \beta a^2/2)$-dissipative double-well yields a lower bound $\TV \ge \frac{1}{2}\erf(\frac{L}{2\sigma}\sqrt{\eta\beta})$ that is independent of $n$ and persists for $\exp(\Omega(\beta a^2/(\eta\sigma^2)))$ epochs;
+(ii) a time-independent, globally $C^2$, $3\beta$-smooth, $(\beta/2, b)$-dissipative potential on $\R^{K+1}$ with global pairwise sensitivity $2L$ between neighboring inputs accumulates $\varepsilon(E,\delta) = \Omega(\sqrt{E}\cdot\min(1,L/\sigma))$ flat in $n$ for all $E \le K$, while any convex $\beta$-smooth loss on the same high-probability diameter satisfies $\varepsilon_{\mathrm{convex}} = \tilde{O}(K^{7/4}L\log(1/\delta)/(\sqrt{n}\sigma)) \to 0$; and
+(iii) under the global $\mu$-Polyak--\L{}ojasiewicz ($\mu$-PL) condition, every 1D $\mu$-PL $\beta$-smooth Gibbs measure obeys polynomial Poincar\'e and log-Sobolev inequalities, whereas in growing dimension $d$ an explicit unconstrained $\mu$-PL Entropic Neck with constant condition number $\beta/\mu_\pl = 4000$ and unique global minimum satisfies $C_\LSI \ge C_P \ge 0.015\,s^2 e^{0.161(d-1)}$ for all $d \ge 13$ at $T = \Theta(1/d)$ and exhibits a stationary $D_2$ separation of $\Omega(d)$ over the matched-$\mu_\pl$ strongly convex benchmark for $d \gtrsim 10{,}800$.
+\end{abstract}
+
+%==============================================================================
+\section{Introduction}
+\label{sec:intro}
+%==============================================================================
+
+Differentially private stochastic gradient descent (DP-SGD) is commonly analyzed under the \emph{white-box} threat model in which all intermediate iterates are released, incurring a cumulative privacy loss that grows as $\Theta(\sqrt{E})$ over $E$ passes (epochs) through a dataset of size $n$. When only the \emph{final iterate} is released---the \emph{hidden-state} model---Feldman, Mironov, Talwar, and Thakurta~\cite{FMTT18} showed that for a single pass over convex smooth losses, privacy is amplified by the subsequent noisy contractive updates, a phenomenon known as \emph{privacy amplification by iteration} (PABI).
+
+Extending PABI beyond a single pass and beyond convexity raises two fundamental questions:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Multi-epoch general (non-strongly) convex losses:} On a bounded convex domain $\K \subset \R^d$ of diameter $R$, how does the hidden-state privacy loss scale with the number of epochs $E$, dataset size $n$, and the dimensionless steady-state drift-to-diffusion ratio $\theta := \frac{R L}{\eta n \sigma^2}$? In particular, what is the sharp rate in the high-privacy regime $\theta \ll 1$, and how fast does the bound saturate?
+    \item \textbf{Non-convex smooth losses (dissipative and $\mu$-PL):} When global convexity is relaxed to dissipativity or to the global $\mu$-Polyak--\L{}ojasiewicz ($\mu$-PL) condition, does $1/n$ hidden-state amplification survive, or can smooth dissipative and $\mu$-PL landscapes exhibit qualitatively worse privacy or mixing barriers?
+\end{enumerate}
+
+\subsection{Model and Summary of Results}
+
+Let $\D = (z_1, \dots, z_n)$ and $\D' = (z'_1, \dots, z'_n)$ be neighboring datasets differing in a single index $j^* \in \{1, \dots, n\}$ (substitution adjacency). Given a closed convex domain $\K \subset \R^d$, a common initialization $w_0 \in \K$, step size $\eta > 0$, and Gaussian noise scale $\sigma > 0$, projected noisy SGD executes $T = En$ steps ($E$ epochs):
+\begin{equation}
+\label{eq:psgd}
+w_{t+1} = \Pi_{\K}\!\left(w_t - \eta \nabla f(w_t; z_{i_t}) + \tilde{\xi}_t\right),
+\qquad \tilde{\xi}_t \stackrel{\text{i.i.d.}}{\sim} \N(0, \tilde{\sigma}^2 I_d),
+\qquad \tilde{\sigma} := \eta \sigma.
+\end{equation}
+Under \emph{cyclic} sampling, $i_t = ((t-1) \bmod n) + 1$ so the differing record $j^*$ is visited at fixed within-epoch position $k \in \{1, \dots, n\}$ with $r := n - k + 1 \in \{1, \dots, n\}$ remaining steps in the final epoch. Under \emph{random reshuffling}, each epoch $e \in \{1,\dots,E\}$ draws an independent uniform permutation $\pi_e \in S_n$. We denote by $P_t$ and $Q_t$ the laws of $w_t(\D)$ and $w_t(\D')$, and assume pairwise gradient sensitivity $\sup_{w \in \K}\|\nabla f(w; z_{j^*}) - \nabla f(w; z'_{j^*})\|_2 \le 2L$ (implied if each $f(\cdot;z)$ is $L$-Lipschitz on $\K$). The single-step iterate sensitivity is $s := 2\eta L$, so $s/\tilde{\sigma} = 2L/\sigma$. When $R := \diam(\K) < \infty$, the central dimensionless parameter is
+\[
+\theta := \frac{RL}{\eta n \sigma^2} = \frac{R s}{2 n \tilde{\sigma}^2}.
+\]
+Table~\ref{tab:summary} summarizes our results relative to prior work.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth} @{}}
+\toprule
+\textbf{Setting} & \textbf{Prior Best Known} & \textbf{This Work} \\
+\midrule
+Unbounded general convex ($\K = \R^d$, multi-epoch) &
+Single-pass PABI $D_\alpha \le \frac{2\alpha L^2}{n\sigma^2}$~\cite{FMTT18}; unbounded divergence noted in~\cite[\S4]{BSA24}. &
+\textbf{Thm.~\ref{thm:unbounded}:} Cyclic upper bound $D_\alpha \le \frac{2\alpha L^2}{\sigma^2}(\frac{E-1}{n}+\frac{1}{r})$; matching linear lower bound $D_\alpha = \frac{2\alpha L^2 E}{n\sigma^2}$ (cyclic \& shuffled). \\
+\midrule
+Bounded general convex ($\diam(\K)=R$, cyclic, $\theta \ll 1$) &
+Cyclic~\cite{BSA24}: $D_\alpha \le O(\alpha\theta + \frac{\alpha L^2}{\sigma^2 r})$, $\varepsilon \le O(\sqrt{\theta\log(1/\delta)}+\bdy)$, burn-in $\Theta(\frac{Rn}{\eta L})$. Subsampled~\cite{AT22}: $O(\alpha\theta)$. &
+\textbf{Thms.~\ref{thm:bounded-eps-delta} \& \ref{thm:bounded-rdp}:} $\varepsilon(\delta) \le O(\theta\log(1/\delta)+\bdy)$ after burn-in $O(\frac{R^2}{\eta^2\sigma^2}\log(1/\delta))$; \emph{zero-burn-in} RDP $D_\alpha \le O(\alpha^2\theta^2 + \frac{\alpha L^2}{\sigma^2 r})$ for $\alpha(\theta + \frac{L}{\sigma\sqrt{n}}) \le c_0$. \textbf{Cor.~\ref{cor:shuffling}:} Shuffling replaces $\frac{1}{r}$ by $\frac{1+\log n}{n}$ (KL unconditionally; RDP for $8\alpha^2L^2/\sigma^2 \le 1$). \\
+\midrule
+Non-convex smooth dissipative ($\eta \le 1/\beta$) &
+Convergent $O(\frac{\alpha\beta R^2}{\eta\sigma^2})$ with no $1/n$~\cite{CL25,KR24}; unconstrained non-convex full-trajectory leakage~\cite{Ann24}. &
+\textbf{Thm.~\ref{thm:double-well}:} 1D $C^2$ double-well gives exact $\TV \ge \frac{1}{2}\erf(\frac{L}{2\sigma}\sqrt{\eta\beta})$ (flat in $n$) for $\exp(\Omega(\frac{\beta a^2}{\eta\sigma^2}))$ epochs. \textbf{Thm.~\ref{thm:clock-locked}:} Time-independent $C^2$, $3\beta$-smooth, $(\beta/2,b)$-dissipative loss achieves $\varepsilon(E,\delta) = \Omega(\sqrt{E}\min(1,L/\sigma))$ flat in $n$ (pair-specific $2L$-sensitivity). \\
+\midrule
+Non-convex $\mu$-PL smooth &
+Rescaled LSI $\to \mu_\pl$ as $T\to 0$~\cite{CS24ballistic}; Poincar\'e/LSI for $1/T = \Omega(d)$~\cite{CS24lyapunov}. &
+\textbf{Thm.~\ref{thm:pl}:} For $d=1$, polynomial $C_P \le O(\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}\log(2+\frac{\beta}{\mu})})$ and $C_\LSI \le O(\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}}\log^{3/2}(2+\frac{\beta}{\mu}))$. In growing $d$, explicit $\mu$-PL Entropic Neck ($\beta/\mu_\pl=4000$, unique min) at $1/T = \Theta(d)$ has $C_\LSI \ge C_P \ge 0.015\,s^2 e^{0.161(d-1)}$ and stationary $D_2 = \Omega(d^2/n^2)$ beating matched-$\mu_\pl$ SC by $\Omega(d)$ for $d \gtrsim 10{,}800$. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of results and comparison with prior work.}
+\label{tab:summary}
+\end{table}
+
+\subsection{Scope, Positioning, and Compatibility with Prior Lower Bounds}
+
+We highlight four scope boundaries up front:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Sampling model and worst-case cyclic regime (Part~1).} Altschuler and Talwar~\cite{AT22} establish $D_\alpha \le O(\alpha\theta)$ for \emph{subsampled} batches (which have no $1/r$ boundary term), whereas Bok, Su, and Altschuler~\cite{BSA24} analyze deterministic/cyclic scans (which incur the $1/r$ boundary term). Our direct finite-step improvement is therefore over~\cite{BSA24} in the cyclic setting (while sharing the steady-state parameter $\theta$ with~\cite{AT22}). Under worst-case cyclic ordering $k = n$ ($r = 1$), the boundary term is $O(\alpha L^2/\sigma^2)$ in RDP and $O(\frac{L}{\sigma}\sqrt{\log(1/\delta)})$ in $(\varepsilon,\delta)$-DP, so the $\theta \to \theta^2$ improvement is visible whenever $\frac{L^2}{\sigma^2} \ll \theta \ll 1$ (equivalently $R \gg n\eta L$ with $\theta \ll 1$). For $r = \Omega(n)$ or random reshuffling (in RDP/KL), it holds down to $\frac{L^2}{n\sigma^2} \ll \theta \ll 1$.
+    \item \textbf{No contradiction with the $\Omega(\alpha\theta)$ lower bounds of~\cite{AT22,BSA24}.} Both~\cite[Thm.~4.1]{AT22} (which requires $\sigma^2 \le 10^{-3} R^2/(\eta^2\bar{T})$, i.e.\ $\theta \ge 750$) and~\cite[Thm.~C.16]{BSA24} (which requires $\sigma^2 < \frac{1}{5} L R/(\eta n)$, i.e.\ $\theta > 5$) operate strictly in the \emph{large-drift / weak-privacy} regime $\theta \gg 1$. As confirmed by the exact 1D Gibbs stationary divergence (Section~\ref{sec:gibbs}), the true divergence transitions from $\frac{2\alpha}{3}\theta^2$ when $\alpha\theta \ll 1$ to linear $2\theta$ when $\theta \gg 1$. Moreover, the 1D Gibbs pair is pure $(2\theta,0)$-DP, so Theorem~\ref{thm:bounded-rdp} is tight in $\theta$ for fixed $\alpha$, while Theorem~\ref{thm:bounded-eps-delta} retains a $\log(1/\delta)$ gap to $2\theta$.
+    \item \textbf{Sensitivity scope in Theorem~\ref{thm:clock-locked}.} Annamalai~\cite{Ann24} demonstrated that unconstrained non-convex DP-SGD can leak as much as full-trajectory composition. Theorem~\ref{thm:clock-locked} achieves $\Omega(\sqrt{E}\cdot\min(1,L/\sigma))$ leakage using a time-independent, globally $C^2$, $3\beta$-smooth, globally dissipative potential whose neighboring pair $(z_1^+,z_1^-)$ has global $2L$-Lipschitz gradient difference (matching the pairwise sensitivity hypothesis of Theorems~\ref{thm:unbounded}--\ref{thm:bounded-rdp} and label-DP), whereas the gradient gap to $z_\base$ is $\|\nabla f(\cdot;z_1^\pm)-\nabla f(\cdot;z_\base)\|_2 = O(\beta r_w)$. Achieving $\Omega(\sqrt{E})$ accumulation under \emph{uniform} pairwise sensitivity across the entire data universe remains open.
+    \item \textbf{Growing $d$ and stationary vs.\ finite-time privacy under $\mu$-PL.} Theorem~\ref{thm:pl}(B) rules out any uniform $\operatorname{poly}(d,\beta/\mu_\pl)$ Poincar\'e/LSI bound under $\mu$-PL; it makes no claim at fixed small $d \ge 2$ (where $e^{cd} = O(1)$). It is fully consistent with Chewi--Stromme~\cite{CS24ballistic} ($T \to 0$) and Chen--Sridharan~\cite{CS24lyapunov} ($1/T = \Omega(d)$), demonstrating that the $\Omega(d)$ inverse-temperature threshold cannot be substantially relaxed. Because the Entropic Neck mixes in time $\exp(\Omega(d))$, the $\Omega(d)$ privacy separation in Theorem~\ref{thm:pl}(B.3) applies to \emph{stationary} Gibbs measures rather than finite-time DP-SGD before mixing.
+\end{enumerate}
+
+%==============================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+%==============================================================================
+
+\paragraph{Divergences and differential privacy.}
+For probability measures $P, Q$ on a measurable space $(\Omega, \mathcal{F})$ with densities $p, q$ relative to a common dominating measure $\lambda$, the total variation distance is $\TV(P, Q) := \sup_{A \in \mathcal{F}} |P(A) - Q(A)| = \frac{1}{2}\int |p - q|\,d\lambda$, and for $\varepsilon \ge 0$ the hockey-stick divergence is
+\[
+E_{e^\varepsilon}(P \| Q) := \sup_{A \in \mathcal{F}}\bigl(P(A) - e^\varepsilon Q(A)\bigr) = \int (p - e^\varepsilon q)_+\,d\lambda.
+\]
+A randomized mechanism $\mathcal{M}$ is $(\varepsilon,\delta)$-DP if $E_{e^\varepsilon}(\mathcal{M}(\D)\|\mathcal{M}(\D')) \le \delta$ and $E_{e^\varepsilon}(\mathcal{M}(\D')\|\mathcal{M}(\D)) \le \delta$ for all neighboring datasets $\D, \D'$. For $\alpha > 1$, the R\'enyi divergence of order $\alpha$ is
+\[
+D_\alpha(P \| Q) := \frac{1}{\alpha - 1}\log I_\alpha(P \| Q),
+\qquad I_\alpha(P \| Q) := \int \left(\frac{p}{q}\right)^\alpha q\,d\lambda,
+\]
+with $D_1(P \| Q) := D_{\KL}(P \| Q) = \int p \log(p/q)\,d\lambda$. Key properties we use repeatedly are:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \emph{Monotonicity and Pinsker:} $\alpha \mapsto D_\alpha(P\|Q)$ is non-decreasing on $[1,\infty)$, and $\TV(P, Q) \le \sqrt{\frac{1}{2} D_{\KL}(P\|Q)}$.
+    \item \emph{Joint convexity:} $D_{\KL}(P\|Q)$ and $I_\alpha(P\|Q) = e^{(\alpha-1)D_\alpha(P\|Q)}$ ($\alpha > 1$) are jointly convex in $(P, Q)$.
+    \item \emph{Weak triangle inequality:} For any $\alpha > 1$ and any $P, R, Q$ with common support, Cauchy--Schwarz gives
+    \[
+    \int \frac{p^\alpha}{q^{\alpha-1}}\,d\lambda
+    = \int \left(\frac{p^\alpha}{r^{\alpha-1/2}}\right)\!\left(\frac{r^{\alpha-1/2}}{q^{\alpha-1}}\right)d\lambda
+    \le \left(\int \frac{p^{2\alpha}}{r^{2\alpha-1}}\,d\lambda\right)^{1/2}\left(\int \frac{r^{2\alpha-1}}{q^{2\alpha-2}}\,d\lambda\right)^{1/2},
+    \]
+    and taking $\frac{1}{\alpha-1}\log(\cdot)$ yields
+    \begin{equation}
+    \label{eq:weak-triangle}
+    D_\alpha(P \| Q) \le \frac{\alpha - 1/2}{\alpha - 1} D_{2\alpha}(P \| R) + D_{2\alpha - 1}(R \| Q).
+    \end{equation}
+    \item \emph{RDP-to-$(\varepsilon,\delta)$ conversion~\cite{Mir17}:} For any $\alpha > 1$ and $\varepsilon \ge 0$,
+    \[
+    E_{e^\varepsilon}(P\|Q)
+    \le \int_{p > e^\varepsilon q} p \left(\frac{p}{e^\varepsilon q}\right)^{\alpha-1} d\lambda
+    \le e^{-(\alpha-1)\varepsilon} I_\alpha(P\|Q)
+    = \exp\!\Bigl((\alpha-1)\bigl(D_\alpha(P\|Q) - \varepsilon\bigr)\Bigr).
+    \]
+    In particular, if $D_\alpha(P\|Q) \le \frac{\alpha}{2}\mu^2$ for all $\alpha > 1$ with $\mu > 0$, then for any $\delta' \in (0,1)$, choosing $\alpha^* = 1 + \frac{\sqrt{2\log(1/\delta')}}{\mu}$ minimizes $\frac{\alpha}{2}\mu^2 + \frac{\log(1/\delta')}{\alpha-1}$ and gives
+    \begin{equation}
+    \label{eq:rdp-to-dp}
+    E_{e^\varepsilon}(P \| Q) \le \delta'
+    \qquad \text{for}\quad
+    \varepsilon = \mu\sqrt{2\log(1/\delta')} + \frac{1}{2}\mu^2.
+    \end{equation}
+\end{itemize}
+
+\paragraph{Non-expansiveness and shifted-divergence PABI.}
+Suppose $f(\cdot; z)$ is convex and $\beta$-smooth on an open convex neighborhood of a closed convex set $\K \subset \R^d$, and $0 < \eta \le 2/\beta$. Then every gradient map $g(w) = w - \eta \nabla f(w; z)$ is $1$-Lipschitz on $\K$: when $f \in C^2$, integrating along $[x, y] \subset \K$ gives $g(x) - g(y) = (I - \eta \int_0^1 \nabla^2 f(y + u(x-y))\,du)(x-y)$ with $-I \preceq I - \eta \nabla^2 f \preceq I$; for general $C^{1,1}$ convex $\beta$-smooth $f$, the same follows by standard Gaussian mollification $f_\epsilon = f * \rho_\epsilon$ on $\K$ as $\epsilon \to 0^+$. Since Euclidean projection $\Pi_\K$ is also $1$-Lipschitz, we record the shifted-divergence recursion of~\cite{FMTT18} in the exact form used throughout Section~\ref{sec:convex}.
+
+\begin{proposition}[Shifted-Divergence PABI~\cite{FMTT18}]
+\label{prop:pabi}
+Let $\K \subset \R^d$ be closed convex. For $t = 1, \dots, m$, let $g_t, g'_t : \K \to \R^d$ be $1$-Lipschitz maps with $\sup_{w \in \K}\|g_t(w) - g'_t(w)\|_2 \le s_t$, and let $X_{t} = \Pi_\K(g_t(X_{t-1}) + \tilde{\xi}_t)$ and $Y_{t} = \Pi_\K(g'_t(Y_{t-1}) + \tilde{\xi}'_t)$ with $\tilde{\xi}_t, \tilde{\xi}'_t \stackrel{\text{i.i.d.}}{\sim} \N(0, \tilde{\sigma}^2 I_d)$. Suppose $X_0, Y_0$ satisfy $W_\infty(\mathcal{L}(X_0), \mathcal{L}(Y_0)) \le z_0$. For any nonnegative shift-reduction sequence $a_1, \dots, a_m \ge 0$ such that the post-noise shifts $z_t := z_{t-1} + s_t - a_t$ satisfy $z_t \ge 0$ for all $1 \le t \le m$ and $z_m = 0$, every $\alpha \ge 1$ satisfies
+\[
+D_\alpha\bigl(\mathcal{L}(X_m) \,\|\, \mathcal{L}(Y_m)\bigr) \le \frac{\alpha}{2\tilde{\sigma}^2}\sum_{t=1}^m a_t^2.
+\]
+\end{proposition}
+
+\paragraph{Regularity and functional inequalities.}
+A differentiable potential $F : \R^d \to \R$ is \emph{$\beta$-smooth} if $\nabla F$ is $\beta$-Lipschitz, \emph{$(m, b)$-dissipative} if $\langle \nabla F(w), w \rangle \ge m\|w\|_2^2 - b$ for all $w \in \R^d$, and \emph{$\mu$-Polyak--\L{}ojasiewicz} ($\mu$-PL) if $\frac{1}{2}\|\nabla F(w)\|_2^2 \ge \mu (F(w) - F^*)$ for all $w \in \R^d$, where $F^* = \inf_{\R^d} F > -\infty$. A probability measure $\pi$ on $\R^d$ satisfies the \emph{Poincar\'e inequality} with constant $C_P(\pi)$ if $\Var_\pi(g) \le C_P(\pi)\E_\pi[\|\nabla g\|_2^2]$ for all locally Lipschitz $g$, and the \emph{log-Sobolev inequality} (LSI) with constant $C_\LSI(\pi)$ if $\Ent_\pi(g^2) := \E_\pi[g^2 \log(g^2/\E_\pi[g^2])] \le 2 C_\LSI(\pi)\E_\pi[\|\nabla g\|_2^2]$; linearizing $g = 1 + \epsilon f$ gives $C_\LSI(\pi) \ge C_P(\pi)$.
+
+%==============================================================================
+\section{Part 1: Multi-Epoch General Convex DP-SGD}
+\label{sec:convex}
+%==============================================================================
+
+Throughout this section, assume each per-example loss $f(\cdot; z)$ is convex and $\beta$-smooth on an open convex neighborhood of the closed convex domain $\K \subset \R^d$, $\sup_{w \in \K}\|\nabla f(w; z_{j^*}) - \nabla f(w; z'_{j^*})\|_2 \le 2L$, and $0 < \eta \le 2/\beta$.
+
+\subsection{Unbounded Domains: Exact \texorpdfstring{$\Theta(E/n)$}{Theta(E/n)} Divergence}
+
+\begin{theorem}[Unbounded General Convex]
+\label{thm:unbounded}
+Let $\K = \R^d$, $L, \beta, \sigma > 0$, and $0 < \eta \le 2/\beta$. For $E$-epoch noisy SGD ($T = En$ steps):
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \emph{(Cyclic upper bound)} Under cyclic sampling with differing record at position $k \in \{1, \dots, n\}$ and $r := n - k + 1$, every $\alpha \ge 1$ satisfies
+    \[
+    D_\alpha\bigl(P_T \,\|\, Q_T\bigr) \le \frac{2\alpha L^2}{\sigma^2}\left(\frac{E - 1}{n} + \frac{1}{r}\right).
+    \]
+    \item \emph{(Matching lower bound---cyclic and shuffled)} For the 1D convex, $L$-Lipschitz, $0$-smooth linear loss $f(w; z) = zw$ with $z_{j^*} = +L$, $z'_{j^*} = -L$, and $z_i = 0$ ($i \neq j^*$), under \emph{both} cyclic and randomly shuffled sampling,
+    \[
+    D_\alpha\bigl(P_T \,\|\, Q_T\bigr) = \frac{2\alpha L^2 E}{n\sigma^2} \qquad \forall \alpha \ge 1,
+    \]
+    and hence $\varepsilon(E, \delta) = \Theta\!\left(\frac{L}{\sigma}\sqrt{\frac{E}{n}\log(1/\delta)}\right) \to \infty$ as $E \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~1, let $t_e = (e-1)n + k$ ($e = 1, \dots, E$) be the visits to $j^*$, each contributing $s_{t_e} = s = 2\eta L$ (and $s_t = 0$ otherwise). Apply Proposition~\ref{prop:pabi} from $z_0 = 0$ with $a_t = 0$ for $t < t_1$, $a_t = s/n$ for $t_1 \le t < t_E$, and $a_t = s/r$ for $t_E \le t \le T$. In each window $[t_e, t_{e+1}-1]$ of length $n$ ($e < E$), the shift $+s$ added at $t_e$ is paid off uniformly as $n \cdot (s/n) = s$, so $z_{t_e - 1} = 0$ and $z_t \ge 0$ everywhere; over $[t_E, T]$ of length $r$, the final $+s$ is paid off as $r \cdot (s/r) = s$, giving $z_T = 0$. Summing $\frac{\alpha}{2\tilde{\sigma}^2}\sum_{t=1}^T a_t^2$ yields
+\[
+D_\alpha(P_T \| Q_T) \le \frac{\alpha}{2\tilde{\sigma}^2}\left((E-1)n\cdot \frac{s^2}{n^2} + r\cdot \frac{s^2}{r^2}\right) = \frac{2\alpha L^2}{\sigma^2}\left(\frac{E-1}{n} + \frac{1}{r}\right).
+\]
+For Part~2, regardless of epoch permutations, $w_T(\D) \sim \N(w_0 - E\eta L, En\tilde{\sigma}^2)$ and $w_T(\D') \sim \N(w_0 + E\eta L, En\tilde{\sigma}^2)$, whose exact order-$\alpha$ R\'enyi divergence is $\frac{\alpha(2E\eta L)^2}{2En\tilde{\sigma}^2} = \frac{2\alpha L^2 E}{n\sigma^2}$.
+\end{proof}
+
+\begin{remark}[Boundary term $1/r$ on $\R^d$]
+Unconstrained multi-epoch divergence was also noted in~\cite[\S4]{BSA24}. Under worst-case cyclic ordering $k = n$ ($r = 1$), if the loss class includes Huberized quadratics $f_0(w) = \frac{\beta}{2}w^2$ on $|w| \le L/\beta$ (globally $L$-Lipschitz and $\beta$-smooth on $\R$) and $L/\sigma \gtrsim \sqrt{\log(En)}$, setting $\eta = 1/\beta$ resets $w_{T-1}$ to $\approx \N(0,\tilde{\sigma}^2)$ with high probability and forces the $\Omega(\alpha L^2/\sigma^2)$ boundary term. In the high-noise regime $L \ll \sigma$ on $\R^d$, no globally $L$-Lipschitz gradient can contract $O(\tilde{\sigma})$ fluctuations in one step, and whether $1/r$ is tight there remains open.
+\end{remark}
+
+\subsection{Dimension-Free Dobrushin Mixing on Bounded Convex Domains}
+
+On a bounded convex domain $\K$ with $\diam(\K) \le R$, shifted-KL PABI plus Pinsker's inequality yields a dimension-free Dobrushin contraction block (adapting~\cite{AT23,AC25} to arbitrary time-varying $1$-Lipschitz maps).
+
+\begin{lemma}[Dimension-Free Dobrushin Mixing Block; after~\cite{AT23,AC25}]
+\label{lem:dobrushin}
+Let $\K \subset \R^d$ be closed convex with $\diam(\K) \le R$, let $g_1, \dots, g_M : \K \to \R^d$ be any (possibly time-varying) sequence of $1$-Lipschitz maps, and let $K^{(M)}$ be the $M$-step Markov kernel of $w_{t+1} = \Pi_\K(g_t(w_t) + \tilde{\xi}_t)$ with independent $\tilde{\xi}_t \sim \N(0, \tilde{\sigma}^2 I_d)$. Set $M_0 := \lceil R^2/\tilde{\sigma}^2 \rceil$. Then the Dobrushin ergodicity coefficient satisfies
+\[
+\eta_{\TV}\bigl(K^{(M_0)}\bigr) := \sup_{x, y \in \K} \TV\bigl(K^{(M_0)}(x, \cdot),\, K^{(M_0)}(y, \cdot)\bigr) \le \frac{1}{2}.
+\]
+Consequently, for any $k \ge 1$ consecutive blocks of length $M_0$ (with arbitrary time-varying $1$-Lipschitz maps) and any $P, Q \in \mathcal{P}(\K)$,
+\[
+\TV\bigl(P K^{(k M_0)},\, Q K^{(k M_0)}\bigr) \le 2^{-k}\TV(P, Q) \le 2^{-k}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $x, y \in \K$, so $\|x - y\|_2 \le R$. Applying Proposition~\ref{prop:pabi} with $g'_t = g_t$ ($s_t = 0$), $\alpha = 1$, $z_0 = R$, and uniform reductions $a_t = R/M_0$ ($t = 1, \dots, M_0$) gives
+\[
+D_{\KL}\bigl(K^{(M_0)}(x, \cdot) \,\|\, K^{(M_0)}(y, \cdot)\bigr) \le \frac{R^2}{2 M_0 \tilde{\sigma}^2} \le \frac{1}{2}.
+\]
+Pinsker's inequality yields $\TV(K^{(M_0)}(x, \cdot), K^{(M_0)}(y, \cdot)) \le \frac{1}{2}$. Taking the supremum over $x, y \in \K$ gives $\eta_{\TV}(K^{(M_0)}) \le \frac{1}{2}$, and Dobrushin's submultiplicativity $\TV(PK, QK) \le \eta_{\TV}(K)\TV(P, Q)$ yields the $k$-block bound.
+\end{proof}
+
+\begin{remark}[Reflection-coupling $W_1$ contraction]
+While not needed below, under maximal reflection coupling of $\tilde{\xi}_t, \tilde{\xi}'_t$ across the hyperplane orthogonal to $g_t(X_t) - g_t(Y_t)$, the pre-projection distance is a martingale and the concave Lyapunov function $\psi(r) = 2R\min(r,R) - \min(r,R)^2$ contracts every step by $1 - \Omega(\min(1, \tilde{\sigma}^2/R^2))$. Lemma~\ref{lem:dobrushin} avoids coupling geometry altogether via a 3-line KL+Pinsker proof.
+\end{remark}
+
+\subsection{Quadratically Tighter Convergent \texorpdfstring{$(\varepsilon, \delta)$}{(epsilon, delta)}-DP and Faster Burn-In}
+
+Combining Lemma~\ref{lem:dobrushin} with zero-initial-shift PABI over a lookback horizon $M = \lceil \log_2(2/\delta) \rceil M_0$ improves the steady-state rate from $\sqrt{\theta\log(1/\delta)}$ to $\theta\log(1/\delta)$ and lowers the burn-in from $\Theta(Rn/(\eta L))$ to $O(\frac{R^2}{\eta^2\sigma^2}\log(1/\delta))$.
+
+\begin{theorem}[Bounded Convex $(\varepsilon, \delta)$-DP]
+\label{thm:bounded-eps-delta}
+Let $\K \subset \R^d$ be closed convex with $\diam(\K) \le R$. Fix $\delta \in (0, 1/2)$, set $M_0 := \lceil R^2/\tilde{\sigma}^2 \rceil$, $k_\delta := \lceil \log_2(2/\delta) \rceil$, and $M := k_\delta M_0$. Then for all $E \ge 1$ ($T = En$), $E$-epoch cyclic projected noisy SGD with differing record at position $k \in \{1, \dots, n\}$ ($r = n - k + 1$) satisfies $(\varepsilon, \delta)$-DP with
+\[
+\varepsilon \le \mu_{\eff}\sqrt{2\log(2/\delta)} + \frac{1}{2}\mu_{\eff}^2,
+\qquad
+\mu_{\eff}^2 := \frac{4L^2}{\sigma^2}\left(\frac{\min(T, M)}{n^2} + \frac{1}{r}\right)\ind_{\min(T, M) \ge r}.
+\]
+In terms of $\theta = \frac{RL}{\eta n \sigma^2}$, we have $\mu_{\eff}^2 \le 4 k_\delta \theta^2 + \frac{4L^2}{\sigma^2}(\frac{k_\delta}{n^2} + \frac{1}{r})$ for all $T \ge 1$. Consequently, whenever $R \ge \eta\sigma$ or $k_\delta \le n$, for all $E \ge 1$ (saturating after $M = O(\frac{R^2}{\eta^2\sigma^2}\log(1/\delta))$ steps):
+\[
+\varepsilon(\delta) \le O\!\left(\theta\log(1/\delta) + \theta^2\log(1/\delta) + \frac{L}{\sigma\sqrt{r}}\sqrt{\log(1/\delta)} + \frac{L^2}{\sigma^2 r}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+If $T \le M$, then $T = En \ge r$, and Theorem~\ref{thm:unbounded} (Part~1) gives $D_\alpha(P_T \| Q_T) \le \frac{\alpha}{2}\mu_{\eff}^2$ for all $\alpha > 1$ (since $(E-1)/n < T/n^2$). Applying~\eqref{eq:rdp-to-dp} with $\delta' = \delta/2 < \delta$ yields $E_{e^\varepsilon}(P_T \| Q_T) \le \delta/2 < \delta$, and symmetrically for $Q_T \| P_T$.
+
+Now suppose $T > M = k_\delta M_0$. Let $K_{\D}^{(M)}$ and $K_{\D'}^{(M)}$ denote the $M$-step Markov kernels from time $T - M$ to $T$, and define the intermediate law $R_T := Q_{T-M} K_{\D}^{(M)}$.
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \emph{Mixing ($P_T$ vs.\ $R_T$):} Since $P_T = P_{T-M} K_{\D}^{(M)}$ and $R_T = Q_{T-M} K_{\D}^{(M)}$, Lemma~\ref{lem:dobrushin} gives
+    \[
+    \TV(P_T, R_T) \le 2^{-k_\delta} \le \frac{\delta}{2}.
+    \]
+    \item \emph{Zero-initial-shift PABI ($R_T$ vs.\ $Q_T$):} Both $R_T$ and $Q_T = Q_{T-M} K_{\D'}^{(M)}$ evolve from the identical law $Q_{T-M}$ ($z_0 = 0$). If $M < r$, then $j^*$ is never visited during steps $T - M + 1, \dots, T$, so $R_T = Q_T$ and $E_{e^\varepsilon}(R_T\|Q_T) = 0$. If $M \ge r$, then $j^*$ is visited $K_{\vis} = 1 + \lfloor(M-r)/n\rfloor$ times during the last $M$ steps. Applying the shift schedule of Theorem~\ref{thm:unbounded} ($s/n$ per step between the first $K_{\vis}-1$ visits and $s/r$ over the last $r$ steps) gives $D_\alpha(R_T \| Q_T) \le \frac{\alpha}{2}\mu_{\eff}^2$ for all $\alpha > 1$, since $\frac{K_{\vis}-1}{n} \le \frac{M-r}{n^2} < \frac{M}{n^2}$. By~\eqref{eq:rdp-to-dp} with $\delta' = \delta/2$, we obtain $E_{e^\varepsilon}(R_T \| Q_T) \le \delta/2$.
+    \item \emph{Symmetric hockey-stick combination:} For any measurable $A \subseteq \K$,
+    \begin{align*}
+    P_T(A) - e^\varepsilon Q_T(A)
+    &= \bigl(P_T(A) - R_T(A)\bigr) + \bigl(R_T(A) - e^\varepsilon Q_T(A)\bigr) \\
+    &\le \TV(P_T, R_T) + E_{e^\varepsilon}(R_T \| Q_T)
+    \le \frac{\delta}{2} + \frac{\delta}{2} = \delta.
+    \end{align*}
+    The reverse direction $E_{e^\varepsilon}(Q_T \| P_T) \le \delta$ follows identically using $R'_T := P_{T-M} K_{\D'}^{(M)}$.
+\end{enumerate}
+Finally, $M = k_\delta \lceil R^2/\tilde{\sigma}^2 \rceil \le k_\delta(R^2/\tilde{\sigma}^2 + 1)$ gives $\mu_{\eff}^2 \le 4k_\delta \theta^2 + \frac{4L^2}{\sigma^2}(\frac{k_\delta}{n^2} + \frac{1}{r})$. When $R \ge \eta\sigma$, $\frac{L^2}{\sigma^2 n^2} \le \theta^2$; when $k_\delta \le n$, $\frac{k_\delta}{n^2} \le \frac{1}{n} \le \frac{1}{r}$. Substituting $\sqrt{a+b} \le \sqrt{a} + \sqrt{b}$ yields the stated bound.
+\end{proof}
+
+\subsection{Zero-Burn-In Pure R\'enyi DP and Exact \texorpdfstring{$\Theta(\theta^2)$}{Theta(theta\^{}2)} KL / \texorpdfstring{$\chi^2$}{chi\^{}2} Bound}
+
+To eliminate the $\log(1/\delta)$ factor in divergence bounds and obtain pure R\'enyi DP with \emph{zero burn-in}, we run an aligned-block TV recursion starting from $P_0 = Q_0$ and apply a single final Gaussian smoothing block.
+
+\begin{theorem}[Zero-Burn-In Pure RDP on Bounded Convex Domains]
+\label{thm:bounded-rdp}
+Under the assumptions of Theorem~\ref{thm:bounded-eps-delta}, there exist universal constants $c_0, C > 0$ such that for \emph{all} $E \ge 1$ ($T = En$, with zero burn-in) and every real $\alpha \ge 1$ satisfying $\alpha\!\left(\theta + \frac{L}{\sigma\sqrt{n}}\right) \le c_0$:
+\[
+D_\alpha\bigl(P_T \,\|\, Q_T\bigr) \le C\!\left(\alpha^2 \theta^2 + \frac{\alpha L^2}{\sigma^2 r}\right).
+\]
+In particular, whenever $\theta + \frac{L}{\sigma\sqrt{n}} \le c_0$,
+\[
+D_{\KL}(P_T \| Q_T) \le D_2(P_T \| Q_T) \le C\!\left(\theta^2 + \frac{L^2}{\sigma^2 r}\right).
+\]
+Furthermore, whenever $\frac{\alpha L}{\sigma\sqrt{n}} \le c_0/2$, combining this bound (for $\alpha\theta \le c_0/2$) with the $O(\alpha\theta + \frac{\alpha L^2}{\sigma^2 r})$ bound of~\cite{BSA24} (for $\alpha\theta > c_0/2$) yields $D_\alpha(P_T \| Q_T) \le O\!\left(\min\{\alpha^2\theta^2, \alpha\theta\} + \frac{\alpha L^2}{\sigma^2 r}\right)$.
+\end{theorem}
+
+\begin{proof}
+We first prove the bound for every integer $\alpha \ge 2$ with explicit constant $c_1 := \frac{1}{8\sqrt{2}\,e}$; the extension to all real $\alpha \ge 1$ then follows immediately by monotonicity $D_\alpha \le D_{\max(2, \lceil \alpha \rceil)}$ (since $\max(2, \lceil\alpha\rceil) \le 2\alpha$, setting $c_0 := c_1/2$).
+
+Fix an integer $\alpha \ge 2$ with $\alpha(\theta + \frac{L}{\sigma\sqrt{n}}) \le c_1$. Set $M_0 := \lceil R^2/\tilde{\sigma}^2 \rceil$, $K_0 := \lceil M_0 / n \rceil$, $q := 2\alpha$, and $K_{\last} := \lceil \frac{q R^2}{2n\tilde{\sigma}^2} \rceil = \lceil \frac{\alpha R^2}{n\tilde{\sigma}^2} \rceil$. Unconditionally,
+\[
+K_0 \le \frac{M_0}{n} + 1 \le \frac{R^2}{n\tilde{\sigma}^2} + \frac{1}{n} + 1 \le \frac{R^2}{n\tilde{\sigma}^2} + 2,
+\qquad
+K_{\last} \le \frac{\alpha R^2}{n\tilde{\sigma}^2} + 1.
+\]
+
+\paragraph{Case 1: $E - 1 < K_{\last}$.}
+Since $E - 1$ and $K_{\last} = \lceil \frac{\alpha R^2}{n\tilde{\sigma}^2} \rceil$ are integers, $E - 1 \le K_{\last} - 1 < \frac{\alpha R^2}{n\tilde{\sigma}^2}$. Theorem~\ref{thm:unbounded} (Part~1) directly gives
+\[
+D_\alpha(P_T \| Q_T) \le \frac{2\alpha L^2}{\sigma^2}\left(\frac{E - 1}{n} + \frac{1}{r}\right)
+\le \frac{2\alpha L^2}{\sigma^2}\left(\frac{\alpha R^2}{n^2\tilde{\sigma}^2} + \frac{1}{r}\right)
+= 2\alpha^2 \theta^2 + \frac{2\alpha L^2}{\sigma^2 r}.
+\]
+
+\paragraph{Case 2: $E - 1 \ge K_{\last}$.}
+Let $T_0 := T - r = (E-1)n + (k-1)$ be the step just before the final visit to $j^*$, and set $T_{\start} := T_0 - K_{\last} n = (E - 1 - K_{\last})n + (k-1) \ge k - 1$.
+
+\emph{Step 1 (Aligned-block TV recursion).} Write $E - 1 - K_{\last} = m K_0 + e_0$ with integers $m \ge 0$ and $0 \le e_0 < K_0$. Define $t_0 := e_0 n + (k-1)$ and $t_j := t_0 + j K_0 n$ for $j = 0, \dots, m$, so $t_m = T_{\start}$. Set $d_j := \TV(P_{t_j}, Q_{t_j})$ and
+\[
+b := \frac{L}{\sigma}\sqrt{\frac{K_0}{n}} \le \sqrt{\theta^2 + \frac{2L^2}{n\sigma^2}} \le \theta + \frac{\sqrt{2}\,L}{\sigma\sqrt{n}}.
+\]
+If $e_0 = 0$, then $t_0 = k - 1$ precedes the first visit to $j^*$, so $P_{t_0} = Q_{t_0}$ and $d_0 = 0$. If $e_0 \ge 1$, then $j^*$ is visited $e_0$ times on $[1, t_0]$ at $k, n+k, \dots, (e_0-1)n+k$, each followed by a full $n$-step window inside $[1, t_0]$. Proposition~\ref{prop:pabi} at $\alpha = 1$ with $a_t = s/n$ on $[k, t_0]$ plus Pinsker gives $d_0 \le \sqrt{\frac{1}{2}\cdot\frac{2L^2 e_0}{n\sigma^2}} \le b$.
+
+For each block $(t_j, t_{j+1}]$ of length $K_0 n \ge M_0$, every one of the $K_0$ visits to $j^*$ has a full $n$-step window inside $(t_j, t_{j+1}]$. By data processing and Lemma~\ref{lem:dobrushin}, $\eta_{\TV}(K_{\D}^{(K_0 n)}) \le \eta_{\TV}(K_{\D}^{(M_0)}) \le \frac{1}{2}$. By the triangle inequality and Proposition~\ref{prop:pabi} ($\alpha = 1$, $z_0 = 0$) plus Pinsker,
+\[
+d_{j+1} \le \TV\bigl(P_{t_j} K_{\D}^{(K_0 n)}, Q_{t_j} K_{\D}^{(K_0 n)}\bigr) + \TV\bigl(Q_{t_j} K_{\D}^{(K_0 n)}, Q_{t_j} K_{\D'}^{(K_0 n)}\bigr)
+\le \frac{1}{2} d_j + b.
+\]
+Induction from $d_0 \le b < 2b$ gives $d_j \le 2b$ for all $j \ge 0$, and in particular
+\begin{equation}
+\label{eq:tv-start}
+p := \TV(P_{T_{\start}}, Q_{T_{\start}}) = d_m \le 2b \le 2\sqrt{2}\left(\theta + \frac{L}{\sigma\sqrt{n}}\right).
+\end{equation}
+
+\emph{Step 2 (Final smoothing block).} Let $M_{\last} := K_{\last} n + r > \frac{q R^2}{2\tilde{\sigma}^2}$, $K := K_{\D}^{(M_{\last})}$, and $R_T := Q_{T_{\start}} K$. Note that because the last step adds isotropic Gaussian noise before $\Pi_\K$, every $K_x := K(x, \cdot)$ ($x \in \K$) is mutually absolutely continuous with the reference measure $\lambda_\K := (\Pi_\K)_\#\N(0, I_d)$; below we identify measures with their densities w.r.t.\ $\lambda_\K$.
+
+Since $2eqp = 4e\alpha p \le 8\sqrt{2}\,e\alpha(\theta + \frac{L}{\sigma\sqrt{n}}) \le 1$, we have $p \le \frac{1}{8e} < \frac{1}{2}$. By maximal coupling at $T_{\start}$, write $P_{T_{\start}} = (1-p)U + pV$ and $Q_{T_{\start}} = (1-p)U + pW$ for probability measures $U, V, W \in \mathcal{P}(\K)$. Setting $\mu := UK$, $\nu_1 := VK$, and $\nu_2 := WK$, we have $P_T = (1-p)\mu + p\nu_1$ and $R_T = (1-p)\mu + p\nu_2$. For any $x, y \in \K$ and any $j \in \{2, \dots, q\}$, Proposition~\ref{prop:pabi} with $z_0 = R$ and constant reductions $a_t = R/M_{\last}$ gives
+\[
+D_j(K_x \| K_y) \le \frac{j R^2}{2 M_{\last} \tilde{\sigma}^2} \le \frac{j}{q} \le 1.
+\]
+By joint convexity of $I_j(\cdot\|\cdot) = e^{(j-1)D_j(\cdot\|\cdot)}$, integrating over $(x,y) \sim V \otimes U$ (or $W \otimes U$) yields $I_j(\nu_i \| \mu) \le e^{j-1}$ for $i \in \{1, 2\}$. Now write $\frac{P_T}{R_T} = 1 + \Delta$, where $\Delta := \frac{p(\nu_1 - \nu_2)}{(1-p)\mu + p\nu_2}$ satisfies $\E_{R_T}[\Delta] = 0$. For $a, b \ge 0$ and $j \ge 1$, $|a - b|^j \le \max(a, b)^j \le a^j + b^j$; hence for every $j \in \{2, \dots, q\}$ and $p \le 1/2$:
+\[
+\E_{R_T}\bigl[|\Delta|^j\bigr]
+= \int \frac{p^j |\nu_1 - \nu_2|^j}{((1-p)\mu + p\nu_2)^{j-1}}\,d\lambda_\K
+\le \frac{p^j}{(1-p)^{j-1}}\int \frac{\nu_1^j + \nu_2^j}{\mu^{j-1}}\,d\lambda_\K
+\le 2^{j-1} p^j \cdot 2 e^{j-1}
+= \frac{1}{e}(2ep)^j.
+\]
+Expanding $(1+\Delta)^q$ and using $\sum_{j=2}^q \binom{q}{j} x^j \le \sum_{j=2}^\infty \frac{(qx)^j}{j!} \le (e-2)(qx)^2$ for $qx = 2eqp \le 1$:
+\[
+e^{(q-1)D_q(P_T \| R_T)} = \E_{R_T}\bigl[(1+\Delta)^q\bigr]
+\le 1 + \frac{1}{e}\sum_{j=2}^q \binom{q}{j}(2ep)^j
+\le 1 + \frac{e-2}{e}(2eqp)^2
+= 1 + 4e(e-2) q^2 p^2.
+\]
+Taking $\frac{1}{q-1}\log(1+u) \le \frac{u}{q-1}$ and using $\frac{q^2}{q-1} = \frac{4\alpha^2}{2\alpha-1} \le \frac{8}{3}\alpha$ together with~\eqref{eq:tv-start}, we obtain
+\[
+D_q(P_T \| R_T) \le \frac{32}{3}e(e-2)\,\alpha p^2 \le O\!\left(\alpha\theta^2 + \frac{\alpha L^2}{n\sigma^2}\right).
+\]
+Meanwhile, on $(T_{\start}, T]$ there are $K_{\last}$ full $n$-step visits to $j^*$ followed by the final $r$-step visit, so zero-initial-shift PABI (Proposition~\ref{prop:pabi}) gives
+\[
+D_{q-1}(R_T \| Q_T) \le \frac{2(q-1)L^2}{\sigma^2}\left(\frac{K_{\last}}{n} + \frac{1}{r}\right)
+\le \frac{4\alpha L^2}{\sigma^2}\left(\frac{\alpha R^2}{n^2\tilde{\sigma}^2} + \frac{1}{n} + \frac{1}{r}\right)
+\le 4\alpha^2 \theta^2 + \frac{8\alpha L^2}{\sigma^2 r}.
+\]
+Applying the weak triangle inequality~\eqref{eq:weak-triangle} (with $\frac{\alpha - 1/2}{\alpha - 1} \le \frac{3}{2}$ for $\alpha \ge 2$) and absorbing $\frac{\alpha L^2}{n\sigma^2} \le \frac{\alpha L^2}{\sigma^2 r}$ completes the proof.
+\end{proof}
+
+\subsection{Random Reshuffling: Pure R\'enyi DP and KL Extension}
+
+Under random reshuffling, consecutive visits to $j^*$ can occur back-to-back across an epoch boundary, so the cyclic ``$s/n$ between visits'' schedule fails. An \emph{epoch-shifted payoff schedule} resolves this cleanly.
+
+\begin{corollary}[Random Reshuffling on Bounded Convex Domains]
+\label{cor:shuffling}
+Under the assumptions of Theorem~\ref{thm:bounded-eps-delta} with independent uniform random reshuffling per epoch, there exist universal constants $c_0, C > 0$ such that for \emph{all} $E \ge 1$:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \emph{(KL divergence, no $L/\sigma$ restriction)} Whenever $\theta + \frac{L\sqrt{1+\log n}}{\sigma\sqrt{n}} \le c_0$,
+    \[
+    D_{\KL}\bigl(P_T \,\|\, Q_T\bigr) \le C\!\left(\theta^2 + \frac{L^2(1 + \log n)}{n\sigma^2}\right).
+    \]
+    \item \emph{(Pure RDP)} For every integer $\alpha \ge 2$ satisfying both $\alpha\!\left(\theta + \frac{L\sqrt{1+\log n}}{\sigma\sqrt{n}}\right) \le c_0$ and $\frac{2(2\alpha-1)(2\alpha-2)L^2}{\sigma^2} \le 1$,
+    \[
+    D_\alpha\bigl(P_T \,\|\, Q_T\bigr) \le C\!\left(\alpha^2 \theta^2 + \frac{\alpha L^2(1 + \log n)}{n\sigma^2}\right).
+    \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{Epoch-shifted payoff schedule.} Consider any $B \ge 1$ complete epochs run from a common initial law $Q_0$ under a fixed permutation sequence $\pi = (\pi_1, \dots, \pi_B) \in S_n^B$. Let $t_e \in \{(e-1)n+1, \dots, en\}$ be the visit to $j^*$ in epoch $e$, and let $r_B := Bn - t_B + 1 \in \{1, \dots, n\}$. We claim that for every $\alpha \ge 1$ and every $\pi \in S_n^B$,
+\begin{equation}
+\label{eq:epoch-shifted}
+D_\alpha\bigl(Q_0 K_{\D}^\pi \,\|\, Q_0 K_{\D'}^\pi\bigr) \le \frac{2\alpha L^2}{\sigma^2}\left(\frac{B + 1}{n} + \frac{1}{r_B}\right).
+\end{equation}
+Indeed, if $B = 1$, set $a_t = 0$ for $t < t_1$ and $a_t = s/r_1$ for $t \in [t_1, n]$, giving $\sum a_t^2 = s^2/r_1$. If $B \ge 2$, set $a_t = 0$ throughout epoch $1$ (leaving $z_n = s$); for each intermediate epoch $e \in \{2, \dots, B-1\}$, set $a_t = s/n$ at every step (paying epoch $e-1$'s shift across epoch $e$, so before $t_e$ at most $n-1$ deductions leave $z_t \ge s/n > 0$, and at the end of epoch $e$ we restore $z_{en} = s$); and in epoch $B$, set $a_t = s/n$ on $[(B-1)n+1, t_B - 1]$ and $a_t = s/n + s/r_B$ on $[t_B, Bn]$. On $[t_B, Bn]$, starting from $z_{t_B - 1} = r_B(s/n)$, after $m \in \{1, \dots, r_B\}$ steps we have $z_{t_B - 1 + m} = (r_B - m)\frac{s}{n} + (1 - \frac{m}{r_B})s \ge 0$, with $z_{Bn} = 0$ at $m = r_B$. Direct summation gives
+\[
+\sum_{t=1}^{Bn} a_t^2
+= (B-2)n\cdot\frac{s^2}{n^2} + (n - r_B)\frac{s^2}{n^2} + r_B\!\left(\frac{s}{n} + \frac{s}{r_B}\right)^2
+= s^2\!\left(\frac{B + 1}{n} + \frac{1}{r_B}\right),
+\]
+proving~\eqref{eq:epoch-shifted} via Proposition~\ref{prop:pabi}.
+
+\emph{TV recursion aligned to epoch boundaries.} Fix an integer $\alpha \ge 2$ (setting $\alpha = 2$ for Part~1), and define $M_0 := \lceil R^2/\tilde{\sigma}^2 \rceil$, $K_0 := \lceil M_0/n \rceil$, $q := 2\alpha$, and $K_{\last} := \lceil \frac{\alpha R^2}{n\tilde{\sigma}^2} \rceil$. Let $H_n := \sum_{r=1}^n \frac{1}{r} \le 1 + \log n$.
+
+If $E \le K_{\last}$, then $E \le \frac{\alpha R^2}{n\tilde{\sigma}^2} + 1$. For Part~1, joint convexity of $D_{\KL}$ over $\pi$ and~\eqref{eq:epoch-shifted} with $r_E \sim \Unif\{1,\dots,n\}$ yield $D_{\KL}(P_T\|Q_T) \le \frac{2L^2}{\sigma^2}(\frac{E+1}{n} + \frac{H_n}{n}) \le O(\theta^2 + \frac{L^2(1+\log n)}{n\sigma^2})$. For Part~2, joint convexity of $I_\alpha$ gives
+\[
+I_\alpha(P_T \| Q_T) \le \exp\!\left(\frac{2\alpha(\alpha-1)L^2(E+1)}{n\sigma^2}\right)\cdot\frac{1}{n}\sum_{r=1}^n e^{c_\alpha / r},
+\qquad c_\alpha := \frac{2\alpha(\alpha-1)L^2}{\sigma^2} \le 1.
+\]
+Since $e^u \le 1 + (e-1)u$ on $u \in [0, 1]$, we have $\frac{1}{n}\sum_{r=1}^n e^{c_\alpha/r} \le 1 + \frac{(e-1)c_\alpha H_n}{n} \le \exp(\frac{(e-1)c_\alpha(1+\log n)}{n})$, and taking $\frac{1}{\alpha-1}\log(\cdot)$ yields the desired bound.
+
+Now suppose $E > K_{\last}$, and set $T_{\start} := (E - K_{\last})n$. Write $E - K_{\last} = m K_0 + e_0$ with $m \ge 0$, $0 \le e_0 < K_0$, and $t_j := (e_0 + j K_0)n$. Set $d_j := \TV(P_{t_j}, Q_{t_j})$ and $b_{\shuf} := \frac{L}{\sigma}\sqrt{\frac{K_0 + 1 + H_n}{n}}$. If $e_0 = 0$, $d_0 = 0$; if $e_0 \ge 1$, joint convexity of KL over the first $e_0$ random permutations,~\eqref{eq:epoch-shifted}, and Pinsker give $d_0 \le b_{\shuf}$. For each $K_0$-epoch block ($K_0 n \ge M_0$ steps), every realization $K_{\D}^\pi$ has $\eta_{\TV}(K_{\D}^\pi) \le \frac{1}{2}$ by Lemma~\ref{lem:dobrushin}, hence the averaged kernel $K_{\D}^{(K_0)} = \E_\pi[K_{\D}^\pi]$ also satisfies $\eta_{\TV}(K_{\D}^{(K_0)}) \le \frac{1}{2}$, while joint convexity of KL + \eqref{eq:epoch-shifted} + Pinsker gives $\TV(Q_{t_j} K_{\D}^{(K_0)}, Q_{t_j} K_{\D'}^{(K_0)}) \le b_{\shuf}$. Thus $d_{j+1} \le \frac{1}{2} d_j + b_{\shuf}$, so
+\[
+p := \TV(P_{T_{\start}}, Q_{T_{\start}}) = d_m \le 2 b_{\shuf}
+\le 2\sqrt{\theta^2 + \frac{L^2(4 + \log n)}{n\sigma^2}}
+\le 2\theta + \frac{4L\sqrt{1+\log n}}{\sigma\sqrt{n}}.
+\]
+
+\emph{Final smoothing block.} Let $\pi$ denote the independent uniform permutations of the final $K_{\last}$ epochs ($M_{\last} := K_{\last} n \ge \frac{q R^2}{2\tilde{\sigma}^2}$ steps), so $P_T = \E_\pi[P_{T_{\start}} K_{\D}^\pi]$ and $Q_T = \E_\pi[Q_{T_{\start}} K_{\D'}^\pi]$.
+\begin{itemize}[leftmargin=*,nosep]
+    \item \emph{Proof of Part~1 (KL, $q = 4$):} Apply joint convexity of $D_{\KL}$ over $\pi$ \emph{first}, then for each fixed $\pi$ bound $D_{\KL} \le D_2$ and invoke~\eqref{eq:weak-triangle} with $P_T^\pi := P_{T_{\start}} K_{\D}^\pi$, $R_T^\pi := Q_{T_{\start}} K_{\D}^\pi$, $Q_T^\pi := Q_{T_{\start}} K_{\D'}^\pi$:
+    \[
+    D_{\KL}(P_T \| Q_T) \le \E_\pi\bigl[D_{\KL}(P_T^\pi \| Q_T^\pi)\bigr]
+    \le \E_\pi\!\left[\frac{3}{2} D_4(P_T^\pi \| R_T^\pi) + D_3(R_T^\pi \| Q_T^\pi)\right].
+    \]
+    For every deterministic $\pi$, Step~2 of Theorem~\ref{thm:bounded-rdp} gives $D_4(P_T^\pi \| R_T^\pi) \le O(p^2)$ (whenever $8ep \le 1$), while~\eqref{eq:epoch-shifted} gives $D_3(R_T^\pi \| Q_T^\pi) \le \frac{6L^2}{\sigma^2}(\frac{K_{\last}+1}{n} + \frac{1}{r_E(\pi)})$. Taking $\E_\pi$ yields $D_{\KL}(P_T \| Q_T) \le O(p^2 + \theta^2 + \frac{L^2(1+\log n)}{n\sigma^2}) = O(\theta^2 + \frac{L^2(1+\log n)}{n\sigma^2})$ with \emph{no} restriction on $L/\sigma$.
+    \item \emph{Proof of Part~2 (RDP, integer $\alpha \ge 2$):} Set $K := \E_\pi[K_{\D}^\pi]$ and $R_T := Q_{T_{\start}} K$. By joint convexity of $I_j$ over $\pi$, $I_j(K_x \| K_y) \le \E_\pi[I_j((K_{\D}^\pi)_x \| (K_{\D}^\pi)_y)] \le e^{j-1}$ for all $j \in \{2,\dots,q\}$, so Step~2 of Theorem~\ref{thm:bounded-rdp} gives $D_q(P_T \| R_T) \le O(\alpha p^2)$ whenever $2eqp \le 1$. By joint convexity of $I_{q-1}$ over $\pi$ and~\eqref{eq:epoch-shifted}, setting $c := \frac{2(q-1)(q-2)L^2}{\sigma^2} \le 1$:
+    \[
+    I_{q-1}(R_T \| Q_T) \le \exp\!\left(\frac{2(q-1)(q-2)L^2(K_{\last}+1)}{n\sigma^2}\right)\cdot\frac{1}{n}\sum_{r=1}^n e^{c/r},
+    \]
+    so $D_{q-1}(R_T \| Q_T) \le \frac{2(q-1)L^2}{\sigma^2}(\frac{K_{\last}+1}{n} + \frac{(e-1)(1+\log n)}{n}) \le O(\alpha^2\theta^2 + \frac{\alpha L^2(1+\log n)}{n\sigma^2})$. Combining via~\eqref{eq:weak-triangle} finishes the proof. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[No unconditional $(\varepsilon,\delta)$-DP conversion for shuffling]
+Converting Corollary~\ref{cor:shuffling}(2) to $(\varepsilon,\delta)$-DP does \emph{not} unconditionally remove the $1/r$ boundary term down to $\tilde{O}(\frac{L}{\sigma\sqrt{n}}\sqrt{\log(1/\delta)})$, because the optimal order $\alpha \approx \frac{\sigma}{L}\sqrt{n\log(1/\delta)}$ violates $8\alpha^2 L^2/\sigma^2 \le 1$. Indeed, when $L/\sigma \gg \sqrt{\log n}$, the event $r_E = 1$ occurs with probability $1/n$ and prevents $\tilde{O}(\frac{L}{\sigma\sqrt{n}})$ $(\varepsilon,\delta)$-DP whenever $\delta \ll 1/n$.
+\end{remark}
+
+\subsection{Exact 1D Gibbs Stationary Reference and Tightness}
+\label{sec:gibbs}
+
+In the small-step Langevin limit ($\tilde{\sigma} \ll R$) for the linear loss $f(w; z) = zw$ on $\K = [-R/2, R/2]$ with $z_1 = \pm L$ and $z_2 = \dots = z_n = 0$, the stationary distributions are $\pi_{\D}(w) \propto e^{-\lambda w}$ and $\pi_{\D'}(w) \propto e^{+\lambda w}$ with $\lambda = \frac{2L}{\eta n \sigma^2}$ and $\theta = \frac{\lambda R}{2} = \frac{RL}{\eta n \sigma^2}$. Direct integration gives the exact closed form:
+\begin{equation}
+\label{eq:gibbs-exact}
+D_\alpha\bigl(\pi_{\D} \,\|\, \pi_{\D'}\bigr)
+= \frac{1}{\alpha - 1}\log\frac{\sinh((2\alpha - 1)\theta)}{(2\alpha - 1)\sinh(\theta)}
+= \begin{cases}
+\frac{2\alpha}{3}\theta^2 + O(\alpha^3\theta^4), & \alpha\theta \ll 1, \\[4pt]
+2\theta - \frac{\log(2\alpha-1)}{\alpha-1} + o(1), & \theta \gg 1,
+\end{cases}
+\end{equation}
+with $D_{\KL}(\pi_\D \| \pi_{\D'}) = 2\theta\coth\theta - 2 = \frac{2}{3}\theta^2 + O(\theta^4)$. Three conclusions follow immediately:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \emph{Tightness of $\Theta(\theta^2)$ for fixed $\alpha$:} In the high-privacy regime $\alpha\theta \ll 1$, Theorem~\ref{thm:bounded-rdp} matches the exact $\Theta(\theta^2)$ Gibbs rate for every fixed $\alpha \ge 1$ with zero logarithmic factors.
+    \item \emph{Pure $(2\theta, 0)$-DP benchmark:} Everywhere on $[-R/2, R/2]$, $|\log(\pi_{\D}(w)/\pi_{\D'}(w))| = |2\lambda w| \le \lambda R = 2\theta$, so $(\pi_\D, \pi_{\D'})$ is pure $(2\theta, 0)$-DP ($\varepsilon_{\Gibbs}(\delta) \le 2\theta$ for all $\delta \in [0, 1)$). Thus a full $\log(1/\delta)$ gap remains between Theorem~\ref{thm:bounded-eps-delta} and this stationary benchmark.
+    \item \emph{Reconciliation with~\cite{AT22,BSA24}:} Equation~\eqref{eq:gibbs-exact} transitions from $\Theta(\theta^2)$ ($\alpha\theta \ll 1$) to linear $2\theta$ ($\theta \gg 1$), matching the exact parameter regime of the $\Omega(\alpha\theta)$ lower bounds in~\cite[Thm.~4.1]{AT22} ($\theta \ge 750$) and~\cite[Thm.~C.16]{BSA24} ($\theta > 5$).
+\end{enumerate}
+
+%==============================================================================
+\section{Part 2: Non-Convex Smooth Losses---Dissipative and \texorpdfstring{$\mu$}{mu}-PL Separations}
+\label{sec:nonconvex}
+%==============================================================================
+
+\subsection{1D Smooth Dissipative Double-Well: Non-Asymptotic Destruction of \texorpdfstring{$1/n$}{1/n} Amplification}
+
+Existing PABI results for smooth dissipative non-convex losses~\cite{CL25,KR24} yield convergent bounds without $1/n$ amplification. We show via an elementary non-asymptotic proof that $1/n$ amplification is genuinely destroyed for exponentially many epochs.
+
+\begin{theorem}[1D Smooth Dissipative Double-Well]
+\label{thm:double-well}
+Fix $\beta, a, L, \sigma > 0$, $n \ge 2$, $E \ge 1$ ($T = En$), and $0 < \eta \le 1/\beta$. Define the $C^2$, $\beta$-smooth, $(\beta/2, \beta a^2/2)$-dissipative potential
+\begin{equation}
+\label{eq:double-well}
+f_0(w) := \begin{cases}
+\dfrac{\beta a^2}{\pi^2}\!\left(1 + \cos\!\left(\dfrac{\pi w}{a}\right)\right), & |w| \le a, \\[8pt]
+\dfrac{\beta}{2}(|w| - a)^2, & |w| > a.
+\end{cases}
+\end{equation}
+Set $f(w; z_i) := f_0(w)$ for $i \ge 2$, $f(w; z_1) := f_0(w) + Lw$ on $\D$, and $f(w; z'_1) := f_0(w) - Lw$ on $\D'$ (so all pairs $z, z'$ satisfy global $2L$-Lipschitz gradient difference). Starting cyclic noisy SGD from $w_0 = 0$ (with $z_1$ at step~$1$), let $\gamma := 1 + \frac{2}{\pi}\eta\beta$. Then for \emph{every} $T \ge 1$:
+\begin{equation}
+\label{eq:dw-exact}
+\TV\bigl(w_T(\D'),\, w_T(\D)\bigr)
+\ge \erf\!\left(\frac{L}{\sqrt{2}\,\sigma}\cdot\frac{\sqrt{\gamma^2 - 1}}{\gamma}\right)
+- (T - 1)\exp\!\left(-\frac{\beta a^2}{2\pi\eta\sigma^2}\right).
+\end{equation}
+In particular, since $\frac{\sqrt{\gamma^2-1}}{\gamma} \ge \sqrt{\frac{\eta\beta}{2}}$ for all $\eta\beta \in (0, 1]$, under the explicit barrier condition
+\[
+\frac{\beta a^2}{\eta\sigma^2} \ge 2\pi\log\!\left(\frac{2T}{\erf\!\left(\frac{L}{2\sigma}\sqrt{\eta\beta}\right)}\right)
+\]
+(allowing exponentially many epochs $E \le \frac{1}{2n}\erf(\frac{L}{2\sigma}\sqrt{\eta\beta})\exp(\frac{\beta a^2}{2\pi\eta\sigma^2})$), we have
+\[
+\TV\bigl(w_T(\D'),\, w_T(\D)\bigr) \ge \frac{1}{2}\erf\!\left(\frac{L}{2\sigma}\sqrt{\eta\beta}\right)
+= \Omega\!\left(\min\!\left(1,\, \frac{L}{\sigma}\sqrt{\eta\beta}\right)\right)
+\qquad (\text{independent of } n),
+\]
+and by Pinsker's inequality $D_\alpha(w_T(\D') \| w_T(\D)) \ge D_{\KL} \ge 2\TV^2 = \Omega(\min(1, \frac{\eta\beta L^2}{\sigma^2}))$ for all $\alpha \ge 1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Regularity).} Direct differentiation verifies $f_0 \in C^2(\R)$ (at $w = \pm a$: $f_0 = f'_0 = 0$, $f''_0(\pm a^-) = f''_0(\pm a^+) = \beta$) and $|f''_0(w)| \le \beta$ everywhere. For dissipativity: on $|w| > a$, $w f'_0(w) = \beta|w|(|w|-a) = \frac{\beta}{2}w^2 + \frac{\beta}{2}(|w|-a)^2 - \frac{\beta}{2}a^2 \ge \frac{\beta}{2}w^2 - \frac{\beta}{2}a^2$; on $|w| \le a$, setting $u = |w|/a \in [0, 1]$, the function $\frac{u}{\pi}\sin(\pi u) + \frac{1}{2}u^2$ has nonnegative derivative $\frac{1}{\pi}\sin(\pi u) + u(1+\cos(\pi u)) \ge 0$ and thus attains its maximum $\frac{1}{2}$ at $u = 1$, giving $w f'_0(w) \ge \frac{\beta}{2}w^2 - \frac{\beta}{2}a^2$ on all of $\R$.
+
+\emph{Step 2 (Order-preserving synchronous coupling).} Define $\phi(w) := w - \eta f'_0(w)$. Since $\eta \le 1/\beta$, $\phi'(w) = 1 - \eta f''_0(w) \ge 0$, so $\phi$ is monotone non-decreasing, odd, and strictly positive on $(0, \infty)$. Consider the auxiliary unperturbed chain $S_1 := \eta L + \tilde{\xi}_1$, $S_{t+1} := \phi(S_t) + \tilde{\xi}_{t+1}$ ($t \ge 1$) driven by the same noise $\{\tilde{\xi}_t\}$ as $w_t(\D')$. We have $w_1(\D') = S_1$, and at every step $t \ge 1$ the drift of $w_t(\D')$ is either $\phi(w_t(\D'))$ or $\phi(w_t(\D')) + \eta L \ge \phi(w_t(\D'))$; monotonicity of $\phi$ gives $w_T(\D') \ge S_T$ almost surely. By odd symmetry, $-w_T(\D) \stackrel{d}{=} w_T(\D')$, so
+\[
+\TV\bigl(w_T(\D'), w_T(\D)\bigr) \ge \P\bigl(w_T(\D') > 0\bigr) - \P\bigl(w_T(\D) > 0\bigr) = 2\P\bigl(w_T(\D') > 0\bigr) - 1 \ge 2\P(S_T > 0) - 1.
+\]
+
+\emph{Step 3 (Positive odd density asymmetry).} Let $p_t$ be the density of $S_t$ and $q_t(w) := p_t(w) - p_t(-w)$ for $w > 0$. With $\varphi_{\tilde{\sigma}}$ the $\N(0,\tilde{\sigma}^2)$ density, $q_1(w) = \varphi_{\tilde{\sigma}}(w - \eta L) - \varphi_{\tilde{\sigma}}(w + \eta L) > 0$ for all $w > 0$. Since $\phi$ is odd and positive on $(0, \infty)$, induction gives
+\[
+q_{t+1}(y) = \int_0^\infty q_t(w)\bigl(\varphi_{\tilde{\sigma}}(y - \phi(w)) - \varphi_{\tilde{\sigma}}(y + \phi(w))\bigr)\,dw > 0 \qquad \forall y > 0,
+\]
+and $\int_0^\infty q_t(w)\,dw = \P(S_t > 0) - \P(S_t < 0) = 2\P(S_t > 0) - 1 \le 1$.
+
+\emph{Step 4 (Gaussian-CDF subharmonic test function).} Set $s_0 := \frac{\tilde{\sigma}}{\sqrt{\gamma^2 - 1}}$ (so $\sqrt{s_0^2 + \tilde{\sigma}^2} = \gamma s_0$) and define the odd function $h(w) := \Phi(w/s_0) - \frac{1}{2} \in (-\frac{1}{2}, \frac{1}{2})$, where $\Phi$ is the standard normal CDF. For any $w \in \R$, $\E[h(\phi(w) + \tilde{\xi})] = \Phi(\frac{\phi(w)}{\gamma s_0}) - \frac{1}{2}$.
+\begin{itemize}[leftmargin=*,nosep]
+    \item For $w \in [0, a/2]$: $\sin(\frac{\pi w}{a}) \ge \frac{2w}{a}$, so $\phi(w) \ge (1 + \frac{2}{\pi}\eta\beta)w = \gamma w$ and $\E[h(\phi(w)+\tilde{\xi})] - h(w) \ge 0$.
+    \item For $w > a/2$: monotonicity gives $\phi(w) \ge \phi(a/2) = \frac{a}{2}\gamma$, so $\frac{\phi(w)}{\gamma s_0} \ge \frac{a}{2s_0}$. Using $h(w) < \frac{1}{2}$, $\Phi(-z) \le \frac{1}{2}e^{-z^2/2}$ ($z \ge 0$), and $\gamma^2 - 1 = \frac{4}{\pi}\eta\beta + \frac{4}{\pi^2}(\eta\beta)^2 \ge \frac{4}{\pi}\eta\beta$:
+    \[
+    \E\bigl[h(\phi(w)+\tilde{\xi})\bigr] - h(w)
+    \ge -\Phi\!\left(-\frac{a}{2s_0}\right)
+    \ge -\frac{1}{2}\exp\!\left(-\frac{a^2(\gamma^2 - 1)}{8\tilde{\sigma}^2}\right)
+    \ge -\frac{1}{2}\exp\!\left(-\frac{\beta a^2}{2\pi\eta\sigma^2}\right).
+    \]
+\end{itemize}
+Because $w \mapsto \E[h(\phi(w)+\tilde{\xi})] - h(w)$ is odd and $q_t > 0$ on $(0, \infty)$ with $\int_0^\infty q_t \le 1$,
+\[
+\E[h(S_{t+1})] - \E[h(S_t)]
+= \int_0^\infty \bigl(\E[h(\phi(w)+\tilde{\xi})] - h(w)\bigr)\,q_t(w)\,dw
+\ge -\frac{1}{2}\exp\!\left(-\frac{\beta a^2}{2\pi\eta\sigma^2}\right).
+\]
+Telescoping from $t = 1$ to $T$, using $\E[h(S_1)] = \Phi(\frac{\eta L}{\gamma s_0}) - \frac{1}{2} = \frac{1}{2}\erf(\frac{L}{\sqrt{2}\sigma}\frac{\sqrt{\gamma^2-1}}{\gamma})$ and $\E[h(S_T)] = \int_0^\infty h(w) q_T(w)\,dw \le \frac{1}{2}\int_0^\infty q_T(w)\,dw = \P(S_T > 0) - \frac{1}{2}$, yields~\eqref{eq:dw-exact}. Finally, for $u := \eta\beta \in (0, 1]$, $\gamma^2(2 - u) - 2 = (\frac{8}{\pi} - 1)u + (\frac{8}{\pi^2} - \frac{4}{\pi})u^2 - \frac{4}{\pi^2}u^3 \ge (\frac{8}{\pi} - 1 + \frac{4}{\pi^2} - \frac{4}{\pi})u > 0$, confirming $\frac{\sqrt{\gamma^2 - 1}}{\gamma} \ge \sqrt{\frac{\eta\beta}{2}}$.
+\end{proof}
+
+\subsection{Clock-Locked Multi-Well \texorpdfstring{$C^2$}{C2} Dissipative Loss: \texorpdfstring{$\Omega(\sqrt{E})$}{Omega(sqrt(E))} Accumulation Flat in \texorpdfstring{$n$}{n}}
+
+Extending Theorem~\ref{thm:double-well} to multi-epoch accumulation, we construct a time-independent, globally $C^2$, $3\beta$-smooth, globally dissipative potential whose last iterate accumulates $\Omega(\sqrt{E}\cdot\min(1,L/\sigma))$ privacy loss with zero $1/n$ decay.
+
+\begin{theorem}[Clock-Locked Multi-Well $C^2$ Dissipative Loss]
+\label{thm:clock-locked}
+Fix any target epoch horizon $K \ge 1$, dataset size $n \ge 1$, smoothness $\beta > 0$, step size $\eta = \frac{1}{2\beta}$, noise $\sigma > 0$ ($\tilde{\sigma} = \eta\sigma = \frac{\sigma}{2\beta}$), and sensitivity $L > 0$. Set
+\[
+\Delta_0 := \frac{1}{2}\erf\!\left(\frac{0.65\,L}{\sqrt{2}\,\sigma}\right),
+\qquad
+\delta_0 := \min\!\left(100\,\Delta_0,\; \frac{\frac{1}{80}\min(1,\, \Delta_0/(4\sqrt{3}))}{1 + \exp(\Delta_0\sqrt{K}/(4\sqrt{3}))}\right),
+\]
+\[
+D_c := 400\,\tilde{\sigma}\sqrt{Kn\log\!\left(\frac{200Kn}{\delta_0}\right)},
+\qquad
+r_w := 0.01\,D_c = 4\,\tilde{\sigma}\sqrt{Kn\log\!\left(\frac{200Kn}{\delta_0}\right)}.
+\]
+Assume $L \le \beta r_w$ (i.e., $L/\sigma \le 2\sqrt{Kn\log(200Kn/\delta_0)}$). Then there exist explicit time-independent, globally $C^2$, $3\beta$-smooth, $(\beta/2, b)$-dissipative potentials $f(\cdot; z_\base)$, $f(\cdot; z_1^+)$, $f(\cdot; z_1^-) : \R^{K+1} \to \R$ satisfying global pairwise gradient sensitivity
+\[
+\sup_{w \in \R^{K+1}}\|\nabla f(w; z_1^+) - \nabla f(w; z_1^-)\|_2 \le 2L
+\]
+such that for $\D = (z_1^+, z_\base, \dots, z_\base)$ and $\D' = (z_1^-, z_\base, \dots, z_\base)$ under $E$-epoch cyclic noisy SGD from $w_0 = 0$ ($1 \le E \le K$, $T = En$):
+\begin{enumerate}[leftmargin=*,nosep]
+    \item For every $E \in \{1, \dots, K\}$ and every $\delta < \frac{1}{80}\min(1, \frac{\Delta_0\sqrt{E}}{4\sqrt{3}})$:
+    \[
+    \varepsilon_{\mathrm{nonconvex}}(E, \delta) \ge \frac{\Delta_0\sqrt{E}}{4\sqrt{3}}
+    = \Omega\!\left(\sqrt{E}\cdot\min\!\left(1,\, \frac{L}{\sigma}\right)\right)
+    \qquad (\text{non-vanishing as } n \to \infty).
+    \]
+    \item With probability at least $1 - \delta_0$, all iterates $w_0, \dots, w_T$ remain in a Euclidean ball of diameter $R = O(K D_c) = \tilde{O}(K^{7/4}\sqrt{n}\,\eta\sigma)$. At the identical parameters $(R, L, \beta, \eta, \sigma, n)$ and pairwise sensitivity $2L$, any convex $\beta$-smooth loss on that domain has $\theta = \tilde{O}(\frac{K^{7/4}L}{\sqrt{n}\sigma})$ and satisfies (by Theorem~\ref{thm:bounded-eps-delta} with $r = n$) $\varepsilon_{\mathrm{convex}}(E, \delta) \le \tilde{O}(\frac{K^{7/4}L}{\sqrt{n}\sigma}\log(1/\delta)) \to 0$ as $n \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Explicit construction.}
+Write $w = (c, y_1, \dots, y_K) \in \R^{K+1}$. Let $s(u) := 10u^3 - 15u^4 + 6u^5$ on $[0, 1]$ ($0$ for $u \le 0$, $1$ for $u \ge 1$) be the standard $C^2$ quintic smoother ($\max|s'| = 1.875$, $\max|s''| = \frac{10}{\sqrt{3}} < 5.774$), and let $I(u) := \int_0^u s(\tau)\,d\tau$ ($= \frac{5}{2}u^4 - 3u^5 + u^6$ on $[0,1]$, $u - \frac{1}{2}$ for $u \ge 1$).
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \emph{Clock potential $U_\clk \in C^2(\R)$:} Let $v_\clk := \frac{D_c}{n\eta} = \frac{2\beta D_c}{n}$, $c_{\min} := -0.5 D_c$, $c_{\max} := (K + 0.5)D_c$, and define $U_\clk$ (with $U_\clk(0)=0$) via
+    \[
+    U'_\clk(c) := \begin{cases}
+    -v_\clk - \beta D_c\, I\!\left(\frac{c_{\min} - c}{D_c}\right), & c < c_{\min}, \\
+    -v_\clk, & c_{\min} \le c \le c_{\max}, \\
+    -v_\clk + \beta D_c\, I\!\left(\frac{c - c_{\max}}{D_c}\right), & c > c_{\max}.
+    \end{cases}
+    \]
+    Then $U''_\clk(c) \in [0, \beta]$ everywhere, $U''_\clk = 0$ on $[c_{\min}, c_{\max}]$, and $c\,U'_\clk(c) \ge \frac{\beta}{2}c^2 - O(\beta K^2 D_c^2)$.
+    \item \emph{Separable base potential:} Let $V_\dw$ be the 1D $C^2$, $\beta$-smooth, $(\beta/2, \beta r_w^2/2)$-dissipative double well~\eqref{eq:double-well} with $a = r_w$, and set $f(c, y; z_\base) := U_\clk(c) + \sum_{j=1}^K V_\dw(y_j)$.
+    \item \emph{Disjoint $C^2$ plateau windows:} For $j = 1, \dots, K$, centered at $c_j := (j - 1)D_c$, define
+    \[
+    \chi_j(c) := 1 - s\!\left(\frac{|c - c_j| - 0.30 D_c}{0.15 D_c}\right),
+    \]
+    which equals $1$ on $[c_j - 0.30 D_c, c_j + 0.30 D_c]$, vanishes outside $[c_j - 0.45 D_c, c_j + 0.45 D_c] \subset (c_{\min}, c_{\max})$ (pairwise disjoint supports!), and satisfies $|\chi'_j| \le \frac{12.5}{D_c}$ and $|\chi''_j| \le \frac{256.7}{D_c^2}$.
+    \item \emph{Saturated $C^2$ reset difference $\Delta V$ and tilt $\tau$:}
+    \begin{itemize}[leftmargin=*,nosep]
+        \item Define the even $C^2$ function $\Delta V(y)$ to equal $\beta y^2 - V_\dw(y)$ on $|y| \le 2r_w$ (so $V_\dw(y) + \Delta V(y) = \beta y^2$ on $[-2r_w, 2r_w]$), ramp $\Delta V'(y)$ smoothly to $0$ on $2r_w \le |y| \le 5r_w$ via the cubic Hermite spline $\Delta V'(y) = \sign(y)\,\beta r_w(3 + 3t - 15t^2 + 9t^3)$ with $t = \frac{|y|-2r_w}{3r_w} \in [0, 1]$, and equal the constant $8.75\,\beta r_w^2$ for $|y| \ge 5r_w$. One verifies directly at $t \in \{0, 1\}$ that $\Delta V \in C^2(\R)$, $|\Delta V| \le 8.75\,\beta r_w^2$, $|\Delta V'| \le \frac{256}{81}\beta r_w < 3.17\,\beta r_w$, and on $[2r_w, 5r_w]$, $\Delta V''(y) = \beta(1 - 10t + 9t^2) \in [-\frac{16}{9}\beta, \beta]$.
+        \item Define the odd $C^2$ function $\tau(y)$ via $\tau'(y) := 1$ on $|y| \le 2r_w$, $\tau'(y) := 1 - s(\frac{|y|-2r_w}{2r_w})$ on $2r_w < |y| < 4r_w$, and $\tau'(y) := 0$ for $|y| \ge 4r_w$ (with $\tau(0) = 0$). Then $\tau(y) = y$ on $[-2r_w, 2r_w]$, $|\tau| \le 3r_w$, $|\tau'| \le 1$, and $|\tau''| \le \frac{15}{16 r_w}$.
+    \end{itemize}
+    \item \emph{Differing record potentials (reset placed inside $z_1$ on both datasets):}
+    \[
+    f(c, y; z_1^\pm) := U_\clk(c) + \sum_{j=1}^K \Bigl(V_\dw(y_j) + \chi_j(c)\bigl(\Delta V(y_j) \pm L\,\tau(y_j)\bigr)\Bigr).
+    \]
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:clock-locked}]
+\emph{Step 1 (Global $C^2$, $3\beta$-smoothness, $(\beta/2, b)$-dissipativity, and $2L$-sensitivity).}
+Global $C^2$ holds by construction. Because $\chi_1, \dots, \chi_K$ have pairwise disjoint supports contained in $(c_{\min}, c_{\max})$ where $U''_\clk = 0$, outside $\bigcup_j \operatorname{supp}(\chi_j)$ the Hessian is diagonal with entries in $[-\beta, \beta]$, while inside $\operatorname{supp}(\chi_j)$ it is block-diagonal with diagonal entries $V''_\dw(y_\ell) \in [-\beta,\beta]$ ($\ell \neq j$) and one $2\times 2$ block $H$ in $(c, y_j)$. Using $r_w / D_c = 0.01$ and $L \le \beta r_w$:
+\begin{itemize}[leftmargin=*,nosep]
+    \item $|H_{cc}| = |\chi''_j(c)|\,|\Delta V(y_j) \pm L\tau(y_j)| \le 256.7 \cdot 11.75 \cdot (0.01)^2 \beta < 0.31\,\beta$.
+    \item $|H_{cy}| = |\chi'_j(c)|\,|\Delta V'(y_j) \pm L\tau'(y_j)| \le 12.5 \cdot 4.17 \cdot 0.01\,\beta < 0.53\,\beta$.
+    \item For $H_{yy} = V''_\dw(y) + \chi_j(c)\Delta V''(y) \pm L\chi_j(c)\tau''(y)$:
+      on $|y| \le 2r_w$, $\tau'' = 0$ and $V''_\dw + \chi_j\Delta V'' = (1-\chi_j)V''_\dw + 2\beta\chi_j \in [-\beta, 2\beta]$;
+      on $|y| \in (2r_w, 4r_w)$ with $t = \frac{|y|-2r_w}{3r_w} \in (0, 2/3)$ and $v = \frac{3}{2}t \in (0, 1)$, if $t \le \frac{1}{9}$ then $L|\tau''| \le 15\beta v^2(1-v)^2 \le \frac{125}{432}\beta < 0.29\beta$ and $V''_\dw + \chi_j\Delta V'' \in [\beta, 2\beta]$ (so $H_{yy} \in [0.71\beta, 2.29\beta]$), while if $t \in (\frac{1}{9}, \frac{2}{3})$ then $\Delta V'' \in [-\frac{16}{9}\beta, 0]$ so $V''_\dw + \chi_j\Delta V'' \in [-\frac{7}{9}\beta, \beta]$ and $L|\tau''| \le \frac{15}{16}\beta$ (so $H_{yy} \in [-1.72\beta, 1.94\beta]$);
+      on $|y| \ge 4r_w$, $\tau'' = 0$ and $V''_\dw + \chi_j\Delta V'' \in [-\frac{7}{9}\beta, \beta]$.
+      Hence $|H_{yy}| \le 2.29\,\beta$ everywhere.
+\end{itemize}
+By Gershgorin's circle theorem, $\|\nabla^2 f(w; z_1^\pm)\|_\op \le \max(|H_{cc}| + |H_{cy}|,\, |H_{yy}| + |H_{cy}|) \le 2.82\,\beta < 3\beta$ everywhere on $\R^{K+1}$.
+
+For dissipativity, note that $\Delta V'(y) = \tau'(y) = 0$ for $|y| \ge 5r_w$ and $\chi_j(c) = \chi'_j(c) = 0$ outside $[-0.45 D_c, (K-0.55)D_c]$, while the interaction terms are uniformly bounded by $O(\beta r_w)$ on a compact set, so $\langle \nabla f(w; z_1^\pm), w \rangle \ge \frac{\beta}{2}\|w\|_2^2 - b$ globally with $b = O(\beta K^2 D_c^2)$.
+
+For pairwise sensitivity, at any $w$ with $c \in \operatorname{supp}(\chi_j)$, setting $u := \frac{|c-c_j| - 0.30 D_c}{0.15 D_c} \in [0, 1]$ (or $u \le 0$ on the plateau where $\chi'_j = 0$) and using $|\tau(y)| \le 3r_w = 0.03 D_c$,
+\[
+\|\nabla f(w; z_1^+) - \nabla f(w; z_1^-)\|_2
+= 2L\sqrt{\chi_j(c)^2 \tau'(y_j)^2 + \chi'_j(c)^2 \tau(y_j)^2}
+\le 2L\sqrt{(1 - s(u))^2 + (0.2\,s'(u))^2}.
+\]
+We verify $(1 - s(u))^2 + (0.2\,s'(u))^2 \le 1$ on $[0, 1]$: this is equivalent to $36 u^4(1-u)^4 \le s(u)(2 - s(u))$; since $2 - s(u) \ge 1$ and $s(u) = u^3(10 - 15u + 6u^2)$, it suffices that $36 u(1-u)^4 \le 10 - 15u + 6u^2$. On $[0, 0.5]$, LHS $\le 36 \cdot \frac{256}{3125} < 2.95 < 4 \le$ RHS; on $[0.5, 0.6]$, LHS $\le 36(0.5)(0.5)^4 = 1.125 < 3.16 \le$ RHS; on $[0.6, 1]$, LHS $\le 36(0.6)(0.4)^4 < 0.56 < 1 \le$ RHS. Thus $\|\nabla f(w; z_1^+) - \nabla f(w; z_1^-)\|_2 \le 2L$ globally.
+
+\emph{Step 2 (High-probability decoupling event $E_\good$).}
+Let $\tilde{c}_t := t\frac{D_c}{n} + \sum_{s=1}^t \tilde{\xi}_{c, s}$ be the free clock walk and $E_\clk := \{\max_{0 \le t \le Kn}|\tilde{c}_t - t\frac{D_c}{n}| \le 0.25 D_c\}$. By L\'evy's maximal inequality, $\P(E_\clk^c) \le 2\exp(-\frac{(0.25 D_c)^2}{2Kn\tilde{\sigma}^2}) \le \frac{\delta_0}{4}$. On $E_\clk$, for all $t \le Kn$, $\tilde{c}_t \in [-0.25 D_c, (K+0.25)D_c] \subset [c_{\min}, c_{\max}]$ (so $U'_\clk(\tilde{c}_t) = -v_\clk$), and at every visit to $z_1$ ($t = (j-1)n$, $j = 1, \dots, K$), $|\tilde{c}_{(j-1)n} - c_j| \le 0.25 D_c < 0.30 D_c$, so $\chi_j(\tilde{c}_{(j-1)n}) = 1$, $\chi'_j(\tilde{c}_{(j-1)n}) = 0$, and $\chi_\ell = \chi'_\ell = 0$ for $\ell \neq j$. By induction on $t$, $c_t = \tilde{c}_t$ identically on $E_\clk$ under both $\D$ and $\D'$ (zero clock back-reaction).
+
+Before epoch $j$, coordinate $y_j$ evolves purely under $\phi_\dw(y) = y - \frac{1}{2\beta}V'_\dw(y)$. On $|y| \ge r_w$, $\phi_\dw(y) = \frac{1}{2}y + \frac{1}{2}\sign(y)r_w$; on $y \in [0, r_w]$, $\phi_\dw(y) - \frac{1}{2}y = \frac{1}{2}y + \frac{r_w}{2\pi}\sin(\frac{\pi y}{r_w})$ is non-decreasing (derivative $\frac{1}{2}(1+\cos(\pi y/r_w)) \ge 0$), hence lies in $[0, \frac{1}{2}r_w]$. By oddness, $|\phi_\dw(y) - \frac{1}{2}y| \le \frac{1}{2}r_w$ for all $y \in \R$. Induction gives $|y_{j,t}| \le r_w + |Z_{j,t}|$ where $Z_{j,t} := \sum_{s=1}^t 2^{-(t-s)}\tilde{\xi}_{j,s} \sim \N(0, \frac{4}{3}(1-4^{-t})\tilde{\sigma}^2)$. Thus $\P(|y_{j,(j-1)n}| > 2r_w \mid E_\clk) \le 2\exp(-\frac{3r_w^2}{8\tilde{\sigma}^2}) \le \frac{\delta_0}{4K}$. Setting $E_\good := E_\clk \cap \bigcap_{j=1}^K \{|y_{j,(j-1)n}| \le 2r_w\}$, we have $\P(E_\good^c) \le \frac{\delta_0}{2}$ under both $\D$ and $\D'$. Moreover, since $|\eta L| \le \frac{1}{2}r_w$ at the reset step $t_j = (j-1)n + 1$, the same induction after $t_j$ plus a union bound over all $K$ coordinates and $Kn$ steps gives $\max_{j,t}|y_{j,t}| \le O(r_w)$ with probability $\ge 1 - \delta_0/2$, hence $\|w_t\|_2 \le O(K D_c)$ for all $t \le Kn$ with probability $\ge 1 - \delta_0$, proving Part~2 (as $\log(1/\delta_0) = O(\sqrt{K} + \log(1/\Delta_0))$ gives $K D_c = \tilde{O}(K^{7/4}\sqrt{n}\,\eta\sigma)$).
+
+\emph{Step 3 (Exact one-step reset and $E$ independent bits).}
+On $E_\good$, at step $t_j = (j-1)n + 1$ we have $\chi_j(c_{t_j-1}) = 1$ and $|y_{j, t_j-1}| \le 2r_w$, so $\partial_{y_j} f(w_{t_j-1}; z_1^\pm) = 2\beta y_{j, t_j-1} \pm L$. With $\eta = \frac{1}{2\beta}$,
+\[
+y_{j, t_j} = y_{j, t_j - 1} - \frac{1}{2\beta}\bigl(2\beta y_{j, t_j - 1} \pm L\bigr) + \tilde{\xi}_{j, t_j} = \mp \eta L + \tilde{\xi}_{j, t_j},
+\]
+completely erasing $y_j$'s history. For all remaining steps $t \in [t_j + 1, En]$, $\chi_j(c_{t-1}) = 0$ at every subsequent visit to $z_1$, so $y_j$ evolves purely as the 1D double-well chain of Theorem~\ref{thm:double-well} with independent noise $\{\tilde{\xi}_{j,t}\}_{t \ge t_j}$. Applying~\eqref{eq:dw-exact} with $\eta\beta = \frac{1}{2}$ ($\gamma = 1 + \frac{1}{\pi}$, $\frac{\sqrt{\gamma^2-1}}{\gamma} > 0.651$) and $Kn\exp(-\frac{\beta r_w^2}{2\pi\eta\sigma^2}) = Kn\exp(-\frac{4}{\pi}Kn\log(200Kn/\delta_0)) \le \frac{\delta_0}{200} \le \frac{1}{2}\Delta_0$, on $E_\good$ the final signs $B_j := \ind\{y_{j,T} > 0\}$ ($j = 1, \dots, E$) coincide with $E$ exact independent Bernoulli variables $\tilde{B}_1, \dots, \tilde{B}_E$ satisfying $\P_{\D'}(\tilde{B}_j = 1) = p_j \ge \frac{1+\Delta_0}{2}$ and $\P_{\D}(\tilde{B}_j = 1) = 1 - p_j$.
+
+\emph{Step 4 (Elementary $\Omega(\sqrt{E}\,\Delta_0)$ DP lower bound).}
+Degrading each $\tilde{B}_j$ independently through a symmetric binary channel yields i.i.d.\ bits $\hat{B}_j \sim \Bern(\frac{1+\Delta_0}{2})$ under $\D'$ vs.\ $\Bern(\frac{1-\Delta_0}{2})$ under $\D$. Let $W := \sum_{j=1}^E Z_j$ for i.i.d.\ Rademacher $Z_j \in \{\pm 1\}$. Since $\E[W^2] = E$ and $\E[W^4] \le 3E^2$, H\"older's inequality gives $\E[|W|] \ge (\E[W^2])^{3/2}/(\E[W^4])^{1/2} \ge \sqrt{E/3}$, so $\E[W_+] \ge \frac{\sqrt{E}}{2\sqrt{3}}$ and $\E[W_+^2] = \frac{E}{2}$. Paley--Zygmund gives $\P(W \ge k_0) \ge \frac{1}{4}\frac{(\E[W_+])^2}{\E[W_+^2]} \ge \frac{1}{24}$ for $k_0 := \frac{\sqrt{E}}{4\sqrt{3}}$ and all $E \ge 1$. For $\hat{A} := \{\sum_{j=1}^E (2\hat{B}_j - 1) \ge k_0\}$, stochastic dominance gives $\P_{\D'}(\hat{A}) \ge \frac{1}{24}$, while every outcome in $\hat{A}$ has likelihood ratio at least $(\frac{1+\Delta_0}{1-\Delta_0})^{k_0} \ge e^{2\Delta_0 k_0}$. At $\varepsilon := \Delta_0 k_0 = \frac{\Delta_0\sqrt{E}}{4\sqrt{3}}$,
+\[
+\P_{\D'}(\hat{A}) - e^\varepsilon \P_{\D}(\hat{A})
+\ge \frac{1 - e^{-\varepsilon}}{24}
+\ge \frac{1 - e^{-1}}{24}\min(1, \varepsilon)
+\ge \frac{1}{40}\min(1, \varepsilon).
+\]
+Transferring from $\tilde{B}$ to $B$ via $E_\good$ ($\P(E_\good^c) \le \delta_0/2$ under both $\D$ and $\D'$) incurs at most $\frac{1+e^\varepsilon}{2}\delta_0 \le \frac{1}{80}\min(1, \varepsilon)$ by our choice of $\delta_0$ (simultaneously for all $1 \le E \le K$), leaving $E_{e^\varepsilon}(Q_T \| P_T) \ge \frac{1}{80}\min(1, \varepsilon)$ and proving Part~1.
+\end{proof}
+
+\subsection{\texorpdfstring{$\mu$}{mu}-Polyak--\L{}ojasiewicz Functional Inequalities: \texorpdfstring{$d = 1$}{d = 1} vs.\ Growing Dimension \texorpdfstring{$d$}{d}}
+
+\begin{theorem}[$\mu$-PL Functional Inequalities and Stationary Privacy Separation]
+\label{thm:pl}
+Let $F : \R^d \to \R$ be $\beta$-smooth and globally $\mu$-PL with Gibbs measure $\pi(dw) \propto \exp(-F(w)/T)\,dw$ at temperature $T > 0$.
+\begin{description}[leftmargin=*,style=unboxed]
+    \item[Part A (Positive---$d = 1$):] If $d = 1$ and $F$ has a unique minimizer $w^* = 0$ (w.l.o.g.\ $F(0) = 0$), then:
+    \begin{enumerate}[leftmargin=*,nosep]
+        \item If $F$ is symmetric ($F(-w) = F(w)$), then $C_P(\pi) \le \frac{4\sqrt{\pi}\,T}{\mu}$ (independent of $\beta$) and $C_\LSI(\pi) \le O\!\left(\frac{T}{\mu}\log\!\left(2 + \frac{\beta}{\mu}\right)\right)$.
+        \item For arbitrary (possibly asymmetric, non-convex) 1D $\mu$-PL $\beta$-smooth $F$,
+        \[
+        C_P(\pi) \le O\!\left(\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}\log\!\left(2 + \frac{\beta}{\mu}\right)}\right),
+        \qquad
+        C_\LSI(\pi) \le O\!\left(\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}}\log^{3/2}\!\left(2 + \frac{\beta}{\mu}\right)\right).
+        \]
+    \end{enumerate}
+
+    \item[Part B (Negative---Growing $d$):] For every $d \ge 2$, fix $\mu_y = 1$, $\beta_0 = 4$, $\mu_x = 10^{-3}$, scale $s > 0$, $\rho = s/4$, and define the \emph{unconstrained $\mu$-PL Entropic Neck} on $\R \times \R^{d-1} = \R^d$:
+    \begin{equation}
+    \label{eq:entropic-neck}
+    F_0(x, y) := \frac{\mu_y}{2}\|y\|_2^2 + \frac{\mu_x}{2} x^2 + \frac{\beta_0 - \mu_y}{2} h(x)\,\psi(\|y\|_2^2),
+    \qquad h(x) := e^{-x^2/(2s^2)}, \quad \psi(u) := \frac{\rho^2 u}{\rho^2 + u}.
+    \end{equation}
+    Then:
+    \begin{enumerate}[leftmargin=*,nosep]
+        \item \emph{(Exact global regularity with constant condition number)} On all of $\R^d$, $F_0$ has a unique global minimum at $(0, 0)$, is globally $\mu_\pl$-PL with exact constant $\mu_\pl = \mu_x = 10^{-3}$, globally $\beta$-smooth with $\beta = 4$ (dimension-independent $\beta/\mu_\pl = 4000$), non-convex ($\partial_x^2 F_0(0, y) < 0$ for large $\|y\|$), and globally dissipative with zero offset ($\langle \nabla F_0(w), w \rangle \ge \mu_x \|w\|_2^2$).
+        \item \emph{(Non-asymptotic exponential Poincar\'e/LSI lower bound)} At temperature $T = \frac{\mu_y \rho^2}{10(d-1)}$ (equivalently any $T > 0$ with $s = 4\sqrt{10(d-1)T/\mu_y}$ by exact scale invariance), $\pi_0(dw) \propto e^{-F_0(w)/T}\,dw$ satisfies for every $d \ge 13$:
+        \[
+        C_\LSI(\pi_0) \ge C_P(\pi_0) \ge 0.015\, s^2 e^{0.161(d - 1)}.
+        \]
+        Thus no $\operatorname{poly}(d, \beta/\mu_\pl)$ Poincar\'e or LSI bound holds uniformly in $d$.
+        \item \emph{(Stationary Gibbs privacy separation over matched-$\mu_\pl$ strongly convex bounds)} Define the globally $L_1$-Lipschitz curvature perturbation $f_1((x,y); z_1) = \frac{\gamma}{2}(1 + \tanh(x/s))\psi(\|y\|_2^2)$ on $\D$ vs.\ $\frac{\gamma}{2}(1 - \tanh(x/s))\psi(\|y\|_2^2)$ on $\D'$ with $\gamma = \mu_y/4$ and $f(\cdot; z_i) = F_0$ ($i \ge 2$). Then $\sup_{x,y}\|\nabla f_1(x,y)\|_2 = L_1 = \frac{3\sqrt{3}}{8}\gamma\rho \approx 0.0406$ (dimension-independent), and for all $n \ge 2$ both $F_{\D}$ and $F_{\D'}$ remain globally $\mu_\pl$-PL with exact constant $\mu_\pl = \mu_x = 10^{-3}$ and $O(\beta)$-smooth. Yet for all $d \ge 33$ and $n \ge 2$, the exact \emph{stationary} Gibbs measures satisfy
+        \[
+        D_2(\pi_{\D} \| \pi_{\D'}) = \Omega\!\left(\min\!\left(1,\, \frac{d^2}{n^2}\right)\right),
+        \]
+        which in the regime $d \lesssim n$ exceeds the matched-$\mu_\pl$ strongly convex stationary benchmark $O\!\left(\frac{L_1^2}{\mu_\pl n^2 T}\right) = O\!\left(\frac{d}{\mu_\pl n^2}\right)$ by an unbounded factor $\Omega(d)$ (crossing $1\times$ once $d \gtrsim 10{,}800$).
+    \end{enumerate}
+\end{description}
+\end{theorem}
+
+\begin{remark}[Privacy implications for $d = 1$ and positioning in growing $d$]
+In continuous-time Langevin dynamics at temperature $T = \frac{\eta\sigma^2}{2}$, the R\'enyi-flow framework~\cite{CYS21,YS22} converts a uniform LSI bound into convergent RDP $D_\alpha \le O(\frac{\alpha L^2 C_\LSI}{n^2 T^2})$, subject to three caveats: (i) it applies to continuous-time Langevin rather than directly to discrete cyclic DP-SGD; (ii) both neighboring empirical losses $F_{\D}, F_{\D'}$ must be $\mu$-PL; and (iii) the R\'enyi-flow proof requires LSI along the \emph{trajectory} $\mu_t$, not solely for the stationary measure $\pi$. For Part~B, note that Chewi--Stromme~\cite{CS24ballistic} show that the rescaled LSI constant converges to $\mu_\pl$ as $T \to 0$, and Chen--Sridharan~\cite{CS24lyapunov} prove Poincar\'e/LSI at $1/T = \Omega(d)$. Our Entropic Neck sits right at $1/T = \Theta(d)$, showing that the $\Omega(d)$ inverse-temperature threshold cannot be substantially relaxed.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pl}, Part A]
+Since $F \in C^1(\R)$ is $\mu$-PL with unique minimizer $0$, $F'(w) > 0$ for $w > 0$ and $F'(w) < 0$ for $w < 0$. For $s > 0$, $\frac{d}{ds}\sqrt{F(s)} = \frac{F'(s)}{2\sqrt{F(s)}} \ge \sqrt{\frac{\mu}{2}}$. Integrating on $[x, u]$ and $[t, x]$ ($0 \le t \le x \le u$) gives $\sqrt{F(u)} \ge \sqrt{F(x)} + \sqrt{\frac{\mu}{2}}(u-x)$ and $\sqrt{F(x)} - \sqrt{F(t)} \ge \sqrt{\frac{\mu}{2}}(x-t)$, hence
+\[
+F(u) - F(x) \ge \sqrt{2\mu F(x)}(u - x) + \frac{\mu}{2}(u - x)^2,
+\qquad
+F(x) - F(t) \ge \sqrt{\frac{\mu}{2}F(x)}(x - t).
+\]
+In particular $\frac{\mu}{2}w^2 \le F(w) \le \frac{\beta}{2}w^2$ on $\R$ (so $\beta \ge \mu$). Define $\Phi_+(x; a) := \pi([x, \infty))\int_a^x \frac{dt}{\pi(t)}$ for $x > a$, and $\Phi_-(x; a) := \pi((-\infty, x])\int_x^a \frac{dt}{\pi(t)}$ for $x < a$. For every $x > 0$:
+\begin{align*}
+\Phi_+(x; 0)
+&= \left(\int_x^\infty e^{-(F(u)-F(x))/T}\,du\right)\!\left(\int_0^x e^{-(F(x)-F(t))/T}\,dt\right) \\
+&\le \min\!\left(\sqrt{\frac{\pi T}{2\mu}},\; \frac{T}{\sqrt{2\mu F(x)}}\right) \cdot \min\!\left(x,\; \frac{\sqrt{2}\,T}{\sqrt{\mu F(x)}}\right)
+\le \min\!\left(\frac{\sqrt{\pi}\,T}{\mu},\; \frac{T^2}{\mu F(x)}\right),
+\end{align*}
+using $x \le \sqrt{2T/\mu}$ whenever $F(x) < T$. Identically, $\Phi_-(x; 0) \le \min(\frac{\sqrt{\pi}\,T}{\mu}, \frac{T^2}{\mu F(x)})$ for all $x < 0$.
+
+For tail probabilities, $\beta$-smoothness gives $|F'(x)| \le \sqrt{2\beta F(x)}$ and $F(u) \le F(x) + \sqrt{2\beta F(x)}(u-x) + \frac{\beta}{2}(u-x)^2$ for $u \ge x$, while $Z = \int_\R e^{-F/T} \le \sqrt{2\pi T/\mu}$. Integrating over $u - x \in [0, \Delta]$ with $\Delta := \min(\sqrt{T/\beta}, \frac{T}{\sqrt{2\beta F(x)}})$ yields $\pi([x,\infty)) \ge \frac{e^{-3/2}}{\sqrt{2\pi}}\sqrt{\frac{\mu}{\beta}}\frac{e^{-F(x)/T}}{\max(1, \sqrt{2F(x)/T})}$, hence
+\begin{equation}
+\label{eq:tail-log}
+\log\frac{1}{\pi([x,\infty))} \le \frac{F(x)}{T} + O\!\left(\log\!\left(2 + \frac{\beta}{\mu}\right) + \log\!\left(1 + \frac{F(x)}{T}\right)\right)
+\qquad \forall x > 0,
+\end{equation}
+and symmetrically for $\pi((-\infty, x])$ ($x < 0$).
+
+If $F$ is symmetric, its median is $m = 0$, and Muckenhoupt's theorem~\cite{Muc72} gives
+\[
+C_P(\pi) \le 4\sup_{x>0}\Phi_+(x;0) \le \frac{4\sqrt{\pi}\,T}{\mu}.
+\]
+Multiplying our bound on $\Phi_+(x;0)$ by~\eqref{eq:tail-log} cancels $F(x)/T$ identically, giving
+\[
+\sup_{x > 0} \Phi_+(x;0)\log\frac{1}{\pi([x,\infty))} \le O\!\left(\frac{T}{\mu}\log\!\left(2+\frac{\beta}{\mu}\right)\right),
+\]
+which yields the symmetric LSI bound by Bobkov--G\"otze's 1D criterion~\cite[Thm.~5.3]{BG99}.
+
+For general asymmetric $F$, assume w.l.o.g.\ that the median satisfies $m > 0$. Since $Z \ge \int_\R e^{-\beta w^2/(2T)}dw = \sqrt{2\pi T/\beta}$,
+\[
+\frac{1}{2} = \pi([m, \infty))
+\le \frac{e^{-F(m)/T}}{Z}\int_m^\infty e^{-\mu(u-m)^2/(2T)}\,du
+= \frac{e^{-F(m)/T}}{Z}\sqrt{\frac{\pi T}{2\mu}}
+\le \frac{1}{2}\sqrt{\frac{\beta}{\mu}}\,e^{-F(m)/T},
+\]
+so $e^{F(m)/T} \le \sqrt{\beta/\mu}$ and $m \le \sqrt{\frac{2T}{\mu}\cdot \frac{F(m)}{T}} \le \sqrt{\frac{T}{\mu}\log(\beta/\mu)}$. Now check both sides of $m$:
+\begin{itemize}[leftmargin=*,nosep]
+    \item \emph{$x > m$:} $\Phi_+(x; m) \le \Phi_+(x; 0)$, inheriting the symmetric bounds with no loss.
+    \item \emph{$x \in [0, m)$:} $\int_{-\infty}^x e^{-F/T} \le Z \le \sqrt{2\pi T/\mu}$ and $\int_x^m e^{F/T} \le m e^{F(m)/T} \le \sqrt{\frac{T}{\mu}\log(\beta/\mu)}\sqrt{\frac{\beta}{\mu}}$, so $\Phi_-(x; m) \le \frac{\sqrt{2\pi}\,T}{\mu}\sqrt{\frac{\beta}{\mu}\log(2+\frac{\beta}{\mu})}$. Moreover, $\pi((-\infty, x]) \ge \pi((-\infty, 0]) \ge \frac{\sqrt{\pi T/(2\beta)}}{Z} \ge \frac{1}{2}\sqrt{\frac{\mu}{\beta}}$, so $\log(1/\pi((-\infty,x])) \le O(\log(2+\beta/\mu))$, giving $\Phi_-(x;m)\log(1/\pi((-\infty,x])) \le O(\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}}\log^{3/2}(2+\frac{\beta}{\mu}))$.
+    \item \emph{$x < 0$:} Splitting $\int_x^m = \int_x^0 + \int_0^m$ gives $\Phi_-(x; m) = \Phi_-(x; 0) + (\int_{-\infty}^x e^{-F/T})(\int_0^m e^{F/T})$, where the second term is bounded by $e^{-F(x)/T}\sqrt{\frac{\pi}{2}}\cdot\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}\log(2+\frac{\beta}{\mu})}$. Multiplying by the symmetric analogue of~\eqref{eq:tail-log} and using $\sup_{u\ge 0} e^{-u}(u + \log(1+u)) < \infty$ again yields $O(\frac{T}{\mu}\sqrt{\frac{\beta}{\mu}}\log^{3/2}(2+\frac{\beta}{\mu}))$.
+\end{itemize}
+Muckenhoupt's theorem and Bobkov--G\"otze's criterion complete the proof of Part~A.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pl}, Part B]
+Set $v := x^2/s^2 \ge 0$ and $w := \|y\|_2^2/\rho^2 \ge 0$, with $\mu_y = 1$, $\beta_0 - \mu_y = 3$, $\rho/s = 1/4$, $\mu_x = 10^{-3}$.
+
+\emph{1. Global smoothness and dissipativity.}
+Computing the Hessian blocks of $F_0$:
+\begin{itemize}[leftmargin=*,nosep]
+    \item $a := \partial_x^2 F_0 = \mu_x + \frac{3}{32}(v-1)e^{-v/2}\frac{w}{1+w} \in [-0.093, 0.043]$ (as $(v-1)e^{-v/2} \in [-1, 2e^{-3/2}]$).
+    \item $\nabla_y^2 F_0 = (1 + \frac{3e^{-v/2}}{(1+w)^2})I_{d-1} + 6e^{-v/2}\psi''(\|y\|^2)yy^\top$: eigenvalues orthogonal to $y$ lie in $[1, 4]$, and the radial eigenvalue is $b := 1 + 3e^{-v/2}\frac{1-3w}{(1+w)^3} \in [\frac{1}{4}, 4]$.
+    \item The off-diagonal coupling has norm $c := \|\nabla_y\partial_x F_0\|_2 = \frac{3}{4}\sqrt{v}e^{-v/2}\frac{\sqrt{w}}{(1+w)^2} \le \frac{9\sqrt{3}}{64\sqrt{e}} < 0.148$.
+\end{itemize}
+By Gershgorin, $\lambda_{\min}(\nabla^2 F_0) \ge a - c \ge -0.241 > -4$. For $\lambda_{\max} \le 4$, it suffices that $(4 - a)(4 - b) \ge c^2$: since $4 - a \ge 3.95$, $4 - b \ge 3[1 - e^{-v/2}/(1+w)^3] \ge 3e^{-v/2}\frac{3w}{(1+w)^3}$, and $ve^{-v/2} \le 2/e$, we have
+\begin{align*}
+(4 - a)(4 - b)
+&\ge 35.5\,e^{-v/2}\frac{w}{(1+w)^3}
+\ge \frac{35.5 e}{2}\,ve^{-v}\frac{w}{(1+w)^4} \\
+&> 48\,ve^{-v}\frac{w}{(1+w)^4}
+> \frac{9}{16}ve^{-v}\frac{w}{(1+w)^4} = c^2.
+\end{align*}
+Hence $\|\nabla^2 F_0\|_\op \le 4$ globally. For dissipativity,
+\[
+\langle \nabla F_0(x, y), (x, y) \rangle
+= \mu_x x^2 + \mu_y\|y\|_2^2\left[1 + \frac{3}{2}e^{-v/2}\frac{2 - v(1+w)}{(1+w)^2}\right].
+\]
+For fixed $w \ge 0$, the map $v \mapsto e^{-v/2}(2 - v(1+w))$ attains its minimum at $v^* = 2 + \frac{2}{1+w}$, where the bracketed perturbation equals $-\frac{3}{e} z e^{-z}$ with $z := \frac{1}{1+w} \in (0, 1]$, which is $\ge -\frac{3}{e^2} > -0.41$. Thus $\langle \nabla F_0(x, y), (x, y) \rangle \ge \mu_x x^2 + (1 - 3e^{-2})\mu_y\|y\|_2^2 \ge \mu_x\|(x,y)\|_2^2$ globally.
+
+\emph{2. Exact global $\mu_\pl = \mu_x$ (keeping the cross term).}
+Expanding $(\partial_x F_0)^2$ with $\partial_x F_0 = \mu_x x + \frac{3}{2}\mu_y h'(x)\psi(\|y\|^2)$ and applying $x h'(x) = -ve^{-v/2} \ge -\frac{2}{e}$ together with $\psi(\|y\|^2) \le \|y\|^2$ gives
+\[
+(\partial_x F_0)^2 \ge \mu_x^2 x^2 + 3\mu_x\mu_y\,x h'(x)\psi(\|y\|^2) \ge \mu_x^2 x^2 - \frac{6}{e}\mu_x\mu_y\|y\|_2^2.
+\]
+Adding $\|\nabla_y F_0\|_2^2 \ge \mu_y^2\|y\|_2^2$ gives
+\[
+\frac{1}{2}\|\nabla F_0\|_2^2
+\ge \frac{1}{2}\mu_x^2 x^2 + \left(\frac{1}{2}\mu_y^2 - \frac{3}{e}\mu_x\mu_y\right)\|y\|_2^2
+\ge \frac{1}{2}\mu_x^2 x^2 + 2\mu_x\mu_y\|y\|_2^2
+\ge \mu_x F_0(x, y),
+\]
+since $\frac{1}{2} - \frac{3}{e}\cdot 10^{-3} > 0.498 \gg 2\cdot 10^{-3}$ and $F_0 \le \frac{\mu_x}{2}x^2 + 2\mu_y\|y\|_2^2$. Equality holds along $y = 0$, so $\mu_\pl(F_0) = \mu_x = 10^{-3}$ exactly. For $F_\D, F_{\D'}$, the extra cross term $2\mu_x(\pm\frac{\gamma}{2n}\frac{x}{s}\sech^2(x/s))\psi(\|y\|^2) \ge -\frac{\gamma}{2n}\mu_x\|y\|^2$ (since $\max_u |u\sech^2 u| < \frac{1}{2}$) leaves $\frac{1}{2} - (\frac{3}{e} + \frac{1}{16})10^{-3} > 2.25\cdot 10^{-3}$, so $\mu_\pl(F_\D) = \mu_\pl(F_{\D'}) = \mu_x = 10^{-3}$ for all $n \ge 1$.
+
+\emph{3. Non-asymptotic exponential Poincar\'e/LSI lower bound.}
+With $T = \frac{\rho^2}{10(d-1)}$, define the transverse integral $I(x) := \int_{\R^{d-1}} \exp(-\frac{\|y\|^2 + 3h(x)\psi(\|y\|^2)}{2T})\,dy$.
+\begin{itemize}[leftmargin=*,nosep]
+    \item \emph{Neck ($|x| \le 0.3s$):} Here $h(x) \ge e^{-0.045} > 0.9559$, so $3h(x) > 2.867$. On $\|y\|^2 \le 0.06\rho^2$, $\psi(\|y\|^2) \ge \frac{1}{1.06}\|y\|^2$, so $\|y\|^2 + 3h(x)\psi(\|y\|^2) \ge 3.704\|y\|^2$, contributing at most $(2\pi T/3.704)^{(d-1)/2} < (2\pi T)^{(d-1)/2}e^{-0.654(d-1)}$. On $\|y\|^2 > 0.06\rho^2$, $\psi(\|y\|^2) \ge \frac{0.06}{1.06}\rho^2$, so
+    \[
+    \exp\!\left(-\frac{3h(x)\psi(\|y\|^2)}{2T}\right)
+    \le \exp\!\left(-\frac{5\cdot 2.867\cdot 0.06}{1.06}(d-1)\right)
+    < e^{-0.811(d-1)},
+    \]
+    contributing at most $(2\pi T)^{(d-1)/2}e^{-0.811(d-1)}$. Summing gives $I(x) \le 2(2\pi T)^{(d-1)/2}e^{-0.654(d-1)}$.
+    \item \emph{Basins ($|x| \in [1.8s, 2.0s]$):} Since $\psi(u) \le u$, $I(x) \ge (2\pi T/(1 + 3h(x)))^{(d-1)/2}$. In $z := (x/s)^2 \in [3.24, 4.0]$, the exponent $v(z) := 0.08 z + \frac{1}{2}\log(1 + 3e^{-z/2})$ is strictly convex (with $v''(z) = \frac{3e^{-z/2}}{8(1+3e^{-z/2})^2} > 0$) and attains its maximum on $[3.24, 4.0]$ at $z = 3.24$, where $v(3.24) < 0.4923 < 0.493$. Thus $e^{-\mu_x x^2/(2T)}I(x) \ge (2\pi T)^{(d-1)/2}e^{-0.493(d-1)}$.
+\end{itemize}
+Comparing the neck ($0.6s$ wide) against both basins ($0.4s$ total width) yields $\pi_0(|x| \le 0.3s) \le \frac{0.6s \cdot 2 e^{-0.654(d-1)}}{0.4s \cdot e^{-0.493(d-1)}} = 3e^{-0.161(d-1)}$. For $d \ge 13$, $3e^{-0.161\cdot 12} < 0.44 < \frac{1}{2}$. Testing Poincar\'e with the odd Lipschitz function $g(x,y) := \clip(x/(0.3s), -1, 1)$ ($\E_{\pi_0}[g] = 0$, $\Var_{\pi_0}(g) \ge 1 - \pi_0(|x| \le 0.3s) \ge \frac{1}{2}$, $\E_{\pi_0}[\|\nabla g\|_2^2] = \frac{1}{0.09 s^2}\pi_0(|x| \le 0.3s)$) yields
+\[
+C_\LSI(\pi_0) \ge C_P(\pi_0) \ge \frac{1/2}{(3/(0.09 s^2))e^{-0.161(d-1)}} = 0.015\,s^2 e^{0.161(d-1)}.
+\]
+
+\emph{4. Exact Lipschitz bound and stationary privacy separation.}
+Consider $f_1(x,y) = \frac{\gamma}{2}(1+\tanh(x/s))\psi(\|y\|^2)$, and put $u := \tanh(x/s) \in (-1, 1)$ and $w := \|y\|^2/\rho^2 \ge 0$. Since $\rho = s/4$, $\frac{w}{1+w} \le 1$, and $\max_{w\ge 0} \frac{w}{(1+w)^4} = \frac{27}{256}$, we have
+\[
+\frac{\|\nabla f_1\|_2^2}{\gamma^2\rho^2}
+= \frac{(1-u^2)^2}{64}\left(\frac{w}{1+w}\right)^2 + (1+u)^2\frac{w}{(1+w)^4}
+\le \frac{(1+u)^2\bigl(4(1-u)^2 + 27\bigr)}{256}
+\le \frac{27}{64},
+\]
+since $(1+u)^2(4(1-u)^2 + 27) - 108 = (1-u)[4(1-u)(1+u)^2 - 27(3+u)] \le 0$ on $[-1, 1]$ (as $4(1-u)(1+u)^2 \le \frac{128}{27} < 54 \le 27(3+u)$), with equality as $u \to 1^-$ and $w = 1/3$. Thus $L_1 = \frac{3\sqrt{3}}{8}\gamma\rho \approx 0.0406$ exactly.
+
+Finally, because $F_{\D}(-x, y) = F_{\D'}(x, y)$, the two stationary measures share the same normalizing constant and satisfy $\pi_{\D}(-x, y) = \pi_{\D'}(x, y)$. Let $p := \pi_{\D}(x < 0) = \pi_{\D'}(x > 0) > \frac{1}{2}$, and define the probability measure $\tilde{\pi}(dx, dy) \propto \ind_{x > 0} e^{-F_0(x,y)/T - \frac{\gamma}{2nT}(1-\tanh(x/s))\psi(\|y\|^2)}\,dx\,dy$. Then
+\[
+\frac{1 - p}{p} = \E_{\tilde{\pi}}\!\left[\exp\!\left(-\frac{\gamma}{nT}\tanh(x/s)\psi(\|y\|_2^2)\right)\right].
+\]
+On $\{x \le 0.3s\}$ the extra perturbation $\frac{\gamma}{2n}(1-\tanh(x/s))\psi \ge 0$ only shrinks the neck integral, while on $[1.8s, 2.0s]$ it adds at most $\frac{\gamma}{n}(1-\tanh(1.8)) < 0.007$ to the $y$-curvature (shifting the basin exponent by $< 0.004$); repeating Step~3 gives $\tilde{\pi}(x \le 0.3s) \le 6e^{-0.157(d-1)} < \frac{1}{4}$ for $d \ge 21$. Conditional on any $x > 0$, $\tilde{\pi}(dy \mid x)$ has density proportional to $\exp(-\frac{\|y\|^2 + a(x)\psi(\|y\|^2)}{2T})$ with $a(x) := 3h(x) + \frac{\gamma}{n}(1-\tanh(x/s)) \in [0, \frac{25}{8}]$. Its density ratio relative to $\N(0, \frac{T}{1+a(x)}I_{d-1})$ is proportional to $\exp(\frac{a(x)}{2T}\frac{\|y\|^4}{\rho^2+\|y\|^2})$, which is strictly increasing in $\|y\|$. Hence under $\tilde{\pi}(\cdot \mid x)$, $\|y\|_2^2$ stochastically dominates $\frac{T}{1+a(x)}\chi^2_{d-1} \succeq \frac{T}{4.125}\chi^2_{d-1}$. By Chebyshev's inequality, for $Z \sim \chi^2_{d-1}$, $\P(Z < \frac{d-1}{2}) \le \frac{8}{d-1} \le \frac{1}{4}$ for all $d \ge 33$. Thus the event $E_* := \{x > 0.3s,\; \|y\|_2^2 \ge \frac{T(d-1)}{8.25} = \frac{\rho^2}{82.5}\}$ satisfies $\tilde{\pi}(E_*) \ge \frac{1}{2}$, and on $E_*$:
+\[
+\frac{\gamma}{nT}\tanh(x/s)\psi(\|y\|_2^2)
+\ge \frac{1/4}{n\cdot \frac{\rho^2}{10(d-1)}}\cdot \tanh(0.3)\cdot \frac{\rho^2}{83.5}
+\ge 0.0087\,\frac{d - 1}{n}.
+\]
+Consequently $\frac{1-p}{p} \le \frac{1}{2} + \frac{1}{2}e^{-0.0087(d-1)/n}$, so $2p - 1 = \frac{1 - (1-p)/p}{1 + (1-p)/p} \ge \frac{1}{4}(1 - e^{-0.0087(d-1)/n}) = \Omega(\min(1, d/n))$. By data processing of $D_2$ onto $\{x < 0\}$,
+\begin{align*}
+D_2(\pi_{\D} \| \pi_{\D'})
+&\ge \log\!\left(\frac{p^2}{1-p} + \frac{(1-p)^2}{p}\right)
+= \log\!\left(1 + \frac{(2p-1)^2}{p(1-p)}\right) \\
+&\ge \log\!\bigl(1 + 4(2p-1)^2\bigr)
+= \Omega\!\left(\min\!\left(1,\, \frac{d^2}{n^2}\right)\right).
+\end{align*}
+When $d \lesssim n$, this exceeds the matched-$\mu_\pl$ strongly convex stationary benchmark $O(\frac{L_1^2}{\mu_\pl n^2 T}) = O(\frac{d}{\mu_\pl n^2})$ by a factor $\Omega(d)$, crossing $1\times$ once $d \gtrsim 10{,}800$.
+\end{proof}
+
+%==============================================================================
+\section{Open Problems}
+\label{sec:open}
+%==============================================================================
+
+Three sharp questions remain open:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \emph{Bounded convex domains (Part~1):} Closing the remaining $\log(1/\delta)$ gap in Theorem~\ref{thm:bounded-eps-delta} ($\theta\log(1/\delta)$ vs.\ the pure $(2\theta, 0)$-DP 1D Gibbs limit), sharpening $\alpha^2\theta^2$ to $\alpha\theta^2$ for large $\alpha \gg 1$ in Theorem~\ref{thm:bounded-rdp}, and extending Theorems~\ref{thm:bounded-eps-delta}--\ref{thm:bounded-rdp} to subsampled minibatches (as in~\cite{AT22}).
+    \item \emph{Uniform sensitivity for multi-epoch dissipative separation (Part~2):} Determining whether $\Omega(\sqrt{E}\cdot L/\sigma)$ accumulation can be achieved by a time-independent smooth dissipative loss with \emph{uniform} pairwise sensitivity $\sup_{w, z, z' \in \Z}\|\nabla f(w; z) - \nabla f(w; z')\|_2 \le 2L$ across the entire data universe $\Z$ (as in Theorem~\ref{thm:double-well}).
+    \item \emph{Fixed small dimension and finite-time privacy under $\mu$-PL (Part~2):} Determining whether fixed small dimension $d \ge 2$ admits a $\operatorname{poly}(\beta/\mu_\pl)$ LSI/Poincar\'e constant under $\mu$-PL, and whether \emph{finite-time} hidden-state DP-SGD under $\mu$-PL can exhibit a super-polynomial separation before mixing.
+\end{enumerate}
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{AC25}
+J.~M. Altschuler and S.~Chewi.
+Shifted composition I: Harnack and reverse transport inequalities.
+\emph{arXiv:2501.04134}, 2025.
+
+\bibitem{AT22}
+J.~M. Altschuler and K.~Talwar.
+Privacy of noisy stochastic gradient descent: More iterations without more privacy loss.
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem{AT23}
+J.~M. Altschuler and K.~Talwar.
+Resolving the mixing time of the Langevin algorithm to its stationary distribution for log-concave sampling.
+In \emph{Conference on Learning Theory (COLT)}, 2023. (arXiv:2210.08448.)
+
+\bibitem{Ann24}
+M.~S.~M.~S. Annamalai.
+It's our loss: No privacy amplification for hidden state DP-SGD with non-convex loss.
+\emph{arXiv:2407.06496}, 2024.
+
+\bibitem{BG99}
+S.~G. Bobkov and F.~G\"otze.
+Exponential integrability and transportation cost related to logarithmic Sobolev inequalities.
+\emph{Journal of Functional Analysis}, 163(1):1--28, 1999.
+
+\bibitem{BSA24}
+J.~Bok, W.~J. Su, and J.~M. Altschuler.
+Shifted interpolation for differential privacy.
+In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem{CS24lyapunov}
+A.~Y. Chen and K.~Sridharan.
+Optimization, isoperimetric inequalities, and sampling via Lyapunov potentials.
+\emph{arXiv:2410.02979}, 2024.
+
+\bibitem{CS24ballistic}
+S.~Chewi and A.~J. Stromme.
+The ballistic limit of the log-Sobolev constant equals the Polyak--\L{}ojasiewicz constant.
+\emph{arXiv:2411.11415}, 2024.
+
+\bibitem{CL25}
+E.~Chien and P.~Li.
+Convergent privacy loss of noisy-SGD without convexity and smoothness.
+\emph{arXiv:2410.01068}, 2025.
+
+\bibitem{CYS21}
+R.~Chourasia, J.~Ye, and R.~Shokri.
+Differential privacy dynamics of Langevin diffusion and noisy gradient descent.
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+
+\bibitem{FMTT18}
+V.~Feldman, I.~Mironov, K.~Talwar, and A.~Thakurta.
+Privacy amplification by iteration.
+In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 521--532, 2018.
+
+\bibitem{KR24}
+W.~Kong and M.~Ribero.
+Privacy of the last iterate in cyclically-sampled DP-SGD on nonconvex composite losses.
+\emph{arXiv:2407.05237}, 2024.
+
+\bibitem{Mir17}
+I.~Mironov.
+R\'enyi differential privacy.
+In \emph{IEEE Computer Security Foundations Symposium (CSF)}, pages 263--275, 2017.
+
+\bibitem{Muc72}
+B.~Muckenhoupt.
+Hardy's inequality with weights.
+\emph{Studia Mathematica}, 44(1):31--38, 1972.
+
+\bibitem{YS22}
+J.~Ye and R.~Shokri.
+Differentially private learning needs hidden state (or much faster convergence).
+In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\end{thebibliography}
+}
+
+\end{document}

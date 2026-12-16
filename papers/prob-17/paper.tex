@@ -1,0 +1,743 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{fact}[theorem]{Fact}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Algorithm box style
+\newtcolorbox{algbox}[2][]{
+  enhanced,
+  breakable,
+  colback=gray!4,
+  colframe=black!65,
+  boxrule=0.6pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  fonttitle=\bfseries\small,
+  coltitle=black,
+  colbacktitle=gray!14,
+  title={#2},
+  #1
+}
+
+% Standard cryptographic & mathematical macros
+\newcommand{\OT}{\mathsf{OT}}
+\newcommand{\KA}{\mathsf{KA}}
+\newcommand{\AWEC}{\mathsf{AWEC}}
+\newcommand{\WEC}{\mathsf{WEC}}
+\newcommand{\DP}{\mathsf{DP}}
+\newcommand{\CDP}{\mathsf{CDP}}
+\newcommand{\PPT}{\mathsf{PPT}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\DLap}{\mathrm{DLap}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Hyp}{\mathrm{Hypergeometric}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Supp}{\mathrm{Supp}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
+\newcommand{\alg}[1]{\mathsf{#1}}
+\newcommand{\cC}{\mathcal{C}}
+
+\title{\textbf{From $n^{1/6}$ to $n^{1/4}$: Tightened Oblivious Transfer Bounds and a Perturbed-Reveal Barrier for Two-Party CDP Inner Product}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We tighten the cryptographic lower bound for two-party computationally differentially private ($\CDP$) inner-product protocols over $\{-1,1\}^n \times \{-1,1\}^n$ and establish a matching barrier for the current reduction paradigm.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Oblivious Transfer from $O_\eps(n^{1/4})$-Error $\CDP$ Inner Product.}
+  We prove that any two-party $(\eps,\delta)$-$\CDP$ protocol estimating $\ip{x}{y}$ to within additive error $\ell \le e^{-c_1'\eps} c_2'\, n^{1/4}$ (for $\eps \le \log^{0.9} n$, $\delta \le \frac{1}{3n}$, and confidence $0.999$) implies Oblivious Transfer ($\OT$). This improves the error threshold of Haitner, Mazor, Silbak, Tsfadia, and Yan (CRYPTO 2025) from $O_\eps(n^{1/6})$ to $O_\eps(n^{1/4})$---a gain of $n^{1/12}$ with no polylogarithmic loss, no added non-uniformity, and no modification to their Approximate Weak Erasure Channel ($\AWEC$) protocol or Wullschleger amplification pipeline.
+
+  \item \textbf{Variance-Only Randomized-Threshold Predictor.}
+  We replace the fixed-threshold single-coordinate predictor of Haitner et al.\ (which incurred an $O(1/(\gamma^2 n))$ Markov tail loss, forcing $k^3 \ll n$) with a four-line, $\gamma$-oblivious, uniform $\PPT$ \emph{Randomized-Threshold Predictor} making $6n$ oracle calls. Combining an exact rational threshold on the $1/s$-grid with the Boolean-cube Parseval identity, Cauchy--Schwarz, and Jensen's inequality eliminates all Hoeffding bounds and $\log n$ factors, achieving false-guess probability at most $\frac{3}{2\sqrt{n}}$ and hit probability at least $2\gamma - \frac{5}{2\sqrt{n}}$.
+
+  \item \textbf{Matching Tightness and Perturbed-Reveal Barrier.}
+  We prove via a non-asymptotic Fej\'er-kernel argument that our single-coordinate prediction threshold $\gamma = \Theta(e^\eps/\sqrt{n})$ is tight up to constants for $\eps = O(1)$ (for all $\eps > 0$ and all $n \ge 1$). We then construct a pure $(\eps,0)$-$\DP$, $(\ell, 0.999)$-accurate inner-product channel $\cC_{\mathrm{priv,asym}}(\ell)$ on which \emph{every} single-call perturbed-reveal $\AWEC$ protocol (including Protocol~6.1 of Haitner et al.\ and adaptive generalizations) satisfies $p + q \ge 1 - \eta$ once $\ell = \Omega_\eta(n^{1/4}/\sqrt{\eps})$, failing every fixed constant $\AWEC$ target with $p+q < 1$. Because $\cC_{\mathrm{priv,asym}}(\ell)$ itself trivially yields $\OT$ directly from Alice's private noisy view, this is specifically a barrier for the perturbed-reveal $\AWEC$ proof strategy, leaving the cryptographic complexity of two-party $\CDP$ inner product in $[n^{1/4}, o_\eps(\sqrt{n}))$ open.
+\end{enumerate}
+\end{abstract}
+
+%=============================================================================
+\section{Introduction}
+\label{sec:intro}
+%=============================================================================
+
+Understanding the cryptographic complexity of two-party differentially private computation is a central question at the intersection of privacy and cryptography. For the inner-product functionality $\ip{x}{y} = \sum_{i=1}^n x_i y_i$ on $x, y \in \{-1, 1\}^n$, a sharp gap separates what is achievable information-theoretically from what is achievable computationally:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Information-theoretic limit.} McGregor et al.~\cite{MMPRTV10} proved that every information-theoretically $(\eps,\delta)$-$\DP$ two-party protocol for inner product incurs additive error $\Omega\!\left(\frac{\sqrt{n}}{e^\eps \log n}\right)$, whereas with Oblivious Transfer ($\OT$) one can run the central Laplace mechanism~\cite{DMNS06} inside secure two-party computation~\cite{GMW87,Kil88} and achieve error $O(1/\eps)$.
+  \item \textbf{Key Agreement ($\KA$) threshold.} Haitner, Mazor, Silbak, and Tsfadia~\cite{HMST22} showed that \emph{any} $(\eps,\delta)$-$\CDP$~\cite{MPRV09} two-party inner-product protocol with additive error $o_\eps(\sqrt{n})$ implies Key Agreement ($\KA$), tightly matching the information-theoretic barrier up to subpolynomial factors.
+  \item \textbf{Oblivious Transfer ($\OT$) threshold.} More recently, Haitner, Mazor, Silbak, Tsfadia, and Yan~\cite{HMSTY25} proved that any $(\eps,\delta)$-$\CDP$ inner-product protocol with additive error $O_\eps(n^{1/6})$ implies Oblivious Transfer ($\OT$). Their construction builds an Approximate Weak Erasure Channel ($\AWEC$) (Protocol~6.1 of~\cite{HMSTY25}) and compiles it into semi-honest $\OT$ via Goldreich--Levin rounding and Wullschleger's amplification theorem~\cite{Wul09}, and thence into maliciously secure $\OT$~\cite{GMW87,IL89}.
+\end{itemize}
+
+This left open the wide error regime $[n^{1/6}, o_\eps(\sqrt{n}))$: does every $o_\eps(\sqrt{n})$-error $\CDP$ inner-product protocol imply $\OT$, or does a weaker primitive such as $\KA$ suffice above some polynomial error scale?
+
+\subsection{Our Contributions}
+
+We narrow this gap from $[n^{1/6}, o_\eps(\sqrt{n}))$ to $[n^{1/4}, o_\eps(\sqrt{n}))$ and prove that $n^{1/4}$ is the exact limit of the perturbed-reveal $\AWEC$ paradigm of~\cite{HMSTY25}. Table~\ref{tab:summary} summarizes the resulting landscape.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Regime / Component} & \textbf{Prior Work} & \textbf{This Work} \\
+\midrule
+IT-$(\eps,\delta)$-$\DP$ lower bound & $\Omega\!\left(\frac{\sqrt{n}}{e^\eps \log n}\right)$~\cite{MMPRTV10} & Unchanged \\
+Implies Key Agreement ($\KA$) & $o_\eps(\sqrt{n})$~\cite{HMST22} & Unchanged \\
+Single-bit predictor (Lemma~6.3) & Err $O\!\left(\frac{1}{\gamma^2 n}\right)$, Hit $\Omega(\gamma) - O\!\left(\frac{1}{\gamma^2 n}\right)$\newline $\implies \gamma \gg (e^\eps/n)^{1/3}$ & \textbf{Thm.~\ref{thm:predictor}:} Err $\le \frac{3}{2\sqrt{n}}$, Hit $\ge 2\gamma - \frac{5}{2\sqrt{n}}$\newline $\implies \gamma \gg e^\eps/\sqrt{n}$ (tight for $\eps = O(1)$, Thm.~\ref{thm:tight-pred}) \\
+Max hidden erasure flips $k$ & $k \le c\,(e^{-\eps} n)^{1/3}$~\cite{HMSTY25} & $k \le \frac{1}{5000} e^{-\eps} \sqrt{n}$ (tight for Prot.~6.1, $\eps = O(1)$) \\
+Implies Oblivious Transfer ($\OT$) & $\ell \le e^{-c_1\eps} c_2\, n^{1/6}$~\cite{HMSTY25} & \textbf{Thm.~\ref{thm:ot}:} $\ell \le e^{-c_1'\eps} c_2'\, n^{1/4}$ ($+n^{1/12}$, log-free) \\
+Barrier for Protocol~6.1 class & None & \textbf{Thm.~\ref{thm:barrier}:} $p+q \ge 1-\eta$ at $\ell = \Omega_\eta(n^{1/4}/\sqrt{\eps})$ \\
+Remaining open $\OT$ gap & $[n^{1/6},\, o_\eps(\sqrt{n}))$ & $[n^{1/4},\, o_\eps(\sqrt{n}))$ (open; $\KA$ separation open) \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of prior thresholds and our results for two-party $(\eps,\delta)$-$\CDP$ inner product over $\{-1,1\}^n \times \{-1,1\}^n$. In Theorem~\ref{thm:barrier}, the barrier channel $\cC_{\mathrm{priv,asym}}(\ell)$ itself yields $\OT$ directly via Alice's private noisy view, so the barrier applies specifically to the single-call perturbed-reveal $\AWEC$ reduction paradigm.}
+\label{tab:summary}
+\end{table}
+
+\paragraph{1. Variance-only Randomized-Threshold Predictor (Theorem~\ref{thm:predictor}).}
+We pinpoint the exact bottleneck behind the $n^{1/6}$ exponent in~\cite{HMSTY25}. In their $\AWEC$ protocol, Alice reveals $X_R$ for a random mask $R \leftarrow \{0,1\}^n$, and Bob either returns $Y_{-R}$ ($b=0$) or re-randomizes $k$ coordinates of $Y$ before sending $\widetilde{Y}_{-R}$ ($b=1$). Bob's security (``erasures erase'') forces $k = \Theta_\eps(\ell^2)$, so $\ell = O_\eps(\sqrt{k})$. Conversely, Alice's security (``erasures are hidden'') reduces via a $k$-step hybrid argument to predicting a single hidden bit $Z_I$ given oracle access to a distinguisher $F$ with single-coordinate advantage $\gamma = \frac{1}{2000k}$.
+
+To convert $F$ into a predictor $\alg{G}^F(I, Z_{-I}, W) \in \{-1,1,\bot\}$,~\cite{HMSTY25} estimated
+\[
+  \mu_t^b := \E_{R \mid R_i = 1}[F(R, z_R^b, w)] \quad (b \in \{-1,1\}),
+  \qquad
+  \mu_t^* := \E_{R \mid R_i = 0}[F(R, z_R, w)],
+\]
+and compared $|\tilde{\mu}^b - \tilde{\mu}^*|$ against a \emph{single fixed threshold} $\gamma/4$. Bounding the conditioning drift $\Delta(t) := |\mu_t^{z_i} - \mu_t^*|$ via Markov's inequality on $\E[\Delta^2] \le 1/n$ yielded false-guess probability $O(1/(\gamma^2 n)) = O(k^2/n)$, while the hit probability was $\Omega(\gamma) = \Omega(1/k)$. Balancing $\Omega(1/k) > e^\eps \cdot O(k^2/n)$ forced $k^3 \ll e^{-\eps} n$, capping $\ell = O_\eps(\sqrt{k}) = O_\eps(n^{1/6})$.
+
+We show that replacing the fixed threshold with an \emph{exact randomized threshold} on the $1/s$-grid eliminates the Markov blowup entirely. Specifically, given any sample count $s \in \N$, our uniform $\PPT$ predictor $\alg{G}_s^F$ computes $s$-sample empirical averages $\tilde{\mu}^1, \tilde{\mu}^{-1}, \tilde{\mu}^*$ (using $3s$ oracle calls total, completely oblivious to $\gamma$), sets $\tilde{\Delta}^b := |\tilde{\mu}^b - \tilde{\mu}^*|$, samples $J \leftarrow \{0, \dots, s-1\}$, sets $U := (J + 1/2)/s$, and outputs $b \in \{-1,1\}$ if $\tilde{\Delta}^b < U < \tilde{\Delta}^{-b}$ (and $\bot$ otherwise). Because $\tilde{\Delta}^b \in \{0, 1/s, \dots, 1\}$, this triggers $b$ with \emph{exact} probability $\max(0, \tilde{\Delta}^{-b} - \tilde{\Delta}^b)$ with zero discretization error. Combining three elementary tools---the Boolean-cube Parseval identity ($\E[\Delta] \le 1/\sqrt{n}$), Cauchy--Schwarz on the sampling variance ($\Var(\tilde{\mu}^{z_i} - \tilde{\mu}^*) \le \frac{1}{2s}$), and Jensen's inequality on $|\cdot|$---yields (with $s = 2n$, i.e., $6n$ oracle calls):
+\[
+  \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = -Z_I\bigr] \le \frac{3}{2\sqrt{n}},
+  \qquad
+  \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = Z_I\bigr] \ge 2\gamma - \frac{5}{2\sqrt{n}}.
+\]
+Not only does this make the false-guess probability $O(1/\sqrt{n})$ completely independent of $\gamma$, it removes all Hoeffding bounds, grid-size tuning, $\gamma$-dependence, and $\log n$ factors in both the error bound and query complexity.
+
+\paragraph{2. Oblivious Transfer up to $O_\eps(n^{1/4})$ (Theorem~\ref{thm:ot}).}
+Plugging Theorem~\ref{thm:predictor} directly into Section~6.1 of~\cite{HMSTY25} raises the maximum number of hidden erasure flips from $k \ll (e^{-\eps} n)^{1/3}$ to $k \le \frac{1}{5000} e^{-\eps} \sqrt{n}$. Combining this with Section~6.2's constraint $k = \lfloor e^{\lambda_1 \eps} \lambda_2 \ell^2 \rfloor$ yields $\OT$ whenever
+\[
+  \ell \le e^{-\frac{\lambda_1 + 1}{2}\eps} \frac{1}{\sqrt{5000\,\lambda_2}}\, n^{1/4},
+\]
+with explicit constants $(c_1', c_2')$ directly determined by~\cite{HMSTY25}'s Section~6.2 constants $(\lambda_1, \lambda_2)$. We also tighten the collision step in~\cite{HMSTY25} (their Eq.~(14)) with an unconditional union bound that avoids assuming independence between collision and prediction events.
+
+\paragraph{3. Matching Tightness and Perturbed-Reveal Barrier (Theorems~\ref{thm:tight-pred} and~\ref{thm:barrier}).}
+Can the same $\AWEC$ reduction push past $n^{1/4}$? We prove that the answer is no:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Tightness of Theorem~\ref{thm:predictor} (Theorem~\ref{thm:tight-pred}).} For \emph{every} $\eps > 0$ and \emph{every} $n \ge 1$, the pure $(\eps,0)$-$\DP$ Laplace mechanism $W = Y + \Lap(2/\eps)^{\otimes n}$ admits an efficient distinguisher with single-coordinate advantage strictly exceeding $\min\!\left(\frac{1}{10}, \frac{\eps}{20\sqrt{n}}\right)$. Our proof uses a six-line non-asymptotic Fej\'er-kernel calculation, avoiding asymptotic Local CLT appeals. Thus Theorem~\ref{thm:predictor}'s $\gamma = \Theta(e^\eps/\sqrt{n})$ threshold is tight up to constants for $\eps = O(1)$ (the $e^\eps$ vs.\ $\eps$ scaling for growing $\eps$ is not matched).
+  \item \textbf{$n^{1/4}$ barrier for single-call perturbed-reveal $\AWEC$ (Theorem~\ref{thm:barrier}).} We construct a pure $(\eps,0)$-$\DP$, $(\ell, 0.999)$-accurate inner-product channel $\cC_{\mathrm{priv,asym}}(\ell)$ (with a finite-precision $\PPT$ $(\eps, \negl(\kappa))$-$\CDP$ realization from $\OT$ via truncated discrete Laplace noise) on which \emph{every} single-call perturbed-reveal protocol---where Alice samples $R$ independently of the channel outputs and sends $(R, X_R)$, Bob sends $Y_{-R}$ when $b=0$ and an arbitrary adaptive $\widetilde{Y}_{-R} \in \{-1,1\}^{|-R|}$ when $b=1$, and Alice outputs $\ip{X_{-R}}{\widehat{Y}_{-R}}$---admits efficient attackers achieving $p + q \ge 1 - \eta$ whenever $\ell = \Omega_\eta(n^{1/4}/\sqrt{\eps})$. Consequently, every protocol in this class fails every fixed constant $\AWEC$ target $(\alpha, p, q)$ with $p + q < 1$ (including~\cite{HMSTY25}'s $(0.001, 0.001, 0.001)$ and any target satisfying Wullschleger's amplification condition).
+\end{itemize}
+
+\begin{remark}[Scope of the barrier and status of the remaining gap]
+\label{rem:scope-intro}
+The channel $\cC_{\mathrm{priv,asym}}(\ell)$ of Theorem~\ref{thm:barrier} hands Alice a private noisy copy $U_1 = Y + \Lap(4/\eps)^{\otimes n}$ of Bob's input $Y$, so $(Y, U_1)$ already forms a noisy channel that trivially yields $\OT$ without using the inner-product estimate at all. Theorem~\ref{thm:barrier} is therefore a barrier specifically for the \emph{single-call perturbed-reveal $\AWEC$ reduction strategy}, showing that Protocol~6.1 and its adaptive variants are exhausted at $n^{1/4}$ (matching Theorem~\ref{thm:ot} up to constants for $\eps = O(1)$), rather than a complexity-theoretic barrier against closing $[n^{1/4}, o_\eps(\sqrt{n}))$. Whether $\KA$ (or an intermediate primitive) suffices anywhere in $[n^{1/4}, o_\eps(\sqrt{n}))$, or whether all $o_\eps(\sqrt{n})$-error $\CDP$ inner-product protocols imply $\OT$, remains open; no black-box separation from $\KA$ is currently known.
+\end{remark}
+
+%=============================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+%=============================================================================
+
+\paragraph{Notation.}
+For $n \in \N$, let $[n] := \{1, \dots, n\}$. We write $x \leftarrow \mathcal{D}$ for sampling $x$ from distribution $\mathcal{D}$, and $x \leftarrow S$ for uniform sampling from a finite set $S$. For $z \in \{-1, 1\}^n$ and $r \in \{0, 1\}^n$, let $|r| := \sum_{j=1}^n r_j$, let $z_r := (z_j)_{j : r_j = 1} \in \{-1, 1\}^{|r|}$ be the restriction of $z$ to the support of $r$, and let $z_{-r} := z_{\mathbf{1} - r}$ where $\mathbf{1} := 1^n$. For $i \in [n]$ and $b \in \{-1, 1\}$, we write $z_{-i} := (z_1, \dots, z_{i-1}, z_{i+1}, \dots, z_n)$, $z^b := (z_1, \dots, z_{i-1}, b, z_{i+1}, \dots, z_n)$ (when $i$ is clear from context), and $z^{(i)} := z^{-z_i}$ for $z$ with coordinate $i$ flipped. The inner product is $\ip{x}{y} := \sum_{j=1}^n x_j y_j$. For $b > 0$, $\Lap(b)$ denotes the continuous Laplace distribution with density $\frac{1}{2b} e^{-|x|/b}$ (mean $0$, variance $2b^2$, and $\Pr[|L| > t] = e^{-t/b}$ for $t \ge 0$). For $q \in (0, 1)$, $\DLap(q)$ denotes the discrete Laplace distribution on $\Z$ with mass function $\Pr[Z = k] = \frac{1-q}{1+q} q^{|k|}$.
+
+\paragraph{Two-party DP channels, CDP protocols, and inner-product accuracy.}
+We adopt the definitions of~\cite{HMSTY25}. A \emph{uniform inner-product channel} $\cC = ((X, U), (Y, V))$ outputs independent uniform inputs $X, Y \leftarrow \{-1, 1\}^n$ together with Alice's view $U$ and Bob's view $V$, where Bob's view contains an estimate $z = \mathrm{out}(V) \in \R$. The channel $\cC$ is \emph{$(\ell, \beta)$-accurate} if $\Pr[|\mathrm{out}(V) - \ip{X}{Y}| \le \ell] \ge \beta$. It is \emph{information-theoretically $(\eps, \delta)$-$\DP$} if $U$ (resp.\ $V$) is $(\eps, \delta)$-differentially private as a function of $Y$ for every fixed $x \in \{-1, 1\}^n$ (resp.\ as a function of $X$ for every fixed $y \in \{-1, 1\}^n$) with respect to neighboring inputs differing in one coordinate. Analogously, a two-party $\PPT$ protocol $\Psi$ is \emph{$(\eps, \delta)$-$\CDP$} (IND-CDP~\cite{MPRV09}) if no non-uniform $\PPT$ distinguisher can distinguish Alice's view on neighboring $y, y' \in \{-1, 1\}^n$ (for any fixed $x$) beyond the $(\eps, \delta)$-$\DP$ threshold, and symmetrically for Bob's view.
+
+We use the single-coordinate prediction characterization of DP/CDP from~\cite{HMSTY25}:
+
+\begin{fact}[{\cite[Propositions~4.4 and~4.5]{HMSTY25}}]
+\label{fact:dp-pred}
+Let $\cC = ((X, U), (Y, V))$ be a uniform $(\eps, \delta)$-$\DP$ channel (resp.\ let $\Psi$ be an $(\eps, \delta)$-$\CDP$ protocol generating views $U, V$ on uniform $X, Y \leftarrow \{-1,1\}^n$). Then for every randomized algorithm (resp.\ every $\PPT$ algorithm) $\alg{P} : [n] \times \{-1,1\}^{n-1} \times \{0,1\}^* \to \{-1, 1, \bot\}$, letting $Y_i^* := \alg{P}(i, Y_{-i}, X, U)$,
+\[
+  \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = Y_i]\bigr]
+  \le e^\eps \cdot \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = -Y_i]\bigr] + \delta,
+\]
+and symmetrically for predicting $X_i$ from $(i, X_{-i}, Y, V)$.
+\end{fact}
+
+\paragraph{Approximate Weak Erasure Channels and Protocol~6.1 of~\cite{HMSTY25}.}
+An \emph{$(\ell, \alpha, p, q)$-$\AWEC$} is a two-party protocol outputting $O_A \in \R$ to Alice and $O_B \in \R \cup \{\bot\}$ to Bob (with erasure event $O_B = \bot$ occurring with probability $1/2$) satisfying:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{Accuracy:} $\Pr[|O_A - O_B| > \ell \mid O_B \neq \bot] \le \alpha$.
+  \item \emph{Alice's security (hidden erasures):} Every (resp.\ $\PPT$) adversary $\alg{A}$ distinguishes Alice's view conditioned on $O_B \neq \bot$ from Alice's view conditioned on $O_B = \bot$ with advantage at most $p$.
+  \item \emph{Bob's security (erasures erase):} Every (resp.\ $\PPT$) adversary $\alg{B}$ given Bob's view $V_B$ conditioned on $O_B = \bot$ satisfies $\Pr[|\alg{B}(V_B) - O_A| \le 1000\ell \mid O_B = \bot] \le q$.
+\end{enumerate}
+
+In~\cite{HMSTY25}, Lemma~4.14, Appendix~B, and Wullschleger's amplification theorems~\cite{Wul09} (Theorems~4.18 and~4.19 of~\cite{HMSTY25}) establish that for every $\ell > 0$, any $(\ell, 0.001, 0.001, 0.001)$-$\AWEC$ compiles in black-box $\PPT$ into a semi-honest $\OT$ protocol (statistically secure if the $\AWEC$ is IT-secure, and computationally secure if the $\AWEC$ is computationally secure). Protocol~6.1 of~\cite{HMSTY25}, parameterized by an integer erasure count $k \in [n]$, invokes the channel/protocol once on uniform $X, Y \leftarrow \{-1, 1\}^n$ to obtain $(U, V)$ with $z = \mathrm{out}(V)$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item Alice samples $R \leftarrow \{0, 1\}^n$ and sends $(R, X_R)$ to Bob.
+  \item Bob samples $b \leftarrow \{0, 1\}$. If $b = 0$, Bob sends $\widehat{Y}_{-R} := Y_{-R}$ and outputs $O_B := z - \ip{X_R}{Y_R}$. If $b = 1$, Bob samples $I_1, \dots, I_k \leftarrow [n]$ independently, re-randomizes $Y$ independently at coordinates $\{I_1, \dots, I_k\}$ to obtain $\widetilde{Y}$, sends $\widehat{Y}_{-R} := \widetilde{Y}_{-R}$, and outputs $O_B := \bot$.
+  \item Alice outputs $O_A := \ip{X_{-R}}{\widehat{Y}_{-R}}$.
+\end{enumerate}
+
+%=============================================================================
+\section{Randomized-Threshold Single-Coordinate Predictor}
+\label{sec:predictor}
+%=============================================================================
+
+We now present our strengthened single-coordinate predictor, replacing Lemma~6.3 of~\cite{HMSTY25}. Notably, our algorithm $\alg{G}_s^F$ does not take the distinguishing advantage $\gamma$ as input, makes exactly $3s$ oracle calls to $F$, and requires no concentration inequalities or discretization slack in its analysis.
+
+\begin{algbox}{Algorithm 1: Randomized-Threshold Predictor $\alg{G}_s^F(i, z_{-i}, w)$}
+\small
+\textbf{Parameters:} Dimension $n \in \N$, sample count $s \in \N$ (default $s := 2n$).\\
+\textbf{Oracle:} Possibly randomized function $F : \{0, 1\}^n \times \{-1, 1\}^{\le n} \times \{0, 1\}^* \to \{0, 1\}$.\\
+\textbf{Input:} Coordinate $i \in [n]$, partial string $z_{-i} \in \{-1, 1\}^{n-1}$, auxiliary string $w \in \{0, 1\}^*$.\\
+\textbf{Output:} A guess in $\{-1, 1, \bot\}$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item For each $b \in \{-1, 1\}$, let $z^b := (z_1, \dots, z_{i-1}, b, z_{i+1}, \dots, z_n)$. Sample $r_1^{(b)}, \dots, r_s^{(b)} \leftarrow \{r \in \{0, 1\}^n : r_i = 1\}$ independently and compute
+  \[
+    \tilde{\mu}^b := \frac{1}{s} \sum_{\ell=1}^{s} F\bigl(r_\ell^{(b)},\, z^b_{r_\ell^{(b)}},\, w\bigr),
+  \]
+  using fresh internal coins of $F$ on each oracle call.
+  \item Sample $r_1^*, \dots, r_s^* \leftarrow \{r \in \{0, 1\}^n : r_i = 0\}$ independently and compute
+  \[
+    \tilde{\mu}^* := \frac{1}{s} \sum_{\ell=1}^{s} F\bigl(r_\ell^*,\, z^1_{r_\ell^*},\, w\bigr),
+  \]
+  using fresh internal coins of $F$ on each call. (Since $r_{\ell, i}^* = 0$, $z^1_{r_\ell^*} = z^{-1}_{r_\ell^*}$ does not depend on $z_i$.)
+  \item For each $b \in \{-1, 1\}$, set $\tilde{\Delta}^b := |\tilde{\mu}^b - \tilde{\mu}^*| \in \{0, \frac{1}{s}, \dots, 1\}$.
+  \item Sample $J \leftarrow \{0, 1, \dots, s - 1\}$ uniformly and set $U := (J + \frac{1}{2})/s$. If there exists $b \in \{-1, 1\}$ such that $\tilde{\Delta}^b < U < \tilde{\Delta}^{-b}$, output $b$; otherwise output $\bot$.
+\end{enumerate}
+\end{algbox}
+
+\begin{theorem}[Randomized-Threshold Single-Coordinate Predictor]
+\label{thm:predictor}
+For every $n, s \in \N$, Algorithm~1 ($\alg{G}_s^F$) is a uniform randomized oracle-aided algorithm running in time $\mathrm{poly}(n, s)$ and making exactly $3s$ oracle calls to $F$ (oblivious to $\gamma$) such that the following holds.
+
+Let $(Z, W) \in \{-1, 1\}^n \times \{0, 1\}^*$ be arbitrarily jointly distributed random variables, let $R \leftarrow \{0, 1\}^n$ and $I \leftarrow [n]$ be sampled uniformly and independently of $(Z, W)$ and of each other, let $\gamma \ge 0$, and let $F : \{0, 1\}^n \times \{-1, 1\}^{\le n} \times \{0, 1\}^* \to \{0, 1\}$ be any (possibly randomized) function satisfying
+\begin{equation}
+  \label{eq:dist-adv}
+  \left|\E\bigl[F(R, Z_R, W) - F(R, Z_R^{(I)}, W)\bigr]\right| \ge \gamma.
+\end{equation}
+Then:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $\displaystyle \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = -Z_I\bigr] \le \frac{1}{\sqrt{n}} + \frac{1}{\sqrt{2s}}$,
+  \item $\displaystyle \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = Z_I\bigr] \ge 2\gamma - \frac{2}{\sqrt{n}} - \frac{1}{\sqrt{2s}}$.
+\end{enumerate}
+In particular, setting $s := 2n$ yields a uniform $\PPT$ algorithm $\alg{G}_{2n}^F$ making exactly $6n$ oracle calls such that
+\[
+  \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = -Z_I\bigr] \le \frac{3}{2\sqrt{n}}
+  \qquad\text{and}\qquad
+  \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = Z_I\bigr] \ge 2\gamma - \frac{5}{2\sqrt{n}}.
+\]
+\end{theorem}
+
+\begin{proof}
+Observe first that $\alg{G}_s^F$ never reads $z_i$, that the two branches $\tilde{\Delta}^1 < U < \tilde{\Delta}^{-1}$ and $\tilde{\Delta}^{-1} < U < \tilde{\Delta}^1$ in Step~4 are mutually exclusive, and that $\alg{G}_s^F$ makes exactly $3s$ oracle calls. For any triplet $t = (i, z, w) \in [n] \times \{-1, 1\}^n \times \{0, 1\}^*$, define the conditional expectations
+\[
+  \mu_t^b := \E_{R \mid R_i = 1,\, F}\bigl[F(R, z_R^b, w)\bigr] \quad (b \in \{-1, 1\}),
+  \qquad
+  \mu_t^* := \E_{R \mid R_i = 0,\, F}\bigl[F(R, z_R, w)\bigr],
+\]
+the signal gap $D(t) := |\mu_t^{z_i} - \mu_t^{-z_i}| \in [0, 1]$, and the conditioning drift $\Delta(t) := |\mu_t^{z_i} - \mu_t^*| \in [0, 1]$.
+
+\paragraph{Step 1: Parseval bound on $\E[\Delta]$.}
+Fix any $(z, w) \in \Supp(Z, W)$ and define $g_{z,w} : \{0, 1\}^n \to [0, 1]$ by $g_{z,w}(r) := \E_F[F(r, z_r, w)]$. Under the orthonormal Fourier basis $\chi_S(r) := \prod_{j \in S} (2r_j - 1)$ on $\{0, 1\}^n$, the degree-$1$ Fourier coefficient at coordinate $i \in [n]$ is
+\[
+  \widehat{g}_{z,w}(\{i\})
+  = \E_R\bigl[g_{z,w}(R)(2R_i - 1)\bigr]
+  = \frac{1}{2}\E[g_{z,w}(R) \mid R_i = 1] - \frac{1}{2}\E[g_{z,w}(R) \mid R_i = 0]
+  = \frac{1}{2}\bigl(\mu_{i,z,w}^{z_i} - \mu_{i,z,w}^*\bigr).
+\]
+Since $g_{z,w}(r) \in [0, 1]$ implies $g_{z,w}(r)^2 \le g_{z,w}(r)$, Parseval's identity gives
+\[
+  \sum_{i=1}^n \widehat{g}_{z,w}(\{i\})^2
+  \le \sum_{S \neq \emptyset} \widehat{g}_{z,w}(S)^2
+  = \Var_R\bigl(g_{z,w}(R)\bigr)
+  \le \E_R[g_{z,w}(R)] - \E_R[g_{z,w}(R)]^2
+  \le \frac{1}{4}.
+\]
+Hence $\E_{i \leftarrow [n]}[\Delta(i, z, w)^2] = \frac{4}{n}\sum_{i=1}^n \widehat{g}_{z,w}(\{i\})^2 \le \frac{1}{n}$ for every fixed $(z, w)$. Averaging over $(Z, W)$ (using independence of $I$ from $(Z, W)$) and applying Cauchy--Schwarz yields
+\begin{equation}
+  \label{eq:parseval-drift}
+  \E_{t \leftarrow (I, Z, W)}[\Delta(t)]
+  \le \sqrt{\E_{t \leftarrow (I, Z, W)}[\Delta(t)^2]}
+  \le \frac{1}{\sqrt{n}}.
+\end{equation}
+
+\paragraph{Step 2: First-moment lower bound on $\E[D]$.}
+Conditioning~\eqref{eq:dist-adv} on $R_I \in \{0, 1\}$ (uniform and independent of $(I, Z, W)$) and noting that $Z_R = Z_R^{(I)}$ identically whenever $R_I = 0$, we obtain
+\begin{equation}
+  \label{eq:signal-gap}
+  \gamma
+  \le \frac{1}{2}\left|\E_{I, Z, W}\bigl[\mu_{I, Z, W}^{Z_I} - \mu_{I, Z, W}^{-Z_I}\bigr]\right|
+  \le \frac{1}{2}\E_{t \leftarrow (I, Z, W)}[D(t)]
+  \implies
+  \E_{t \leftarrow (I, Z, W)}[D(t)] \ge 2\gamma.
+\end{equation}
+
+\paragraph{Step 3: Exact randomized-threshold probability and variance bound.}
+Fix $t = (i, z, w)$. Since $F$ is $\{0, 1\}$-valued, $s\tilde{\Delta}^1$ and $s\tilde{\Delta}^{-1}$ are integers in $\{0, 1, \dots, s\}$. For any $b \in \{-1, 1\}$ and any fixed realizations $\tilde{\Delta}^b = a/s$, $\tilde{\Delta}^{-b} = c/s$ with $a, c \in \{0, \dots, s\}$, the condition $\tilde{\Delta}^b < U < \tilde{\Delta}^{-b}$ is equivalent to $a \le J \le c - 1$, which holds for exactly $\max(0, c - a)$ choices of $J \in \{0, \dots, s-1\}$. Therefore, conditioned on $t$,
+\begin{equation}
+  \label{eq:exact-prob}
+  \Pr\bigl[\alg{G}_s^F(i, z_{-i}, w) = b \;\big|\; t\bigr]
+  = \E\bigl[\max(0,\, \tilde{\Delta}^{-b} - \tilde{\Delta}^b) \;\big|\; t\bigr].
+\end{equation}
+Next, conditioned on $t$, $\tilde{\mu}^{z_i}$ and $\tilde{\mu}^*$ are independent averages of $s$ i.i.d.\ $\{0, 1\}$-valued random variables with means $\mu_t^{z_i}$ and $\mu_t^*$, respectively. Because every $\{0,1\}$-valued variable has variance at most $1/4$,
+\[
+  \Var\bigl(\tilde{\mu}^{z_i} - \tilde{\mu}^* \;\big|\; t\bigr)
+  = \Var(\tilde{\mu}^{z_i} \mid t) + \Var(\tilde{\mu}^* \mid t)
+  \le \frac{1/4}{s} + \frac{1/4}{s} = \frac{1}{2s}.
+\]
+Writing $\xi_t := (\tilde{\mu}^{z_i} - \tilde{\mu}^*) - (\mu_t^{z_i} - \mu_t^*)$ (which has mean $0$ and second moment $\le \frac{1}{2s}$), the triangle inequality and Cauchy--Schwarz yield
+\begin{equation}
+  \label{eq:upper-delta-tilde}
+  \E\bigl[\tilde{\Delta}^{z_i} \;\big|\; t\bigr]
+  = \E\bigl[|(\mu_t^{z_i} - \mu_t^*) + \xi_t| \;\big|\; t\bigr]
+  \le \Delta(t) + \E[|\xi_t| \mid t]
+  \le \Delta(t) + \sqrt{\E[\xi_t^2 \mid t]}
+  \le \Delta(t) + \frac{1}{\sqrt{2s}}.
+\end{equation}
+Conversely, because $|\cdot|$ is convex and $\E[\tilde{\mu}^{-z_i} - \tilde{\mu}^* \mid t] = \mu_t^{-z_i} - \mu_t^*$, Jensen's inequality and the triangle inequality give
+\begin{equation}
+  \label{eq:lower-delta-tilde}
+  \E\bigl[\tilde{\Delta}^{-z_i} \;\big|\; t\bigr]
+  \ge \bigl|\E[\tilde{\mu}^{-z_i} - \tilde{\mu}^* \mid t]\bigr|
+  = |\mu_t^{-z_i} - \mu_t^*|
+  \ge |\mu_t^{z_i} - \mu_t^{-z_i}| - |\mu_t^{z_i} - \mu_t^*|
+  = D(t) - \Delta(t).
+\end{equation}
+
+\paragraph{Step 4: Completing Items 1 and 2.}
+For Item~1, using~\eqref{eq:exact-prob} with $b = -z_i$, the bound $\max(0, \tilde{\Delta}^{z_i} - \tilde{\Delta}^{-z_i}) \le \tilde{\Delta}^{z_i}$,~\eqref{eq:upper-delta-tilde}, and~\eqref{eq:parseval-drift}:
+\[
+  \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = -Z_I\bigr]
+  \le \E_t\bigl[\E[\tilde{\Delta}^{z_i} \mid t]\bigr]
+  \le \E_t[\Delta(t)] + \frac{1}{\sqrt{2s}}
+  \le \frac{1}{\sqrt{n}} + \frac{1}{\sqrt{2s}}.
+\]
+For Item~2, using~\eqref{eq:exact-prob} with $b = z_i$, the bound $\max(0, \tilde{\Delta}^{-z_i} - \tilde{\Delta}^{z_i}) \ge \tilde{\Delta}^{-z_i} - \tilde{\Delta}^{z_i}$,~\eqref{eq:upper-delta-tilde},~\eqref{eq:lower-delta-tilde},~\eqref{eq:parseval-drift}, and~\eqref{eq:signal-gap}:
+\begin{align*}
+  \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = Z_I\bigr]
+  &\ge \E_t\bigl[\E[\tilde{\Delta}^{-z_i} \mid t] - \E[\tilde{\Delta}^{z_i} \mid t]\bigr] \\
+  &\ge \E_t[D(t)] - 2\,\E_t[\Delta(t)] - \frac{1}{\sqrt{2s}}
+  \ge 2\gamma - \frac{2}{\sqrt{n}} - \frac{1}{\sqrt{2s}}.
+\end{align*}
+Setting $s = 2n$ yields $\frac{1}{\sqrt{2s}} = \frac{1}{2\sqrt{n}}$ and completes the proof.
+\end{proof}
+
+%=============================================================================
+\section{Oblivious Transfer from \texorpdfstring{$O_\eps(n^{1/4})$}{O\_eps(n\^{}\{1/4\})}-Error CDP Inner Product}
+\label{sec:ot}
+%=============================================================================
+
+We now substitute Theorem~\ref{thm:predictor} into the $\AWEC$ security analysis of~\cite{HMSTY25}, raising the error threshold for $\OT$ from $O_\eps(n^{1/6})$ to $O_\eps(n^{1/4})$ with explicit dependence on the universal constants $\lambda_1, \lambda_2 \ge 1$ from Bob's security analysis (Fact~6.7 / Eq.~(20) of~\cite{HMSTY25}).
+
+\begin{theorem}[Strengthening of {\cite[Theorems~5.1, 5.3, and Corollary~5.4]{HMSTY25}}]
+\label{thm:ot}
+Let $\lambda_1, \lambda_2 \ge 1$ be the universal constants from~\cite[Section~6.2]{HMSTY25}, and set
+\[
+  c_1' := \frac{\lambda_1 + 1}{2},
+  \qquad
+  c_2' := \frac{1}{\sqrt{5000\,\lambda_2}}.
+\]
+There exists a uniform oracle-aided $\PPT$ protocol $\Pi$ such that for all sufficiently large $n \in \N$ and parameters $\eps \le \log^{0.9} n$, $\delta \le \frac{1}{3n}$, and
+\[
+  \ell \le e^{-c_1' \eps} c_2'\, n^{1/4}:
+\]
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{(Information-theoretic channel)} If $\cC = ((X, U), (Y, V))$ is a uniform $(\eps, \delta)$-$\DP$ channel that is $(\ell, 0.999)$-accurate for inner product, then $\Pi^{\cC}$ is a statistically secure semi-honest $\OT$ protocol.
+  \item \emph{(Computational protocol)} If $\Psi$ is a two-party $(\eps, \delta)$-$\CDP$ protocol that is $(\ell, 0.999)$-accurate for inner product on $\{-1, 1\}^n \times \{-1, 1\}^n$, then $\Pi^{\Psi}$ is a computationally secure semi-honest $\OT$ protocol (and hence, via~\cite{GMW87,IL89}, implies maliciously secure $\OT$).
+\end{enumerate}
+\end{theorem}
+
+\begin{algbox}{Algorithm 2: Alice-Security Predictor $\tilde{\alg{A}}^{\alg{A}}(i, y_{-i}, x, u)$ (Drop-in for {\cite[Algorithm~6.4]{HMSTY25}})}
+\small
+\textbf{Parameters:} Dimension $n \in \N$, erasure count $k \in [n]$.\\
+\textbf{Oracle:} Alice-side erasure distinguisher $\alg{A}$ taking $(w, r', \hat{y}_{-r'}) \mapsto \{0, 1\}$.\\
+\textbf{Input:} Coordinate $i \in [n]$, partial input $y_{-i} \in \{-1, 1\}^{n-1}$, Alice's input $x \in \{-1, 1\}^n$ and view $u$.\\
+\textbf{Output:} A guess $y_i^* \in \{-1, 1, \bot\}$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item Sample $J \leftarrow [k]$ and $I_1, \dots, I_{J-1} \leftarrow [n]$ independently.
+  \item Form $z_{-i} \in \{-1, 1\}^{n-1}$ by copying $y_{-i}$ and independently resampling each coordinate in $\{I_1, \dots, I_{J-1}\} \setminus \{i\}$ uniformly from $\{-1, 1\}$.
+  \item Define $F(r, z_r, w) := \alg{A}(w, \mathbf{1} - r, z_r)$ and return $\alg{G}_{2n}^F\bigl(i,\, z_{-i},\, (x, u)\bigr)$ via Algorithm~1.
+\end{enumerate}
+\end{algbox}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ot}]
+For sufficiently large $n$ and every $\eps \le \log^{0.9} n$, we have $e^{-c_1'\eps} c_2'\, n^{1/4} = n^{1/4 - o(1)} \ge 1$. Since any $(\ell_0, 0.999)$-accurate protocol with $\ell_0 < 1$ is also $(1, 0.999)$-accurate, we may replace $\ell$ by $\max(\ell, 1)$ without loss of generality, so that $1 \le \ell \le e^{-c_1'\eps} c_2'\, n^{1/4}$.
+
+Let $\Gamma^{\cC}$ be Protocol~6.1 of~\cite{HMSTY25} instantiated with erasure parameter
+\[
+  k := \bigl\lfloor e^{\lambda_1 \eps} \lambda_2 \cdot \ell^2 \bigr\rfloor.
+\]
+By our choice of $c_1', c_2'$ and $\ell \ge 1$, we have
+\begin{equation}
+  \label{eq:k-range}
+  1 \le k \le e^{\lambda_1 \eps} \lambda_2 \cdot e^{-(\lambda_1 + 1)\eps} \frac{1}{5000\,\lambda_2} \sqrt{n}
+  = \frac{1}{5000} e^{-\eps} \sqrt{n}.
+\end{equation}
+In particular, $\sqrt{n} \ge 5000\, e^\eps \ge 5000$ and $k = o(n)$. We show that $\Gamma^{\cC}$ (resp.\ $\Gamma^{\Psi}$) implements an $(\ell, 0.001, 0.001, 0.001)$-$\AWEC$; the $\AWEC \to \WEC \to \OT$ compiler of~\cite[Lemma~4.14, Appendix~B, Theorems~4.18--4.19]{HMSTY25} (building on~\cite{Wul09}), which applies for every $\ell > 0$, then yields $\Pi$.
+
+\paragraph{Accuracy and Bob's security.}
+Both properties carry over verbatim from~\cite{HMSTY25}: Claim~6.2 gives $\Pr[|O_A - O_B| > \ell \mid O_B \neq \bot] \le 0.001$, and Section~6.2 (using Fact~6.7 / Eq.~(20) of~\cite{HMSTY25}, $k = \lfloor e^{\lambda_1\eps} \lambda_2 \ell^2 \rfloor = o(n)$, and $\delta \le \frac{1}{3n}$) guarantees $q \le 0.001$.
+
+\paragraph{Alice's security (improved via Theorem~\ref{thm:predictor}).}
+Suppose toward a contradiction that an adversary $\alg{A}$ (unbounded in Item~1, $\PPT$ in Item~2) distinguishes Alice's view under $b = 0$ from $b = 1$ with advantage strictly greater than $\frac{1}{1000}$. By the $k$-step hybrid argument of~\cite[Eqs.~(9)--(11)]{HMSTY25}, letting $J \leftarrow [k]$, $Z := \widetilde{Y}^{J-1}$ (obtained by re-randomizing $Y$ at $I_1, \dots, I_{J-1} \leftarrow [n]$), $I := I_J \leftarrow [n]$, $W := (X, U)$, and $F(r, z_r, w) := \alg{A}(w, \mathbf{1} - r, z_r) \in \{0, 1\}$, we have that $I$ is uniform in $[n]$ and independent of $(Z, W, R)$, and
+\[
+  \left|\E\bigl[F(R, Z_R, W) - F(R, Z_R^{(I)}, W)\bigr]\right| > \gamma := \frac{1}{2000\, k}.
+\]
+Consider the uniform $\PPT$ predictor $\tilde{\alg{A}}^{\alg{A}}$ in Algorithm~2 (which makes exactly $6n$ oracle calls to $\alg{A}$), and let $Y_i^* := \tilde{\alg{A}}^{\alg{A}}(i, Y_{-i}, X, U)$. Observe that on input $(I, Y_{-I}, X, U)$, the vector $z_{-I}$ constructed in Step~2 has the \emph{exact} marginal distribution of $(I, Z_{-I}, W)$ unconditionally (whether or not $I$ collides with $\{I_1, \dots, I_{J-1}\}$). Let $B$ be the no-collision event $I \notin \{I_1, \dots, I_{J-1}\}$. Then
+\[
+  \Pr[\neg B]
+  \le \frac{1}{k}\sum_{j=1}^{k} \frac{j - 1}{n}
+  = \frac{k - 1}{2n}
+  < \frac{k}{2n},
+\]
+and whenever $B$ holds we have $Z_I = Y_I$ identically. By unconditional union bounds against $\neg B$ (tightening~\cite[Eq.~(14)]{HMSTY25} without assuming independence between $B$ and prediction) and Theorem~\ref{thm:predictor} with $s = 2n$:
+\begin{align*}
+  \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = Y_i]\bigr]
+  &\ge \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = Z_I \;\land\; B\bigr]
+  \ge \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = Z_I\bigr] - \Pr[\neg B] \\
+  &> 2\gamma - \frac{5}{2\sqrt{n}} - \frac{k}{2n}, \\
+  \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = -Y_i]\bigr]
+  &\le \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = -Z_I\bigr] + \Pr[\neg B]
+  \le \frac{3}{2\sqrt{n}} + \frac{k}{2n}.
+\end{align*}
+From~\eqref{eq:k-range} we have $2\gamma = \frac{1}{1000k} \ge \frac{5 e^\eps}{\sqrt{n}}$, $\frac{k}{2n} \le \frac{e^{-\eps}}{10000\sqrt{n}}$, and $\delta \le \frac{1}{3n} \le \frac{1}{15000\sqrt{n}}$ (using $\sqrt{n} \ge 5000$). Consequently, since $e^\eps \ge 1$,
+\begin{align*}
+  \E_i\bigl[\Pr[Y_i^* = Y_i]\bigr] - e^\eps \E_i\bigl[\Pr[Y_i^* = -Y_i]\bigr] - \delta
+  &> 2\gamma - \frac{\frac{3}{2}e^\eps + \frac{5}{2}}{\sqrt{n}} - (e^\eps + 1)\frac{k}{2n} - \delta \\
+  &\ge \frac{5 e^\eps - \frac{3}{2} e^\eps - \frac{5}{2} e^\eps}{\sqrt{n}}
+    - \frac{1 + e^{-\eps}}{10000\sqrt{n}} - \frac{1}{15000\sqrt{n}} \\
+  &> \frac{e^\eps - 0.0003}{\sqrt{n}} > 0.
+\end{align*}
+This contradicts Fact~\ref{fact:dp-pred}, completing the proof.
+\end{proof}
+
+\begin{remark}[Privacy range]
+Because Algorithm~2 makes $6n$ oracle calls regardless of $k$ and $\eps$, the reduction remains uniform $\PPT$ even up to $\eps \le c_0 \log n$ for any constant $c_0 < \frac{1}{4 c_1'}$, where the allowable error threshold $\ell = e^{-c_1'\eps} c_2' n^{1/4} = n^{\Omega(1)}$ stays polynomial in $n$.
+\end{remark}
+
+%=============================================================================
+\section{Tightness and the \texorpdfstring{$n^{1/4}$}{n\^{}\{1/4\}} Barrier for Perturbed-Reveal AWEC}
+\label{sec:barrier}
+%=============================================================================
+
+We now prove two complementary tightness results: Theorem~\ref{thm:tight-pred} shows that Theorem~\ref{thm:predictor}'s $1/\sqrt{n}$ barrier is sharp up to constants for $\eps = O(1)$, and Theorem~\ref{thm:barrier} shows that the entire class of single-call perturbed-reveal $\AWEC$ protocols stalls at $\ell = \Theta_\eps(n^{1/4})$.
+
+\subsection{Non-Asymptotic Tightness of Theorem~\ref{thm:predictor}}
+
+\begin{theorem}[Tightness of Theorem~\ref{thm:predictor} for $\eps = O(1)$]
+\label{thm:tight-pred}
+For every $\eps > 0$ and every $n \in \N$, there exists a pure $(\eps, 0)$-$\DP$ mechanism $W = \alg{M}(Y)$ on $Y \leftarrow \{-1, 1\}^n$ and a linear-time distinguisher $F$ satisfying
+\[
+  \left|\E\bigl[F(R, Y_R, W) - F(R, Y_R^{(I)}, W)\bigr]\right|
+  > \min\!\left(\frac{1}{10},\; \frac{\eps}{20\sqrt{n}}\right).
+\]
+Consequently, no single-coordinate predictor in Theorem~\ref{thm:predictor} can contradict $(\eps, 0)$-$\DP$ when $\gamma \le \min\!\left(\frac{1}{10}, \frac{\eps}{20\sqrt{n}}\right)$, matching Theorem~\ref{thm:predictor}'s threshold $\gamma = \Theta(e^\eps/\sqrt{n})$ up to constants for $\eps = O(1)$ (the $e^\eps$ vs.\ $\eps$ scaling for growing $\eps$ is not matched).
+\end{theorem}
+
+\begin{proof}
+Set $b := 2/\eps$ and define $W := Y + \xi$ where $\xi \leftarrow \Lap(b)^{\otimes n}$ is independent of $Y$. Changing one coordinate $Y_i \mapsto -Y_i$ alters $\|Y\|_1$ by $2$, so the Laplace mechanism guarantees that $W$ is pure $(\eps, 0)$-$\DP$~\cite{DMNS06}. Define the linear-time distinguisher
+\[
+  F(r, z_r, w) := \ind{\ip{w_r}{z_r} \ge |r| - 1}.
+\]
+Condition on $R_I = 1$ (which occurs with probability $1/2$) and on $(R, Y)$ with $m := |R| \in [n]$. Let $S_m := \sum_{j : R_j = 1} \xi_j Y_j$. Because $Y_I^{(I)} = -Y_I$, we have the exact identities
+\[
+  \ip{W_R}{Y_R} = m + S_m,
+  \qquad
+  \ip{W_R}{Y_R^{(I)}} = m - 2 + S_m',
+  \qquad\text{where } S_m' := S_m - 2\xi_I Y_I.
+\]
+Notice that $S_m' = \sum_{j \in R \setminus \{I\}} \xi_j Y_j - \xi_I Y_I$. By symmetry and independence of the coordinates $\xi_j \sim \Lap(b)$, both $S_m$ and $S_m'$ have the exact same distribution as a sum of $m$ i.i.d.\ $\Lap(b)$ random variables (with continuous distribution). Therefore,
+\begin{align*}
+  \E\bigl[F(R, Y_R, W) - F(R, Y_R^{(I)}, W) \;\big|\; R_I = 1,\, R,\, Y\bigr]
+  &= \Pr[S_m \ge -1] - \Pr[S_m' \ge 1] \\
+  &= \Pr[-1 \le S_m < 1] = \Pr[|S_m| \le 1].
+\end{align*}
+To lower-bound $\Pr[|S_m| \le 1]$ without asymptotics, combine the pointwise bound $\ind{|x| \le 1} \ge (1 - |x|)_+$ with the Fej\'er Fourier identity
+\[
+  (1 - |x|)_+ = \frac{1}{2\pi} \int_{-\infty}^{\infty} \left(\frac{\sin(t/2)}{t/2}\right)^2 e^{-itx}\,dt.
+\]
+Since $\left(\frac{\sin(t/2)}{t/2}\right)^2 \in L^1(\R)$ and each $\Lap(b)$ summand has characteristic function $\E[e^{-it\Lap(b)}] = (1 + b^2 t^2)^{-1}$, Fubini's theorem yields
+\[
+  \Pr[|S_m| \le 1]
+  \ge \E\bigl[(1 - |S_m|)_+\bigr]
+  = \frac{1}{2\pi}\int_{-\infty}^{\infty} \left(\frac{\sin(t/2)}{t/2}\right)^2 \frac{dt}{(1 + b^2 t^2)^m}.
+\]
+Because the integrand is even and nonnegative, we may restrict to $|t| \le T := \min\!\left(1,\, \frac{1}{b\sqrt{m}}\right)$. On $[-T, T]$ we have $|t/2| \le 1/2$, whence $\frac{\sin(t/2)}{t/2} \ge 2\sin(1/2) \ge 2\!\left(\frac{1}{2} - \frac{1}{48}\right) = \frac{23}{24}$, and $(1 + b^2 t^2)^{-m} \ge e^{-m b^2 t^2} \ge e^{-(t/T)^2}$ (since $m b^2 \le T^{-2}$). Substituting $u = t/T$ and using $\int_0^1 e^{-u^2}\,du \ge \int_0^1 (1 - u^2 + \frac{u^4}{2} - \frac{u^6}{6})\,du = \frac{26}{35}$ gives
+\[
+  \Pr[|S_m| \le 1]
+  \ge \frac{1}{\pi}\!\left(\frac{23}{24}\right)^2 T \int_0^1 e^{-u^2}\,du
+  \ge \frac{529 \cdot 26}{576 \cdot 35\,\pi}\, T
+  > \frac{1}{5}\, T
+  = \frac{1}{5}\min\!\left(1,\, \frac{\eps}{2\sqrt{m}}\right).
+\]
+Since $m = |R| \le n$ always, multiplying by $\Pr[R_I = 1] = \frac{1}{2}$ and averaging over $(R, Y)$ yields
+\[
+  \left|\E\bigl[F(R, Y_R, W) - F(R, Y_R^{(I)}, W)\bigr]\right|
+  = \frac{1}{2}\E\bigl[\Pr[|S_{|R|}| \le 1] \;\big|\; R_I = 1\bigr]
+  > \min\!\left(\frac{1}{10},\; \frac{\eps}{20\sqrt{n}}\right). \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+For fixed $\eps > 0$ as $n \to \infty$, applying the Local Central Limit Theorem to $S_{|R|}$ (with $|R| = (1 + o(1))n/2$ and $\Var(S_{|R|}) = 8|R|/\eps^2$) gives the exact asymptotic advantage $(1 + o(1))\frac{\eps}{2\sqrt{2\pi n}} \approx \frac{0.1995\,\eps}{\sqrt{n}}$.
+\end{remark}
+
+\subsection{The \texorpdfstring{$n^{1/4}$}{n\^{}\{1/4\}} Barrier for Single-Call Perturbed-Reveal AWEC Protocols}
+
+We now show that every single-call perturbed-reveal $\AWEC$ protocol generalizing Protocol~6.1 of~\cite{HMSTY25} hits an exact $n^{1/4}$ barrier.
+
+\begin{definition}[Single-call perturbed-reveal $\AWEC$ protocols]
+\label{def:perturbed-reveal}
+Given a two-party inner-product channel $\cC = ((X, U), (Y, V))$, a \emph{single-call perturbed-reveal protocol} $\Gamma^{\cC}$ executes the following four steps:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item Sample $((X, U), (Y, V)) \leftarrow \cC$.
+  \item Alice samples a mask $R \in \{0, 1\}^n$ from an arbitrary distribution \emph{independent of the channel outputs $((X, U), (Y, V))$} (computed from Alice's fresh local coins only, as in Protocol~6.1 of~\cite{HMSTY25}) and sends $(R, X_R)$ to Bob.
+  \item Bob samples $b \leftarrow \{0, 1\}$. If $b = 0$, Bob sends $\widehat{Y}_{-R} := Y_{-R}$ (and outputs some $O_B \neq \bot$). If $b = 1$, Bob sends an arbitrary (possibly randomized, adaptively chosen) vector $\widehat{Y}_{-R} = \widetilde{Y}_{-R} \in \{-1, 1\}^{|-R|}$ computed from $(Y, V, R, X_R)$ and Bob's fresh local coins, and outputs $O_B := \bot$.
+  \item Alice outputs $O_A := \ip{X_{-R}}{\widehat{Y}_{-R}}$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[$n^{1/4}$ Barrier for Single-Call Perturbed-Reveal $\AWEC$ Protocols]
+\label{thm:barrier}
+Fix any $\eps > 0$, $\eta \in (0, 1/2)$, and
+\[
+  \ell \ge \max\!\left(\frac{4 \ln(\max(1000, 4/\eta))}{\eps},\; C_\eta\, \frac{n^{1/4}}{\sqrt{\eps}}\right),
+  \qquad
+  C_\eta := \frac{8\sqrt{2}}{999}\,\eta^{-3/4}.
+\]
+There exists a uniform pure $(\eps, 0)$-$\DP$, $(\ell, 0.999)$-accurate inner-product channel $\cC_{\mathrm{priv,asym}}(\ell)$ such that for \emph{every} single-call perturbed-reveal protocol $\Gamma^{\cC_{\mathrm{priv,asym}}(\ell)}$ (Definition~\ref{def:perturbed-reveal}), there exist linear-time attackers $\widehat{\alg{A}}$ and $\widehat{\alg{B}}$ whose $\AWEC$ erasure-distinguishing advantage $p$ and erasure-prediction probability $q := \Pr[|\widehat{\alg{B}}(V_B) - O_A| \le 1000\ell \mid b = 1]$ satisfy
+\[
+  p + q \ge 1 - \eta.
+\]
+In particular, for every fixed constant $\AWEC$ target $(\alpha, p, q)$ with $p + q < 1$---including~\cite{HMSTY25}'s $(0.001, 0.001, 0.001)$ and any target satisfying Wullschleger's amplification condition---every protocol in this class fails on $\cC_{\mathrm{priv,asym}}(\ell)$ once $\ell \ge C\, n^{1/4}/\sqrt{\eps}$ (where $C$ depends only on $1 - (p + q)$).
+\end{theorem}
+
+\begin{remark}[Scope, $\eps$-dependence, and $\PPT$ realizability]
+\label{rem:barrier-scope}
+As noted in Remark~\ref{rem:scope-intro}, Alice's view in $\cC_{\mathrm{priv,asym}}(\ell)$ contains $U_1 = Y + \Lap(4/\eps)^{\otimes n}$, so $\cC_{\mathrm{priv,asym}}(\ell)$ trivially yields $\OT$ directly from $(Y, U_1)$ without invoking Protocol~6.1; Theorem~\ref{thm:barrier} is therefore a barrier for the perturbed-reveal $\AWEC$ paradigm rather than for the cryptographic complexity of CDP inner product itself. Moreover, the barrier scale $n^{1/4}/\sqrt{\eps}$ matches Theorem~\ref{thm:ot}'s $e^{-c_1'\eps} n^{1/4}$ up to constants for $\eps = O(1)$, leaving an exponential gap in $\eps$ for super-constant $\eps$. Finally, replacing continuous $\Lap(b)$ draws with truncated discrete Laplace $\DLap(e^{-1/b})$ yields a finite-precision $\PPT$ $(\eps, \negl(\kappa))$-$\CDP$ protocol realizing $\cC_{\mathrm{priv,asym}}(\ell)$ via semi-honest MPC from $\OT$ (see the end of the proof).
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:barrier}]
+Set $\delta_{\mathrm{acc}} := \min(0.001, \eta/4)$ and $\ell' := \ell / \ln(1/\delta_{\mathrm{acc}}) = \ell / \ln(\max(1000, 4/\eta))$. Define the channel $\cC_{\mathrm{priv,asym}}(\ell)$ on independent $X, Y \leftarrow \{-1, 1\}^n$ by sampling independent noise $\xi \leftarrow \Lap(4/\eps)^{\otimes n}$ and $e \leftarrow \Lap(\ell')$, and setting
+\[
+  U := (U_1, z) \quad\text{with } U_1 := Y + \xi,\; z := \ip{X}{Y} + e,
+  \qquad\text{and}\qquad
+  V := z.
+\]
+
+\paragraph{Privacy and accuracy of $\cC_{\mathrm{priv,asym}}(\ell)$.}
+By hypothesis, $\ell' \ge 4/\eps$. For any fixed $X$, $U_1$ has $\ell_1$-sensitivity $2$ in $Y$ with scale $4/\eps$ and is therefore $(\eps/2, 0)$-$\DP$, while $z$ has sensitivity $2$ in $Y$ with scale $\ell' \ge 4/\eps$ and is $(\eps/2, 0)$-$\DP$; by basic composition, $U = (U_1, z)$ is pure $(\eps, 0)$-$\DP$ in $Y$. Symmetrically, for any fixed $Y$, $V = z$ is pure $(\eps/2, 0)$-$\DP$ in $X$. Furthermore,
+\[
+  \Pr\bigl[|z - \ip{X}{Y}| > \ell\bigr]
+  = \Pr[|e| > \ell]
+  = e^{-\ell / \ell'}
+  = \delta_{\mathrm{acc}}
+  = \min(0.001, \eta/4)
+  \le 0.001,
+\]
+so $\cC_{\mathrm{priv,asym}}(\ell)$ is $(\ell, 0.999)$-accurate and satisfies $\Pr[|e| > \ell] \le \eta/4$.
+
+\medskip
+Fix any single-call perturbed-reveal protocol $\Gamma$ as in Definition~\ref{def:perturbed-reveal}. Let $m := |-R| \in \{0, \dots, n\}$. When $b = 1$, let $S := \{i \in -R : \widetilde{Y}_i \neq Y_i\}$ and $d_H := |S| \in \{0, \dots, m\}$. Define
+\[
+  K := \frac{8}{\sqrt{\eta}},
+  \qquad
+  \tau(m) := \frac{K \sqrt{m}}{\eps},
+  \qquad
+  \beta := \Pr\bigl[d_H > \tau(m) \;\big|\; b = 1\bigr].
+\]
+(Note that strict inequality ensures $m = 0 \implies d_H = 0 = \tau(0)$ lies in the complement $d_H \le \tau(m)$.)
+
+\paragraph{1. Alice's erasure detector $\widehat{\alg{A}}$.}
+Given view $V_A = (X, U_1, z, R, \widehat{Y}_{-R})$, the attacker $\widehat{\alg{A}}$ computes $T_A := \ip{U_{1,-R}}{\widehat{Y}_{-R}}$ and outputs $1$ if and only if $T_A < m - \tau(m)$.
+
+By Definition~\ref{def:perturbed-reveal}, $R$ is independent of $(X, Y, \xi, e)$ and $\widehat{Y}_{-R}$ is determined solely by $(Y, z, R, X_R)$ and Bob's local coins. Hence the Laplace vector $\xi$ is \emph{completely independent} of $(R, \widehat{Y}_{-R})$. Let $N_A := \sum_{i \in -R} \xi_i \widehat{Y}_i$. Conditioned on $(R, \widehat{Y}_{-R})$, $N_A$ is symmetric around $0$ with variance $m \cdot 2(4/\eps)^2 = 32 m / \eps^2$. For any symmetric mean-$0$ random variable $N_A$ and any $a > 0$, one-sided Chebyshev gives $\Pr[N_A > a] = \Pr[N_A < -a] \le \frac{1}{2}\Pr[|N_A| \ge a] \le \frac{\Var(N_A)}{2 a^2}$.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Case $b = 0$:} If $m = 0$, then $T_A = 0 = m - \tau(m)$, so $\Pr[\widehat{\alg{A}} = 1 \mid b = 0, m = 0] = 0$. If $m \ge 1$, then $T_A = m + N_A$ and
+  \[
+    \Pr\bigl[\widehat{\alg{A}}(V_A) = 1 \;\big|\; b = 0,\, R,\, \widehat{Y}_{-R}\bigr]
+    = \Pr\bigl[N_A < -\tau(m)\bigr]
+    \le \frac{16 m}{\eps^2 \tau(m)^2}
+    = \frac{16}{K^2}
+    = \frac{\eta}{4}.
+  \]
+  \item \emph{Case $b = 1$ with $d_H > \tau(m)$:} Necessarily $m \ge 1$ and $\tau(m) > 0$. Here $T_A = (m - 2 d_H) + N_A < m - 2\tau(m) + N_A$, so
+  \[
+    \Pr\bigl[\widehat{\alg{A}}(V_A) = 1 \;\big|\; b = 1,\, R,\, \widehat{Y}_{-R}\bigr]
+    \ge 1 - \Pr\bigl[N_A > \tau(m)\bigr]
+    \ge 1 - \frac{16}{K^2}
+    = 1 - \frac{\eta}{4}.
+  \]
+\end{itemize}
+Taking expectation over $(R, \widehat{Y}_{-R})$ gives
+\begin{equation}
+  \label{eq:barrier-alice}
+  p
+  \ge \Pr[\widehat{\alg{A}}(V_A) = 1 \mid b = 1] - \Pr[\widehat{\alg{A}}(V_A) = 1 \mid b = 0]
+  \ge \beta\!\left(1 - \frac{\eta}{4}\right) - \frac{\eta}{4}
+  \ge \beta - \frac{\eta}{2}.
+\end{equation}
+
+\paragraph{2. Bob's adaptive linear predictor $\widehat{\alg{B}}$.}
+When $b = 1$, Bob holds $V_B = (Y, z, R, X_R, \widetilde{Y}_{-R})$ (determining $m$ and $d_H$) and outputs
+\[
+  \widehat{\alg{B}}(V_B) :=
+  \begin{cases}
+    0 & \text{if } m = 0,\\
+    \left(1 - \dfrac{2 d_H}{m}\right)\bigl(z - \ip{X_R}{Y_R}\bigr) & \text{if } m \ge 1.
+  \end{cases}
+\]
+If $m = 0$, then $O_A = \widehat{\alg{B}}(V_B) = 0$ identically. For $m \ge 1$, let $W := \ip{X_{-R}}{Y_{-R}}$. Then $z - \ip{X_R}{Y_R} = W + e$ and $O_A = \ip{X_{-R}}{\widetilde{Y}_{-R}} = W - 2\sum_{i \in S} X_i Y_i$, whence
+\[
+  O_A - \widehat{\alg{B}}(V_B)
+  = -2\!\left(\sum_{i \in S} X_i Y_i - \frac{d_H}{m} W\right) - \left(1 - \frac{2 d_H}{m}\right) e.
+\]
+Let $\mathcal{F} := (Y, R, X_R, W, e, \text{Bob's coins})$. Since $z = \ip{X_R}{Y_R} + W + e$ is a deterministic function of $\mathcal{F}$, the tuple $\mathcal{F}$ completely determines Bob's view, $\widetilde{Y}_{-R}$, $S$, and $d_H$. Moreover, because $R$ is independent of $(X, Y, e)$ and $X_{-R}$ is independent of $(Y, R, X_R, e, \text{Bob's coins})$, conditioned on $\mathcal{F}$ the sign vector $P := (X_i Y_i)_{i \in -R}$ is uniformly distributed over $\{v \in \{-1, 1\}^m : \sum_{i \in -R} v_i = W\}$. Writing $\sum_{i \in S} P_i = 2H - d_H$ where $H \sim \Hyp(m, \frac{m + W}{2}, d_H)$, we obtain conditional mean $\E[\sum_{i \in S} P_i \mid \mathcal{F}] = \frac{d_H}{m} W$ and conditional variance:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item If $m = 1$ (so $d_H \in \{0, 1\}$) or $d_H = 0$, then $\sum_{i \in S} P_i = \frac{d_H}{m} W$ deterministically, so $\Var(\sum_{i \in S} P_i \mid \mathcal{F}) = 0 \le d_H$.
+  \item If $m \ge 2$ and $d_H \ge 1$, then
+  \[
+    \Var\!\left(\sum_{i \in S} P_i \;\middle|\; \mathcal{F}\right)
+    = 4 d_H \cdot \frac{m + W}{2m} \cdot \frac{m - W}{2m} \cdot \frac{m - d_H}{m - 1}
+    \le d_H,
+  \]
+  using $\frac{m+W}{2m}\frac{m-W}{2m} \le \frac{1}{4}$ and $\frac{m - d_H}{m - 1} \le 1$.
+\end{itemize}
+Whenever $d_H \le \tau(m)$, we have $d_H \le \tau(n) = \frac{8\sqrt{n}}{\eps\sqrt{\eta}}$, while $\ell \ge C_\eta n^{1/4}/\sqrt{\eps}$ implies $(999\ell)^2 \ge \frac{128\sqrt{n}}{\eps \eta^{3/2}} \ge \frac{16 d_H}{\eta}$. Define the events $E_1 := \{d_H \le \tau(m)\}$, $E_2 := \left\{\left|2\bigl(\sum_{i \in S} P_i - \frac{d_H}{m} W\bigr)\right| \le 999\ell\right\}$, and $E_3 := \{|e| \le \ell\}$. Conditioned on any $\mathcal{F}$ satisfying $E_1$, Chebyshev's inequality gives
+\[
+  \Pr[\neg E_2 \mid \mathcal{F}]
+  \le \frac{4\,\Var(\sum_{i \in S} P_i \mid \mathcal{F})}{(999\ell)^2}
+  \le \frac{4 d_H}{(999\ell)^2}
+  \le \frac{\eta}{4},
+\]
+and hence $\Pr[E_1 \cap \neg E_2 \mid b = 1] = \E[\ind{E_1}\,\Pr[\neg E_2 \mid \mathcal{F}] \mid b = 1] \le \frac{\eta}{4}$. Since $|1 - 2d_H/m| \le 1$ whenever $m \ge 1$, the event $E_1 \cap E_2 \cap E_3$ implies $|O_A - \widehat{\alg{B}}(V_B)| \le 999\ell + \ell = 1000\ell$ (including when $m = 0$). Using $\Pr[\neg E_3 \mid b = 1] = \Pr[|e| > \ell] \le \eta/4$,
+\begin{equation}
+  \label{eq:barrier-bob}
+  q
+  \ge \Pr[E_1 \cap E_2 \cap E_3 \mid b = 1]
+  \ge \Pr[E_1 \mid b = 1] - \Pr[E_1 \cap \neg E_2 \mid b = 1] - \Pr[\neg E_3 \mid b = 1]
+  \ge (1 - \beta) - \frac{\eta}{2}.
+\end{equation}
+Summing~\eqref{eq:barrier-alice} and~\eqref{eq:barrier-bob} cancels $\beta$ identically and yields $p + q \ge 1 - \eta$.
+
+\paragraph{Finite-precision $\PPT$ realization via $\OT$.}
+To realize $\cC_{\mathrm{priv,asym}}(\ell)$ by a finite-precision $\PPT$ $(\eps, \negl(\kappa))$-$\CDP$ protocol from semi-honest $\OT$ (via~\cite{GMW87}), replace each continuous $\Lap(b)$ draw by discrete Laplace $\DLap(e^{-1/b})$ truncated to $\mathrm{poly}(\kappa, n, \ell)$ (for integer $\ell \ge 1$, or setting $\ell' := \lfloor \ell \rfloor / \ln(\max(1000, 4/\eta))$ whenever $\lfloor \ell \rfloor \ge 4\ln(\max(1000, 4/\eta))/\eps$). The untruncated ideal functionality remains pure $(\eps, 0)$-$\DP$, truncation adds $\negl(\kappa)$ statistical distance, $\Pr[|e| > \ell] = \frac{2 e^{-(\lfloor\ell\rfloor+1)/\ell'}}{1 + e^{-1/\ell'}} < e^{-\lfloor\ell\rfloor/\ell'} = \delta_{\mathrm{acc}}$, and every $Z \sim \DLap(e^{-1/b})$ is symmetric around $0$ with strictly smaller variance than $\Lap(b)$:
+\[
+  \Var(Z)
+  = \frac{2 e^{-1/b}}{(1 - e^{-1/b})^2}
+  = \frac{1}{2\sinh^2(1/(2b))}
+  < 2b^2
+  = \Var(\Lap(b)),
+\]
+because $\sinh(x) > x$ for all $x > 0$. Thus both one-sided Chebyshev bounds in Step~1 and the error bound in Step~2 hold verbatim.
+\end{proof}
+
+%=============================================================================
+\section{Discussion and Open Questions}
+\label{sec:open}
+%=============================================================================
+
+Our results narrow the open gap for the cryptographic complexity of two-party $\CDP$ inner product from $[n^{1/6}, o_\eps(\sqrt{n}))$ to $[n^{1/4}, o_\eps(\sqrt{n}))$, and establish that $n^{1/4}$ is a sharp wall for the single-call perturbed-reveal $\AWEC$ paradigm. Several structural questions remain open:
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Closing $[n^{1/4}, o_\eps(\sqrt{n}))$ ($\KA$ vs.\ $\OT$).}
+  No black-box separation of two-party $\CDP$ inner product from Key Agreement is currently known. Consequently, it remains completely open whether $\KA$ (or an intermediate primitive between $\KA$ and $\OT$) suffices at some error scale in $[n^{1/4}, o_\eps(\sqrt{n}))$, or whether every $o_\eps(\sqrt{n})$-error $\CDP$ inner-product protocol implies $\OT$ (cf.~\cite[Section~1.2]{HMSTY25}). In the unbounded-computation setting, classical completeness theorems for correlated randomness~\cite{Kil88,WW06,MPR09} informally indicate that non-trivial finite channels are information-theoretically $\OT$-complete, but unbounded-computation completeness says nothing about efficient black-box reductions in the computational regime.
+
+  \item \textbf{Private vs.\ public leakage beyond Protocol~6.1.}
+  Inspecting our barrier channel $\cC_{\mathrm{priv,asym}}(\ell)$ reveals precisely why single-call perturbed-reveal $\AWEC$ protocols stall at $n^{1/4}$. Because Alice receives $U_1 = Y + \Lap(4/\eps)^{\otimes n}$ \emph{privately}, $(Y, U_1)$ already yields $\OT$ directly without touching $z$. Conversely, if $U_1$ were placed in the \emph{public transcript} $T$ (yielding no $\OT$ on its own), then Bob could information-theoretically resample $\widetilde{Y}_{-R}$ from the posterior $P(Y_{-R} \mid U_{1,-R})$, defeating Alice's $\ip{U_{1,-R}}{\widehat{Y}_{-R}}$ detector and allowing $k = \Theta(n)$ flips (hence $\ell = o_\eps(\sqrt{n})$). Yet for an arbitrary black-box $\CDP$ protocol $\Psi$, Bob cannot efficiently sample from the posterior $P(Y \mid T)$ of an arbitrary transcript. Crossing $n^{1/4}$ toward $\OT$ therefore requires either a dichotomy/combiner that extracts $\OT$ directly from private leakage $(Y, U)$ alongside a mechanism for public transcript leakage, or a multi-call / non-linear $\OT$ construction outside the single-call perturbed-reveal $\AWEC$ framework.
+
+  \item \textbf{Dependence on $\eps$.}
+  For super-constant $\eps$, Theorem~\ref{thm:ot} incurs an exponential factor $e^{-c_1'\eps}$ whereas Theorems~\ref{thm:tight-pred} and~\ref{thm:barrier} scale polynomially in $1/\eps$. Determining whether the $\eps$-dependence in two-party $\CDP \implies \OT$ can be tightened remains open.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+
+\bibitem{DMNS06}
+C.~Dwork, F.~McSherry, K.~Nissim, and A.~Smith.
+\newblock Calibrating noise to sensitivity in private data analysis.
+\newblock In \emph{Proceedings of the 3rd Theory of Cryptography Conference (TCC 2006)}, LNCS 3876, pp.~265--284. Springer, 2006.
+
+\bibitem{GMW87}
+O.~Goldreich, S.~Micali, and A.~Wigderson.
+\newblock How to play any mental game.
+\newblock In \emph{Proceedings of the 19th Annual ACM Symposium on Theory of Computing (STOC 1987)}, pp.~218--229. ACM, 1987.
+
+\bibitem{HMST22}
+I.~Haitner, N.~Mazor, J.~Silbak, and E.~Tsfadia.
+\newblock On the complexity of two-party differential privacy.
+\newblock In \emph{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022)}, pp.~1392--1405. ACM, 2022.
+\newblock Full version: \href{https://arxiv.org/abs/2108.07664}{arXiv:2108.07664}.
+
+\bibitem{HMSTY25}
+I.~Haitner, N.~Mazor, J.~Silbak, E.~Tsfadia, and C.~Yan.
+\newblock Computationally differentially private inner product protocols imply oblivious transfer.
+\newblock In \emph{Advances in Cryptology --- CRYPTO 2025}, Part~IV, LNCS, pp.~174--206. Springer, 2025.
+\newblock Full version: \href{https://arxiv.org/abs/2502.15629}{arXiv:2502.15629} (v2).
+
+\bibitem{IL89}
+R.~Impagliazzo and M.~Luby.
+\newblock One-way functions are essential for complexity based cryptography.
+\newblock In \emph{Proceedings of the 30th Annual Symposium on Foundations of Computer Science (FOCS 1989)}, pp.~230--235. IEEE, 1989.
+
+\bibitem{Kil88}
+J.~Kilian.
+\newblock Founding cryptography on oblivious transfer.
+\newblock In \emph{Proceedings of the 20th Annual ACM Symposium on Theory of Computing (STOC 1988)}, pp.~20--31. ACM, 1988.
+
+\bibitem{MPR09}
+H.~K.~Maji, M.~Prabhakaran, and M.~Rosulek.
+\newblock Complexity of multi-party computation problems: The case of 2-party symmetric secure function evaluation.
+\newblock In \emph{Proceedings of the 6th Theory of Cryptography Conference (TCC 2009)}, LNCS 5444, pp.~256--273. Springer, 2009.
+
+\bibitem{MMPRTV10}
+A.~McGregor, I.~Mironov, T.~Pitassi, O.~Reingold, K.~Talwar, and S.~Vadhan.
+\newblock The limits of two-party differential privacy.
+\newblock In \emph{Proceedings of the 51st Annual IEEE Symposium on Foundations of Computer Science (FOCS 2010)}, pp.~81--90. IEEE, 2010.
+
+\bibitem{MPRV09}
+I.~Mironov, O.~Pandey, O.~Reingold, and S.~Vadhan.
+\newblock Computational differential privacy.
+\newblock In \emph{Advances in Cryptology --- CRYPTO 2009}, LNCS 5677, pp.~126--142. Springer, 2009.
+
+\bibitem{WW06}
+S.~Wolf and J.~Wullschleger.
+\newblock Oblivious transfer is symmetric.
+\newblock In \emph{Advances in Cryptology --- EUROCRYPT 2006}, LNCS 4004, pp.~222--232. Springer, 2006.
+
+\bibitem{Wul09}
+J.~Wullschleger.
+\newblock Oblivious transfer from weak noisy channels.
+\newblock In \emph{Proceedings of the 6th Theory of Cryptography Conference (TCC 2009)}, LNCS 5444, pp.~332--349. Springer, 2009.
+
+\end{thebibliography}
+
+\end{document}

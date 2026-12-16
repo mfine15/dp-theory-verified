@@ -1,0 +1,12 @@
+# Camera-Ready Revision Notes
+
+Applied the camera-ready expositional polish items from `REFEREE_NEON.md` (`ACCEPT`) to `SOLUTION.md` without modifying any theorem statements, proof structure, `verify.py`, or `REFEREE_NEON.md`:
+
+1. **Public citations in Section 2 (L51):** Replaced internal relative links (`../../../lean-dp/sources/prob15_book.tex`, `prob16_book.tex`) with public citations (Chen–Ghazi–Kumar–Manurangsi ITCS 2021, Balcer–Cheu–Joseph–Mao SODA 2021, Cheu–Ullman STOC 2021, Acharya–Canonne–Sun–Tyagi 2020, Joseph–Mao–Neel–Roth FOCS 2019, and Joseph–Mao–Roth SODA 2020) while preserving the technical comparison on the $ne^\varepsilon$ density ceiling vs. product-of-scores test and interactive LDP scope.
+2. **Vacuous $d < b$ branch at $\delta = 0, \varepsilon \le 1$ (Section 1, Theorem 1, L23):** Added a parenthetical note explaining that at $\delta = 0, 0 < \varepsilon \le 1$, $T = 1$ and $A = \varepsilon^2 \le 1$ give $b = \log(1+\varepsilon^2) \le \log 2 < 1 \le d$, so the $d < b$ branch is vacuous and $S_{\rm het} \asymp S \asymp n\min\{n, d/\varepsilon^2\}$.
+3. **Explicit finiteness of $\int F_*\,d{\rm null}$ (Section 4, L104):** Added the uniform bound $\int F_*\,d{\rm null}(\cdot\mid W) = 1 + u Q_i g \le 1 + u\sqrt{nQ(g^2)} \le 1 + \sqrt{H}/10 < \infty$ (via $Q_i \le nQ$), making clear that $\int F_*\,d{\rm alt}^0 - a\int F_*\,d{\rm null}$ is unconditionally finite even as $v(W) \to 0$.
+4. **Continuous kernel measurability (Section 3, L55 & Section 7, L175):** Scoped Section 3's finite-input remark to the Radon–Nikodym channel bounds of Sections 3–5, and noted in Section 7 that the lower bound bypasses Radon–Nikodym derivatives and integrates directly over the continuous balls via joint measurability of $(W, x) \mapsto R_x$ and the decoder on standard Borel spaces (with finite-net discretization as an equivalent alternative).
+5. **Explicit $D > 2C_6$ and $s \le 1$ algebra (Section 7, L209):** Spelled out the lower bound $\frac{1}{d}\log(T\beta) \ge \frac{2\log D}{d} + \frac{\frac{1}{9}\log T - \log(1+\log T)}{d} > \frac{\log C_6}{d} + \log 2$ establishing $2(C_6/(T\beta))^{1/d} < 1$ (hence $s \le 1$) uniformly over $1 \le d < c_*\log T$, and noted that $D > 2C_6$ simplifies $\max(D, 2C_6)s_0 = D s_0$, directly yielding $\gamma = D^2 R^2/(4s^2) \ge R^2/(4s_0^2) = g/4$.
+
+## Verification
+- `python3 verify.py` passed synchronously (`exit 0`, all 7 suites: `common`, `heterogeneous`, `information`, `protocols`, `second_scale`, `shares`, `fingerprint`).

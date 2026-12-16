@@ -1,0 +1,831 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{fact}{Fact}
+\newtheorem{lemma}{Lemma}
+\newenvironment{namedlemma}[1]{%
+  \renewcommand\thelemma{#1}%
+  \renewcommand\theHlemma{#1}%
+  \lemma
+}{\endlemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\norm}[1]{\left\|#1\right\|_2}
+\newcommand{\snorm}[1]{\|#1\|_2}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle #1,\, #2 \right\rangle}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\tO}{\tilde{O}}
+\newcommand{\tOmega}{\tilde{\Omega}}
+\newcommand{\tTheta}{\tilde{\Theta}}
+
+\title{\textbf{Improved Rates for Unconstrained Non-Convex DP-SCO Without Hessian-Lipschitzness:\\
+Privacy-Throttled Multi-Pass DP-SPIDER and Pure-DP Minimax Bounds}}
+
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study differentially private stochastic non-convex optimization (DP-SCO) on unconstrained $\R^d$ assuming only individual $L$-Lipschitzness, individual $\beta$-smoothness, and bounded population initial suboptimality $F(w_0) - \inf_{w \in \R^d} F(w) \le \Delta$---with \emph{no} Hessian-Lipschitzness, \emph{no} bounded domain, \emph{no} non-negativity $f \ge 0$, and \emph{no} known distance bound $D$ to an approximate minimizer. Without Hessian-Lipschitzness, the best prior polynomial-time $(\eps, \delta)$-DP bound on expected population gradient norm $\E[\snorm{\nabla F(\hat{w})}]$ was $\tO(n^{-1/3} + (\sqrt{d}/(\eps n))^{1/2})$ (Arora et al., ICML 2023).
+
+We improve this rate across broad parameter regimes via three main results. First, we establish two dimension-free information-theoretic tools for any $\rho'$-zCDP mechanism on unconstrained $\R^d$: a sharp vector gradient generalization bound $\E[\snorm{\nabla F(W) - \nabla F_S(W)}] \le L/\sqrt{n} + \sqrt{2}\,L\sqrt{\rho'}$ and an unconstrained empirical telescoping bound converting empirical descent to $\Delta$. Pairing these with adaptive-sensitivity multi-pass DP-SPIDER and a carefully floored privacy throttle improves the population privacy exponent from $1/2$ to $2/3$ in polynomial time, achieving $\tO(n^{-1/2} + (\sqrt{d}/n)^{2/5} + (\sqrt{d}/(\eps n))^{2/3})$ (plus a sharp tiny-$\beta\Delta/L^2$ term $L(\sqrt{d}/n)^{1/2}$). Second, pairing full-budget multi-pass DP-SPIDER with an explicit polynomial second-moment bound on the iterates and fourth-moment dyadic-shell peeled uniform convergence achieves $\tO(\sqrt{d/n} + (\sqrt{d}/(\eps n))^{2/3})$ in polynomial time, strictly improving upon Arora et al.~whenever $d \ll n^{1/3}$ for all $\eps > 0$. Third, in the pure $(\eps, 0)$-DP setting, a Gradient-Norm Exponential Mechanism combined with quadratic localization resolves unconstrained $\Delta$-only non-convex DP-ERM up to universal constants (including logarithmic factors) whenever $\beta\Delta \ge L^2$, giving $\Theta(\frac{Ld}{\eps n}\ln(e + \frac{\beta\Delta \eps^2 n^2}{L^2 d^2}))$, and resolves low-dimensional ($d = O(1)$) $\Delta$-only DP-SCO up to logarithmic factors via a matching Huber-funnel packing lower bound. Finally, we prove four structural barriers explaining why natural lower-bound strategies (disjoint needles, linear-in-data fingerprinting, and full-rank orthogonal curvature) fail to match the $2/3$ exponent and why unregularized objective perturbation fails privacy for smooth non-convex losses.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Finding approximate first-order stationary points of a population objective $F(w) := \E_{z \sim P}[f(w; z)]$ under differential privacy (DP) is a central problem in private machine learning~\cite{WangXu2019,Zhou2020,BassilyGuzmanMenart2021,Arora2023}. Given $n$ i.i.d.\ samples $S = (z_1, \dots, z_n) \sim P^n$ and a loss family $\{f(\cdot; z) : \R^d \to \R\}_{z \in \cZ}$ whose individual members are $L$-Lipschitz and $\beta$-smooth with initial population suboptimality $F(w_0) - F^* \le \Delta$, the goal is to output $\hat{w} \in \R^d$ privately while minimizing the expected population gradient norm $\E[\snorm{\nabla F(\hat{w})}]$.
+
+In the non-convex empirical risk minimization (DP-ERM) setting, variance-reduced private methods achieve $\tO((\sqrt{d}/(\eps n))^{2/3})$~\cite{TranCutkosky2022,Arora2023,MurataSuzuki2023}. Extending this privacy exponent $2/3$ to the \emph{population} gradient norm (DP-SCO) without additional regularity assumptions has remained a longstanding bottleneck. Under only individual $L$-Lipschitzness, $\beta$-smoothness, and initial suboptimality $\Delta$, the best known polynomial-time $(\eps, \delta)$-DP bound is
+\[
+\tO\!\left(\frac{1}{n^{1/3}} + \left(\frac{\sqrt{d}}{\eps n}\right)^{1/2}\right)
+\]
+due to Arora et al.~\cite{Arora2023} via single-pass DP-SPIDER (which has remained state of the art without Hessian-Lipschitzness in subsequent work~\cite{LiuTalwar2024,Tao2025,Xu2026}), whereas the best known general lower bound is $\Omega(n^{-1/2} + \sqrt{d}/(\eps n))$ from convex quadratics~\cite{Arora2023}.
+
+\paragraph{Scope: $\Delta$-only unconstrained setting versus bounded-$D$ / Hessian-Lipschitz regimes.}
+It is essential to separate our \emph{$\Delta$-only, unconstrained, non-Hessian-Lipschitz} setting from stronger-assumption regimes in the literature:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \emph{This work ($\Delta$-only):} Only individual $L$-Lipschitzness, individual $\beta$-smoothness, and $F(w_0) - F^* \le \Delta$ are assumed. We assume \emph{no} Hessian-Lipschitzness, \emph{no} bounded domain, \emph{no} non-negativity $f \ge 0$, and \emph{no} known distance bound $D$ to an approximate minimizer ($\snorm{w^* - w_0} \le D$).
+    \item \emph{Bounded-$D$ and Hessian-Lipschitz prior work~\cite{LowyUllmanWright2024}:} Assuming a known distance bound $D$ to an approximate minimizer and warm-starting DP-SPIDER with the Exponential Mechanism on the loss value, Lowy, Ullman, and Wright~\cite{LowyUllmanWright2024} obtain $\tO(d^{2/3}/(\eps n))$ for $(\eps,\delta)$-DP ERM (unit parameters; Cor.~4.3), which beats $(\sqrt{d}/(\eps n))^{2/3}$ whenever $d \ll \eps n$ and beats the pure-DP $d/(\eps n)$ rate for all $d > 1$. When Hessian-Lipschitzness is also assumed (Cor.~7.1), they achieve $\tO(1/\sqrt{n})$ for DP-SCO at $d, \eps = \Theta(1)$ (and $\tO(d^{1/6}/\sqrt{n})$ at $\eps = 1$), showing that universal $\Omega((\sqrt{d}/(\eps n))^{2/3})$ or $\Omega((\sqrt{d}/(\eps n))^{1/2})$ lower bounds cannot hold in the bounded-$D$ setting whenever $d \ll \eps n$.
+    \item \emph{Why bounded-$D$ reductions do not subsume $\Delta$-only:} In our $\Delta$-only setting, reducing to~\cite{LowyUllmanWright2024} via quadratic regularization $F(w) + \frac{\lambda}{2}\snorm{w}^2$ forces a trade-off between $D = \sqrt{2\Delta/\lambda}$ and bias $\lambda D = 2\Delta/D$, yielding slower rates ($\tO(\sqrt{d}/(\eps n)^{3/4})$ for ERM and $\tO(d^{1/8} n^{-3/8})$ for SCO at $\eps = 1$).
+\end{itemize}
+
+\subsection{Summary of Main Results}
+
+Table~\ref{tab:comparison} summarizes our improvements over prior art (setting $L = \beta = \Delta = D = 1$ for brevity; full parameter dependencies appear in Theorems~\ref{thm:throttled}--\ref{thm:pure}).
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Setting / Regime} & \textbf{Prior Best Bound} & \textbf{This Work} & \textbf{Improvement / Status} \\
+\midrule
+General $\Delta$-only non-convex DP-SCO (poly-time, $(\eps,\delta)$-DP, no Hessian-Lip.)
+& $\tO\!\Big(\frac{1}{n^{1/3}} + \big(\frac{\sqrt{d}}{\eps n}\big)^{1/2}\Big)$ \cite{Arora2023,LiuTalwar2024,Xu2026}
+& $\tO\!\Big(\min\!\Big\{\sqrt{\frac{d}{n}} + \big(\frac{\sqrt{d}}{\eps n}\big)^{2/3},\; \frac{1}{\sqrt{n}} + \big(\frac{\sqrt{d}}{n}\big)^{2/5} + \big(\frac{\sqrt{d}}{\eps n}\big)^{2/3},\; \frac{1}{n^{1/3}} + \big(\frac{\sqrt{d}}{\eps n}\big)^{1/2}\Big\}\Big)$ (Thms.~\ref{thm:throttled}--\ref{thm:peeled})
+& Strictly tighter for $d \ll n^{1/3}$ (all $\eps > 0$) and for $d \ge n^{1/3}$, $\eps \ll (\sqrt{d}/n)^{1/5}$; privacy exponent $1/2 \to 2/3$ without Hessian-Lip. \\
+\midrule
+$\Delta$-only non-convex DP-ERM (info.-theoretic, pure $(\eps,0)$-DP)
+& $\tO\!\big((\sqrt{d}/(\eps n))^{2/3}\big)$ ($(\eps,\delta)$-DP) \cite{TranCutkosky2022,Arora2023,MurataSuzuki2023}; bounded $D$: $\tO(d^{2/3}/(\eps n))$ \cite{LowyUllmanWright2024}
+& $\Theta\!\big(\frac{d}{\eps n}\ln(e + \frac{\eps n}{d})\big)$ (Thm.~\ref{thm:pure}(1), (3))
+& Tight up to universal constants for pure $(\eps,0)$-DP when $\beta\Delta \ge L^2$; beats $(\sqrt{d}/(\eps n))^{2/3}$ in $\Delta$-only for $d \ll \sqrt{\eps n}$. \\
+\midrule
+Low-dim $\Delta$-only non-convex DP-SCO ($d = O(1)$, pure $(\eps,0)$-DP, no Hessian-Lip.)
+& Bounded $D$ + Hessian-Lip.: $\tO(1/\sqrt{n})$ at $d,\eps=\Theta(1)$ \cite{LowyUllmanWright2024}; $\Delta$-only gap: $\Omega(\frac{1}{\sqrt{n}} + \frac{1}{\eps n})$ vs.\ $\tO(\frac{1}{n^{1/3}} + \frac{1}{(\eps n)^{1/2}})$
+& $\tTheta\!\big(\frac{1}{\sqrt{n}} + \frac{1}{\eps n}\big)$ (Thm.~\ref{thm:pure}(2), (3))
+& Resolved up to $\sqrt{\ln}$/$\ln$ without bounded $D$ or Hessian-Lip.; rules out universal $2/3$ or $1/2$ lower bounds for $d \ll \sqrt{\eps n}$. \\
+\midrule
+High-dim non-convex DP-SCO / DP-ERM lower bounds
+& $\Omega\!\big(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}}{\eps n}\big)$ \cite{Arora2023}
+& Structural barriers \& counterexamples (Props.~\ref{prop:needles}--\ref{prop:objpert})
+& Exact high-dim rate remains open for $d \gtrsim \sqrt{\eps n}$ ($\Delta$-only) and $d \gtrsim \eps n$ (bounded $D$). \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of expected gradient-norm bounds for non-convex DP-SCO and DP-ERM ($L = \beta = \Delta = D = 1$; $\tO$/$\tTheta$ hide $\mathrm{polylog}(n, d, 1/\delta)$ factors). Full parameter dependencies, including the tiny-$\beta\Delta/L^2$ term $L(\sqrt{d}/n)^{1/2}$ in Theorem~\ref{thm:throttled}, are stated in Sections~\ref{sec:spider}--\ref{sec:pure}.}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Overview of contributions.}
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+    \item \emph{Dimension-free information-theoretic generalization lemmas (Section~\ref{sec:lemmas}):} For any $\rho'$-zCDP mechanism on unconstrained $\R^d$, Lemma~\ref{lem:1a} proves $\E[\snorm{\nabla F(W) - \nabla F_S(W)}] \le \frac{L}{\sqrt{n}} + \sqrt{2}\,L\sqrt{\rho'}$ via Hilbert-space McDiarmid concentration and Donsker--Varadhan, eliminating the dimension factors of earlier DP-to-gradient generalization bounds~\cite{Zhou2020}. Lemma~\ref{lem:1b} provides an unconstrained empirical telescoping bound via a normalized sub-Gaussian risk-difference envelope $Y(w, S)$, converting $\E[F_S(w_0) - F_S(w_T)]$ to $\Delta$ without bounded-domain or $f \ge 0$ assumptions.
+    \item \emph{Polynomial-time multi-pass DP-SPIDER bounds (Section~\ref{sec:spider}):} Combining Lemmas~\ref{lem:1a} and~\ref{lem:1b} with full-batch adaptive-sensitivity multi-pass DP-SPIDER, a vacuous-bound early exit guaranteeing $T = O(\rho' n^2/d) \le O(n^2/d)$ iterations unconditionally, and a floored privacy throttle $\sqrt{\rho'} = \min\{\sqrt{\rho},\, \max(m^{1/5} x^{2/5}, x^{1/2})\}$ yields Theorem~\ref{thm:throttled}, improving the population privacy exponent from $1/2$ to $2/3$ without Hessian-Lipschitzness. Running the same algorithm at full budget $\rho' = \rho$ and analyzing it via an explicit second-moment iterate bound $\E[\snorm{w_t}^2] \le R_0^2$ and dyadic-shell fourth-moment peeled uniform convergence (extending bounded-domain gradient uniform convergence~\cite{MeiBaiMontanari2018,FosterSekhariSridharan2019,WangXu2019} to unconstrained $\R^d$) yields Theorem~\ref{thm:peeled}, strictly improving on~\cite{Arora2023} whenever $d \ll n^{1/3}$ for all $\eps > 0$.
+    \item \emph{Pure $(\eps, 0)$-DP minimax bounds in the $\Delta$-only setting (Section~\ref{sec:pure}):} Using quadratic regularization solely in the analysis to locate $w^* \in B_2(0, R)$ with $\snorm{\nabla F(w^*)} \le 2\Delta/R$, and running the Exponential Mechanism~\cite{McSherryTalwar2007} on the gradient-norm score $-\snorm{\nabla F_S(w)}$ (whose global sensitivity $2L/n$ is independent of $R$), Theorem~\ref{thm:pure} gives sharp pure-DP upper bounds for both DP-ERM and DP-SCO, together with a unified Huber-funnel packing and Le Cam lower bound matching the pure-DP ERM rate up to universal constants whenever $\beta\Delta \ge L^2$.
+    \item \emph{Structural barriers and counterexamples (Section~\ref{sec:barriers}):} We prove that disjoint-support needles (Proposition~\ref{prop:needles}), linear-in-data fingerprinting (Proposition~\ref{prop:linear}), and full-rank $U^\perp$-curvature additions (Proposition~\ref{prop:denoise}) all fail to force a $(\sqrt{d}/(\eps n))^{2/3}$ or $(\sqrt{d}/(\eps n))^{1/2}$ lower bound, and we prove via a Huberized-quadratic plus cosine construction that unregularized objective perturbation fails $(\eps, 0)$-DP for every finite $\sigma > 0$ and fails $(\eps, \delta)$-DP with $\delta = 1 - o(1)$ in the nontrivial regime $\sigma \ll L$ (Proposition~\ref{prop:objpert}). We also discuss the single-pass DP-SPIDER variance invariant and zero-chain curvature trajectories (Section~\ref{sec:remarks}) and summarize the remaining open bottlenecks (Section~\ref{sec:open}).
+\end{enumerate}
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+Let $\cZ$ be a standard Borel data space, $P$ an unknown probability distribution on $\cZ$, and $\{f(\cdot; z) : \R^d \to \R\}_{z \in \cZ}$ a measurable family of differentiable losses satisfying, for every $z \in \cZ$ and all $w, w' \in \R^d$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{Individual $L$-Lipschitzness:} $\snorm{\nabla f(w; z)} \le L$.
+    \item \emph{Individual $\beta$-smoothness:} $\snorm{\nabla f(w; z) - \nabla f(w'; z)} \le \beta \snorm{w - w'}$.
+    \item \emph{Population initial suboptimality:} $F(w_0) - F^* \le \Delta$, where $F(w) := \E_{z \sim P}[f(w; z)]$, $F^* := \inf_{w \in \R^d} F(w)$, and without loss of generality $w_0 = 0$ and $L, \beta, \Delta > 0$ (if $\Delta = 0$, then $w_0 = 0$ already satisfies $\nabla F(w_0) = 0$).
+\end{enumerate}
+Given an i.i.d.\ sample $S = (z_1, \dots, z_n) \sim P^n$, write $F_S(w) := \frac{1}{n}\sum_{i=1}^n f(w; z_i)$ for the empirical risk. Two datasets $S, S' \in \cZ^n$ are \emph{neighboring} (written $S \simeq S'$) if they differ in at most one coordinate.
+
+A randomized mechanism $\cA : \cZ^n \to \R^d$ is \emph{$(\eps, \delta)$-differentially private} ($(\eps, \delta)$-DP) if for all $S \simeq S'$ and all measurable $E \subseteq \R^d$, $\Prob[\cA(S) \in E] \le e^\eps \Prob[\cA(S') \in E] + \delta$. It satisfies \emph{$\rho$-zero-concentrated differential privacy} ($\rho$-zCDP)~\cite{BunSteinke2016} if for all $S \simeq S'$ and all $\alpha > 1$, the R\'enyi divergence of order $\alpha$ satisfies $D_\alpha(\cA(S) \,\|\, \cA(S')) \le \rho\alpha$.
+
+We use two standard properties from Bun and Steinke~\cite{BunSteinke2016}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{Conversions:} For $\eps \in (0, 1]$ and $\delta \in (0, 1/2)$, $\rho$-zCDP with $\rho := \frac{\eps^2}{8\ln(2/\delta)}$ implies $(\eps, \delta)$-DP, because $\rho + 2\sqrt{\rho\ln(1/\delta)} \le (\frac{1}{8\ln 4} + \frac{1}{\sqrt{2}})\eps < \eps$ (Prop.~1.3 of~\cite{BunSteinke2016}). Note also that $\rho < 1$ and $\rho^{-1/2} \le 4\sqrt{\ln(1/\delta)}/\eps$ since $\ln(2/\delta) < 2\ln(1/\delta)$ for $\delta < 1/2$. Conversely, pure $(\eps, 0)$-DP implies $\frac{1}{2}\eps^2$-zCDP (Prop.~1.4 of~\cite{BunSteinke2016}).
+    \item \emph{KL bound:} Letting $\alpha \to 1^+$, $\rho$-zCDP implies $\DKL(\cA(S) \,\|\, \cA(S')) \le \rho$ for all $S \simeq S'$.
+\end{itemize}
+
+Both information-theoretic lemmas in Section~\ref{sec:lemmas} rely on the following mutual-information bound, which holds on any standard Borel space $\cZ$ without assuming discreteness.
+
+\begin{fact}[zCDP Mutual Information Bound]
+\label{fact:mi}
+Let $S = (z_1, \dots, z_n) \sim P^n$ be i.i.d.\ on a standard Borel space $\cZ$, and let $W = \cA(S)$ be the output of any $\rho'$-zCDP mechanism. Then the mutual information satisfies $I(W; S) \le n \rho'$.
+\end{fact}
+
+\begin{proof}
+Write $z_{<i} := (z_1, \dots, z_{i-1})$, $z_{>i} := (z_{i+1}, \dots, z_n)$, and $S_{-i} := (z_{<i}, z_{>i})$. By the chain rule and non-negativity of conditional mutual information,
+\begin{align*}
+I(W; S) &= \sum_{i=1}^n I(W; z_i \mid z_{<i}) \le \sum_{i=1}^n I(W, z_{>i}; z_i \mid z_{<i}) \\
+&= \sum_{i=1}^n \big(I(z_{>i}; z_i \mid z_{<i}) + I(W; z_i \mid S_{-i})\big) = \sum_{i=1}^n I(W; z_i \mid S_{-i}),
+\end{align*}
+where $I(z_{>i}; z_i \mid z_{<i}) = 0$ by independence of $z_1, \dots, z_n$. Let $z_i' \sim P$ be an independent copy of $z_i$. Because $P_{W \mid S_{-i}} = \E_{z_i'}[P_{W \mid z_i', S_{-i}}]$, convexity of $\DKL$ in its second argument gives
+\begin{align*}
+I(W; z_i \mid S_{-i}) &= \E_{S_{-i}, z_i}\!\left[\DKL\!\left(P_{W \mid z_i, S_{-i}} \,\big\|\, \E_{z_i'}[P_{W \mid z_i', S_{-i}}]\right)\right] \\
+&\le \E_{S_{-i}, z_i, z_i'}\!\left[\DKL\!\left(P_{W \mid z_i, S_{-i}} \,\big\|\, P_{W \mid z_i', S_{-i}}\right)\right] \le \rho',
+\end{align*}
+since $(z_i, S_{-i}) \simeq (z_i', S_{-i})$ and $\cA$ is $\rho'$-zCDP. Summing over $i \in [n]$ yields $I(W; S) \le n\rho'$.
+\end{proof}
+
+\section{Dimension-Free Information-Theoretic Generalization Lemmas}
+\label{sec:lemmas}
+
+We now establish two dimension-free generalization lemmas valid on unconstrained $\R^d$ under individual $L$-Lipschitzness alone.
+
+\begin{namedlemma}{1A}[Dimension-Free Vector Gradient Generalization under zCDP]
+\label{lem:1a}
+Let $S = (z_1, \dots, z_n) \sim P^n$ be i.i.d.\ and suppose $f(\cdot; z)$ is $L$-Lipschitz on $\R^d$ for every $z \in \cZ$. For any $\rho'$-zCDP mechanism outputting $W = \cA(S) \in \R^d$,
+\[
+\E_{S, W}\big[\snorm{\nabla F(W) - \nabla F_S(W)}\big] \le \frac{L}{\sqrt{n}} + \sqrt{2}\, L\sqrt{\rho'}.
+\]
+\end{namedlemma}
+
+\begin{remark}
+Earlier DP-to-gradient generalization bounds (e.g., Zhou et al.~\cite{Zhou2020}) incur dimension-dependent factors of order $\sqrt{d\eps}$. Lemma~\ref{lem:1a} removes all dependence on $d$ and requires no bounded domain; moreover, both constants $1$ and $\sqrt{2}$ are individually tight (for $\rho' = 0$ in high dimension, and for one-dimensional Rademacher gradients with Gaussian noise, respectively).
+\end{remark}
+
+\begin{proof}[Proof of Lemma~\ref{lem:1a}]
+For any fixed $w \in \R^d$, define
+\[
+h_w(S) := \snorm{\nabla F(w) - \nabla F_S(w)} = \norm{\frac{1}{n}\sum_{i=1}^n \big(\nabla F(w) - \nabla f(w; z_i)\big)}.
+\]
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item By independence of $z_1, \dots, z_n$ and $\E_z[\snorm{\nabla f(w; z) - \nabla F(w)}^2] = \E_z[\snorm{\nabla f(w; z)}^2] - \snorm{\nabla F(w)}^2 \le L^2$, Jensen's inequality gives
+    \[
+    \E_S[h_w(S)] \le \sqrt{\E_S[h_w(S)^2]} = \sqrt{\frac{1}{n}\,\E_z\big[\snorm{\nabla f(w; z) - \nabla F(w)}^2\big]} \le \frac{L}{\sqrt{n}}.
+    \]
+    \item Replacing a single sample $z_i$ by $z_i'$ changes $h_w(S)$ by at most $\frac{1}{n}\snorm{\nabla f(w; z_i) - \nabla f(w; z_i')} \le \frac{2L}{n}$. By McDiarmid's bounded-differences MGF inequality (applied to the Doob martingale of $h_w(S)$, with zero dimension dependence), $h_w(S) - \E_S[h_w(S)]$ is sub-Gaussian with variance proxy $\frac{n}{4}(\frac{2L}{n})^2 = \frac{L^2}{n}$:
+    \[
+    \E_S\!\left[\exp\!\big(\lambda (h_w(S) - \E_S[h_w(S)])\big)\right] \le \exp\!\left(\frac{\lambda^2 L^2}{2n}\right) \qquad \forall \lambda \ge 0.
+    \]
+    Since $\E_S[h_w(S)] \le L/\sqrt{n}$ and $\lambda \ge 0$, averaging over $W \sim P_W$ independent of $S$ gives
+    \[
+    \E_{W \otimes S}\!\left[\exp\!\left(\lambda\!\left(h_W(S) - \frac{L}{\sqrt{n}}\right)\right)\right] \le \exp\!\left(\frac{\lambda^2 L^2}{2n}\right).
+    \]
+\end{enumerate}
+If $\rho' = 0$, then $W$ is independent of $S$ and $\E[h_W(S)] \le L/\sqrt{n}$ directly. For $\rho' > 0$, applying the Donsker--Varadhan variational formula to $\DKL(P_{W, S} \,\|\, P_W \otimes P_S) = I(W; S)$ and invoking Fact~\ref{fact:mi} yields
+\[
+\lambda\!\left(\E_{S, W}[h_W(S)] - \frac{L}{\sqrt{n}}\right) \le I(W; S) + \frac{\lambda^2 L^2}{2n} \le n\rho' + \frac{\lambda^2 L^2}{2n} \qquad \forall \lambda > 0.
+\]
+Choosing $\lambda = \frac{n\sqrt{2\rho'}}{L}$ gives $\E_{S, W}[h_W(S)] \le \frac{L}{\sqrt{n}} + \sqrt{2}\,L\sqrt{\rho'}$.
+\end{proof}
+
+To convert empirical descent $F_S(w_0) - F_S(w_T)$ into the population suboptimality bound $\Delta$ on unconstrained $\R^d$ without assuming $f \ge 0$ or a bounded domain, define the \emph{normalized risk difference}
+\begin{equation}
+\label{eq:Ydef}
+Y(w, S) := \begin{cases}
+\dfrac{(F_S(w_0) - F_S(w)) - (F(w_0) - F(w))}{\snorm{w - w_0}}, & w \ne w_0, \\[8pt]
+0, & w = w_0.
+\end{cases}
+\end{equation}
+Separating the deterministic AM--GM bound from the zCDP second-moment bound on $Y(w_T, S)$ lets Theorems~\ref{thm:throttled} and~\ref{thm:peeled} share a single telescoping reduction.
+
+\begin{namedlemma}{1B}[Unconstrained Empirical Telescoping Bound]
+\label{lem:1b}
+Under the hypotheses of Lemma~\ref{lem:1a} and $F(w_0) - F^* \le \Delta$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=3pt]
+    \item For \emph{any} random sequence $(w_0, w_1, \dots, w_T)$ in $\R^d$ and any $\eta > 0$,
+    \[
+    \E\big[F_S(w_0) - F_S(w_T)\big] \le \Delta + \frac{1}{4\eta}\sum_{t=0}^{T-1}\E\big[\snorm{w_{t+1} - w_t}^2\big] + \eta T\,\E\big[Y(w_T, S)^2\big].
+    \]
+    \item If $w_T$ is produced by a $\rho'$-zCDP mechanism, then
+    \[
+    \E\big[Y(w_T, S)^2\big] \le \frac{8 L^2}{3}\left(\rho' + \frac{\ln 2}{n}\right),
+    \]
+    and consequently
+    \[
+    \E\big[F_S(w_0) - F_S(w_T)\big] \le \Delta + \frac{1}{4\eta}\sum_{t=0}^{T-1}\E\big[\snorm{w_{t+1} - w_t}^2\big] + \frac{8}{3}\,\eta T L^2\left(\rho' + \frac{\ln 2}{n}\right).
+    \]
+\end{enumerate}
+\end{namedlemma}
+
+\begin{proof}
+\emph{Part (a).} By definition of $Y(w_T, S)$ and $\E[F(w_0) - F(w_T)] \le \Delta$,
+\[
+\E\big[F_S(w_0) - F_S(w_T)\big] = \E\big[F(w_0) - F(w_T)\big] + \E\big[Y(w_T, S)\snorm{w_T - w_0}\big] \le \Delta + \E\big[Y(w_T, S)\snorm{w_T - w_0}\big].
+\]
+Applying AM--GM ($ab \le \frac{1}{4\eta}b^2 + \eta a^2$) pointwise with $b = \snorm{w_T - w_0}/\sqrt{T}$ and $a = \sqrt{T}\,|Y(w_T, S)|$, followed by the triangle and Cauchy--Schwarz inequality $\snorm{w_T - w_0}^2 \le T\sum_{t=0}^{T-1}\snorm{w_{t+1} - w_t}^2$, gives
+\[
+Y(w_T, S)\snorm{w_T - w_0} \le \frac{1}{4\eta T}\snorm{w_T - w_0}^2 + \eta T\,Y(w_T, S)^2 \le \frac{1}{4\eta}\sum_{t=0}^{T-1}\snorm{w_{t+1} - w_t}^2 + \eta T\,Y(w_T, S)^2.
+\]
+Taking expectations establishes (a).
+
+\emph{Part (b).} Fix any $w \ne w_0$. Then $Y(w, S) = \frac{1}{n}\sum_{i=1}^n (X_i(w) - \E[X_i(w)])$, where $X_i(w) := (f(w_0; z_i) - f(w; z_i))/\snorm{w - w_0}$ are i.i.d.\ and lie in $[-L, L]$ by individual $L$-Lipschitzness. Because $[-L, L]$ has length $2L$, Hoeffding's lemma implies that $X_i(w) - \E[X_i(w)]$ is $L$-sub-Gaussian, so $Y(w, S)$ is $\sigma_Y$-sub-Gaussian with $\sigma_Y := L/\sqrt{n}$ (which also holds trivially for $w = w_0$). Let $G \sim \cN(0, 1)$ be independent of $S$, and set $\lambda := \frac{3}{8\sigma_Y^2} = \frac{3n}{8L^2}$. By Tonelli's theorem,
+\[
+\E_S\big[\exp(\lambda Y(w, S)^2)\big] = \E_G \E_S\big[\exp(\sqrt{2\lambda}\, G Y(w, S))\big] \le \E_G\big[\exp(\lambda \sigma_Y^2 G^2)\big] = \frac{1}{\sqrt{1 - 2\lambda \sigma_Y^2}} = 2.
+\]
+Averaging over $w_T \sim P_{w_T}$ independent of $S$, applying Donsker--Varadhan to $\lambda Y(w_T, S)^2$, and invoking Fact~\ref{fact:mi} ($I(w_T; S) \le n\rho'$) gives
+\[
+\frac{3n}{8 L^2}\,\E\big[Y(w_T, S)^2\big] \le I(w_T; S) + \ln 2 \le n\rho' + \ln 2 \implies \E\big[Y(w_T, S)^2\big] \le \frac{8 L^2}{3}\left(\rho' + \frac{\ln 2}{n}\right).
+\]
+Substituting this bound into (a) completes the proof.
+\end{proof}
+
+\section{Polynomial-Time Multi-Pass DP-SPIDER Bounds}
+\label{sec:spider}
+
+Algorithm~\ref{alg:spider} presents our full-batch, adaptive-sensitivity multi-pass DP-SPIDER method. It takes a zCDP budget $\rho' \in (0, \rho]$ as a parameter: Theorem~\ref{thm:throttled} uses the \emph{throttled} budget $\rho'$ defined in Line~\ref{line:throttle}, whereas Theorem~\ref{thm:peeled} uses the \emph{full} budget $\rho' = \rho$.
+
+\begin{algorithm}[t]
+\caption{Privacy-Throttled Multi-Pass DP-SPIDER}
+\label{alg:spider}
+\begin{algorithmic}[1]
+\Require Dataset $S = (z_1, \dots, z_n)$, privacy $(\eps, \delta) \in (0, 1] \times (0, 1/2)$, parameters $(L, \beta, \Delta)$, mode $\in \{\mathrm{throttled}, \mathrm{full}\}$.
+\State Set $m \gets \dfrac{\beta \Delta}{L^2}$, $x \gets \dfrac{\sqrt{d}}{n}$, and $\rho \gets \dfrac{\eps^2}{8 \ln(2/\delta)}$.
+\State \textbf{if} mode $=$ throttled \textbf{then} $\sqrt{\rho'} \gets \min\!\big\{\sqrt{\rho},\; \max(m^{1/5} x^{2/5},\, x^{1/2})\big\}$ \textbf{else} $\sqrt{\rho'} \gets \sqrt{\rho}$. \label{line:throttle}
+\State Set $u \gets \dfrac{x}{\sqrt{\rho'}} = \dfrac{\sqrt{d}}{\sqrt{\rho'}\,n}$.
+\State \textbf{if} $u \ge 1$ \textbf{or} $m u^2 \ge 1$ \textbf{then return} $\hat{w} = w_0 = 0$. \Comment{Vacuous-bound early exit} \label{line:exit}
+\State Set $K \gets \max\!\big(1, \lceil (m/u)^{2/3} \rceil\big)$, \quad $q \gets \lceil 1/(u\sqrt{K}) \rceil$, \quad $\eta \gets \dfrac{1}{4\beta q u \sqrt{K}}$,
+\[
+\sigma_1^2 \gets \frac{4 K L^2}{\rho' n^2}, \qquad c_2^2 \gets \frac{4 K (q - 1) \beta^2}{\rho' n^2}.
+\]
+\State Initialize $w_{1,0} \gets 0$.
+\For{$k = 1, \dots, K$}
+    \State Release $v_{k,0} \gets \nabla F_S(w_{k,0}) + \xi_{k,0}$, where $\xi_{k,0} \sim \cN(0, \sigma_1^2 I_d)$.
+    \For{$s = 0, \dots, q - 1$}
+        \State Update $w_{k, s+1} \gets w_{k, s} - \eta v_{k, s}$.
+        \If{$s < q - 1$}
+            \State Release $v_{k, s+1} \gets v_{k, s} + \big(\nabla F_S(w_{k, s+1}) - \nabla F_S(w_{k, s})\big) + \xi_{k, s+1}$, where $\xi_{k, s+1} \sim \cN\!\big(0, c_2^2 \snorm{w_{k, s+1} - w_{k, s}}^2 I_d\big)$.
+        \EndIf
+    \EndFor
+    \State Set $w_{k+1, 0} \gets w_{k, q}$.
+\EndFor
+\State \Return $\hat{w}$ chosen uniformly at random from $\{w_{k, s} : 1 \le k \le K,\; 0 \le s \le q - 1\}$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Theorem 1: Privacy-Throttled Multi-Pass DP-SPIDER}
+
+\begin{theorem}[Privacy-Throttled Multi-Pass DP-SPIDER]
+\label{thm:throttled}
+For all $(n, d, L, \beta, \Delta)$ and $(\eps, \delta) \in (0, 1] \times (0, 1/2)$, Algorithm~\ref{alg:spider} in throttled mode satisfies $(\eps, \delta)$-DP, runs for at most
+\[
+T = K q < \frac{4 \rho' n^2}{d} \le \frac{\eps^2 n^2}{2 d \ln(2/\delta)} \le \frac{n^2}{2 d}
+\]
+iterations (hence $O(n T) \le O(n^3/d)$ individual gradient evaluations, polynomial in $n$ independent of $L, \beta, \Delta$), and achieves
+\begin{align*}
+\E\big[\snorm{\nabla F(\hat{w})}\big] \le O\!\Bigg(&\frac{L}{\sqrt{n}} + (\beta \Delta)^{1/5} L^{3/5}\!\left(\frac{\sqrt{d}}{n}\right)^{\!2/5} + L\!\left(\frac{\sqrt{d}}{n}\right)^{\!1/2} \\
+&+ (\beta \Delta L)^{1/3}\!\left(\frac{\sqrt{d \ln(1/\delta)}}{\eps n}\right)^{\!2/3} + L \frac{\sqrt{d \ln(1/\delta)}}{\eps n}\Bigg).
+\end{align*}
+In particular, whenever $\frac{\beta\Delta}{L^2} \ge (\frac{\sqrt{d}}{n})^{1/2}$ (including all constant-$(L, \beta, \Delta)$ regimes with $\sqrt{d} \le n$), the term $L(\sqrt{d}/n)^{1/2}$ is dominated by $(\beta\Delta)^{1/5} L^{3/5}(\sqrt{d}/n)^{2/5}$.
+\end{theorem}
+
+\begin{proof}
+We establish privacy, iteration count, a unified empirical stationarity bound valid for any $\rho' \in (0, \rho]$ (reused in Theorem~\ref{thm:peeled}), and the final substitution of the throttled budget.
+
+\paragraph{Privacy.}
+If Line~\ref{line:exit} triggers, the algorithm outputs the data-independent point $w_0 = 0$, which is $(0, 0)$-DP. Otherwise, each of the $K$ mega-batch queries $\nabla F_S(w_{k,0})$ has $\ell_2$-sensitivity at most $\frac{2L}{n}$ by individual $L$-Lipschitzness, so adding $\cN(0, \sigma_1^2 I_d)$ noise with $\sigma_1^2 = \frac{4KL^2}{\rho' n^2}$ costs $\frac{(2L/n)^2}{2\sigma_1^2} = \frac{\rho'}{2K}$-zCDP per epoch, totaling $\frac{\rho'}{2}$-zCDP. When $q \ge 2$, at each inner step $(k, s)$ ($s < q - 1$), conditioned on all prior released vectors $(v_{1,0}, \dots, v_{k,s})$, the iterates $w_{k,s}$ and $w_{k,s+1}$ are fixed and identical under neighboring datasets $S \simeq S'$; hence the noise covariance $c_2^2\snorm{w_{k,s+1} - w_{k,s}}^2 I_d$ is data-independent conditioned on the history, while $\nabla F_S(w_{k,s+1}) - \nabla F_S(w_{k,s})$ has $\ell_2$-sensitivity at most $\frac{2\beta}{n}\snorm{w_{k,s+1} - w_{k,s}}$ by individual $\beta$-smoothness (and sensitivity $0$ if $w_{k,s+1} = w_{k,s}$). Thus each inner release has conditional R\'enyi divergence at most $\alpha \cdot \frac{2\beta^2}{n^2 c_2^2} = \alpha \cdot \frac{\rho'}{2K(q-1)}$. By adaptive zCDP composition~\cite[Lemma~2.3]{BunSteinke2016}, the entire transcript (and by post-processing, all iterates $w_{k,s}$ and $\hat{w}$) is $\rho'$-zCDP. Since $\rho' \le \rho = \frac{\eps^2}{8\ln(2/\delta)}$, Algorithm~\ref{alg:spider} is $(\eps, \delta)$-DP.
+
+\paragraph{Iteration count.}
+If Line~\ref{line:exit} triggers, $T = 0$. Otherwise, $u < 1$ and $m u^2 < 1$, so $(m/u)^{2/3} = (m u^2 / u^3)^{2/3} < 1/u^2$. Since $1/u^2 > 1$, we obtain $K < \frac{1}{u^2} + 1 < \frac{2}{u^2}$, while $q = \lceil 1/(u\sqrt{K}) \rceil < \frac{1}{u\sqrt{K}} + 1$. Consequently,
+\[
+T = K q < \frac{\sqrt{K}}{u} + K < \frac{\sqrt{2} + 2}{u^2} < \frac{4}{u^2} = \frac{4\rho' n^2}{d} \le \frac{\eps^2 n^2}{2 d \ln(2/\delta)} \le \frac{n^2}{2 d},
+\]
+using $\eps \le 1$ and $\ln(2/\delta) > \ln 4 > 1$.
+
+\paragraph{Unified empirical stationarity bound for any $\rho' \in (0, \rho]$.}
+Assume Line~\ref{line:exit} does not trigger ($u < 1$, $m u^2 < 1$), and note that $q \ge \frac{1}{u\sqrt{K}}$ ensures $\eta = \frac{1}{4\beta q u \sqrt{K}} \le \frac{1}{4\beta}$. Let $e_{k,s} := v_{k,s} - \nabla F_S(w_{k,s})$. By telescoping the SPIDER recursion within epoch $k$, $e_{k,s} = \xi_{k,0} + \sum_{j=1}^s \xi_{k,j}$. Since each $\xi_{k,j}$ has zero mean conditioned on prior noises, the cross terms vanish in expectation and
+\[
+\E\big[\snorm{e_{k,s}}^2\big] = \sigma_1^2 d + c_2^2 d \sum_{j=1}^s \E\big[\snorm{w_{k,j} - w_{k,j-1}}^2\big] = 4 K L^2 u^2 + 4 K (q - 1) \beta^2 u^2 \sum_{j=1}^s \E\big[\snorm{w_{k,j} - w_{k,j-1}}^2\big].
+\]
+Summing over $s = 0, \dots, q - 1$, each increment $\snorm{w_{k,j} - w_{k,j-1}}^2$ appears $q - j \le q - 1$ times. Re-indexing the $T = K q$ iterates sequentially as $w_0, w_1, \dots, w_T$ and summing over $k = 1, \dots, K$ yields
+\begin{equation}
+\label{eq:errsum}
+\sum_{t=0}^{T-1} \E\big[\snorm{e_t}^2\big] \le 4 K T L^2 u^2 + 4 K (q - 1)^2 \beta^2 u^2 \sum_{t=0}^{T-1} \E\big[\snorm{w_{t+1} - w_t}^2\big].
+\end{equation}
+By $\beta$-smoothness of $F_S$, $w_{t+1} - w_t = -\eta v_t$, and the algebraic identity
+\[
+\ip{\nabla F_S(w_t)}{-\eta v_t} = -\frac{\eta}{2}\snorm{\nabla F_S(w_t)}^2 - \frac{1}{2\eta}\snorm{w_{t+1} - w_t}^2 + \frac{\eta}{2}\snorm{e_t}^2,
+\]
+summing $F_S(w_{t+1}) - F_S(w_t) \le \ip{\nabla F_S(w_t)}{w_{t+1} - w_t} + \frac{\beta}{2}\snorm{w_{t+1} - w_t}^2$ over $t = 0, \dots, T - 1$ and substituting~\eqref{eq:errsum} together with Lemma~\ref{lem:1b}(a) gives
+\begin{align*}
+\frac{\eta}{2}\sum_{t=0}^{T-1}\E\big[\snorm{\nabla F_S(w_t)}^2\big] &\le \Delta + 2\eta K T L^2 u^2 + \eta T\,\E\big[Y(w_T, S)^2\big] \\
+&\quad + \sum_{t=0}^{T-1}\!\left(2\eta K (q - 1)^2 \beta^2 u^2 + \frac{\beta}{2} + \frac{1}{4\eta} - \frac{1}{2\eta}\right)\!\E\big[\snorm{w_{t+1} - w_t}^2\big].
+\end{align*}
+Since $\eta = \frac{1}{4\beta q u\sqrt{K}} \le \frac{1}{4\beta}$, we have $\frac{\beta}{2} \le \frac{1}{8\eta}$ and $2\eta K (q-1)^2 \beta^2 u^2 \le 2\eta K q^2 \beta^2 u^2 = \frac{1}{8\eta}$, so the parenthesized coefficient is at most $\frac{1}{8\eta} + \frac{1}{8\eta} + \frac{1}{4\eta} - \frac{1}{2\eta} = 0$. Dividing by $\frac{\eta T}{2}$ and substituting $\frac{2\Delta}{\eta K q} = \frac{8\beta\Delta u}{\sqrt{K}} = 8 L^2 \frac{m u}{\sqrt{K}}$, we arrive at the unified empirical bound
+\begin{equation}
+\label{eq:erm-unified}
+\E\big[\snorm{\nabla F_S(\hat{w})}^2\big] \le 8 L^2 \frac{m u}{\sqrt{K}} + 4 K L^2 u^2 + 2\,\E\big[Y(w_T, S)^2\big].
+\end{equation}
+We bound the first two terms via the two cases of $K = \max(1, \lceil (m/u)^{2/3} \rceil)$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item If $m \ge u$, then $(m/u)^{2/3} \le K \le 2(m/u)^{2/3}$, giving $8 L^2 \frac{m u}{\sqrt{K}} + 4 K L^2 u^2 \le 16 L^2 m^{2/3} u^{4/3}$.
+    \item If $m < u$, then $K = 1$, giving $8 L^2 m u + 4 L^2 u^2 < 12 L^2 u^2$.
+\end{itemize}
+Hence in both cases, taking square roots via Jensen's inequality ($\E[Z] \le \sqrt{\E[Z^2]}$) and $\sqrt{a + b + c} \le \sqrt{a} + \sqrt{b} + \sqrt{c}$,
+\begin{equation}
+\label{eq:erm-sqrt}
+\E\big[\snorm{\nabla F_S(\hat{w})}\big] \le 4 L m^{1/3} u^{2/3} + 2\sqrt{3}\, L u + \sqrt{2\,\E\big[Y(w_T, S)^2\big]}.
+\end{equation}
+
+\paragraph{Population bound in terms of $\rho'$ and throttled substitution.}
+Substituting Lemma~\ref{lem:1b}(b) into~\eqref{eq:erm-sqrt} gives $\sqrt{2\,\E[Y(w_T, S)^2]} \le \frac{4}{\sqrt{3}}\,L\sqrt{\rho'} + 4\sqrt{\frac{\ln 2}{3}}\,\frac{L}{\sqrt{n}}$. Adding Lemma~\ref{lem:1a} ($\frac{L}{\sqrt{n}} + \sqrt{2}\,L\sqrt{\rho'}$) and noting $1 + 4\sqrt{\frac{\ln 2}{3}} < 3$, $\sqrt{2} + \frac{4}{\sqrt{3}} < 4$, and $2\sqrt{3} < 4$, we obtain for all $\rho' \in (0, \rho]$:
+\begin{equation}
+\label{eq:pop-rhoprime}
+\E\big[\snorm{\nabla F(\hat{w})}\big] \le \frac{3 L}{\sqrt{n}} + 4 L\sqrt{\rho'} + 4 L m^{1/3} u^{2/3} + 4 L u.
+\end{equation}
+Notice that~\eqref{eq:pop-rhoprime} also holds whenever Line~\ref{line:exit} triggers: by $L$-Lipschitzness, $\snorm{\nabla F(w_0)} \le L$, which is at most $L u$ if $u \ge 1$ and at most $L(m u^2)^{1/3} = L m^{1/3} u^{2/3}$ if $m u^2 \ge 1$.
+
+Finally, substitute $\sqrt{\rho'} = \min\{\sqrt{\rho},\, \max(m^{1/5} x^{2/5}, x^{1/2})\}$ by checking its three possible active branches:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{$\sqrt{\rho'} = \sqrt{\rho} \le \max(m^{1/5} x^{2/5}, x^{1/2})$:} Then $4L\sqrt{\rho'} \le 4L m^{1/5} x^{2/5} + 4L x^{1/2}$, while $u = x/\sqrt{\rho}$, so~\eqref{eq:pop-rhoprime} is at most $\frac{3L}{\sqrt{n}} + 4L m^{1/5} x^{2/5} + 4L x^{1/2} + 4L m^{1/3}(x/\sqrt{\rho})^{2/3} + 4L (x/\sqrt{\rho})$.
+    \item \emph{$\sqrt{\rho'} = m^{1/5} x^{2/5} \ge x^{1/2}$ (i.e., $m \ge x^{1/2}$):} Then $u = x^{3/5} m^{-1/5} \le x^{3/5} x^{-1/10} = x^{1/2} \le m^{1/5} x^{2/5}$ and $m^{1/3} u^{2/3} = m^{1/5} x^{2/5}$, so~\eqref{eq:pop-rhoprime} is at most $\frac{3L}{\sqrt{n}} + 12 L m^{1/5} x^{2/5}$.
+    \item \emph{$\sqrt{\rho'} = x^{1/2} > m^{1/5} x^{2/5}$ (i.e., $m < x^{1/2}$):} Then $u = x^{1/2}$ and $m^{1/3} u^{2/3} = m^{1/3} x^{1/3} < x^{1/2}$, so~\eqref{eq:pop-rhoprime} is at most $\frac{3L}{\sqrt{n}} + 12 L x^{1/2}$.
+\end{enumerate}
+In every case,
+\[
+\E\big[\snorm{\nabla F(\hat{w})}\big] \le \frac{3 L}{\sqrt{n}} + 12 L m^{1/5} x^{2/5} + 12 L x^{1/2} + 4 L m^{1/3}\!\left(\frac{x}{\sqrt{\rho}}\right)^{\!2/3} + 4 L \frac{x}{\sqrt{\rho}}.
+\]
+Substituting $m = \beta\Delta/L^2$, $x = \sqrt{d}/n$, and $\rho^{-1/2} \le 4\sqrt{\ln(1/\delta)}/\eps$ completes the proof.
+\end{proof}
+
+\begin{remark}[Role of the $x^{1/2}$ floor in the tiny-$\beta\Delta/L^2$ regime]
+Without the floor $x^{1/2}$ in $\sqrt{\rho'}$, the regime $m = \beta\Delta/L^2 \ll x^{1/2}$ forces $u = x^{3/5} m^{-1/5} \gg m^{1/5} x^{2/5}$; for instance, on the data-independent Huber loss $f(w; z) = (L^2/\beta)(\sqrt{\snorm{\beta w/L}^2 + 1} - 1)$ with $d = n$, $\eps = 1$, and $\Delta = L^2/(\beta n)$, an unfloored throttle injects noise $\Omega(L n^{-1/10}) \gg L n^{-2/5}$. Including the floor $x^{1/2}$ caps this corner case cleanly at $L(\sqrt{d}/n)^{1/2}$ while leaving all regimes with $\beta\Delta/L^2 \ge (\sqrt{d}/n)^{1/2}$ unaffected.
+\end{remark}
+
+\subsection{Theorem 2: Full-Budget Multi-Pass DP-SPIDER via Peeled Uniform Convergence}
+
+\begin{theorem}[Full-Budget Multi-Pass DP-SPIDER]
+\label{thm:peeled}
+For all $(n, d, L, \beta, \Delta)$ and $(\eps, \delta) \in (0, 1] \times (0, 1/2)$, Algorithm~\ref{alg:spider} with full budget ($\rho' = \rho$) is $(\eps, \delta)$-DP, runs for at most $T < \frac{4\rho n^2}{d} \le \frac{n^2}{2d}$ iterations, and achieves
+\[
+\E\big[\snorm{\nabla F(\hat{w})}\big] \le O\!\left(L \sqrt{\frac{d \ln(e n)}{n}} + (\beta \Delta L)^{1/3}\!\left(\frac{\sqrt{d \ln(1/\delta)}}{\eps n}\right)^{\!2/3} + L \frac{\sqrt{d \ln(1/\delta)}}{\eps n}\right).
+\]
+\end{theorem}
+
+\begin{remark}
+Theorem~\ref{thm:peeled} pairs the multi-pass DP-SPIDER ERM analysis of Arora et al.~\cite{Arora2023} with uniform convergence of gradients---previously applied on bounded domains~\cite{MeiBaiMontanari2018,FosterSekhariSridharan2019,WangXu2019} or to generalized linear models~\cite{Arora2023}---while removing the bounded-domain assumption via an explicit polynomial second-moment bound on the iterates and dyadic-shell fourth-moment peeling.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:peeled}]
+Privacy, the iteration bound $T < 4\rho n^2/d$, and the Line~\ref{line:exit} early-exit case ($u \ge 1$ or $m u^2 \ge 1$) are identical to Theorem~\ref{thm:throttled}. Assume therefore that $u < 1$ and $m u^2 < 1$, where $u = \sqrt{d}/(\sqrt{\rho}\,n)$.
+
+\paragraph{Step 1: Polynomial second-moment bound on iterates.}
+Because the inner-step noise scale $c_2 \snorm{w_{k,j} - w_{k,j-1}}$ depends multiplicatively on the preceding step size, we bound $\E[\snorm{v_{k,s}}^2]$ by strong induction on $s \in \{0, \dots, q - 1\}$ within each epoch $k$. From Algorithm~\ref{alg:spider}'s parameters $\eta = \frac{1}{4\beta q u \sqrt{K}}$ and $c_2^2 d = 4 K (q - 1)\beta^2 u^2$, all problem parameters cancel identically:
+\[
+\eta^2 c_2^2 d = \frac{q - 1}{4 q^2} < \frac{1}{4 q}.
+\]
+Writing $v_{k,s} = \nabla F_S(w_{k,s}) + \xi_{k,0} + \sum_{j=1}^s \xi_{k,j}$ and using $\snorm{a + b}^2 \le 2\snorm{a}^2 + 2\snorm{b}^2$, $\snorm{\nabla F_S(w_{k,s})} \le L$, conditional orthogonality of $\xi_{k,0}, \dots, \xi_{k,s}$, and $\snorm{w_{k,j} - w_{k,j-1}} = \eta\snorm{v_{k,j-1}}$, we obtain
+\[
+\E\big[\snorm{v_{k,s}}^2\big] \le 2(L^2 + \sigma_1^2 d) + 2\sum_{j=1}^s \eta^2 c_2^2 d\,\E\big[\snorm{v_{k,j-1}}^2\big].
+\]
+For $s = 0$, $\E[\snorm{v_{k,0}}^2] \le 2(L^2 + \sigma_1^2 d) \le 4(L^2 + \sigma_1^2 d)$. Assuming inductively that $\E[\snorm{v_{k,j}}^2] \le 4(L^2 + \sigma_1^2 d)$ for all $j < s$, we obtain for every $s \le q - 1$:
+\[
+\E\big[\snorm{v_{k,s}}^2\big] \le 2(L^2 + \sigma_1^2 d) + 2 s \cdot \frac{1}{4 q}\cdot 4(L^2 + \sigma_1^2 d) < 4(L^2 + \sigma_1^2 d).
+\]
+Since $K < 2/u^2$, we have $\sigma_1^2 d = 4 K L^2 u^2 < 8 L^2$, so $\E[\snorm{v_i}^2] < 36 L^2$ for every step $i \in \{0, \dots, T - 1\}$. By Cauchy--Schwarz applied to $w_t = -\eta\sum_{i=0}^{t-1} v_i$, every iterate $w_t$ ($0 \le t \le T$, and therefore both $\hat{w}$ and $w_T$) satisfies
+\[
+\E\big[\snorm{w_t}^2\big] \le \eta^2 t \sum_{i=0}^{t-1}\E\big[\snorm{v_i}^2\big] \le (6\eta T L)^2 =: R_0^2.
+\]
+Moreover, $\eta T = \eta K q = \frac{\sqrt{K}}{4\beta u} < \frac{\sqrt{2}}{4\beta u^2} = \frac{\sqrt{2}\,\rho n^2}{4\beta d}$, which gives $R_0 < \frac{3\sqrt{2}}{2}\frac{L\rho n^2}{\beta d}$ and hence (since $\rho < 1$ and $d \ge 1$)
+\begin{equation}
+\label{eq:R0-bound}
+\frac{\beta R_0 \sqrt{n}}{L} < \frac{3\sqrt{2}}{2}\,\frac{\rho n^{5/2}}{d} < 3 n^{5/2}.
+\end{equation}
+
+\paragraph{Step 2: Second- and fourth-moment dyadic-shell peeled uniform convergence.}
+For any radius $R > 0$, define $Z_R := \sup_{w \in B_2(0, R)} \snorm{\nabla F(w) - \nabla F_S(w)}$ and let $\cN_\gamma$ be a minimal $\gamma$-net of $B_2(0, R)$, so $|\cN_\gamma| \le (1 + 2R/\gamma)^d$. By $\beta$-smoothness of $F$ and $F_S$ and $\E[h_{w'}(S)] \le L/\sqrt{n}$ from Lemma~\ref{lem:1a},
+\[
+Z_R \le 2\beta \gamma + \frac{L}{\sqrt{n}} + M_R, \qquad M_R := \max_{w' \in \cN_\gamma} \big(h_{w'}(S) - \E[h_{w'}(S)]\big)_+.
+\]
+By Lemma~\ref{lem:1a}, each $h_{w'}(S) - \E[h_{w'}(S)]$ is $\sigma$-sub-Gaussian with $\sigma := L/\sqrt{n}$, so by the Chernoff and union bounds, $\Prob[M_R \ge t] \le \min(1,\, |\cN_\gamma| e^{-t^2/(2\sigma^2)})$ for all $t > 0$. Set $s_0 := \ln |\cN_\gamma| \ge 0$ and $t_0 := \sigma\sqrt{2 s_0}$. Integrating with the substitution $s = t^2/(2\sigma^2)$ yields
+\begin{align*}
+\E[M_R^2] &= \int_0^\infty 2t\,\Prob[M_R \ge t]\,dt \le t_0^2 + 2\sigma^2 |\cN_\gamma|\int_{s_0}^\infty e^{-s}\,ds = 2\sigma^2(s_0 + 1), \\
+\E[M_R^4] &= \int_0^\infty 4t^3\,\Prob[M_R \ge t]\,dt \le t_0^4 + 8\sigma^4 |\cN_\gamma|\int_{s_0}^\infty s e^{-s}\,ds = 4\sigma^4 s_0^2 + 8\sigma^4(s_0 + 1) \le 8\sigma^4(s_0 + 1)^2.
+\end{align*}
+Choose $\gamma := \frac{L}{\beta\sqrt{n}}$ and set $y := \frac{\beta R\sqrt{n}}{L} \ge 0$. Then $2\beta\gamma + \frac{L}{\sqrt{n}} = 3\sigma$, and since $(e + y)^2 > e + 2ey$, we have $s_0 + 1 \le d\ln(1 + 2y) + 1 \le d\ln(e + 2ey) \le 2 d\ln(e + y)$. By Minkowski's inequality in $L_2$ and $L_4$ (using $3 + \sqrt{2} < 5$ and $3 + 8^{1/4} < 5$),
+\begin{equation}
+\label{eq:ZR-moments}
+\sqrt{\E[Z_R^2]} \le 5\sqrt{2}\,L\sqrt{\frac{d\ln(e + y)}{n}}, \qquad \sqrt{\E[Z_R^4]} \le 50\,\frac{L^2 d\ln(e + y)}{n}.
+\end{equation}
+Now partition $\R^d$ into $A_0 := \{w : \snorm{w} \le R_0\}$ and dyadic shells $A_j := \{w : 2^{j-1} R_0 < \snorm{w} \le 2^j R_0\}$ ($j \ge 1$). For any random vector $W \in \R^d$ with $\E[\snorm{W}^2] \le R_0^2$, Markov's inequality gives $\Prob[W \in A_j] \le 4^{-(j-1)}$ for all $j \ge 1$. Moreover, by~\eqref{eq:R0-bound} and $e + 3n^{5/2} < (en)^3$ for all $n \ge 1$, the shell radius $R = 2^j R_0$ satisfies
+\[
+\ln\!\left(e + \frac{\beta \cdot 2^j R_0 \sqrt{n}}{L}\right) \le \ln\!\big(2^j(e + 3n^{5/2})\big) \le j\ln 2 + 3\ln(en) \le (j + 3)\ln(en).
+\]
+Applying Cauchy--Schwarz on each shell with $W = \hat{w}$ and~\eqref{eq:ZR-moments} yields
+\begin{equation}
+\label{eq:peeled-gen}
+\E\big[\snorm{\nabla F(\hat{w}) - \nabla F_S(\hat{w})}\big] \le \sqrt{\E[Z_{R_0}^2]} + \sum_{j=1}^\infty \sqrt{\E[Z_{2^j R_0}^2]}\cdot 2^{-(j-1)} = O\!\left(L\sqrt{\frac{d\ln(en)}{n}}\right).
+\end{equation}
+Similarly, by the fundamental theorem of calculus, for every $w \ne 0$,
+\[
+|Y(w, S)| = \left|\int_0^1 \ip{\nabla F(tw) - \nabla F_S(tw)}{\frac{w}{\snorm{w}}}\,dt\right| \le Z_{\snorm{w}}
+\]
+(and $Y(0, S) = 0$). Peeling over the same dyadic shells for $W = w_T$ via Cauchy--Schwarz and~\eqref{eq:ZR-moments} yields
+\[
+\E\big[Y(w_T, S)^2\big] \le \E[Z_{R_0}^2] + \sum_{j=1}^\infty \sqrt{\E[Z_{2^j R_0}^4]}\cdot 2^{-(j-1)} = O\!\left(\frac{L^2 d\ln(en)}{n}\right).
+\]
+Substituting this bound into the unified empirical stationarity inequality~\eqref{eq:erm-sqrt} (with $\rho' = \rho$) gives
+\[
+\E\big[\snorm{\nabla F_S(\hat{w})}\big] \le O\!\left(L\sqrt{\frac{d\ln(en)}{n}} + (\beta\Delta L)^{1/3}\!\left(\frac{\sqrt{d\ln(1/\delta)}}{\eps n}\right)^{\!2/3} + L\frac{\sqrt{d\ln(1/\delta)}}{\eps n}\right).
+\]
+Adding the peeled generalization bound~\eqref{eq:peeled-gen} completes the proof.
+\end{proof}
+
+\begin{corollary}[Unified Efficient Upper Bound for $\Delta$-Only Non-Convex DP-SCO]
+\label{cor:unified}
+Selecting among Algorithm~\ref{alg:spider} in throttled mode (Theorem~\ref{thm:throttled}), Algorithm~\ref{alg:spider} in full-budget mode (Theorem~\ref{thm:peeled}), and Single-Pass DP-SPIDER~\cite{Arora2023} using only the public parameters $(n, d, \eps, \delta, L, \beta, \Delta)$ yields a polynomial-time $(\eps, \delta)$-DP algorithm achieving the minimum of all three rates. Writing $d = n^a$ and $\eps = n^{-b}$ (with $\frac{a}{2} + b < 1$ and fixed $L, \beta, \Delta = \Theta(1)$), this strictly improves upon Arora et al.~\cite{Arora2023} in:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item all low-to-moderate dimensions $a < 1/3$ ($d \ll n^{1/3}$), for \emph{all} $\eps > 0$ (via Theorem~\ref{thm:peeled}); and
+    \item all high-dimensional privacy-dominated regimes $a \ge 1/3$ with $b > \frac{1}{5} - \frac{a}{10}$, i.e., $\eps \ll (\sqrt{d}/n)^{1/5}$ (via Theorem~\ref{thm:throttled}).
+\end{enumerate}
+\end{corollary}
+
+\section{Pure Differential Privacy in the \texorpdfstring{$\Delta$}{Delta}-Only Setting}
+\label{sec:pure}
+
+We next characterize the information-theoretic minimax rate under pure $(\eps, 0)$-DP in the $\Delta$-only unconstrained setting. The upper bound uses quadratic regularization purely in the \emph{analysis} to guarantee the existence of a near-stationary point inside a ball $B_2(0, R)$, and runs the Exponential Mechanism~\cite{McSherryTalwar2007} on the gradient-norm score $-\snorm{\nabla F_S(w)}$, whose global sensitivity $2L/n$ is completely independent of $R$ (Algorithm~\ref{alg:em}).
+
+\begin{algorithm}[t]
+\caption{Gradient-Norm Exponential Mechanism ($\cA_{\mathrm{EM}}$)}
+\label{alg:em}
+\begin{algorithmic}[1]
+\Require Dataset $S = (z_1, \dots, z_n)$, privacy $\eps > 0$, parameters $(L, \beta, \Delta)$, task $\in \{\mathrm{ERM}, \mathrm{SCO}\}$.
+\State \textbf{if} task $=$ ERM \textbf{then} $\eps' \gets \eps$ \textbf{else} $\ell_0 \gets \ln\!\big(e + \frac{\beta\Delta n}{L^2 d}\big)$, $\eps' \gets \min\!\big(\eps,\, \sqrt{d\ell_0/n}\big)$.
+\State Set $r \gets \dfrac{4 L d}{\beta \eps' n}$ and $R \gets \dfrac{\Delta \eps' n}{2 L d}$.
+\State Sample and \Return $\hat{w} \in B_2(0, R + r)$ from the density $p_S(w) \propto \exp\!\Big(-\dfrac{\eps' n}{4 L}\snorm{\nabla F_S(w)}\Big)$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Pure $(\eps, 0)$-DP Information-Theoretic Upper and Lower Bounds]
+\label{thm:pure}
+Algorithm~\ref{alg:em} is pure $(\eps, 0)$-DP (computationally unbounded) and satisfies the following for any individually $L$-Lipschitz, $\beta$-smooth loss family on unconstrained $\R^d$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+    \item \emph{Non-Convex DP-ERM:} Assuming $F_S(0) - F_S^* \le \Delta$,
+    \[
+    \E\big[\snorm{\nabla F_S(\hat{w})}\big] \le O\!\left(\frac{L d}{\eps n}\ln\!\left(e + \frac{\beta \Delta \eps^2 n^2}{L^2 d^2}\right)\right).
+    \]
+    \item \emph{Non-Convex DP-SCO:} Assuming $F(0) - F^* \le \Delta$,
+    \[
+    \E\big[\snorm{\nabla F(\hat{w})}\big] \le O\!\left(L\sqrt{\frac{d}{n}\ln\!\left(e + \frac{\beta \Delta n}{L^2 d}\right)} + \frac{L d}{\eps n}\ln\!\left(e + \frac{\beta \Delta \eps^2 n^2}{L^2 d^2}\right)\right).
+    \]
+    \item \emph{Pure-DP Packing and Statistical Lower Bounds:} Set $L' := \min(L, \sqrt{\beta\Delta})$. For all $n \ge 1$, $d \ge 1$, and $\eps > 0$, any $(\eps, 0)$-DP algorithm for non-convex (or even convex) DP-SCO incurs
+    \[
+    \E\big[\snorm{\nabla F(\hat{w})}\big] \ge \Omega\!\left(L'\!\left(\frac{1}{\sqrt{n}} + \min\!\left(1,\; \frac{d}{\eps n}\ln\!\left(4 + \frac{\beta \Delta \eps n}{(L')^2 d}\right)\right)\right)\right),
+    \]
+    and for all $n \ge 1$, $d \ge 1$, and $\eps \in (0, 1]$, any $(\eps, 0)$-DP algorithm for DP-ERM incurs the same privacy term $\Omega\!\big(L' \min(1,\, \frac{d}{\eps n}\ln(4 + \frac{\beta \Delta \eps n}{(L')^2 d}))\big)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Exact tightness for pure-DP ERM when $\beta\Delta \ge L^2$]
+Whenever $\beta\Delta \ge L^2$ (so $L' = L$), Theorem~\ref{thm:pure}(3) matches Theorem~\ref{thm:pure}(1) \emph{up to a universal constant factor}, including the logarithmic factor, because $\ln(e + \frac{\beta\Delta}{L^2}(\frac{\eps n}{d})^2) \le 2\ln(e + \frac{\beta\Delta \eps n}{L^2 d})$ whenever $\frac{\beta\Delta}{L^2} \ge 1$ and $\frac{\eps n}{d} \ge 1$ (while if $\frac{\eps n}{d} < 1$ both bounds are $\Omega(L)$ by $L$-Lipschitzness, or $w_0 = 0$ achieves $\le L$). When $\beta\Delta \ll L^2$, a gap of factor $\sqrt{\beta\Delta}/L$ remains between (1) and (3).
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pure}]
+We prove the upper bounds (1)--(2) in three steps and then establish the lower bounds (3) via Huber-funnel packing and Le Cam's method.
+
+\paragraph{Parts (1) and (2): Upper bounds.}
+\emph{Step 1 (Existence of a localized near-stationary point).} For any $R > 0$, set $\lambda := \frac{2\Delta}{R^2}$ and let $w^* \in \arg\min_{w \in \R^d}(F(w) + \frac{\lambda}{2}\snorm{w}^2)$ (attained since $F \ge F^*$ is continuous and $\frac{\lambda}{2}\snorm{w}^2 \to \infty$). Because $F(w^*) + \frac{\lambda}{2}\snorm{w^*}^2 \le F(0)$, we have $\frac{\lambda}{2}\snorm{w^*}^2 \le F(0) - F^* \le \Delta$, so $\snorm{w^*} \le \sqrt{2\Delta/\lambda} = R$. First-order optimality $\nabla F(w^*) + \lambda w^* = 0$ then implies $\snorm{\nabla F(w^*)} = \lambda\snorm{w^*} \le \frac{2\Delta}{R}$. Since $w^*$ is deterministic (independent of $S$), Lemma~\ref{lem:1a} (with $\rho' = 0$) gives
+\[
+\E_S\big[\snorm{\nabla F_S(w^*)}\big] \le \snorm{\nabla F(w^*)} + \E_S\big[\snorm{\nabla F_S(w^*) - \nabla F(w^*)}\big] \le \frac{2\Delta}{R} + \frac{L}{\sqrt{n}}.
+\]
+For DP-ERM, apply the identical localization directly to $F_S$, dropping the $\frac{L}{\sqrt{n}}$ term; in both cases $w^*$ enters only the analysis, never the algorithm.
+
+\emph{Step 2 (Privacy and Exponential Mechanism tail bound).} Define $g_S(w) := \snorm{\nabla F_S(w)}$. For every $w \in \R^d$ and neighboring $S \simeq S'$,
+\[
+|g_S(w) - g_{S'}(w)| \le \snorm{\nabla F_S(w) - \nabla F_{S'}(w)} \le \frac{2L}{n},
+\]
+independently of $R$. Thus Algorithm~\ref{alg:em} is $(\eps', 0)$-DP (hence $(\eps, 0)$-DP)~\cite{McSherryTalwar2007}. Since $w^* \in B_2(0, R)$, we have $B_2(w^*, r) \subseteq B_2(0, R + r)$ with volume ratio $(r/(R + r))^d$, and by $\beta$-smoothness of $F_S$, $g_S(w) \le G_0 := g_S(w^*) + \beta r$ for all $w \in B_2(w^*, r)$. Hence the normalizing constant satisfies $Z(S) \ge \Vol(B_2(w^*, r))\,e^{-\frac{\eps' n}{4L} G_0}$, and for every $t \ge 0$,
+\[
+\Prob\!\left[g_S(\hat{w}) \ge G_0 + \frac{4L}{\eps' n}\!\left(d\ln\!\left(1 + \frac{R}{r}\right) + t\right) \,\middle|\, S\right] \le \left(\frac{R + r}{r}\right)^{\!d} \exp\!\left(-d\ln\!\left(1 + \frac{R}{r}\right) - t\right) = e^{-t}.
+\]
+Integrating over $t \ge 0$, taking expectation over $S$, and substituting $r = \frac{4Ld}{\beta\eps' n}$ and $R = \frac{\Delta \eps' n}{2Ld}$ (so $\frac{R}{r} = \frac{\beta\Delta(\eps' n)^2}{8L^2 d^2}$ and $\frac{2\Delta}{R} = \beta r = \frac{4Ld}{\eps' n}$) gives
+\[
+\E\big[\snorm{\nabla F_S(\hat{w})}\big] \le \frac{L}{\sqrt{n}} + \frac{4 L d}{\eps' n}\left(\ln\!\left(1 + \frac{\beta \Delta (\eps' n)^2}{8 L^2 d^2}\right) + 3\right).
+\]
+For DP-ERM, dropping $\frac{L}{\sqrt{n}}$ and setting $\eps' = \eps$ proves (1).
+
+\emph{Step 3 (DP-SCO generalization).} Since $(\eps', 0)$-DP implies $\frac{1}{2}(\eps')^2$-zCDP, Lemma~\ref{lem:1a} yields $\E[\snorm{\nabla F(\hat{w}) - \nabla F_S(\hat{w})}] \le \frac{L}{\sqrt{n}} + L\eps'$. Recall $\ell_0 = \ln(e + \frac{\beta\Delta n}{L^2 d}) \ge 1$ and $\eps' = \min(\eps, \sqrt{d\ell_0/n})$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item If $\eps' = \sqrt{d\ell_0/n} \le \eps$, then $\frac{\beta\Delta(\eps' n)^2}{8 L^2 d^2} = \frac{\beta\Delta n}{8 L^2 d}\,\ell_0$, so $\ln(1 + \frac{\beta\Delta n\ell_0}{8 L^2 d}) \le \ln((e + \frac{\beta\Delta n}{L^2 d})\ell_0) = \ell_0 + \ln\ell_0 \le 2\ell_0$. Thus $\frac{2L}{\sqrt{n}} + L\eps' + \frac{4Ld}{\eps' n}(2\ell_0 + 3) \le 23 L\sqrt{d\ell_0/n}$.
+    \item If $\eps' = \eps < \sqrt{d\ell_0/n}$, then $\frac{2L}{\sqrt{n}} + L\eps' \le 3 L\sqrt{d\ell_0/n}$, while the empirical term equals $\frac{4Ld}{\eps n}(\ln(1 + \frac{\beta\Delta\eps^2 n^2}{8 L^2 d^2}) + 3)$.
+\end{itemize}
+Combining both cases proves (2).
+
+\paragraph{Part (3): Lower bounds via Huber-funnel packing and Le Cam's method.}
+Set $L' := \min(L, \sqrt{\beta\Delta})$, $r_0 := L'/\beta$, and $A := \frac{\beta\Delta}{(L')^2} \ge 1$. Consider the convex Huber-funnel loss
+\[
+f(w; u) := L'\!\left(\sqrt{\snorm{w - u}^2 + r_0^2} - r_0\right) \quad (u \in \R^d), \qquad f(w; \perp) \equiv 0.
+\]
+For every $u \in \R^d$, $\snorm{\nabla f(w; u)} = L'\frac{\snorm{w - u}}{\sqrt{\snorm{w - u}^2 + r_0^2}} \le L' \le L$, $0 \preceq \nabla^2 f(w; u) \preceq \frac{L'}{r_0} I_d = \beta I_d$, $f(0; u) - f(u; u) \le L'\snorm{u}$, and $\snorm{\nabla f(w; u)} \ge L'/\sqrt{2}$ whenever $\snorm{w - u} \ge r_0$.
+
+\emph{Unified packing inequality.} For $c \in \{1, 4\}$, let $z := \frac{\eps n}{d} > 0$ and define
+\[
+p_c := \min\!\left(\frac{1}{8},\; \frac{1}{4 c z}\ln(4 + A z)\right).
+\]
+We verify that $2 c p_c z \le \ln(\frac{A}{2 p_c})$ for all $A \ge 1$, $z > 0$, and $c \in \{1, 4\}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{Case $p_c = 1/8$:} Then $\frac{c z}{2} \le \ln(4 + A z)$. Let $h_c(z) := \frac{c z}{2} - \ln(4 + A z)$. At $z_0 := \frac{4}{c}\ln(4A) \ge \ln 4$, since $A \ge 1$ and $\ln(4A) < 3A$, we have $4 + A z_0 \le 4 + 4A\ln(4A) < 16 A^2$, so $h_c(z_0) > 0$; moreover, $h_c'(z) = \frac{c}{2} - \frac{A}{4 + Az} > \frac{c}{2} - \frac{1}{z} > 0$ for all $z \ge z_0$ (as $z_0 \ge \ln 4 > 1$ for $c = 4$, and $z_0 \ge 4\ln 4 > 5$ for $c = 1$). Hence $z \le z_0$, which is $2 c p_c z = \frac{cz}{4} \le \ln(4A) = \ln(\frac{A}{2p_c})$.
+    \item \emph{Case $p_c < 1/8$:} Then $c z > 2\ln(4 + Az) > 2\ln 4$, so $w := A z \ge z > \frac{2\ln 4}{c}$. Here $2 c p_c z = \frac{1}{2}\ln(4 + w)$ and $\ln(\frac{A}{2p_c}) = \ln(\frac{2 c w}{\ln(4 + w)})$, so $2 c p_c z \le \ln(\frac{A}{2p_c})$ is equivalent to $\sqrt{4 + w}\ln(4 + w) \le 2 c w$. Using the elementary inequality $\ln t \le \frac{2}{e}\sqrt{t}$ ($t > 0$), the left-hand side is at most $\frac{2}{e}(4 + w)$, which is $\le 2 c w$ whenever $w \ge \frac{4}{ce - 1}$. Indeed, $\frac{4}{e - 1} < 2.33 < 2\ln 4 < w$ for $c = 1$, and $\frac{4}{4e - 1} < 0.41 < \ln 2 < w$ for $c = 4$.
+\end{itemize}
+
+\emph{Privacy lower bound (DP-SCO).} Set $p := p_4 \in (0, 1/8]$, $R := \frac{\Delta}{p L'}$, and let $\cU = \{u_1, \dots, u_M\} \subset B_2(0, R)$ be a maximal $2r_0$-packing of $B_2(0, R)$. By volume comparison, $M \ge (R/(2r_0))^d = (A/(2p))^d$. Because $A/(2p) \ge 4$, we have $\ln(M/2) \ge d\ln(\frac{A}{2p}) - \ln 2 \ge \frac{d}{2}\ln(\frac{A}{2p})$ for all $d \ge 1$. For each $m \in [M]$, define $P_m := (1 - p)\delta_\perp + p\delta_{u_m}$, so $F_{P_m}(w) = p f(w; u_m)$ satisfies $F_{P_m}(0) - F_{P_m}^* \le p L' R = \Delta$ and $\snorm{\nabla F_{P_m}(w)} \ge \frac{p L'}{\sqrt{2}}$ outside the pairwise disjoint open balls $E_m := \{w \in \R^d : \snorm{w - u_m} < r_0\}$. Suppose toward a contradiction that $\E_{S \sim P_m^n}[\snorm{\nabla F_{P_m}(\cA(S))}] < \frac{p L'}{8\sqrt{2}}$ for every $m \in [M]$. By Markov's inequality, $\Prob[\cA(S_m) \in E_m] > \frac{7}{8}$. Coupling $S_1 \sim P_1^n$ and $S_m \sim P_m^n$ to share the exact same $N \sim \Bin(n, p)$ non-$\perp$ indices (so $d_H(S_1, S_m) = N$), Markov's inequality gives $\Prob[N > 4pn] \le \frac{1}{4}$, hence $\Prob[\cA(S_m) \in E_m,\, N \le 4pn] > \frac{5}{8} > \frac{1}{2}$. By $(\eps, 0)$-DP group privacy conditioned on the shared non-$\perp$ positions with $N \le 4pn$,
+\[
+\Prob[\cA(S_1) \in E_m] \ge e^{-4\eps p n}\Prob[\cA(S_m) \in E_m,\, N \le 4pn] > \frac{1}{2}e^{-4\eps p n}.
+\]
+Summing over the $M$ disjoint events $E_1, \dots, E_M$ yields $1 > \frac{M}{2}e^{-4\eps p n}$, i.e., $4\eps p n > \ln(M/2) \ge \frac{d}{2}\ln(\frac{A}{2p})$, contradicting $8 p_4 z \le \ln(\frac{A}{2p_4})$. Thus $\max_m \E[\snorm{\nabla F_{P_m}(\cA(S))}] \ge \frac{p_4 L'}{8\sqrt{2}}$.
+
+\emph{Privacy lower bound (DP-ERM).} If $1 \le n < 16$ and $\eps \in (0, 1]$, take $M = 2$ datasets $S_1, S_2$ consisting of one copy of $u_1 = -r_0 e_1$ or $u_2 = +r_0 e_1$ and $n - 1$ copies of $\perp$; then $d_H(S_1, S_2) = 1$, $F_{S_m}(0) - F_{S_m}^* \le \frac{1}{n}L' r_0 \le \Delta$, and $(\eps, 0)$-DP on disjoint $E_1, E_2$ gives $\Prob[\cA(S_1) \notin E_1] + \Prob[\cA(S_2) \notin E_2] \ge e^{-\eps}\Prob[\cA(S_2) \in E_2] + \Prob[\cA(S_2) \notin E_2] \ge e^{-\eps} \ge e^{-1}$, whence $\max_{m \in \{1, 2\}} \E[\snorm{\nabla F_{S_m}(\cA(S_m))}] \ge \frac{L'}{2\sqrt{2}\,e n} \ge \frac{L'}{30\sqrt{2}\,e} = \Omega(L')$. Now assume $n \ge 16$ and $\eps \in (0, 1]$, and set $k := \max(1, \lfloor n p_1 \rfloor)$ and $p := k/n \le p_1 \le 1/8$. Using deterministic datasets $S_m$ with $k$ copies of $u_m \in \cU$ and $n - k$ copies of $\perp$ (so $d_H(S_1, S_m) = k$), if $\max_m \E[\snorm{\nabla F_{S_m}(\cA(S_m))}] < \frac{p L'}{2\sqrt{2}}$, then $\Prob[\cA(S_m) \in E_m] > \frac{1}{2}$ for all $m$, and $(\eps, 0)$-DP group privacy yields $1 > \frac{M}{2} e^{-\eps k}$, i.e., $\eps k > \frac{d}{2}\ln(\frac{A}{2p})$. If $k = 1$, this fails because $\eps \le 1 < \frac{1}{2}\ln 8 \le \frac{d}{2}\ln(\frac{A n}{2})$ (as $n \ge 16$); if $k \ge 2$, then $p \le p_1$, so $\eps k = \eps p n \le \eps p_1 n \le \frac{d}{2}\ln(\frac{A}{2p_1}) \le \frac{d}{2}\ln(\frac{A}{2p})$, again a contradiction. Moreover, $p = k/n \ge \frac{1}{2} p_1$ in both cases (when $k = 1$, $n p_1 < 2 \implies p_1 < 2/n = 2p$), yielding $\max_m \E[\snorm{\nabla F_{S_m}(\cA(S_m))}] \ge \frac{p_1 L'}{4\sqrt{2}}$.
+
+\emph{Statistical $\Omega(L'/\sqrt{n})$ lower bound (DP-SCO).} Embed in $d = 1$ along $e_1$ with
+\[
+f(w; s) := \frac{L'}{2}\!\left(\sqrt{(w_1 - s r_0)^2 + r_0^2} - r_0\right) \qquad (s \in \{\pm 1\}),
+\]
+each $L'/2$-Lipschitz and $\beta/2$-smooth with $f(0; s) - \inf f(\cdot; s) \le \frac{1}{2}L' r_0 \le \Delta$. Let $P_\pm$ place mass $\frac{1 \pm \gamma}{2}$ on $s = +1$ with $\gamma := \frac{1}{2\sqrt{n}} \in (0, \frac{1}{2}]$. Writing $g_\pm(w_1) := \frac{w_1 \mp r_0}{\sqrt{(w_1 \mp r_0)^2 + r_0^2}}$, we have
+\[
+F_\pm'(w_1) = \frac{L'}{4}\Big(\big(g_+(w_1) + g_-(w_1)\big) \pm \gamma\big(g_+(w_1) - g_-(w_1)\big)\Big).
+\]
+Using the exact identity $\max(|a + b|, |a - b|) = |a| + |b|$: on $|w_1| \le r_0$, $g_-(w_1) - g_+(w_1) \ge \frac{1}{\sqrt{2}}$, so $|b| \ge \frac{L'\gamma}{4\sqrt{2}}$; on $|w_1| > r_0$, both $g_\pm(w_1)$ share the sign of $w_1$ and $|g_+(w_1) + g_-(w_1)| > \frac{2}{\sqrt{5}}$, so $|a| > \frac{L'}{2\sqrt{5}} > \frac{L'\gamma}{4\sqrt{2}}$. Hence $\max(\snorm{\nabla F_+(w)}, \snorm{\nabla F_-(w)}) \ge \frac{L'\gamma}{4\sqrt{2}}$ for every $w \in \R^d$. Since $\DKL(P_+^n \,\|\, P_-^n) = n\gamma\ln\frac{1+\gamma}{1-\gamma} \le \frac{2n\gamma^2}{1-\gamma^2} \le \frac{8}{3}n\gamma^2 = \frac{2}{3}$, Pinsker's inequality gives $\TV(P_+^n, P_-^n) \le \frac{1}{\sqrt{3}}$, and Le Cam's two-point method yields $\max_{s \in \{\pm\}}\E_{P_s^n}[\snorm{\nabla F_s(\cA(S))}] \ge \frac{L'\gamma}{8\sqrt{2}}(1 - \frac{1}{\sqrt{3}}) = \Omega(L'/\sqrt{n})$.
+\end{proof}
+
+\begin{corollary}[Refutation of Universal High-Exponent Lower Bounds in the $\Delta$-Only Setting]
+\label{cor:refute}
+Whenever $d \ll \sqrt{\eps n}$,
+\[
+\frac{d}{\eps n} \ll \left(\frac{\sqrt{d}}{\eps n}\right)^{\!2/3} \ll \left(\frac{\sqrt{d}}{\eps n}\right)^{\!1/2}.
+\]
+Hence even in the unconstrained $\Delta$-only setting without bounded $D$ or Hessian-Lipschitzness, no information-theoretic $(\eps, \delta)$-DP lower bound of the form $\Omega((\sqrt{d}/(\eps n))^{2/3})$ or $\Omega((\sqrt{d}/(\eps n))^{1/2})$ can hold uniformly over all $(n, d, \eps)$: any such lower bound must require $d \gtrsim \sqrt{\eps n}$ (or computational/oracle restrictions). In the bounded-$D$ setting, Lowy, Ullman, and Wright~\cite{LowyUllmanWright2024} push this information-theoretic threshold further to $d \gtrsim \eps n$.
+\end{corollary}
+
+\section{Structural Barriers for Lower Bounds and Non-Convex Mechanisms}
+\label{sec:barriers}
+
+Why has closing the high-dimensional gap between $\Omega(\sqrt{d}/(\eps n))$ and $\tO((\sqrt{d}/(\eps n))^{2/3})$ remained elusive? In this section we prove four structural barriers: three showing why standard lower-bound constructions collapse (Propositions~\ref{prop:needles}--\ref{prop:denoise}), and one proving that unregularized objective perturbation fails privacy on smooth non-convex losses (Proposition~\ref{prop:objpert}).
+
+\subsection{Lower-Bound Barriers (Propositions 4--6)}
+
+\begin{proposition}[No Local Needle-in-a-Haystack Lower Bound on Unconstrained $\R^d$]
+\label{prop:needles}
+Let $F_0 : \R^d \to \R$ be $C^1$ with locally Lipschitz gradient (in particular, $\beta$-smooth) and $F_0(0) - \inf_w F_0(w) \le \Delta$. Let $F_m = F_0 + g_m$ ($m = 1, \dots, M$) where the gradient supports $\{w \in \R^d : \nabla g_m(w) \ne 0\}$ are pairwise disjoint. Then for every $\alpha > 0$, there exists a deterministic $(0, 0)$-DP algorithm (ignoring the data) whose output $w_0^*$ satisfies $\snorm{w_0^*} \le \Delta/\alpha$ and $\Prob_{m \sim \Unif([M])}[\snorm{\nabla F_m(w_0^*)} \le \alpha] \ge 1 - \frac{1}{M}$.
+\end{proposition}
+
+\begin{proof}
+Since $\nabla F_0$ is locally Lipschitz, the negative gradient flow $\dot{w}(t) = -\nabla F_0(w(t))$ with $w(0) = 0$ has a unique maximal solution on $[0, T_{\max})$. On any $[0, t] \subset [0, T_{\max})$, $\int_0^t \snorm{\nabla F_0(w(s))}^2\,ds = F_0(0) - F_0(w(t)) \le \Delta$, so Cauchy--Schwarz gives $\snorm{w(t)} \le \int_0^t \snorm{\dot{w}(s)}\,ds \le \sqrt{t\Delta}$, preventing finite-time blowup and forcing $T_{\max} = \infty$. Consequently $T := \inf\{t \ge 0 : \snorm{\nabla F_0(w(t))} \le \alpha\} \le \Delta/\alpha^2 < \infty$. By continuity, $\snorm{\nabla F_0(w(T))} \le \alpha$, and since $\snorm{\nabla F_0(w(s))} > \alpha$ on $[0, T)$,
+\[
+\Delta \ge \int_0^T \snorm{\nabla F_0(w(s))}^2\,ds \ge \alpha \int_0^T \snorm{\dot{w}(s)}\,ds \ge \alpha \snorm{w(T)}.
+\]
+Setting $w_0^* := w(T)$ gives $\snorm{w_0^*} \le \Delta/\alpha$. Because the gradient supports $\{w : \nabla g_m(w) \ne 0\}$ are pairwise disjoint, $w_0^*$ belongs to at most one of them, so $\nabla F_m(w_0^*) = \nabla F_0(w_0^*)$ for at least $M - 1$ indices $m$.
+\end{proof}
+
+\begin{remark}
+If $\nabla F_0$ is merely continuous rather than locally Lipschitz, quadratic regularization $w_0^* \in \arg\min_w (F_0(w) + \frac{\alpha^2}{4\Delta}\snorm{w}^2)$ (Step~1 of Theorem~\ref{thm:pure} with $R = 2\Delta/\alpha$) avoids the ODE entirely and gives $\snorm{\nabla F_0(w_0^*)} \le \alpha$ with $\snorm{w_0^*} \le 2\Delta/\alpha$.
+\end{remark}
+
+\begin{proposition}[Linear-in-Data Fingerprinting Collapse]
+\label{prop:linear}
+Suppose $f(w; z) = f_0(w) + \ip{\Phi(w)}{z}$ where $\Phi : \R^d \to \R^k$ is differentiable, $z \in \{\pm 1\}^k$ has coordinates satisfying $|\E[z_j]| \le \gamma$ for all $j \in [k]$, and $\snorm{\nabla f(w; z) - \nabla f_0(w)} \le L$ for all $w \in \R^d$ and $z \in \{\pm 1\}^k$. Then at every point $w \in \R^d$,
+\[
+\snorm{\nabla F(w) - \nabla f_0(w)} \le L\gamma.
+\]
+In particular, when $k = d$ and $\gamma = \Theta(\sqrt{d}/(\eps n))$ is a standard high-dimensional fingerprinting bias~\cite{LiuKongOh2023}, the data-dependent population gradient norm is uniformly bounded by $O(L\sqrt{d}/(\eps n))$.
+\end{proposition}
+
+\begin{proof}
+Write $\nabla_w \ip{\Phi(w)}{z} = J_\Phi(w)^\top z$ and $\mu := \E[z] \in [-\gamma, \gamma]^k = \conv(\{\pm\gamma\}^k)$. Because $v \mapsto \snorm{J_\Phi(w)^\top v}$ is convex, its maximum over $[-\gamma, \gamma]^k$ is attained at an extreme point:
+\begin{align*}
+\snorm{\nabla F(w) - \nabla f_0(w)} &= \snorm{J_\Phi(w)^\top \mu} \le \gamma \max_{z \in \{\pm 1\}^k}\snorm{J_\Phi(w)^\top z} \\
+&= \gamma \max_{z \in \{\pm 1\}^k}\snorm{\nabla f(w; z) - \nabla f_0(w)} \le L\gamma. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{remark}
+Heuristically, splitting into $B$ orthogonal blocks active with probability $1/B$ scales each block's population gradient norm to at most $L/B$, giving total $\ell_2$-norm at most $\sqrt{B(L/B)^2} = L/\sqrt{B}$; under standard $(\eps, \delta)$-DP fingerprinting across $B$ blocks, $1/\sqrt{B}$ again caps at $\Theta(\sqrt{d}/(\eps n))$.
+\end{remark}
+
+\begin{proposition}[One-Step Denoising Collapse Under Full-Rank $U^\perp$ Curvature]
+\label{prop:denoise}
+Let $U \in \R^{d \times K}$ have orthonormal columns and consider $F(w) = F_U(w) + \frac{\beta}{2}\snorm{P_{U^\perp} w}^2$, where $F_U(w) = g(U^\top w)$ is $\beta_U$-smooth with $\beta_U \le \beta$ and has gradient $\ell_2$-sensitivity at most $\frac{2L}{n}$ (while the $U^\perp$-curvature is fixed and data-independent). Suppose a $\frac{\rho}{2}$-zCDP algorithm outputs $w_T \in \R^d$ satisfying $\E[\snorm{\nabla F_U(w_T)}] \le \alpha_U$ (regardless of how large $\snorm{P_{U^\perp} w_T}$ is). Then spending the remaining $\frac{\rho}{2}$-zCDP budget on a single final noisy gradient step (without knowing $U$)
+\[
+w_{\mathrm{final}} := w_T - \frac{1}{\beta}\big(\nabla F(w_T) + \xi_{\mathrm{final}}\big), \qquad \xi_{\mathrm{final}} \sim \cN\!\left(0,\, \sigma_{\mathrm{final}}^2 I_d\right), \quad \sigma_{\mathrm{final}} := \frac{2L}{\sqrt{\rho}\,n},
+\]
+produces a $\rho$-zCDP output satisfying
+\[
+\E\big[\snorm{\nabla F(w_{\mathrm{final}})}\big] \le \left(1 + \frac{\beta_U}{\beta}\right)\alpha_U + \frac{2 L \sqrt{d}}{\sqrt{\rho}\,n} \le 2\alpha_U + \frac{2 L \sqrt{d}}{\sqrt{\rho}\,n}.
+\]
+\end{proposition}
+
+\begin{proof}
+Conditioned on $w_T$, $\beta P_{U^\perp} w_T$ has sensitivity $0$, so $\nabla F(w_T)$ has $\ell_2$-sensitivity at most $\frac{2L}{n}$, and adding $\xi_{\mathrm{final}}$ costs $\frac{(2L/n)^2}{2\sigma_{\mathrm{final}}^2} = \frac{\rho}{2}$-zCDP; by composition, $w_{\mathrm{final}}$ is $\rho$-zCDP. Because $F_U$ depends only on $P_U w$ and $\nabla(\frac{\beta}{2}\snorm{P_{U^\perp} w}^2) = \beta P_{U^\perp} w$, the update decouples orthogonally:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{On $U^\perp$:} $P_{U^\perp} w_{\mathrm{final}} = P_{U^\perp} w_T - \frac{1}{\beta}(\beta P_{U^\perp} w_T + P_{U^\perp}\xi_{\mathrm{final}}) = -\frac{1}{\beta} P_{U^\perp}\xi_{\mathrm{final}}$, so $\beta P_{U^\perp} w_{\mathrm{final}} = -P_{U^\perp}\xi_{\mathrm{final}}$ identically (canceling $P_{U^\perp} w_T$ completely).
+    \item \emph{On $U$:} $P_U(w_{\mathrm{final}} - w_T) = -\frac{1}{\beta}(\nabla F_U(w_T) + P_U\xi_{\mathrm{final}})$, so by $\beta_U$-smoothness of $F_U$,
+    \begin{align*}
+    \snorm{\nabla F_U(w_{\mathrm{final}})} &\le \snorm{\nabla F_U(w_T)} + \frac{\beta_U}{\beta}\big(\snorm{\nabla F_U(w_T)} + \snorm{P_U\xi_{\mathrm{final}}}\big) \\
+    &\le \left(1 + \frac{\beta_U}{\beta}\right)\snorm{\nabla F_U(w_T)} + \snorm{P_U\xi_{\mathrm{final}}}.
+    \end{align*}
+\end{enumerate}
+Since $\nabla F(w_{\mathrm{final}}) = \nabla F_U(w_{\mathrm{final}}) + \beta P_{U^\perp} w_{\mathrm{final}}$ is an orthogonal sum, the $\R^2$ triangle inequality $\sqrt{(a + b)^2 + c^2} \le a + \sqrt{b^2 + c^2}$ ($a, b, c \ge 0$) gives
+\begin{align*}
+\snorm{\nabla F(w_{\mathrm{final}})} &\le \left(1 + \frac{\beta_U}{\beta}\right)\snorm{\nabla F_U(w_T)} + \sqrt{\snorm{P_U\xi_{\mathrm{final}}}^2 + \snorm{P_{U^\perp}\xi_{\mathrm{final}}}^2} \\
+&= \left(1 + \frac{\beta_U}{\beta}\right)\snorm{\nabla F_U(w_T)} + \snorm{\xi_{\mathrm{final}}}.
+\end{align*}
+Taking expectations with $\E[\snorm{\xi_{\mathrm{final}}}] \le \sigma_{\mathrm{final}}\sqrt{d}$ completes the proof.
+\end{proof}
+
+\subsection{Non-Privacy of Unregularized Objective Perturbation (Proposition 7)}
+
+\begin{proposition}[Failure of Unregularized Objective Perturbation for Non-Convex Losses]
+\label{prop:objpert}
+Let $d = 1$, $n \ge 2$, $L > 0$, $\beta > 0$, and consider the unregularized objective perturbation mechanism $\cA_{\mathrm{OP}}(S) \in \arg\min_{w \in \R} (F_S(w) + b w)$ with $b \sim \cN(0, \sigma^2)$ (returning $\perp$ if no finite global minimizer exists). For every $\sigma > 0$ and every $\tau \in (0, 1)$, there exist neighboring datasets $S \simeq S'$ of size $n$ whose individual losses are all $L$-Lipschitz and $\beta$-smooth on $\R$, and a measurable set $E \subset \R$, such that
+\[
+\Prob\big[\cA_{\mathrm{OP}}(S') \in E\big] = 0 \qquad \text{and} \qquad \Prob\big[\cA_{\mathrm{OP}}(S) \in E\big] \ge \Prob\!\left[|b| \le \frac{L}{4}\right] - \tau.
+\]
+In particular, $\cA_{\mathrm{OP}}$ fails pure $(\eps, 0)$-DP for every finite $\sigma > 0$, and in the nontrivial regime $\sigma \ll L$ (where a finite minimizer exists with high probability), it fails $(\eps, \delta)$-DP with $\delta \ge 1 - 2e^{-L^2/(32\sigma^2)} - \tau = 1 - o(1)$ for every $\eps \ge 0$.
+\end{proposition}
+
+\begin{remark}[Vacuous $\sigma \gg L$ regime]
+For any $L$-Lipschitz loss family, whenever $|b| > L$ the objective $F_S(w) + b w$ is unbounded below under both $S$ and $S'$ and returns $\perp$. Consequently, the distinguishing advantage of $\cA_{\mathrm{OP}}$ is always at most $\Prob[|b| \le L] = O(L/\sigma) \to 0$ as $\sigma/L \to \infty$: taking $\sigma \gg L$ renders the mechanism vacuous rather than private and useful.
+\end{remark}
+
+\begin{proof}[Proof of Proposition~\ref{prop:objpert}]
+Set $s := \frac{L}{2\beta}$, choose $\eta_0 \in (0, \min(\frac{\beta}{4\pi}, \frac{\beta}{\pi^2 n}))$ sufficiently small as specified below, and let $R_q := \frac{L}{2\eta_0}$. Define the $C^1$ Huberized weak quadratic
+\[
+f_0(w) := \begin{cases}
+\dfrac{\eta_0}{2} w^2, & |w| \le R_q, \\[6pt]
+\dfrac{L}{2}\!\left(|w| - \dfrac{R_q}{2}\right), & |w| > R_q,
+\end{cases}
+\]
+which is $\frac{L}{2}$-Lipschitz and $\eta_0$-smooth on $\R$. Form neighboring datasets $S = (z_0, \dots, z_0, z_a)$ and $S' = (z_0, \dots, z_0, z_b)$ of size $n$ with $f(w; z_0) = f(w; z_a) = f_0(w)$ and
+\[
+f(w; z_b) := f_0(w) + \frac{\beta s^2}{2}\cos\!\left(\frac{w}{s}\right).
+\]
+Since $|\frac{d}{dw}[\frac{\beta s^2}{2}\cos(w/s)]| \le \frac{\beta s}{2} = \frac{L}{4}$ and $|\frac{d^2}{dw^2}[\frac{\beta s^2}{2}\cos(w/s)]| \le \frac{\beta}{2}$, every individual loss in $S$ and $S'$ is strictly $(\frac{3}{4}L \le L)$-Lipschitz and $(\eta_0 + \frac{\beta}{2} \le \beta)$-smooth on $\R$.
+
+Set $\kappa := \frac{n\eta_0}{\beta} < \frac{1}{\pi^2}$, note $R_q - 2\pi s > \frac{1}{2}R_q > 0$, and define
+\[
+E := \left\{w \in \big[-(R_q - 2\pi s),\, R_q - 2\pi s\big] \;:\; \dist\!\left(\frac{w}{s},\, (2\Z + 1)\pi\right) > \pi^3 \kappa\right\}.
+\]
+
+\emph{Step 1: $\Prob[\cA_{\mathrm{OP}}(S') \in E] = 0$.} Suppose $w \in [-(R_q - 2\pi s), R_q - 2\pi s]$ is a global minimizer of $F_{S'}(u) + b u$ for some $b \in \R$, where $F_{S'}(u) = f_0(u) + \frac{\beta s^2}{2n}\cos(u/s)$. Write $\frac{w}{s} \equiv \theta \pmod{2\pi}$ with $\theta \in [-\pi, \pi]$, and let $\delta_+ := \pi - \theta$, $\delta_- := -\pi - \theta$, and $u_\pm := w + s\delta_\pm \in [-R_q, R_q]$ be the two adjacent troughs where $\cos(u_\pm/s) = -1$. With convex weights $\alpha_+ := \frac{\pi + \theta}{2\pi}$ and $\alpha_- := \frac{\pi - \theta}{2\pi}$, we have $\alpha_+ \delta_+ + \alpha_- \delta_- = 0$ (so $\alpha_+ u_+ + \alpha_- u_- = w$ and the linear term $b u$ cancels) and $\alpha_+ \delta_+^2 + \alpha_- \delta_-^2 = \pi^2 - \theta^2$. Since $u_\pm, w \in [-R_q, R_q]$ where $f_0(u) = \frac{\eta_0}{2} u^2$, global optimality of $w$ yields
+\[
+0 \le \alpha_+ F_{S'}(u_+) + \alpha_- F_{S'}(u_-) - F_{S'}(w) = \frac{\eta_0 s^2}{2}(\pi^2 - \theta^2) - \frac{\beta s^2}{2n}(1 + \cos\theta).
+\]
+Setting $\phi := \pi - |\theta| = \dist(w/s, (2\Z + 1)\pi) \in [0, \pi]$, we have $1 + \cos\theta = 2\sin^2(\phi/2) \ge \frac{2}{\pi^2}\phi^2$ and $\pi^2 - \theta^2 = \phi(2\pi - \phi) \le 2\pi\phi$, whence
+\[
+\frac{2}{\pi^2}\phi^2 \le 2\pi \kappa \phi \implies \phi \le \pi^3 \kappa.
+\]
+Hence no $w \in E$ can minimize $F_{S'}(u) + b u$ for any $b \in \R$, proving $\Prob[\cA_{\mathrm{OP}}(S') \in E] = 0$.
+
+\emph{Step 2: Lower bound on $\Prob[\cA_{\mathrm{OP}}(S) \in E]$.} Under $S$, $F_S = f_0$ is convex and strictly convex on $[-R_q, R_q]$ with slopes $\pm L/2$ outside $[-R_q, R_q]$, so whenever $|b| < L/2$ its unique global minimizer is $X := -b/\eta_0 \sim \cN(0, \sigma_w^2)$ with $\sigma_w := \sigma/\eta_0$. Since $2\pi s = \frac{\pi L}{\beta} < \frac{L}{4\eta_0} = \frac{1}{2}R_q$, we have $|X| \le R_q - 2\pi s$ whenever $|b| \le L/4$. Let $B := \{w \in \R : \dist(w/s, (2\Z + 1)\pi) \le \pi^3\kappa\}$, which occupies a fraction $\gamma_{\mathrm{bad}} := \pi^2\kappa < 1$ of every $2\pi s$-period $I_k := [2\pi k s, 2\pi(k+1)s]$. Because the Gaussian density $\varphi_{\sigma_w}$ is symmetric and decreasing on $[0, \infty)$, bounding $\sum_{k \ge 0} 2\pi s \max_{x \in I_k}\varphi_{\sigma_w}(x) \le \frac{1}{2} + 2\pi s\,\varphi_{\sigma_w}(0)$ (and symmetrically for $k \le -1$) yields
+\[
+\Prob[X \in B] \le \gamma_{\mathrm{bad}} \sum_{k \in \Z} 2\pi s \max_{x \in I_k} \varphi_{\sigma_w}(x) \le \gamma_{\mathrm{bad}}\!\left(1 + \frac{2\sqrt{2\pi}\,s}{\sigma_w}\right) = \pi^2\frac{n\eta_0}{\beta}\left(1 + \frac{\sqrt{2\pi}\,\eta_0 L}{\beta\sigma}\right).
+\]
+Consequently, $\Prob[\cA_{\mathrm{OP}}(S) \in E] \ge \Prob[|b| \le L/4] - \pi^2\frac{n\eta_0}{\beta}(1 + \frac{\sqrt{2\pi}\,\eta_0 L}{\beta\sigma})$. Choosing $\eta_0 > 0$ small enough that the second term is at most $\tau$ completes the proof.
+\end{proof}
+
+\subsection{Discussion: Zero-Chain Curvature and Single-Pass Analysis Barriers}
+\label{sec:remarks}
+
+We record two brief remarks (separate from the theorems and propositions above) illuminating why standard single-pass analyses stall at exponent $1/2$ and why rotated zero-chains resist noisy-oracle lower bounds.
+
+\begin{remark}[Why the standard variance analysis of single-pass DP-SPIDER stalls at exponent $1/2$]
+Compare with the oracle-barrier discussion in Arora et al.~\cite[Appendix~B.2]{Arora2023}: in single-pass DP-SPIDER (or binary-tree SPIDER) using $T = K q$ disjoint mini-batches of size $B_2 = n/(2T)$ and normalized steps $\snorm{w_t - w_{t-1}} = \gamma$, the standard variance analysis bounds the per-step gradient-difference noise by $\tTheta(\frac{\beta\gamma\sqrt{d}}{\eps B_2}) = \tTheta(\frac{\beta\gamma T\sqrt{d}}{\eps n})$. The product of this noise bound with the descent term $\frac{\Delta}{\gamma T}$ is the $T$-invariant quantity $\frac{\Delta\beta\sqrt{d}}{\eps n}$, so this analysis yields no better than $\tO((\frac{\Delta\beta\sqrt{d}}{\eps n})^{1/2})$ regardless of how $(T, \gamma)$ are tuned. Multi-pass algorithms (Theorems~\ref{thm:throttled} and~\ref{thm:peeled}) break this analytic invariant because advanced zCDP composition over $T$ full-batch steps replaces the linear factor $T$ by $\sqrt{T}$. (This is a barrier of the standard single-pass analysis, not an unconditional lower bound on all single-pass algorithms.)
+\end{remark}
+
+\begin{remark}[Low effective trace along Carmon's zero-chain]
+On the rotated Carmon--Duchi--Hinder--Sidford~\cite{Carmon2020} zero-chain $F_U(w) = \lambda h_K(U^\top w / \sigma)$ (scaled to $\Delta = \beta = 1$ with $L_h = 152$, $\lambda = \frac{\Delta}{12K}$, $\sigma = \sqrt{\lambda L_h/\beta}$, $\alpha = \lambda/\sigma$), adding full-rank orthogonal curvature $\frac{\beta}{2}\snorm{P_{U^\perp} w}^2$ is defeated by one-step denoising (Proposition~\ref{prop:denoise}), while on $F_U$ itself only $O(1)$ frontier coordinates lie in the curved transition interval $[0.5, 2]$ at any iteration. Consequently, the Hessian trace along a gradient-descent trajectory satisfies $|\tr(\nabla^2 F_U(w_t))| = O(\beta) \ll d\beta$, suppressing the standard $\eta \sigma_t^2 \tr(\nabla^2 F_U)$ noise-accumulation term in descent lemmas and allowing plain noisy gradient descent to reach gradient norm $O(\alpha)$ at a linear privacy budget $B_{\mathrm{tot}} = O(d/\alpha^2)$ rather than $\Omega(d/\alpha^4)$.
+\end{remark}
+
+\section{Remaining Open Bottlenecks}
+\label{sec:open}
+
+Two concrete open questions remain for unconstrained non-convex DP-SCO without Hessian-Lip\-schitz\-ness:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+    \item \emph{High-dimensional information-theoretic gap ($d \gtrsim \sqrt{\eps n}$ in $\Delta$-only; $d \gtrsim \eps n$ with bounded $D$):} For $(\eps, \delta)$-DP non-convex DP-ERM at $d = \Theta(\eps n)$, is the minimax rate $\tTheta(\sqrt{d}/(\eps n))$ (which would require a new non-convex $(\eps, \delta)$-DP mechanism bypassing Proposition~\ref{prop:objpert}) or $\tTheta((\sqrt{d}/(\eps n))^{2/3})$ (which would require a genuinely nonlinear-in-data hardness construction bypassing Propositions~\ref{prop:needles}--\ref{prop:denoise})?
+    \item \emph{Efficient $\Delta$-only DP-SCO gap for $d \in [n^{1/3}, n^2]$ and $\eps \ge (\sqrt{d}/n)^{1/5}$:} Can a polynomial-time $(\eps, \delta)$-DP algorithm eliminate the $(\sqrt{d}/n)^{2/5}$ generalization term of Theorem~\ref{thm:throttled} and achieve $\tO(n^{-1/3} + (\sqrt{d}/(\eps n))^{2/3})$ across the entire parameter space without Hessian-Lipschitzness?
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Arora2023}
+R.~Arora, R.~Bassily, T.~Gonz\'alez, C.~Guzm\'an, M.~Menart, and E.~Ullah.
+\newblock Faster rates of convergence to stationary points in differentially private optimization.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem{BassilyGuzmanMenart2021}
+R.~Bassily, C.~Guzm\'an, and M.~Menart.
+\newblock Differentially private stochastic optimization: New results in convex and non-convex settings.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+
+\bibitem{BunSteinke2016}
+M.~Bun and T.~Steinke.
+\newblock Concentrated differential privacy: Simplifications, extensions, and lower bounds.
+\newblock In \emph{Theory of Cryptography Conference (TCC)}, 2016.
+
+\bibitem{Carmon2020}
+Y.~Carmon, J.~C.~Duchi, O.~Hinder, and A.~Sidford.
+\newblock Lower bounds for finding stationary points {I}.
+\newblock \emph{Mathematical Programming}, 184:71--120, 2020.
+
+\bibitem{FosterSekhariSridharan2019}
+D.~J.~Foster, A.~Sekhari, and K.~Sridharan.
+\newblock Uniform convergence of gradients for non-convex learning and optimization.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
+
+\bibitem{LiuTalwar2024}
+D.~Liu and K.~Talwar.
+\newblock Private stochastic convex and non-convex optimization.
+\newblock \emph{arXiv preprint arXiv:2410.07502}, 2024.
+
+\bibitem{LiuKongOh2023}
+X.~Liu, W.~Kong, and S.~Oh.
+\newblock Differential privacy and robust statistics in high dimensions.
+\newblock \emph{arXiv preprint arXiv:2302.09699}, 2023.
+
+\bibitem{LowyUllmanWright2024}
+A.~Lowy, J.~Ullman, and S.~J.~Wright.
+\newblock How to make the gradients small privately: Improved rates for differentially private non-convex optimization.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem{McSherryTalwar2007}
+F.~McSherry and K.~Talwar.
+\newblock Mechanism design via differential privacy.
+\newblock In \emph{Proceedings of the 48th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2007.
+
+\bibitem{MeiBaiMontanari2018}
+S.~Mei, Y.~Bai, and A.~Montanari.
+\newblock The landscape of empirical risk for nonconvex losses.
+\newblock \emph{Annals of Statistics}, 46(6A):2747--2774, 2018.
+
+\bibitem{MurataSuzuki2023}
+T.~Murata and T.~Suzuki.
+\newblock {DIFF2}: Differential private optimization via gradient differences for nonconvex distributed learning.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem{Tao2025}
+Y.~Tao et~al.
+\newblock Non-convex differentially private stochastic optimization.
+\newblock \emph{arXiv preprint arXiv:2505.15647}, 2025.
+
+\bibitem{TranCutkosky2022}
+H.~Tran and A.~Cutkosky.
+\newblock Momentum aggregation for private non-convex {ERM}.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem{WangXu2019}
+D.~Wang and J.~Xu.
+\newblock Differentially private empirical risk minimization with smooth non-convex loss functions: A non-stationary view.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence (AAAI)}, 2019.
+
+\bibitem{Xu2026}
+Z.~Xu et~al.
+\newblock Differentially private non-convex stochastic optimization.
+\newblock \emph{arXiv preprint arXiv:2602.01339}, 2026.
+
+\bibitem{Zhou2020}
+Y.~Zhou, X.~Chen, M.~Hong, Z.~S.~Wu, and Y.~Wang.
+\newblock Private stochastic non-convex optimization: Adaptive algorithms and tighter generalization bounds.
+\newblock \emph{arXiv preprint arXiv:2006.13501}, 2020.
+
+\end{thebibliography}
+
+\end{document}

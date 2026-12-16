@@ -1,0 +1,731 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{manualtheoreminner}{Theorem}
+\newenvironment{manualtheorem}[1]{%
+  \renewcommand\themanualtheoreminner{#1}%
+  \renewcommand\theHmanualtheoreminner{#1}%
+  \manualtheoreminner
+}{\endmanualtheoreminner}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\bF}{\mathbb{F}}
+\newcommand{\bN}{\mathbb{N}}
+\newcommand{\bR}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\VC}{\operatorname{VC}}
+\newcommand{\LD}{\operatorname{LD}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bin}{\operatorname{Bin}}
+
+\title{Universal Distributional Packing for Bounded-VC Classes\\
+\large With Applications to Differentially Private PAC Learning and Matroid Flats}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Haussler's Packing Lemma bounds the number of $\gamma$-separated concepts in a VC-dimension-$v$ class under a \emph{single} distribution $D$ by $O((e/\gamma)^v)$. When each concept $c_i$ is allowed its own arbitrary distribution $D_i$, measuring separation by the \emph{disagreement overlap} $\Delta(D_i, c_i; D_j, c_j) := \int_{\{c_i \neq c_j\}} \min(dD_i, dD_j)$, we prove a \emph{Universal Distributional Packing Theorem}: for every total binary class $\cC$ of VC dimension $v \ge 1$ and $\gamma \in (0,1]$, pairwise overlap $\Delta(D_i, c_i; D_j, c_j) \ge \gamma$ forces $M \le \exp(O((v/\gamma)\log(e/\gamma)))$, independent of $|\cX|$, $|\cC|$, and the Littlestone dimension $d_L(\cC)$. The proof iterates a single elementary pivot-peeling step $D_j \mapsto (D_j - P)_+$. A matching $2^{\Omega(v/\gamma)}$ lower bound via lowest common ancestors in binary threshold trees and Gilbert--Varshamov codes shows tightness up to $\log(e/\gamma)$ in the exponent. Combined with a sharp characterization of pairwise $\alpha$-conflict ($\Delta > 2\alpha \implies \alpha\text{-conflict} \implies \Delta > \alpha$), this yields a \emph{unique-decoding (integral packing) barrier} for differentially private PAC lower bounds covering both constant and growing VC dimension (including Nissim--Stemmer--Tsfadia Open Question~2), whose exact scope we delimit against fractional packings, Ramsey arguments, dataset-level conflict graphs, and induced-subgraph coloring. The Appendix tightens the explicit constants (halving the asymptotic exponent constant), proves the boundary counterexamples, and develops a companion one-sided structural exponential mechanism for proper ambient-dimension-free $(\eps,\delta)$-DP PAC learning of rank-$\le d$ matroid flats and their $k$-unions.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $\cC \subseteq \{0,1\}^{\cX}$ be a \emph{total} binary concept class on a measurable domain $\cX$ (every $c \in \cC$ is defined on all of $\cX$), with VC dimension $d_{\VC} = \VC(\cC)$ and Littlestone dimension $d_L = \LD(\cC)$. Throughout, we assume standard permissibility (measurability) conditions so that suprema over concept classes are measurable. Let $n_{\mathrm{DP}}(\cC; \alpha, \beta, \eps, \delta)$ denote the minimax sample complexity of realizable $(\alpha,\beta)$-PAC learning of $\cC$ under $(\eps,\delta)$-differential privacy (DP).
+
+Two quantitative questions, crystallized by Nissim, Stemmer, and Tsfadia~\cite{NST26}, organize the separation between non-private and $(\eps,\delta)$-DP PAC learning for total binary classes:
+\begin{enumerate}[label=(\arabic*), leftmargin=*, itemsep=2pt]
+    \item \emph{Worst-case dependence on $d_L$.} Following the qualitative equivalence with finite Littlestone dimension~\cite{ALMM19,BLM20} and polynomial improvements~\cite{GGKM21,Lyu26}, the worst-case dependence on $d_L$ was recently settled at $\Theta(d_L \log d_L)$ in the standard regime $\delta = 1/(2n^{1.1})$: Moran and Yan~\cite{MY26} gave a general $O(d_L \log d_L)$ upper bound, while Stemmer and Tsfadia~\cite[Theorem~1.1]{ST26} proved a matching $\Omega(d_L \log d_L)$ lower bound at $\delta = 1/(2n^{1.1})$ (and $\Omega(d_L)$ at $\delta = 1/(2n)$), already witnessed by total classes with $d_{\VC} \le 2$.
+    \item \emph{Worst-case dependence on $|\cC|$ (Nissim--Stemmer--Tsfadia Open Question~2).} Does there exist a family of finite total binary classes $\cC_\kappa$ with $|\cC_\kappa| \to \infty$ and $\log|\cC_\kappa|$ \emph{superpolynomial in $d_{\VC}(\cC_\kappa)$} whose $(\eps,\delta)$-DP PAC sample complexity grows as $\Omega(\log|\cC_\kappa|)$~\cite[Open Question~2]{NST26}? An especially stark special case is constant VC dimension $d_{\VC}(\cC_\kappa) = O(1)$, starting at $d_{\VC} = 2$ (at $d_{\VC} = 1$, the complexity is $\tilde{\Theta}(\log^* d_L)$~\cite{ALMM19,Yan25}). For $d_{\VC} = 2$, the strongest lower bound in terms of $|\cC|$ is $\Omega(\log\log\log|\cC|)$~\cite[Theorem~1.2]{ST26}, leaving a \emph{doubly exponential gap} to the generic pure-DP upper bound $O(\log|\cC|)$~\cite{KLNRS08}.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Upper Bound & Lower Bound & References \\
+\midrule
+General total $\cC$ (in $d_L$) &
+$O(d_L \log d_L)$ &
+$\Omega(d_L \log d_L)$ ($d_{\VC}\le 2$, $\delta = \frac{1}{2n^{1.1}}$) &
+\cite{BLM20,GGKM21,Lyu26,MY26,ST26} \\
+Finite total $\cC$ (in $|\cC|$) &
+$O\!\left(\frac{\log|\cC| + \log(1/\beta)}{\alpha\eps}\right)$ &
+$\Omega(\log^* d_L)$ &
+\cite{KLNRS08,ALMM19} \\
+Total $\cC$ with $d_{\VC} = 1$ &
+$\tilde{O}_{\alpha,\beta,\eps,\delta}(\log^* d_L)$ &
+$\Omega(\log^* d_L)$ &
+\cite{ALMM19,Yan25} \\
+Total $\cC$ with $d_{\VC} = 2$ (in $|\cC|$) &
+$O(\min(d_L \log d_L, \log|\cC|))$ &
+$\Omega(\log\log\log|\cC|)$ &
+\cite{MY26,ST26} \\
+Dim-$\le d$ subspaces in $\bF_p^D$ &
+$O\!\left(\frac{d\log(1/\delta + 1/(\alpha\eps)) + \log(1/\beta)}{\alpha\eps}\right)$ &
+$\Omega\!\left(\frac{d\min\{\log p,\,\log(\eps/\delta)\}}{\alpha\eps}\right)$\textsuperscript{\dag} &
+\cite{KMNS25,MY26,DS26} \\
+Rank-$\le d$ matroid flats &
+$O\!\left(\frac{d\log(1/\delta + 1/(\alpha\eps)) + \log(1/\beta)}{\alpha\eps}\right)$ &
+(tight for $\bF_p$-subspaces\textsuperscript{\dag}) &
+Theorem~\ref{thm:matroids}(1) \\
+$k$-unions of rank-$\le d$ flats &
+$O\!\left(\frac{kd\log(k/\delta + k/(\alpha\eps)) + \log(1/\beta)}{\alpha\eps}\right)$ &
+--- &
+Theorem~\ref{thm:matroids}(2) \\
+\bottomrule
+\end{tabular}
+\caption{Landscape of $(\eps,\delta)$-DP PAC sample complexity for total binary classes (first four rows suppress $\alpha,\beta,\eps,\delta$ except as noted; subspace and matroid upper bounds assume $\eps \in (0,1]$). \textsuperscript{\dag}The lower bound of~\cite[Theorem~7]{DS26} holds for $3 \le d \le D$, small constant $\alpha,\eps$ ($\eps \le 0.1$), and $\delta \le c\eps$, and matches the upper bound when $p \ge \eps/\delta$, $\delta \le \min\{\alpha,\eps^2\}$, and $\beta$ is constant~\cite[Remark~1]{DS26}.}
+\label{tab:landscape}
+\end{table}
+
+Table~\ref{tab:landscape} summarizes the current landscape. A classical approach to PAC lower bounds embeds a large packing of pairwise-incompatible tasks $(D_1, c_1), \dots, (D_M, c_M)$ into $\cC$. When all distributions coincide ($D_i \equiv D$), Haussler's Packing Lemma~\cite{Hau95} caps $M$ at $e(v+1)(2e/\gamma)^v$, independent of $|\cC|$ and $d_L$. The main body of this paper shows that tailoring a distinct distribution $D_i$ to each concept $c_i$ cannot escape this phenomenon: we characterize pairwise $\alpha$-conflict via disagreement overlap (Section~\ref{sec:conflict}, Lemma~\ref{lem:conflict}), prove the Universal Distributional Packing Theorem (Section~\ref{sec:packing-ub}, Theorem~\ref{thm:packing-ub}) and a matching $2^{\Omega(v/\gamma)}$ lower bound (Section~\ref{sec:packing-lb}, Theorem~\ref{thm:packing-lb}), and deduce the resulting unique-decoding barrier and its exact scope (Section~\ref{sec:barrier}, Corollary~\ref{cor:barrier}). Appendices~\ref{app:constants}--\ref{app:matroids} provide tightened explicit constants, the boundary counterexamples, and our companion matroid-flat learners (Theorem~\ref{thm:matroids}).
+
+\section{Pairwise Conflict and Disagreement Overlap}
+\label{sec:conflict}
+
+For a probability measure $D$ on $\cX$, a target $c \in \cC$, and a measurable hypothesis $h : \cX \to \{0,1\}$, let $\err_{D,c}(h) := \Pr_{x \sim D}[h(x) \neq c(x)]$. For $\alpha \in (0, 1/2)$, two realizable tasks $(D_1, c_1)$ and $(D_2, c_2)$ \emph{$\alpha$-conflict} if no measurable $h : \cX \to \{0,1\}$ simultaneously satisfies $\err_{D_1, c_1}(h) \le \alpha$ and $\err_{D_2, c_2}(h) \le \alpha$.
+
+Let $G_\alpha(\cC)$ be the \emph{$\alpha$-conflict graph} on the vertex set of all realizable tasks $(D, c)$ ($c \in \cC$), with an edge iff two tasks $\alpha$-conflict. For $\gamma \in (0,1]$, let $H_\gamma(\cC)$ be the \emph{$\gamma$-overlap graph} on the same vertex set, with an edge iff $\Delta(D_1, c_1; D_2, c_2) \ge \gamma$, where $\Delta$ is defined below.
+
+\begin{lemma}[Exact Conflict Characterization]
+\label{lem:conflict}
+Let $D_1, D_2$ be probability measures on $\cX$, let $\mu$ be any $\sigma$-finite dominating measure for $D_1, D_2$ (e.g., $\mu = D_1 + D_2$), and define the \emph{disagreement overlap}
+\[
+\Delta(D_1, c_1;\, D_2, c_2) := \int_{\{x \in \cX : c_1(x) \neq c_2(x)\}} \min\!\left(\frac{dD_1}{d\mu}(x),\, \frac{dD_2}{d\mu}(x)\right) d\mu(x),
+\]
+which does not depend on the choice of $\mu$. Then
+\[
+\inf_{h : \cX \to \{0,1\}} \big(\err_{D_1, c_1}(h) + \err_{D_2, c_2}(h)\big) = \Delta(D_1, c_1;\, D_2, c_2).
+\]
+Consequently, for every $\alpha \in (0, 1/2)$,
+\[
+\Delta(D_1, c_1;\, D_2, c_2) > 2\alpha \;\Longrightarrow\; (D_1, c_1) \text{ and } (D_2, c_2)\ \alpha\text{-conflict} \;\Longrightarrow\; \Delta(D_1, c_1;\, D_2, c_2) > \alpha.
+\]
+Both implications are sharp; in particular, the clique numbers satisfy $\omega(G_\alpha(\cC)) \le \omega(H_\alpha(\cC))$.
+\end{lemma}
+
+\begin{proof}
+Write $f_i := dD_i / d\mu$. At any point $x \in \cX$: if $c_1(x) = c_2(x)$, choosing $h^*(x) = c_1(x)$ contributes $0$ to the error sum; if $c_1(x) \neq c_2(x)$, choosing $h^*(x) = c_1(x)$ iff $f_1(x) \ge f_2(x)$ achieves the pointwise minimum $\min(f_1(x), f_2(x))$. Integrating over $\mu$ yields the identity, attained by $h^*$.
+
+If some $h$ satisfies $\err_{D_1,c_1}(h) \le \alpha$ and $\err_{D_2,c_2}(h) \le \alpha$, then $\Delta \le \err_{D_1,c_1}(h) + \err_{D_2,c_2}(h) \le 2\alpha$; contrapositively, $\Delta > 2\alpha$ implies $\alpha$-conflict. Conversely, since $\err_{D_1,c_1}(h^*) + \err_{D_2,c_2}(h^*) = \Delta$ with non-negative terms, $\max_{i \in \{1,2\}} \err_{D_i,c_i}(h^*) \le \Delta$; thus $\Delta \le \alpha$ rules out $\alpha$-conflict, and contrapositively $\alpha$-conflict implies $\Delta > \alpha$.
+
+For sharpness, fix $\alpha \in (0,1/2)$. Taking $\cX = \{a, b, c\}$ with $D_1 = D_2 = (\alpha, \alpha, 1-2\alpha)$ and $c_1 \neq c_2$ on $\{a, b\}$ gives $\Delta = 2\alpha$ with no $\alpha$-conflict (set $h(a) = c_1(a)$, $h(b) = c_2(b)$, $h(c) = c_1(c)$). Taking $\cX = \{a, b\}$ with $D_1 = D_2 = (\alpha + \eta, 1 - \alpha - \eta)$ ($\eta \in (0, \alpha]$) and $c_1 \neq c_2$ only at $a$ forces any deterministic $h$ to incur error $\alpha + \eta > \alpha$ on one task, giving $\alpha$-conflict while $\Delta = \alpha + \eta \downarrow \alpha$.
+\end{proof}
+
+\section{The Universal Distributional Packing Theorem}
+\label{sec:packing-ub}
+
+When all distributions coincide ($D_1 = \dots = D_M = D$), $\Delta(D, c_i; D, c_j) = D(\{c_i \neq c_j\})$, and Haussler's Packing Lemma~\cite[Corollary~1]{Hau95} yields $M \le e(v+1)(2e/\gamma)^v$. What if the distributions $D_1, \dots, D_M$ are completely arbitrary and distinct?
+
+\paragraph{Why a universal bound still holds.}
+Pick any pivot $(D_{i_t}, c_{i_t})$ and cluster the remaining concepts under the pivot's own measure via Haussler's lemma. Inside a single cluster, all surviving concepts nearly agree on the pivot's support. Now simply \emph{subtract the pivot measure} from every survivor and clamp at zero: $D_j \mapsto (D_j - P)_+$. Because each survivor overlapped the pivot by at least $\gamma_t$, peeling off $P$ strips at least $\gamma_t$ total mass from every survivor (when all $D_i$ coincide, a single peel wipes every measure to zero). Yet because survivors nearly agree on $P$'s support, $P$ puts tiny mass on their pairwise disagreement sets $\{c_j \neq c_k\}$, so their pairwise disagreement overlap barely drops. Since each probability measure begins with total mass $1$, this can happen only $O(1/\gamma)$ times.
+
+\begin{manualtheorem}{1a}[Universal Distributional Packing Upper Bound]
+\label{thm:packing-ub}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be any total binary concept class with $d_{\VC}(\cC) = v$, and let $\gamma \in (0,1]$. Suppose $(D_1, c_1), \dots, (D_M, c_M)$ are probability distributions on $\cX$ and concepts in $\cC$ such that
+\[
+\forall\, 1 \le i < j \le M, \qquad \Delta(D_i, c_i;\, D_j, c_j) \ge \gamma.
+\]
+Then $M \le 1$ if $v = 0$, and for every $v \ge 1$,
+\[
+M \le \exp\!\left(O\!\left(\frac{v}{\gamma}\log\frac{e}{\gamma}\right)\right).
+\]
+In particular, this bound is independent of $|\cX|$, $|\cC|$, and $d_L(\cC)$.
+\end{manualtheorem}
+
+\begin{proof}
+If $v = 0$, then $|\cC| \le 1$, so no two concepts disagree and $M \le 1$. Assume $v \ge 1$, and let $\mu := \sum_{i=1}^M D_i$; we identify every non-negative measure $D \ll \mu$ with its density $D(x) = \frac{dD}{d\mu}(x) \ge 0$ with respect to $\mu$.
+
+Set $T := \lceil 2/\gamma \rceil \ge 2$, $\delta_0 := \frac{\gamma}{4T}$, and $K := e(v+1)(2e/\delta_0)^v \ge 2$. Define the overlap thresholds $\gamma_t := \gamma - 2t\delta_0$ for $t = 0, 1, \dots, T$; notice that for every $t \in \{0, \dots, T-1\}$,
+\[
+\gamma_t = \gamma\!\left(1 - \frac{t}{2T}\right) > \frac{\gamma}{2}.
+\]
+Starting from $S_0 := [M]$ and $D_i^{(0)} := D_i$, we inductively construct nested subsets $S_0 \supseteq S_1 \supseteq \dots \supseteq S_{t^*}$ (stopping as soon as $|S_t| \le 1$ or $t = T$) and non-negative residual measures $\{D_i^{(t)} : i \in S_t\}$ with $D_i^{(t)} \le D_i$ pointwise, maintaining:
+\begin{enumerate}[label=\textbf{(I\arabic*)}, leftmargin=*, itemsep=1pt]
+    \item $D_i^{(t)}(\cX) \le 1 - \sum_{s=0}^{t-1}\gamma_s$ for every $i \in S_t$;
+    \item $\Delta(D_i^{(t)}, c_i; D_j^{(t)}, c_j) \ge \gamma_t$ for all distinct $i, j \in S_t$;
+    \item $|S_{t+1}| \ge \frac{|S_t| - 1}{K}$ whenever $t < t^*$.
+\end{enumerate}
+The base case $t = 0$ holds with $\gamma_0 = \gamma$ and $D_i^{(0)}(\cX) = 1$.
+
+\paragraph{Peeling step ($t \to t+1$, assuming $t \le T - 1$ and $|S_t| \ge 2$).}
+Fix any pivot $i_t \in S_t$ and write $P := D_{i_t}^{(t)}$. Picking any $j \in S_t \setminus \{i_t\}$ and using \textbf{(I2)}, its total mass $w_t := P(\cX)$ satisfies $\gamma_t \le \Delta(P, c_{i_t}; D_j^{(t)}, c_j) \le w_t \le 1$, so $\bar{P} := P / w_t$ is a probability measure.
+
+Let $\{h_1, \dots, h_m\}$ be a maximal subset of $\{c_j : j \in S_t \setminus \{i_t\}\}$ with pairwise distance $\bar{P}(h_a \neq h_b) > \delta_0$. By Haussler's Packing Lemma~\cite[Corollary~1]{Hau95}, $m \le e(v+1)(2e/\delta_0)^v = K$. By maximality, each $j \in S_t \setminus \{i_t\}$ satisfies $\bar{P}(c_j \neq h_a) \le \delta_0$ for some $a \in [m]$. Letting $S_{t+1} \subseteq S_t \setminus \{i_t\}$ be a largest cluster (with center $h^* := h_a$) gives $|S_{t+1}| \ge \frac{|S_t| - 1}{K}$ (establishing \textbf{(I3)}; note $S_{t+1} \neq \emptyset$ since $|S_t| \ge 2$). By the triangle inequality, every $j, k \in S_{t+1}$ satisfies
+\begin{equation}
+\label{eq:cluster-diam}
+P(\{c_j \neq c_k\}) = w_t\,\bar{P}(c_j \neq c_k) \le w_t\big(\bar{P}(c_j \neq h^*) + \bar{P}(c_k \neq h^*)\big) \le 2\delta_0.
+\end{equation}
+Now peel off the pivot from every survivor: for each $j \in S_{t+1}$, set pointwise
+\[
+D_j^{(t+1)} := \big(D_j^{(t)} - P\big)_+ = \max\!\big(D_j^{(t)} - P,\, 0\big).
+\]
+Clearly $0 \le D_j^{(t+1)} \le D_j^{(t)} \le D_j$. Two one-line pointwise identities verify \textbf{(I1)} and \textbf{(I2)}:
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+    \item \emph{Mass drop \textbf{(I1)}:} Using $a - (a - p)_+ = \min(a, p) \ge 0$ pointwise and \textbf{(I2)},
+    \[
+    D_j^{(t)}(\cX) - D_j^{(t+1)}(\cX)
+    = \int_{\cX} \min\!\big(D_j^{(t)}, P\big)\,d\mu
+    \ge \int_{\{c_j \neq c_{i_t}\}} \min\!\big(D_j^{(t)}, P\big)\,d\mu
+    = \Delta(D_j^{(t)}, c_j; P, c_{i_t}) \ge \gamma_t.
+    \]
+    \item \emph{Overlap preservation \textbf{(I2)}:} Using $\min((a - p)_+, (b - p)_+) = (\min(a, b) - p)_+ \ge \min(a, b) - p$ pointwise for all $a, b, p \ge 0$, integrating over $\{c_j \neq c_k\}$ and applying~\eqref{eq:cluster-diam} yields, for distinct $j, k \in S_{t+1}$,
+    \[
+    \Delta(D_j^{(t+1)}, c_j; D_k^{(t+1)}, c_k)
+    \ge \Delta(D_j^{(t)}, c_j; D_k^{(t)}, c_k) - P(\{c_j \neq c_k\})
+    \ge \gamma_t - 2\delta_0 = \gamma_{t+1}.
+    \]
+\end{itemize}
+
+\paragraph{Termination.}
+If the process ever reached $t = T - 1$ with $|S_{T-1}| \ge 2$, then round $T - 1$ would produce a non-empty set $S_T$ in which any $j \in S_T$ satisfies
+\[
+0 \le D_j^{(T)}(\cX) \le 1 - \sum_{t=0}^{T-1}\gamma_t < 1 - T \cdot \frac{\gamma}{2} \le 0,
+\]
+a contradiction (since $T = \lceil 2/\gamma \rceil \ge 2/\gamma$). Hence the recursion stops at some $t^* \le T - 1$ with $|S_{t^*}| \le 1$. Unrolling $|S_t| \le K|S_{t+1}| + 1$ from $t = t^* - 1$ down to $0$ (using $K \ge 2$) gives
+\[
+M = |S_0| \le K^{t^*} + K^{t^*-1} + \dots + 1 < 2 K^{T-1}.
+\]
+Since $T - 1 < 2/\gamma$ and $T \le 3/\gamma$, we have $1/\delta_0 = 4T/\gamma \le 12/\gamma^2$, so $\ln K = 1 + \ln(v+1) + v\ln(2e/\delta_0) = O(v\log(e/\gamma))$ and $2 K^{T-1} = \exp\!\left(O\!\left(\frac{v}{\gamma}\log\frac{e}{\gamma}\right)\right)$.
+\end{proof}
+
+Appendix~\ref{app:constants} optimizes the trade-off between the number of rounds and the cluster radius $\delta_0$ in the same $(D_j - P)_+$ peeling recursion, cutting the asymptotic exponent constant from $4$ down to $2 + o(1)$ as $\gamma \to 0$.
+
+\section{Matching Lower Bound}
+\label{sec:packing-lb}
+
+Theorem~\ref{thm:packing-ub} is tight up to the $\log(e/\gamma)$ factor in the exponent. The core mechanism is already transparent at $v = 1$: place thresholds on the internal nodes of a complete binary tree of depth $k$, and let each leaf's distribution be uniform over its root-to-leaf path. Any two distinct leaves disagree at their lowest common ancestor, contributing $1/k$ to their disagreement overlap. Taking $v$ disjoint trees and selecting codewords via a Gilbert--Varshamov code amplifies the exponent linearly in $v$.
+
+\begin{manualtheorem}{1b}[Matching Distributional Packing Lower Bound]
+\label{thm:packing-lb}
+For every integer $v \ge 1$ and every $\gamma \in (0, 1/6]$, there exists a total binary concept class $\cC$ with $d_{\VC}(\cC) = v$ and $M = 2^{\Omega(v/\gamma)}$ pairs $(D_i, c_i)$ satisfying $\Delta(D_i, c_i; D_j, c_j) \ge \gamma$ for all $i \neq j$. (Explicitly, $M = 2^{\lfloor 1/\gamma \rfloor}$ for $v = 1$, and $M \ge 2^{\frac{v}{16\gamma}}$ for all $v \ge 1$ and $\gamma \in (0,1/6]$.)
+\end{manualtheorem}
+\setcounter{theorem}{1}
+
+\begin{proof}
+Fix an integer $k \ge 1$ and let $\cT_k$ be the complete binary tree of depth $k$, with $q := 2^k$ leaves identified with $\{0, \dots, q-1\}$ from left to right and $q - 1$ internal nodes $\cI_k$. Order the leaves and internal nodes jointly by in-order traversal of $\cT_k$: leaves and internal nodes strictly alternate, and every internal node $u \in \cI_k$ lies strictly between the leaves of its left subtree and those of its right subtree. For each leaf $t \in \{0, \dots, q-1\}$, define the threshold concept $c_t(u) := \1[u < t]$ on $\cI_k$, and let $P_t \subseteq \cI_k$ be the $k$ distinct internal nodes on the root-to-$t$ path. For any two distinct leaves $t < t'$, their lowest common ancestor $u := \lca(t, t')$ lies in $P_t \cap P_{t'}$ with $t < u < t'$, so $c_t(u) = 0 \neq 1 = c_{t'}(u)$.
+
+At $v = 1$, taking $k = \lfloor 1/\gamma \rfloor$ and $D_t = \Unif(P_t)$ already yields $2^{\lfloor 1/\gamma \rfloor}$ pairs with $\Delta \ge 1/k \ge \gamma$ on the VC-$1$ threshold class $\{c_t\}$.
+
+For general $v \ge 1$, set $k := \lfloor \frac{1}{2\gamma} \rfloor \ge 3$, $q := 2^k$, and take $v$ disjoint copies of the tree: $\cX := [v] \times \cI_k$, with concepts $c_t(r, u) := c_{t_r}(u)$ for $t = (t_1, \dots, t_v) \in \{0, \dots, q-1\}^v$. Each block $\{r\} \times \cI_k$ shatters at most one point (thresholds on a linear order), while taking one internal node per block is shattered by $\{0,1\}^v$, so $d_{\VC}(\cC) = v$.
+
+Set $d_{\min} := \lceil v/2 \rceil$. Since $d_{\min} - 1 \le v/2$, any Hamming ball of radius $d_{\min} - 1$ in $\{0, \dots, q-1\}^v$ has cardinality
+\[
+\sum_{j=0}^{d_{\min}-1} \binom{v}{j}(q-1)^j \le q^{v/2}\sum_{j=0}^v \binom{v}{j} = 2^v q^{v/2}.
+\]
+By greedy Gilbert--Varshamov packing, there is a code $\cW \subseteq \{0, \dots, q-1\}^v$ of minimum Hamming distance at least $d_{\min}$ and size
+\[
+|\cW| \ge \frac{q^v}{2^v q^{v/2}} = 2^{\left(\frac{k}{2} - 1\right)v} = 2^{\Omega(v/\gamma)}
+\]
+(Appendix~\ref{app:constants} checks $\frac{k}{2} - 1 > \frac{1}{16\gamma}$ for all $k \ge 3$). For each $t \in \cW$, let $D_t$ be the uniform distribution on the $vk$ points $\bigcup_{r=1}^v (\{r\} \times P_{t_r})$. Any distinct $t, t' \in \cW$ differ in at least $d_{\min}$ coordinates $r \in [v]$; each such coordinate contributes $1/(vk)$ to $\Delta$ at $(r, \lca(t_r, t'_r))$. Summing over differing coordinates gives
+\[
+\Delta(D_t, c_t; D_{t'}, c_{t'}) \ge \frac{d_{\min}}{vk} \ge \frac{1}{2k} \ge \gamma. \qedhere
+\]
+\end{proof}
+
+\section{The Unique-Decoding Barrier, Its Scope, and Open Frontiers}
+\label{sec:barrier}
+
+\subsection{The Unique-Decoding (Integral Packing) Barrier}
+
+Theorem~\ref{thm:packing-ub} and Lemma~\ref{lem:conflict} immediately cap the packing capacity of any black-box reduction from a parameter-recovery problem into PAC learning of a bounded-VC class.
+
+\begin{corollary}[Unique-Decoding / Integral Packing Barrier]
+\label{cor:barrier}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be any total binary concept class with $d_{\VC}(\cC) = v \ge 1$, and let $\alpha \in (0, 1/2)$. Suppose a family of realizable tasks $\{(D_p, c_p) : p \in \cP\}$ ($c_p \in \cC$) indexed by a subset $\cP$ of a metric space $(\cM, \rho)$, together with a (possibly randomized) decoder $\Phi : \{0,1\}^{\cX} \to \cM$, satisfies the unique-decoding guarantee: for every $p \in \cP$ and every measurable $h : \cX \to \{0,1\}$ with $\err_{D_p, c_p}(h) \le \alpha$, $\Pr_\Phi[\rho(\Phi(h), p) < r] > 1/2$. Then the $2r$-packing number $\cM(\cP, 2r)$ of $\cP$ in $(\cM, \rho)$ satisfies
+\[
+\cM(\cP, 2r) \le \exp\!\left(O\!\left(\frac{v}{\alpha}\log\frac{e}{\alpha}\right)\right).
+\]
+\end{corollary}
+
+\begin{proof}
+Let $\cP_0 \subseteq \cP$ be any finite $2r$-separated subset ($\rho(p, p') \ge 2r$ for distinct $p, p' \in \cP_0$). By the triangle inequality, for distinct $p, p' \in \cP_0$ the events $\{\rho(\Phi(h), p) < r\}$ and $\{\rho(\Phi(h), p') < r\}$ are disjoint for every $h$, so no $h$ can make both exceed probability $1/2$. Thus $(D_p, c_p)$ and $(D_{p'}, c_{p'})$ $\alpha$-conflict. By Lemma~\ref{lem:conflict}, $\Delta(D_p, c_p; D_{p'}, c_{p'}) > \alpha$ for all distinct $p, p' \in \cP_0$, and Theorem~\ref{thm:packing-ub} with $\gamma = \alpha$ bounds $|\cP_0| \le \exp(O((v/\alpha)\log(e/\alpha)))$.
+\end{proof}
+
+\paragraph{Growing VC dimension and NST Open Question~2.}
+Because the exponent $O((v/\alpha)\log(e/\alpha))$ in Corollary~\ref{cor:barrier} is \emph{linear} (hence polynomial) in $v = d_{\VC}(\cC)$, the barrier covers both constant VC dimension ($v = O(1)$) and the full growing-VC regime of Nissim--Stemmer--Tsfadia Open Question~2~\cite{NST26}, where $\log|\cC_\kappa|$ is superpolynomial in $d_{\VC}(\cC_\kappa)$. At constant $\alpha$, no black-box unique-decoding reduction into $\cC_\kappa$ yields a packing of log-size superlinear in $d_{\VC}(\cC_\kappa)$, regardless of $|\cX|$, $|\cC_\kappa|$, $d_L(\cC_\kappa)$, or the distributions $D_p$.
+
+\subsection{Exact Scope of the Barrier}
+\label{sec:scope}
+
+Equally important is what Corollary~\ref{cor:barrier} does \emph{not} rule out:
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=1.5pt]
+    \item \emph{Privacy-parameter scaling.} Corollary~\ref{cor:barrier} caps $\log\cM(\cP, 2r)$ at a given $\alpha$, not sample complexity in $(\eps, \delta)$: a standard $v$-dimensional hypercube packing already yields $\Omega(v/(\alpha\eps))$ at small $\delta$, exceeding $(v/\alpha)\log(e/\alpha)$ once $\eps \ll 1/\log(e/\alpha)$.
+    \item \emph{Routes beyond integral output-level packings.} Stronger lower bounds must go beyond integral output-level packings; known alternatives include:
+    \begin{itemize}[leftmargin=*, itemsep=1pt]
+        \item \emph{Fractional/measure packings.} Output-only lower bounds without pairwise conflicts bypass Corollary~\ref{cor:barrier} even at $d_{\VC} = 2$: on lines over $\bF_p^2$ (Appendix~\ref{app:counterexamples}), any single hypothesis is $1/10$-accurate on at most an $O(1/p)$ fraction of lines, giving $n = \Omega(\min\{\log p, \log(\eps/\delta)\}/\eps)$ via group privacy~\cite{FX15,BNS19,DS26}. Likewise, for weak/list decoders on $\{0,1\}^d$ with Hamming radius $r \in (1/4, 1/2)$, the Plotkin bound gives $\cM(\cP, 2r) = O(1)$ while radius-$r$ balls have measure $2^{-\Omega(d)}$.
+        \item \emph{Ramsey-theoretic threshold arguments.} The $\Omega(\log^* d_L)$ bound of Alon, Livni, Malliaris, and Moran~\cite{ALMM19} uses a Ramsey argument on thresholds---neither a fractional packing nor privacy tracing.
+        \item \emph{Dataset-level conflict graphs.} Alon, Moran, Schefler, and Yehudayoff~\cite{AMSY24} define a contradiction graph on \emph{size-$m$ datasets} (not on pairs $(D, c)$ as in $G_\alpha(\cC)$): its \emph{fractional} clique number characterizes pure DP learnability, while its \emph{ordinary (integral)} clique number characterizes approximate DP learnability---an integral pairwise-conflict quantity that Corollary~\ref{cor:barrier} does not bound.
+        \item \emph{Sample-level privacy tracing.} Fingerprinting and tracing arguments on the training sample (such as~\cite{ST26}) also operate outside output-level packings.
+    \end{itemize}
+    \item \emph{No Helly-type coloring bound on covers.} Pairwise compatibility does not imply joint compatibility. Appendix~\ref{app:counterexamples} constructs both a 3-point task family $\cT$ ($\alpha = 1/3$) and a VC-$2$ family $\cT$ on random lines over $\bF_q^2$ ($\alpha = 1/4$) whose \emph{induced} conflict subgraph $G_\alpha[\cT]$ has no edges ($\chi(G_\alpha[\cT]) = 1$), yet every $\alpha$-cover of $\cT$ requires $> 1$ (resp.\ $\Omega(q)$) hypotheses.
+\end{enumerate}
+
+\subsection{Companion Algorithmic Results and Open Directions}
+\label{sec:open}
+
+On the algorithmic side, Appendix~\ref{app:matroids} extends Moran and Yan's structural exponential mechanism~\cite{MY26} via a \emph{one-sided rank-stable} framework with explicit substitution-DP constants for all $\eps > 0$ and $\delta \in (0,1)$, yielding proper ambient-dimension-free learners for rank-$\le d$ matroid flats and their $k$-unions (Theorem~\ref{thm:matroids}).
+
+Together with~\cite{MY26,DS26,ST26}, our results leave three sharp open questions:
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=1.5pt]
+    \item \emph{Closing the doubly exponential gap in NST Open Question~2.} For finite total classes $\cC_\kappa$ with $\log|\cC_\kappa|$ superpolynomial in $d_{\VC}(\cC_\kappa)$ (and already at $d_{\VC} = 2$), the gap between $\Omega(\log\log\log|\cC|)$~\cite[Theorem~1.2]{ST26} and $O(\log|\cC|)$~\cite{KLNRS08} is doubly exponential; Corollary~\ref{cor:barrier} rules out black-box unique-decoding reductions, pointing toward the non-integral-output routes in Section~\ref{sec:scope}.
+    \item \emph{Tightening Theorem~\ref{thm:packing-ub}.} Theorems~\ref{thm:packing-ub} and~\ref{thm:packing-lb} bracket the maximum $\gamma$-overlap distributional packing for VC-$v$ classes between $\exp(\Omega(v/\gamma))$ and $\exp(O((v/\gamma)\log(e/\gamma)))$. Closing this $\log(e/\gamma)$ gap in the exponent is open even at $v = 1$.
+    \item \emph{Structured classes beyond matroid flats.} Identifying broader geometric or model-theoretic families beyond matroid flats and $k$-unions (Theorem~\ref{thm:matroids}) that avoid the worst-case $\Theta(d_L \log d_L)$ rate remains open.
+\end{enumerate}
+
+\clearpage
+\appendix
+
+\section{Tightened Explicit Constants for Theorems~1a and~1b}
+\label{app:constants}
+
+\subsection{Halving the Asymptotic Exponent Constant in Theorem~\ref{thm:packing-ub}}
+
+The pivot-peeling recursion $D_j^{(t+1)} := (D_j^{(t)} - P)_+$ in the proof of Theorem~\ref{thm:packing-ub} admits a sharper trade-off between the round budget and the Haussler net radius $\delta_0$.
+
+\begin{proposition}[Tightened Universal Distributional Packing Constants]
+\label{prop:tight-ub}
+Under the hypotheses of Theorem~\ref{thm:packing-ub} with $v \ge 1$ and $\gamma \in (0,1]$, for every parameter $\theta \in (0, 1/2]$, setting
+\[
+T_0 := \left\lfloor \frac{1}{(1-\theta)\gamma} \right\rfloor \ge 1, \qquad
+\delta_0 := \frac{\theta\gamma}{T_0}, \qquad
+K_\theta := e(v+1)\!\left(\frac{2e T_0}{\theta\gamma}\right)^v,
+\]
+we have $M \le 2 K_\theta^{T_0}$. In particular:
+\begin{enumerate}[label=(\alph*), leftmargin=*, itemsep=1pt]
+    \item Choosing $\theta = 1/2$ gives $T_0 = \lfloor 2/\gamma \rfloor$, $\delta_0 = \frac{\gamma}{2T_0}$, and net base $\frac{4eT_0}{\gamma}$ (twice as tight in the net base as the $\delta_0 = \frac{\gamma}{4T}$ choice in the main text).
+    \item Choosing $\theta = \frac{1}{1 + \ln(e/\gamma)} \in (0, 1/2]$ yields
+    \[
+    \ln M \le \big(2 + o_{\gamma \to 0}(1)\big)\frac{v}{\gamma}\ln\frac{1}{\gamma}
+    \]
+    uniformly in $v \ge 1$ as $\gamma \to 0$ (halving the leading constant $4$ obtained at $\theta = 1/2$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $\gamma \le 1$ and $1 - \theta \in [1/2, 1)$, we have $\frac{1}{(1-\theta)\gamma} > 1$, so $T_0 \ge 1$, $\delta_0 \in (0, 1/2]$, and $K_\theta \ge 2$. Run the exact same peeling recursion as in Theorem~\ref{thm:packing-ub} for up to $T_0$ rounds with $\gamma_t := \gamma - 2t\delta_0$. For every $t \in \{0, \dots, T_0 - 1\}$,
+\[
+\gamma_t \ge \gamma_{T_0 - 1} = \gamma\!\left(1 - 2\theta + \frac{2\theta}{T_0}\right) \ge \frac{2\theta\gamma}{T_0} > 0,
+\]
+so every round $t \le T_0 - 1$ with $|S_t| \ge 2$ is well-defined and maintains \textbf{(I1)}--\textbf{(I3)}.
+
+Suppose for contradiction that the recursion completes all $T_0$ rounds and reaches $|S_{T_0}| \ge 2$. Picking distinct $j, k \in S_{T_0}$ and combining \textbf{(I1)} and \textbf{(I2)} gives
+\[
+\gamma_{T_0} \le \Delta(D_j^{(T_0)}, c_j; D_k^{(T_0)}, c_k) \le D_j^{(T_0)}(\cX) \le 1 - \sum_{t=0}^{T_0 - 1}(\gamma - 2t\delta_0) = 1 - T_0\gamma + T_0(T_0 - 1)\delta_0 =: W_{T_0}.
+\]
+Yet using $T_0\delta_0 = \theta\gamma$ and $T_0 + 1 > \frac{1}{(1-\theta)\gamma}$,
+\[
+W_{T_0} - \gamma_{T_0}
+= 1 - (T_0 + 1)\gamma + T_0(T_0 + 1)\delta_0
+= 1 - (T_0 + 1)(\gamma - T_0\delta_0)
+= 1 - (T_0 + 1)(1 - \theta)\gamma < 0,
+\]
+a contradiction. Thus $|S_{t^*}| \le 1$ for some $t^* \le T_0$, and unrolling $|S_t| \le K_\theta |S_{t+1}| + 1$ yields $M \le \frac{K_\theta^{T_0 + 1} - 1}{K_\theta - 1} \le 2 K_\theta^{T_0}$.
+
+Part~(a) is immediate. For Part~(b), $\theta = \frac{1}{1 + \ln(e/\gamma)} \in (0, 1/2]$ gives $T_0 \le \frac{1}{\gamma}\!\left(1 + \frac{1}{\ln(e/\gamma)}\right)$ and $\frac{T_0}{\theta\gamma} \le \frac{(1 + \ln(e/\gamma))^2}{\gamma^2 \ln(e/\gamma)} \le \frac{4\ln(e/\gamma)}{\gamma^2}$. Since $1 + \ln(v+1) \le 2v$, taking logarithms yields
+\[
+\ln M \le \ln 2 + \frac{1 + 1/\ln(e/\gamma)}{\gamma}\left(2v + v\ln\!\left(\frac{8e\ln(e/\gamma)}{\gamma^2}\right)\right) = \big(2 + o_{\gamma\to 0}(1)\big)\frac{v}{\gamma}\ln\frac{1}{\gamma}
+\]
+uniformly in $v \ge 1$ as $\gamma \to 0$.
+\end{proof}
+
+\subsection{Explicit Constant Verification for Theorem~\ref{thm:packing-lb}}
+
+In the proof of Theorem~\ref{thm:packing-lb}, for any $\gamma \in (0, 1/6]$ we have $k := \lfloor \frac{1}{2\gamma} \rfloor \ge 3$ and $k + 1 > \frac{1}{2\gamma}$. The algebraic identity
+\[
+\frac{k}{2} - 1 = \frac{k+1}{8} + \frac{3(k-3)}{8} \ge \frac{k+1}{8} > \frac{1}{16\gamma}
+\]
+immediately yields $|\cW| \ge 2^{(k/2 - 1)v} \ge 2^{\frac{v}{16\gamma}}$ for every $v \ge 1$ and $\gamma \in (0, 1/6]$.
+
+If one prefers explicit integer coordinates for the $q - 1$ internal nodes $\cI_k$ of $\cT_k$ (identifying $\cI_k$ with $\{0, 1, \dots, q-2\}$), the node at depth $\ell \in \{0, \dots, k-1\}$ and prefix $p \in \{0, \dots, 2^\ell - 1\}$ sits at $m(\ell, p) := p \cdot 2^{k-\ell} + 2^{k-\ell-1} - 1$. Since $m(\ell, p) + 1 = (2p+1)2^{k-\ell-1}$ has $2$-adic valuation $k - \ell - 1$, the $k$ points along each root-to-leaf path $P_t = \{m(\ell, \lfloor t / 2^{k-\ell}\rfloor)\}_{\ell=0}^{k-1}$ are pairwise distinct, and $c_t(x) = \1[x < t]$ agrees with the in-order threshold definition.
+
+\section{Boundary Counterexamples}
+\label{app:counterexamples}
+
+\subsection{Fractional Packing on Lines over \texorpdfstring{$\bF_p^2$}{Fp\textasciicircum 2} at \texorpdfstring{$d_{\VC} = 2$}{dVC = 2}}
+
+For a prime $p \ge 9$, let $\cX = \bF_p^2$ and let $\cC$ consist of the indicators $c_\ell = \1_\ell$ of all $p^2 + p$ affine lines $\ell \subset \bF_p^2$ (so $d_{\VC}(\cC) = 2$, as two points determine a unique line). For each line $\ell$, set $D_\ell := \frac{1}{2}\Unif(\ell) + \frac{1}{2}\Unif(\bF_p^2)$ and $\alpha = 1/10$.
+
+Consider any hypothesis $h : \bF_p^2 \to \{0,1\}$ with $A := h^{-1}(1)$, and let $\cL_h := \{\ell : \err_{D_\ell, c_\ell}(h) \le \alpha\}$. For any $\ell \in \cL_h$:
+\[
+\frac{1}{2}\frac{|\ell \setminus A|}{p} + \frac{1}{2}\frac{|A \setminus \ell|}{p^2} \le \alpha,
+\]
+which implies $|A \cap \ell| \ge (1 - 2\alpha)p = 0.8p$ and $|A| \le |A \setminus \ell| + |\ell| \le (2\alpha + 1/p)p^2 = 0.2p^2 + p$. Since distinct lines meet in at most one point, any $m$ distinct lines $\ell_1, \dots, \ell_m \in \cL_h$ satisfy
+\[
+|A| \ge \left|\bigcup_{i=1}^m (A \cap \ell_i)\right| \ge m(1 - 2\alpha)p - \binom{m}{2}.
+\]
+If $|\cL_h| \ge m := \lfloor 0.8p \rfloor$, then $m(0.8p) - \binom{m}{2} \ge 0.32p^2 - 0.5 > 0.2p^2 + p$ for all $p \ge 9$, contradicting the upper bound on $|A|$. Hence $|\cL_h| < 0.8p$, so every single $h$ is $1/10$-accurate on at most an $O(1/p)$ fraction of all $p^2 + p$ lines. Group privacy~\cite{FX15,BNS19,DS26} then yields $n = \Omega(\log p / \eps)$ for pure DP and $\Omega(\min\{\log p, \log(\eps/\delta)\}/\eps)$ for approximate DP---unbounded as $p \to \infty$ and $\delta \to 0$ even though $v = 2$ and $\alpha = 1/10$ make $(v/\alpha)\log(e/\alpha) = O(1)$.
+
+\subsection{Induced \texorpdfstring{$\chi(G_\alpha[\cT]) = 1$}{chi = 1} with Unbounded Cover Number}
+
+Because $G_\alpha(\cC)$ is defined on \emph{all} realizable pairs $(D, c)$, we examine the \emph{induced subgraph} $G_\alpha[\cT]$ on a specified family of tasks $\cT$ (on the full graph $G_\alpha(\cC)$, both classes below do contain edges, e.g., when $D$ concentrates on a single point where two concepts disagree).
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=3pt]
+    \item \emph{3-point task family ($\alpha = 1/3$).} Let $\cX = [3]$ with $D = \Unif([3])$, and consider the four tasks $\cT = \{(D, c) : c \in \{000, 110, 101, 011\}\}$. Any two distinct concepts in $\cT$ disagree on exactly $2$ points, so $\Delta = 2/3 = 2\alpha$; by Lemma~\ref{lem:conflict} (or directly, since the majority vote of any two concepts has error $1/3$ on both), no two tasks in $\cT$ $(1/3)$-conflict. Hence $G_{1/3}[\cT]$ has no edges ($\chi(G_{1/3}[\cT]) = 1$). Yet every $h \in \{0,1\}^3$ has Hamming distance at least $2$ from at least one of the four even-parity vectors, so no single hypothesis $(1/3)$-covers $\cT$.
+    \item \emph{Unbounded gap at $d_{\VC} \le 2$ ($\alpha = 1/4$).} Let $\cX = \bF_q^2$ for a prime power $q$. For each of the $q^2 + q$ lines $\ell \subset \bF_q^2$, draw $c_\ell \subseteq \ell$ independently and uniformly from $2^\ell$ (extending by $0$ outside $\ell$), set $D_\ell := \Unif(\ell)$, and let $\cT := \{(D_\ell, c_\ell) : \ell \subset \bF_q^2\}$. Any shattered triple must lie in the support of a single $c_\ell$, hence on one line $\ell$, and no other line contains two of its three points; thus $d_{\VC}(\{c_\ell\}) \le 2$. Since distinct lines intersect in at most one point, $\Delta(D_\ell, c_\ell; D_{\ell'}, c_{\ell'}) \le 1/q$. For $q \ge 4$, Lemma~\ref{lem:conflict} ensures that the induced subgraph $G_{1/4}[\cT]$ has \emph{no edges} ($\chi(G_{1/4}[\cT]) = 1$).
+
+    Yet for any fixed $h \in \{0,1\}^{\bF_q^2}$, $\Pr[\err_{D_\ell, c_\ell}(h) \le 1/4] = \Pr[\Bin(q, 1/2) \le q/4] \le e^{-q/8}$ independently across the $q^2 + q$ lines. For $q$ large enough that $q/8 - \ln(2q^2) \ge q/16$, the probability that $h$ is $1/4$-accurate on at least $16q$ lines is at most
+    \[
+    \binom{q^2 + q}{16q} e^{-2q^2} \le (2q^2)^{16q} e^{-2q^2} \le e^{-q^2} < 2^{-q^2}.
+    \]
+    By a union bound over all $2^{q^2}$ hypotheses $h$, there exists a realization of $\cT$ in which every single hypothesis $1/4$-covers fewer than $16q$ tasks, forcing every $1/4$-cover of $\cT$ to have size strictly greater than $(q^2 + q)/(16q) > q/16 = \Omega(q)$.
+\end{enumerate}
+
+\section{Structural Exponential Mechanism and Matroid-Flat Learners}
+\label{app:matroids}
+
+We now present our companion algorithmic results extending the structural exponential mechanism of Moran and Yan~\cite[Theorems~2 and~3]{MY26}. We explicitly credit~\cite{MY26} with the core mechanism---sampling data-dependent candidates $h \in \cK(S)$ with weights $\exp(-\eps'\err_S(h) - \Lambda r(h))$, proving unconditional privacy via a rank-dropping parent map with bounded preimage multiplicity, and obtaining a proper ambient-dimension-free learner for linear subspaces (note also that~\cite[Footnote~1]{MY26} already covers replacement/substitution adjacency for $\eps \le 1$). Our extensions contribute:
+\begin{enumerate}[label=(\roman*), leftmargin=*, itemsep=1pt]
+    \item \emph{One-sided error stability} ($\err_S(h) \ge \err_S(\pi_z(h)) - \Delta$), essential for $k$-unions where positives-only scoring fails due to mixed-flat false positives;
+    \item \emph{Explicit substitution-DP constants} valid unconditionally for \emph{all} $\eps > 0$ (including $\eps > 1$) and $\delta \in (0,1)$, including on non-realizable datasets (Theorem~\ref{thm:sem});
+    \item \emph{Rank-$\le d$ flats of any (possibly infinite-rank) matroid} via a canonical closure parent map driven by Steinitz exchange (Theorem~\ref{thm:matroids}(1));
+    \item \emph{Unions of $k$ rank-$\le d$ matroid flats}, pairing a graded binomial multiplicity bound with a self-contained growth-function uniform convergence lemma that avoids any $\log k \cdot \log(1/\alpha)$ product (Theorem~\ref{thm:matroids}(2); cf.\ also the general proper-learner composition theorem of Karni and Tsfadia~\cite{KT26}).
+\end{enumerate}
+
+\subsection{Additional Preliminaries}
+
+For a labeled dataset (multiset) $S \in (\cX \times \{0,1\})^n$, write $\err_S(h) := \sum_{(x,y) \in S} \1[h(x) \neq y]$ and $S^+ := \{x \in \cX : (x,1) \in S\}$. A randomized algorithm $\cM : (\cX \times \{0,1\})^n \to \{0,1\}^{\cX}$ satisfies \emph{$(\eps,\delta)$-DP under substitution adjacency} if $\Pr[\cM(S) \in E] \le e^\eps\Pr[\cM(S') \in E] + \delta$ for all $S, S'$ differing in at most one record and all measurable $E$. $\cM$ is a \emph{proper} $(\alpha,\beta)$-PAC learner for $\cC$ if $\cM(S) \in \cC$ almost surely and $\Pr_{S,\cM}[\err_{D,c}(\cM(S)) > \alpha] \le \beta$ for all $(D, c)$ on $S \sim (D, c)^n$.
+
+The \emph{growth function} of $\cH \subseteq \{0,1\}^{\cX}$ is $\Pi_{\cH}(m) := \max_{x_1,\dots,x_m \in \cX} |\{(h(x_1),\dots,h(x_m)) : h \in \cH\}|$; by Sauer--Shelah--Perles~\cite{Sau72,She72}, $\Pi_{\cH}(m) \le (em/v)^v$ for $v = \VC(\cH) \ge 1$ and $m \ge v$.
+
+A (finitary) \emph{matroid} $M = (\cX, \cl)$ on an arbitrary (finite or infinite) ground set $\cX$ is given by a closure operator $\cl : 2^{\cX} \to 2^{\cX}$ satisfying extensivity ($A \subseteq \cl(A)$), monotonicity, idempotence ($\cl(\cl(A)) = \cl(A)$), finite character ($\cl(A) = \bigcup_{A_0 \subseteq A\text{ finite}} \cl(A_0)$), and the \emph{Steinitz--Mac Lane exchange axiom}: if $y \in \cl(A \cup \{x\}) \setminus \cl(A)$, then $x \in \cl(A \cup \{y\})$. A \emph{flat} satisfies $F = \cl(F)$; a set $I$ is \emph{independent} if $x \notin \cl(I \setminus \{x\})$ for all $x \in I$; the \emph{rank} $\rk(A) \in \bN \cup \{\infty\}$ is the maximum size of an independent subset of $A$. For any finite-rank flat $W$ and $x \in \cX \setminus W$, Steinitz exchange implies $\rk(\cl(W \cup \{x\})) = \rk(W) + 1$, and every rank-$r$ flat ($r < \infty$) is the closure of an independent $r$-subset.
+
+\subsection{Relative Uniform Convergence via Growth Function}
+
+\begin{lemma}[Relative Uniform Convergence via Growth Function]
+\label{lem:uc}
+Let $\cH \subseteq \{0,1\}^{\cX}$ be a permissible hypothesis class with growth function $\Pi_{\cH}(m)$, and let $P$ be any distribution on $\cX \times \{0,1\}$. For every $\alpha \in (0,1)$ and every integer $n \ge 32/\alpha$,
+\[
+\Pr_{S \sim P^n}\!\left[\exists\, h \in \cH : \err_P(h) > \alpha \text{ and } \err_S(h) < \frac{\alpha n}{2}\right] \le 2\,\Pi_{\cH}(2n)\,\exp\!\left(-\frac{3\alpha n}{200}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $A$ be the bad event on $S$. On $A$, pick $h_S \in \cH$ with $p := \err_P(h_S) > \alpha$ and $X := \err_S(h_S) < \frac{\alpha n}{2} < \frac{pn}{2}$. Draw an independent ghost sample $S' \sim P^n$ and set $Y := \err_{S'}(h_S) \sim \Bin(n, p)$. By Chebyshev's inequality,
+\[
+\Pr_{S'}\!\left[Y < \frac{3}{4}pn \;\middle|\; S\right] \le \frac{\operatorname{Var}(Y)}{(pn/4)^2} \le \frac{16}{pn} < \frac{16}{\alpha n} \le \frac{1}{2}.
+\]
+Whenever $X < \frac{1}{2}pn$ and $Y \ge \frac{3}{4}pn$, we have $X + Y \ge \frac{3}{4}\alpha n$ and $5(Y - X) - (X + Y) = 2(2Y - 3X) > 0$, i.e., $Y - X > \frac{1}{5}(X + Y)$. Hence
+\[
+\Pr_S[A] \le 2\Pr_{S,S'}\!\left[\exists\, h \in \cH : \err_S(h) + \err_{S'}(h) \ge \frac{3\alpha n}{4} \text{ and } \err_{S'}(h) - \err_S(h) > \frac{\err_S(h) + \err_{S'}(h)}{5}\right].
+\]
+Symmetrize by swapping each pair $(z_i, z'_i)$ independently with uniform signs $\sigma_i \in \{\pm 1\}$ to obtain $(\tilde{S}, \tilde{S}') \stackrel{d}{=} (S, S')$, and condition on $(S, S')$. On these $2n$ points, $\cH$ induces at most $\Pi_{\cH}(2n)$ distinct error vectors $(a_1, \dots, a_n, b_1, \dots, b_n) \in \{0,1\}^{2n}$. For each vector, $m_h := \sum_{i=1}^n (a_i + b_i)$ and $L := |\{i \in [n] : a_i \neq b_i\}| \le m_h$ are $\sigma$-invariant, while $\err_{\tilde{S}'}(h) - \err_{\tilde{S}}(h) = \sum_{i : a_i \neq b_i}\sigma_i(b_i - a_i)$. When $m_h \ge \frac{3\alpha n}{4}$, the event has probability $0$ if $L = 0$, and otherwise Hoeffding's inequality gives
+\[
+\Pr_\sigma\!\left[\err_{\tilde{S}'}(h) - \err_{\tilde{S}}(h) > \frac{m_h}{5}\right] \le \exp\!\left(-\frac{(m_h/5)^2}{2L}\right) \le \exp\!\left(-\frac{m_h}{50}\right) \le \exp\!\left(-\frac{3\alpha n}{200}\right).
+\]
+A union bound over at most $\Pi_{\cH}(2n)$ error vectors completes the proof.
+\end{proof}
+
+\subsection{One-Sided Rank-Stable Candidate Systems}
+
+\begin{definition}[One-Sided $(B, \Delta)$-Rank-Stable Candidate System]
+\label{def:rank-stable}
+Let $\cH \subseteq \{0,1\}^{\cX}$ be a hypothesis class. A data-dependent candidate map $\cK$ assigning to every finite dataset $S \in (\cX \times \{0,1\})^*$ a finite non-empty set $\cK(S)$ of candidate descriptions (each representing a hypothesis in $\cH$), together with a rank function $r : \bigcup_S \cK(S) \to \{0, 1, \dots, R\}$, is \emph{one-sided $(B, \Delta)$-rank-stable} if for every dataset $S$ and every record $z \in S$ (with $S_0 := S \setminus \{z\}$ removing one copy of $z$):
+\begin{enumerate}[label=(\arabic*), leftmargin=*, itemsep=1pt]
+    \item \emph{(Monotonicity)} $\cK(S_0) \subseteq \cK(S)$;
+    \item \emph{(Rank-dropping parent map)} there exists $\pi_z : \cK(S) \setminus \cK(S_0) \to \cK(S_0)$ such that for all $h \in \cK(S) \setminus \cK(S_0)$,
+    \[
+    r(\pi_z(h)) \le r(h) - 1 \qquad\text{and}\qquad \err_S(h) \ge \err_S(\pi_z(h)) - \Delta;
+    \]
+    \item \emph{(Bounded preimage multiplicity)} for every $h' \in \cK(S_0)$, $|\pi_z^{-1}(h')| \le B$.
+\end{enumerate}
+\end{definition}
+
+For any permissible $\cH$, $\alpha \in (0,1)$, and $\beta \in (0,1)$, let $n_{\mathrm{UC}}(\cH; \alpha, \beta/2)$ denote any threshold $\ge 32/\alpha$ such that $2\,\Pi_{\cH}(2n)\,e^{-3\alpha n/200} \le \beta/2$ holds for \emph{all} integers $n \ge n_{\mathrm{UC}}(\cH; \alpha, \beta/2)$.
+
+\begin{theorem}[One-Sided Structural Exponential Mechanism, after Moran--Yan~\cite{MY26}]
+\label{thm:sem}
+Let $(\cK, r)$ be a candidate system over a permissible class $\cH$ with maximum rank $R \ge 1$ and $v = d_{\VC}(\cH)$. Assume:
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+    \item \emph{(Realizability coverage)} For every $\cC$-realizable dataset $S$, some $h^* \in \cK(S)$ has $\err_S(h^*) = 0$.
+    \item \emph{(Rank counting bound)} For every $S$ of size $n$ and every $k \in \{0, \dots, R\}$, $|\{h \in \cK(S) : r(h) = k\}| \le \frac{(An)^k}{k!}$ for a parameter $A \ge 1$.
+\end{itemize}
+Given $\eps > 0$, $\delta \in (0,1)$, and $\Lambda \ge 0$ depending only on the public parameters ($n, \eps, \delta, R, A, B, \Delta$), let $\cM(S)$ sample $h \in \cK(S)$ with probability proportional to
+\[
+w_S(h) := \exp\!\big(-\eps'\err_S(h) - \Lambda r(h)\big), \qquad \eps' := \frac{\eps}{2},
+\]
+and output the hypothesis represented by $h$.
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*, itemsep=2pt]
+    \item \emph{(Master Privacy--Utility Criterion)} Suppose $\cK(S_0) \subseteq \cK(S)$ for all $(S, z)$, and set $Z_{\mathrm{surv}}(S,z) := \sum_{h' \in \cK(S_0)} w_S(h')$ and $Z_{\mathrm{new}}(S,z) := \sum_{h \in \cK(S) \setminus \cK(S_0)} w_S(h)$. If $Z_{\mathrm{new}}(S,z) \le \frac{\delta}{e^\eps + 1} Z_{\mathrm{surv}}(S,z)$ for all $(S,z)$, then $\cM$ is \emph{unconditionally $(\eps,\delta)$-DP} under substitution adjacency on all datasets of size $n$ (including non-realizable ones). Moreover, if $\Lambda \ge \ln(An/R)$, then $\cM$ is an $(\alpha,\beta)$-PAC learner for $\cC$ whenever $n \ge n_{\mathrm{UC}}(\cH; \alpha, \beta/2)$ and $\frac{\alpha\eps n}{4} \ge R(1 + \Lambda) + \ln(2/\beta)$.
+    \item \emph{($(B, \Delta)$-Rank-Stable Specialization)} If $(\cK, r)$ is one-sided $(B, \Delta)$-rank-stable ($B \ge 1, \Delta \ge 0$) and
+    \[
+    \Lambda := \max\!\left(\eps'\Delta + \ln\frac{(e^\eps + 1)B}{\delta},\; \ln\frac{An}{R}\right),
+    \]
+    then $\cM$ satisfies unconditional substitution $(\eps,\delta)$-DP for all $\eps > 0$ and $\delta \in (0,1)$, and is an $(\alpha,\beta)$-PAC learner for $\cC$ whenever
+    \[
+    n \ge C\!\left(\frac{R\!\left(\eps(\Delta + 1) + \log\frac{2B}{\delta} + \log\!\left(2 + \frac{A}{\alpha\eps}\right)\right) + \log(2/\beta)}{\alpha\eps} + n_{\mathrm{UC}}(\cH; \alpha, \beta/2)\right)
+    \]
+    for an absolute constant $C > 0$; in particular, $n_{\mathrm{UC}}(\cH; \alpha, \beta/2) = O\!\left(\frac{v\log(2/\alpha) + \log(2/\beta)}{\alpha}\right)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part~(a) --- Privacy.} Fix $S$, $z \in S$, and $S_0 = S \setminus \{z\}$. Write $\cK_{\mathrm{new}} := \cK(S) \setminus \cK(S_0)$, $Z(S_0) := \sum_{h' \in \cK(S_0)} w_{S_0}(h') > 0$, $Z_{\mathrm{surv}} := Z_{\mathrm{surv}}(S,z) > 0$, $Z_{\mathrm{new}} := Z_{\mathrm{new}}(S,z)$, and $Z(S) = Z_{\mathrm{surv}} + Z_{\mathrm{new}}$. Adding $z$ increases $\err(h')$ by $0$ or $1$ for every $h' \in \cK(S_0)$, so
+\begin{equation}
+\label{eq:surv-ratio}
+e^{-\eps'} w_{S_0}(h') \le w_S(h') \le w_{S_0}(h'), \qquad\text{whence}\qquad e^{-\eps'} Z(S_0) \le Z_{\mathrm{surv}} \le Z(S_0).
+\end{equation}
+Set $\eta_0 := \frac{\delta}{e^\eps + 1}$, so $Z_{\mathrm{new}} \le \eta_0 Z_{\mathrm{surv}}$. For any measurable set $E$ of candidate descriptions (and thus, by post-processing, any measurable set of hypotheses):
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+    \item \emph{Removal ($S \to S_0$):} By~\eqref{eq:surv-ratio},
+    \begin{align*}
+    \Pr[\cM(S) \in E]
+    &= \frac{w_S(E \cap \cK(S_0)) + w_S(E \cap \cK_{\mathrm{new}})}{Z_{\mathrm{surv}} + Z_{\mathrm{new}}} \\
+    &\le \frac{w_{S_0}(E \cap \cK(S_0))}{e^{-\eps'} Z(S_0)} + \frac{Z_{\mathrm{new}}}{Z_{\mathrm{surv}}}
+    \le e^{\eps'}\Pr[\cM(S_0) \in E] + \eta_0.
+    \end{align*}
+    \item \emph{Addition ($S_0 \to S$):} By~\eqref{eq:surv-ratio},
+    \begin{align*}
+    \Pr[\cM(S_0) \in E]
+    &\le \frac{e^{\eps'} w_S(E \cap \cK(S_0))}{Z_{\mathrm{surv}}}
+    = e^{\eps'}\!\left(1 + \frac{Z_{\mathrm{new}}}{Z_{\mathrm{surv}}}\right)\frac{w_S(E \cap \cK(S_0))}{Z(S)} \\
+    &\le e^{\eps'}\Pr[\cM(S) \in E] + e^{\eps'}\eta_0.
+    \end{align*}
+    \item \emph{Substitution ($S \to S_0 \to S' = S_0 \cup \{z'\}$):} Composing the two inequalities yields
+    \[
+    \Pr[\cM(S) \in E]
+    \le e^{\eps'}\!\big(e^{\eps'}\Pr[\cM(S') \in E] + e^{\eps'}\eta_0\big) + \eta_0
+    = e^\eps\Pr[\cM(S') \in E] + \delta.
+    \]
+\end{itemize}
+
+\textbf{Part~(a) --- Utility.} Let $S \sim (D, c^*)^n$ be realizable. By Lemma~\ref{lem:uc}, for $n \ge n_{\mathrm{UC}}(\cH; \alpha, \beta/2)$, the event $\cE_{\mathrm{UC}}$ that every $h \in \cH$ with $\err_{D,c^*}(h) > \alpha$ has $\err_S(h) \ge \frac{\alpha n}{2}$ occurs with probability at least $1 - \beta/2$. Condition on $\cE_{\mathrm{UC}}$. By realizability coverage, some $h^* \in \cK(S)$ has $\err_S(h^*) = 0$ and $r(h^*) \le R$, so $Z(S) \ge w_S(h^*) \ge e^{-\Lambda R}$. Writing $u := e^\Lambda \ge An/R$, every bad candidate $h \in \cK(S)$ satisfies $w_S(h) \le e^{-\eps'\alpha n/2} u^{-r(h)}$. By the rank counting bound, the conditional error probability is at most
+\begin{align*}
+\frac{\sum_{k=0}^R \frac{(An)^k}{k!} e^{-\eps'\alpha n/2} u^{-k}}{u^{-R}}
+&= e^{-\eps'\alpha n/2} u^R \sum_{k=0}^R \frac{(An/u)^k}{k!} \\
+&\le e^{-\eps'\alpha n/2} u^R \sum_{k=0}^\infty \frac{R^k}{k!}
+= \exp\!\left(-\frac{\alpha\eps n}{4} + R(1 + \Lambda)\right),
+\end{align*}
+which is at most $\beta/2$ when $\frac{\alpha\eps n}{4} \ge R(1 + \Lambda) + \ln(2/\beta)$. A union bound with $\neg\cE_{\mathrm{UC}}$ finishes Part~(a).
+
+\textbf{Part~(b).} For every $h \in \cK_{\mathrm{new}}$, Definition~\ref{def:rank-stable}(2) gives
+\[
+w_S(h) = e^{-\eps'\err_S(h) - \Lambda r(h)} \le e^{-\eps'(\err_S(\pi_z(h)) - \Delta) - \Lambda(r(\pi_z(h)) + 1)} = e^{\eps'\Delta - \Lambda} w_S(\pi_z(h)).
+\]
+Summing over $h \in \cK_{\mathrm{new}}$ via Definition~\ref{def:rank-stable}(3) gives $Z_{\mathrm{new}} \le B e^{\eps'\Delta - \Lambda} Z_{\mathrm{surv}} \le \frac{\delta}{e^\eps + 1} Z_{\mathrm{surv}}$, and $\Lambda > 0$, so Part~(a) yields unconditional $(\eps,\delta)$-DP.
+
+For utility, write $\Lambda = \max(\Lambda_1, \Lambda_2)$ with $\Lambda_1 = \frac{\eps}{2}\Delta + \ln\frac{(e^\eps + 1)B}{\delta}$ and $\Lambda_2 = \ln(An/R)$. Since $\ln(e^\eps + 1) \le \eps + \ln 2$, we have $1 + \Lambda_1 \le \eps(\Delta + 1) + \ln\frac{2eB}{\delta}$, handling the first branch directly. For $\Lambda_2$, let $x := n/R$ and $u_0 := \frac{\alpha\eps}{8}x > 0$; using $1 + \ln u_0 \le u_0$,
+\[
+1 + \ln(Ax) + \frac{\ln(2/\beta)}{R}
+= \ln\!\left(\frac{8A}{\alpha\eps}\right) + (1 + \ln u_0) + \frac{\ln(2/\beta)}{R}
+\le \ln\!\left(2 + \frac{8A}{\alpha\eps}\right) + u_0 + \frac{\ln(2/\beta)}{R},
+\]
+which is at most $2u_0 = \frac{\alpha\eps}{4}x$ whenever $n = Rx \ge \frac{8}{\alpha\eps}\!\left(R\ln\!\left(2 + \frac{8A}{\alpha\eps}\right) + \ln(2/\beta)\right)$. Finally, Sauer--Shelah--Perles $\Pi_{\cH}(2n) \le (2en/v)^v$ ($v \ge 1, 2n \ge v$) yields $n_{\mathrm{UC}}(\cH; \alpha, \beta/2) = O\!\left(\frac{v\log(2/\alpha) + \log(2/\beta)}{\alpha}\right)$ by the same $1 + \ln u \le u$ trick.
+\end{proof}
+
+\subsection{Proper Ambient-Dimension-Free Learners for Matroid Flats and \texorpdfstring{$k$}{k}-Unions}
+
+\begin{theorem}[Proper DP PAC Learners for Rank-$\le d$ Matroid Flats and $k$-Unions]
+\label{thm:matroids}
+Let $M = (\cX, \cl)$ be any (finitary) matroid of arbitrary (finite or infinite) rank on $\cX$, and fix integers $d \ge 1$ and $k \ge 1$. Let
+\[
+\cF_{\le d}(M) := \{\1_F : F \text{ is a flat of } M \text{ with } \rk(F) \le d\}
+\]
+(which satisfies $d_{\VC}(\cF_{\le d}(M)) \le d$ and $d_L(\cF_{\le d}(M)) \le d$), and let $\cF_{k,\le d}(M) := \{\1_{F_1 \cup \dots \cup F_k} : F_1, \dots, F_k \in \cF_{\le d}(M)\}$ (assumed permissible).
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=3pt]
+    \item \textbf{(Rank-$\le d$ Matroid Flats)} Theorem~\ref{thm:sem}(b) on $\cK_1(S) := \{\cl(A) : A \subseteq S^+,\, \rk(A) \le d\}$ with $r(F) := \rk(F) \in \{0, \dots, d\}$ is one-sided $(1,1)$-rank-stable with $A = 1$, satisfies \emph{unconditional substitution $(\eps,\delta)$-DP} for all $\eps > 0$ and $\delta \in (0,1)$, and for $\eps \in (0,1]$ properly $(\alpha,\beta)$-PAC learns $\cF_{\le d}(M)$ with sample complexity
+    \[
+    n = O\!\left(\frac{d\log\!\left(\frac{1}{\delta} + \frac{1}{\alpha\eps}\right) + \log(1/\beta)}{\alpha\eps}\right).
+    \]
+    \item \textbf{(Unions of $k$ Rank-$\le d$ Matroid Flats)} Theorem~\ref{thm:sem}(a) on ordered $k$-tuples $\cK_k(S) := (\cK_1(S))^k$ with $r(F_1, \dots, F_k) := \sum_{j=1}^k \rk(F_j) \in \{0, \dots, kd\}$, $\eps' = \eps/2$, and
+    \[
+    \Lambda := \max\!\left(\frac{\eps}{2} + \ln\frac{2k(e^\eps + 1)}{\delta},\; \ln\frac{n}{d}\right)
+    \]
+    satisfies \emph{unconditional substitution $(\eps,\delta)$-DP} for all $\eps > 0$ and $\delta \in (0,1)$, and for $\eps \in (0,1]$ properly $(\alpha,\beta)$-PAC learns $\cF_{k,\le d}(M)$ with sample complexity
+    \[
+    n = O\!\left(\frac{kd\log\!\left(\frac{k}{\delta} + \frac{k}{\alpha\eps}\right) + \log(1/\beta)}{\alpha\eps}\right).
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Special cases, tightness conditions, and large $\eps$]
+Theorem~\ref{thm:matroids}(1) has zero ambient-dimension dependence and unifies:
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+    \item \emph{Linear subspaces of dimension $\le d$ in $\bF^D$} (any ambient dimension $D$, any field $\bF$): rank-$\le d$ flats of the vector matroid on $\bF^D$, recovering~\cite[Theorem~3]{MY26}. Over finite fields $\bF_p$, Dharangutte and Sanyal~\cite[Theorem~7]{DS26} prove an $\Omega\!\left(\frac{d\min\{\log p, \log(\eps/\delta)\}}{\alpha\eps}\right)$ lower bound for $3 \le d \le D$, small constant $\alpha, \eps$ ($\eps \le 0.1$), and $\delta \le c\eps$ (at $d = 1$ the $\log p$ term fails for improper learners via probabilistic representations); Theorem~\ref{thm:matroids}(1) matches this lower bound whenever $d \ge 3$, $p \ge \eps/\delta$, $\delta \le \min\{\alpha, \eps^2\}$, and $\beta$ is constant~\cite[Remark~1]{DS26}.
+    \item \emph{Affine subspaces of dimension $\le d$ in $\bF^D$} (including the empty set $\emptyset$ as a rank-$0$ affine subspace so the learner is strictly proper): rank-$\le (d+1)$ flats of the affine matroid on $\bF^D$ (equivalently the vector matroid on $\{1\} \times \bF^D \subseteq \bF^{D+1}$).
+    \item \emph{Graphic matroids} (rank-$\le d$ flats of arbitrary multigraphs), \emph{algebraic matroids}, and \emph{$d$-point functions} (subsets of size $\le d$, i.e., rank-$\le d$ flats of the free matroid).
+\end{itemize}
+For Theorem~\ref{thm:matroids}(2), compare also the general composition theorem for proper private learners (including unions) of Karni and Tsfadia~\cite{KT26}. For $\eps > 1$, unconditional privacy holds as stated, and running at privacy parameter $\min(\eps, 1)$ preserves $(\eps,\delta)$-DP with $\eps$ replaced by $\min(\eps, 1)$ in the sample bound. Finally, neither bound contains an explicit $\log d$ factor (improving over generic $O(d_L \log d_L)$ learners for moderate $\delta$ or $k$-unions, though in the cryptographic regime $\delta \ll 1/n$, $\log(1/\delta)$ already exceeds $\log d$).
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:matroids}]
+First check the dimensions of $\cF_{\le d}(M)$. Any shattered set $X \subseteq \cX$ of size $d+1$ lies in some flat $F \in \cF_{\le d}(M)$, so $\rk(X) \le d < |X|$; thus $X$ is dependent, some $x \in X$ lies in $\cl(X \setminus \{x\})$, and no flat labels $X \setminus \{x\}$ by $1$ and $x$ by $0$. Hence $d_{\VC}(\cF_{\le d}(M)) \le d$. Likewise, predicting $1$ on $x$ iff $x$ lies in the closure of past positive examples incurs no false positives and increases rank by $1$ on each false negative, making at most $d$ mistakes; hence $d_L(\cF_{\le d}(M)) \le d$.
+
+\paragraph{Part~1 (Rank-$\le d$ Matroid Flats).}
+For every $S$, $\cK_1(S)$ is finite, non-empty (containing $\cl(\emptyset)$), and monotone ($\cK_1(S_0) \subseteq \cK_1(S)$ for $S_0 = S \setminus \{z\}$). If $z = (x,0)$, or if $z = (x,1)$ appears at least twice in $S$, then $S_0^+ = S^+$ and $\cK_1(S) \setminus \cK_1(S_0) = \emptyset$.
+
+Otherwise $z = (x,1)$ occurs once in $S$, so $S^+ = S_0^+ \cup \{x\}$ with $x \notin S_0^+$. For each $F \in \cK_1(S) \setminus \cK_1(S_0)$, define the canonical parent
+\[
+\pi_z(F) := W := \cl(S_0^+ \cap F).
+\]
+We verify Definition~\ref{def:rank-stable} with $B = 1$ and $\Delta = 1$:
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+    \item \emph{Membership and recovery:} Since $S_0^+ \cap F \subseteq F = \cl(F)$, $W \subseteq F$, so $\rk(W) \le \rk(F) \le d$ and $W \in \cK_1(S_0)$. Write $F = \cl(A)$ with $A \subseteq S_0^+ \cup \{x\}$ and $\rk(A) \le d$. Because $F \notin \cK_1(S_0)$, we have $x \in A \subseteq F$ and $A \setminus \{x\} \subseteq S_0^+ \cap F \subseteq W$; hence $A \subseteq W \cup \{x\} \subseteq F$, and taking closures gives $F = \cl(W \cup \{x\})$.
+    \item \emph{Rank drop:} Since $W \in \cK_1(S_0)$ and $F \notin \cK_1(S_0)$, $W \subsetneq F = \cl(W \cup \{x\})$, so $x \notin W$. By Steinitz rank augmentation, $\rk(F) = \rk(W) + 1$.
+    \item \emph{One-sided error stability ($\Delta = 1$):} Since $W \subseteq F$, every false positive of $W$ on $S$ (including any contradictory record $(x,0)$) is also a false positive of $F$. Conversely, $S_0^+ \cap F \subseteq W$, so the only positive record in $S$ covered by $F$ and not by $W$ is the single removed record $z = (x,1)$. Thus $\err_S(F) \ge \err_S(W) - 1$.
+    \item \emph{Multiplicity ($B = 1$):} Given $W \in \cK_1(S_0)$ and $x$, $F = \cl(W \cup \{x\})$ is unique.
+\end{itemize}
+Every rank-$r$ flat in $\cK_1(S)$ is the closure of an independent $r$-subset of $S^+$, giving at most $\binom{|S^+|}{r} \le \binom{n}{r} \le \frac{n^r}{r!}$ candidates ($A = 1$). If $S$ is realizable by $F^* \in \cF_{\le d}(M)$, then $h^* := \cl(S^+) \in \cK_1(S)$ satisfies $S^+ \subseteq h^* \subseteq F^*$ and $\err_S(h^*) = 0$. Every candidate has rank $\le d$, so the learner is proper. Applying Theorem~\ref{thm:sem}(b) (with $\eps \in (0,1]$ absorbing $n_{\mathrm{UC}}$ into the privacy term) proves Part~1.
+
+\paragraph{Part~2 (Unions of $k$ Rank-$\le d$ Matroid Flats).}
+Again $\cK_k(S) \setminus \cK_k(S_0) = \emptyset$ unless $z = (x,1)$ occurs once in $S$ with $x \notin S_0^+$. For $H = (F_1, \dots, F_k) \in \cK_k(S) \setminus \cK_k(S_0)$, let $J := \{j \in [k] : F_j \notin \cK_1(S_0)\}$ ($s := |J| \ge 1$) and set $\pi_z(H) := (W_1, \dots, W_k) \in \cK_k(S_0)$ with $W_j := \cl(S_0^+ \cap F_j)$ for $j \in J$ and $W_j := F_j$ for $j \notin J$.
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+    \item \emph{Privacy (graded binomial bound):} By Part~1, $r(\pi_z(H)) = r(H) - s$, $\bigcup_j W_j \subseteq \bigcup_j F_j$, and $S_0^+ \cap \bigcup_j F_j = S_0^+ \cap \bigcup_j W_j$, so $\err_S(H) \ge \err_S(\pi_z(H)) - 1$. Given $H' = (W_1, \dots, W_k) \in \cK_k(S_0)$ and $x$, each preimage $H \in \pi_z^{-1}(H')$ with $|J| = s$ is uniquely determined by $J \subseteq [k]$ via $F_j = \cl(W_j \cup \{x\})$ ($j \in J$). Hence
+    \[
+    \sum_{H \in \pi_z^{-1}(H')} w_S(H) \le \sum_{s=1}^k \binom{k}{s} e^{\eps' - \Lambda s} w_S(H') = e^{\eps'}\!\big((1 + e^{-\Lambda})^k - 1\big) w_S(H').
+    \]
+    By the choice of $\Lambda$, $k e^{-\Lambda} \le \frac{\delta}{2(e^\eps + 1)e^{\eps'}} < \frac{1}{4} < 1$. Using $(1+t)^k - 1 \le e^{kt} - 1 \le 2kt$ for $kt \le 1$ and summing over $H' \in \cK_k(S_0)$ gives $Z_{\mathrm{new}} \le 2ke^{\eps' - \Lambda} Z_{\mathrm{surv}} \le \frac{\delta}{e^\eps + 1} Z_{\mathrm{surv}}$, establishing unconditional substitution $(\eps,\delta)$-DP by Theorem~\ref{thm:sem}(a).
+    \item \emph{Multinomial counting and realizability:} The number of tuples in $\cK_k(S)$ of total rank $r \in \{0, \dots, kd\}$ is at most
+    \[
+    \sum_{\substack{r_1 + \dots + r_k = r \\ 0 \le r_j \le d}} \prod_{j=1}^k \binom{n}{r_j} \le \frac{n^r}{r!}\sum_{r_1 + \dots + r_k = r} \binom{r}{r_1, \dots, r_k} = \frac{(kn)^r}{r!},
+    \]
+    so the rank counting bound holds with $R = kd$ and $A = k$ (matching $\Lambda \ge \ln\frac{n}{d} = \ln\frac{An}{R}$). If $S$ is realizable by $F_1^* \cup \dots \cup F_k^*$, then $(\cl(S^+ \cap F_1^*), \dots, \cl(S^+ \cap F_k^*)) \in \cK_k(S)$ has zero empirical error.
+    \item \emph{Growth-function uniform convergence:} Since $d_{\VC}(\cF_{\le d}(M)) \le d$, the Sauer--Shelah--Perles lemma gives $\Pi_{\cF_{\le d}(M)}(2n) \le (2en/d)^d$ for $2n \ge d$, and taking $k$-wise OR yields
+    \[
+    \Pi_{\cF_{k,\le d}(M)}(2n) \le \big(\Pi_{\cF_{\le d}(M)}(2n)\big)^k \le \left(\frac{2en}{d}\right)^{kd}.
+    \]
+    By Lemma~\ref{lem:uc}, $2\,\Pi_{\cF_{k,\le d}(M)}(2n)\,e^{-3\alpha n/200} \le \beta/2$ holds whenever $\frac{3\alpha n}{200} \ge kd\ln(2en/d) + \ln(4/\beta)$. Setting $x := \frac{n}{kd}$ and $u := \frac{3\alpha}{400}x$, the inequality $\ln u \le u - 1$ gives $\ln(2ekx) \le \ln\!\left(\frac{800k}{3\alpha}\right) + u$, so it suffices that
+    \[
+    n \ge \frac{400}{3\alpha}\!\left(kd\ln\!\left(\frac{800k}{3\alpha}\right) + \ln\frac{4}{\beta}\right),
+    \]
+    which automatically satisfies $2n \ge d$ and $n \ge 32/\alpha$. Hence
+    \[
+    n_{\mathrm{UC}}(\cF_{k,\le d}(M); \alpha, \beta/2) = O\!\left(\frac{kd\log(2k/\alpha) + \log(2/\beta)}{\alpha}\right),
+    \]
+    avoiding any $\log k \cdot \log(1/\alpha)$ product.
+\end{itemize}
+Applying Theorem~\ref{thm:sem}(a) with $R = kd$, $A = k$, and $\eps \in (0,1]$ (analyzing both branches of $\Lambda$ as in Theorem~\ref{thm:sem}(b)) and post-processing $(F_1, \dots, F_k) \mapsto \1_{\bigcup_j F_j}$ yields the proper learner.
+\end{proof}
+
+{\small\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{ALMM19}
+N.~Alon, R.~Livni, M.~Malliaris, and S.~Moran.
+\newblock Private PAC learning implies finite Littlestone dimension.
+\newblock In \emph{Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 852--860, 2019.
+
+\bibitem{AMSY24}
+N.~Alon, S.~Moran, Schefler, and A.~Yehudayoff.
+\newblock Conflict-graph characterizations for private learning.
+\newblock In \emph{Proceedings of the 37th Annual Conference on Learning Theory (COLT)}, 2024. \texttt{arXiv:2304.03996}.
+
+\bibitem{BNS19}
+A.~Beimel, K.~Nissim, and U.~Stemmer.
+\newblock Characterizing the sample complexity of pure private learners.
+\newblock \emph{Journal of Machine Learning Research}, 20(146):1--33, 2019. (Preliminary version in \emph{APPROX/RANDOM 2013}.)
+
+\bibitem{BLM20}
+M.~Bun, R.~Livni, and S.~Moran.
+\newblock An equivalence between private classification and online prediction.
+\newblock In \emph{Proceedings of the 61st Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 389--402, 2020.
+
+\bibitem{DS26}
+Dharangutte and Sanyal.
+\newblock Lower bounds for differentially private subspace learning.
+\newblock Preprint, \texttt{arXiv:2610.41980}, October 2026.
+
+\bibitem{FX15}
+V.~Feldman and D.~Xiao.
+\newblock Sample complexity bounds on differentially private learning via communication complexity.
+\newblock \emph{SIAM Journal on Computing}, 44(6):1740--1764, 2015.
+
+\bibitem{GGKM21}
+B.~Ghazi, N.~Golowich, R.~Kumar, and P.~Manurangsi.
+\newblock Sample-efficient proper PAC learning with approximate differential privacy.
+\newblock In \emph{Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 183--196, 2021.
+
+\bibitem{Hau95}
+D.~Haussler.
+\newblock Sphere packing numbers for subsets of the Boolean $n$-cube with bounded Vapnik--Chervonenkis dimension.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 69(2):217--232, 1995.
+
+\bibitem{KMNS25}
+H.~Kaplan et~al.
+\newblock Differentially private learning of subspaces ($O(d^2)$ sample complexity).
+\newblock Preprint, 2025.
+
+\bibitem{KT26}
+Karni and E.~Tsfadia.
+\newblock Composition of proper differentially private learners.
+\newblock Preprint, \texttt{arXiv:2610.05102}, October 2026.
+
+\bibitem{KLNRS08}
+S.~P. Kasiviswanathan, H.~K. Lee, K.~Nissim, S.~Raskhodnikova, and A.~Smith.
+\newblock What can we learn privately?
+\newblock \emph{SIAM Journal on Computing}, 40(3):793--826, 2011. (Preliminary version in \emph{FOCS 2008}.)
+
+\bibitem{Lyu26}
+Lyu.
+\newblock Improved polynomial sample complexity bounds for differentially private PAC learning.
+\newblock In \emph{Proceedings of the 58th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, 2026. \texttt{arXiv:2510.00076}.
+
+\bibitem{MY26}
+S.~Moran and Yan.
+\newblock $O(d_L \log d_L)$ differentially private PAC learning and the structural exponential mechanism.
+\newblock Preprint, \texttt{arXiv:2610.23160}, October 2026.
+
+\bibitem{NST26}
+K.~Nissim, U.~Stemmer, and E.~Tsfadia.
+\newblock Does differential privacy make PAC learning much harder?
+\newblock In \emph{Proceedings of the 39th Annual Conference on Learning Theory (COLT)}, 2026.
+
+\bibitem{Sau72}
+N.~Sauer.
+\newblock On the density of families of sets.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 13(1):145--147, 1972.
+
+\bibitem{She72}
+S.~Shelah.
+\newblock A combinatorial problem; stability and order for models and theories in infinitary languages.
+\newblock \emph{Pacific Journal of Mathematics}, 41(1):247--261, 1972.
+
+\bibitem{ST26}
+U.~Stemmer and E.~Tsfadia.
+\newblock $\Omega(d_L \log d_L)$ lower bounds for differentially private PAC learning at bounded VC dimension.
+\newblock Preprint, \texttt{arXiv:2611.39890}, November/December 2026.
+
+\bibitem{Yan25}
+Yan.
+\newblock Differentially private PAC learning for VC-dimension-$1$ classes.
+\newblock Preprint, \texttt{arXiv:2505.06581}, 2025.
+
+\end{thebibliography}
+}
+
+\end{document}

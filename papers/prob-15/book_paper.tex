@@ -1,0 +1,1165 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{../compendium/dpbook}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+\usepackage[nameinlink,capitalize]{cleveref}
+
+% Clean theorem numbering (canonical Theorems 1--4; Appendix A sharpened theorem is A.1)
+\newtheorem{theorem}{Theorem}
+\newtheorem{apptheorem}{Theorem}[section]
+\crefname{apptheorem}{Theorem}{Theorems}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\dpstyletheorems
+\tcolorboxenvironment{apptheorem}{%
+  enhanced, breakable,
+  colback=dpbg, colframe=dpnavy,
+  boxrule=0pt, leftrule=2.5pt, arc=0pt, outer arc=0pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=12pt plus 3pt, after skip=12pt plus 3pt
+}
+
+% Notation macros
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\Btwo}{\mathbb{B}_2}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Law}{\mathrm{Law}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\DTV}{D_{\mathrm{TV}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bh}{\mathbf{h}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+
+\title{\Large\bfseries Multi-Message Shuffle Differential Privacy vs.\ Central Privacy:\\[4pt]
+Biased Vector Mean Estimation via Public-Coin Domination}
+
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a clean, self-contained synthesis combining the multi-message shuffle domination framework of Chen, Ghazi, Kumar, and Manurangsi~\cite{CGKM21} with the high-dimensional Assouad and $\chi^2$-contraction framework of Acharya, Canonne, Sun, and Tyagi~\cite{ACST20} to obtain a mean squared error (MSE) lower bound for \emph{Vector Mean Estimation} on the $d$-dimensional unit ball $\Btwo^d$ (\cref{thm:vecmean}). The bound holds for every $k \ge 1$ and arbitrary \emph{biased, asymmetric, non-robust, public-coin, unbounded-bit-length} single-round $k$-message $(\eps,\delta)$-shuffle DP protocols whenever $\delta \le 1/(8n)$---a necessary regime, as the bound fails without $\delta = O(1/n)$ (e.g., releasing each user's input verbatim with probability $\delta$ is a $1$-message $(0,\delta)$-DP protocol with population MSE $O(1/(\delta n))$). This removes the summation and unbiasedness restrictions of Asi, Feldman, Nelson, Nguyen, Talwar, and Zhou~(ICML~2024): matching central-DP MSE requires $k = \Omega(\min(n\eps^2/\ln(1/\delta), d)/\log n)$ messages per user, and $k = \Omega(\min(n\eps^2, d)/\log n)$ against their $\ln(1/\delta)$-free target.
+
+The synthesis is organized into four elementary steps: public-coin multi-message domination, exact $\cQ$-redistribution clipping, biased Level-1 KL-superadditivity, and coordinate-flip $\chi^2$ contraction. The appendices include a $5\times$ constant sharpening via symmetric Hellinger-to-$\chi^2$ contraction, an $L^2$-Minkowski reduction to empirical MSE, public-coin refinements of~\cite{CGKM21}, and structural barriers (including a symmetric, i.i.d., private-coin IKOS non-robustness counterexample) for the open short-input regime with $|\cX| = \poly(n)$.
+\end{abstract}
+
+\section{The Problem, Status, and Overview}
+\label{sec:intro}
+
+In the single-round shuffle model of differential privacy~\cite{IKOS06,BHNS20,CGKM21}, each of $n$ users applies a local randomizer to their private input and submits at most $k$ messages to an anonymous shuffler. The shuffler strips user identities and passes the combined multiset of messages to an analyzer.
+
+The following open problem asks whether polylogarithmic message complexity suffices to match central differential privacy:
+
+\begin{dpbox}
+\textbf{Multi-Message Shuffle DP vs.\ Central DP.}\\[4pt]
+\itshape
+``Does every estimation, learning, or query-release task solvable in the central $(\eps,\delta)$-DP model with error $\alpha$ on $n$ users admit a \textbf{single-round} multi-message shuffle protocol with $\polylog(n)$ messages and communication per user achieving error $O(\alpha)$?''
+\end{dpbox}
+
+\subsection*{Literal Resolution versus the Open Core}
+
+Read literally as a universal statement over \emph{every} task, the answer is \textbf{no}. Chen, Ghazi, Kumar, and Manurangsi~\cite{CGKM21} (Theorem~1.9) already proved that Attribute Selection on $\{0,1\}^D$ requires $n = \Omega(D/k)$ samples for any non-robust $k$-message shuffle DP protocol. At $D = n^2$, this yields an $\Omega(1)$ versus $O(\frac{\log n}{\eps n})$ error separation from central pure DP, so any claim that no super-logarithmic separation is known is out of date~\cite{CGKM21,AFNNTZ24}.
+
+A precise accounting of the landscape requires distinguishing three regimes and stating the quantifier order explicitly:
+
+\begin{enumerate}
+    \item \textbf{Unbounded messages and communication (non-robust).}
+    Bitansky, Erabelli, Garg, and Ishai~\cite{BEGI26} proved that every function admits a statistically secure additive randomized encoding (ARE) in the shuffle model (with polynomial-time constructions for $\mathrm{NC}^1$ and $\mathrm{NL}$ functions in the statistical setting). Once message count and communication are unrestricted, any central-DP mechanism can therefore be simulated in a single shuffle round.
+
+    Follow-up work by Wei, Singh, Agrawal, and Zikas~\cite{WSAZ26} studies balanced AREs in the computational setting, including an implementation for distinct elements with central-model utility and sublinear client bandwidth. Thus, \emph{the message or communication cap is the entire mathematical content of non-robust separations}.
+
+    \item \textbf{Message-capped and fixed-exponent $\polylog(n)$-bit inputs.}
+    With per-user message count capped at $k = \polylog(n)$ and unrestricted bit-length, \cite{CGKM21} established exponential sample complexity separations for Attribute Selection and Parity Learning. For $d$-dimensional Vector Mean Estimation, Asi, Feldman, Nelson, Nguyen, Talwar, and Zhou~\cite{AFNNTZ24} proved $k = \Omega(\min(n\eps^2, d) / \log n)$ for summation protocols (Theorem~2.1) and unbiased protocols (Theorem~2.5); by synthesizing the domination technique of~\cite{CGKM21} with the Assouad/$\chi^2$-contraction method of~\cite{ACST20}, \cref{thm:vecmean} lifts both restrictions for $\delta \le 1/(8n)$.
+
+    At $D = n^2$ (for Selection) or $d = n$ (for Vector Mean), capping total communication at $\polylog(n)$ bits already defeats non-private protocols, so those separations are privacy-driven with respect to message count $k$.
+
+    Under a \emph{joint} $\polylog(n)$ message and communication cap, \cref{cor:polylog-bit} yields for every fixed $c \ge 1$ a task $\cT_c$ of dimension $d = \Theta((\log n)^{c+1})$ whose inputs fit in $\polylog(n)$ bits. Non-private $1$-message shuffling achieves zero error on $\cT_c$, yet every $(\log n)^c$-message shuffle DP protocol suffers a $\wt{\Omega}(\sqrt{n})$ empirical $\ell_2$ gap. Note the quantifier order: $\forall c \ge 1,\; \exists \cT_c$, rather than a single task defeating all $k = \polylog(n)$ simultaneously.
+
+    \item \textbf{Regime~B: Uniform short-input tasks ($|\cX| = \poly(n)$, $\exists \cT\; \forall c$).}
+    Consider a single fixed task with $O(\log n)$-bit inputs---such as Distinct Elements ($F_0$) on $[n^2]$---against all non-robust shuffle DP protocols with $\polylog(n)$ messages and bits per user. Non-private $1$-message shuffling achieves zero error, and central pure DP achieves $O(1/\eps)$ error. For \emph{robust} multi-message shuffle DP (tolerating constant-fraction user dropouts), Balcer, Cheu, Joseph, and Mao~\cite{BCJM21} proved $\Omega(\sqrt{n})$ error for $F_0$ via a pan-privacy reduction, later generalized by Cheu and Ullman~\cite{CU21} to selection, parities, and sparse means.
+
+    For \emph{non-robust} protocols, Regime~B remains \textbf{open}. Appendix~\ref{app:barriers} formalizes why neither per-user domination nor constant-fraction pan-privacy reductions can resolve it---including a \emph{symmetric, i.i.d., private-coin} IKOS protocol that is $(\eps, n^{-\omega(1)})$-shuffle DP on $n$ users yet suffers $\delta' \approx \frac{1}{2}$ on $n/3$ users.
+\end{enumerate}
+
+\subsection*{Organization}
+
+The main body (\cref{sec:model,sec:proof,sec:corollaries}) gives the self-contained proof of \cref{thm:vecmean} (with clean power-of-$2$ constants) and its message-complexity corollaries. The appendices develop five extensions:
+\begin{itemize}
+    \item \textbf{Appendix~\ref{app:sharp}:} A $5\times$ constant sharpening via symmetric Hellinger-to-$\chi^2$ contraction and the companion empirical MSE bound via $L^2$-Minkowski.
+    \item \textbf{Appendices~\ref{app:selection}--\ref{app:parity}:} Public-coin refinements of~\cite{CGKM21} for Attribute Selection and Realizable Parity Learning.
+    \item \textbf{Appendix~\ref{app:barriers}:} Domination and symmetric non-robustness barriers for Regime~B.
+    \item \textbf{Appendix~\ref{app:scaling}:} Explicit finite-sample separation scaling.
+\end{itemize}
+
+\section{The Public-Coin Shuffle Model}
+\label{sec:model}
+
+We write $[m] := \{1, \dots, m\}$ and $(t)_+ := \max(t, 0)$. For $\theta \in \{-1,+1\}^d$ and $j \in [d]$, let $\theta^{\oplus j}$ denote $\theta$ with coordinate $j$ negated.
+
+For probability measures $P$ and $Q$ with densities $p$ and $q$ relative to a dominating measure $\lambda$, recall the total variation distance, Kullback--Leibler divergence, and $\chi^2$ divergence:
+\[
+    \DTV(P, Q) := \int (p - q)_+\, d\lambda,
+    \quad
+    \DKL(P \| Q) := \int p \ln \frac{p}{q}\, d\lambda,
+    \quad
+    \chi^2(P \| Q) := \int \frac{(p - q)^2}{q}\, d\lambda,
+\]
+with the convention $\DKL(P\|Q) = \chi^2(P\|Q) = \infty$ if $P \not\ll Q$. We repeatedly use Pinsker's inequality and the standard $\chi^2$ upper bound (from $\ln t \le t - 1$):
+\[
+    \DTV(P,Q) \le \sqrt{\frac{1}{2}\,\DKL(P\|Q)},
+    \qquad
+    \DKL(P\|Q) \le \chi^2(P\|Q).
+\]
+
+\begin{definition}[Public-Coin Single-Round $k$-Message Shuffle Protocol]
+\label{def:shuffle}
+Let $\cX$ be an input domain, $n \ge 2$ the number of users, and $\cW, \cM$ standard Borel spaces (with no bound on $|\cM|$ or message bit-length). A \emph{public-coin single-round $k$-message shuffle protocol} $\Pi = (\cW, R_1, \dots, R_n, \cS, A)$ on $X = (x_1, \dots, x_n) \in \cX^n$ works as follows:
+\begin{enumerate}
+    \item A public coin $W \sim \cW$ is drawn independently of $X$ and is visible to all users, the analyzer, and the privacy adversary.
+    \item Given $W = w$, each user $i \in [n]$ independently runs a private-coin Markov kernel $R_i(\cdot; w) : \cX \to \Delta(\cM^{\le k})$ outputting a multiset $Y_i$ of at most $k$ messages.
+    \item The shuffler $\cS$ outputs the combined multiset (histogram) $H(X; W) := \biguplus_{i=1}^n Y_i$, and the analyzer $A$ applies arbitrary randomized post-processing to $(W, H(X; W))$.
+\end{enumerate}
+Protocol $\Pi$ is \emph{$(\eps,\delta)$-shuffle DP} (under replacement adjacency) if for every pair of datasets $X, X' \in \cX^n$ differing in one coordinate and every measurable event $E$,
+\[
+    \Pr\big[(W, H(X; W)) \in E\big] \le e^{\eps} \Pr\big[(W, H(X'; W)) \in E\big] + \delta.
+\]
+\end{definition}
+
+Throughout this work, we assume neither user symmetry ($R_1 = \dots = R_n$), nor dropout robustness, nor estimator unbiasedness, nor any cap on message bit-length.
+
+\section{Lower Bound for General Biased Vector Mean Estimation}
+\label{sec:proof}
+
+Combining the multi-message domination method of~\cite{CGKM21,BHNS20} with the Assouad and $\chi^2$-contraction framework of~\cite{ACST20}, we establish an MSE lower bound for $d$-dimensional vector mean estimation on the unit Euclidean ball $\Btwo^d$ holding for arbitrary biased, asymmetric, non-robust, public-coin protocols whenever $\delta \le \frac{1}{8n}$.
+
+\begin{theorem}[Biased Vector Mean Estimation]
+\label{thm:vecmean}
+Let $\cX := \{-1/\sqrt{d}, +1/\sqrt{d}\}^d \subset \Btwo^d$, and let $n \ge 2$, $d \ge 1$, $k \ge 1$, $\eps \ge 0$, and $\delta \in [0, \frac{1}{8n}]$. Set $L := \eps + k\ln(en)$.
+
+For \emph{any} single-round $k$-message $(\eps,\delta)$-shuffle DP protocol $\Pi$ outputting $\wh{\mu} \in \R^d$---possibly biased, asymmetric, non-robust, public-coin, and with unbounded message length---there exists a product distribution $\cP_\theta$ on $\cX$ with mean $\mu(\theta)$ such that
+\begin{equation}
+\label{eq:pop-mse-main}
+    \E\big[\|\wh{\mu} - \mu(\theta)\|_2^2\big]
+    \ge \min\!\left(\frac{1}{32},\; \frac{d}{512\, n L}\right).
+\end{equation}
+\end{theorem}
+
+The condition $\delta \le \frac{1}{8n}$ (more generally $\delta = O(1/n)$) is necessary: without it, the $1$-message $(0,\delta)$-shuffle DP protocol in which each user outputs their raw input $x_i$ with probability $\delta$ and $\bot$ otherwise achieves population MSE $O(1/(\delta n))$, violating~\eqref{eq:pop-mse-main} whenever $\delta n \gg \max(1, n L / d)$. Appendix~\ref{app:sharp} sharpens~\eqref{eq:pop-mse-main} by more than $5\times$ to $\min(\frac{1}{40}, \frac{d}{100\,nL})$ and derives the companion empirical MSE lower bound $\min(\frac{1}{160}, \frac{d}{400\,nL})$ via $L^2$-Minkowski.
+
+\begin{dpintuition}[Proof Roadmap]
+The proof combines the multi-message domination method of~\cite{CGKM21,BHNS20} with the Assouad and $\chi^2$-contraction framework of~\cite{ACST20} in four modular lemmas:
+\begin{enumerate}
+    \item \emph{Domination (\cref{lem:domination}):} Shuffle privacy forces each user's padded output to be dominated in expectation over $W$ by a fixed family $\{\cQ_{k \mid w}\}$ with factor $\Gamma = e^{\eps}\binom{nk}{k}$ and slack $\delta$.
+    \item \emph{Exact $\cQ$-clipping (\cref{lem:clipping}):} Redistributing each coin's excess mass directly onto $\cQ_{k \mid w}$ yields \emph{pointwise pure} $(\Gamma+1,0)$-domination at every coin $w$, at total TV cost at most $n\delta$.
+    \item \emph{Biased Level-1 inequality (\cref{lem:level1}):} KL-superadditivity on a biased hypercube bounds the $\ell_2$ sensitivity of any $[0,1]$-valued test to single-coordinate tilts.
+    \item \emph{Coordinate-flip $\chi^2$ contraction (\cref{lem:chi2}):} Applying \cref{lem:level1} pointwise turns the exponential factor $\Gamma+1$ into $\ln(\Gamma+1) < 2L$, after which KL tensorization and Assouad's method complete the proof.
+\end{enumerate}
+\end{dpintuition}
+
+\begin{lemma}[Public-Coin Multi-Message Domination; cf.~\cite{CGKM21,BHNS20}]
+\label{lem:domination}
+Let $\Pi$ be any public-coin single-round $k$-message $(\eps,\delta)$-shuffle DP protocol with $n \ge 2$, $k \ge 1$, and $\eps \ge 0$. Pad each user's multiset with a fresh symbol $\bot \notin \cM$ to exact size $k$, letting $\cY := (\cM \cup \{\bot\})^k / S_k$ and writing $\wt{R}_i(x; w)$ for user $i$'s padded randomizer given $W = w$.
+
+Then there exists a measurable family of distributions $\{\cQ_{k \mid w}\}_{w \in \cW}$ on $\cY$ (independent of $i$ and $x$) such that for every $i \in [n]$, $x \in \cX$, and measurable $\cT \subseteq \cW \times \cY$ with slices $T_w := \{y \in \cY : (w, y) \in \cT\}$,
+\begin{equation}
+\label{eq:domination}
+    \E_W\Big[\Pr\big[\wt{R}_i(x; W) \in T_W \mid W\big]\Big]
+    \le \Gamma \cdot \E_W\big[\cQ_{k \mid W}(T_W)\big] + \delta,
+    \qquad
+    \Gamma := e^{\eps} \binom{nk}{k}.
+\end{equation}
+Consequently, for jointly measurable densities $p_{w,x}^{(i)}, q_w$ relative to a dominating kernel $\lambda_w$ on $\cY$, the clipped excess
+\[
+    \rho_{w,x}^{(i)} := \int_{\cY} \big(p_{w,x}^{(i)}(y) - \Gamma q_w(y)\big)_+\, d\lambda_w(y) \in [0,1]
+\]
+satisfies $\E_W[\rho_{W,x}^{(i)}] \le \delta$. Moreover, $\ln(\Gamma + 1) < 2\big(\eps + k\ln(en)\big)$.
+\end{lemma}
+
+\begin{proof}
+\proofstep{Step 1: Padding preserves shuffle privacy.}
+Padding each user's multiset to exact size $k$ produces a size-$nk$ shuffled multiset $\wt{H}(X; W)$. This histogram is obtained deterministically from $H(X; W)$ by appending $nk - |H(X; W)|$ copies of $\bot$, so $(W, \wt{H}(X; W))$ remains $(\eps,\delta)$-DP by post-processing.
+
+\proofstep{Step 2: Constructing the dominating family $\cQ_{k \mid w}$.}
+Fix an arbitrary reference dataset $X^{(0)} \in \cX^n$. Given $W = w$, represent $\wt{H}(X^{(0)}; w)$ as a uniformly randomly permuted tuple $(Z_1, \dots, Z_{nk})$, and define $\cQ_{k \mid w}$ as the distribution of the size-$k$ sub-multiset $\{Z_1, \dots, Z_k\}$.
+
+Now fix $i \in [n]$, $x \in \cX$, and a measurable set $\cT \subseteq \cW \times \cY$. Define the event
+\[
+    E_{\cT} := \big\{(w, H) : \exists\text{ size-$k$ sub-multiset } U \subseteq H \text{ with } U \in T_w\big\}.
+\]
+
+\proofstep{Step 3: Chaining containment, privacy, and a union bound.}
+Let $X^{(i \leftarrow x)}$ denote $X^{(0)}$ with coordinate $i$ replaced by $x$. We chain three facts:
+\begin{enumerate}
+    \item User~$i$'s padded output $\wt{Y}_i(x; W)$ is always a size-$k$ sub-multiset of $\wt{H}(X^{(i \leftarrow x)}; W)$.
+    \item The pair $(X^{(i \leftarrow x)}, X^{(0)})$ is adjacent, so $(W, \wt{H})$ satisfies $(\eps,\delta)$-DP on $E_{\cT}$.
+    \item Conditional on $W = w$, a union bound over all $\binom{nk}{k}$ index sets $I \in \binom{[nk]}{k}$ applies, and every $I$ has the same law $\cQ_{k \mid w}$ by permutation symmetry.
+\end{enumerate}
+Putting these three steps together and averaging over $W$ yields
+\begin{align*}
+    \E_W\Big[\Pr\big[\wt{R}_i(x; W) \in T_W \mid W\big]\Big]
+    &\le \Pr\big[(W, \wt{H}(X^{(i \leftarrow x)}; W)) \in E_{\cT}\big] \\
+    &\le e^{\eps} \Pr\big[(W, \wt{H}(X^{(0)}; W)) \in E_{\cT}\big] + \delta \\
+    &\le e^{\eps} \E_W\!\left[\sum_{I \in \binom{[nk]}{k}} \Pr\big[\{Z_r : r \in I\} \in T_W \mid W\big]\right] + \delta \\
+    &= \Gamma\,\E_W\big[\cQ_{k \mid W}(T_W)\big] + \delta,
+\end{align*}
+which establishes~\eqref{eq:domination}.
+
+\proofstep{Step 4: Measurable densities and clipped excess.}
+Because $\cW$ and $\cY$ are standard Borel spaces, the Markov kernels $\wt{R}_i(x; \cdot)$ and $\cQ_{k \mid \cdot}$ admit jointly measurable densities $p_{w,x}^{(i)}$ and $q_w$ relative to a dominating kernel $\lambda_w$ (for finite $\cX$, one may take the uniform mixture of $\cQ_{k \mid w}$ and $\{\wt{R}_i(x;w)\}_{i,x}$). Hence the Neyman--Pearson set
+\[
+    \cT^* := \big\{(w, y) \in \cW \times \cY : p_{w,x}^{(i)}(y) > \Gamma q_w(y)\big\}
+\]
+is jointly measurable, and applying~\eqref{eq:domination} to $\cT^*$ immediately yields $\E_W[\rho_{W,x}^{(i)}] \le \delta$.
+
+\proofstep{Step 5: Logarithmic bound on $\Gamma + 1$.}
+From $e^k \ge k^k / k!$, we have
+\[
+    \binom{nk}{k} \le \frac{(nk)^k}{k!} \le (en)^k.
+\]
+Moreover, since $n \ge 2$, $k \ge 1$, and $\eps \ge 0$, we have both $\Gamma = e^\eps \binom{nk}{k} \ge 2$ and $L := \eps + k\ln(en) \ge 1 + \ln 2 > \ln 2$. Consequently,
+\[
+    \Gamma + 1 \le 2\Gamma \le 2 e^{\eps}(en)^k
+    \quad \Longrightarrow \quad
+    \ln(\Gamma + 1) \le L + \ln 2 < 2L. \qedhere
+\]
+\end{proof}
+
+Under public randomness, individual coins $w$ can incur large excess $\rho_{w,x}^{(i)} > \delta$ even though $\E_W[\rho_{W,x}^{(i)}] \le \delta$. Redistributing the clipped mass directly onto $\cQ_{k \mid w}$ converts average-case $(\Gamma,\delta)$-domination into \emph{pointwise pure} $(\Gamma+1, 0)$-domination at every coin $w$:
+
+\begin{lemma}[Exact $\cQ$-Redistribution Clipping]
+\label{lem:clipping}
+Let $\cX$ be finite, $\Gamma \ge 1$, $\delta \ge 0$, and suppose $\{\wt{R}_i(\cdot; w)\}_{i \in [n]}$ satisfy $\E_W[\rho_{W,x}^{(i)}] \le \delta$ for all $i \in [n]$ and $x \in \cX$ relative to $\{\cQ_w\}_{w \in \cW}$. Define the clipped sub-density, excess mass, and redistributed density for $y \in \cY$ by
+\begin{align}
+    \wt{p}_{w,x}^{(i)}(y) &:= \min\!\big(p_{w,x}^{(i)}(y),\, \Gamma q_w(y)\big), \nonumber \\
+    \rho_{w,x}^{(i)} &:= 1 - \int_{\cY} \wt{p}_{w,x}^{(i)}(y)\, d\lambda_w(y) \in [0,1], \nonumber \\
+    \mu_{w,x}^{(i)}(y) &:= \wt{p}_{w,x}^{(i)}(y) + \rho_{w,x}^{(i)}\, q_w(y). \label{eq:q-redistribution}
+\end{align}
+Then:
+\begin{enumerate}
+    \item For every $i \in [n]$, $w \in \cW$, and $x \in \cX$, $\mu_{w,x}^{(i)}$ is a probability density satisfying pointwise pure $(\Gamma+1,0)$-domination:
+    \[
+        \mu_{w,x}^{(i)}(y) \le (\Gamma + 1)\, q_w(y) \qquad \text{for all } y \in \cY.
+    \]
+    \item For every $i \in [n]$, $w \in \cW$, and $x \in \cX$, we have $\DTV\big(\wt{R}_i(x; w),\, \mu_{w,x}^{(i)}\big) \le \rho_{w,x}^{(i)}$, and hence
+    \[
+        \E_W\Big[\DTV\big(\wt{R}_i(x; W),\, \mu_{W,x}^{(i)}\big)\Big] \le \delta.
+    \]
+    \item For i.i.d.\ inputs $X_1, \dots, X_n \sim \pi$ independent of $W$, writing $\Law_\pi(W, \wt{Y}_{1:n})$ and $\Law_\pi(W, \wh{Y}_{1:n})$ for the joint laws of $(W, \{\wt{R}_i(X_i;W)\}_{i=1}^n)$ and $(W, \{\mu_{W,X_i}^{(i)}\}_{i=1}^n)$, respectively,
+    \[
+        \DTV\Big(\Law_\pi(W, \wt{Y}_{1:n}),\; \Law_\pi(W, \wh{Y}_{1:n})\Big) \le n\delta.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\proofstep{Part (1): Pointwise pure domination.}
+Clearly $\mu_{w,x}^{(i)} \ge 0$, and its integral is
+\[
+    \int_{\cY} \mu_{w,x}^{(i)}(y)\, d\lambda_w(y)
+    = \big(1 - \rho_{w,x}^{(i)}\big) + \rho_{w,x}^{(i)} = 1.
+\]
+Because $\wt{p}_{w,x}^{(i)} \le \Gamma q_w$ and $\rho_{w,x}^{(i)} \le 1$, we obtain $\mu_{w,x}^{(i)} \le (\Gamma + 1)\, q_w$ at \emph{every} coin $w$---even when $\rho_{w,x}^{(i)} > \delta$.
+
+\proofstep{Part (2): Per-user TV bound.}
+Pointwise on $\cY$, the density difference satisfies
+\[
+    p_{w,x}^{(i)} - \mu_{w,x}^{(i)}
+    = \big(p_{w,x}^{(i)} - \wt{p}_{w,x}^{(i)}\big) - \rho_{w,x}^{(i)} q_w
+    \le p_{w,x}^{(i)} - \wt{p}_{w,x}^{(i)},
+\]
+where the right-hand side is non-negative everywhere. Integrating the positive part gives
+\[
+    \DTV\big(\wt{R}_i(x; w),\, \mu_{w,x}^{(i)}\big)
+    \le \int_{\cY} \big(p_{w,x}^{(i)}(y) - \wt{p}_{w,x}^{(i)}(y)\big)\, d\lambda_w(y)
+    = \rho_{w,x}^{(i)}.
+\]
+Taking expectation over $W$ yields $\E_W[\DTV(\wt{R}_i(x; W),\, \mu_{W,x}^{(i)})] \le \E_W[\rho_{W,x}^{(i)}] \le \delta$.
+
+\proofstep{Part (3): Joint TV bound over $n$ users.}
+Conditioned on $W = w$, users' outputs are independent with marginals $\E_\pi[\wt{R}_i(X_i; w)]$ and $\E_\pi[\mu_{w,X_i}^{(i)}]$. Applying subadditivity of TV over product distributions, convexity of TV under mixing, and Tonelli's theorem gives
+\begin{align*}
+    \DTV\Big(\Law_\pi(W, \wt{Y}_{1:n}),\; \Law_\pi(W, \wh{Y}_{1:n})\Big)
+    &\le \E_W\!\left[\sum_{i=1}^n \DTV\Big(\E_\pi[\wt{R}_i(X_i; W)],\; \E_\pi[\mu_{W,X_i}^{(i)}]\Big)\right] \\
+    &\le \sum_{i=1}^n \E_{X_i \sim \pi}\!\Big[\E_W\big[\DTV(\wt{R}_i(X_i; W),\, \mu_{W,X_i}^{(i)})\big]\Big] \\
+    &\le n\delta. \qedhere
+\end{align*}
+\end{proof}
+
+Next, KL-superadditivity on a biased hypercube bounds the sensitivity of any function $f : \{-1,+1\}^d \to [0,1]$ to single-coordinate tilts:
+
+\begin{lemma}[Biased Level-1 Inequality via KL-Superadditivity; cf.~\cite{CGKM21}]
+\label{lem:level1}
+For $\theta \in \{-1,+1\}^d$ and $\gamma \in (0, \tfrac{1}{2})$, let $\pi_\theta = \bigotimes_{j=1}^d \pi_{\theta, j}$ be the product measure on $\{-1,+1\}^d$ with $\pi_{\theta, j}(+1) = \tfrac{1}{2} + \gamma\theta_j$. For any $f : \{-1,+1\}^d \to [0,1]$ with mean $\mu := \E_{\pi_\theta}[f] > 0$,
+\begin{equation}
+\label{eq:level1-biased}
+    \sum_{j=1}^d \big(\E_{\pi_{\theta^{\oplus j}}}[f] - \E_{\pi_\theta}[f]\big)^2
+    \le \frac{32\gamma^2}{(1 - 4\gamma^2)^2}\,\mu^2 \ln\!\left(\frac{1}{\mu}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\proofstep{Step 1: KL divergence of the tilted law.}
+Define the tilted probability measure $\nu(z) := \frac{f(z)}{\mu}\,\pi_\theta(z)$ on $\{-1,+1\}^d$, with coordinate marginals $\nu_1, \dots, \nu_d$. Since $f(z) \in [0,1]$ for every $z$,
+\[
+    \DKL(\nu \| \pi_\theta)
+    = \sum_{z \in \{-1,+1\}^d} \nu(z)\ln\!\left(\frac{f(z)}{\mu}\right)
+    \le \ln\!\left(\frac{1}{\mu}\right).
+\]
+
+\proofstep{Step 2: KL-superadditivity across coordinates.}
+Because $\pi_\theta$ is a product measure, the KL chain rule together with Jensen's inequality (convexity of $r \mapsto \DKL(r \| \pi_{\theta,j})$) gives
+\[
+    \sum_{j=1}^d \DKL(\nu_j \| \pi_{\theta,j})
+    \le \sum_{j=1}^d \E_{Z_{<j} \sim \nu_{<j}}\!\Big[\DKL\big(\nu_{j \mid <j}(\cdot \mid Z_{<j}) \,\big\|\, \pi_{\theta,j}\big)\Big]
+    = \DKL(\nu \| \pi_\theta)
+    \le \ln\!\left(\frac{1}{\mu}\right).
+\]
+
+\proofstep{Step 3: Expressing a single-coordinate tilt via $\nu_j$.}
+Fix $j \in [d]$ and define the centered likelihood-ratio shift
+\[
+    a_j(b) := \frac{\pi_{\theta^{\oplus j}, j}(b) - \pi_{\theta, j}(b)}{\pi_{\theta, j}(b)}
+    \qquad (b \in \{-1,+1\}).
+\]
+Since $\E_{\pi_{\theta,j}}[a_j] = 0$ and the density ratio $\pi_{\theta^{\oplus j}} / \pi_\theta$ depends only on coordinate $j$, we have
+\begin{align*}
+    \E_{\pi_{\theta^{\oplus j}}}[f] - \E_{\pi_\theta}[f]
+    &= \mu \sum_{b \in \{-1,+1\}} \big(\nu_j(b) - \pi_{\theta,j}(b)\big)\, a_j(b) \\
+    &= \mu \big(\nu_j(+1) - \pi_{\theta,j}(+1)\big)\big(a_j(+1) - a_j(-1)\big).
+\end{align*}
+A direct calculation gives the range of $a_j$:
+\[
+    \big|a_j(+1) - a_j(-1)\big|
+    = 2\gamma\!\left(\frac{1}{\frac{1}{2} + \gamma} + \frac{1}{\frac{1}{2} - \gamma}\right)
+    = \frac{8\gamma}{1 - 4\gamma^2}.
+\]
+
+\proofstep{Step 4: Pinsker's inequality and summation.}
+By Pinsker's inequality on $\{-1,+1\}$, we have $\big(\nu_j(+1) - \pi_{\theta,j}(+1)\big)^2 \le \frac{1}{2}\DKL(\nu_j \| \pi_{\theta,j})$. Substituting this into Step~3 gives
+\[
+    \big(\E_{\pi_{\theta^{\oplus j}}}[f] - \E_{\pi_\theta}[f]\big)^2
+    \le \frac{64\gamma^2}{(1 - 4\gamma^2)^2}\,\mu^2 \cdot \frac{1}{2}\DKL(\nu_j \| \pi_{\theta,j})
+    = \frac{32\gamma^2}{(1 - 4\gamma^2)^2}\,\mu^2 \DKL(\nu_j \| \pi_{\theta,j}).
+\]
+Summing over $j \in [d]$ and applying Step~2 establishes~\eqref{eq:level1-biased}.
+\end{proof}
+
+Applying \cref{lem:level1} pointwise to a $(\Gamma+1,0)$-dominated randomizer turns the exponential factor $\Gamma+1$ into $\ln(\Gamma+1)$ with an exact cancellation:
+
+\begin{lemma}[Coordinate-Flip $\chi^2$ Contraction]
+\label{lem:chi2}
+Let $\{\mu_z\}_{z \in \{-1,+1\}^d}$ be probability densities on $(\cY, \lambda)$ satisfying pointwise domination $\mu_z(y) \le (\Gamma+1)\, q(y)$ relative to a probability density $q$ of $\cQ$ (with $\Gamma \ge 1$). For $\theta \in \{-1,+1\}^d$ and $\gamma \in (0, \tfrac{1}{2})$, write $M_\theta := \E_{Z \sim \pi_\theta}[\mu_Z]$. Then
+\begin{equation}
+\label{eq:chi2-contraction}
+    \sum_{j=1}^d \chi^2(M_{\theta^{\oplus j}} \| M_\theta)
+    \le \frac{32\gamma^2}{(1 - 4\gamma^2)^2} \ln(\Gamma + 1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $y \in \cY$. If $q(y) = 0$, then pointwise domination forces $\mu_z(y) = 0$ for all $z$, contributing $0$ to the integral. Whenever $q(y) > 0$, define the normalized test function
+\[
+    f_y(z) := \frac{\mu_z(y)}{(\Gamma+1)\, q(y)} \in [0,1],
+    \qquad
+    \E_{\pi_\theta}[f_y] = \frac{M_\theta(y)}{(\Gamma+1)\, q(y)}.
+\]
+Since $\pi_\theta(z) > 0$ for all $z$, having $M_\theta(y) = 0$ forces $f_y \equiv 0$ and hence $M_{\theta^{\oplus j}}(y) = 0$ for every $j$.
+
+Whenever $M_\theta(y) > 0$, applying \cref{lem:level1} to $f_y$ yields an exact cancellation of $\big((\Gamma+1)q(y)\big)^2$:
+\begin{align*}
+    \sum_{j=1}^d \frac{\big(M_{\theta^{\oplus j}}(y) - M_\theta(y)\big)^2}{M_\theta(y)}
+    &= \frac{\big((\Gamma+1)\,q(y)\big)^2}{M_\theta(y)} \sum_{j=1}^d \big(\E_{\pi_{\theta^{\oplus j}}}[f_y] - \E_{\pi_\theta}[f_y]\big)^2 \\
+    &\le \frac{32\gamma^2}{(1 - 4\gamma^2)^2}\, M_\theta(y) \ln\!\left(\frac{(\Gamma+1)\,q(y)}{M_\theta(y)}\right).
+\end{align*}
+Integrating over $y \in \cY$ and using $\int M_\theta\, d\lambda = 1$ together with $\DKL(M_\theta \| \cQ) \ge 0$, we obtain
+\begin{align*}
+    \sum_{j=1}^d \chi^2(M_{\theta^{\oplus j}} \| M_\theta)
+    &\le \frac{32\gamma^2}{(1 - 4\gamma^2)^2}\Big(\ln(\Gamma + 1) - \DKL(M_\theta \| \cQ)\Big) \\
+    &\le \frac{32\gamma^2}{(1 - 4\gamma^2)^2}\ln(\Gamma + 1). \qedhere
+\end{align*}
+\end{proof}
+
+We now assemble \cref{lem:domination,lem:clipping,lem:level1,lem:chi2} to prove \cref{thm:vecmean}.
+
+\begin{proof}[Proof of \cref{thm:vecmean}]
+\proofstep{Step 1: Hard distribution family.}
+Identify each input $x \in \cX$ with $z = \sqrt{d}\,x \in \{-1,+1\}^d$. For $\gamma \in (0, \tfrac{1}{2})$ and $\theta \in \{-1,+1\}^d$, draw $Z_1, \dots, Z_n \stackrel{\text{i.i.d.}}{\sim} \pi_\theta$. This induces a product distribution $\cP_\theta$ on $\cX$ with mean
+\[
+    \mu(\theta) = \frac{2\gamma}{\sqrt{d}}\,\theta.
+\]
+
+\proofstep{Step 2: Clipped KL divergence across coordinate flips.}
+By \cref{lem:domination,lem:clipping}, the redistributed densities $\mu_{w,z}^{(i)}$ satisfy $\mu_{w,z}^{(i)} \le (\Gamma+1)\,q_w$ pointwise at every coin $w$, with $\ln(\Gamma+1) < 2L$ and joint TV approximation error at most $n\delta$.
+
+Set $M_{\theta, w}^{(i)} := \E_{\pi_\theta}[\mu_{w,Z}^{(i)}]$. Because $W$ has the same marginal under $\Law_\theta$ and $\Law_{\theta^{\oplus j}}$, and the outputs $\wh{Y}_1, \dots, \wh{Y}_n$ are conditionally independent given $W$, combining KL tensorization, $\DKL \le \chi^2$, and \cref{lem:chi2} (applied pointwise at each $W = w$) gives, for every $\theta \in \{-1,+1\}^d$,
+\begin{align*}
+    \sum_{j=1}^d \DKL\!\Big(\Law_{\theta^{\oplus j}}(W, \wh{Y}_{1:n}) \,\Big\|\, \Law_\theta(W, \wh{Y}_{1:n})\Big)
+    &= \E_W\!\left[\sum_{i=1}^n \sum_{j=1}^d \DKL\!\big(M_{\theta^{\oplus j}, W}^{(i)} \,\big\|\, M_{\theta, W}^{(i)}\big)\right] \\
+    &\le \frac{64\, n \gamma^2 L}{(1 - 4\gamma^2)^2}.
+\end{align*}
+
+\proofstep{Step 3: Average TV distance of the true protocol.}
+Applying Pinsker's inequality, Jensen's inequality over $j \in [d]$, and the triangle inequality with \cref{lem:clipping}(3) (which costs $n\delta$ on each side) gives
+\begin{equation}
+\label{eq:main-tv}
+\begin{aligned}
+    \frac{1}{d}\sum_{j=1}^d \DTV\!\Big(\Law_\theta(W, \wt{Y}_{1:n}),\; \Law_{\theta^{\oplus j}}(W, \wt{Y}_{1:n})\Big)
+    &\le 2n\delta + \sqrt{\frac{1}{2d}\cdot\frac{64\, n \gamma^2 L}{(1 - 4\gamma^2)^2}} \\
+    &= 2n\delta + \frac{4\sqrt{2}\,\gamma}{1 - 4\gamma^2}\sqrt{\frac{n L}{d}}.
+\end{aligned}
+\end{equation}
+
+\proofstep{Step 4: Assouad reduction and parameter choice.}
+Define the sign vector $\wh{\theta}_j := \sgn(\wh{\mu}_j)$ (with $\sgn(0) := +1$). Whenever $\wh{\theta}_j \ne \theta_j$, we have $|\wh{\mu}_j - \mu(\theta)_j| \ge |\mu(\theta)_j| = \frac{2\gamma}{\sqrt{d}}$.
+
+Since $\wh{\mu}$ is a post-processing of $(W, \wt{Y}_{1:n})$, pairing $\theta$ with $\theta^{\oplus j}$ under $\theta \sim \Unif(\{-1,+1\}^d)$ and applying TV data processing together with~\eqref{eq:main-tv} yields
+\begin{align*}
+    \E_\theta \E\big[\|\wh{\mu} - \mu(\theta)\|_2^2\big]
+    &\ge \frac{4\gamma^2}{d} \sum_{j=1}^d \frac{1}{2}\,\E_\theta\!\Big[1 - \DTV\!\big(\Law_\theta(W, \wt{Y}_{1:n}),\; \Law_{\theta^{\oplus j}}(W, \wt{Y}_{1:n})\big)\Big] \\
+    &\ge 2\gamma^2 \left(1 - 2n\delta - \frac{4\sqrt{2}\,\gamma}{1 - 4\gamma^2}\sqrt{\frac{n L}{d}}\right).
+\end{align*}
+Now choose the tilt parameter
+\[
+    \gamma := \min\!\left(\frac{1}{4},\; \frac{1}{16}\sqrt{\frac{d}{n L}}\right).
+\]
+Then $1 - 4\gamma^2 \ge \frac{3}{4}$, while $\delta \le \frac{1}{8n}$ ensures $2n\delta \le \frac{1}{4}$. Consequently,
+\[
+    \frac{4\sqrt{2}\,\gamma}{1 - 4\gamma^2}\sqrt{\frac{n L}{d}}
+    \le \frac{16\sqrt{2}}{3} \cdot \frac{1}{16}
+    = \frac{\sqrt{2}}{3}
+    < \frac{1}{2}.
+\]
+The parenthetical factor therefore exceeds $1 - \frac{1}{4} - \frac{1}{2} = \frac{1}{4}$, which gives
+\[
+    \sup_{\theta \in \{-1,+1\}^d} \E\big[\|\wh{\mu} - \mu(\theta)\|_2^2\big]
+    \ge \frac{1}{2}\gamma^2
+    = \min\!\left(\frac{1}{32},\; \frac{d}{512\, n L}\right). \qedhere
+\]
+\end{proof}
+
+\section{Optimal Message Complexity and Separations}
+\label{sec:corollaries}
+
+Under replacement adjacency on $\Btwo^d$, the empirical mean has $\ell_2$-sensitivity $2/n$. For $\eps \in (0,1]$, the central $(\eps,\delta)$-DP Gaussian mechanism adds $\mathcal{N}(0, \sigma^2 I_d)$ with
+\[
+    \sigma = \frac{2\sqrt{2\ln(1.25/\delta)}}{\eps n},
+\]
+achieving empirical MSE $O\big(\frac{d\ln(1/\delta)}{n^2\eps^2}\big)$ and population MSE $O\big(\frac{1}{n} + \frac{d\ln(1/\delta)}{n^2\eps^2}\big)$. Comparing these central-DP benchmarks with \cref{thm:vecmean} and \cref{thm:vecmean-sharp} yields the following optimal message lower bound:
+
+\begin{corollary}[Optimal Message Lower Bound for Biased Protocols]
+\label{cor:opt-msg}
+Let $\eps \in (0, 1]$, $\delta \in (0, \frac{1}{8n}]$, and fix any constant $C \ge 1$. There exists an absolute constant $c_0 = c_0(C) > 0$ (e.g., $c_0 = \frac{1}{200 C}$) such that, whenever $n \ge \frac{1}{c_0}$:
+\begin{enumerate}
+    \item \emph{(Matching the central $(\eps,\delta)$-DP Gaussian rate.)} For $d \le c_0\,\frac{n^2\eps^2}{\ln(1/\delta)}$, any single-round $k$-message $(\eps,\delta)$-shuffle DP protocol (possibly biased, asymmetric, non-robust, public-coin) achieving population MSE at most $C\big(\frac{1}{n} + \frac{d\ln(1/\delta)}{n^2\eps^2}\big)$ or empirical MSE at most $C\frac{d\ln(1/\delta)}{n^2\eps^2}$ requires
+    \[
+        k = \Omega\!\left(\frac{\min\big(n\eps^2/\ln(1/\delta),\, d\big)}{\log n}\right)
+    \]
+    messages per user.
+
+    \item \emph{(Recovering Asi et al.~\cite{AFNNTZ24} with no $\ln(1/\delta)$ loss.)} For $d \le c_0\, n^2\eps^2$, any single-round $k$-message $(\eps,\delta)$-shuffle DP protocol achieving population MSE at most $C\big(\frac{1}{n} + \frac{d}{n^2\eps^2}\big)$ or empirical MSE at most $C\frac{d}{n^2\eps^2}$ (matching the error target of Theorems~2.1 and~2.5 in~\cite{AFNNTZ24}) requires
+    \[
+        k = \Omega\!\left(\frac{\min(n\eps^2,\, d)}{\log n}\right)
+    \]
+    messages per user.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+We prove part~(1) for population MSE; part~(2) is identical with $\ln(1/\delta)$ replaced by $1$, and the empirical-MSE cases are proved in Appendix~\ref{app:sharp} from \cref{thm:vecmean-sharp}(2).
+
+Under $n \ge \frac{1}{c_0} = 200 C$ and $d \le c_0\frac{n^2\eps^2}{\ln(1/\delta)}$, the target upper bound satisfies
+\[
+    C\!\left(\frac{1}{n} + \frac{d\ln(1/\delta)}{n^2\eps^2}\right)
+    \le \frac{1}{200} + \frac{1}{200}
+    = \frac{1}{100}
+    < \frac{1}{32}.
+\]
+Hence the second branch of \cref{thm:vecmean} must bind, forcing
+\[
+    \frac{d}{512\, n L}
+    \le C\!\left(\frac{1}{n} + \frac{d\ln(1/\delta)}{n^2\eps^2}\right)
+    \le 2C \max\!\left(\frac{1}{n},\; \frac{d\ln(1/\delta)}{n^2\eps^2}\right).
+\]
+Rearranging for $L = \eps + k\ln(en)$ yields
+\[
+    L \ge \frac{1}{1024\, C}\min\!\left(d,\; \frac{n\eps^2}{\ln(1/\delta)}\right).
+\]
+Finally, since $\eps \le 1 < \ln(2e) \le k\ln(en)$, we have $L \le 2k\ln(en)$, and therefore
+\[
+    k \ge \frac{1}{2048\, C}\cdot\frac{\min\!\big(n\eps^2/\ln(1/\delta),\, d\big)}{\ln(en)}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Necessity of the Upper Cap on $d$]
+The condition $d \le c_0 n^2\eps^2/\ln(1/\delta)$ (respectively $d \le c_0 n^2\eps^2$) is essential. At $d = \Theta(n^2\eps^2/\ln(1/\delta))$, the Gaussian mechanism's MSE is $\Theta(1)$, which the trivial zero-message estimator $\wh{\mu} \equiv 0$ already matches up to constants since $\|\mu(\theta)\|_2 \le 1$.
+\end{remark}
+
+\begin{corollary}[Uniform-in-$k$ Message-Capped Separation at $d = n$]
+\label{cor:d-eq-n}
+Let $d = n$, $\eps = \Theta(1)$, and $\delta \in (0, \frac{1}{8n}]$ with $\ln(1/\delta) = \polylog(n)$. Central $(\eps,\delta)$-DP achieves empirical and population $\ell_2$ error $\wt{O}(n^{-1/2})$, and non-private $1$-message shuffling achieves zero error.
+
+By contrast, \cref{thm:vecmean} (and \cref{thm:vecmean-sharp} for empirical error) shows that any single-round $\polylog(n)$-message $(\eps,\delta)$-shuffle DP protocol---even with unbounded message length---incurs $\ell_2$ error $\Omega(1/\polylog(n))$, a $\wt{\Omega}(\sqrt{n})$ $\ell_2$ ($\wt{\Omega}(n)$ MSE) separation.
+\end{corollary}
+
+\begin{corollary}[Communication-Fair $\polylog(n)$-Bit-Input Separation for Fixed $c \ge 1$]
+\label{cor:polylog-bit}
+Fix any $c \ge 1$, $\eps = \Theta(1)$, and $\delta \in (0, \frac{1}{8n}]$ with $\ln(1/\delta) = \polylog(n)$, and set
+\[
+    d := \Big\lceil 400\big(\eps + (\log n)^c \ln(en)\big) \Big\rceil = \Theta\big((\log n)^{c+1}\big).
+\]
+Every input in $\cX$ fits in $d = \polylog(n)$ bits, so a non-private $1$-message $\polylog(n)$-bit shuffle protocol achieves zero error and central $(\eps,\delta)$-DP achieves empirical $\ell_2$ error $\wt{O}(1/n)$.
+
+Yet by \cref{thm:vecmean-sharp}(2) (Appendix~\ref{app:sharp}), every single-round $(\log n)^c$-message $(\eps,\delta)$-shuffle DP protocol suffers empirical $\ell_2$ error $\Omega(1/\sqrt{n})$---a purely privacy-driven $\wt{\Omega}(\sqrt{n})$ empirical $\ell_2$ separation under a joint $\polylog(n)$ message and bit-communication cap.
+\end{corollary}
+
+\begin{remark}[Why Vector-IKOS Split-and-Mix Cannot Beat \cref{thm:vecmean}]
+\label{rem:ikos}
+Consider applying IKOS additive secret sharing~\cite{IKOS06} directly to $x_i + \eta_i \in \Z_q^d$ via $k$ messages of $d\log q$ bits each. Among the $nk$ shuffled messages, there are only $\binom{nk}{k} \le (en)^k$ candidate $k$-tuples, while spurious $k$-tuples sum into the signal set with probability exponentially small in $d$.
+
+When $d \gg k\log n$, individual inputs are therefore exposed, forcing Vector-IKOS to use $k = \Omega(d/\log n)$ messages---matching \cref{thm:vecmean}. \cref{lem:domination} is the formal contrapositive.
+\end{remark}
+
+% =========================================================================
+% APPENDICES
+% =========================================================================
+\clearpage
+\appendix
+
+\section{Sharpened Constants (\texorpdfstring{$5\times$}{5x} Tighter) and Empirical MSE}
+\label{app:sharp}
+
+We now tighten the population MSE constant of \cref{thm:vecmean} by more than $5\times$---from $\frac{d}{512\,nL}$ to $\frac{d}{100\,nL}$---via two elementary refinements, and derive the companion empirical MSE lower bound via $L^2$-Minkowski.
+
+\begin{apptheorem}[Sharpened Population and Empirical MSE for Biased Vector Mean Estimation]
+\label{thm:vecmean-sharp}
+Under the hypotheses of \cref{thm:vecmean} ($n \ge 2$, $d \ge 1$, $k \ge 1$, $\eps \ge 0$, $\delta \in [0, \frac{1}{8n}]$), let $L := \eps + k\ln(en)$ (or, slightly sharper, $L := \ln(e^{\eps}\binom{nk}{k} + 1)$). For any single-round $k$-message $(\eps,\delta)$-shuffle DP protocol outputting $\wh{\mu} \in \R^d$:
+\begin{enumerate}
+    \item \emph{(Population MSE.)} There exists $\theta \in \{-1,+1\}^d$ such that
+    \begin{equation}
+    \label{eq:pop-mse-sharp}
+        \E\big[\|\wh{\mu} - \mu(\theta)\|_2^2\big]
+        \ge P(n, d, L) := \min\!\left(\frac{1}{40},\; \frac{d}{100\, n L}\right).
+    \end{equation}
+
+    \item \emph{(Empirical MSE.)} There exists a deterministic dataset $X = (x_1, \dots, x_n) \in \cX^n$ with empirical mean $\bar{x} := \frac{1}{n}\sum_{i=1}^n x_i$ such that
+    \begin{equation}
+    \label{eq:emp-minkowski}
+        \Big(\E\big[\|\wh{\mu}(X) - \bar{x}\|_2^2\big]\Big)^{1/2}
+        \ge \sqrt{P(n, d, L)} - \frac{1}{\sqrt{n}}.
+    \end{equation}
+    In particular, whenever $n \ge 160$ and $d \ge 400 L$,
+    \begin{equation}
+    \label{eq:emp-mse}
+        \E\big[\|\wh{\mu}(X) - \bar{x}\|_2^2\big]
+        \ge \min\!\left(\frac{1}{160},\; \frac{d}{400\, n L}\right).
+    \end{equation}
+\end{enumerate}
+\end{apptheorem}
+
+\begin{proof}
+We sharpen the proof of \cref{thm:vecmean} in two places and then pass from population to empirical MSE.
+
+\proofstep{Refinement 1: Exact Taylor removal of the $+1$ slack.}
+For every integer $k \ge 1$, keeping two consecutive terms of the exponential Taylor series gives
+\[
+    e^k = \sum_{j=0}^\infty \frac{k^j}{j!}
+    > \frac{k^{k-1}}{(k-1)!} + \frac{k^k}{k!}
+    = 2\,\frac{k^k}{k!},
+    \qquad \text{and hence} \qquad
+    \binom{nk}{k} \le \frac{(nk)^k}{k!} < \frac{1}{2}(en)^k.
+\]
+Since $n \ge 2$, $k \ge 1$, and $\eps \ge 0$ imply $\Gamma = e^{\eps}\binom{nk}{k} \ge 2$, we obtain
+\begin{equation}
+\label{eq:taylor-tight}
+    \Gamma + 1 \le \frac{3}{2}\Gamma < \frac{3}{4}e^{\eps}(en)^k < e^{\eps}(en)^k
+    \quad \Longrightarrow \quad
+    \ln(\Gamma + 1) < \eps + k\ln(en) = L.
+\end{equation}
+
+\proofstep{Refinement 2: Exact symmetric Hellinger-to-$\chi^2$ contraction.}
+Recall the squared Hellinger distance and its Cauchy--Schwarz relation to total variation (applied to $|\sqrt{p}-\sqrt{q}|(\sqrt{p}+\sqrt{q})$):
+\[
+    H^2(P, Q) := \frac{1}{2}\int (\sqrt{p} - \sqrt{q})^2\, d\lambda,
+    \qquad
+    \DTV(P,Q) \le \sqrt{2\, H^2(P,Q)}.
+\]
+
+For all $u, v > 0$, we have the algebraic identity
+\[
+    (u^2 + v^2)(u + v)^2 - 8u^2 v^2 = (u - v)^2(u^2 + 4uv + v^2) \ge 0.
+\]
+Setting $u = \sqrt{p}$ and $v = \sqrt{q}$ yields the pointwise inequality
+\[
+    \frac{1}{(\sqrt{p} + \sqrt{q})^2} \le \frac{1}{8}\!\left(\frac{1}{p} + \frac{1}{q}\right)
+    \qquad (p, q > 0),
+\]
+which is tight at $p = q$ and avoids the factor-$2$ loss of $\DKL \le \chi^2$.
+
+Because $\pi_\theta(z) > 0$ for all $z$, the clipped marginals $M_{\theta, w}^{(i)}$ and $M_{\theta^{\oplus j}, w}^{(i)}$ have identical supports. Integrating $(\sqrt{p} - \sqrt{q})^2 = \frac{(p - q)^2}{(\sqrt{p} + \sqrt{q})^2}$ over their common support yields
+\[
+    H^2\!\big(M_{\theta, w}^{(i)},\, M_{\theta^{\oplus j}, w}^{(i)}\big)
+    \le \frac{1}{16}\Big(\chi^2\!\big(M_{\theta^{\oplus j}, w}^{(i)} \,\big\|\, M_{\theta, w}^{(i)}\big)
+        + \chi^2\!\big(M_{\theta, w}^{(i)} \,\big\|\, M_{\theta^{\oplus j}, w}^{(i)}\big)\Big).
+\]
+Now condition on $W$ and apply product subadditivity of squared Hellinger distance, using $1 - \prod_{i=1}^n (1 - a_i) \le \sum_{i=1}^n a_i$ for $a_i \in [0,1]$. Averaging over $\theta \sim \Unif(\{-1,+1\}^d)$ (under which $\theta$ and $\theta^{\oplus j}$ have the same law) and applying \cref{lem:chi2} and~\eqref{eq:taylor-tight} gives
+\begin{align*}
+    \sum_{j=1}^d \E_\theta\!\Big[H^2\!\big(\Law_\theta(W, \wh{Y}_{1:n}),\; \Law_{\theta^{\oplus j}}(W, \wh{Y}_{1:n})\big)\Big]
+    &\le \frac{1}{8}\E_{W,\theta}\!\left[\sum_{i=1}^n \sum_{j=1}^d \chi^2\!\big(M_{\theta^{\oplus j}, W}^{(i)} \,\big\|\, M_{\theta, W}^{(i)}\big)\right] \\
+    &\le \frac{1}{8} \cdot n \cdot \frac{32\gamma^2}{(1 - 4\gamma^2)^2}\ln(\Gamma + 1) \\
+    &\le \frac{4\, n \gamma^2 L}{(1 - 4\gamma^2)^2}.
+\end{align*}
+Applying $\DTV \le \sqrt{2 H^2}$, Jensen's inequality over $(j, \theta)$, and \cref{lem:clipping}(3) yields
+\[
+    \frac{1}{d}\sum_{j=1}^d \E_\theta\!\Big[\DTV\!\big(\Law_\theta(W, \wt{Y}_{1:n}),\; \Law_{\theta^{\oplus j}}(W, \wt{Y}_{1:n})\big)\Big]
+    \le 2n\delta + \frac{2\sqrt{2}\,\gamma}{1 - 4\gamma^2}\sqrt{\frac{n L}{d}}.
+\]
+Insert this bound into Assouad's lower bound as in \cref{thm:vecmean}, and choose
+\[
+    \gamma := \min\!\left(\frac{1}{2\sqrt{5}},\; \frac{1}{5\sqrt{2}}\sqrt{\frac{d}{n L}}\right).
+\]
+Then $1 - 4\gamma^2 \ge \frac{4}{5}$, which implies
+\[
+    \frac{2\sqrt{2}\,\gamma}{1 - 4\gamma^2}\sqrt{\frac{nL}{d}}
+    \le \frac{5\sqrt{2}}{2}\,\gamma\sqrt{\frac{nL}{d}}
+    \le \frac{1}{2}.
+\]
+Combined with $2n\delta \le \frac{1}{4}$, the parenthetical factor in Assouad's bound is at least $\frac{1}{4}$, giving
+\[
+    \sup_{\theta \in \{-1,+1\}^d} \E\big[\|\wh{\mu} - \mu(\theta)\|_2^2\big]
+    \ge \frac{1}{2}\gamma^2
+    = \min\!\left(\frac{1}{40},\; \frac{d}{100\, n L}\right)
+    = P(n, d, L).
+\]
+
+\proofstep{Part 2: Empirical MSE via $L^2$-Minkowski.}
+Fix $\theta \in \{-1,+1\}^d$ achieving~\eqref{eq:pop-mse-sharp}. Under $X \sim \cP_\theta^n$, each coordinate $x_{i,j} \in \{-1/\sqrt{d}, +1/\sqrt{d}\}$ has variance $\frac{1 - 4\gamma^2}{d}$, so
+\[
+    \E\big[\|\bar{x} - \mu(\theta)\|_2^2\big] = \frac{1 - 4\gamma^2}{n} \le \frac{1}{n}.
+\]
+By Minkowski's inequality in $L^2(\R^d)$,
+\begin{align*}
+    \Big(\E_{X \sim \cP_\theta^n,\, \Pi}\big[\|\wh{\mu}(X) - \bar{x}\|_2^2\big]\Big)^{1/2}
+    &\ge \Big(\E\big[\|\wh{\mu}(X) - \mu(\theta)\|_2^2\big]\Big)^{1/2}
+      - \Big(\E\big[\|\bar{x} - \mu(\theta)\|_2^2\big]\Big)^{1/2} \\
+    &\ge \sqrt{P(n, d, L)} - \frac{1}{\sqrt{n}}.
+\end{align*}
+By averaging, there exists a deterministic dataset $X \in \cX^n$ satisfying~\eqref{eq:emp-minkowski}.
+
+Finally, whenever $n \ge 160$ and $d \ge 400 L$, both branches in $P(n, d, L)$ are at least $\frac{4}{n}$. Hence
+\[
+    \sqrt{P(n, d, L)} - \frac{1}{\sqrt{n}} \ge \frac{1}{2}\sqrt{P(n, d, L)},
+\]
+and squaring both sides yields~\eqref{eq:emp-mse}.
+\end{proof}
+
+\begin{proof}[Proof of the Empirical-MSE Cases of \cref{cor:opt-msg}]
+Set $c_0 = \frac{1}{200 C}$, so $n \ge \frac{1}{c_0} \ge 200 > 160$. Suppose a protocol achieves empirical MSE at most $C\frac{d\ln(1/\delta)}{n^2\eps^2}$ for some $d \le c_0\frac{n^2\eps^2}{\ln(1/\delta)}$. We consider two cases:
+
+\proofstep{Case 1: $d < 400 L$.}
+Immediately $L > \frac{d}{400}$. Since $L \le 2k\ln(en)$, this gives $k \ge \frac{L}{2\ln(en)} = \Omega(d/\log n)$.
+
+\proofstep{Case 2: $d \ge 400 L$.}
+Here \cref{thm:vecmean-sharp}(2) applies. Because $d \le c_0\frac{n^2\eps^2}{\ln(1/\delta)}$, the empirical MSE target satisfies
+\[
+    C\,\frac{d\ln(1/\delta)}{n^2\eps^2} \le \frac{1}{200} < \frac{1}{160}.
+\]
+Thus the second branch of~\eqref{eq:emp-mse} must bind:
+\[
+    \frac{d}{400\, n L} \le C\,\frac{d\ln(1/\delta)}{n^2\eps^2}
+    \quad \Longrightarrow \quad
+    L \ge \frac{n\eps^2}{400\, C \ln(1/\delta)}.
+\]
+Since $L \le 2k\ln(en)$, we obtain $k = \Omega\!\big(\frac{n\eps^2/\ln(1/\delta)}{\log n}\big)$. The $\ln(1/\delta)$-free case~(2) follows identically by replacing $\ln(1/\delta)$ with $1$.
+\end{proof}
+
+\section[Attribute Selection (Refinement of CGKM, Theorem 1.9)]{Attribute Selection (Refinement of CGKM~\cite{CGKM21}, Theorem~1.9)}
+\label{app:selection}
+
+The proof of \cref{lem:level1,lem:chi2} specializes directly to the unbiased uniform base measure $\cP_0 = \Unif(\{-1,+1\}^D)$:
+
+\begin{proposition}[Unbiased Level-1 Inequality and Selection $\chi^2$ Contraction]
+\label{prop:sel-chi2}
+Let $\cP_0$ be uniform on $\{-1,+1\}^D$, and let $f : \{-1,+1\}^D \to [0,1]$ have mean $\mu = \E_{\cP_0}[f] > 0$ and level-$1$ Fourier coefficients $\wh{f}(\{j\}) := \E_{\cP_0}[Z_j f(Z)]$. Then
+\[
+    \sum_{j=1}^D \wh{f}(\{j\})^2 \le 2\mu^2 \ln\!\left(\frac{1}{\mu}\right).
+\]
+Consequently, for any $(\Gamma+1,0)$-dominated family $\{\mu_z\}$ on $(\cY,\lambda)$, any $\alpha \in (0, \tfrac{1}{2}]$, and $\cP_j$ tilting coordinate $j$ to $\Pr[Z_j = +1] = \tfrac{1}{2} + \alpha$ (leaving $Z_{-j}$ uniform), the mixtures $M_0 := \E_{\cP_0}[\mu_Z]$ and $M_j := \E_{\cP_j}[\mu_Z]$ satisfy
+\[
+    \sum_{j=1}^D \chi^2(M_j \| M_0) \le 8\alpha^2 \ln(\Gamma + 1).
+\]
+\end{proposition}
+
+\begin{proof}
+\proofstep{Step 1: Unbiased Level-1 inequality.}
+In the proof of \cref{lem:level1} with base product measure $\pi = \cP_0$, the tilted coordinate marginals satisfy
+\[
+    \pi_j(+1) = \frac{1}{2},
+    \qquad
+    \nu_j(+1) = \frac{1 + \wh{f}(\{j\})/\mu}{2}.
+\]
+By Pinsker's inequality,
+\[
+    \DKL(\nu_j \| \pi_j)
+    \ge 2\big(\nu_j(+1) - \pi_j(+1)\big)^2
+    = \frac{\wh{f}(\{j\})^2}{2\mu^2}.
+\]
+Summing over $j \in [D]$ and applying KL-superadditivity gives $\sum_{j=1}^D \wh{f}(\{j\})^2 \le 2\mu^2\ln(1/\mu)$.
+
+\proofstep{Step 2: Selection $\chi^2$ contraction.}
+For $y \in \cY$ with $q(y) > 0$, define $f_y(z) := \frac{\mu_z(y)}{(\Gamma+1)\,q(y)} \in [0,1]$. Since $\cP_j(z) - \cP_0(z) = 2\alpha\, z_j\, \cP_0(z)$, we have
+\[
+    M_j(y) - M_0(y) = 2\alpha(\Gamma+1)\,q(y)\,\wh{f_y}(\{j\}).
+\]
+Repeating the cancellation and integration of \cref{lem:chi2} with $(2\alpha)^2 \cdot 2 = 8\alpha^2$ yields
+\[
+    \sum_{j=1}^D \chi^2(M_j \| M_0) \le 8\alpha^2 \ln(\Gamma+1). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Attribute Selection; Refinement of~\cite{CGKM21}, Theorem~1.9]
+\label{thm:selection}
+Consider Attribute Selection on $\cX = \{0,1\}^D$: output $\wh{j} \in [D]$ maximizing the coordinate mean. Let $n \ge 2$, $D \ge 16$, $k \ge 1$, $\eps \ge 0$, $\delta \in [0, \frac{1}{16n}]$, and $\alpha \in (0, \frac{1}{2}]$. Any (non-robust, biased, asymmetric, public-coin, unbounded-bit-length) single-round $k$-message $(\eps,\delta)$-shuffle DP protocol solving either:
+\begin{itemize}
+    \item distributional Attribute Selection with \emph{strictly} less than $\alpha$ additive error,
+    \[
+        \max_{j \in [D]} \E[x_{i,j}] - \E[x_{i,\wh{j}}] < \alpha,
+    \]
+    with probability at least $\frac{2}{3}$, or
+    \item empirical Attribute Selection with additive error at most $\frac{\alpha}{2}$,
+    \[
+        \max_{j \in [D]} \bar{x}_j - \bar{x}_{\wh{j}} \le \frac{\alpha}{2},
+    \]
+    with probability at least $\frac{2}{3}$, provided $\alpha \ge \sqrt{\frac{8\ln(6D)}{n}}$,
+\end{itemize}
+must satisfy
+\[
+    n \alpha^2 \big(\eps + k\ln(en)\big) \ge \frac{25}{1024}\, D > \frac{D}{41}.
+\]
+\end{theorem}
+
+\begin{remark}[Boundary Ties]
+For $\alpha \in (0, \frac{1}{2})$, replacing $\alpha$ by $\alpha + \eta$ in the distributional case and letting $\eta \to 0^+$ yields the exact same inequality for non-strict distributional error $\le \alpha$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:selection}]
+\proofstep{Step 1: KL divergence and average TV distance.}
+Identify $\{0,1\}^D$ with $\{-1,+1\}^D$ and consider the distributions $\cP_0, \cP_1, \dots, \cP_D$ from \cref{prop:sel-chi2}: under $\cP_j$, we have $\E[x_{i,j}] = \frac{1}{2} + \alpha$ and $\E[x_{i,j'}] = \frac{1}{2}$ for all $j' \ne j$.
+
+By \cref{lem:domination,lem:clipping}, KL tensorization, $\DKL \le \chi^2$, \cref{prop:sel-chi2}, and~\eqref{eq:taylor-tight},
+\begin{align*}
+    \sum_{j=1}^D \DKL\!\Big(\Law_j(W, \wh{Y}_{1:n}) \,\Big\|\, \Law_0(W, \wh{Y}_{1:n})\Big)
+    &= \E_W\!\left[\sum_{i=1}^n \sum_{j=1}^D \DKL\!\big(M_{j,W}^{(i)} \,\big\|\, M_{0,W}^{(i)}\big)\right] \\
+    &\le 8\, n \alpha^2 \big(\eps + k\ln(en)\big).
+\end{align*}
+Applying Pinsker's inequality, Jensen's inequality over $j \in [D]$, and \cref{lem:clipping}(3) (at TV cost $2n\delta$) gives
+\[
+    \frac{1}{D}\sum_{j=1}^D \DTV\!\Big(\Law_j(W, \wt{Y}_{1:n}),\; \Law_0(W, \wt{Y}_{1:n})\Big)
+    \le 2n\delta + 2\alpha\sqrt{\frac{n\big(\eps + k\ln(en)\big)}{D}}.
+\]
+
+\proofstep{Step 2: Data-processing upper bound on exact identification.}
+Draw $j^* \sim \Unif([D])$. Under $\cP_0$, the output $\wh{j}$ is independent of $j^*$, so $\Pr_{\cP_0}[\wh{j} = j^*] = \frac{1}{D}$. By TV data processing,
+\begin{equation}
+\label{eq:sel-dp}
+    \Pr_{j^*,\, X \sim \cP_{j^*}^n}[\wh{j} = j^*]
+    \le \frac{1}{D} + 2n\delta + 2\alpha\sqrt{\frac{n\big(\eps + k\ln(en)\big)}{D}}.
+\end{equation}
+
+\proofstep{Step 3: Lower-bounding exact identification in both regimes.}
+In the distributional case (error strictly less than $\alpha$), every $j \ne j^*$ incurs error $\alpha$ under $\cP_{j^*}$. Thus $\wh{j} = j^*$ whenever the protocol succeeds, so the left-hand side of~\eqref{eq:sel-dp} is at least $\frac{2}{3} > \frac{1}{2}$.
+
+In the empirical case (error at most $\frac{\alpha}{2}$), when $\alpha \ge \sqrt{\frac{8\ln(6D)}{n}}$, Hoeffding's inequality gives
+\begin{align*}
+    \Pr\!\left[\bar{x}_{j^*} \le \frac{1}{2} + \frac{3\alpha}{4}\right]
+    &\le e^{-n\alpha^2/8} \le \frac{1}{6D}, \\
+    \Pr\!\left[\bar{x}_j \ge \frac{1}{2} + \frac{\alpha}{4}\right]
+    &\le e^{-n\alpha^2/8} \le \frac{1}{6D} \qquad (j \ne j^*).
+\end{align*}
+By a union bound over all $D$ coordinates, with probability at least $\frac{5}{6}$ we have the strict gap $\bar{x}_{j^*} - \max_{j \ne j^*} \bar{x}_j > \frac{\alpha}{2}$, which forces $\wh{j} = j^*$ whenever the empirical error is at most $\frac{\alpha}{2}$. Hence the left-hand side of~\eqref{eq:sel-dp} is at least $\frac{2}{3} - \frac{1}{6} = \frac{1}{2}$.
+
+\proofstep{Step 4: Solving for the sample complexity.}
+Using $D \ge 16$ ($\frac{1}{D} \le \frac{1}{16}$) and $\delta \le \frac{1}{16n}$ ($2n\delta \le \frac{1}{8}$) in~\eqref{eq:sel-dp} gives
+\[
+    2\alpha\sqrt{\frac{n\big(\eps + k\ln(en)\big)}{D}}
+    \ge \frac{1}{2} - \frac{1}{16} - \frac{1}{8}
+    = \frac{5}{16}.
+\]
+Squaring both sides yields
+\[
+    n\alpha^2\big(\eps + k\ln(en)\big) \ge \frac{25}{1024}\, D > \frac{D}{41}. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Sample-Complexity and Error Separations for Selection; cf.~\cite{CGKM21}]
+\label{cor:selection}
+For $\alpha = \frac{1}{4}$ and $\eps = \Theta(1)$, central pure $\eps$-DP (via the Exponential Mechanism) solves Attribute Selection with $n_{\mathrm{central}} = O(\log D)$, whereas single-round $\polylog(n)$-message shuffle DP requires $n_{\mathrm{shuffle}} = \wt{\Omega}(D)$.
+
+Equivalently, at $D = n^2$, central pure $\eps$-DP achieves empirical error $\frac{2\ln(3D)}{\eps n} = O(\frac{\log n}{\eps n})$ (sensitivity $1/n$), while any $k$-message $(\eps,\delta)$-shuffle DP protocol with $k = o(n/\log n)$ incurs empirical error $\Omega(1)$.
+\end{corollary}
+
+\section[Realizable Parity Learning (Re-Proof of CGKM)]{Realizable Parity Learning (Re-Proof of~\cite{CGKM21})}
+\label{app:parity}
+
+\begin{theorem}[Realizable Parity Learning; Self-Contained Re-Proof of~\cite{CGKM21}, Theorem~1.10]
+\label{thm:parity}
+Let $\cX = \{0,1\}^d \times \{0,1\}$, where $a_i \sim \Unif(\{0,1\}^d)$ and $b_i = \langle a_i, s \rangle \bmod 2$ for $s \sim \Unif(\{0,1\}^d)$. Any (non-robust, asymmetric, public-coin) single-round $k$-message $(\eps,\delta)$-shuffle DP protocol with $n \ge 2$, $k \ge 1$, $\eps \ge 0$, $\delta \in [0, \frac{1}{8n}]$, and $d \ge 4$ recovering $s$ with probability $\ge \frac{2}{3}$ satisfies
+\[
+    n(\Gamma + 1) > 2^{d-1}
+    \qquad \Longrightarrow \qquad
+    n > \frac{2^{(d-1)/(k+1)}}{e^{(k+\eps)/(k+1)}}.
+\]
+In particular, for $k = O(\log^c n)$ and $\eps = \Theta(1)$, we have $n = \exp(\Omega(d^{1/(c+1)}))$, versus $n_{\mathrm{central}} = O(d/\eps)$ in pure central DP (and $O(d\log(1/\delta)/\eps)$ in polynomial-time central $(\eps,\delta)$-DP).
+\end{theorem}
+
+\begin{proof}
+\proofstep{Step 1: Clipped mixtures and Fourier representation.}
+By \cref{lem:domination,lem:clipping}, the redistributed densities satisfy $\mu_{w,a,b}^{(i)}(y) \le (\Gamma+1)\,q_w(y)$ pointwise at every coin $w$, with joint TV cost at most $n\delta$. For each secret $s \in \{0,1\}^d$ and output $y \in \cY$, define
+\begin{align*}
+    M_{s,w}^{(i)}(y) &:= 2^{-d}\sum_{a \in \{0,1\}^d} \mu_{w,a,\langle a,s\rangle}^{(i)}(y), \\
+    M_{\mathrm{null},w}^{(i)}(y) &:= 2^{-d}\sum_{a \in \{0,1\}^d} \frac{\mu_{w,a,0}^{(i)}(y) + \mu_{w,a,1}^{(i)}(y)}{2}, \\
+    f_y(a) &:= \frac{1}{2}\big(\mu_{w,a,0}^{(i)}(y) - \mu_{w,a,1}^{(i)}(y)\big).
+\end{align*}
+The difference between the secret-$s$ and null mixtures is therefore the Fourier coefficient of $f_y$ at $s$:
+\[
+    M_{s,w}^{(i)}(y) - M_{\mathrm{null},w}^{(i)}(y)
+    = 2^{-d}\sum_{a \in \{0,1\}^d} (-1)^{\langle a,s\rangle} f_y(a)
+    = \wh{f_y}(s).
+\]
+
+\proofstep{Step 2: Pointwise Parseval bound and $\chi^2$ contraction.}
+Since $0 \le \mu_{w,a,b}^{(i)}(y) \le (\Gamma+1)\,q_w(y)$, the function $f_y(a)$ satisfies two simultaneous bounds:
+\[
+    |f_y(a)| \le \frac{1}{2}(\Gamma+1)\,q_w(y)
+    \qquad \text{and} \qquad
+    |f_y(a)| \le \frac{1}{2}\big(\mu_{w,a,0}^{(i)}(y) + \mu_{w,a,1}^{(i)}(y)\big).
+\]
+Multiplying these two bounds inside Parseval's identity yields
+\[
+    \sum_{s \in \{0,1\}^d} \big(M_{s,w}^{(i)}(y) - M_{\mathrm{null},w}^{(i)}(y)\big)^2
+    = 2^{-d} \sum_{a \in \{0,1\}^d} f_y(a)^2
+    \le \frac{(\Gamma+1)\,q_w(y)}{2}\, M_{\mathrm{null},w}^{(i)}(y).
+\]
+Noting that $M_{\mathrm{null},w}^{(i)}(y) = 0$ forces $f_y \equiv 0$, dividing by $M_{\mathrm{null},w}^{(i)}(y)$ and integrating over $y \in \cY$ gives
+\[
+    \sum_{s \in \{0,1\}^d} \chi^2\!\big(M_{s,w}^{(i)} \,\big\|\, M_{\mathrm{null},w}^{(i)}\big)
+    \le \frac{\Gamma + 1}{2}
+    \qquad \text{for all } w \in \cW,\; i \in [n].
+\]
+
+\proofstep{Step 3: Tensorization and final sample-complexity bound.}
+Tensorizing KL over the $n$ users conditioned on $W$, then applying $\DKL \le \chi^2$, Pinsker's inequality, Jensen's inequality over $s$, and \cref{lem:clipping}(3) (at TV cost $2n\delta$), yields
+\[
+    \Pr[\wh{s} = s] \le 2^{-d} + 2n\delta + \sqrt{\frac{n(\Gamma + 1)}{4 \cdot 2^d}}.
+\]
+Using $\Pr[\wh{s} = s] \ge \frac{2}{3}$, $d \ge 4$ ($2^{-d} \le \frac{1}{16}$), and $\delta \le \frac{1}{8n}$ ($2n\delta \le \frac{1}{4}$), we obtain
+\[
+    \sqrt{\frac{n(\Gamma+1)}{4 \cdot 2^d}} \ge \frac{2}{3} - \frac{1}{16} - \frac{1}{4} = \frac{17}{48}
+    \quad \Longrightarrow \quad
+    n(\Gamma+1) \ge \frac{289}{576}\cdot 2^d > 2^{d-1}.
+\]
+Substituting $\Gamma + 1 < e^{\eps}(en)^k$ from~\eqref{eq:taylor-tight} gives $n^{k+1} > 2^{d-1} e^{-k-\eps}$, completing the proof.
+\end{proof}
+
+\section{Structural Barriers for Regime~B}
+\label{app:barriers}
+
+Why does the uniform short-input regime (Regime~B: $|\cX| = \poly(n)$, such as Distinct Elements $F_0$ on $[n^2]$ under non-robust $\polylog(n)$-message shuffle DP) resist existing lower-bound tools?
+
+The next theorem formalizes two sharp barriers. First, per-user domination becomes vacuous once $k = \omega(1)$. Second, even \emph{symmetric, i.i.d., private-coin} $\polylog(n)$-message protocols (lying squarely inside the symmetric single-randomizer definition of Balcer, Cheu, Joseph, and Mao~\cite{BCJM21}, Definition~2.9) can enjoy super-polynomially small $\delta$ on $n$ users while failing catastrophically on $n/3$ users, the exact surviving fraction required by~\cite{BCJM21}'s pan-privacy reduction.
+
+\begin{theorem}[Domination and Symmetric Non-Robustness Barriers]
+\label{thm:barriers}
+\leavevmode
+\begin{enumerate}
+    \item \emph{(Domination barrier; cf.~\cite{CGKM21}, \S1.4.)} For any finite domain $\cX$ with $|\cX| = \poly(n)$ and any $k = \omega(1)$ (in particular $k = \polylog(n)$), we have
+    \[
+        \Gamma = e^\eps \binom{nk}{k} \ge n^k = n^{\omega(1)} \ge |\cX|
+    \]
+    for all sufficiently large $n$. Hence the noiseless identity randomizer $R(x) = \{x, \bot, \dots, \bot\}$ is vacuously $(\Gamma, 0)$-dominated by
+    \[
+        \cQ = \Unif\big(\{\{x, \bot, \dots, \bot\} : x \in \cX\}\big).
+    \]
+    Consequently, no lower bound passing from $H(X; W)$ to $(Y_1, \dots, Y_n)$ solely via per-user $(\Gamma,\delta)$-domination can yield any non-trivial utility lower bound on $|\cX| = \poly(n)$ for $k = \omega(1)$.
+
+    \item \emph{(Symmetric non-robustness barrier at the $1/3$ dropout threshold.)} Let $n \ge 3$ with $3 \mid n$, $\eps > 0$ with $n \ge \frac{4}{e^\eps - 1}$, $k \ge 120\ln n + 100$, and $p := \lfloor (19n/20)^k \rfloor$. Consider the \emph{symmetric, i.i.d., private-coin} $k$-message protocol on $\cX = \{0,1\}$ in which each user $i$ independently draws $d_i \sim \Bern(\frac{1}{2})$, forms $y_i := x_i + d_i \in \{0,1,2\}$, and submits $k$ uniformly random additive shares of $y_i$ in $\Z_p$ (summing to $y_i \bmod p$). Then:
+    \begin{itemize}
+        \item \emph{Privacy on $n$ users:} With $c_\eps := \frac{e^\eps - 1}{2(e^\eps + 1)} > 0$, the full $n$-user protocol is $(\eps, \delta)$-shuffle DP for
+        \[
+            \delta = \exp\!\left(-\frac{c_\eps^2 n}{2}\right) + \frac{1 + e^\eps}{2\sqrt{2}}\exp\!\left(-\frac{3}{160}(k - 120\ln n - 100)\right).
+        \]
+        In particular, choosing $k := \lceil 120\ln n + \ln^2 n + 100 \rceil = O(\log^2 n)$ yields $O(\log^5 n) = \polylog(n)$ total bits per user and super-polynomially small $\delta = \exp(-\Omega(\log^2 n)) = n^{-\omega(1)}$.
+
+        \item \emph{Failure on $n/3$ users:} Restricted to $m = n/3$ users, for \emph{every} $\eps' \ge 0$, the protocol cannot be $(\eps', \delta')$-shuffle DP for any
+        \[
+            \delta' < \frac{1}{2} - 2 e^{\eps' - k/22}.
+        \]
+        For $k = \lceil 120\ln n + \ln^2 n + 100 \rceil$, this gives $\delta' \ge \frac{1}{2} - e^{\eps'} n^{-\omega(1)}$.
+    \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\proofstep{Part (1): Domination barrier.}
+Because $\frac{nk - j}{k - j} \ge n$ for every $0 \le j < k$, we have
+\[
+    \binom{nk}{k} = \prod_{j=0}^{k-1}\frac{nk - j}{k - j} \ge n^k.
+\]
+Hence $\Gamma \ge n^k = n^{\omega(1)} \ge |\cX|$ for all sufficiently large $n$, so $R(x) \le |\cX|\,\cQ \le \Gamma\,\cQ$ with $\delta = 0$.
+
+\proofstep{Part (2), Step 1: Modulus lower bound.}
+Since $n \ge 3$ and $k \ge 100$, we have $(19n/20)^k \ge (57/20)^{100} > 4$, and therefore
+\[
+    p = \left\lfloor \left(\frac{19n}{20}\right)^k \right\rfloor
+    \ge \frac{1}{2}\left(\frac{19n}{20}\right)^k > 2.
+\]
+
+\proofstep{Part (2), Step 2: Privacy failure on $m = n/3$ users.}
+Let $E$ be the event that the $mk$ shuffled messages contain a $k$-element sub-multiset summing to $0 \pmod p$.
+
+On the dataset $X^{(0)} := (0, 1, \dots, 1)$, if $d_1 = 0$ (which occurs with probability $\frac{1}{2}$) then $y_1 = 0$ and user~$1$'s own $k$ shares sum to $0 \pmod p$. Hence $\Pr[E \mid X^{(0)}] \ge \frac{1}{2}$.
+
+Now consider the adjacent dataset $X^{(1)} := (1, \dots, 1)$, where every user has $y_i \in \{1, 2\} \not\equiv 0 \pmod p$. Take any $k$-element subset $S$ of the $mk$ message positions:
+\begin{itemize}
+    \item If $S$ equals a single user's $k$ shares, its sum is $y_i \not\equiv 0 \pmod p$.
+    \item Otherwise, $S$ contains a proper non-empty subset of some user $i^*$'s shares, whose sum in $\Z_p$ is uniform on $\Z_p$ independently of all other messages.
+\end{itemize}
+In either case, $\Pr\big[\sum_{t \in S} m_t \equiv 0 \pmod p\big] \le 1/p$. A union bound over all $\binom{mk}{k} \le (em)^k = (en/3)^k$ subsets gives
+\[
+    \Pr[E \mid X^{(1)}]
+    \le \frac{\binom{mk}{k}}{p}
+    \le \frac{(en/3)^k}{\frac{1}{2}(19n/20)^k}
+    = 2\left(\frac{20e}{57}\right)^k
+    < 2 e^{-k/22},
+\]
+using $\frac{20e}{57} < 0.954 < e^{-1/22}$. Consequently, any $(\eps',\delta')$-DP guarantee on $m$ users must satisfy
+\[
+    \delta' \ge \Pr[E \mid X^{(0)}] - e^{\eps'}\Pr[E \mid X^{(1)}]
+    \ge \frac{1}{2} - 2 e^{\eps' - k/22}.
+\]
+
+\proofstep{Part (2), Step 3: Fourier reduction to random partition collisions (on $n$ users).}
+Fix any $y = (y_1, \dots, y_n) \in \Z_p^n$ with sum $S := \sum_{i=1}^n y_i \bmod p$. Let $M \in \Z_p^{nk}$ be the uniformly randomly permuted tuple of all $nk$ messages (from which the shuffled histogram $H$ is a deterministic post-processing), and let $U_S$ be uniform on the hyperplane
+\[
+    H_S := \left\{z \in \Z_p^{nk} : \sum_{t=1}^{nk} z_t \equiv S \pmod p\right\}
+\]
+of size $p^{nk-1}$.
+
+We may generate $M$ by drawing a uniformly random partition $\pi = (B_1, \dots, B_n)$ of $[nk]$ into $n$ blocks of size $k$ and sampling uniform additive shares of $y_i$ on each block $B_i$. Setting $\omega := e^{2\pi i / p}$, character orthogonality on each block gives, for any frequency $a \in \Z_p^{nk}$,
+\[
+    \E\big[\omega^{\langle a, M \rangle} \mid \pi\big]
+    = \begin{cases}
+        \prod_{i=1}^n \omega^{c_i y_i} & \text{if } a \text{ takes a constant value } c_i \text{ on each block } B_i, \\
+        0 & \text{otherwise.}
+    \end{cases}
+\]
+Write $\cC(\pi)$ for the set of vectors $a \in \Z_p^{nk}$ that are constant on every block of $\pi$. For the $p$ globally constant vectors $a = (c, \dots, c)$, we have $\wh{P}_M(a) = \omega^{cS} = \wh{U}_S(a)$. For all non-constant $a$, we have $\wh{U}_S(a) = 0$ and $|\wh{P}_M(a)| \le \Pr_\pi[a \in \cC(\pi)]$.
+
+By Cauchy--Schwarz on $H_S$ and Parseval's identity on $\Z_p^{nk}$,
+\begin{align*}
+    4\,\DTV(M, U_S)^2
+    &\le p^{nk-1}\sum_{z \in H_S} \big(P_M(z) - U_S(z)\big)^2 \\
+    &= \frac{1}{p}\sum_{\substack{a \in \Z_p^{nk} \\ a \text{ non-const}}} |\wh{P}_M(a)|^2 \\
+    &\le \frac{1}{p}\!\left(\sum_{a \in \Z_p^{nk}} \Pr_\pi[a \in \cC(\pi)]^2 - p\right).
+\end{align*}
+Introduce two independent random partitions $\pi, \pi'$. The inner sum equals
+\[
+    \E_{\pi,\pi'}\big[|\cC(\pi) \cap \cC(\pi')|\big]
+    = \E_{\pi,\pi'}\big[p^{c(\pi,\pi')}\big],
+\]
+where $c(\pi,\pi') \ge 1$ is the number of connected components of the graph on $[nk]$ joining elements that lie in the same block of $\pi$ or of $\pi'$. Thus
+\[
+    4\,\DTV(M, U_S)^2 \le \E_{\pi,\pi'}\big[p^{c(\pi,\pi') - 1} - 1\big].
+\]
+
+\proofstep{Part (2), Step 4: Combinatorial bound on partition collisions.}
+Whenever $c(\pi,\pi') = c \ge 2$, the $c$ connected components partition $[n]$ into $c$ non-empty block-sets $A_1, \dots, A_c$ of $\pi$ matching $c$ non-empty block-sets $A'_1, \dots, A'_c$ of $\pi'$ of the same sizes $s_r := |A_r| = |A'_r| \ge 1$ ($\sum_{r=1}^c s_r = n$).
+
+Summing over all ordered partitions $(A_1, \dots, A_c)$ and $(A'_1, \dots, A'_c)$ (and dividing by $c!$ for component orderings), each fixed pair matches with probability $\binom{nk}{s_1 k, \dots, s_c k}^{-1}$, yielding
+\[
+    \E_{\pi,\pi'}\big[p^{c(\pi,\pi') - 1} - 1\big]
+    \le \sum_{c=2}^n \frac{p^{c-1}}{c!} \sum_{\substack{s_1 + \dots + s_c = n \\ s_r \ge 1}} \frac{\binom{n}{s_1, \dots, s_c}^2}{\binom{nk}{s_1 k, \dots, s_c k}}.
+\]
+Define
+\[
+    M(s) := \frac{n^n}{\prod_{r=1}^c s_r^{s_r}}.
+\]
+Three elementary inequalities bound each summand:
+\begin{enumerate}
+    \item $\binom{n}{s_1, \dots, s_c} \le M(s)$, as it is a single term in the multinomial expansion of $1 = (\sum_{r=1}^c s_r/n)^n$.
+    \item By Robbins' Stirling bounds $\sqrt{2\pi m}(m/e)^m \le m! \le e^{1/12}\sqrt{2\pi m}(m/e)^m$ ($m \ge 1$), together with $\prod_{r=1}^c s_r \le n^c$, $c \le 2(c-1)$, and $e^{1/6}\sqrt{2\pi} < 3$,
+    \[
+        \binom{nk}{s_1 k, \dots, s_c k}
+        \ge \frac{\sqrt{2\pi nk}}{e^{c/12}(2\pi k)^{c/2}\prod_{r=1}^c \sqrt{s_r}}\, M(s)^k
+        \ge \big(3\sqrt{nk}\big)^{-(c-1)} M(s)^k.
+    \]
+    \item Because $s \mapsto -\sum_{r=1}^c s_r \ln s_r$ is concave on the simplex $\{s_r \ge 1, \sum s_r = n\}$, its minimum occurs at a vertex $(1, \dots, 1, n - c + 1)$, giving
+    \[
+        M(s) \ge \frac{n^n}{(n - c + 1)^{n - c + 1}} \ge n^{c-1}.
+    \]
+\end{enumerate}
+There are $\binom{n-1}{c-1} \le \frac{n^{c-1}}{(c-1)!}$ positive $c$-compositions of $n$. Using $p \le (19n/20)^k$ and setting $R := 3 n^{7/2} k^{1/2} (19/20)^k$, we obtain
+\[
+    4\,\DTV(M, U_S)^2
+    \le \sum_{c=2}^n \frac{p^{c-1}}{c!} \cdot \frac{n^{c-1}}{(c-1)!} \cdot \frac{(3\sqrt{nk})^{c-1}}{n^{(c-1)(k-2)}}
+    \le \sum_{c=2}^n \frac{R^{c-1}}{c!\,(c-1)!}.
+\]
+Now use $\ln(20/19) > \frac{1}{20}$ and $\sqrt{k} < 7 e^{k/80}$ (from $e^{k/40} > \frac{k}{40}$) to bound $R < 21 n^{7/2} e^{-3k/80}$. For $k \ge 120\ln n + 100$, since $21 e^{-3.75} < \frac{1}{2}$, this gives
+\[
+    R < \frac{1}{2}\exp\!\left(-\frac{3}{80}(k - 120\ln n - 100)\right) \le \frac{1}{2}.
+\]
+Consequently, $\sum_{c=2}^n \frac{R^{c-1}}{c!(c-1)!} \le \frac{R}{2}\sum_{j=0}^\infty 2^{-j} = R$, and hence
+\[
+    \eta := \sup_{y \in \Z_p^n} \DTV\big(M(y),\, U_{\sum y_i}\big)
+    \le \frac{1}{2}\sqrt{R}
+    \le \frac{1}{2\sqrt{2}}\exp\!\left(-\frac{3}{160}(k - 120\ln n - 100)\right).
+\]
+
+\proofstep{Part (2), Step 5: Binomial noise privacy and triangle inequality.}
+Averaging over $d \sim \Bern(\frac{1}{2})^n$, the shuffled histogram $H(X)$ lies within TV distance $\eta$ of a post-processing of the noisy sum
+\[
+    S(X) := \sum_{i=1}^n x_i + B,
+    \qquad B \sim \Bin\!\left(n, \tfrac{1}{2}\right).
+\]
+Changing one coordinate $x_i$ shifts $S(X)$ by $\pm 1$. By symmetry of $\Bin(n, \frac{1}{2})$, its exact hockey-stick divergence in both directions is
+\[
+    \delta_{\mathrm{Bin}}(\eps) = \sum_{r=0}^n \Big(\Pr[B = r] - e^{\eps}\Pr[B = r+1]\Big)_+.
+\]
+The summand is positive precisely when
+\[
+    \frac{\Pr[B = r]}{\Pr[B = r+1]} = \frac{r+1}{n-r} > e^\eps
+    \iff
+    r > t := \frac{e^\eps n - 1}{e^\eps + 1} = \frac{n}{2} + \frac{(e^\eps - 1)n - 2}{2(e^\eps + 1)}.
+\]
+Whenever $n \ge \frac{4}{e^\eps - 1}$, we have $t \ge \frac{n}{2} + \frac{c_\eps}{2}n$, so Hoeffding's inequality gives
+\[
+    \delta_{\mathrm{Bin}}(\eps) \le \Pr[B > t] \le \exp\!\left(-\frac{c_\eps^2 n}{2}\right).
+\]
+By the triangle inequality for $(\eps,\delta)$-DP, the full $n$-user protocol is $(\eps,\; \delta_{\mathrm{Bin}}(\eps) + (1 + e^\eps)\eta)$-shuffle DP.
+\end{proof}
+
+\begin{remark}[An Asymmetric $2$-Message Extreme]
+\cref{thm:barriers}(2) shows that failure of constant-fraction pan-privacy reductions does \emph{not} require user asymmetry, public randomness, or cross-user correlation.
+
+If user asymmetry is additionally permitted, an even simpler $2$-message protocol produces an extreme gap. On even $n = 2m$, users $1, \dots, m$ send $\{x_i\}$ (zero noise), while users $m+1, \dots, n$ send $\{x_i, d_i\}$ with independent $d_i \sim \Bern(\frac{1}{2})$. By the same Binomial Hoeffding calculation with $m = n/2$, the full $n$-user protocol is $(\eps, \exp(-c_\eps^2 n / 4))$-DP for $n \ge \frac{8}{e^\eps - 1}$, whereas restricting to the $n/2$ users $\{1, \dots, m\}$ reveals the exact noiseless sum $\sum_{i=1}^m x_i$ ($\delta' = 1$ for every finite $\eps'$).
+\end{remark}
+
+\section{Quantitative Separation Scaling}
+\label{app:scaling}
+
+To illustrate finite-sample scaling, \cref{tab:scaling} compares exact replacement-adjacency central-DP upper bounds ($\eps = 1$, $\delta = \frac{1}{16n}$) with the explicit lower bounds from \cref{thm:vecmean-sharp}(2) and \cref{thm:selection}.
+
+For the central-DP baselines:
+\begin{itemize}
+    \item \emph{Vector Mean Estimation:} The Gaussian mechanism ($\ell_2$-sensitivity $2/n$) achieves expected $\ell_2$ error at most $\frac{2}{\eps n}\sqrt{2 d \ln(1.25/\delta)}$.
+    \item \emph{Attribute Selection:} The pure-DP Exponential Mechanism (sensitivity $1/n$) achieves additive error at most $\frac{2\ln(3D)}{\eps n}$ with probability at least $\frac{2}{3}$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrlrrr@{}}
+\toprule
+$n$ & $k$ & Task & Central DP err & Shuffle LB err & Ratio \\
+\midrule
+$10^6$ & $20$ & VecMean emp $\ell_2$ ($d = n$) & $1.160 \times 10^{-2}$ & $2.900 \times 10^{-3}$ & $0.3\times$ ($0.4\times^*$) \\
+$10^6$ & $20$ & VecMean $\polylog$-bit ($d = 118{,}925$) & $3.999 \times 10^{-3}$ & $1.000 \times 10^{-3}$ & $0.3\times$ \\
+$10^6$ & $398$ & AttrSel emp $\le \alpha/2$ ($D = n^2$) & $5.746 \times 10^{-5}$ & $2.500 \times 10^{-1}$ & $4.4 \times 10^{3}\times$ \\
+\addlinespace[4pt]
+$10^9$ & $30$ & VecMean emp $\ell_2$ ($d = n$) & $4.356 \times 10^{-4}$ & $1.957 \times 10^{-3}$ & $4.5\times$ ($8.9\times^*$) \\
+$10^9$ & $30$ & VecMean $\polylog$-bit ($d = 261{,}080$) & $7.038 \times 10^{-6}$ & $3.162 \times 10^{-5}$ & $4.5\times$ \\
+$10^9$ & $894$ & AttrSel emp $\le \alpha/2$ ($D = n^2$) & $8.509 \times 10^{-8}$ & $2.500 \times 10^{-1}$ & $2.9 \times 10^{6}\times$ \\
+\addlinespace[4pt]
+$10^{12}$ & $40$ & VecMean emp $\ell_2$ ($d = n$) & $1.565 \times 10^{-5}$ & $1.477 \times 10^{-3}$ & $94.3\times$ ($188.6\times^*$) \\
+$10^{12}$ & $40$ & VecMean $\polylog$-bit ($d = 458{,}497$) & $1.060 \times 10^{-8}$ & $1.000 \times 10^{-6}$ & $94.3\times$ \\
+$10^{12}$ & $1590$ & AttrSel emp $\le \alpha/2$ ($D = n^2$) & $1.127 \times 10^{-10}$ & $2.500 \times 10^{-1}$ & $2.2 \times 10^{9}\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Quantitative separation scaling at $\eps = 1$, $\delta = \frac{1}{16n}$ (replacement adjacency). For Vector Mean Estimation, main ratios use~\eqref{eq:emp-mse} ($d/(400\,nL)$), with $^*$ denoting the sharper Minkowski bound~\eqref{eq:emp-minkowski}; the $\polylog$-bit row sets $d = \lceil 400 L \rceil$. At $n = 10^6$ the Vector Mean bound is pre-asymptotic ($0.3\times$--$0.4\times$), crossing $1\times$ well before $n = 10^9$ and reaching $94.3\times$--$188.6\times$ at $n = 10^{12}$.}
+\label{tab:scaling}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{ACST20}
+J.~Acharya, C.~L. Canonne, Z.~Sun, and H.~Tyagi.
+\newblock Unified lower bounds for interactive high-dimensional estimation under information constraints.
+\newblock \emph{arXiv preprint arXiv:2010.06562}, 2020.
+
+\bibitem{AFNNTZ24}
+H.~Asi, V.~Feldman, J.~Nelson, H.~L. Nguyen, K.~Talwar, and S.~Zhou.
+\newblock Private vector mean estimation in the shuffle model: Optimal rates require many messages.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, volume 235 of \emph{PMLR}, 2024.
+\newblock arXiv:2404.10201.
+
+\bibitem{BCJM21}
+V.~Balcer, A.~Cheu, M.~Joseph, and J.~Mao.
+\newblock Connecting robust shuffle privacy and pan-privacy.
+\newblock In \emph{Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 2384--2403, 2021.
+\newblock arXiv:2004.09481.
+
+\bibitem{BHNS20}
+A.~Beimel, I.~Haitner, K.~Nissim, and U.~Stemmer.
+\newblock On the round complexity of the shuffle model.
+\newblock \emph{arXiv preprint arXiv:2009.13510}, 2020.
+
+\bibitem{BEGI26}
+N.~Bitansky, S.~Erabelli, R.~Garg, and Y.~Ishai.
+\newblock Shuffling is universal: Statistical additive randomized encodings for all functions.
+\newblock In \emph{Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC)}, 2026.
+\newblock IACR ePrint 2025/1442.
+
+\bibitem{CGKM21}
+L.~Chen, B.~Ghazi, R.~Kumar, and P.~Manurangsi.
+\newblock On distributed differential privacy and counting distinct elements.
+\newblock In \emph{12th Innovations in Theoretical Computer Science Conference (ITCS)}, 2021.
+\newblock arXiv:2009.09604.
+
+\bibitem{CU21}
+A.~Cheu and J.~Ullman.
+\newblock The limits of pan privacy and shuffle privacy for learning and estimation.
+\newblock In \emph{Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 1081--1094, 2021.
+\newblock arXiv:2009.08000.
+
+\bibitem{IKOS06}
+Y.~Ishai, E.~Kushilevitz, R.~Ostrovsky, and A.~Sahai.
+\newblock Cryptography from anonymity.
+\newblock In \emph{47th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 239--248, 2006.
+
+\bibitem{WSAZ26}
+Y.~Wei, J.~Singh, A.~Agrawal, and V.~Zikas.
+\newblock Balanced additive randomized encodings for shuffle differential privacy.
+\newblock \emph{IACR Cryptology ePrint Archive}, Paper 2026/1239, 2026.
+
+\end{thebibliography}
+
+\end{document}

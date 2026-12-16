@@ -1,0 +1,1463 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tabularx}
+\usepackage{../compendium/dpbook}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{observation}[theorem]{Observation}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\dpstyletheorems
+
+% Notation macros
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\Xeff}{\mathcal{X}_{\mathrm{eff}}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\PRDim}{\mathrm{PRDim}}
+\newcommand{\DRDim}{\mathrm{DRDim}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\VC}{\mathrm{VC}}
+\newcommand{\LDim}{\mathrm{LDim}}
+\newcommand{\TD}{\mathrm{TD}}
+\newcommand{\girth}{\mathrm{girth}}
+\newcommand{\prop}{\mathrm{prop}}
+\newcommand{\EVAL}{\mathrm{EVAL}}
+\newcommand{\POINT}{\mathrm{POINT}}
+\newcommand{\THRESH}{\mathrm{THRESH}}
+\newcommand{\INDEX}{\mathrm{INDEX}}
+\newcommand{\EQ}{\mathrm{EQ}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\BPP}{\mathrm{BPP}}
+\newcommand{\Rone}{R^{1\text{-way}}}
+\newcommand{\npure}{n_{\mathrm{pure}}}
+
+\title{\textbf{Proper vs.\ Improper Pure Differentially Private PAC Learning:\\
+A Double-Logarithmic Floor and Combinatorial Locality Barriers}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\begin{abstract}
+We study the combinatorial structure of pure $\varepsilon$-differentially private ($\varepsilon$-DP) PAC learning along two axes: the separation between \emph{proper} and \emph{improper} learning, and the barriers to a quantitative combinatorial characterization of improper sample complexity. Equivalently, we analyze the probabilistic representation dimension $\PRDim(\cC)$ and the one-way randomized communication complexity $\Rone(\EVAL_{\cC})$.
+
+Our main body pairs a new quantitative lower-bound theory for proper pure-DP learning with a unified exposition of combinatorial locality barriers for improper learning:
+\begin{enumerate}
+\item \textbf{New Rademacher--Parseval floor for proper pure-DP learning.} Every proper $\alpha$-cover separates all effective domain points in $L_1$. Haussler's packing lemma therefore bounds $\ln|\Xeff|$ by $\VC(\cC^*)\cdot(\ln\Cov_{\alpha}^{\prop}(\cC) + O(1))$, while a seven-line Parseval argument on the Boolean cube gives
+\[
+\VC(\cC^*) \;\le\; \frac{\Cov_{\alpha}(\cC;\cH)}{(1 - 2\alpha)^2}
+\]
+for arbitrary (finite or infinite) $\cC$ and $\cH$. Combining these two bounds yields a universal double-logarithmic floor with exact leading constant~$1$:
+\[
+\ln\Cov_{\alpha}^{\prop}(\cC) \;\ge\; \ln\ln|\cC| - 2\ln\ln\ln|\cC| - O_{\alpha}(1).
+\]
+This floor implies: (i)~a complete infinite-class dichotomy ($\cC$ is properly pure-DP learnable iff $|\cC| < \infty$, contrasting with improper learning of $\POINT_{\N}$ over the uncountable hypothesis space $\{0,1\}^{\N}$, and impossibility over any countable hypothesis space); (ii)~uniform $(2+o(1))$ derandomization of $\ln\Cov_{\alpha}^{\prop}(\cC)$ up to any slack $\eta > 0$; and (iii)~leading-order tightness alongside an exponential accuracy-threshold phase transition across every $0 < \alpha_1 < \alpha_2 < 1/2$.
+
+\item \textbf{Unified locality barriers (complemented forests vs.\ high-girth expanders).} Synthesizing and sharpening known arboricity-sketching and locality phenomena from communication complexity and finite model theory, we show that every complemented forest satisfies $\PRDim_{1/4,1/4} \le \ln 1098$, whereas a five-line Expander Mixing Lemma argument shows that bipartite high-girth Ramanujan expanders simultaneously achieve arbitrarily large girth and arbitrarily large $\PRDim_{1/4,1/4}$. Together these rule out finite forbidden-submatrix lists, nested finite-family shattering dimensions (literally covering $\VC$, $\TD$, and $\LDim$), and finite-vs.-finite first-order (Hanf-local) characterizations of $\PRDim(\cC)$.
+\end{enumerate}
+
+The appendices preserve all sharpened explicit constants (including $\kappa(\alpha) = 1$ for $\alpha < 1/4$), exact arboricity-$a$ sketches, a self-contained probabilistic high-girth expander construction, and the full proofs of the accuracy-threshold phase transition and Hanf locality barrier.
+\end{abstract}
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+Consider pure $\varepsilon$-differentially private ($\varepsilon$-DP) PAC learning at privacy parameter $\varepsilon = 1$, error $\alpha \in (0,1/2)$, and failure probability $\beta = 1/4$. Beimel, Nissim, and Stemmer~\cite{BNS13,BNS19} characterized the sample complexity of learning a concept class $\cC \subseteq \{0,1\}^{\cX}$ with hypothesis space $\cH \in \{\{0,1\}^{\cX}, \cC\}$ up to constant factors by the \emph{probabilistic representation dimension} $\PRDim_{\alpha,\beta}(\cC;\cH)$.
+
+In the improper setting ($\cH = \{0,1\}^{\cX}$), Feldman and Xiao~\cite{FX14} showed that $\PRDim(\cC)$ is equivalent up to constant factors to the public-coin one-way randomized communication complexity $\Rone(\EVAL_{\cC})$ of the concept evaluation matrix.
+
+Two central questions govern this landscape:
+\begin{enumerate}
+\item \textbf{Proper vs.\ improper separation.} Since the seminal gap on point functions $\POINT_N$ ($O(1)$ improper vs.\ $\Theta(\log N)$ proper) by Beimel, Kasiviswanathan, and Nissim~\cite{BKN10}, it has been open how broadly proper and improper pure-DP learning diverge. In particular, which infinite classes are properly learnable, can proper representations be derandomized, and how sharply does proper complexity depend on the accuracy $\alpha$?
+\item \textbf{Combinatorial characterization of improper pure-DP learning.} Alon, Moran, Schefler, and Yehudayoff~\cite{AMSY24} achieved a landmark \emph{qualitative} characterization: $\cC$ is improperly pure-DP learnable iff its \emph{fractional clique dimension} is finite. Quantitative (polynomial) equivalence to $\PRDim(\cC) = \Theta(\Rone(\EVAL_{\cC}))$ remains open.
+\end{enumerate}
+
+\subsection*{Contributions and Two-Tier Organization}
+
+Our primary new quantitative contribution is the \emph{universal double-logarithmic floor} for proper pure-DP learning (Section~\ref{sec:proper}) and its consequences---the complete infinite-class dichotomy, uniform $(2+o(1))$ proper derandomization, and the quantitative accuracy-threshold phase transition. Complementing these new results, Section~\ref{sec:barriers} synthesizes, sharpens, and extends known communication-complexity and finite-model-theory phenomena (arboricity sketching~\cite{EHK22,HWZ22}, high-girth expanders~\cite{LPS88}, and Hanf's locality theorem~\cite{FSV95,Libkin04}) into a self-contained suite of combinatorial locality barriers tailored directly to $\PRDim(\cC)$.
+
+The main body (Sections~\ref{sec:prelim}--\ref{sec:open}) presents the cleanest conceptual proofs of both themes with minimal arithmetic overhead:
+\begin{itemize}
+\item \textbf{Section~\ref{sec:prelim}} introduces the fractional covering number $\Cov_{\alpha}(\cC;\cH)$ from the exact linear-programming formulation and establishes its equivalence to $\PRDim$, pure-DP sample complexity, convex-hull geometry, and one-way communication.
+\item \textbf{Section~\ref{sec:proper}} establishes the dual-VC and Rademacher--Parseval bounds, the universal $\ln\ln|\cC|$ floor, and the infinite-class dichotomy (plus a five-line extension of~\cite[Theorem~7.2]{BNSV15} by Bun, Nissim, Stemmer, and Vadhan to all infinite classes over countable hypothesis spaces). It also proves uniform $(2+o(1))$ proper derandomization and states the accuracy-threshold phase transition.
+\item \textbf{Section~\ref{sec:barriers}} proves the complemented-forest upper bound, the high-girth Ramanujan expander lower bound, and the resulting combinatorial locality and shattering barriers.
+\item \textbf{Section~\ref{sec:open}} collects three remaining open questions.
+\end{itemize}
+
+The appendices record sharpened constants, alternative constructions, and complete auxiliary proofs:
+\begin{itemize}
+\item \textbf{Appendix~\ref{app:sharp-parseval}} derives sharpened explicit constants for the Rademacher--Parseval bound and derandomization, together with a self-contained proof of the one-way communication equivalence.
+\item \textbf{Appendix~\ref{app:arboricity}} gives exact arboricity-$a$ sketches refining~\cite{EHK22,HWZ22}.
+\item \textbf{Appendix~\ref{app:prob-expander}} provides a self-contained probabilistic high-girth expander construction without algebraic Ramanujan graphs.
+\item \textbf{Appendix~\ref{app:phase-transition}} gives the complete proof of the accuracy-threshold phase transition and the full proper-vs.-improper separation map.
+\item \textbf{Appendix~\ref{app:hanf}} proves the finite-vs.-finite Hanf locality barrier and consolidates the failure of twelve standard dimensions.
+\end{itemize}
+
+%==============================================================================
+\section{The Exact LP Minimax Framework}
+\label{sec:prelim}
+%==============================================================================
+
+Let $\cC \subseteq \{0,1\}^{\cX}$ be a concept class with incidence matrix $M_{\cC} \in \{0,1\}^{\cC \times \cX}$ defined by $(M_{\cC})_{c,x} = c(x)$. Throughout, all concepts in $\cC$ are assumed distinct.
+
+Define an equivalence relation $\sim$ on $\cX$ by declaring $x \sim x'$ if $c(x) = c(x')$ for all $c \in \cC$, and let
+\[
+\Xeff \;:=\; \cX / {\sim}
+\]
+denote the set of \emph{effective points}. Whenever $\cC$ is finite, we have $|\Xeff| \le 2^{|\cC|} < \infty$.
+
+For a finitely supported distribution $D \in \Delta(\cX)$, a concept $c \in \cC$, and a hypothesis $h \in \{0,1\}^{\cX}$, write the error and the $\alpha$-error ball as
+\begin{align*}
+\err_{D,c}(h) &\;:=\; \Prb_{x \sim D}\big[h(x) \neq c(x)\big], \\
+B_{\alpha}(c,D;\cH) &\;:=\; \big\{h \in \cH : \err_{D,c}(h) \le \alpha\big\},
+\end{align*}
+where $\alpha \in (0, 1/2)$ and $\cH \in \{\{0,1\}^{\cX}, \cC\}$.
+
+We study three representation parameters (omitting $\cH$ when $\cH = \{0,1\}^{\cX}$, and writing ${}^{\prop}$ when $\cH = \cC$):
+\begin{align*}
+\Cov_{\alpha}(\cC;\cH) &\;:=\; \inf_{\mu \in \Delta(\cH)} \sup_{c \in \cC,\, D \in \Delta(\cX)} \frac{1}{\mu\big(B_{\alpha}(c,D;\cH)\big)}, \\[4pt]
+\PRDim_{\alpha,\beta}(\cC;\cH) &\;:=\; \inf_{\cP} \Big\{\sup_{\cH_0 \in \supp(\cP)} \ln|\cH_0| : \forall (c,D),\; \\
+&\qquad\qquad\qquad \Prb_{\cH_0 \sim \cP}\big[\cH_0 \cap B_{\alpha}(c,D;\cH) \neq \emptyset\big] \ge 1 - \beta \Big\}, \\[4pt]
+\DRDim_{\alpha}(\cC;\cH) &\;:=\; \inf \big\{\ln|\cH_0| : \cH_0 \subseteq \cH,\; \forall (c,D),\; \cH_0 \cap B_{\alpha}(c,D;\cH) \neq \emptyset \big\}.
+\end{align*}
+
+Here $\Delta(\cH)$ denotes probability measures on $\cH$ with respect to the product $\sigma$-algebra generated by point evaluations $\{h \mapsto h(x) : x \in \cX\}$. Every ball $B_{\alpha}(c,D;\cH)$ for finitely supported $D$ depends on finitely many coordinates and is therefore measurable. Replacing $\cX$ by $\Xeff$ leaves all three parameters unchanged, so when $\cC$ is finite we may assume that $\cX = \Xeff$ and $\cH$ are finite.
+
+We also recall three standard combinatorial and privacy definitions:
+\begin{itemize}
+\item Let $\VC(\cC)$ denote the VC dimension of $\cC$, and let $\VC(\cC^*)$ denote its \emph{dual VC dimension}---the largest $m$ for which some $c_1,\dots,c_m \in \cC$ are shattered by $\cX$.
+\item Let $H_2(\alpha) := -\alpha\log_2\alpha - (1-\alpha)\log_2(1-\alpha)$ denote the binary entropy function.
+\item A randomized learner $A : (\cX \times \{0,1\})^n \to \cH$ is \emph{pure $\varepsilon$-DP} if
+\[
+\Prb[A(S) \in E] \;\le\; e^{\varepsilon}\Prb[A(S') \in E]
+\]
+for every measurable $E \subseteq \cH$ and all neighboring datasets $S, S'$. Let $\npure(\cC;\cH,\alpha)$ denote the minimum sample complexity of a pure $1$-DP $(\alpha,1/4)$-PAC learner outputting in $\cH$.
+\end{itemize}
+
+\begin{proposition}[LP Minimax Collapse, Sample Complexity, and Duality]
+\label{prop:lp-minimax}
+Let $\cC \subseteq \{0,1\}^{\cX}$, $\alpha \in (0, 1/2)$, and $\cH \in \{\{0,1\}^{\cX}, \cC\}$.
+\begin{enumerate}
+\item \textbf{Exact LP Collapse:} For every $\beta \in (0,1)$ (finite or infinite $\cC$),
+\[
+\ln\Cov_{\alpha}(\cC;\cH) - \ln\frac{1}{1-\beta}
+\;\le\; \PRDim_{\alpha,\beta}(\cC;\cH)
+\;\le\; \ln\!\left(\Cov_{\alpha}(\cC;\cH)\ln\frac{1}{\beta} + 1\right).
+\]
+For finite $\cC$, strong LP duality yields the dual packing formula
+\[
+\Cov_{\alpha}(\cC;\cH) \;=\; \sup_{\nu} \frac{1}{\max_{h \in \cH} \Prb_{(c,D)\sim\nu}[\err_{D,c}(h) \le \alpha]},
+\]
+where $\nu$ ranges over finitely supported distributions on $\cC \times \Delta(\Xeff)$.
+
+\item \textbf{Pure-DP Sample Complexity~\cite{BNS13,BNS19}:} For $\varepsilon = 1$ and $\beta = 1/4$,
+\[
+\ln\Cov_{\alpha}(\cC;\cH) - \ln\frac{4}{3}
+\;\le\; \npure(\cC;\cH,\alpha)
+\;\le\; O\!\left(\frac{\ln\Cov_{\alpha/2}(\cC;\cH) + 1}{\alpha}\right).
+\]
+
+\item \textbf{Convex-Hull Geometry of $\DRDim_{\alpha}$:} For finite $\cC$, a subset $\cH_0 \subseteq \cH$ is a deterministic $\alpha$-cover if and only if
+\[
+\cC \;\subseteq\; \conv(\cH_0) + [-\alpha,\alpha]^{\Xeff}.
+\]
+
+\item \textbf{One-Way Communication Equivalence~\cite{FX14}:} For finite $\cC$, improper learning ($\cH = \{0,1\}^{\cX}$), and any constant $\alpha \in (0,1/2)$,
+\[
+\PRDim_{\alpha,1/4}(\cC) \;=\; \Theta_{\alpha}\big(\Rone(\EVAL_{\cC})\big).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\proofstep{Part (1): Exact LP collapse and duality}
+Let $M := \Cov_{\alpha}(\cC;\cH) \ge 1$. To prove the upper bound on $\PRDim_{\alpha,\beta}$, fix any $\epsilon > 0$ and choose $\mu \in \Delta(\cH)$ satisfying
+\[
+\inf_{c,D} \mu\big(B_{\alpha}(c,D;\cH)\big) \;\ge\; (M+\epsilon)^{-1}.
+\]
+Form a random subset $\cH_0$ by drawing $m := \lceil (M+\epsilon)\ln(1/\beta)\rceil$ i.i.d.\ samples from $\mu$.
+
+Each pair $(c,D)$ is missed by $\cH_0$ with probability at most
+\[
+\big(1 - (M+\epsilon)^{-1}\big)^m \;\le\; e^{-m/(M+\epsilon)} \;\le\; \beta.
+\]
+Therefore $\PRDim_{\alpha,\beta}(\cC;\cH) \le \ln m \le \ln\big((M+\epsilon)\ln(1/\beta)+1\big)$. Letting $\epsilon \downarrow 0$ gives the upper bound.
+
+For the reverse inequality, suppose $\cP$ is a distribution over subsets $\cH_0$ of size at most $e^k$ that hits every ball with probability at least $1-\beta$. Sampling $\cH_0 \sim \cP$ and then $h \sim \Unif(\cH_0)$ defines a measure $\mu \in \Delta(\cH)$ with
+\[
+\mu\big(B_{\alpha}(c,D;\cH)\big) \;\ge\; (1-\beta)\,e^{-k}
+\qquad \forall (c,D).
+\]
+Taking reciprocals and logarithms gives $\ln M \le k + \ln\frac{1}{1-\beta}$.
+
+Finally, when $\cC$ is finite, both $\Xeff$ and $\cH$ are finite, so the family $\cB$ of all balls $B_{\alpha}(c,D;\cH)$ is finite. Applying Von Neumann's minimax theorem to the finite two-player zero-sum game $(\cH, \cB)$ with payoff $\ind[h \in B]$ yields
+\[
+\max_{\mu \in \Delta(\cH)} \min_{B \in \cB} \mu(B)
+\;=\; \min_{\nu \in \Delta(\cB)} \max_{h \in \cH} \Prb_{B \sim \nu}[h \in B],
+\]
+whose reciprocal is the dual packing formula.
+
+\proofstep{Part (2): Pure-DP sample complexity}
+Let $A$ be any pure $1$-DP $(\alpha,1/4)$-PAC learner using $n$ samples. Fix an arbitrary dataset $S_0$ of size $n$ and set $\mu := \mathrm{law}(A(S_0)) \in \Delta(\cH)$.
+
+By group privacy over all $n$ coordinates, every $(c,D)$ satisfies
+\[
+\mu\big(B_{\alpha}(c,D;\cH)\big)
+\;\ge\; e^{-n}\Prb_{S \sim (D,c)^n}\!\big[A(S) \in B_{\alpha}(c,D;\cH)\big]
+\;\ge\; \frac{3}{4}e^{-n}.
+\]
+Hence $n \ge \ln\Cov_{\alpha}(\cC;\cH) - \ln(4/3)$. The upper bound follows from~\cite[Theorem~3.14]{BNS19} combined with Part~(1).
+
+\proofstep{Part (3): Convex-hull geometry of $\DRDim_{\alpha}$}
+Fix $c \in \cC$ and apply Von Neumann's minimax theorem to the finite game $(\cH_0, \Xeff)$ with payoff $\ind[h(x) \neq c(x)]$:
+\[
+\max_{D \in \Delta(\Xeff)} \min_{h \in \cH_0} \err_{D,c}(h)
+\;=\; \min_{p \in \Delta(\cH_0)} \max_{x \in \Xeff} \Prb_{h \sim p}[h(x) \neq c(x)].
+\]
+Because $c$ and $h$ are Boolean-valued, we have
+\[
+\Prb_{h \sim p}[h(x) \neq c(x)] \;=\; \left|c(x) - \sum_{h \in \cH_0} p_h h(x)\right|.
+\]
+Thus the minimax value is at most $\alpha$ if and only if $c \in \conv(\cH_0) + [-\alpha,\alpha]^{\Xeff}$.
+
+\proofstep{Part (4): One-way communication equivalence}
+This equivalence is established in~\cite{FX14}; a self-contained proof via Part~(1) is included in Appendix~\ref{app:sharp-parseval}.
+\end{proof}
+
+%==============================================================================
+\section{Proper vs.\ Improper Pure-DP Learning}
+\label{sec:proper}
+%==============================================================================
+
+The entire separation between proper and improper pure-DP learning flows from a single geometric observation. Any fractional cover separates every pair of effective points in $L_1$, and for a \emph{proper} cover $\mu \in \Delta(\cC)$, the separating functions live in the dual class $\cC^*$, whose metric entropy is governed by $\VC(\cC^*)$.
+
+\subsection{Dual-VC Packing and the Rademacher--Parseval Bound}
+
+\begin{lemma}[Pairwise Column Separation]
+\label{lem:col-sep}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be any (finite or infinite) concept class and $\alpha \in (0, 1/2)$. If $\mu \in \Delta(\cC)$ satisfies $\mu(B_{\alpha}(c,D;\cC)) \ge \delta > 0$ for all $c \in \cC$ and $D \in \Delta(\cX)$, then for every pair of distinct effective points $x_1 \neq x_2 \in \Xeff$,
+\[
+\Prb_{c' \sim \mu}\big[c'(x_1) \neq c'(x_2)\big] \;\ge\; \delta.
+\]
+\end{lemma}
+
+\begin{proof}
+Because $x_1 \neq x_2 \in \Xeff$, some concept $c \in \cC$ satisfies $c(x_1) \neq c(x_2)$. Set
+\[
+D \;:=\; \frac{1}{2}\delta_{x_1} + \frac{1}{2}\delta_{x_2}.
+\]
+Any concept $c' \in \cC$ with $c'(x_1) = c'(x_2)$ disagrees with $c$ on exactly one of $\{x_1,x_2\}$, so $\err_{D,c}(c') = \frac{1}{2} > \alpha$.
+
+Consequently, every concept in the $\alpha$-error ball must separate $x_1$ and $x_2$:
+\[
+B_{\alpha}(c,D;\cC) \;\subseteq\; \big\{c' \in \cC : c'(x_1) \neq c'(x_2)\big\}.
+\]
+Taking $\mu$-measure yields $\Prb_{c' \sim \mu}[c'(x_1) \neq c'(x_2)] \ge \mu(B_{\alpha}(c,D;\cC)) \ge \delta$.
+\end{proof}
+
+\begin{theorem}[Universal Dual-VC Lower Bound on Proper Pure-DP]
+\label{thm:dual-vc}
+For every concept class $\cC$ with $d = \VC(\cC) \ge 1$, $d^* = \VC(\cC^*) \ge 1$, and every $\alpha \in (0, 1/2)$,
+\begin{align*}
+\ln\Cov_{\alpha}^{\prop}(\cC) &\;\ge\; \frac{\ln|\Xeff|}{d^*} - (2 + 2\ln 2), \\
+\ln\Cov_{\alpha}^{\prop}(\cC) &\;\ge\; \frac{\ln|\cC|}{d\cdot d^*} - (3 + 2\ln 2).
+\end{align*}
+The sole excluded nontrivial class is $d^* = 0$ (namely $\cC = \{\mathbf{0}, \mathbf{1}\}$, $|\Xeff| = 1$, where $\ln\Cov_{\alpha}^{\prop}(\cC) = \ln 2$).
+\end{theorem}
+
+\begin{proof}
+Assume $k' := \ln\Cov_{\alpha}^{\prop}(\cC) < \infty$, since otherwise both bounds are trivial.
+
+\proofstep{Step 1: Bounding $|\Xeff|$ via Haussler's packing lemma}
+Because the infimum defining $\Cov_{\alpha}^{\prop}(\cC)$ need not be attained when $\cC$ is infinite, fix any $\epsilon > 0$ and pick $\mu \in \Delta(\cC)$ such that
+\[
+\mu\big(B_{\alpha}(c,D;\cC)\big) \;\ge\; \delta \;:=\; e^{-(k'+\epsilon)}
+\qquad \forall (c,D).
+\]
+Let $F \subseteq \Xeff$ be any finite subset, viewed as dual functions $f_x(c) = c(x)$ on $\cC$. Pushing $\mu$ forward onto the at most $2^{|F|}$ equivalence classes of $\cC$ induced by $F$ preserves all $L_1(\mu)$ distances on $F$ and preserves the dual VC dimension bound $\le d^*$.
+
+By Lemma~\ref{lem:col-sep}, $F$ is $\delta$-separated in $L_1(\mu)$. Haussler's Packing Lemma~\cite[Theorem~1]{Haussler95} therefore gives
+\[
+|F| \;\le\; e(d^* + 1)\left(\frac{2e}{\delta}\right)^{d^*}
+\;=\; e(d^* + 1)\big(2e\cdot e^{k'+\epsilon}\big)^{d^*}.
+\]
+Because this bound holds uniformly over all finite $F \subseteq \Xeff$, the set $\Xeff$ is finite and obeys the same bound. Letting $\epsilon \downarrow 0$ and taking logarithms gives
+\[
+\ln|\Xeff| \;\le\; 1 + \ln(d^* + 1) + d^*(1 + \ln 2 + k').
+\]
+Since $x \mapsto \frac{1+\ln(x+1)}{x}$ is decreasing on $[1,\infty)$, we have $\frac{1+\ln(d^*+1)}{d^*} \le 1 + \ln 2$ for all $d^* \ge 1$. Substituting this into the inequality above yields
+\[
+\ln|\Xeff| \;\le\; d^*(k' + 2 + 2\ln 2),
+\]
+which rearranges to the first claimed lower bound.
+
+\proofstep{Step 2: Passing from $|\Xeff|$ to $|\cC|$ via Sauer--Shelah}
+Since $|\Xeff| \ge d \ge 1$, the Sauer--Shelah lemma gives $|\cC| \le (e|\Xeff|/d)^d$. Taking logarithms and applying Step~1 yields
+\begin{align*}
+\ln|\cC| &\;\le\; d\big(\ln|\Xeff| + 1 - \ln d\big) \\
+&\;\le\; d\big(d^*(k' + 2 + 2\ln 2) + 1\big) \\
+&\;\le\; d\cdot d^*(k' + 3 + 2\ln 2),
+\end{align*}
+completing the proof.
+\end{proof}
+
+Theorem~\ref{thm:dual-vc} forces $\Omega(\log|\Xeff|)$ proper pure-DP samples on every bounded-dual-VC class (points, thresholds, halfspaces, balls, boxes, and projective planes). To eliminate $d^*$ without paying Assouad's exponential bound $d^* < 2^{d+1}$, we next bound $d^*$ directly via Parseval's identity on the Boolean cube.
+
+\begin{lemma}[Direct Rademacher--Parseval Bound on Dual VC Dimension]
+\label{lem:parseval-dual-vc}
+For every concept class $\cC \subseteq \{0,1\}^{\cX}$ (finite or infinite), every hypothesis space $\cH \subseteq \{0,1\}^{\cX}$, and every $\alpha \in (0, 1/2)$ with $k' := \ln\Cov_{\alpha}(\cC;\cH) < \infty$,
+\[
+\VC(\cC^*) \;\le\; \frac{e^{k'}}{(1 - 2\alpha)^2}.
+\]
+(Appendix~\ref{app:sharp-parseval} sharpens $(1-2\alpha)^{-2}$ to $\kappa(\alpha) = 1$ for $\alpha < 1/4$ and $\kappa(\alpha) = \frac{3}{4(1-2\alpha)^2}$ for $\alpha \ge 1/4$.)
+\end{lemma}
+
+\begin{proof}
+Suppose $c_1,\dots,c_m \in \cC$ are shattered by $\cX$. For each sign vector $z \in \{-1,+1\}^m$, pick a domain point $x_z \in \cX$ satisfying
+\[
+1 - 2c_i(x_z) \;=\; z_i \qquad \forall i \in [m].
+\]
+These $2^m$ points are necessarily distinct; let $D := \Unif(\{x_z : z \in \{-1,+1\}^m\}) \in \Delta(\cX)$.
+
+\proofstep{Pointwise Parseval bound on ball membership}
+Fix any hypothesis $h \in \cH$ and define $f_h : \{-1,+1\}^m \to \{-1,+1\}$ by $f_h(z) := 1 - 2h(x_z)$. Under $z \sim \Unif(\{-1,+1\}^m)$, the degree-$1$ Fourier coefficient of $f_h$ at coordinate $i \in [m]$ is
+\[
+\widehat{f_h}(\{i\}) \;:=\; \E_{z}\big[f_h(z)\,z_i\big] \;=\; 1 - 2\,\err_{D,c_i}(h).
+\]
+Whenever $h \in B_{\alpha}(c_i, D; \cH)$, we have $\widehat{f_h}(\{i\}) \ge 1 - 2\alpha$. Applying Parseval's identity to $f_h$ yields
+\[
+(1-2\alpha)^2 \sum_{i=1}^m \ind\big[h \in B_{\alpha}(c_i, D; \cH)\big]
+\;\le\; \sum_{i=1}^m \widehat{f_h}(\{i\})^2
+\;\le\; \E_z\big[f_h(z)^2\big] \;=\; 1.
+\]
+
+\proofstep{Averaging over an almost-optimal cover}
+Because the infimum defining $\Cov_{\alpha}$ may not be attained when $\cC$ is infinite, fix any $\epsilon > 0$ and pick $\mu \in \Delta(\cH)$ satisfying $\mu(B_{\alpha}(c,D';\cH)) \ge e^{-(k'+\epsilon)}$ for all $(c,D')$.
+
+Each ball $B_{\alpha}(c_i, D; \cH)$ depends only on the finite set $\{x_z\}$ and is therefore measurable. Integrating the pointwise bound above over $h \sim \mu$ gives
+\[
+m\,e^{-(k'+\epsilon)} \;\le\; \sum_{i=1}^m \mu\big(B_{\alpha}(c_i, D; \cH)\big) \;\le\; \frac{1}{(1-2\alpha)^2}.
+\]
+Letting $\epsilon \downarrow 0$ yields $m \le (1-2\alpha)^{-2}e^{k'}$. Since $m$ was arbitrary, $\VC(\cC^*) \le (1-2\alpha)^{-2}e^{k'}$.
+\end{proof}
+
+\subsection{Universal Double-Logarithmic Floor and Infinite-Class Dichotomy}
+
+\begin{theorem}[Universal Double-Logarithmic Floor and Infinite-Class Dichotomy]
+\label{thm:double-log-floor}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be any concept class with distinct concepts, let $\alpha \in (0, 1/2)$, and define
+\[
+\widetilde{C}_{\alpha} \;:=\; \ln\frac{1}{(1-2\alpha)^2\big(1-H_2(\alpha)\big)\ln 2} \;>\; 0.
+\]
+\begin{enumerate}
+\item \textbf{Universal Floor (Exact Leading Constant $1$):} For $|\cC| \ge 3$ (and $\ln\Cov_{\alpha}^{\prop}(\cC) = \ln 2$ for $|\cC| = 2$),
+\begin{align*}
+\ln\Cov_{\alpha}^{\prop}(\cC) &\;\ge\; \ln\ln|\cC| - 2\ln\big(\ln\ln|\cC| + 2.2\big) - \widetilde{C}_{\alpha} \\
+&\;=\; \ln\ln|\cC| - 2\ln\ln\ln|\cC| - O_{\alpha}(1).
+\end{align*}
+Moreover, whenever $|\Xeff| \ge 3$,
+\[
+\ln\Cov_{\alpha}^{\prop}(\cC) \;\ge\; \ln\ln|\Xeff| - \ln\big(\ln\ln|\Xeff| + 2 + 2\ln 2\big) - 2\ln\frac{1}{1-2\alpha}.
+\]
+(Appendix~\ref{app:sharp-parseval} replaces $(1-2\alpha)^{-2}$ by $\kappa(\alpha)$, eliminating the $2\ln\frac{1}{1-2\alpha}$ term completely for $\alpha < 1/4$.)
+
+\item \textbf{Complete Infinite-Class Dichotomy:} A concept class $\cC$ (countable or uncountable) admits a proper pure $\varepsilon$-DP $(\alpha,\beta)$-PAC learner (for any $\alpha \in (0,1/2)$, $\beta \in (0,1)$, $\varepsilon > 0$) \emph{if and only if} $|\cC| < \infty$.
+
+\item \textbf{Leading-Order Sharpness:} For every $\alpha \in (0, 1/2)$, the augmented point classes $\cC_N = \POINT_N \cup \cH_1$ of Theorem~\ref{thm:phase-transition} satisfy $|\cC_N| = N + O_{\alpha}(\log N)$ and
+\[
+\ln\Cov_{\alpha}^{\prop}(\cC_N) \;=\; \ln\ln|\cC_N| + O_{\alpha}(1),
+\]
+matching Part~(1) to leading constant~$1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\proofstep{Part (1), Step 1: Primal VC bound}
+Since $|\cC| \ge 3$, not all concepts are constant, so $d = \VC(\cC) \ge 1$ and $d^* = \VC(\cC^*) \ge 1$. Assume $k' := \ln\Cov_{\alpha}^{\prop}(\cC) < \infty$.
+
+Let $S \subseteq \cX$ be shattered by $\cC$ with $|S| = d$, set $D := \Unif(S)$, and pick a concept $c_y \in \cC$ realizing each labeling $y \in \{0,1\}^d$. For any $\epsilon > 0$, choose $\mu \in \Delta(\cC)$ covering every ball with mass at least $e^{-(k'+\epsilon)}$.
+
+Each hypothesis $h \in \cC$ belongs to at most $\sum_{j=0}^{\lfloor \alpha d \rfloor}\binom{d}{j} \le 2^{H_2(\alpha)d}$ balls $B_{\alpha}(c_y, D; \cC)$. Integrating this bound over $h \sim \mu$ yields
+\[
+2^d\,e^{-(k'+\epsilon)} \;\le\; \sum_{y \in \{0,1\}^d} \mu\big(B_{\alpha}(c_y, D; \cC)\big) \;\le\; 2^{H_2(\alpha)d}.
+\]
+Letting $\epsilon \downarrow 0$ and taking logarithms gives the primal VC bound
+\begin{equation}
+\label{eq:primal-vc}
+d \;\le\; \frac{k'}{\big(1 - H_2(\alpha)\big)\ln 2}.
+\end{equation}
+
+\proofstep{Part (1), Step 2: Combining dual VC, Parseval, and primal VC}
+Substituting Lemma~\ref{lem:parseval-dual-vc} ($d^* \le (1-2\alpha)^{-2}e^{k'}$) and~\eqref{eq:primal-vc} into Theorem~\ref{thm:dual-vc} yields the size bounds
+\begin{equation}
+\label{eq:size-bounds}
+\begin{aligned}
+\ln|\Xeff| &\;\le\; \frac{k' + 2 + 2\ln 2}{(1-2\alpha)^2}\,e^{k'}, \\[4pt]
+\ln|\cC| &\;\le\; \frac{k'(k' + 3 + 2\ln 2)}{(1-2\alpha)^2\big(1-H_2(\alpha)\big)\ln 2}\,e^{k'}.
+\end{aligned}
+\end{equation}
+By AM--GM, we have $k'(k' + 3 + 2\ln 2) \le \big(k' + \frac{3}{2} + \ln 2\big)^2 < (k' + 2.2)^2$. Setting $L := \ln\ln|\cC| > 0$ and taking logarithms of the second inequality in~\eqref{eq:size-bounds} gives
+\[
+L \;\le\; k' + 2\ln(k' + 2.2) + \widetilde{C}_{\alpha}.
+\]
+We now split into two cases:
+\begin{itemize}
+\item If $k' \ge L$, then $k' \ge L - 2\ln(L+2.2) - \widetilde{C}_{\alpha}$ holds immediately because $2\ln(L+2.2) + \widetilde{C}_{\alpha} > 0$.
+\item If $k' < L$, then $2\ln(k'+2.2) < 2\ln(L+2.2)$, so substituting into the display above again yields $k' \ge L - 2\ln(L+2.2) - \widetilde{C}_{\alpha}$.
+\end{itemize}
+The identical case split on $L_X := \ln\ln|\Xeff| > 0$ in the first inequality of~\eqref{eq:size-bounds} proves the $|\Xeff|$ bound.
+
+\proofstep{Part (2): Complete infinite-class dichotomy}
+If $|\cC| < \infty$, the Exponential Mechanism over $\cC$ is a proper pure $\varepsilon$-DP $(\alpha,\beta)$-PAC learner using $O\big(\frac{\ln|\cC| + \ln(1/\beta)}{\alpha\varepsilon}\big)$ samples.
+
+Conversely, suppose a proper pure $\varepsilon$-DP $(\alpha,\beta)$-PAC learner uses $n$ samples. Applying group privacy from a fixed dataset $S_0$ of size $n$ gives
+\[
+k' \;=\; \ln\Cov_{\alpha}^{\prop}(\cC) \;\le\; \varepsilon n + \ln\frac{1}{1-\beta} \;<\; \infty.
+\]
+Lemma~\ref{lem:parseval-dual-vc} and Theorem~\ref{thm:dual-vc} then force $d^* < \infty$, $|\Xeff| < \infty$, and therefore $|\cC| \le 2^{|\Xeff|} < \infty$.
+
+\proofstep{Part (3): Leading-order sharpness}
+This follows immediately from Theorem~\ref{thm:phase-transition}(1) below, applied with $\alpha_2 = \alpha$ and $\alpha_1 = \alpha/2$.
+\end{proof}
+
+By contrast, improper pure-DP learning \emph{does} succeed on infinite classes such as $\POINT_{\N}$, $\binom{\N}{k}$, and countably infinite forests (Lemma~\ref{lem:forests} and Appendix~\ref{app:arboricity})---but strictly information-theoretically, only over the uncountable hypothesis space $\{0,1\}^{\N}$.
+
+Bun, Nissim, Stemmer, and Vadhan~\cite[Theorem~7.2]{BNSV15} ruled out countable hypothesis spaces for $\POINT_{\N}$ at accuracy $(1/3,1/3)$. The following five-line proof extends their impossibility to \emph{every} infinite concept class and every nontrivial accuracy, and also recovers the countable-$\cC$ case of Theorem~\ref{thm:double-log-floor}(2).
+
+\begin{proposition}[Impossibility over Countable Hypothesis Spaces; Extending~{\cite[Theorem~7.2]{BNSV15}}]
+\label{prop:countable-hyp}
+If $\cC \subseteq \{0,1\}^{\cX}$ is infinite and $\cH \subseteq \{0,1\}^{\cX}$ is countable, then no pure $\varepsilon$-DP $(\alpha,\beta)$-PAC learner outputting in $\cH$ can learn $\cC$, for any $\alpha \in (0,1/2)$, $\beta \in (0,1)$, and $\varepsilon > 0$.
+\end{proposition}
+
+\begin{proof}
+Let $\mu \in \Delta(\cH)$ be the output distribution of such a learner on a fixed dataset $S_0$ of size $n$. Group privacy implies
+\[
+\mu\big(B_{\alpha}(c,D;\cH)\big) \;\ge\; \delta \;:=\; (1-\beta)\,e^{-\varepsilon n} \;>\; 0
+\qquad \forall (c,D).
+\]
+Because $\cH$ is countable, $\mu$ is purely atomic. Hence there exists a finite subset $\cH_0 \subseteq \cH$ with $\mu(\cH_0) > 1 - \delta$, which must therefore intersect every ball $B_{\alpha}(c,D;\cH)$.
+
+Now take any distinct effective points $x_1, x_2 \in \Xeff$, choose $c \in \cC$ with $c(x_1) \neq c(x_2)$, and set $D := \frac{1}{2}\delta_{x_1} + \frac{1}{2}\delta_{x_2}$. Every $h \in \cH$ with $h(x_1) = h(x_2)$ has $\err_{D,c}(h) = \frac{1}{2} > \alpha$, so some $h \in \cH_0$ must separate $x_1$ and $x_2$.
+
+It follows that $|\Xeff| \le 2^{|\cH_0|}$ and hence $|\cC| \le 2^{|\Xeff|} < \infty$, contradicting the assumption that $\cC$ is infinite.
+\end{proof}
+
+\subsection{Uniform \texorpdfstring{$(2+o(1))$}{(2+o(1))} Proper Derandomization and Accuracy Phase Transition}
+
+In improper learning, $\DRDim$ and $\PRDim$ can diverge sharply: on $\POINT_N$, $\DRDim(\POINT_N) = \Theta(\log\log N)$ whereas $\PRDim(\POINT_N) = O(1)$. For \emph{proper} learning, by contrast, the size bound~\eqref{eq:size-bounds} completely absorbs the Newman-style derandomization overhead~\cite{BNS19}.
+
+\begin{theorem}[Uniform $(2+o(1))$ Proper Derandomization]
+\label{thm:derand}
+For every finite concept class $\cC$, every $\alpha \in (0,1/2)$, and every accuracy slack $\eta \in (0, \frac{1}{2}-\alpha)$, letting $k' := \ln\Cov_{\alpha}^{\prop}(\cC)$,
+\[
+\DRDim_{\alpha+\eta}^{\prop}(\cC) \;\le\; \big(2 + o(1)\big)\,k' + O_{\alpha}\!\left(\ln\frac{1}{\eta}\right).
+\]
+(Appendix~\ref{app:sharp-parseval} establishes the explicit non-asymptotic bound $2k' + 2\ln(k'+2.6) + C_{\alpha} + 2\ln\frac{1}{\eta} + \ln\ln\frac{2}{\eta} + 1.1$.)
+
+By Proposition~\ref{prop:lp-minimax}(2)--(3), $\ln\Cov_{\alpha}^{\prop}(\cC)$ is deterministically characterized up to factor $2+o(1)$ and slack $\eta > 0$ by the $\ell_{\infty}$-convex-hull cover number
+\[
+\min\Big\{\ln|\cH_0| : \cH_0 \subseteq \cC,\; \cC \subseteq \conv(\cH_0) + [-(\alpha+\eta),\alpha+\eta]^{\Xeff}\Big\}.
+\]
+\end{theorem}
+
+\begin{proof}
+The case $|\cC| \le 2$ is trivial because $\DRDim_{\alpha+\eta}^{\prop}(\cC) \le \ln|\cC| = k'$. Assume therefore that $|\cC| \ge 3$, so $d, d^* \ge 1$ and $k' \ge \ln 2$.
+
+\proofstep{Step 1: Randomized cover with low expected error}
+Because $\cC$ is finite, some measure $\mu \in \Delta(\cC)$ attains $\inf_{c,D}\mu(B_{\alpha}(c,D;\cC)) = e^{-k'}$. Set
+\[
+m \;:=\; \left\lceil e^{k'}\ln\frac{2}{\eta}\right\rceil,
+\]
+and let $\cP$ be the distribution of a random subset $\cH_0 \subseteq \cC$ formed by $m$ i.i.d.\ draws from $\mu$.
+
+For every pair $(c,D)$, $\cH_0$ contains an $\alpha$-accurate concept with probability at least $1 - (1 - e^{-k'})^m \ge 1 - \eta/2$. Consequently,
+\[
+\E_{\cH_0 \sim \cP}\!\left[\min_{h \in \cH_0}\err_{D,c}(h)\right] \;\le\; \alpha + \frac{\eta}{2}
+\qquad \forall (c,D).
+\]
+
+\proofstep{Step 2: Minimax conversion to a pointwise randomized selector}
+Fix a concept $c \in \cC$ and consider the finite two-player zero-sum game in which Alice picks a choice function $f : \supp(\cP) \to \cC$ with $f(\cH_0) \in \cH_0$, Bob picks a point $x \in \Xeff$, and the payoff is $\E_{\cH_0 \sim \cP}[\ind[f(\cH_0)(x) \neq c(x)]]$.
+
+Against every mixed strategy $D \in \Delta(\Xeff)$ of Bob, Alice's best response achieves payoff at most $\alpha + \eta/2$ by Step~1. By Von Neumann's minimax theorem, Alice has a mixed strategy---equivalently, a randomized selector $\{q_{c,\cH_0} \in \Delta(\cH_0)\}_{\cH_0 \in \supp(\cP)}$---such that
+\[
+\E_{\cH_0 \sim \cP}\!\left[\Prb_{h \sim q_{c,\cH_0}}\big[h(x) \neq c(x)\big]\right] \;\le\; \alpha + \frac{\eta}{2}
+\qquad \forall x \in \Xeff.
+\]
+
+\proofstep{Step 3: Independent repetition and Hoeffding union bound}
+Set
+\[
+T \;:=\; \left\lceil \frac{2}{\eta^2}\ln\big(|\cC|\cdot|\Xeff| + 1\big)\right\rceil,
+\]
+draw $T$ i.i.d.\ copies $\cH_1,\dots,\cH_T \sim \cP$, and form $\cH_{\mathrm{det}} := \bigcup_{t=1}^T \cH_t \subseteq \cC$.
+
+For each fixed pair $(c,x) \in \cC \times \Xeff$, define the independent $[0,1]$-valued random variables
+\[
+Z_t(c,x) \;:=\; \Prb_{h \sim q_{c,\cH_t}}\big[h(x) \neq c(x)\big]
+\qquad (t = 1,\dots,T),
+\]
+each having mean at most $\alpha + \eta/2$. Hoeffding's inequality gives
+\[
+\Prb\!\left[\frac{1}{T}\sum_{t=1}^T Z_t(c,x) > \alpha + \eta\right]
+\;\le\; \exp\!\left(-\frac{T\eta^2}{2}\right)
+\;\le\; \frac{1}{|\cC|\cdot|\Xeff| + 1}.
+\]
+By a union bound over all $|\cC|\cdot|\Xeff|$ pairs $(c,x)$, some realization satisfies $\frac{1}{T}\sum_{t=1}^T Z_t(c,x) \le \alpha + \eta$ simultaneously for all $(c,x)$. Averaging over $x \sim D$ shows that for every $(c,D)$, some $h \in \cH_{\mathrm{det}}$ satisfies $\err_{D,c}(h) \le \alpha + \eta$.
+
+\proofstep{Step 4: Absorbing the derandomization overhead via~\eqref{eq:size-bounds}}
+The deterministic cover has log-size $\ln|\cH_{\mathrm{det}}| \le \ln m + \ln T$, where
+\begin{align*}
+\ln m &\;=\; k' + \ln\ln\frac{2}{\eta} + O(1), \\
+\ln T &\;=\; \ln\ln\big(|\cC|\cdot|\Xeff| + 1\big) + 2\ln\frac{1}{\eta} + O(1).
+\end{align*}
+By the size bounds~\eqref{eq:size-bounds}, we have $\ln(|\cC|\cdot|\Xeff| + 1) \le O_{\alpha}(1)\cdot(k' + 3)^2 e^{k'}$. Taking logarithms gives
+\[
+\ln\ln\big(|\cC|\cdot|\Xeff| + 1\big) \;\le\; k' + 2\ln(k'+3) + O_{\alpha}(1).
+\]
+Adding $\ln m$ and $\ln T$, and absorbing $O_{\alpha}(1)$ into $O_{\alpha}(\ln(1/\eta))$ since $\eta < 1/2$, we conclude that
+\[
+\DRDim_{\alpha+\eta}^{\prop}(\cC) \;\le\; \big(2 + o(1)\big)\,k' + O_{\alpha}\!\left(\ln\frac{1}{\eta}\right). \qedhere
+\]
+\end{proof}
+
+Quantitatively strengthening~\cite[Section~6.2]{BNS19}, the next theorem shows that accuracy boosting fails exponentially in proper pure-DP learning and that Theorem~\ref{thm:double-log-floor}(1) is tight to leading constant~$1$.
+
+\begin{theorem}[Exponential Accuracy-Threshold Phase Transition]
+\label{thm:phase-transition}
+For every $0 < \alpha_1 < \alpha_2 < 1/2$, there exists a family of concept classes $\{\cC_N\}_{N \ge N_0}$ on domain $[N]$ with $|\cC_N| = N + O_{\alpha_1,\alpha_2}(\log N)$ such that, writing $\alpha' := \frac{\alpha_1 + \alpha_2}{2}$:
+\begin{enumerate}
+\item \textbf{Pinned to $\ln\ln|\cC_N| + O(1)$ at $\alpha_2$:} The class $\cC_N = \POINT_N \cup \cH_1$ satisfies
+\begin{align*}
+\ln(|\cH_1| - 1) &\;\le\; \ln\Cov_{\alpha_2}^{\prop}(\cC_N) \\
+&\;\le\; \DRDim_{\alpha'}^{\prop}(\cC_N) \;\le\; \ln|\cH_1| \;=\; \ln\ln|\cC_N| + O_{\alpha_1,\alpha_2}(1),
+\end{align*}
+and $\npure^{\prop}(\cC_N; \alpha_2) = \Theta_{\alpha_1,\alpha_2}(\log\log N)$.
+
+\item \textbf{Exponential jump at $\alpha_1$:} $\ln\Cov_{\alpha_1}^{\prop}(\cC_N) \ge \ln N$, so $\npure^{\prop}(\cC_N; \alpha_1) = \Omega(\log N)$.
+\end{enumerate}
+Hence no $\alpha$-independent parameter can characterize proper pure-DP sample complexity up to polynomial factors across constant accuracies.
+\end{theorem}
+
+\begin{proof}[Proof idea (complete proof in Appendix~\ref{app:phase-transition})]
+Choose a density $p \in \big(\frac{\alpha_1}{1-\alpha_1}, \frac{\alpha'}{1-\alpha'}\big)$ and let $\cH_1 = \{\mathbf{0}, h_1,\dots,h_T\}$ consist of $\mathbf{0}$ together with $T = \Theta_{\alpha_1,\alpha_2}(\log N)$ independent uniform indicator vectors of Hamming weight $w = \lceil pN \rceil$.
+
+To see that $\cH_1$ is a deterministic proper $\alpha'$-cover of size $O(\log N)$, consider any point function $1_a$ and distribution $D$. If $D(a) \le \alpha'$, then $\mathbf{0}$ achieves error at most $\alpha'$. If $D(a) > \alpha'$, averaging over $\{h_t : h_t(a) = 1\}$ incurs expected error
+\[
+\approx (1 - D(a))\,p \;<\; (1 - \alpha')\,p \;<\; \alpha'.
+\]
+
+Meanwhile, the vectors $h_t$ are pairwise isolated at error $\alpha_2$, forcing $\ln\Cov_{\alpha_2}^{\prop}(\cC_N) \ge \ln T$. Conversely, on the hard distribution
+\[
+D_a \;:=\; (\alpha_1+\epsilon)\delta_a + (1-\alpha_1-\epsilon)\Unif([N]\setminus\{a\}),
+\]
+every $h_t$ with $h_t(a)=1$ incurs error $\approx (1-\alpha_1-\epsilon)p > \alpha_1$. This isolates every point function $1_a$ at error $\alpha_1$, forcing $\ln\Cov_{\alpha_1}^{\prop}(\cC_N) \ge \ln N$.
+\end{proof}
+
+%==============================================================================
+\section{Complemented Forests, Expanders, and Locality Barriers}
+\label{sec:barriers}
+%==============================================================================
+
+While Section~\ref{sec:proper} clarifies proper vs.\ improper pure-DP learning, finding a combinatorial dimension polynomially equivalent to improper $\PRDim(\cC)$ remains open~\cite{AMSY24}. We now prove that any such characterization must be inherently \emph{global} and \emph{non-local}.
+
+\subsection{Complemented Forests vs.\ High-Girth Expanders}
+
+\begin{lemma}[Complemented Forests Have $O(1)$ Complexity; Refining~\cite{EHK22,HWZ22}]
+\label{lem:forests}
+Let $G = (\cC, \cX, E)$ be any (finite or countably infinite) bipartite forest, and let $M \in \{0,1\}^{\cC \times \cX}$ arise from its incidence matrix by arbitrary row and column complementations:
+\[
+M_{c,x} \;=\; \ind[(c,x) \in E] \oplus r_c \oplus s_x.
+\]
+Then
+\begin{align*}
+\ln\Cov_{1/4}(M) &\;\le\; \ln\frac{29282}{37} \;<\; 6.68, \\
+\PRDim_{1/4,1/4}(M) &\;\le\; \ln 1098 \;=:\; C_0 \;<\; 7.01.
+\end{align*}
+(Appendix~\ref{app:arboricity} gives the $11$-bit $\Rone_{1/16}(M)$ sketch and generalizes this to arbitrary arboricity $a \ge 1$.)
+\end{lemma}
+
+\begin{proof}
+\proofstep{Step 1: Component rooting and parent characterization}
+Root each connected component of $G$ at an arbitrary vertex. Then every concept $c \in \cC$ has a unique parent $p(c) \in \cX \cup \{\bot_1\}$ and every point $x \in \cX$ has a unique parent $p(x) \in \cC \cup \{\bot_2\}$, satisfying
+\[
+(c,x) \in E \;\iff\; \big(x = p(c)\big) \;\vee\; \big(c = p(x)\big).
+\]
+
+\proofstep{Step 2: Hash-based hypothesis family}
+Set $m := 11$, and draw independent uniform hash maps $h_1 : \cX \cup \{\bot_1\} \to [m]$ and $h_2 : \cC \cup \{\bot_2\} \to [m]$ under the product measure. For each tuple $(u,v,r) \in [m]^2 \times \{0,1\}$, define the hypothesis
+\[
+h_{h_1,h_2,u,v,r}(x) \;:=\; \ind\big[u = h_1(x) \;\vee\; \big(p(x) \neq \bot_2 \wedge v = h_2(p(x))\big)\big] \oplus r \oplus s_x.
+\]
+
+\proofstep{Step 3: Expected error and covering mass}
+Fix any concept $c \in \cC$ and consider its true tuple $(u_c, v_c, r_c) := (h_1(p(c)), h_2(c), r_c)$. If $(c,x) \in E$, the indicator evaluates to $1$ with probability~$1$. If $(c,x) \notin E$, then $p(c) \neq x$ and $p(x) \neq c$, so the indicator errs with probability at most
+\[
+1 - \left(1 - \frac{1}{m}\right)^2 \;=\; \frac{21}{121}.
+\]
+
+For any distribution $D \in \Delta(\cX)$, Tonelli's theorem gives $\E_{h_1,h_2}[\err_{D,c}(h_{h_1,h_2,u_c,v_c,r_c})] \le \frac{21}{121}$. By Markov's inequality,
+\[
+\Prb_{h_1,h_2}\!\left[\err_{D,c}\big(h_{h_1,h_2,u_c,v_c,r_c}\big) \le \frac{1}{4}\right]
+\;\ge\; 1 - \frac{84}{121} \;=\; \frac{37}{121}.
+\]
+Sampling $(h_1,h_2)$ uniformly and $(u,v,r) \sim \Unif([11]^2 \times \{0,1\})$ independently defines a measure $\mu \in \Delta(\{0,1\}^{\cX})$ satisfying
+\[
+\mu\big(B_{1/4}(c,D)\big) \;\ge\; \frac{1}{2\cdot 11^2}\cdot\frac{37}{121} \;=\; \frac{37}{29282}.
+\]
+Thus $\Cov_{1/4}(M) \le \frac{29282}{37}$, and Proposition~\ref{prop:lp-minimax}(1) gives
+\[
+\PRDim_{1/4,1/4}(M) \;\le\; \ln\left\lceil \frac{29282}{37}\ln 4\right\rceil \;=\; \ln 1098 \;=\; C_0. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[High-Girth Expanders Have Unbounded Complexity]
+\label{thm:high-girth}
+For every integer $g \ge 4$ and threshold $B > 0$, there exists a finite bipartite $d$-regular concept class $G_{N,d} = (\cC, \cX, E)$ ($|\cC| = |\cX| = N$, $d \ge 3$, distinct rows) with $\girth(G_{N,d}) > g$ and
+\[
+\ln\Cov_{1/4}(G_{N,d}) \;\ge\; \ln\!\left(\frac{d}{48}\right),
+\qquad
+\PRDim_{1/4,1/4}(G_{N,d}) \;\ge\; \ln\!\left(\frac{d}{64}\right) \;>\; B.
+\]
+Taking $d = 2^{\Theta(\sqrt{\log N})}$ achieves simultaneously
+\[
+\girth(G_{N,d}) \;=\; \Omega(\sqrt{\log N})
+\qquad\text{and}\qquad
+\PRDim_{1/4,1/4}(G_{N,d}) \;=\; \Omega(\sqrt{\log N}).
+\]
+(Appendix~\ref{app:prob-expander} gives a self-contained probabilistic alteration proof without algebraic Ramanujan graphs.)
+\end{theorem}
+
+\begin{proof}
+\proofstep{Step 1: Choice of bipartite Ramanujan graph}
+Pick a prime $p \equiv 1 \pmod 4$ large enough that $d := p + 1$ satisfies $\ln(d/64) > B$. By quadratic reciprocity, any prime $q \equiv 1 \pmod 4$ that is a quadratic non-residue modulo $p$ satisfies $\big(\frac{p}{q}\big) = \big(\frac{q}{p}\big) = -1$. By the Chinese Remainder Theorem and Dirichlet's theorem, arbitrarily large such primes $q$ exist.
+
+The Lubotzky--Phillips--Sarnak bipartite $d$-regular Ramanujan graph $G_{N,d} = X^{p,q}$~\cite{LPS88} on $\mathrm{PGL}(2,q)$ has bipartition sizes $N = \frac{1}{2}q(q^2-1)$ and biadjacency matrix $A \in \{0,1\}^{N \times N}$ satisfying
+\[
+\sigma_2(A) \;\le\; 2\sqrt{d-1}
+\qquad\text{and}\qquad
+\girth(G_{N,d}) \;\ge\; 4\log_p q - \log_p 4.
+\]
+Choose $q$ large enough that $\girth(G_{N,d}) > g$ and $N \ge 4d$. Because $d \ge 3$ and $\girth(G_{N,d}) > 4$, no two concepts share more than one neighbor, so all $N$ concept rows are distinct.
+
+\proofstep{Step 2: Hard test distributions and degree lower bound}
+For each concept $c \in \cC$, define the distribution
+\[
+D_c \;:=\; \frac{1}{2}\Unif(N(c)) + \frac{1}{2}\Unif(\cX).
+\]
+Fix any hypothesis $h \in \{0,1\}^N$, let $S := h^{-1}(1)$ with $s := |S|$, and let $L := \{c \in \cC : \err_{D_c,c}(h) \le 1/4\}$ with $\ell := |L|$.
+
+Every concept $c \in L$ satisfies
+\[
+\frac{1}{2}\!\left(1 - \frac{|N(c)\cap S|}{d}\right) + \frac{1}{2}\frac{s - d}{N} \;\le\; \frac{1}{4},
+\]
+which rearranges to
+\[
+|N(c)\cap S| \;\ge\; d\!\left(\frac{1}{2} + \frac{s - d}{N}\right).
+\]
+If $s > \frac{N}{2} + d$, this forces $|N(c)\cap S| > d$, which is impossible, so $\ell = 0$.
+
+\proofstep{Step 3: Upper bound on $|L|$ via the bipartite Expander Mixing Lemma}
+Assume now that $s \le \frac{N}{2} + d \le \frac{3N}{4}$ (using $N \ge 4d$). Summing the degree lower bound over all $c \in L$ yields
+\[
+e(L,S) - \frac{d}{N}\ell s \;\ge\; d\!\left(\frac{1}{2} - \frac{d}{N}\right)\ell \;\ge\; \frac{d}{4}\ell.
+\]
+On the other hand, decompose $\ind_L = \frac{\ell}{N}\mathbf{1} + u$ and $\ind_S = \frac{s}{N}\mathbf{1} + v$ with $u, v \perp \mathbf{1}$. The bipartite Expander Mixing Lemma then gives
+\begin{align*}
+\left|e(L,S) - \frac{d}{N}\ell s\right| &\;=\; |u^{\top} A v| \\
+&\;\le\; \sigma_2(A)\|u\|_2\|v\|_2 \\
+&\;\le\; 2\sqrt{d-1}\sqrt{\ell\cdot\frac{3N}{4}} \;<\; \sqrt{3dN\ell}.
+\end{align*}
+Combining the lower and upper bounds yields $\frac{d}{4}\ell < \sqrt{3dN\ell}$, whence $\ell < \frac{48N}{d}$.
+
+\proofstep{Step 4: Dual packing lower bound}
+Applying Proposition~\ref{prop:lp-minimax}(1) with $\nu = \Unif(\{(c, D_c) : c \in \cC\})$ gives $\ln\Cov_{1/4}(G_{N,d}) \ge \ln(d/48)$ and
+\[
+\PRDim_{1/4,1/4}(G_{N,d}) \;\ge\; \ln\!\left(\frac{d}{48}\right) - \ln\frac{4}{3} \;=\; \ln\!\left(\frac{d}{64}\right) \;>\; B. \qedhere
+\]
+\end{proof}
+
+\subsection{Unconditional Locality and Shattering Barriers}
+
+We use two standard matrix containment relations:
+\begin{itemize}
+\item Write $A \le B$ (\emph{plain containment}) if $A$ is a submatrix of $B$ up to row and column permutations.
+\item Write $A \sqsubseteq B$ (\emph{complemented containment}) if $A$ is a submatrix of $B$ up to row/column permutations and arbitrary row/column complementations.
+\end{itemize}
+
+\begin{theorem}[No Finite Forbidden-Submatrix or Nested Finite-Family Shattering Characterization]
+\label{thm:no-forbidden}
+Let $C_0 := \ln 1098$ be the universal complemented-forest bound of Lemma~\ref{lem:forests}.
+\begin{enumerate}
+\item \textbf{No Finite Forbidden-Submatrix Characterization:} For any $k \ge C_0$, any finite $B \ge k$, and any finite set $\cF$ of finite Boolean matrices, it is impossible that for all finite concept classes $\cC$ (with distinct concepts),
+\[
+\PRDim_{1/4,1/4}(\cC) \le k
+\;\implies\; \cC \text{ avoids } \cF \text{ under } {\sqsubseteq}
+\;\implies\; \PRDim_{1/4,1/4}(\cC) \le B.
+\]
+(The same impossibility holds under plain containment ${\le}$.)
+
+\item \textbf{No Nested Finite-Family Shattering Dimension:} Let $\cW_1, \cW_2, \dots$ be any sequence of \emph{finite} families of finite Boolean matrices nested under plain containment: every $W' \in \cW_{m+1}$ satisfies $W \le W'$ for some $W \in \cW_m$. Define
+\[
+\mathrm{Dim}_{\cW}(\cC) \;:=\; \sup\big\{m \ge 1 : \exists W \in \cW_m,\; W \le M_{\cC}\big\}
+\qquad (\sup\emptyset = 0).
+\]
+Then there exist \emph{no} functions $f_1, f_2 : \N \to \R_{\ge 0}$ (with $f_1(\infty) := \infty$ and $f_1(m) \to \infty$ as $m \to \infty$) such that
+\[
+f_1\big(\mathrm{Dim}_{\cW}(\cC)\big) \;\le\; \PRDim_{1/4,1/4}(\cC) \;\le\; f_2\big(\mathrm{Dim}_{\cW}(\cC)\big)
+\]
+for all finite concept classes $\cC$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Coverage of $\VC$, $\TD$, $\LDim$ and Scope]
+Stating Part~(2) for \emph{plain containment} ${\le}$ is essential because neither $\VC$ nor $\LDim$ is invariant under row complementations (flipping one row of the $6 \times 6$ identity matrix raises both $\VC$ and $\LDim$ from $1$ to $2$).
+
+Under ${\le}$, Part~(2) literally encompasses three classic learning-theoretic dimensions:
+\begin{itemize}
+\item $\VC$: $\cW_m$ consists of the $2^m \times m$ shattered Boolean cube.
+\item $\TD$: $\cW_m$ consists of the $m \times m$ threshold matrix.
+\item $\LDim$: $\cW_m$ consists of all matrices with $2^m$ rows and \emph{at most} $2^m - 1$ columns realizing a depth-$m$ Littlestone tree whose nodes are labeled by columns (allowing repeated labels, as in $\INDEX_2$).
+\end{itemize}
+The identical proof also holds if ${\le}$ is replaced by ${\sqsubseteq}$. Theorem~\ref{thm:no-forbidden} does \emph{not} rule out infinite forbidden families, thresholds $k < C_0$, or global LP-type invariants such as the fractional clique dimension of~\cite{AMSY24}.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-forbidden}]
+\proofstep{Part (1): Ruling out finite forbidden-submatrix characterizations}
+Set $S := \max_{F \in \cF}(\mathrm{rows}(F) + \mathrm{cols}(F))$. By Theorem~\ref{thm:high-girth}, choose a finite concept class $G$ with $\girth(G) > S$ and $\PRDim_{1/4,1/4}(G) > B$.
+
+Suppose for contradiction that some $F \in \cF$ satisfies $F \sqsubseteq M_G$. Because every submatrix of $M_G$ on at most $S < \girth(G)$ total rows and columns is a forest, $F$ arises from a forest incidence matrix $E$ via row flips $r_i$ and column flips $s_j$.
+
+Append one pendant point per row plus one isolated point to $E$, keeping row flips $r_i$ and setting column flip $0$ on the new columns. This yields a complemented forest $F'$ containing $F$ ($F \sqsubseteq F'$) whose rows are all \emph{distinct}: rows with $r_i \neq r_j$ differ on the isolated point, while rows with $r_i = r_j$ differ on row $i$'s pendant point.
+
+Thus $F'$ is a valid finite concept class failing to avoid $\cF$, which forces $\PRDim_{1/4,1/4}(F') > k \ge C_0$ and contradicts Lemma~\ref{lem:forests}. Hence $G$ must avoid $\cF$ even though $\PRDim_{1/4,1/4}(G) > B$, a contradiction.
+
+\proofstep{Part (2): Ruling out nested finite-family shattering dimensions}
+Pick $m_0 \ge 1$ such that $f_1(m) > C_0$ for all $m \ge m_0$, and set
+\[
+S \;:=\; \max_{W \in \cW_{m_0}}\big(\mathrm{rows}(W) + \mathrm{cols}(W)\big) \;<\; \infty.
+\]
+By Theorem~\ref{thm:high-girth}, choose a finite concept class $G$ with $\girth(G) > S$ and $\PRDim_{1/4,1/4}(G) > \max_{0 \le m < m_0} f_2(m)$.
+
+If any $W \in \cW_{m_0}$ satisfied $W \le M_G$, then $W$ would be a forest. Appending one pendant point per row produces a finite forest $W'$ with distinct rows and $W \le W'$. This forces $\mathrm{Dim}_{\cW}(W') \ge m_0$ and therefore
+\[
+\PRDim_{1/4,1/4}(W') \;\ge\; f_1\big(\mathrm{Dim}_{\cW}(W')\big) \;>\; C_0,
+\]
+contradicting Lemma~\ref{lem:forests}.
+
+By nestedness of $\{\cW_m\}$, it follows that $\mathrm{Dim}_{\cW}(G) < m_0$. The upper bound then forces $\PRDim_{1/4,1/4}(G) \le \max_{0 \le m < m_0} f_2(m)$, contradicting our choice of $G$.
+\end{proof}
+
+Combining the same bipartite Ramanujan graphs $G_{N,d}$ with the bounded-degree threshold form of Hanf's locality theorem due to Fagin, Stockmeyer, and Vardi~\cite{FSV95} (see Libkin~\cite[Theorem~4.24]{Libkin04}) extends the barrier from forbidden submatrices to all first-order properties of finite incidence structures:
+
+\begin{theorem}[Finite-vs.-Finite First-Order / Hanf Locality Barrier]
+\label{thm:hanf}
+No first-order sentence $\varphi$ in the language of bipartite incidence structures $(\cC, \cX, E)$ can distinguish finite concept classes with $\PRDim_{1/4,1/4}(\cC) \le C_0$ from finite concept classes with $\PRDim_{1/4,1/4}(\cC) > B$ for arbitrarily large $B$.
+\end{theorem}
+
+The short proof appears in Appendix~\ref{app:hanf}. It takes $F$ to be a disjoint union of $t$ copies of the odd-depth tree $T_{d,2r+1}$ (rooted in $\cC$) and $t$ copies of the even-depth tree $T'_{d,2r}$ (rooted in $\cX$), ensuring that every concept has degree $d \ge 3$ and all concept rows are distinct in both $F$ and $H := F \sqcup G_{N,d}$.
+
+\begin{observation}[Communication and $\BPP^0$ Equivalence~\cite{FX14,HWZ22,HHH22}]
+\label{obs:bpp0}
+By Proposition~\ref{prop:lp-minimax}(4), characterizing $\PRDim(\cC)$ up to polynomial factors is equivalent to characterizing $\Rone(M)$ up to polynomial factors. Since any $c$-bit two-way public-coin protocol admits a one-way simulation using at most $2^c$ bits, the constant-cost classes coincide ($\BPP^{0,1\text{-way}} = \BPP^0$). Thus even characterizing $\{\cC : \PRDim(\cC) = O(1)\}$ is equivalent to characterizing $\BPP^0$.
+\end{observation}
+
+%==============================================================================
+\section{Open Questions}
+\label{sec:open}
+%==============================================================================
+
+\begin{enumerate}
+\item \textbf{Quantitative characterization of improper pure-DP learning:} Alon, Moran, Schefler, and Yehudayoff~\cite{AMSY24} proved qualitatively that $\PRDim(\cC) < \infty$ iff the fractional clique dimension is finite. Whether the fractional clique dimension---or another \emph{global}, non-local, asymmetric invariant---is polynomially equivalent to $\PRDim(\cC) = \Theta(\Rone(M))$ remains open.
+
+\item \textbf{Exact-accuracy proper derandomization ($\eta = 0$):} Theorem~\ref{thm:phase-transition} rules out bounding $\DRDim_{\alpha'}^{\prop}(\cC)$ by $O(\ln\Cov_{\alpha}^{\prop}(\cC))$ for any strictly tighter $\alpha' < \alpha$, but does not separate them at the \emph{same} $\alpha$. Whether $\DRDim_{\alpha}^{\prop}(\cC) = O_{\alpha}(\ln\Cov_{\alpha}^{\prop}(\cC))$ holds with $\eta = 0$ is open.
+
+\item \textbf{Lower-order term in the universal floor:} Theorem~\ref{thm:double-log-floor}(1) matches $\cC_N = \POINT_N \cup \cH_1$ to leading constant~$1$, leaving a gap of $2\ln\ln\ln|\cC|$. Whether $-2\ln\ln\ln|\cC|$ can be tightened to $-\ln\ln\ln|\cC|$ or $-O_{\alpha}(1)$ remains open.
+\end{enumerate}
+
+%==============================================================================
+\clearpage
+\appendix
+\section{Sharpened Parseval Constants and Explicit Derandomization}
+\label{app:sharp-parseval}
+%==============================================================================
+
+\begin{theorem}[Sharpened Rademacher--Parseval Bound on Dual VC Dimension]
+\label{thm:sharp-parseval}
+For every concept class $\cC \subseteq \{0,1\}^{\cX}$ (finite or infinite), every hypothesis space $\cH \subseteq \{0,1\}^{\cX}$, and every $\alpha \in (0, 1/2)$ with $k' := \ln\Cov_{\alpha}(\cC;\cH) < \infty$,
+\[
+d^* \;:=\; \VC(\cC^*) \;\le\; \kappa(\alpha)\,e^{k'},
+\]
+where
+\[
+\kappa(\alpha) \;:=\; \begin{cases}
+1 & \text{if } \alpha \in (0, 1/4), \\[4pt]
+\dfrac{3}{4(1 - 2\alpha)^2} & \text{if } \alpha \in [1/4, 1/2).
+\end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+\proofstep{Setup}
+Let $c_1,\dots,c_m \in \cC$ be shattered by $\cX$. For each $z \in \{-1,+1\}^m$, pick $x_z \in \cX$ with $1 - 2c_i(x_z) = z_i$ for all $i \in [m]$, and set $D := \Unif(\{x_z : z \in \{-1,+1\}^m\})$.
+
+Fix any hypothesis $h \in \cH$, let $S_h := \{i \in [m] : h \in B_{\alpha}(c_i, D; \cH)\}$, and set $r := |S_h|$. We prove that $r \le \kappa(\alpha)$ in both regimes of $\alpha$.
+
+\proofstep{Case 1: $\alpha \in (0, 1/4)$}
+For any distinct $i \neq j$, the concepts $c_i$ and $c_j$ disagree on half of $D$, so $\Prb_{x \sim D}[c_i(x) \neq c_j(x)] = \frac{1}{2}$. By the triangle inequality,
+\[
+\err_{D,c_i}(h) + \err_{D,c_j}(h) \;\ge\; \frac{1}{2} \;>\; 2\alpha.
+\]
+Hence $h$ can belong to at most one ball $B_{\alpha}(c_i, D; \cH)$, giving $r \le 1 = \kappa(\alpha)$.
+
+\proofstep{Case 2: $\alpha \in [1/4, 1/2)$}
+If $r \le 1$, then $r \le 1 < 3 \le \kappa(\alpha)$ holds immediately. Assume now that $r \ge 2$, and define $f_h(z) := 1 - 2h(x_z)$ as in Lemma~\ref{lem:parseval-dual-vc}.
+
+Summing $\widehat{f_h}(\{i\}) \ge 1 - 2\alpha$ over all $i \in S_h$ gives
+\[
+r(1 - 2\alpha) \;\le\; \sum_{i \in S_h} \widehat{f_h}(\{i\})
+\;=\; \E_z\!\left[f_h(z)\sum_{i \in S_h} z_i\right]
+\;\le\; \E_z\!\left[\left|\sum_{i \in S_h} z_i\right|\right] \;=:\; A(r).
+\]
+Let $S_r := \sum_{i=1}^r z_i$ denote a symmetric random walk of length $r$. We compute $A(r) = \E[|S_r|]$ explicitly:
+\begin{itemize}
+\item When $r = 2k-1$ is odd, we always have $|S_{2k-1}| \ge 1$, so
+\[
+|S_{2k-1} + z_{2k}| \;=\; |S_{2k-1}| + \mathrm{sgn}(S_{2k-1})\,z_{2k},
+\]
+and taking expectations gives $A(2k) = A(2k-1)$.
+\item When $r = 2k$ is even, we have
+\[
+|S_{2k} + z_{2k+1}| \;=\; |S_{2k}| + \ind[S_{2k} = 0] + \ind[S_{2k} \neq 0]\,\mathrm{sgn}(S_{2k})\,z_{2k+1},
+\]
+so taking expectations gives $A(2k+1) = A(2k) + 2^{-2k}\binom{2k}{k}$.
+\end{itemize}
+
+Because $A(1) = 1 = \frac{2}{4}\binom{2}{1}$ and $\frac{2k+1}{2^{2k}}\binom{2k}{k} = \frac{2k+2}{2^{2k+2}}\binom{2k+2}{k+1}$, induction yields
+\[
+A(2k-1) \;=\; A(2k) \;=\; \frac{2k}{2^{2k}}\binom{2k}{k}
+\qquad \forall k \ge 1.
+\]
+Define $c(r) := A(r)/\sqrt{r}$. Then $c(2k) < c(2k-1)$ for all $k \ge 1$, and
+\[
+\left(\frac{c(2k+1)}{c(2k-1)}\right)^2
+\;=\; \left(\frac{2k+1}{2k}\right)^2 \frac{2k-1}{2k+1}
+\;=\; \frac{4k^2 - 1}{4k^2} \;<\; 1.
+\]
+Hence, for every $r \ge 2$,
+\[
+c(r) \;\le\; \max\big\{c(2),\, c(3)\big\} \;=\; \max\!\left\{\frac{1}{\sqrt{2}},\, \frac{\sqrt{3}}{2}\right\} \;=\; \frac{\sqrt{3}}{2}.
+\]
+Substituting $A(r) \le \frac{\sqrt{3}}{2}\sqrt{r}$ into $r(1-2\alpha) \le A(r)$ yields $r \le \frac{3}{4(1-2\alpha)^2} = \kappa(\alpha)$.
+
+\proofstep{Integrating over an almost-optimal cover}
+For any $\epsilon > 0$, choose $\mu \in \Delta(\cH)$ satisfying $\mu(B_{\alpha}(c,D';\cH)) \ge e^{-(k'+\epsilon)}$ for all $(c,D')$. Integrating $|S_h| \le \kappa(\alpha)$ over $h \sim \mu$ gives
+\[
+m\,e^{-(k'+\epsilon)} \;\le\; \kappa(\alpha).
+\]
+Letting $\epsilon \downarrow 0$ and taking the supremum over $m$ yields $d^* \le \kappa(\alpha)e^{k'}$.
+\end{proof}
+
+\begin{corollary}[Explicit Sharpened Floor and Derandomization Constants]
+\label{cor:explicit-constants}
+With $\kappa(\alpha)$ from Theorem~\ref{thm:sharp-parseval}, define
+\[
+C_{\alpha} \;:=\; \ln\!\left(\frac{\kappa(\alpha)}{\big(1-H_2(\alpha)\big)\ln 2}\right) \;>\; 0.
+\]
+\begin{enumerate}
+\item For every concept class $\cC$ with $|\cC| \ge 3$ and every $\alpha \in (0, 1/2)$,
+\[
+\ln\Cov_{\alpha}^{\prop}(\cC) \;\ge\; \ln\ln|\cC| - 2\ln\big(\ln\ln|\cC| + 2.2\big) - C_{\alpha},
+\]
+and whenever $|\Xeff| \ge 3$,
+\[
+\ln\Cov_{\alpha}^{\prop}(\cC) \;\ge\; \ln\ln|\Xeff| - \ln\big(\ln\ln|\Xeff| + 2 + 2\ln 2\big) - \ln\kappa(\alpha)
+\]
+(where $\ln\kappa(\alpha) = 0$ for all $\alpha \in (0, 1/4)$).
+
+\item For every finite $\cC$, $\alpha \in (0, 1/2)$, and $\eta \in (0, \frac{1}{2}-\alpha)$, letting $k' := \ln\Cov_{\alpha}^{\prop}(\cC)$,
+\[
+\DRDim_{\alpha+\eta}^{\prop}(\cC) \;\le\; 2k' + 2\ln(k' + 2.6) + C_{\alpha} + 2\ln\frac{1}{\eta} + \ln\ln\frac{2}{\eta} + 1.1.
+\]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\proofstep{Part (1): Sharpened universal floor}
+Replacing $(1-2\alpha)^{-2}$ by $\kappa(\alpha)$ in~\eqref{eq:size-bounds} yields the sharpened size bounds
+\begin{equation}
+\label{eq:sharp-size-bounds}
+\begin{aligned}
+\ln|\Xeff| &\;\le\; \kappa(\alpha)(k' + 2 + 2\ln 2)\,e^{k'}, \\[4pt]
+\ln|\cC| &\;\le\; e^{C_{\alpha}}\,k'(k' + 3 + 2\ln 2)\,e^{k'}.
+\end{aligned}
+\end{equation}
+Noting that $C_{\alpha} > \ln\frac{1}{\ln 2} > 0$ and $\ln\kappa(\alpha) \ge 0$, repeating the identical case split of Theorem~\ref{thm:double-log-floor}(1) yields both inequalities.
+
+\proofstep{Part (2): Explicit derandomization constants}
+For $|\cC| \le 2$ the bound is trivial. Assume $|\cC| \ge 3$, so $k' \ge \ln 2$, $|\cC|\cdot|\Xeff| \ge 6$, and $\eta < 1/2$.
+
+In the proof of Theorem~\ref{thm:derand}, we have $e^{k'}\ln(2/\eta) \ge 2\ln 4$ and $\frac{2}{\eta^2}\ln(|\cC||\Xeff|+1) > 8\ln 7$. Removing the ceilings therefore gives
+\begin{align*}
+m &\;=\; \left\lceil e^{k'}\ln\frac{2}{\eta}\right\rceil \;<\; 1.37\,e^{k'}\ln\frac{2}{\eta}, \\
+T &\;=\; \left\lceil \frac{2}{\eta^2}\ln\big(|\cC||\Xeff|+1\big)\right\rceil \;<\; 1.07\cdot\frac{2}{\eta^2}\ln\big(|\cC||\Xeff|+1\big).
+\end{align*}
+Write $E_{\alpha} := e^{C_{\alpha}} > 1/\ln 2$. Then $E_{\alpha}e^{k'} > 2/\ln 2 > 2.88$, which implies $\ln(7/6) < 0.06\,E_{\alpha}e^{k'}$ and $\kappa(\alpha) = E_{\alpha}(1-H_2(\alpha))\ln 2 < (\ln 2)E_{\alpha}$.
+
+Combining $\ln(|\cC||\Xeff|+1) \le \ln|\cC| + \ln|\Xeff| + \ln(7/6)$ with~\eqref{eq:sharp-size-bounds}, we obtain
+\begin{align*}
+\ln\big(|\cC||\Xeff| + 1\big) &\;\le\; E_{\alpha}e^{k'}\Big(k'(k' + 3 + 2\ln 2) + (\ln 2)(k' + 2 + 2\ln 2) + 0.06\Big) \\
+&\;<\; E_{\alpha}e^{k'}\big(k'^2 + 5.08\,k' + 2.41\big) \\
+&\;<\; E_{\alpha}e^{k'}(k' + 2.6)^2.
+\end{align*}
+Since $\ln(1.37 \cdot 2 \cdot 1.07) < 1.08 < 1.1$, taking $\ln(mT)$ yields the claimed explicit bound.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lp-minimax}(4) (Communication Equivalence~\cite{FX14})]
+\proofstep{Upper bound: $\PRDim_{\alpha,1/4}(\cC) = O_{\alpha}(\Rone(\EVAL_{\cC}))$}
+Suppose there is a $k$-bit public-coin one-way protocol with error at most $1/3$. Taking the majority of $O(\ln(1/\alpha))$ independent runs reduces the pointwise error to at most $\alpha/4$ using $k' = O_{\alpha}(k)$ bits.
+
+Each public coin string $r$ induces a hypothesis family
+\[
+\cH_r \;:=\; \big\{x \mapsto b(m,x,r) : m \in \{0,1\}^{k'}\big\}
+\]
+of size at most $2^{k'}$. For every $(c,D)$, Markov's inequality gives
+\[
+\Prb_r\!\left[\err_{D,c}\big(h_{r,M(c,r)}\big) \le \alpha\right] \;\ge\; \frac{3}{4},
+\]
+so $\PRDim_{\alpha,1/4}(\cC) \le k'\ln 2 = O_{\alpha}(k)$.
+
+\proofstep{Lower bound: $\Rone(\EVAL_{\cC}) = O_{\alpha}(\PRDim_{\alpha,1/4}(\cC))$}
+Conversely, given an $(\alpha,1/4)$-representation of log-size $k$, Proposition~\ref{prop:lp-minimax}(1) reduces the failure probability to $\beta' := \frac{1/2-\alpha}{2}$ at an additive $O_{\alpha}(1)$ cost. This produces a distribution $\cP'$ with $\sup_{\cH_0 \in \supp(\cP')} \ln|\cH_0| \le k' = k + O_{\alpha}(1)$ satisfying
+\[
+\E_{\cH_0 \sim \cP'}\!\left[\min_{h \in \cH_0}\err_{D,c}(h)\right]
+\;\le\; \alpha + \beta' \;=\; \frac{1}{2} - \frac{1/2-\alpha}{2}
+\qquad \forall (c,D).
+\]
+Applying Von Neumann's minimax theorem to the finite game where Alice picks $f(\cH_0) \in \cH_0$ and Bob picks $x \in \Xeff$ yields, for each $c$, a randomized selector $\{q_{c,\cH_0} \in \Delta(\cH_0)\}$ with pointwise error at most $\frac{1}{2} - \frac{1/2-\alpha}{2}$.
+
+Using $\cH_0 \sim \cP'$ as public coins, Alice samples $h \sim q_{c,\cH_0}$ and sends its $\lceil k'/\ln 2 \rceil$-bit index to Bob. Repeating $O((1-2\alpha)^{-2})$ times independently and taking a majority vote boosts the error to at most $1/3$.
+\end{proof}
+
+%==============================================================================
+\section{Exact Arboricity Sketches}
+\label{app:arboricity}
+%==============================================================================
+
+\begin{theorem}[Complemented Forests and Arboricity-$a$ Sketches; Refining~\cite{EHK22,HWZ22}]
+\label{thm:arboricity}
+Let $G = (\cC, \cX, E)$ be any (finite or countably infinite) bipartite graph of arboricity $a \ge 1$ ($E$ partitions into $a$ forests), and let $M_{c,x} = \ind[(c,x) \in E] \oplus r_c \oplus s_x$ for arbitrary row and column flips $r_c, s_x \in \{0,1\}$.
+\begin{enumerate}
+\item For a \textbf{forest} ($a = 1$), in addition to Lemma~\ref{lem:forests}, $\Rone_{1/16}(M) \le 11$.
+\item For general \textbf{arboricity} $a \ge 1$,
+\begin{align*}
+\Rone_{1/16}(M) &\;\le\; 6a + \lceil \log_2 a \rceil + 9, \\
+\ln\Cov_{1/4}(M) &\;\le\; a\ln(8e) + \ln(128a), \\
+\PRDim_{1/4,1/4}(M) &\;\le\; a\ln(8e) + \ln a + 5.19.
+\end{align*}
+This is tight up to constants on $\cC = \binom{[N]}{a}$ (arboricity $\le a$ and $\VC(\cC) = a$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\proofstep{Part (1): Forest communication sketch ($a = 1$)}
+In the proof of Lemma~\ref{lem:forests}, set $m = 32$ ($5$-bit hashes). Alice sends $(h_1(p(c)), h_2(c), r_c)$ using $5 + 5 + 1 = 11$ bits; its pointwise error is at most $\frac{2}{32} - \frac{1}{32^2} < \frac{1}{16}$, proving $\Rone_{1/16}(M) \le 11$.
+
+\proofstep{Part (2), Step 1: Edge orientation across $a$ forests}
+Root each connected component of each of the $a$ forests and orient every edge \textbf{toward its root} (each non-root vertex directs its parent edge to its parent). Every vertex then has out-degree at most $1$ in each forest.
+
+Consequently, every $c \in \cC$ has an out-neighborhood $N^+(c) \subseteq \cX$ of size at most $a$, every $x \in \cX$ has an out-neighborhood $N^+(x) \subseteq \cC$ of size at most $a$, and
+\[
+(c,x) \in E \;\iff\; x \in N^+(c) \;\vee\; c \in N^+(x).
+\]
+
+\proofstep{Part (2), Step 2: Random hash construction and tuple count}
+For integers $B \ge a$ and $H \ge 1$, draw independent uniform random maps $g : \cX \to [B]$ and $h_2 : \cC \to [H]$. For each subset $S \subseteq [B]$ of size at most $a$, each $v \in [H]$, and each $r \in \{0,1\}$, define
+\[
+h_{g,h_2,S,v,r}(x) \;:=\; \ind\big[g(x) \in S \;\vee\; v \in h_2(N^+(x))\big] \oplus r \oplus s_x.
+\]
+For the true tuple $(g(N^+(c)), h_2(c), r_c)$, true edges incur $0$ error, while non-edges err with probability at most
+\[
+\frac{|N^+(c)|}{B} + \frac{|N^+(x)|}{H} \;\le\; \frac{a}{B} + \frac{a}{H}.
+\]
+The total number of valid tuples $(S,v,r)$ is bounded by
+\begin{align*}
+K(B,H) &\;=\; 2H\sum_{j=0}^{a}\binom{B}{j}
+\;\le\; 2H\left(\frac{B}{a}\right)^a\sum_{j=0}^{B}\binom{B}{j}\left(\frac{a}{B}\right)^j \\
+&\;=\; 2H\left(\frac{B}{a}\right)^a\left(1 + \frac{a}{B}\right)^B
+\;\le\; 2H\left(\frac{eB}{a}\right)^a.
+\end{align*}
+
+\proofstep{Part (2), Step 3: Instantiating $(B,H)$ for communication and representation}
+\begin{itemize}
+\item \emph{Communication sketch:} Set $B = 18a$ and $H = 144a$. The pointwise error is at most $\frac{1}{18} + \frac{1}{144} = \frac{1}{16}$. Because $\log_2(18e) < 5.62$ and $\log_2 288 < 8.17$, the message length satisfies
+\[
+\Rone_{1/16}(M) \;\le\; \lceil\log_2 K(18a,144a)\rceil
+\;\le\; \lceil a\log_2(18e) + \log_2(288a)\rceil
+\;\le\; 6a + \lceil\log_2 a\rceil + 9.
+\]
+\item \emph{Covering and $\PRDim$:} Set $B = 8a$ and $H = 16a$. The pointwise error is at most $\frac{1}{8} + \frac{1}{16} = \frac{3}{16}$, so Markov's inequality yields
+\[
+\Prb_{g,h_2}\!\left[\err_{D,c} \le \frac{1}{4}\right] \;\ge\; 1 - \frac{3/16}{1/4} \;=\; \frac{1}{4}.
+\]
+Sampling $(g,h_2)$ and $(S,v,r)$ uniformly therefore gives $\Cov_{1/4}(M) \le 4K(8a,16a) \le 128a(8e)^a$, so
+\[
+\ln\Cov_{1/4}(M) \;\le\; a\ln(8e) + \ln(128a).
+\]
+Finally, since $a(8e)^a \ge 8e$ and $128\ln 4 + \frac{1}{8e} < 178 < e^{5.19}$, Proposition~\ref{prop:lp-minimax}(1) gives
+\[
+\PRDim_{1/4,1/4}(M) \;\le\; \ln\big(128a(8e)^a\ln 4 + 1\big) \;\le\; a\ln(8e) + \ln a + 5.19. \qedhere
+\]
+\end{itemize}
+\end{proof}
+
+%==============================================================================
+\section{Probabilistic High-Girth Expander Construction}
+\label{app:prob-expander}
+%==============================================================================
+
+\begin{theorem}[Self-Contained Probabilistic High-Girth Expander Theorem]
+\label{thm:prob-high-girth}
+For every integer $k \ge 3$ and every integer $N \ge 200^{2k}$ (so $d := \lfloor N^{1/(2k)}\rfloor \ge 200$), there exists a concept class $\cC' \subseteq \{0,1\}^N$ with $|\cC'| \ge 0.8N$ such that:
+\begin{enumerate}
+\item The bipartite incidence graph $G = (\cC', [N], E)$ has $\girth(G) \ge 2k$. In particular, all concept rows are distinct, every induced subgraph on $< 2k$ vertices is a forest, and $\VC,\allowbreak \VC^*,\allowbreak \LDim,\allowbreak \LDim^*,\allowbreak \TD \le 2$.
+\item Its representation parameters satisfy
+\begin{align*}
+\ln\Cov_{1/4}\big(\cC'; \{0,1\}^N\big) &\;\ge\; \ln\!\left(\frac{d}{27}\right) \;=\; \frac{\ln N}{2k} - O(1), \\
+\PRDim_{1/4,1/4}(\cC') &\;\ge\; \ln\!\left(\frac{d}{36}\right).
+\end{align*}
+\end{enumerate}
+Setting $k = \lfloor \sqrt{\log_2 N} \rfloor$ yields a family $\{\cC_N\}$ with $\girth(\cC_N) = \Omega(\sqrt{\log N})$ and $\PRDim_{1/4,1/4}(\cC_N) = \Omega(\sqrt{\log N})$ simultaneously.
+\end{theorem}
+
+\begin{proof}
+\proofstep{Setup and parameter regimes}
+Sample a random bipartite graph $G_0 \sim G(N,N,p)$ on $\cC \times \cX$ ($|\cC| = |\cX| = N$) with edge probability $p = d/N$. Since $k \ge 3$ and $d \ge 200$, we have the numerical estimates
+\[
+N \;\ge\; d^{2k} \;\ge\; 200^6,
+\qquad
+N^{-1/k} \;\le\; d^{-2} \;\le\; 2.5 \times 10^{-5},
+\qquad
+\frac{6d}{5N} \;<\; 10^{-11}.
+\]
+We analyze three high-probability events on $G_0$.
+
+\proofstep{Event 1: Controlling short cycles}
+Let $X$ count the number of simple cycles in $G_0$ of length at most $2k-2$. Its expectation satisfies
+\[
+\E[X] \;\le\; \sum_{\ell=2}^{k-1} \frac{N^{2\ell}}{2\ell}\,p^{2\ell}
+\;=\; \sum_{\ell=2}^{k-1} \frac{d^{2\ell}}{2\ell}
+\;<\; d^{2k-2} \;\le\; N^{1-1/k}.
+\]
+By Markov's inequality, $\Prb[X > 4N^{1-1/k}] < 1/4$.
+
+\proofstep{Event 2: Degree concentration}
+Define the set of concepts with atypical degree:
+\[
+B_{\mathrm{deg}} \;:=\; \left\{c \in \cC : \big||N_{G_0}(c)| - d\big| > \frac{1}{5}d\right\}.
+\]
+Standard Chernoff bounds at $\epsilon = 1/5$ give $\Prb[c \in B_{\mathrm{deg}}] \le e^{-d/50} + e^{-3d/160} \le 2e^{-d/54}$. By Markov's inequality, $\Prb[|B_{\mathrm{deg}}| > 8Ne^{-d/54}] < 1/4$.
+
+\proofstep{Event 3: Simultaneous small cover}
+Fix any subset $S \subseteq \cX$ with relative size $s := |S|/N \le \frac{1}{2} + \frac{6d}{5N} < 0.501$. For each $c \in \cC$, the overlap $Y_c := |N_{G_0}(c) \cap S| \sim \Bin(|S|, d/N)$ has mean $\mu := sd < 0.501d$.
+
+Set the threshold
+\[
+t \;:=\; \frac{4}{5}d\!\left(\frac{1}{2} + s - \frac{6d}{5N}\right) \;=\; \mu + \Delta,
+\qquad\text{where}\qquad
+\Delta \;=\; \left(\frac{2}{5} - \frac{1}{5}s - \frac{24d}{25N}\right)d \;>\; 0.299\,d.
+\]
+For $s = 0$, we have $q := \Prb[Y_c \ge t] = 0$. For $s > 0$, the Chernoff--Bennett inequality yields
+\[
+q \;\le\; \exp\!\left(-\frac{\Delta^2}{2\mu + \frac{2}{3}\Delta}\right)
+\;\le\; \exp\!\left(-\frac{0.299^2}{2(0.501) + \frac{2}{3}(0.299)}\,d\right)
+\;<\; e^{-0.074\,d}.
+\]
+Set $M := \lceil 20N/d \rceil$, so $20N/d \le M \le 21N/d$. By independence across $c \in \cC$,
+\[
+\Prb\!\big[|\{c \in \cC : Y_c \ge t\}| \ge M\big]
+\;\le\; \binom{N}{M}q^M
+\;\le\; \exp\!\left(-Md\!\left(0.074 - \frac{1}{d}\ln\frac{ed}{20}\right)\right).
+\]
+Since $d \ge 200$, we have $0.074 - \frac{1}{d}\ln\frac{ed}{20} \ge 0.074 - \frac{\ln(10e)}{200} > 0.057$. Together with $Md \ge 20N$, this bounds the probability by $e^{-1.14N} < \frac{1}{4}\cdot 2^{-N}$. A union bound over all at most $2^N$ subsets $S$ shows that Event~3 fails with probability $< 1/4$.
+
+\proofstep{Alteration step}
+By the union bound, we may fix a realization $G_0$ satisfying Events~1--3 simultaneously. Form $\cC' \subseteq \cC$ by deleting one $\cC$-vertex from each cycle of length at most $2k-2$ and deleting all vertices in $B_{\mathrm{deg}}$.
+
+Because $4N^{-1/k} + 8e^{-d/54} < 0.20$, we retain $|\cC'| \ge 0.8N$ concepts. The induced subgraph $G = G_0[\cC', \cX]$ has girth at least $2k$, and every $c \in \cC'$ satisfies $\frac{4}{5}d \le |N_G(c)| \le \frac{6}{5}d$.
+
+\proofstep{Dual packing lower bound}
+For each $c \in \cC'$, define $D_c := \frac{1}{2}\Unif(N_G(c)) + \frac{1}{2}\Unif(\cX)$. Take any hypothesis $h \in \{0,1\}^N$ and write $S := h^{-1}(1)$ with $s := |S|/N$.
+
+On $\Unif(\cX)$, $h$ incurs error at least $s - \frac{6d}{5N}$. We consider two cases:
+\begin{itemize}
+\item If $s > \frac{1}{2} + \frac{6d}{5N}$, then $\err_{D_c,c}(h) > \frac{1}{4}$ for every $c \in \cC'$.
+\item Otherwise, $\err_{D_c,c}(h) \le \frac{1}{4}$ requires
+\[
+|N_G(c) \cap S| \;\ge\; |N_G(c)|\!\left(\frac{1}{2} + s - \frac{6d}{5N}\right) \;\ge\; t,
+\]
+which by Event~3 holds for at most $M \le 21N/d$ concepts $c \in \cC'$.
+\end{itemize}
+Hence
+\[
+\max_{h \in \{0,1\}^N} \Prb_{c \sim \Unif(\cC')}\!\left[\err_{D_c,c}(h) \le \frac{1}{4}\right]
+\;\le\; \frac{21N/d}{0.8N} \;<\; \frac{27}{d}.
+\]
+Proposition~\ref{prop:lp-minimax}(1) then gives $\ln\Cov_{1/4}(\cC'; \{0,1\}^N) \ge \ln(d/27)$ and $\PRDim_{1/4,1/4}(\cC') \ge \ln(d/36)$.
+\end{proof}
+
+%==============================================================================
+\section{Proof of the Accuracy-Threshold Phase Transition and Separation Map}
+\label{app:phase-transition}
+%==============================================================================
+
+\begin{proof}[Complete Proof of Theorem~\ref{thm:phase-transition}]
+\proofstep{Step 1: Parameter selection and random construction}
+Set $\alpha' := \frac{\alpha_1 + \alpha_2}{2} \in (\alpha_1, \alpha_2)$. Since $\alpha \mapsto \frac{\alpha}{1-\alpha}$ is strictly increasing on $(0,1/2)$ with image $(0,1)$, define
+\[
+p \;:=\; \frac{1}{2}\!\left(\frac{\alpha_1}{1-\alpha_1} + \frac{\alpha'}{1-\alpha'}\right) \in (0,1),
+\qquad
+w \;:=\; \lceil pN \rceil.
+\]
+By construction, $(1-\alpha')p < \alpha'$ and $(1-\alpha_1)p > \alpha_1$. Choose $\gamma \in (0,1)$ with $(1-\alpha')\frac{1+\gamma}{1-\gamma}p < \alpha'$ and $\epsilon \in (0, \frac{1}{2}-\alpha_1)$ with $(1-\alpha_1-\epsilon)p > \alpha_1$.
+
+Then for all sufficiently large $N \ge N_0(\alpha_1,\alpha_2)$, the following four inequalities hold:
+\begin{align*}
+(1-\alpha')\frac{1+\gamma}{1-\gamma}\frac{w}{N} &\;<\; \alpha', &
+(1-\alpha_1-\epsilon)\frac{w-1}{N-1} &\;>\; \alpha_1, \\
+\frac{1}{2w} &\;<\; \frac{1}{2}-\alpha_2, &
+1 - \frac{w}{N} &\;>\; \frac{1}{2}(1-p).
+\end{align*}
+Set $T := \left\lceil \frac{9}{\gamma^2 p^2}\ln N\right\rceil$. Sample $h_1,\dots,h_T$ independently and uniformly from the slice $\{h \in \{0,1\}^N : \sum_{x=1}^N h(x) = w\}$, and define
+\[
+\cH_1 \;:=\; \{\mathbf{0}, h_1,\dots,h_T\}
+\qquad\text{and}\qquad
+\cC_N \;:=\; \POINT_N \cup \cH_1.
+\]
+
+\proofstep{Step 2: Event 1 (pairwise overlap for points)}
+For each $a \in [N]$, let $S_a := \{t \in [T] : h_t(a)=1\}$. Then $|S_a| \sim \Bin(T, w/N)$ with $w/N \ge p$, so the multiplicative Chernoff bound gives
+\[
+\Prb\!\left[|S_a| < (1-\gamma)\frac{w}{N}T\right]
+\;\le\; \exp\!\left(-\frac{\gamma^2}{2}\frac{w}{N}T\right) \;\le\; N^{-3}.
+\]
+For each ordered pair $a \neq x$, the count $N_{a,x} := |\{t \in [T] : h_t(a) = h_t(x) = 1\}|$ is stochastically dominated by $\Bin(T, (w/N)^2)$, so
+\[
+\Prb\!\left[N_{a,x} > (1+\gamma)\left(\frac{w}{N}\right)^2 T\right]
+\;\le\; \exp\!\left(-\frac{\gamma^2}{3}\left(\frac{w}{N}\right)^2 T\right) \;\le\; N^{-3}.
+\]
+By a union bound over all $N^2$ choices, with probability at least $1 - 1/N$ every $a \in [N]$ satisfies $|S_a| > 0$ and every $a \neq x$ satisfies
+\[
+\Prb_{t \sim \Unif(S_a)}\big[h_t(x) = 1\big]
+\;=\; \frac{N_{a,x}}{|S_a|}
+\;\le\; \frac{1+\gamma}{1-\gamma}\frac{w}{N}.
+\]
+
+\proofstep{Step 3: Event 2 (pairwise isolation of $\cH_1 \setminus \{\mathbf{0}\}$)}
+For each pair $1 \le t < s \le T$, the intersection size $Y_{t,s} := |h_t^{-1}(1) \cap h_s^{-1}(1)|$ follows a hypergeometric $(N,w,w)$ distribution with mean $w^2/N$.
+
+Set $\delta_0 := \frac{1}{2}(1-2\alpha_2)(1-p) > 0$. By Hoeffding's tail bound for sampling without replacement~\cite{Hoeffding63,Chvatal79},
+\[
+\Prb\!\left[Y_{t,s} \ge \frac{w^2}{N} + \delta_0 w\right] \;\le\; \exp(-2\delta_0^2 w).
+\]
+Because $\binom{T}{2} = O(\ln^2 N)$ while $w = \Omega(N)$, the bound $Y_{t,s} < w^2/N + \delta_0 w$ holds simultaneously for all $t \neq s$ with probability $1 - o(1)$.
+
+Fix a realization $\cH_1$ satisfying both Event~1 and Event~2. For large $N$, $Y_{t,s} < w$ ensures that all $h_t$ are distinct, so $|\cH_1| = T + 1$.
+
+\proofstep{Step 4: Deterministic $\alpha'$-cover upper bound}
+We verify that $\cH_1$ deterministically $\alpha'$-covers $\cC_N$. Fix any pair $(c,D)$:
+\begin{itemize}
+\item If $c \in \cH_1$, choose $h = c$ (zero error).
+\item If $c = 1_a$ with $D(a) \le \alpha'$, choose $h = \mathbf{0}$ (error $D(a) \le \alpha'$).
+\item If $c = 1_a$ with $D(a) > \alpha'$, Event~1 implies
+\[
+\E_{t \sim \Unif(S_a)}\big[\err_{D,1_a}(h_t)\big]
+\;\le\; \big(1 - D(a)\big)\frac{1+\gamma}{1-\gamma}\frac{w}{N} \;<\; \alpha',
+\]
+so some $h_t \in \cH_1$ achieves error $< \alpha'$.
+\end{itemize}
+Therefore $\DRDim_{\alpha'}^{\prop}(\cC_N) \le \ln|\cH_1| = \ln\ln|\cC_N| + O_{\alpha_1,\alpha_2}(1)$, and the Exponential Mechanism over $\cH_1$ achieves $\npure^{\prop}(\cC_N; \alpha_2) = O_{\alpha_1,\alpha_2}(\log\log N)$.
+
+\proofstep{Step 5: Matching $\ln(|\cH_1|-1)$ lower bound at $\alpha_2$}
+For each $t \in [T]$, set $D_t := \frac{1}{2}\Unif(h_t^{-1}(1)) + \frac{1}{2}\Unif(h_t^{-1}(0))$. We check that every concept other than $h_t$ incurs error strictly exceeding $\alpha_2$:
+\begin{itemize}
+\item For $\mathbf{0}$ and any point $1_a$, we have $\err_{D_t,h_t}(\mathbf{0}) = \frac{1}{2} > \alpha_2$ and $\err_{D_t,h_t}(1_a) \ge \frac{1}{2} - \frac{1}{2w} > \alpha_2$.
+\item For every $s \neq t$, Event~2 yields
+\begin{align*}
+\err_{D_t,h_t}(h_s) &\;=\; \frac{1}{2}\!\left(1 - \frac{Y_{t,s}}{w} + \frac{w - Y_{t,s}}{N - w}\right) \\
+&\;=\; \frac{1}{2} - \frac{Y_{t,s} - w^2/N}{2w(1 - w/N)}
+\;>\; \frac{1}{2} - \frac{\delta_0}{2(1-w/N)} \;>\; \alpha_2.
+\end{align*}
+\end{itemize}
+Thus $B_{\alpha_2}(h_t, D_t; \cC_N) = \{h_t\}$ for every $t \in [T]$. Applying Proposition~\ref{prop:lp-minimax}(1) gives
+\[
+\ln\Cov_{\alpha_2}^{\prop}(\cC_N) \;\ge\; \ln T \;=\; \ln\big(|\cH_1| - 1\big).
+\]
+
+\proofstep{Step 6: Exponential $\ln N$ lower bound at $\alpha_1$}
+For each $a \in [N]$, set
+\[
+D_a \;:=\; (\alpha_1+\epsilon)\delta_a + (1-\alpha_1-\epsilon)\Unif([N]\setminus\{a\}).
+\]
+Any concept $h \in \cC_N$ with $h(a) = 0$ incurs error at least $\alpha_1+\epsilon > \alpha_1$. Meanwhile, any $h_t \in \cH_1$ with $h_t(a) = 1$ incurs error
+\[
+(1-\alpha_1-\epsilon)\frac{w-1}{N-1} \;>\; \alpha_1.
+\]
+Hence $B_{\alpha_1}(1_a, D_a; \cC_N) = \{1_a\}$ for all $a \in [N]$, which forces
+\[
+\ln\Cov_{\alpha_1}^{\prop}(\cC_N) \;\ge\; \ln N
+\qquad\text{and}\qquad
+\npure^{\prop}(\cC_N; \alpha_1) \;\ge\; \ln N - \ln\frac{4}{3}. \qedhere
+\]
+\end{proof}
+
+Table~\ref{tab:separation-map} summarizes the complete separation map between proper and improper pure-DP learning. Before presenting the table, we verify its two entries not already covered by our main theorems.
+
+\proofstep{Verification 1: $k$-sparse $\binom{[N]}{k}$ has proper complexity $\Theta_{\alpha}(k\log(N/k))$}
+For each $c \in \binom{[N]}{k}$, set $D_c := \frac{1}{2}\Unif(c) + \frac{1}{2}\Unif([N]\setminus c)$. Any $c' \in B_{\alpha}(c,D_c)$ must satisfy $|c \cap c'| \ge t := \lceil (1-2\alpha)k\rceil$.
+
+Therefore, for any fixed $h \in \binom{[N]}{k}$,
+\[
+\Prb_{c \sim \Unif}\big[\err_{D_c,c}(h) \le \alpha\big]
+\;\le\; \frac{\binom{k}{t}\binom{N-t}{k-t}}{\binom{N}{k}}
+\;\le\; 2^k\left(\frac{k}{N}\right)^t.
+\]
+Whenever $N/k \ge 2^{2/(1-2\alpha)}$, Proposition~\ref{prop:lp-minimax}(1) gives
+\[
+\ln\Cov_{\alpha}^{\prop}\!\left(\binom{[N]}{k}\right)
+\;\ge\; (1-2\alpha)k\ln\frac{N}{k} - k\ln 2
+\;=\; \Omega_{\alpha}\!\left(k\log\frac{N}{k}\right),
+\]
+matching the trivial upper bound $\ln\binom{N}{k}$.
+
+\proofstep{Verification 2: $\cC_N = \POINT_N \cup \cH_1$ has improper complexity $\Theta_{\alpha}(\log\log N)$}
+Set $q := \frac{1}{2}\min\{p, 1-p\}$ and $c := (2\log_2(1/q))^{-1}$, and fix a subset $U \subseteq [N]$ of size $d := \lfloor c\log_2 T \rfloor$.
+
+For large $N$, each uniform $w$-subset $h_t$ hits any given labeling $y \in \{0,1\}^d$ on $U$ with probability at least $q^d \ge T^{-1/2}$. By a union bound over all $2^d$ labelings, $\cH_1$ shatters $U$ with probability at least
+\[
+1 - 2^d e^{-\sqrt{T}} \;=\; 1 - o(1).
+\]
+Thus a typical realization $\cH_1$ satisfies $\VC(\cC_N) \ge d = \Omega(\log\log N)$, yielding
+\[
+\PRDim(\cC_N) \;=\; \Omega(\log\log N).
+\]
+
+\begin{table}[htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Concept Class $\cC$} & \textbf{Improper $\PRDim$} & \textbf{Proper $\PRDim^{\prop}$} & \textbf{Separation Mechanism} \\
+\midrule
+$\POINT_N$ & $\Theta(1)$ & $\ln N$ & Extremal gap $O(1)$ vs.\ $\ln|\cC|$ (\cite{BKN10,BNS13}; Thm.~\ref{thm:dual-vc}, $d^*=1$) \\
+\addlinespace[4pt]
+$k$-Sparse $\binom{[N]}{k}$ & $\Theta(k)$ (Thm.~\ref{thm:arboricity} + VC) & $\Theta(k\log(N/k))$ & $\Theta(\log(N/k))$ multiplicative gap at any improper cost $k$ \\
+\addlinespace[4pt]
+Infinite Forests / $\POINT_{\N}$ & $\le \ln 1098$ (uncountable $\cH$ only) & $\infty$ (unlearnable) & Infinite dichotomy (Thm.~\ref{thm:double-log-floor}(2); impossible for countable $\cH$, Prop.~\ref{prop:countable-hyp}) \\
+\addlinespace[4pt]
+$\cC_N = \POINT_N \cup \cH_1$ & $\Theta(\log\log N)$ & $\ln\ln|\cC_N| + O(1)$ at $\alpha_2$, $\Theta(\log N)$ at $\alpha_1$ & Sharp $\ln\ln|\cC|$ floor \& $\alpha$-phase transition (Thms.~\ref{thm:double-log-floor}, \ref{thm:phase-transition}) \\
+\addlinespace[4pt]
+$\THRESH_N$, $\IP_d$, $\PG(2,q)$ & $\Theta(\log N)$, $\Theta(d)$, $\Theta(\log q)$ & $\Theta(\log N)$, $\Theta(d)$, $\Theta(\log q)$ & No gap (up to constants); improper already hits $\ln|\cC|$ \\
+\bottomrule
+\end{tabularx}
+\caption{Complete separation map between improper and proper pure-DP PAC learning.}
+\label{tab:separation-map}
+\end{table}
+
+%==============================================================================
+\section[Finite-vs.-Finite Hanf Locality Proof and Dimension Failure Table]{Finite-vs.-Finite Hanf Locality Proof and\\ Dimension Failure Table}
+\label{app:hanf}
+%==============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:hanf}]
+\proofstep{Step 1: Hanf parameters and high-girth Ramanujan graph}
+Fix any quantifier rank $q \ge 1$ and target $B > C_0$, and set $r := 3^q$. Recall the bounded-degree threshold form of Hanf's locality theorem for finite structures due to Fagin, Stockmeyer, and Vardi~\cite{FSV95} (see Libkin~\cite[Theorem~4.24]{Libkin04}; cf.~\cite{Hanf65}): for every maximum degree $d$, there exists $t = t(q,d) \ge 1$ such that any two finite structures of maximum degree at most $d$ that are $(r,t)$-Hanf-equivalent satisfy the same first-order sentences of quantifier rank at most $q$. Here $(r,t)$-Hanf equivalence means that for every isomorphism type $\tau$ of a pointed radius-$r$ ball, the multiplicities of $\tau$ in the two structures are either equal or both at least $t$.
+
+By Theorem~\ref{thm:high-girth}, let $G_{N,d} = X^{p,q_{\mathrm{LPS}}}$ be a bipartite $d$-regular Lubotzky--Phillips--Sarnak Ramanujan graph satisfying
+\[
+d \;=\; p + 1 \;\ge\; 3,
+\qquad
+\girth(G_{N,d}) \;>\; 2r + 1,
+\qquad
+\PRDim_{1/4,1/4}(G_{N,d}) \;\ge\; \ln\!\left(\frac{d}{64}\right) \;>\; B.
+\]
+
+\proofstep{Step 2: Constructing the forest $F$ and the disjoint union $H$}
+Define two finite bipartite trees of maximum degree $d$:
+\begin{itemize}
+\item Let $T_{d,2r+1}$ be rooted in $\cC$, with every vertex at distance $< 2r+1$ from the root having degree $d$ and vertices at distance $2r+1$ being leaves.
+\item Let $T'_{d,2r}$ be rooted in $\cX$, with every vertex at distance $< 2r$ from the root having degree $d$ and vertices at distance $2r$ being leaves.
+\end{itemize}
+
+Because $2r+1$ is odd and $2r$ is even, \emph{every leaf of both $T_{d,2r+1}$ and $T'_{d,2r}$ lies in $\cX$}, and every concept vertex in both trees (as well as in $G_{N,d}$) has degree $d \ge 3$. Set
+\[
+F \;:=\; \bigsqcup_{i=1}^t T_{d,2r+1} \;\sqcup\; \bigsqcup_{i=1}^t T'_{d,2r}
+\qquad\text{and}\qquad
+H \;:=\; F \;\sqcup\; G_{N,d}.
+\]
+Because neither a forest nor $G_{N,d}$ contains a $4$-cycle, any two distinct concepts share at most one point. All concept rows are therefore distinct in both $F$ and $H$, making both valid finite concept classes of maximum degree $d$. (Duplicate points are permitted and absorbed by $\Xeff$.)
+
+\proofstep{Step 3: Establishing $(r,t)$-Hanf equivalence}
+Because $\girth(G_{N,d}) > 2r + 1$, the closed radius-$r$ ball around every $\cC$-vertex (resp.\ $\cX$-vertex) of $G_{N,d}$ is isomorphic to the depth-$r$ $d$-regular bipartite tree rooted in $\cC$ (resp.\ $\cX$).
+
+Both ball types already occur at least $t$ times in $F$---specifically, at the roots of the $t$ copies of $T_{d,2r+1}$ and $T'_{d,2r}$, whose vertices at distance $< r$ all have degree $d$. Every other ball type has identical multiplicity in $F$ and $H$. By~\cite[Theorem~4.24]{Libkin04}, $F$ and $H$ agree on all first-order sentences of quantifier rank at most $q$.
+
+\proofstep{Step 4: Separating $\PRDim_{1/4,1/4}(F)$ and $\PRDim_{1/4,1/4}(H)$}
+Since $F$ is a finite bipartite forest, Lemma~\ref{lem:forests} yields $\PRDim_{1/4,1/4}(F) \le C_0$. On the other hand, $G_{N,d}$ is a submatrix of $H$, so monotonicity of improper $\PRDim$ gives
+\[
+\PRDim_{1/4,1/4}(H) \;\ge\; \PRDim_{1/4,1/4}(G_{N,d}) \;>\; B. \qedhere
+\]
+\end{proof}
+
+Table~\ref{tab:failure-table} consolidates why twelve standard combinatorial, learning-theoretic, and algebraic parameters fail to characterize $\PRDim(\cC)$ up to polynomial factors.
+
+\begin{table}[htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Candidate $D(\cC)$} & \textbf{Separating Class $\cC$} & \textbf{$D(\cC)$} & \textbf{$\PRDim(\cC)$} & \textbf{Gap Type} \\
+\midrule
+VC dimension $\VC(\cC)$ & $\THRESH_N$ / $\PG(2,q)$ & $1$ / $2$ & $\Theta(\log N)$ / $\Theta(\log q)$ & Unbounded (too small) \\
+Dual VC $\VC(\cC^*)$ & $\THRESH_N$ / $\PG(2,q)$ & $1$ / $2$ & $\Theta(\log N)$ / $\Theta(\log q)$ & Unbounded (too small) \\
+Littlestone $\LDim(\cC)$ & Lines in $\Z_p^2$~\cite{FX14} / $\PG(2,q)$ / $W(q)$ & $2$ & $\Theta(\log q)$ & Unbounded (too small) \\
+Dual Littlestone $\LDim(\cC^*)$ & $\PG(2,q)$ / $W(q)$ & $2$ & $\Theta(\log q)$ & Unbounded (too small) \\
+Threshold dim.\ $\TD(\cC)$ & $\PG(2,q)$ / $W(q)$ & $2$ & $\Theta(\log q)$ & Unbounded (too small) \\
+Star number $\mathfrak{s}(\cC)$ & $\POINT_N$ & $N-1$ & $O(1)$ & Unbounded (too large) \\
+Eluder dimension & $\POINT_N$ & $N-1$ & $O(1)$ & Unbounded (too large) \\
+Disagreement coeff.\ $\theta(\cC)$ & $\POINT_N$ & $\Theta(N)$ & $O(1)$ & Unbounded (too large) \\
+$\log(\mathrm{sign\text{-}rank})$ ($\mathrm{UPP}$) & $\THRESH_N$ & $O(1)$ & $\Theta(\log N)$ & Unbounded (too small) \\
+$R^{\text{2-way}}$ / $\log(\mathrm{mc})$ & $\INDEX_n$ / $\THRESH_N$ & $O(\log n)$ / $O(\log\log N)$ & $\Theta(n)$ / $\Theta(\log N)$ & Exponential (too small) \\
+$\log(\mathrm{rank}_{\R})$, $\log(\mathrm{rank}_{\F_2})$ & $\POINT_N$ and $\INDEX_n$ & $\log N$ / $\log n$ & $O(1)$ / $\Theta(n)$ & Unbounded \& Exp. \\
+Arboricity $a(G)$ (and $\log a$) & $\overline{\POINT}_N$ and $\INDEX_n$ & $\lceil N/2\rceil$ / $\log n$ & $O(1)$ / $\Theta(n)$ & Unbounded \& Exp. \\
+\bottomrule
+\end{tabularx}
+\caption{Failure of twelve standard combinatorial, learning-theoretic, and algebraic parameters to characterize $\PRDim(\cC)$ up to polynomial factors. (By Nash--Williams, $a(\overline{\POINT}_N) = \lceil N(N-1)/(2N-1)\rceil = \lceil N/2 \rceil$.)}
+\label{tab:failure-table}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{AMSY24}
+N.~Alon, S.~Moran, H.~Schefler, and A.~Yehudayoff.
+\newblock A unified characterization of private learnability via graph theory.
+\newblock In \emph{Proceedings of the 37th Annual Conference on Learning Theory (COLT)}, 2024.
+\newblock arXiv:2304.03996.
+
+\bibitem{BKN10}
+A.~Beimel, S.~P. Kasiviswanathan, and K.~Nissim.
+\newblock Bounds on the sample complexity for private learning and private data release.
+\newblock In \emph{Proceedings of the 7th Theory of Cryptography Conference (TCC)}, pages 437--454, 2010.
+
+\bibitem{BNS13}
+A.~Beimel, K.~Nissim, and U.~Stemmer.
+\newblock Characterizing the sample complexity of private learners.
+\newblock In \emph{Proceedings of the 4th Conference on Innovations in Theoretical Computer Science (ITCS)}, pages 97--110, 2013.
+
+\bibitem{BNS19}
+A.~Beimel, K.~Nissim, and U.~Stemmer.
+\newblock Characterizing the sample complexity of pure private learners.
+\newblock \emph{Journal of Machine Learning Research}, 20(146):1--33, 2019.
+
+\bibitem{BNSV15}
+M.~Bun, K.~Nissim, U.~Stemmer, and S.~Vadhan.
+\newblock Differentially private release and learning of threshold functions.
+\newblock In \emph{Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 634--649, 2015.
+\newblock arXiv:1504.07553.
+
+\bibitem{Chvatal79}
+V.~Chv{\'a}tal.
+\newblock The tail of the hypergeometric distribution.
+\newblock \emph{Discrete Mathematics}, 25(3):285--287, 1979.
+
+\bibitem{EHK22}
+L.~Esperet, N.~Harms, and A.~Kupavskii.
+\newblock Sketching distances in monotone graph classes.
+\newblock In \emph{Proceedings of RANDOM}, 2022.
+\newblock arXiv:2202.09253.
+
+\bibitem{FSV95}
+R.~Fagin, L.~J. Stockmeyer, and M.~Y. Vardi.
+\newblock On monadic {NP} vs.\ monadic co-{NP}.
+\newblock \emph{Information and Computation}, 120(1):78--92, 1995.
+
+\bibitem{FX14}
+V.~Feldman and D.~Xiao.
+\newblock Sample complexity bounds on differentially private learning via communication complexity.
+\newblock \emph{SIAM Journal on Computing}, 44(6):1740--1764, 2015.
+\newblock Preliminary version in COLT 2014; arXiv:1402.6278.
+
+\bibitem{HHH22}
+L.~Hambardzumyan, H.~Hatami, and P.~Hatami.
+\newblock Dimension-free bounds and structural results in communication complexity.
+\newblock \emph{Israel Journal of Mathematics}, 253:555--616, 2023.
+
+\bibitem{Hanf65}
+W.~Hanf.
+\newblock Model-theoretic methods in the study of elementary logic.
+\newblock In \emph{The Theory of Models}, pages 132--145. North-Holland, 1965.
+
+\bibitem{HWZ22}
+N.~Harms, S.~Wild, and V.~Zamaraev.
+\newblock Randomized communication and implicit graph representations.
+\newblock In \emph{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 1220--1233, 2022.
+\newblock arXiv:2111.03639.
+
+\bibitem{Haussler95}
+D.~Haussler.
+\newblock Sphere packing numbers for subsets of the {B}oolean $n$-cube with bounded {V}apnik--{C}hervonenkis dimension.
+\newblock \emph{Journal of Combinatorial Theory, Series A}, 69(2):217--232, 1995.
+
+\bibitem{Hoeffding63}
+W.~Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association}, 58(301):13--30, 1963.
+
+\bibitem{Libkin04}
+L.~Libkin.
+\newblock \emph{Elements of Finite Model Theory}.
+\newblock Springer, 2004.
+
+\bibitem{LPS88}
+A.~Lubotzky, R.~Phillips, and P.~Sarnak.
+\newblock Ramanujan graphs.
+\newblock \emph{Combinatorica}, 8(3):261--277, 1988.
+
+\end{thebibliography}
+
+\end{document}

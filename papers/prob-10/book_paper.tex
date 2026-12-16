@@ -1,0 +1,1219 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{../compendium/dpbook}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+
+\newtheorem{apptheorem}{Theorem}[section]
+\newtheorem{appcorollary}[apptheorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{appremark}[apptheorem]{Remark}
+
+\dpstyletheorems
+\tcolorboxenvironment{apptheorem}{%
+  enhanced, breakable,
+  colback=dpbg, colframe=dpnavy,
+  boxrule=0pt, leftrule=2.5pt, arc=0pt, outer arc=0pt,
+  left=11pt, right=11pt, top=8pt, bottom=8pt,
+  before skip=12pt plus 3pt, after skip=12pt plus 3pt
+}
+\tcolorboxenvironment{appcorollary}{%
+  enhanced, breakable,
+  colback=dpbg, colframe=dpnavy!75!white,
+  boxrule=0pt, leftrule=2.0pt, arc=0pt, outer arc=0pt,
+  left=11pt, right=11pt, top=7pt, bottom=7pt,
+  before skip=11pt plus 3pt, after skip=11pt plus 3pt
+}
+
+% Macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\Pcore}{\mathcal{P}}
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\DLap}{\mathrm{DLap}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\RR}{\mathrm{RR}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\tO}{\tilde{O}}
+\newcommand{\tOm}{\tilde{\Omega}}
+\newcommand{\tTh}{\tilde{\Theta}}
+\newcommand{\evsim}{\sim_{\mathrm{ev}}}
+\newcommand{\itemsim}{\sim_{\mathrm{item}}}
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\AT}{\textsf{AboveThreshold}}
+
+\title{\textbf{Two-Phase Barriers and Core Reductions for Continual Turnstile Count-Distinct under Event-Level Differential Privacy}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\begin{abstract}
+Counting distinct elements in turnstile streams under continual observation is a central problem in differential privacy (DP). Worst-case purely additive error is tight under \emph{item-level} pure $\eps$-DP at $\tTh(\sqrt{T/\eps})$ and under \emph{item-level} approximate $(\eps,\delta)$-DP at $\tTh(T^{1/3})$, yet the minimax exponent $\theta \in [1/4, 1/3]$ under \emph{event-level} $(\eps,\delta)$-DP remains open. We isolate both walls of this gap via two self-contained structural theorems:
+\begin{enumerate}
+\item \textbf{Universal Two-Phase $T^{1/4}$ Barrier (Theorem~\ref{thm:twophase}):}
+Consider any two-phase turnstile stream family $x = (x^{(1)}, x^{(2)})$ over an arbitrary universe and arbitrary signed multiplicities, where $x^{(1)}$ holds all private events and $x^{(2)}$ is any oblivious public query stream. There exists a mechanism that is event-level $(\eps,\delta)$-DP \emph{with respect to private-phase events} and achieves additive error
+\[
+O\!\left(\frac{T^{1/4}\sqrt{\log(T)\ln(1/\delta)\ln(T/\beta)}}{\eps}\right)
+\]
+on \emph{all Phase-2 outputs}, ruling out any oblivious two-phase lower-bound reduction above $\tOm(T^{1/4})$.
+
+\item \textbf{Core Small-Universe Equivalence (Theorem~\ref{thm:core}):}
+Let $\Pcore(n, T)$ denote event-level $(\eps,\delta)$-DP turnstile count-distinct on a fixed, known universe $[n]$ of horizon $T$. Using zero-suppressed \AT{} activation times, fixed-length unary handoff, and horizon padding, we prove that arbitrary-universe count-distinct admits error $O(T^{1/3 - c})$ for some $c > 0$ \emph{if and only if} $\Pcore(\lceil T^{1/3}\rceil, T)$ admits error $O(T^{1/3 - c'})$ for some $c' > 0$.
+\end{enumerate}
+
+Appendices~\ref{app:upper}--\ref{app:deconv} supply four companion results: a simultaneous tail-flippancy unification of Jain et al.\ (NeurIPS'23) Algorithm~3, a collapsed $K$-phase $\tO((TK)^{1/4}/\eps)$ barrier with an online variant, sharpened quantitative and $1$-item presence reductions, and deconvolution plus Parity-Fourier bounds (including an unconditional $O(\eps^{3/2})$ bound for all $T \ge 1/\eps$).
+\end{abstract}
+
+% ============================================================================
+\section{The \texorpdfstring{$[T^{1/4}, T^{1/3}]$}{[T\textasciicircum(1/4), T\textasciicircum(1/3)]} Mystery}
+\label{sec:intro}
+
+In continual observation differential privacy~\cite{DworkRoth2014}, an online mechanism processes a stream $x = (x_1, \dots, x_T)$ over an arbitrary (possibly infinite) universe $\U$. Each update $x_t \in (\U \times \{+1, -1\}) \cup \{\bot\}$ is an insertion, a deletion, or a no-op. At every step $t \in [T]$, before observing $x_{t+1}, \dots, x_T$, the mechanism releases an estimate $\hat{D}_t$ of the current distinct count $D_t(x)$, while ensuring that the full transcript $(\hat{D}_1, \dots, \hat{D}_T)$ is $(\eps,\delta)$-DP.
+
+In contrast to insertion-only streams, where $D_t(x)$ is monotone and the Binary Tree Mechanism achieves error $\polylog(T)/\eps$, \emph{turnstile} streams permit a single item to toggle between present and absent up to $T$ times.
+
+\subsection*{Notation and Adjacency}
+
+For each item $u \in \U$ and step $t \in \{0, \dots, T\}$, define its cumulative multiplicity $c_t(u)$ and cumulative activity $m_t(u)$ (with $c_0(u) = m_0(u) = 0$) by
+\begin{align*}
+c_t(u) &:= \sum_{s=1}^{t} \big(\ind{x_s = (u,+1)} - \ind{x_s = (u,-1)}\big), &
+m_t(u) &:= \sum_{s=1}^{t} \ind{x_s = (u,\pm 1)}.
+\end{align*}
+We consider two turnstile models for presence $p_t(u)$:
+\begin{itemize}
+\item \textbf{Strict turnstile:} multiplicities satisfy $c_t(u) \ge 0$ at every step, and presence is $p_t(u) := \ind{c_t(u) > 0}$.
+\item \textbf{General turnstile:} multiplicities $c_t(u) \in \Z$ are unrestricted, and $p_t(u)$ denotes either \emph{threshold presence} $\ind{c_t(u) > 0}$ or \emph{nonzero presence} $\ind{c_t(u) \neq 0}$.
+\end{itemize}
+
+From these indicators we define the distinct count $D_t(x)$, per-item cumulative flippancy $f_t(u)$, and total flippancy $K_t$ at step $t$:
+\begin{align*}
+D_t(x) &:= \sum_{u \in \U} p_t(u), &
+f_t(u) &:= \sum_{s=1}^{t} \ind{p_s(u) \neq p_{s-1}(u)}, &
+K_t &:= \sum_{u \in \U} f_t(u) \le t.
+\end{align*}
+
+We consider three standard neighboring relations on length-$T$ streams $x, x'$:
+\begin{itemize}
+\item \textbf{Event-level add/remove ($x \evsim x'$):} $x$ and $x'$ differ at a single step $t^* \in [T]$, with one of $x_{t^*}, x'_{t^*}$ equal to $\bot$.
+\item \textbf{Event-level replacement:} $x_{t^*}$ is replaced by any update $x'_{t^*}$ (add/remove distance at most $2$).
+\item \textbf{Item-level add/remove ($x \itemsim x'$):} all updates of a single item $u^* \in \U$ in one stream are replaced by $\bot$ in the other.
+\end{itemize}
+
+A randomized mechanism $\M$ is $(\eps,\delta)$-DP if $\Pr[\M(x) \in E] \le e^\eps \Pr[\M(x') \in E] + \delta$ for all neighboring streams $x \sim x'$ and measurable events $E$. Throughout the paper, $\tO(\cdot)$ suppresses polylogarithmic factors in $T$, $1/\delta$, and $1/\beta$.
+
+\subsection*{The 2023--2026 Landscape}
+
+Every purely additive regime of continual turnstile count-distinct is settled \emph{except} event-level $(\eps,\delta)$-DP (Table~\ref{tab:landscape}):
+
+\begin{itemize}
+\item \textbf{Item-level pure $\eps$-DP ($\delta = 0$):} Tight at $\tTh(\sqrt{T/\eps})$. Jain, Kalemaj, Raskhodnikova, Sivakumar, and Smith~\cite{JKRSS23} (Theorem~1.7) prove an item-level $\Omega(\sqrt{T/\eps})$ lower bound, and Henzinger, Sricharan, and Steiner~\cite{HSS24} (Theorem~1) achieve $\tO(\sqrt{K/\eps}) \le \tO(\sqrt{T/\eps})$, which also holds at event level.
+
+\item \textbf{Item-level $(\eps,\delta)$-DP:} Tight at $\tTh(T^{1/3})$ for constant $\eps$. The upper bound $\tO(T^{1/3}/\eps^{2/3})$ of~\cite{JKRSS23} (Theorems~1.5, 3.2, 3.10)---sharpened to $\tO(K^{1/3}/\eps^{2/3})$ by~\cite{HSS24}---matches the $\Omega(T^{1/3})$ item-level lower bound of~\cite{JKRSS23} (Theorem~1.7).
+
+\item \textbf{Output-determined barrier:} Henzinger, Sricharan, and Steiner~\cite{HSS24} (Theorem~7) show that every \emph{output-determined} event-level mechanism, meaning its output distribution depends only on $(D_1(x), \dots, D_T(x))$, inherits the $\tOm(T^{1/3})$ item-level lower bound. Remark~\ref{rem:hss-presence} extends this barrier to mechanisms determined by per-item presence trajectories.
+
+\item \textbf{Event-level $(\eps,\delta)$-DP gap:} Theorem~1.6 of~\cite{JKRSS23} establishes the best known event-level lower bound,
+\[
+\Omega\!\left(\min\!\left(\frac{\sqrt{w}}{\eps},\; \frac{T^{1/4}}{\eps^{3/4}},\; T\right)\right)
+\qquad (\delta = o(\eps/T)),
+\]
+where $w$ bounds maximum flippancy, via a two-phase reduction with oblivious public queries. Recent work improves space efficiency~\cite{CEMMOZ25}, designs edge-DP fully dynamic graph algorithms~\cite{RS24}, proves improved continual-release lower bounds for insertion-only graph problems and item-level trade-offs~\cite{AHSS25}, sharpens polylogarithmic and constant factors via matrix factorization~\cite{AJS26}, and circumvents additive barriers via multiplicative error~\cite{ACS26}. The purely additive event-level exponent $\theta \in [1/4, 1/3]$ remains open.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+\toprule
+\textbf{Regime} & \textbf{Prior Art (2023--2026)} & \textbf{This Paper} \\
+\midrule
+Item-level pure $\eps$-DP
+& Tight at $\tTh(\sqrt{T/\eps})$~\cite{JKRSS23,HSS24}
+& Self-contained proof (Thm.~\ref{thm:app-batching}) \\
+\addlinespace[4pt]
+Item-level $(\eps,\delta)$-DP
+& Tight at $\tTh(T^{1/3})$~\cite{JKRSS23}; $\tO(K^{1/3}/\eps^{2/3})$~\cite{HSS24}; output-determined barrier~\cite{HSS24}
+& Tail-flippancy unification of \cite{JKRSS23} Alg.~3 (Thm.~\ref{thm:app-1C}, Cor.~\ref{cor:app-1C1}); item-level proof (Thm.~\ref{thm:app-itemlb}) \\
+\addlinespace[4pt]
+Event-level $(\eps,\delta)$-DP lower-bound barrier
+& $\Omega(\min(\sqrt{w}/\eps, T^{1/4}/\eps^{3/4}, T))$ via two-phase reduction~\cite{JKRSS23} Thm.~1.6
+& \textbf{Theorem~\ref{thm:twophase}:} $\tO(T^{1/4}/\eps)$ on Phase-2 outputs (private-phase DP); $K$-phase $\tO((TK)^{1/4}/\eps)$ (Thm.~\ref{thm:app-kphase}) \\
+\addlinespace[4pt]
+Event-level $(\eps,\delta)$-DP upper-bound core
+& Open for arbitrary universes ($\theta \in [1/4, 1/3]$)
+& \textbf{Theorem~\ref{thm:core}:} Polynomial-savings equivalence to $\Pcore(\lceil T^{1/3}\rceil, T)$; quantitative \& $1$-item reductions (App.~\ref{app:reductions}); deconvolution (App.~\ref{app:deconv}) \\
+\bottomrule
+\end{tabular}
+\caption{Continual turnstile count-distinct: prior art and our contributions.}
+\label{tab:landscape}
+\end{table}
+
+% ============================================================================
+\section{Standard Privacy Primitives}
+\label{sec:primitives}
+
+All mechanisms in this paper rely on four textbook primitives~\cite{DworkRoth2014}, collected below for self-contained reference.
+
+\begin{lemma}[DP Primitives]
+\label{lem:primitives}
+Let $\eps \in (0, 1]$, $\delta \in (0, 1/2)$, and $\beta \in (0, 1)$.
+\begin{enumerate}
+\item \textbf{Laplace and Gaussian Mechanisms:}
+Let $q : \mathcal{X} \to \R^d$ have $\ell_1$-sensitivity $\Delta_1$ and $\ell_2$-sensitivity $\Delta_2$. Then $q(x) + \Lap(\Delta_1/\eps)^{\otimes d}$ is $(\eps,0)$-DP, and $q(x) + \mathcal{N}(0, \sigma^2 I_d)$ is $(\eps,\delta)$-DP for
+\[
+\sigma \;=\; \frac{\Delta_2\sqrt{2\ln(1.25/\delta)}}{\eps}.
+\]
+
+\item \textbf{Gaussian Binary Tree Mechanism:}
+Let $\Delta_1, \dots, \Delta_N \in \R$ ($N \ge 2$) be an online increment stream with dyadic partial-sum tree $\mathrm{Tree}(\Delta)$ of depth $L = \lceil \log_2 N \rceil$ ($L+1$ levels). Suppose every neighboring pair $x \sim x'$ satisfies
+\[
+|\supp(\Delta(x) - \Delta(x'))| \;\le\; s
+\qquad \text{and} \qquad
+|S_I(x) - S_I(x')| \;\le\; B
+\]
+on every dyadic interval $I$. Then $\|\mathrm{Tree}(x) - \mathrm{Tree}(x')\|_2 \le B\sqrt{s(L+1)}$. Adding i.i.d.\ $\mathcal{N}(0, \sigma^2)$ noise to each node with
+\[
+\sigma \;=\; \frac{B\sqrt{2s(L+1)\ln(1.25/\delta)}}{\eps}
+\]
+is $(\eps,\delta)$-DP and estimates every prefix sum $P_t = \sum_{r=1}^t \Delta_r$ (from at most $L+1$ nodes) with probability at least $1-\beta$ within
+\[
+\max_{t \in [N]} |\hat{P}_t - P_t|
+\;\le\; \sigma\sqrt{L+1}\sqrt{2\ln(2N/\beta)}
+\;=\; O\!\left(\frac{B\sqrt{s}\,(L+1)\sqrt{\ln(1/\delta)\ln(N/\beta)}}{\eps}\right).
+\]
+
+\item \textbf{\AT{}:}
+Given sensitivity-$\Delta$ queries $q_1, \dots, q_T$ and a threshold $\tau$, sample independent noises $\rho \sim \Lap(2\Delta/\eps)$ and $\nu_t \sim \Lap(4\Delta/\eps)$ ($t \in [T]$). Outputting the first index $t \in [T]$ with $q_t(x) + \nu_t \ge \tau + \rho$ (or $\infty$ if none exists) is $(\eps,0)$-DP.
+
+\item \textbf{Composition:}
+Composing $J$ mechanisms that are each $(\eps_0, 0)$-DP is both $(J\eps_0, 0)$-DP and $(\eps', \delta')$-DP for any $\delta' \in (0, 1/2)$, where
+\[
+\eps' \;=\; \sqrt{2J\ln(1/\delta')}\,\eps_0 + J\eps_0(e^{\eps_0}-1).
+\]
+In particular, choosing
+\[
+\eps_0 \;=\; \max\!\left(\frac{\eps}{2J},\; \frac{\eps}{4\sqrt{2J\ln(2/\delta)}}\right)
+\]
+guarantees $(\eps/2, \delta/2)$-DP.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Items~1 and~3 are standard~\cite{DworkRoth2014}.
+
+For Item~2, the dyadic intervals at each fixed level are pairwise disjoint. Hence at most $s$ nodes per level contain an index of $\supp(\Delta(x) - \Delta(x'))$, and each such node shifts by at most $B$. Summing squared shifts across all $L+1$ levels yields
+\[
+\|\mathrm{Tree}(x) - \mathrm{Tree}(x')\|_2 \;\le\; B\sqrt{s(L+1)}.
+\]
+Privacy follows from Item~1, and a union bound over the $N$ prefix sums yields the stated accuracy bound.
+
+For Item~4, the basic composition branch $\eps_0 = \eps/(2J)$ immediately yields $(\eps/2, 0)$-DP. In the advanced composition branch, $\eps_0 = \frac{\eps}{4\sqrt{2J\ln(2/\delta)}} < \frac{1}{4}$ implies $e^{\eps_0} - 1 \le 2\eps_0$, so
+\[
+\sqrt{2J\ln(2/\delta)}\,\eps_0 + 2J\eps_0^2
+\;=\; \frac{\eps}{4} + \frac{\eps^2}{16\ln(2/\delta)}
+\;<\; \frac{\eps}{2}. \qedhere
+\]
+\end{proof}
+
+% ============================================================================
+\section{The Universal Two-Phase \texorpdfstring{$T^{1/4}$}{T\textasciicircum(1/4)} Barrier}
+\label{sec:twophase}
+
+Existing event-level $(\eps,\delta)$-DP lower bounds~\cite{JKRSS23} follow a two-phase paradigm: a private Phase~1 encodes secret item multiplicities, and an oblivious public Phase~2 issues insertions and deletions that probe subsets of items. We prove that \emph{no} reduction of this type can surpass $\tOm(T^{1/4})$ on Phase-2 outputs, over any universe and any signed multiplicities.
+
+\begin{theorem}[Universal Two-Phase $T^{1/4}$ Barrier]
+\label{thm:twophase}
+Let $T \ge 2$, $\eps \in (0,1]$, $\delta \in (0,1/2)$, and $\beta \in (0,1)$. Consider \emph{any} family of turnstile streams $x = (x^{(1)}, x^{(2)})$ of total length $T$ over an arbitrary universe $\U$ and arbitrary signed multiplicities (under either threshold presence $p_t(u) = \ind{c_t(u) > 0}$ or nonzero presence $p_t(u) = \ind{c_t(u) \neq 0}$), where:
+\begin{itemize}
+\item $x^{(1)}$ (Phase~1) contains all private events, and
+\item $x^{(2)}$ (Phase~2) is an \emph{oblivious} public query stream, fixed independently of $x^{(1)}$ and of the mechanism's internal randomness.
+\end{itemize}
+Then there exists a mechanism that is event-level $(\eps,\delta)$-DP \emph{with respect to private-phase events} and whose additive error \emph{on all Phase-2 outputs} satisfies, with probability at least $1-\beta$,
+\begin{equation}
+\label{eq:twophase}
+\max_{t \in \mathrm{Phase}\;2} |\hat{D}_t - D_t(x)|
+\;=\; O\!\left(\frac{T^{1/4}\sqrt{\log(T)\ln(1/\delta)\ln(T/\beta)}}{\eps}\right).
+\end{equation}
+\end{theorem}
+
+\begin{dpintuition}[Key Observation]
+To answer arbitrary public offset queries against a private Phase-1 multiplicity $c_1(u)$, do \emph{not} add noise to $c_1(u)$ itself---add noise to its \emph{entire infinite array of threshold indicators}! Changing $c_1(u)$ by $\pm 1$ flips only $O(1)$ entries of that infinite array, giving constant $\ell_2$-sensitivity completely independent of $|\U|$ and of the multiplicity range.
+\end{dpintuition}
+
+\begin{lemma}[Threshold-Indicator Sensitivity Trick]
+\label{lem:threshold-trick}
+Given Phase-1 multiplicities $\{c_1(u)\}_{u \in \U}$, define the indicator array $Y(x) := \{Y(u, k)\}_{(u,k) \in \U \times \Z}$ by
+\[
+Y(u, k) \;:=\; \begin{cases}
+\ind{c_1(u) > k} & \text{for threshold presence } p_t(u) = \ind{c_t(u) > 0},\\[4pt]
+\ind{c_1(u) \neq k} & \text{for nonzero presence } p_t(u) = \ind{c_t(u) \neq 0}.
+\end{cases}
+\]
+For any streams $x, x'$ differing in a single Phase-1 event, the global norm $\|Y(x) - Y(x')\|_2$ over all of $\U \times \Z$ is independent of $|\U|$ and of the multiplicity range, and satisfies:
+\begin{itemize}
+\item $\|Y(x) - Y(x')\|_2 \le 1$ under threshold presence with add/remove adjacency;
+\item $\|Y(x) - Y(x')\|_2 \le \sqrt{2}$ under threshold presence with replacement, or nonzero presence with add/remove;
+\item $\|Y(x) - Y(x')\|_2 \le 2$ under nonzero presence with replacement.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+We analyze add/remove and replacement adjacency in turn.
+
+\proofstep{Case 1: Add/remove adjacency.}
+Suppose $x$ and $x'$ differ by adding or removing one event of item $u^*$. Then $c'_1(u^*) = c_1(u^*) \pm 1$ and $c'_1(u) = c_1(u)$ for every $u \neq u^*$. As $k$ ranges over $\Z$:
+\begin{itemize}
+\item For threshold presence, $\ind{c > k}$ and $\ind{c+1 > k}$ differ only at the single integer $k = c$, giving $\ell_2$-norm $1$.
+\item For nonzero presence, $\ind{c \neq k}$ and $\ind{c+1 \neq k}$ differ only at the two integers $k \in \{c, c+1\}$, giving $\ell_2$-norm $\sqrt{2}$.
+\end{itemize}
+
+\proofstep{Case 2: Replacement adjacency.}
+Replacing one Phase-1 event falls into two subcases:
+\begin{itemize}
+\item If two distinct items each shift by $\pm 1$, the add/remove $\ell_2$-norm multiplies by $\sqrt{2}$, yielding $\sqrt{2}$ (threshold) and $2$ (nonzero).
+\item If a single item flips $(u^*, +1) \leftrightarrow (u^*, -1)$, then $c'_1(u^*) = c_1(u^*) \pm 2$. In this case, $\ind{c > k}$ versus $\ind{c+2 > k}$ differs only at $k \in \{c, c+1\}$ ($\ell_2$-norm $\sqrt{2}$), and $\ind{c \neq k}$ versus $\ind{c+2 \neq k}$ differs only at $k \in \{c, c+2\}$ ($\ell_2$-norm $\sqrt{2} \le 2$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:twophase}]
+Let $t_1 := |x^{(1)}|$, $L := \lceil \log_2 T \rceil$, and let $m_2(u)$ denote the number of appearances of $u \in \U$ in the public stream $x^{(2)}$. Fix a threshold $w \in [1, T]$ (chosen at the end) and publicly partition $\U$ into low-activity and high-activity items:
+\[
+L_{\mathrm{set}} \;:=\; \{u \in \U : m_2(u) \le w\},
+\qquad
+H \;:=\; \{u \in \U : m_2(u) > w\}.
+\]
+Because $\sum_{u \in H} m_2(u) \le |x^{(2)}| \le T$, we have $|H| < T/w$. We decompose $D_t(x) = D_t^{L_{\mathrm{set}}}(x) + D_t^H(x)$ on Phase~2 and release each component with $(\eps/2, \delta/2)$-DP with respect to Phase-1 events.
+
+\proofstep{Step 1: Low-activity items ($L_{\mathrm{set}}$) via a Gaussian Binary Tree.}
+At the end of Phase~1, the count $D_{t_1}^{L_{\mathrm{set}}}(x)$ has sensitivity at most $1$ (add/remove; at most $2$ under replacement). During Phase~2, every item $u^* \in L_{\mathrm{set}}$ appears at most $w$ times.
+
+Consequently, for neighboring streams $x \evsim x'$ differing in Phase~1 on $u^*$, the Phase-2 increment difference $\Delta_t D^{L_{\mathrm{set}}}(x) - \Delta_t D^{L_{\mathrm{set}}}(x')$ has support size at most $w$ (replacement: at most $2w$), while every dyadic interval sum $D_b^{L_{\mathrm{set}}}(x) - D_{a-1}^{L_{\mathrm{set}}}(x)$ shifts by at most $2$ (replacement: at most $4$).
+
+Under add/remove adjacency, jointly releasing $D_{t_1}^{L_{\mathrm{set}}}(x)$ and the Phase-2 Binary Tree has $\ell_2$-sensitivity at most $\sqrt{1 + 4w(L+1)}$ (and a constant multiple under replacement). By Lemma~\ref{lem:primitives}(1)--(2), this mechanism is $(\eps/2, \delta/2)$-DP and satisfies, with probability at least $1-\beta/2$,
+\[
+\max_{t \in \mathrm{Phase}\;2} |\hat{D}_t^{L_{\mathrm{set}}} - D_t^{L_{\mathrm{set}}}(x)|
+\;=\; O\!\left(\frac{\sqrt{w}\,(L+1)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}\right).
+\]
+
+\proofstep{Step 2: High-activity items ($H$) via a noisy threshold-indicator array.}
+For each $u \in H$ and $t \in \mathrm{Phase}\;2$, let $a_t(u) := c_t(u) - c_1(u)$ be the public Phase-2 multiplicity offset of $u$, and let $\mathcal{K}_u := \{-a_t(u) : t \in \mathrm{Phase}\;2\}$. Because $c_t(u) = c_1(u) + a_t(u)$, we have the exact identity
+\[
+D_t^H(x) \;=\; \sum_{u \in H} p_t(u) \;=\; \sum_{u \in H} Y(u, -a_t(u))
+\qquad \text{for every } t \in \mathrm{Phase}\;2.
+\]
+
+By Lemma~\ref{lem:threshold-trick} and Lemma~\ref{lem:primitives}(1), releasing the noisy entries
+\[
+\tilde{Y}(u, k) \;:=\; Y(u, k) + Z_{u, k}
+\qquad (u \in H,\; k \in \mathcal{K}_u),
+\]
+with i.i.d.\ $Z_{u,k} \sim \mathcal{N}(0, \sigma_Y^2)$ and $\sigma_Y = O(\sqrt{\ln(1/\delta)}/\eps)$, is $(\eps/2, \delta/2)$-DP with respect to Phase-1 events. Set $\hat{D}_t^H := \sum_{u \in H} \tilde{Y}(u, -a_t(u))$.
+
+Because $x^{(2)}$ is oblivious (independent of the noise $Z$) and each fixed step $t$ sums \emph{one entry per distinct item} $u \in H$, the variables $\{Z_{u, -a_t(u)}\}_{u \in H}$ are independent. Thus $\hat{D}_t^H - D_t^H(x) \sim \mathcal{N}(0, |H|\sigma_Y^2)$ marginally at every $t$; reuse of entries across different steps $t$ does not affect a union bound. Taking a union bound over all at most $T$ Phase-2 steps yields, with probability at least $1-\beta/2$,
+\begin{align*}
+\max_{t \in \mathrm{Phase}\;2} |\hat{D}_t^H - D_t^H(x)|
+&\;=\; O\!\left(\frac{\sqrt{|H|\ln(1/\delta)\ln(T/\beta)}}{\eps}\right) \\
+&\;=\; O\!\left(\frac{\sqrt{(T/w)\ln(1/\delta)\ln(T/\beta)}}{\eps}\right).
+\end{align*}
+
+\proofstep{Step 3: Balancing the threshold $w$.}
+Choose
+\[
+w \;:=\; \left\lceil \frac{\sqrt{T}}{L+1} \right\rceil.
+\]
+Since $L+1 \le 16\sqrt{T}$ for every $T \ge 2$, this choice balances $\sqrt{w}(L+1)$ and $\sqrt{T/w}$ at $O(T^{1/4}\sqrt{\log T})$. Outputting $\hat{D}_t := \hat{D}_t^{L_{\mathrm{set}}} + \hat{D}_t^H$ is $(\eps,\delta)$-DP with respect to private-phase events and achieves~\eqref{eq:twophase} with probability at least $1-\beta$.
+\end{proof}
+
+\begin{remark}[Scope, Online Execution, and $K$-Phase Interpolation]
+\label{rem:twophase-scope}
+Four clarifying points delimit Theorem~\ref{thm:twophase}:
+\begin{enumerate}
+\item \emph{Private-phase DP only:} Because $H$, $L_{\mathrm{set}}$, $m_2(u)$, and $a_t(u)$ are read without noise, privacy covers only private-phase events---matching two-phase lower-bound reductions.
+\item \emph{Phase-2 outputs and obliviousness:} Accuracy holds strictly on Phase-2 outputs, and obliviousness of $x^{(2)}$ is essential for marginal independence. However, advance knowledge of $x^{(2)}$ is unnecessary: running Phase-2 activity and lazy noise sampling achieve the same bound online (Remark~\ref{rem:app-online}).
+\item \emph{Comparison to \cite{JKRSS23} Theorem~1.6:} Theorem~\ref{thm:twophase} matches the $T^{1/4}$ exponent of the lower bound $\Omega(\min(\sqrt{w}/\eps,\allowbreak\, T^{1/4}/\eps^{3/4},\allowbreak\, T))$, though not the $\eps^{-3/4}$ dependence.
+\item \emph{$K$-phase interpolation:} Appendix~\ref{app:kphase} (Theorem~\ref{thm:app-kphase}) collapses each private phase into one synthetic Binary Tree increment to obtain $\tO((TK)^{1/4}/\eps)$ across $K$ interleaved public phases, interpolating smoothly from $T^{1/4}$ ($K=1$) to $T^{1/3}$ ($K = T^{1/3}$).
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+\section{Equivalence to the Small-Universe Core \texorpdfstring{$\Pcore(\lceil T^{1/3}\rceil, T)$}{P(ceil(T\textasciicircum(1/3)), T)}}
+\label{sec:core}
+
+Let $\Pcore(n, T)$ denote event-level $(\eps,\delta)$-DP continual turnstile count-distinct on a \emph{fixed, known} universe $[n]$ of horizon $T$ (strict or general, matching the target model). We prove that breaking $T^{1/3}$ polynomially on arbitrary universes is \emph{equivalent} to breaking $T^{1/3}$ on the single small-universe core $\Pcore(\lceil T^{1/3}\rceil, T)$.
+
+\begin{theorem}[Core Small-Universe Equivalence]
+\label{thm:core}
+Fix the turnstile model (strict or general). The following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+\item There exists a constant $c > 0$ such that for every constant $\eps, \beta \in (0,1]$ and every $d > 0$, arbitrary-universe turnstile count-distinct of horizon $T$ admits an online event-level $(\eps, T^{-d})$-DP mechanism achieving additive error $O_{\eps,d,\beta}(T^{1/3 - c})$ with probability at least $1-\beta$.
+\item There exists a constant $c' > 0$ such that for every constant $\eps, \beta \in (0,1]$ and every $d > 0$, the fixed-universe core $\Pcore(\lceil T^{1/3}\rceil, T)$ admits an online event-level $(\eps, T^{-d})$-DP mechanism achieving additive error $O_{\eps,d,\beta}(T^{1/3 - c'})$ with probability at least $1-\beta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{dpintuition}[Three-Device Reduction Architecture]
+The proof of $\text{(ii)} \Rightarrow \text{(i)}$ combines three modular tools:
+\begin{enumerate}
+\item \emph{Zero-suppressed \AT{}} privately identifies heavy items online with zero $|\U|$-dependence.
+\item A \emph{fixed-length unary handoff} transfers each activated item's accumulated multiplicity to a fixed slot while preserving exact $1$-event adjacency.
+\item \emph{Horizon padding} invokes $\Pcore(\lceil (T')^{1/3}\rceil, T')$ once with budget $n' \approx T^{1/3+\xi}$.
+\end{enumerate}
+\end{dpintuition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:core}]
+Direction $\text{(i)} \Rightarrow \text{(ii)}$ is immediate. For $\text{(ii)} \Rightarrow \text{(i)}$, we prove the result under event-level add/remove adjacency; under replacement adjacency, halving $\eps_1$ and doubling sensitivities and adjacency distances yields the same asymptotic bound.
+
+Fix constants $\eps, \beta \in (0,1]$ and $d > 0$. Set $\delta := T^{-d}$ and $\eps_1 := \eps/3$, and define the threshold floor and padded-core parameters:
+\begin{align*}
+w_{\min} &:= 8\left\lceil \frac{8}{\eps_1}\ln\!\left(\frac{48(T^2+T)}{\min(\delta,\beta)}\right)\right\rceil
+\;=\; \Theta\!\left(\frac{(d+1)\log(T/\beta)}{\eps}\right), \\
+c_0 &:= \min(c', 1/3) > 0, \qquad
+\xi := \frac{c_0}{2} \in (0, 1/6], \\
+T' &:= \lceil (3T)^{1+3\xi} \rceil, \qquad
+n' := \lceil (T')^{1/3} \rceil \ge (3T)^{1/3 + \xi}.
+\end{align*}
+
+For all sufficiently large $T \ge T_{\mathrm{thresh}}(\eps, d, \beta, c_0)$, we simultaneously have $w_{\min} \le 2T/n' \le T/2$ and $(T')^{-d} \le \delta/4$. (For $T < T_{\mathrm{thresh}}$, outputting $0$ everywhere is $(0,0)$-DP with error $O_{\eps,d,\beta}(1)$.) Choose the migration threshold
+\[
+w \;:=\; 8\left\lceil \frac{1}{8}\cdot\frac{2T}{n'} \right\rceil \;\in\; 8\Z_{\ge 2}.
+\]
+By construction, $w_{\min} \le w \le T$, $2T/w \le n'$, and $w = \Theta(T^{2/3-\xi})$. Moreover, $\frac{5}{8}w, \frac{3}{4}w, \frac{7}{8}w \in \Z$ with $\frac{w}{8} \ge 2$.
+
+\proofstep{Step 1: Zero-suppressed \AT{}.}
+For each item $u \in \U$, let $\M_{\mathrm{ideal}}(u)$ run \AT{} (Lemma~\ref{lem:primitives}(3)) on the monotone, sensitivity-$1$ activity stream $m_1(u), \dots, m_T(u)$ with threshold $\frac{3}{4}w$, $\rho_u \sim \Lap(2/\eps_1)$, and $\nu_{u,t} \sim \Lap(4/\eps_1)$. Each $\M_{\mathrm{ideal}}(u)$ is $(\eps_1, 0)$-DP.
+
+To run online without touching unseen items, we execute a \emph{zero-suppressed} variant $\M_{\mathrm{lazy}}(u)$ that initializes \AT{} for $u$ only upon $u$'s first arrival. Any halt while $m_t(u) = 0$ is suppressed, so unseen items deterministically output $s_u = \infty$.
+
+Couple $\M_{\mathrm{lazy}}(u)$ and $\M_{\mathrm{ideal}}(u)$ on the same noise $(\rho_u, \{\nu_{u,t}\})$. They can disagree only on the bad event $E_{\mathrm{bad}}(u) := \{\exists t \in [T] : \nu_{u,t} \ge \frac{3}{4}w + \rho_u\}$, whose probability satisfies
+\[
+\Pr[E_{\mathrm{bad}}(u)]
+\;\le\; \Pr\!\left[|\rho_u| \ge \frac{w}{4}\right] + T\Pr\!\left[|\nu_{u,t}| \ge \frac{w}{2}\right]
+\;\le\; (T+1)e^{-\eps_1 w/8} \;=:\; \delta_{\mathrm{act}}.
+\]
+Therefore $\TV(\M_{\mathrm{lazy}}(u; x), \M_{\mathrm{ideal}}(u; x)) \le \delta_{\mathrm{act}}$.
+
+For neighboring streams $x \evsim x'$ differing on a single item $u^*$, the triangle inequality gives
+\[
+\Pr[\M_{\mathrm{lazy}}(u^*; x) \in S]
+\;\le\; e^{\eps_1}\Pr[\M_{\mathrm{lazy}}(u^*; x') \in S] + (e^{\eps_1}+1)\delta_{\mathrm{act}},
+\]
+while every $u \neq u^*$ receives identical inputs and independent noise. By parallel composition, releasing $s := \{s_u\}_{u \in \U}$ is $(\eps_1, \delta_1)$-DP with $\delta_1 := (e^{\eps_1}+1)\delta_{\mathrm{act}} \le \delta/8$ (since $w \ge w_{\min}$ implies $\delta_{\mathrm{act}} \le \delta/48$ and $e^{1/3}+1 < 3$)---with \emph{zero $|\U|$-dependence}.
+
+Next, define the good-activation event for stream $x$:
+\begin{align*}
+S_{\mathrm{good}}(x) \;:=\; \Big\{s :\; &\forall u \in \U,\; \big(s_u \le T \implies m_{s_u}(u;x) \in [\tfrac{5}{8}w, \tfrac{7}{8}w]\big) \\
+&\qquad\quad \wedge\; \big(s_u = \infty \implies m_T(u;x) < \tfrac{7}{8}w\big)\Big\}.
+\end{align*}
+Whenever $|\rho_u| < w/16$ and $|\nu_{u,t}| < w/16$ hold for all appearing items $u$ (at most $T$) and all $t \in [T]$, no item halts while $m_t(u;x) < \frac{5}{8}w$; furthermore, since $\frac{7}{8}w \in \Z$ and $m_t(u;x)$ increases by at most $1$ per step, any item reaching $\frac{7}{8}w$ must halt at or before that step. A union bound gives
+\begin{align*}
+\Pr_{s \sim \M_{\mathrm{lazy}}(x)}[s \notin S_{\mathrm{good}}(x)]
+&\;\le\; T e^{-\eps_1 w/32} + T^2 e^{-\eps_1 w/64} \\
+&\;\le\; (T^2+T)e^{-\eps_1 w/64}
+\;\le\; \frac{\min(\delta,\beta)}{48}
+\;<\; \frac{\min(\delta,\beta)}{12}.
+\end{align*}
+
+Because $|m_t(u; x') - m_t(u; x)| \le 1 \le \frac{w}{8}$ for every neighbor $x' \evsim x$, any activation vector $s \in S_{\mathrm{good}}(x)$ simultaneously satisfies two properties for \emph{both} $x$ and $x'$:
+\begin{enumerate}[label=(\alph*)]
+\item Every activated item $u \in H_{\mathrm{act}}(s) := \{u \in \U : s_u \le T\}$ has $m_{s_u}(u) \in [\frac{1}{2}w, w]$, which implies $|H_{\mathrm{act}}(s)| \le \lfloor 2T/w \rfloor \le n'$.
+\item Every $u \in \U$ satisfies $m_t(u) \le w$ for all $t < s_u$ (including all $t \le T$ when $s_u = \infty$).
+\end{enumerate}
+
+\proofstep{Step 2: Splitting at the released time $s_u$ (light Binary Tree).}
+Conditioned on $s = \{s_u\}$, define the light presence indicator and light distinct count:
+\begin{align*}
+q_t(u; s) &:= \ind{p_t(u) = 1 \wedge t < s_u \wedge m_t(u) \le w}, &
+D_t^L(x; s) &:= \sum_{u \in \U} q_t(u; s).
+\end{align*}
+
+For \emph{every} $s$, if $x \evsim x'$ differ on item $u^*$, then $\Delta_t q(u^*; s)$ can differ between $x$ and $x'$ only at the at most $w+2$ steps where $u^*$ appears with $m_t(u^*) \le w+1$, plus the single public step $t = s_{u^*}$. Thus $|\supp(\Delta D^L(x;s) - \Delta D^L(x';s))| \le w+3$, and every dyadic interval sum shifts by at most $2$.
+
+By Lemma~\ref{lem:primitives}(2), the Gaussian Binary Tree on $\Delta D^L(x; s)$ is unconditionally $(\eps/3, \delta/4)$-DP conditioned on $s$, and satisfies with probability at least $1-\beta/3$,
+\[
+\max_{t \in [T]} |\hat{D}_t^L - D_t^L(x; s)|
+\;=\; O\!\left(\frac{\sqrt{w}\log(T)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}\right)
+\;=\; \tO_{\eps,d,\beta}\!\left(T^{1/3 - c_0/4}\right).
+\]
+On the event $S_{\mathrm{good}}(x)$, property~(b) ensures $m_t(u) \le w$ for all $t < s_u$, so we have the exact decomposition
+\[
+D_t(x) \;=\; D_t^L(x;s) + D_t^H(x;s),
+\qquad \text{where } D_t^H(x; s) \;:=\; \sum_{u : s_u \le t} p_t(u).
+\]
+
+\proofstep{Step 3: Fixed-length unary state handoff and horizon padding.}
+Conditioned on $s$, order $H_{\mathrm{act}}(s)$ by $(s_u, \mathrm{id}(u))$ and assign its first $\min(|H_{\mathrm{act}}(s)|, n')$ items to slots $\pi_s : H_{\mathrm{slot}}(s) \to [n']$. Build an online stream $y(x; s)$ on $[n']$ by performing three operations at each original step $t = 1, \dots, T$:
+\begin{enumerate}
+\item For each $u \in H_{\mathrm{slot}}(s)$ with $s_u = t$ (in slot order): if $|c_t(u)| \le w$, append a \emph{length-$w$ unary block} containing $|c_t(u)|$ copies of $(\pi_s(u), \sgn(c_t(u)))$ followed by $w - |c_t(u)|$ copies of $\bot$; otherwise append $w$ copies of $\bot$.
+\item Append one step for time $t$: if $x_t = (u, \sigma)$ with $u \in H_{\mathrm{slot}}(s)$ and $s_u < t$, append $(\pi_s(u), \sigma)$; otherwise append $\bot$. (When $s_u = t$, the update $x_t$ is already folded into $c_t(u)$.)
+\item Query the $(\eps/3, (T')^{-d})$-DP oracle $\B$ for $\Pcore(n', T')$ (at failure probability $\beta/3$) at this position, and record its answer as $\hat{D}_t^H$.
+\end{enumerate}
+Conceptually pad $y(x; s)$ with trailing $\bot$'s to total length $T'$; online outputs up to step $T$ do not depend on trailing no-ops.
+
+Now fix any $s \in S_{\mathrm{good}}(x)$. We verify count fidelity and exact $1$-event adjacency:
+\begin{itemize}
+\item \emph{Length and count fidelity:} By property~(a), $|H_{\mathrm{act}}(s)| \le \lfloor 2T/w \rfloor \le n'$, so $H_{\mathrm{slot}}(s) = H_{\mathrm{act}}(s)$, and $|c_{s_u}(u)| \le m_{s_u}(u) \le w$ in both $x$ and $x'$. The unpadded length of $y(x; s)$ is at most $|H_{\mathrm{act}}(s)| \cdot w + T \le \lfloor 2T/w \rfloor \cdot w + T \le 3T \le T'$. After Operation~2 at step $t$, slot $\pi_s(u)$ holds count $0$ if $s_u > t$ and exact count $c_t(u)$ if $s_u \le t$. Hence $D(y(x;s))$ matches $D_t^H(x;s)$ identically and preserves strict-turnstile validity.
+
+\item \emph{Exact adjacency preservation ($y(x; s) \evsim y(x'; s)$):} Suppose $x \evsim x'$ differ at step $t^*$ on an activated item $u^* \in H_{\mathrm{act}}(s)$.
+If $t^* \le s_{u^*}$, then $c_{s_{u^*}}(u^*)$ shifts by $\pm 1$; in every sign case ($k \leftrightarrow k+1$ for $k \ge 0$, $0 \leftrightarrow -1$, or $-k \leftrightarrow -(k+1)$ for $k \ge 1$), the length-$w$ unary blocks for $u^*$ differ at \emph{exactly one index} ($\bot$ versus $(\pi_s(u^*), \pm 1)$), Operation~2 at $t = s_{u^*}$ emits $\bot$ in both streams, and all steps $t > s_{u^*}$ coincide.
+If $t^* > s_{u^*}$, all unary blocks coincide and only Operation~2 at $t^*$ differs.
+\end{itemize}
+
+Because $(T')^{-d} \le \delta/4$, conditioned on $s \in S_{\mathrm{good}}(x)$ the oracle $\B$ is $(\eps/3, \delta/4)$-DP and satisfies, with probability at least $1-\beta/3$,
+\begin{align*}
+\max_{t \in [T]} |\hat{D}_t^H - D_t^H(x; s)|
+&\;=\; O_{\eps,d,\beta}\!\left((T')^{1/3 - c_0}\right) \\
+&\;=\; O_{\eps,d,\beta}\!\left(T^{(1+3\xi)(1/3 - c_0)}\right)
+\;=\; O_{\eps,d,\beta}\!\left(T^{1/3 - c_0/2}\right).
+\end{align*}
+
+\proofstep{Step 4: Adaptive composition and accuracy.}
+Let $M_1(x) = s$ (which is $(\eps/3, \delta_1)$-DP with $\delta_1 \le \delta/8$), and let $M_2(x, s)$ be the joint output of the light Binary Tree and the oracle $\B$ using fresh randomness. For every $s \in S_{\mathrm{good}}(x)$, $M_2(\cdot, s)$ is $(\eps_2, \delta_2)$-DP with $\eps_2 = 2\eps/3$ and $\delta_2 = \delta/2$.
+
+For any measurable event $E$, define $f(s) := \ind{s \in S_{\mathrm{good}}(x)}\Pr[M_2(x', s) \in E_s] \in [0, 1]$. By the layer-cake identity $\E[f(S)] = \int_0^1 \Pr[f(S) > \tau]\,d\tau$, the $(\eps/3, \delta_1)$-DP guarantee of $M_1$ yields
+\[
+\E_{s \sim M_1(x)}[f(s)] \;\le\; e^{\eps/3}\E_{s \sim M_1(x')}[f(s)] + \delta_1.
+\]
+Consequently,
+\begin{align*}
+&\Pr\big[(M_1(x), M_2(x, M_1(x))) \in E\big] \\
+&\quad\le \Pr[M_1(x) \notin S_{\mathrm{good}}(x)]
+   + \E_{s \sim M_1(x)}\!\big[\ind{s \in S_{\mathrm{good}}(x)}\big(e^{\eps_2} f(s) + \delta_2\big)\big] \\
+&\quad\le \frac{\delta}{12} + \delta_2
+   + e^{\eps_2}\big(e^{\eps/3}\E_{s \sim M_1(x')}[f(s)] + \delta_1\big) \\
+&\quad\le e^{\eps}\Pr\big[(M_1(x'), M_2(x', M_1(x'))) \in E\big]
+   + \frac{\delta}{12} + \frac{\delta}{2} + e^{2\eps/3}\frac{\delta}{8} \\
+&\quad\le e^{\eps}\Pr\big[(M_1(x'), M_2(x', M_1(x'))) \in E\big] + \delta,
+\end{align*}
+where the last inequality uses $e^{2\eps/3} < 2$ and $\frac{1}{12} + \frac{1}{2} + \frac{2}{8} = \frac{5}{6} < 1$.
+
+Outputting $\hat{D}_t = \hat{D}_t^L + \hat{D}_t^H$ is post-processing of $(M_1, M_2)$. By a union bound, with probability at least $1 - \frac{\beta}{12} - \frac{\beta}{3} - \frac{\beta}{3} > 1 - \beta$, the total additive error is
+\[
+\tO_{\eps,d,\beta}\!\left(T^{1/3 - c_0/4}\right) + O_{\eps,d,\beta}\!\left(T^{1/3 - c_0/2}\right)
+\;=\; O_{\eps,d,\beta}\!\left(T^{1/3 - c}\right)
+\]
+for $c := c_0/5 > 0$.
+\end{proof}
+
+\begin{remark}[Sharpened Quantitative and $1$-Item Reductions]
+Appendix~\ref{app:reductions} extends Theorem~\ref{thm:core} in three directions:
+\begin{enumerate}[label=(\roman*)]
+\item An error bound of $\tO(n^\gamma (T')^\eta)$ on $\Pcore(n, T')$ with $\gamma/3 + \eta < 1/3$ yields $\tO(T^{(\gamma+\eta)/(2\gamma+1)})$ on arbitrary universes (Theorem~\ref{thm:app-quant}(1)).
+\item An $r$-bucket parallel composition at the single universe size $n_0 = \lceil (3T)^{1/3}\rceil$ sharpens polynomial savings from $c_0/4$ to $c_0/3$ and transfers super-polylogarithmic savings as well (Theorem~\ref{thm:app-quant}(2)).
+\item Any $1$-item online unbiased presence estimator $\A_1$ of sub-Gaussian scale $\tO(T^\alpha)$ gives overall error $\tO(T^{1/4+\alpha/2})$, breaking $T^{1/3}$ for every $\alpha < 1/6$ and matching $\tO(T^{1/4})$ at $\alpha = 0$ (Theorem~\ref{thm:app-1item}).
+\end{enumerate}
+\end{remark}
+
+% ============================================================================
+\section{The Open Frontier}
+\label{sec:frontier}
+
+Theorems~\ref{thm:twophase} and~\ref{thm:core} sharply localize the remaining event-level $(\eps,\delta)$-DP gap $\theta \in [1/4, 1/3]$ to two concrete targets:
+
+\begin{enumerate}
+\item \textbf{Upper-Bound Frontier ($\Pcore(\lceil T^{1/3}\rceil, T)$ and $1$-Item $\A_1$):}
+By Theorem~\ref{thm:core} and Theorem~7 of~\cite{HSS24}, breaking $T^{1/3}$ polynomially on arbitrary universes is equivalent to designing a \emph{non-output-determined} event-level $(\eps,\delta)$-DP mechanism for $\Pcore(\lceil T^{1/3}\rceil, T)$ achieving error $O(n^{1-\Omega(1)})$, exploiting the multiplicity-level step-function adjacency $c'_t(u) = c_t(u) \pm \ind{t \ge t^*}$. By Theorem~\ref{thm:app-1item}, a $1$-item online unbiased presence estimator $\A_1$ of sub-Gaussian scale $\tO(T^\alpha)$ for $\alpha < 1/6$ suffices.
+
+\item \textbf{Lower-Bound Frontier (Beyond Oblivious Two-Phase Reductions):}
+By Theorem~\ref{thm:twophase} and Theorem~\ref{thm:app-kphase}, any lower-bound reduction of this oblivious-query type surpassing $\tOm(T^{1/4})$ must either evaluate error \emph{during} private phases, issue queries \emph{adaptively} based on intermediate mechanism outputs, or interleave private updates and public queries across $K \gg 1$ phases on $n \approx T^{1/3}$ items.
+\end{enumerate}
+
+% ============================================================================
+\clearpage
+\appendix
+
+\begin{center}
+{\Large\bfseries\color{dpnavy} Appendix: Tightened Log Factors, Collapsed $K$-Phase Barrier,\\[3pt]
+Full Activation-Time Reductions, and Deconvolution Barriers}
+\end{center}
+\vspace{6pt}
+
+% ============================================================================
+\section{Upper Bounds, Tail-Flippancy, and Item-Level Tightness}
+\label{app:upper}
+
+This appendix gives self-contained proofs of the known worst-case bounds (Theorems~\ref{thm:app-batching}, \ref{thm:app-trunc}, and~\ref{thm:app-itemlb}). It also proves our tightened simultaneous per-timestep tail-flippancy analysis of Algorithm~3 of~\cite{JKRSS23} (Theorem~\ref{thm:app-1C} and Corollary~\ref{cor:app-1C1}).
+
+\begin{apptheorem}[Checkpoint Batching; known bounds~\cite{JKRSS23,HSS24}]
+\label{thm:app-batching}
+For any turnstile stream $x$ of length $T$ (strict or general), $\eps \in (0,1]$, $\delta \in (0,1/2)$, and $\beta \in (0,1)$:
+\begin{enumerate}
+\item \textbf{Approximate $(\eps,\delta)$-DP (item-level and event-level):} There is an online mechanism achieving, with probability at least $1-\beta$,
+\[
+\max_{t \in [T]} |\hat{D}_t - D_t(x)|
+\;=\; O\!\left(\left(\frac{T\ln(1/\delta)\ln(T/\beta)}{\eps^2}\right)^{1/3}\right).
+\]
+\item \textbf{Pure $\eps$-DP ($\delta = 0$, item-level and event-level):} There is an online mechanism achieving, with probability at least $1-\beta$,
+\[
+\max_{t \in [T]} |\hat{D}_t - D_t(x)|
+\;=\; O\!\left(\left(\frac{T\ln(T/\beta)}{\eps}\right)^{1/2}\right).
+\]
+\end{enumerate}
+\end{apptheorem}
+
+\begin{proof}
+Fix a block size $B \in [1, T]$ and define checkpoints $t_k := kB$ for $k = 1, \dots, M := \lfloor T/B \rfloor$, with $t_0 := 0$ and $\tilde{D}_0 := 0$. At each checkpoint $t_k$, release $\tilde{D}_{t_k} := D_{t_k}(x) + Z_k$, and output the held estimate $\hat{D}_t := \tilde{D}_{t_k}$ for all $t \in [t_k, t_{k+1})$.
+
+Under item-level (or event-level) add/remove adjacency affecting one item $u^*$, the checkpoint vector $(D_{t_1}(x), \dots, D_{t_M}(x))$ has $\ell_1$-sensitivity $\Delta_1 \le M$ and $\ell_2$-sensitivity $\Delta_2 \le \sqrt{M}$ (both double under replacement). By Lemma~\ref{lem:primitives}(1), choosing
+\begin{align*}
+Z_k &\sim \mathcal{N}\!\left(0,\; \frac{2M\ln(1.25/\delta)}{\eps^2}\right) && \text{gives } (\eps,\delta)\text{-DP}, \\
+Z_k &\sim \Lap\!\left(\frac{M}{\eps}\right) && \text{gives } (\eps,0)\text{-DP}.
+\end{align*}
+
+Between checkpoints, the distinct count changes by at most $1$ per step, so $|D_t(x) - D_{t_k}(x)| < B$ for all $t \in [t_k, t_{k+1})$. Taking a union bound over the $M \le T/B$ checkpoints gives, with probability at least $1-\beta$,
+\begin{align*}
+\max_{t \in [T]} |\hat{D}_t - D_t(x)|
+&\le B + \frac{2\sqrt{(T/B)\ln(1.25/\delta)\ln(2T/\beta)}}{\eps} && \text{(approximate DP)}, \\
+\max_{t \in [T]} |\hat{D}_t - D_t(x)|
+&\le B + \frac{T\ln(T/\beta)}{\eps B} && \text{(pure DP)}.
+\end{align*}
+Balancing the two terms by setting
+\begin{align*}
+B &:= \min\!\left(T,\; \left\lceil \left(\frac{T\ln(1.25/\delta)\ln(2T/\beta)}{\eps^2}\right)^{1/3}\right\rceil\right) && \text{(approximate DP)}, \\
+B &:= \min\!\left(T,\; \left\lceil \sqrt{\frac{T\ln(T/\beta)}{\eps}}\right\rceil\right) && \text{(pure DP)}
+\end{align*}
+completes the proof.
+\end{proof}
+
+\begin{apptheorem}[Online Flippancy Truncation + Binary Tree; algorithm due to~\cite{JKRSS23}]
+\label{thm:app-trunc}
+For any integer $w \ge 1$ and $T \ge 2$ (with $L := \lceil \log_2 T \rceil$), decompose $p_t(u) = p_t^{L,\mathrm{flip}}(u) + p_t^{H,\mathrm{flip}}(u)$ online by
+\[
+p_t^{L,\mathrm{flip}}(u) := \ind{p_t(u) = 1 \wedge f_t(u) \le w},
+\qquad
+p_t^{H,\mathrm{flip}}(u) := \ind{p_t(u) = 1 \wedge f_t(u) > w},
+\]
+and set $D_t^{L,\mathrm{flip}}(x) := \sum_u p_t^{L,\mathrm{flip}}(u)$ and $D_t^{H,\mathrm{flip}}(x) := \sum_u p_t^{H,\mathrm{flip}}(u)$. Then:
+\begin{enumerate}
+\item For neighboring streams $x \sim x'$, the tree $\ell_2$-sensitivity $\|\mathrm{Tree}(\Delta D^{L,\mathrm{flip}}(x)) - \mathrm{Tree}(\Delta D^{L,\mathrm{flip}}(x'))\|_2$ is at most $\sqrt{(w+1)(L+1)}$ under item-level add/remove and at most $2\sqrt{(2w+2)(L+1)}$ under event-level add/remove or item-level replacement. (Using activity $m_t(u) \le w$ tightens event-level add/remove from $2w+2$ to $w+2$.)
+\item Deterministically,
+\[
+0 \;\le\; D_t^{H,\mathrm{flip}}(x) \;\le\; N_t^{\mathrm{flip}}(w) := |\{u \in \U : f_t(u) > w\}| \;\le\; \frac{K_t}{w+1} \;\le\; \frac{t}{w+1}.
+\]
+\item Releasing $D_t^{L,\mathrm{flip}}(x)$ via the Gaussian Binary Tree (and outputting $0$ for $D_t^{H,\mathrm{flip}}(x)$) is item-level $(\eps,\delta)$-DP and achieves, with probability at least $1-\beta$,
+\[
+\max_{t \in [T]} |\hat{D}_t - D_t(x)|
+\;\le\; \frac{T}{w+1} + O\!\left(\frac{\sqrt{w}\,\log(T)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}\right).
+\]
+Balancing at
+\[
+w \;=\; \Theta\!\left(\left(\frac{T\eps}{\log(T)\sqrt{\ln(1/\delta)\ln(T/\beta)}}\right)^{2/3}\right)
+\]
+gives additive error
+\[
+O\!\left(\frac{T^{1/3}\log^{2/3}(T)\ln^{1/3}(1/\delta)\ln^{1/3}(T/\beta)}{\eps^{2/3}}\right).
+\]
+\end{enumerate}
+\end{apptheorem}
+
+\begin{proof}
+Suppose $x \sim x'$ differ on an item $u^*$. The indicator $p_t^{L,\mathrm{flip}}(u^*)$ changes value only at steps where $f_t(u^*)$ increments while $f_t(u^*) \le w+1$. Hence the increment difference $\Delta D^{L,\mathrm{flip}}(x) - \Delta D^{L,\mathrm{flip}}(x')$ has support size at most $w+1$ under item-level add/remove and at most $2w+2$ in general (or at most $w+2$ when truncating by activity $m_t(u) \le w$ under event-level add/remove).
+
+For any dyadic interval $I = [a, b]$, the interval sum difference telescopes to
+\[
+S_I(x) - S_I(x')
+\;=\; \big(p_b^{L,\mathrm{flip}}(u^*) - p_b^{\prime L,\mathrm{flip}}(u^*)\big)
+    - \big(p_{a-1}^{L,\mathrm{flip}}(u^*) - p_{a-1}^{\prime L,\mathrm{flip}}(u^*)\big),
+\]
+whose magnitude is at most $1$ under item-level add/remove (where one stream satisfies $p^{\prime L,\mathrm{flip}}(u^*) \equiv 0$) and at most $2$ in general. Combining Lemma~\ref{lem:primitives}(2) with the counting inequality
+\[
+(w+1)N_t^{\mathrm{flip}}(w) \;\le\; K_t \;\le\; t
+\]
+completes the proof.
+\end{proof}
+
+\begin{apptheorem}[Simultaneous Per-Timestep Tail-Flippancy Analysis of \cite{JKRSS23} Alg.~3]
+\label{thm:app-1C}
+For $T \ge 2$, define the prefix tail-flippancy complexity at step $t \in [T]$:
+\[
+W_t^{\mathrm{flip},*}(x) \;:=\; \min_{w \ge 1}\!\left(\frac{\sqrt{w}}{\eps} + N_t^{\mathrm{flip}}(w)\right),
+\qquad
+N_t^{\mathrm{flip}}(w) \;:=\; |\{u \in \U : f_t(u) > w\}|.
+\]
+For any $\eps \in (0,1]$, $\delta \in (0,1/2)$, and $\beta \in (0,1)$, Algorithm~3 of~\cite{JKRSS23} is \emph{item-level $(\eps,\delta)$-DP}, requires no prior knowledge of flippancy or activity, and satisfies with probability at least $1-\beta$, \emph{simultaneously for all $t \in [T]$},
+\begin{equation}
+\label{eq:app-1C}
+|\hat{D}_t - D_t(x)|
+\;=\; O\!\left(\min_{w \ge 1}\!\left(C_{\mathrm{tree}}\frac{\sqrt{w}}{\eps} + N_t^{\mathrm{flip}}(w)\right) + \Delta_{\mathrm{svt}}\right)
+\;=\; \tO\!\left(W_t^{\mathrm{flip},*}(x) + \frac{1}{\eps}\right),
+\end{equation}
+where
+\begin{align*}
+C_{\mathrm{tree}} &:= \log^{3/2}(T)\sqrt{\ln(1/\delta)\ln(T\log T/\beta)}, \\
+\Delta_{\mathrm{svt}} &:= \frac{\min\!\big(\log T,\; \sqrt{\log T\ln(1/\delta)}\big)\,\ln(T\log T/\beta)}{\eps}.
+\end{align*}
+In particular, the heavy-item count $N_t^{\mathrm{flip}}(w)$ carries \emph{no} polylogarithmic multiplier.
+\end{apptheorem}
+
+\begin{appcorollary}[Simultaneous Recovery of \cite{JKRSS23} and \cite{HSS24}]
+\label{cor:app-1C1}
+Let $w_{\max}(t) := \max_{u \in \U} f_t(u)$ and $K_t := \sum_{u \in \U} f_t(u) \le t$. Since $N_t^{\mathrm{flip}}(\max(1, w_{\max}(t))) = 0$ and $N_t^{\mathrm{flip}}(w) \le K_t/(w+1)$ for all $w \ge 1$, Theorem~\ref{thm:app-1C} simultaneously achieves at every $t \in [T]$:
+\begin{align*}
+|\hat{D}_t - D_t(x)|
+&\;=\; O\!\left(\min\!\left(\frac{C_{\mathrm{tree}}\sqrt{\max(1, w_{\max}(t))}}{\eps},\;\; \frac{C_{\mathrm{tree}}^{2/3} K_t^{1/3}}{\eps^{2/3}}\right) + \Delta_{\mathrm{svt}}\right) \\
+&\;=\; \tO\!\left(\min\!\left(\frac{\sqrt{\max(1, w_{\max}(t))}}{\eps},\;\; \frac{K_t^{1/3}}{\eps^{2/3}}\right) + \frac{1}{\eps}\right),
+\end{align*}
+which is at most $\tO(T^{1/3}/\eps^{2/3})$ whenever $\eps \ge 1/T$.
+
+Moreover, on skewed streams with $k \ll T^{1/3}$ heavy items each flipping $\Theta(T/k)$ times and all other items flipping $O(1)$ times, taking $w = O(1)$ yields error $O(k + \tO(1/\eps))$, strictly beating both $\tO(\sqrt{T/k}/\eps)$ and $\tO(T^{1/3}/\eps^{2/3})$.
+\end{appcorollary}
+
+\begin{proof}[Proof of Theorem~\ref{thm:app-1C}]
+Set $J := \lceil \frac{2}{3}\log_2 T \rceil$, $L := \lceil \log_2 T \rceil$, and $w_j := 2^j$ for $j = 0, \dots, J$. We prove item-level add/remove $(\eps,\delta)$-DP; under replacement adjacency, constants inflate by at most $2\sqrt{2}$.
+
+\proofstep{Step 1: Mechanism construction and privacy.}
+The mechanism consists of three components:
+\begin{enumerate}
+\item \textbf{Dyadic Binary Trees:}
+For each $j \in \{0, \dots, J\}$, run the Binary Tree $\T_j$ of Theorem~\ref{thm:app-trunc} on $\Delta D^{L,\mathrm{flip},j}(x)$ across the full stream with per-node Gaussian noise scale
+\[
+\sigma_j \;:=\; \frac{2\sqrt{2\ln(2.5/\delta)(w_j+1)(L+1)(J+1)}}{\eps}.
+\]
+Viewing $\bigoplus_{j=0}^J \mathrm{Tree}_j/\sqrt{w_j+1}$ as a single Gaussian mechanism of $\ell_2$-sensitivity at most $\sqrt{(L+1)(J+1)}$, their joint release is $(\eps/2, \delta/2)$-DP. With probability at least $1-\beta/2$, all scales $j$ and steps $t$ simultaneously satisfy
+\[
+|\T_j(t) - D_t^{L,\mathrm{flip},j}(x)|
+\;\le\; E_j
+\;:=\; \sigma_j\sqrt{L+1}\sqrt{2\ln\!\left(\frac{4T(J+1)}{\beta}\right)}
+\;=\; O\!\left(C_{\mathrm{tree}}\frac{\sqrt{w_j}}{\eps}\right).
+\]
+Observe that $E_j / E_{j-1} = \sqrt{(w_j+1)/(w_{j-1}+1)} \le \sqrt{2}$, and since $w_J = 2^J \ge T^{2/3}$, we also have $T/w_J \le T^{1/3} \le \sqrt{w_J} < E_J$.
+
+\item \textbf{Scale Selection via \AT{}:}
+For each $j < J$, the sequence $t \mapsto N_t^{\mathrm{flip}}(w_j)$ is monotone with item-level add/remove sensitivity $1$. Run \AT{} with privacy parameter
+\[
+\eps_{\mathrm{svt}} \;:=\; \max\!\left(\frac{\eps}{2J},\; \frac{\eps}{4\sqrt{2J\ln(2/\delta)}}\right),
+\]
+noises $\rho_j \sim \Lap(2/\eps_{\mathrm{svt}})$ and $\nu_{j,t} \sim \Lap(4/\eps_{\mathrm{svt}})$, and thresholds
+\[
+\Delta_{\mathrm{svt}} \;:=\; \frac{6\ln(4TJ/\beta)}{\eps_{\mathrm{svt}}},
+\qquad
+\tau_j \;:=\; \max(E_j, 2\Delta_{\mathrm{svt}})
+\qquad (j \in \{0, \dots, J\}).
+\]
+By Lemma~\ref{lem:primitives}(4), all $J$ runs are jointly $(\eps/2, \delta/2)$-DP. A union bound over $j < J$ and $t \in [T]$ guarantees $|\rho_j| + |\nu_{j,t}| \le \Delta_{\mathrm{svt}}$ simultaneously for all $j, t$ with probability at least $1-\beta/2$. Let $t_j^{\mathrm{halt}} \in [T] \cup \{\infty\}$ denote the halting time at scale $j$.
+
+\item \textbf{Output Rule:}
+At each step $t \in [T]$, set
+\[
+j_t \;:=\; \min\!\big(\{j < J : t < t_j^{\mathrm{halt}}\} \cup \{J\}\big)
+\qquad \text{and} \qquad
+\hat{D}_t \;:=\; \T_{j_t}(t).
+\]
+\end{enumerate}
+
+Because all $J+1$ trees run independently of $\{t_j^{\mathrm{halt}}\}$, the output transcript $(\hat{D}_1, \dots, \hat{D}_T)$ is post-processing of an $(\eps,\delta)$-DP transcript.
+
+\proofstep{Step 2: Simultaneous accuracy analysis.}
+Condition on the $(1-\beta)$-probability good event above, and fix any step $t \in [T]$ and any integer $w^* \ge 1$. Let $j_0 \in \{0, \dots, J\}$ be the smallest index with $w_{j_0} \ge w^*$ (or $j_0 := J$ if $w^* > w_J$); then $w_{j_0} < 2w^*$, so $E_{j_0} = O(C_{\mathrm{tree}}\sqrt{w^*}/\eps)$. Define
+\[
+j^* \;:=\; \min\!\big(\{j \in \{j_0, \dots, J-1\} : N_t^{\mathrm{flip}}(w_j) \le \tau_j/2\} \cup \{J\}\big).
+\]
+
+We first upper bound $\tau_{j^*}$ by splitting on whether $j^* = j_0$:
+\begin{itemize}
+\item If $j^* = j_0$, then $\tau_{j^*} \le E_{j_0} + 2\Delta_{\mathrm{svt}}$.
+\item If $j^* > j_0$, then necessarily $w^* \le w_J$ (otherwise $j_0 = j^* = J$), so $w_{j^*-1} \ge w_{j_0} \ge w^*$ and hence $\frac{1}{2}\tau_{j^*-1} < N_t^{\mathrm{flip}}(w_{j^*-1}) \le N_t^{\mathrm{flip}}(w^*)$. Since $E_{j^*} \le \sqrt{2}\,E_{j^*-1}$, we have $\tau_{j^*} \le \sqrt{2}\,\tau_{j^*-1} < 2\sqrt{2}\,N_t^{\mathrm{flip}}(w^*)$.
+\end{itemize}
+In either case,
+\[
+\tau_{j^*} \;\le\; E_{j_0} + 2\sqrt{2}\,N_t^{\mathrm{flip}}(w^*) + 2\Delta_{\mathrm{svt}}.
+\]
+
+Next, we verify $j_t \le j^*$. This is trivial if $j^* = J$. If $j^* < J$, then $N_t^{\mathrm{flip}}(w_{j^*}) \le \tau_{j^*}/2 \le \tau_{j^*} - \Delta_{\mathrm{svt}}$, which prevents \AT{} at scale $j^*$ from halting by step $t$, so $t < t_{j^*}^{\mathrm{halt}}$ and thus $j_t \le j^*$. Consequently, $E_{j_t} \le E_{j^*} \le \tau_{j^*}$ and $\tau_{j_t} \le \tau_{j^*}$.
+
+Finally, we bound the truncation bias $N_t^{\mathrm{flip}}(w_{j_t})$. If $j_t < J$, non-halting at scale $j_t$ gives $N_t^{\mathrm{flip}}(w_{j_t}) \le \tau_{j_t} + \Delta_{\mathrm{svt}} \le \frac{3}{2}\tau_{j_t}$; if $j_t = J$, then $N_t^{\mathrm{flip}}(w_J) \le T/w_J < E_J \le \tau_J$. Combining both cases yields
+\[
+|\hat{D}_t - D_t(x)|
+\;\le\; E_{j_t} + N_t^{\mathrm{flip}}(w_{j_t})
+\;\le\; \frac{5}{2}\tau_{j^*}
+\;\le\; \frac{5}{2}\Big(E_{j_0} + 2\sqrt{2}\,N_t^{\mathrm{flip}}(w^*) + 2\Delta_{\mathrm{svt}}\Big),
+\]
+which proves~\eqref{eq:app-1C}.
+\end{proof}
+
+\begin{apptheorem}[Item-Level Tightness; \cite{JKRSS23}, Theorem~1.7]
+\label{thm:app-itemlb}
+For $\eps = \Theta(1)$ and $\delta = o(1/T^{1/3})$, every \emph{item-level} $(\eps,\delta)$-DP mechanism for strict turnstile count-distinct incurs worst-case additive error $\Omega(T^{1/3})$.
+\end{apptheorem}
+
+\begin{proof}
+Set
+\[
+n \;:=\; \lfloor (T/2)^{1/3}\rfloor
+\qquad \text{and} \qquad
+M \;:=\; \lfloor T/(2n)\rfloor \;=\; \Theta(T^{2/3}).
+\]
+Sample probabilities $p_1, \dots, p_M \stackrel{\mathrm{i.i.d.}}{\sim} \Unif[0,1]$ and an $n \times M$ binary matrix with independent entries $Z_{i,j} \sim \Bern(p_j)$ for $i \in [n]$ and $j \in [M]$.
+
+Construct a strict turnstile stream of length $2nM \le T$ across $M$ rounds. In round $j \in [M]$:
+\begin{itemize}
+\item Over the first $n$ steps, insert $(u_i, +1)$ if $Z_{i,j} = 1$ (and $\bot$ otherwise), so the distinct count at the round midpoint $t_j$ equals $D_{t_j}(x) = \sum_{i=1}^n Z_{i,j}$.
+\item Over the next $n$ steps, delete $(u_i, -1)$ if $Z_{i,j} = 1$ (and $\bot$ otherwise), restoring all multiplicities to $0$.
+\end{itemize}
+
+Altering item $u_i$'s history alters row $i$ of $Z \in \{0,1\}^{n \times M}$. By the fingerprinting lower bound for $M$ one-way marginals on $n$ rows~\cite{BUV14,SteinkeUllman15} with $\delta = o(1/n)$, any item-level $(\eps,\delta)$-DP mechanism achieving additive error $\alpha$ must satisfy
+\[
+\alpha \;=\; \Omega\!\left(\min(n, \sqrt{M})\right) \;=\; \Omega(T^{1/3}). \qedhere
+\]
+\end{proof}
+
+\begin{appremark}[Output-Determined Barrier of \cite{HSS24} and Presence-Trajectory Extension]
+\label{rem:hss-presence}
+Theorem~7 of~\cite{HSS24} defines an \emph{output-determined} mechanism as one whose output distribution depends only on the true distinct-count sequence $(D_1(x), \dots, D_T(x))$, and proves that every output-determined event-level $(\eps,\delta)$-DP mechanism inherits the item-level $\tOm(T^{1/3})$ lower bound.
+
+The same barrier immediately covers the broader class of mechanisms determined by per-item presence trajectories $\{p_t(u)\}_{u, t}$. Prepending $(u^*, +1)$ at $t = 0$ forces $u^*$'s presence to equal $1$ identically throughout the stream regardless of its remaining strict-turnstile updates. Hence any two strict-turnstile trajectories of $u^*$ become indistinguishable up to $2\eps$ (event-level distance $2$), collapsing event-level DP to item-level DP.
+\end{appremark}
+
+% ============================================================================
+\section{Collapsed \texorpdfstring{$K$}{K}-Phase Barrier and Online Execution}
+\label{app:kphase}
+
+\begin{apptheorem}[Universal $K$-Phase Barrier]
+\label{thm:app-kphase}
+Let $T \ge 2$, $1 \le K \le T$, $\eps \in (0,1]$, $\delta \in (0,1/2)$, and $\beta \in (0,1)$. Suppose a turnstile stream $x$ of length $T$ (arbitrary universe $\U$, arbitrary signed multiplicities, threshold or nonzero presence) alternates $K$ private phases $P_1, \dots, P_K$ with $K$ \emph{oblivious} public query phases $Q_1, \dots, Q_K$, with known public phase boundaries. Then there exists a mechanism that is event-level $(\eps,\delta)$-DP \emph{with respect to private-phase events} and satisfies, with probability at least $1-\beta$,
+\begin{align}
+\label{eq:app-kphase}
+\max_{t \in \bigcup_{g=1}^K Q_g} |\hat{D}_t - D_t(x)|
+&\;=\; O\!\left(\frac{\big((TK)^{1/4}\sqrt{\log T} + \sqrt{K}\log T\big)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}\right) \nonumber \\
+&\;=\; \tO\!\left(\frac{(TK)^{1/4}}{\eps}\right),
+\end{align}
+matching Theorem~\ref{thm:twophase} at $K=1$ and reaching $\tO(T^{1/3}/\eps)$ at $K = T^{1/3}$.
+\end{apptheorem}
+
+\begin{proof}
+Let $e_g$ denote the end of $P_g$ and $e'_g$ denote the end of $Q_g$ (with $e'_0 := 0$). Let $m_{\mathrm{pub}}(u) := \sum_{g=1}^K m_{Q_g}(u)$ count public appearances of $u$, set $L_{\mathrm{comp}} := \lceil \log_2(2T) \rceil$, and partition $\U$ using the threshold
+\begin{align*}
+w &:= \left\lceil \frac{\sqrt{TK}}{L_{\mathrm{comp}}+1} \right\rceil, &
+H &:= \{u \in \U : m_{\mathrm{pub}}(u) > w\}, &
+L_{\mathrm{set}} &:= \{u \in \U : m_{\mathrm{pub}}(u) \le w\}.
+\end{align*}
+In particular, $|H| < T/w \le \sqrt{T/K}\,(L_{\mathrm{comp}}+1)$.
+
+\proofstep{Why private phases must be collapsed.}
+An item $u^* \in L_{\mathrm{set}}$ with $m_{\mathrm{pub}}(u^*) = 0$ can toggle $\Theta(T)$ times inside private phases $P_g$. For example, the two streams
+\begin{align*}
+x  &= \big((u^*,+1),\; (u^*,+1),\; (u^*,-1),\; (u^*,+1),\; \dots\big), \\
+x' &= \big(\bot,\; (u^*,+1),\; (u^*,-1),\; (u^*,+1),\; \dots\big)
+\end{align*}
+are event-level neighbors yet differ at every private increment. Feeding uncollapsed private increments directly into a Binary Tree therefore fails.
+
+\proofstep{Step 1: Collapsed Binary Tree for $L_{\mathrm{set}}$.}
+Form a compressed increment stream $\tilde{\Delta} D^{L_{\mathrm{set}}}(x)$ of length $N_{\mathrm{comp}} = K + \sum_{g=1}^K |Q_g| \le 2T$, indexed by the chronological public timestamps $0 = \tau_0 < \tau_1 \le \dots \le \tau_{N_{\mathrm{comp}}}$ consisting of the $K$ private-phase endpoints $\{e_g\}_{g=1}^K$ and all public timesteps $\bigcup_{g=1}^K Q_g$:
+\begin{itemize}
+\item At each private-phase endpoint $e_g$, emit one \emph{collapsed increment}
+\[
+\tilde{\Delta}_{P_g} D^{L_{\mathrm{set}}}(x) \;:=\; D^{L_{\mathrm{set}}}_{e_g}(x) - D^{L_{\mathrm{set}}}_{e'_{g-1}}(x).
+\]
+\item At each public step $t \in Q_g$, emit the ordinary increment
+\[
+\Delta_t D^{L_{\mathrm{set}}}(x) \;:=\; D^{L_{\mathrm{set}}}_t(x) - D^{L_{\mathrm{set}}}_{t-1}(x).
+\]
+\end{itemize}
+
+By telescoping, the prefix sum of $\tilde{\Delta} D^{L_{\mathrm{set}}}(x)$ up to every public timestep $t \in \bigcup_{g=1}^K Q_g$ equals $D_t^{L_{\mathrm{set}}}(x)$ identically. Moreover, every dyadic interval $[a, b]$ sums to the difference $D^{L_{\mathrm{set}}}_{\tau_b}(x) - D^{L_{\mathrm{set}}}_{\tau_{a-1}}(x)$, which shifts by at most $2$ under add/remove adjacency (and at most $4$ under replacement).
+
+For neighbors $x \evsim x'$ differing in a private phase on $u^* \in L_{\mathrm{set}}$, the difference $\tilde{\Delta} D^{L_{\mathrm{set}}}(x) - \tilde{\Delta} D^{L_{\mathrm{set}}}(x')$ can be nonzero only at the $K$ collapsed private-phase slots and at the at most $w$ public steps where $u^*$ appears---giving total support at most $w + K$ (add/remove) or $2w + K$ (replacement).
+
+By Lemma~\ref{lem:primitives}(2), releasing the compressed Binary Tree is $(\eps/2, \delta/2)$-DP with respect to private-phase events and incurs error, with probability at least $1-\beta/2$,
+\begin{align*}
+\max_{t \in \bigcup_{g=1}^K Q_g} |\hat{D}_t^{L_{\mathrm{set}}} - D_t^{L_{\mathrm{set}}}(x)|
+&\;=\; O\!\left(\frac{\sqrt{w+K}\,(L_{\mathrm{comp}}+1)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}\right) \\
+&\;=\; O\!\left(\frac{\big((TK)^{1/4}\sqrt{\log T} + \sqrt{K}\log T\big)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}\right).
+\end{align*}
+
+\proofstep{Step 2: Stacked threshold arrays for $H$.}
+For each phase $g \in [K]$, let $c_g(u) := c_{e_g}(u)$ and define the threshold-indicator array $Y_g(u, k)$ for $u \in H$ and $k \in \mathcal{K}_{u,g}$ by
+\begin{align*}
+Y_g(u, k) &:= \ind{c_g(u) > k} \quad (\text{or } \ind{c_g(u) \neq k}), &
+\mathcal{K}_{u,g} &:= \{-(c_t(u) - c_g(u)) : t \in Q_g\}.
+\end{align*}
+
+A single private event shifts $c_g(u^*)$ by $\pm 1$ in at most $K$ phases. By Lemma~\ref{lem:threshold-trick}, each phase contributes $\ell_2$-sensitivity at most $1$ (strict add/remove; at most $2$ for general replacement), so the stacked array $Y = (Y_1, \dots, Y_K)$ has global $\ell_2$-sensitivity at most $\sqrt{K}$ (or $2\sqrt{K}$ for general replacement).
+
+Releasing $Y$ with scale $\sigma_Y = O(\sqrt{K\ln(1/\delta)}/\eps)$ is $(\eps/2, \delta/2)$-DP with respect to private-phase events. By obliviousness across each fixed $t \in Q_g$ and a union bound over all public steps, with probability at least $1-\beta/2$ the error satisfies
+\begin{align*}
+\max_{t \in \bigcup_{g=1}^K Q_g} |\hat{D}_t^H - D_t^H(x)|
+&\;=\; O\!\left(\frac{\sqrt{|H|\cdot K\ln(1/\delta)\ln(T/\beta)}}{\eps}\right) \\
+&\;=\; O\!\left(\frac{(TK)^{1/4}\sqrt{\log(T)\ln(1/\delta)\ln(T/\beta)}}{\eps}\right).
+\end{align*}
+Summing both estimates establishes~\eqref{eq:app-kphase}. When $K > T/\log^2 T$, the unconditional bound $\tO(T^{1/3}/\eps^{2/3})$ of Theorem~\ref{thm:app-batching} already dominates.
+\end{proof}
+
+\begin{appremark}[Removing Advance Knowledge of Public Phases]
+\label{rem:app-online}
+Neither Theorem~\ref{thm:twophase} ($K=1$) nor Theorem~\ref{thm:app-kphase} (general $K \le T$) requires advance knowledge of the public query streams $Q_1, \dots, Q_K$---only obliviousness to the mechanism's internal randomness (and known public phase boundaries when $K > 1$).
+
+To operate strictly online, partition instead using the \emph{running} cumulative public activity ($m_{\mathrm{pub},t}(u) \le w$ versus $m_{\mathrm{pub},t}(u) > w$), defining
+\[
+p_t^{L_{\mathrm{set}}}(u) \;:=\; \ind{p_t(u) = 1 \wedge m_{\mathrm{pub},t}(u) \le w}.
+\]
+This adds at most $1$ public crossing step ($m_{\mathrm{pub},t}(u) : w \to w+1$) per item across the entire stream, increasing the compressed Binary Tree support from $w+K$ to at most $w+K+1$ (add/remove) or $2w+K+2$ (replacement).
+
+For items with $m_{\mathrm{pub},t}(u) > w$, lazily sample $Z_{g,u,k} \sim \mathcal{N}(0, \sigma_Y^2)$ the first time $(g,u,k)$ is queried in $Q_g$ and reuse it thereafter. Since the full virtual array $\{Y_g(u,k)\}_{g \in [K],\, u \in \U,\, k \in \Z}$ has global $\ell_2$-sensitivity $O(\sqrt{K})$, privacy and~\eqref{eq:twophase}--\eqref{eq:app-kphase} hold identically online.
+\end{appremark}
+
+% ============================================================================
+\section{Full Activation-Time Reductions}
+\label{app:reductions}
+
+The zero-suppressed \AT{} and unary-handoff framework of Theorem~\ref{thm:core} immediately yields three stronger statements: (i) a quantitative exponent map for general $\Pcore(n, T')$, (ii) an $r$-bucket parallel composition upgrade at the single universe size $n_0 = \lceil (3T)^{1/3}\rceil$, and (iii) a sufficient condition via $1$-item unbiased presence estimation.
+
+\begin{apptheorem}[Quantitative $\Pcore(n, T')$ Reduction and $r$-Bucket Equivalence]
+\label{thm:app-quant}
+Fix $\eps \in (0,1]$, $\delta \in (0,1/2)$, and $\beta \in (0,1)$.
+\begin{enumerate}
+\item \textbf{Quantitative exponent map:} Suppose $\Pcore(n, T')$ admits an online event-level $(\eps/3, \delta/4)$-DP mechanism achieving additive error $\tO(n^\gamma (T')^\eta)$ (with probability at least $1-\beta/3$) for constants $\gamma, \eta \ge 0$ satisfying $\frac{\gamma}{3} + \eta < \frac{1}{3}$. Then arbitrary-universe turnstile count-distinct of horizon $T$ admits an online event-level $(\eps,\delta)$-DP mechanism achieving, with probability at least $1-\beta$, error
+\[
+\tO\!\left(T^{\frac{\gamma+\eta}{2\gamma+1}}\right) \;=\; O\!\left(T^{\frac{1}{3} - c}\right),
+\qquad
+c \;:=\; \frac{\frac{1}{3} - \big(\frac{\gamma}{3} + \eta\big)}{2\gamma+1} \;>\; 0.
+\]
+
+\item \textbf{$r$-Bucket transfer at $n_0 = \lceil (3T)^{1/3}\rceil$:} Let
+\[
+A \;:=\; \frac{\log(T)\sqrt{\ln(1/\delta)\ln(T/\beta)}}{\eps}.
+\]
+Suppose $\Pcore(n_0, 3T)$ admits an online event-level $(\eps/3, \delta/4)$-DP mechanism with additive error $O(n_0 / f(3T))$ at failure probability $\beta/(3T)$, where $f(3T) = \omega(A^2)$. Then arbitrary-universe turnstile count-distinct of horizon $T$ admits an online event-level $(\eps,\delta)$-DP mechanism achieving, with probability at least $1-\beta$, error
+\[
+O\!\left(T^{1/3}\!\left(\frac{A^2}{f(3T)}\right)^{1/3}\right) \;=\; o\!\left(T^{1/3}\right).
+\]
+In particular, polynomial savings $f(3T) = T^{c'}$ transfer as $\tO(T^{1/3 - c'/3})$, sharpening the $c'/4$ savings of the horizon-padding proof in Theorem~\ref{thm:core}.
+\end{enumerate}
+\end{apptheorem}
+
+\begin{proof}
+Run Steps~1--2 of Theorem~\ref{thm:core} with any $w \in 8\Z_{\ge 2}$ satisfying $w_{\min} \le w \le T$ (if $w_{\min} > T$, Theorem~\ref{thm:app-trunc} with $w = T$ already gives error $\tO(\eps^{-3/2})$), and set $n := \lfloor 2T/w \rfloor$. Construct the unpadded heavy stream $y(x; s)$ on universe $[n]$ of length at most $|H_{\mathrm{act}}(s)|\cdot w + T \le nw + T \le 3T$ as in Step~3 of Theorem~\ref{thm:core}.
+
+\proofstep{Part 1: Quantitative exponent map.}
+Feed $y(x; s)$ directly into the $(\eps/3, \delta/4)$-DP oracle for $\Pcore(n, 3T)$. By Step~4 of Theorem~\ref{thm:core}, the composed mechanism is $(\eps,\delta)$-DP and achieves error $\tO(\sqrt{w} + (T/w)^\gamma T^\eta)$ with probability at least $1-\beta$. Setting
+\[
+w \;:=\; \max\!\left(w_{\min},\; 8\left\lceil \frac{1}{8}\,T^{\frac{2(\gamma+\eta)}{2\gamma+1}}\right\rceil\right)
+\]
+balances both terms at $\tO(T^{(\gamma+\eta)/(2\gamma+1)})$.
+
+\proofstep{Part 2: $r$-Bucket transfer at $n_0 = \lceil (3T)^{1/3}\rceil$.}
+Partition the $n$ slots into $r := \lceil n/n_0 \rceil \le T$ disjoint buckets of size at most $n_0$. For each bucket $b \in [r]$, form the projected stream $y^{(b)}(x; s)$ keeping only events of slots in bucket $b$ (length at most $\min(n_0, n)w + T \le nw + T \le 3T$), and run an independent copy of the $(\eps/3, \delta/4)$-DP oracle for $\Pcore(n_0, 3T)$ at failure probability $\beta/(3T) \le \beta/(3r)$.
+
+Because any single differing item $u^*$ belongs to at most one bucket, parallel composition implies that all $r$ oracle copies are jointly $(\eps/3, \delta/4)$-DP conditioned on $s \in S_{\mathrm{good}}(x)$. Step~4 of Theorem~\ref{thm:core} therefore guarantees $(\eps,\delta)$-DP overall.
+
+Summing the $r$ bucket outputs incurs heavy-item error, with probability at least $1 - \beta/3$,
+\[
+r \cdot O\!\left(\frac{n_0}{f(3T)}\right)
+\;=\; O\!\left(\frac{n + n_0}{f(3T)}\right)
+\;=\; O\!\left(\frac{2T/w + T^{1/3}}{f(3T)}\right).
+\]
+Choosing
+\[
+w \;:=\; \min\!\left(T,\; \max\!\left(w_{\min},\; 8\left\lceil \frac{1}{8}\left(\frac{T}{A\,f(3T)}\right)^{2/3}\right\rceil\right)\right)
+\]
+balances the light error $O(A\sqrt{w})$ against $O(T/(w\,f(3T)))$ to yield $O(T^{1/3}(A^2/f(3T))^{1/3})$.
+\end{proof}
+
+\begin{apptheorem}[Sufficient Condition via $1$-Item Unbiased Presence $\A_1$]
+\label{thm:app-1item}
+Fix $\eps \in (0,1]$, $\delta \in (0,1/2)$, and $\beta \in (0,1)$. Suppose there exists an online $1$-item event-level $(\eps/3, \delta/4)$-DP mechanism $\A_1$ that takes any single-item turnstile stream $z \in \{-1, 0, +1\}^T$ and outputs $\hat{p}_1, \dots, \hat{p}_T \in \R$ satisfying, for all $t \in [T]$:
+\begin{itemize}
+\item $|\E[\hat{p}_t(z)] - p_t(z)| \le \beta_1$, and
+\item $\hat{p}_t(z) - \E[\hat{p}_t(z)]$ is sub-Gaussian with variance proxy $M(T)^2$ (for instance, $|\hat{p}_t(z)| \le M(T)$), where $M(T) = \tO(T^\alpha/\eps^c)$ for some $\alpha \in [0, 1/2)$ and $c \ge 0$.
+\end{itemize}
+Then for arbitrary universes, there exists an online event-level $(\eps,\delta)$-DP mechanism for turnstile count-distinct achieving, with probability at least $1-\beta$,
+\[
+\max_{t \in [T]} |\hat{D}_t - D_t(x)|
+\;=\; \tO\!\left(\frac{\sqrt{w}}{\eps} + \frac{T}{w}\beta_1 + \sqrt{\frac{T}{w}}\,M(T)\right)
+\;=\; \tO\!\left(\frac{T^{\frac{1}{4}+\frac{\alpha}{2}}}{\eps^{\frac{1+c}{2}}} + \frac{T^{\frac{1}{2}-\alpha}}{\eps^{1-c}}\beta_1\right).
+\]
+For constant $\eps$, this simplifies to $\tO(T^{1/4+\alpha/2})$ whenever $\beta_1 \le T^{-1/4 + 3\alpha/2}$. In particular, \emph{any} $\alpha < 1/6$ breaks $T^{1/3}$, and $\alpha = 0$ (i.e.\ $M(T) = \polylog(T)$) achieves $\tO(T^{1/4})$.
+\end{apptheorem}
+
+\begin{proof}
+Run Steps~1--2 of Theorem~\ref{thm:core} with threshold
+\[
+w \;:=\; \max\!\left(w_{\min},\; 8\left\lceil \frac{1}{8}\,T^{1/2+\alpha}\eps^{1-c}\right\rceil\right),
+\]
+assuming $w \le T$ (otherwise Theorem~\ref{thm:app-trunc} with $w=T$ already matches the stated bound).
+
+For each activated item $u \in H_{\mathrm{act}}(s)$, at step $s_u$ instantiate an independent copy of $\A_1$ (with exact horizon $T$) and feed it the length-$T$ single-item stream $z(u; s_u)$ defined by:
+\begin{itemize}
+\item \emph{Positions $1, \dots, s_u$:} $|c_{s_u}(u)|$ copies of $\sgn(c_{s_u}(u))$ followed by $s_u - |c_{s_u}(u)|$ copies of $\bot$ (always valid since $|c_{s_u}(u)| \le m_{s_u}(u) \le s_u$ deterministically).
+\item \emph{Positions $s_u+1, \dots, T$:} $u$'s exact updates from $x_{s_u+1}, \dots, x_T$, replacing events of other items by $\bot$.
+\end{itemize}
+
+At step $s_u$, the multiplicity $c_{s_u}(u)$ is already known, so positions $1, \dots, s_u$ can be fed immediately (discarding outputs $1, \dots, s_u-1$). For every $t \ge s_u$, set $\hat{p}_t^H(u) := \A_1(z(u; s_u))_t$ and output $\hat{D}_t^H := \sum_{u : s_u \le t} \hat{p}_t^H(u)$.
+
+Conditioned on \emph{any} $s$, $z(u; s_u)$ is a valid length-$T$ stream matching $c_t(u)$ for all $t \ge s_u$ and differing in at most one position between neighboring streams $x$ and $x'$ (only for $u = u^*$). By parallel composition across independent copies of $\A_1$, the collection $\{\hat{p}^H(u)\}_{u \in H_{\mathrm{act}}(s)}$ is unconditionally $(\eps/3, \delta/4)$-DP conditioned on $s$, so Step~4 of Theorem~\ref{thm:core} yields $(\eps,\delta)$-DP.
+
+Finally, conditioned on $s \in S_{\mathrm{good}}(x)$, we have $|H_{\mathrm{act}}(s)| \le 2T/w$. At each fixed $t \in [T]$, the error $\hat{D}_t^H - D_t^H(x; s)$ is a sum of at most $2T/w$ independent sub-Gaussian random variables of bias at most $\beta_1$ and variance proxy $M(T)^2$. By sub-Gaussian concentration and a union bound over $t \in [T]$, with probability at least $1-\beta/3$,
+\[
+\max_{t \in [T]} |\hat{D}_t^H - D_t^H(x; s)|
+\;\le\; \frac{2T}{w}\beta_1 + M(T)\sqrt{\frac{4T}{w}\ln\!\left(\frac{6T}{\beta}\right)}.
+\]
+Combining this bound with the light Binary Tree error $\tO(\sqrt{w}/\eps)$ and our choice of $w$ completes the proof.
+\end{proof}
+
+% ============================================================================
+\section[Deconvolution, Parity-Fourier Bounds, and Non-Additive Escape]{Deconvolution, Parity-Fourier Bounds,\\and Non-Additive Escape}
+\label{app:deconv}
+
+Motivated by Theorem~\ref{thm:app-1item}, we collect three structural results on $1$-item online unbiased presence estimation, including an unconditional $O(\eps^{3/2})$ Parity-Fourier bound for all $T \ge 1/\eps$, and carefully delimit their scope.
+
+\begin{apptheorem}[Deconvolution, Parity-Fourier Bound, and Toy-Family Escape]
+\label{thm:app-deconv}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Exact $3$-Point Discrete Laplace Deconvolution:}
+Let $Z \sim \DLap(q)$ with $\Pr[Z=k] = \frac{1-q}{1+q}q^{|k|}$ ($k \in \Z$, $q \in (0,1)$), and define
+\[
+g(y) \;:=\; \begin{cases}
+0 & y \le -1,\\[2pt]
+-\dfrac{q}{(1-q)^2} & y = 0,\\[6pt]
+1 + \dfrac{q}{(1-q)^2} & y = 1,\\[4pt]
+1 & y \ge 2.
+\end{cases}
+\]
+Then $\E[g(c+Z)] = \ind{c > 0}$ \emph{identically for all $c \in \Z$}, and at $c = 0$:
+\[
+\Var(g(Z)) \;=\; \frac{q(1-q+q^2)}{(1-q)^3} \;=\; \Theta\!\left((1-q)^{-3}\right),
+\quad
+\lim_{q \to 1^-} (1-q)^3\,\Var(g(Z)) \;=\; 1.
+\]
+
+\item \textbf{Parity-Fourier Bound for Additive Continual Counters:}
+Let $Z = (Z_1, \dots, Z_T) \in \Z^T$ be \emph{any} (possibly correlated) integer noise vector satisfying pure $\eps$-DP under step shifts: $Z \approx_{\eps,0} Z + \mathbf{1}_{\ge k}$ for all $k \in [T]$. Then for all $T \ge 1$ and all $\eps > 0$,
+\begin{equation}
+\label{eq:app-parity}
+\min_{t \in [T]} \big|\E[(-1)^{Z_t}]\big|
+\;\le\; \frac{\sinh(\eps/2)}{\sqrt{T}}\left(\frac{2}{1+e^{-\eps}}\right)^{T/2}
+\;\le\; \frac{\sinh(\eps/2)\,e^{T\eps/4}}{\sqrt{T}}.
+\end{equation}
+
+\item \textbf{Non-Additive Constant-Variance Escape on a Restricted Toy Family:}
+Consider the $1$-item strict-turnstile family $\F_m := \{x(b), x'(b) : b \in \{0,1\}^m\}$ of length $T = 3m+1$, where $x(b)$ starts with $(u,+1)$ at $t=1$ ($x_1 = 1$), $x'(b)$ starts with $\bot$ ($x_1 = 0$), and block $k \in [m]$ (steps $3k-1, 3k, 3k+1$) emits $((u,+1),\bot,(u,-1))$ if $b_k = 0$ and $(\bot,\bot,\bot)$ if $b_k = 1$. At block midpoints $t_k = 3k$, presence satisfies $p_{t_k} = 1 + b_k(x_1 - 1)$.
+
+Restricted to $\F_m$ (with adjacency induced within $\F_m$), the causal mechanism
+\begin{align*}
+Z &:= (x_1 - 1) + \Lap(1/\eps), &
+\tilde{b}_k &:= \frac{\RR_\eps(b_k) - (1-p_\eps)}{2p_\eps - 1}
+\quad \left(p_\eps := \frac{e^\eps}{1+e^\eps}\right), \\
+\hat{p}_{t_k} &:= 1 + \tilde{b}_k Z
+\end{align*}
+is pure $\eps$-DP on $\F_m$, exactly unbiased on $\F_m$, and satisfies
+\[
+\Var(\hat{p}_{t_k})
+\;\le\; \frac{1}{2\eps^2\sinh^2(\eps/2)} + \frac{2}{\eps^2} + \frac{1}{4\sinh^2(\eps/2)}
+\;=\; O(1/\eps^4),
+\]
+independent of $m$ and $T$.
+\end{enumerate}
+\end{apptheorem}
+
+\begin{appcorollary}[Unconditional $O(\eps^{3/2})$ Truncation Bound]
+\label{cor:app-trunc-parity}
+Under Theorem~\ref{thm:app-deconv}(2), for every $\eps \in (0, 1]$ and every $T \ge 1/\eps$ (with no upper bound on $T\eps$),
+\[
+\min_{t \in [T]} \big|\E[(-1)^{Z_t}]\big|
+\;\le\; \sinh(1/2)\,e^{1/2}\,\eps^{3/2}
+\;<\; 0.86\,\eps^{3/2}
+\;=\; O(\eps^{3/2}),
+\]
+strictly beating the single-coordinate bound $|\E[(-1)^{Z_1}]| \le \tanh(\eps/2) = \Theta(\eps)$ by a factor of $\Theta(\sqrt{\eps})$.
+\end{appcorollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:app-trunc-parity}]
+Set $T_0 := \lceil 1/\eps \rceil \le T$. By post-processing, the truncated vector $Z^{(T_0)} = (Z_1, \dots, Z_{T_0})$ satisfies pure $\eps$-DP under step shifts on $[T_0]$.
+
+Using $T_0 \in [1/\eps, 1/\eps + 1]$, $T_0\eps \le 1+\eps \le 2$, and convexity of $\sinh$ on $[0, 1/2]$ (so $\sinh(\eps/2) \le \eps\sinh(1/2)$), we apply~\eqref{eq:app-parity} to $Z^{(T_0)}$:
+\begin{align*}
+\min_{t \in [T]} \big|\E[(-1)^{Z_t}]\big|
+&\;\le\; \min_{t \in [T_0]} \big|\E[(-1)^{Z_t}]\big| \\
+&\;\le\; \frac{\sinh(\eps/2)\,e^{T_0\eps/4}}{\sqrt{T_0}}
+\;\le\; \sinh(1/2)\,e^{1/2}\,\eps^{3/2}
+\;<\; 0.86\,\eps^{3/2}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:app-deconv}]
+We prove the three parts in order.
+
+\proofstep{Part 1: Exact $3$-point Discrete Laplace deconvolution.}
+Let $p_k := \frac{1-q}{1+q}q^{|k|}$. Direct substitution verifies the $3$-point identity
+\[
+(1+q^2)p_k - q p_{k-1} - q p_{k+1} \;=\; (1-q)^2\,\ind{k=0}.
+\]
+Hence the difference operator
+\[
+(L_q h)(y) \;:=\; \frac{(1+q^2)h(y) - q h(y-1) - q h(y+1)}{(1-q)^2}
+\]
+satisfies $\E[(L_q h)(c+Z)] = h(c)$ for every bounded function $h : \Z \to \R$. Taking $h(c) = \ind{c > 0}$ yields $L_q h = g$.
+
+Since $\E[g(Z)] = \ind{0 > 0} = 0$, the variance at $c = 0$ is
+\begin{align*}
+\Var(g(Z))
+&\;=\; \frac{1-q}{1+q}\!\left[\frac{q^2}{(1-q)^4} + q\!\left(1 + \frac{2q}{(1-q)^2} + \frac{q^2}{(1-q)^4}\right) + \sum_{k=2}^\infty q^k\right] \\
+&\;=\; \frac{q^2}{(1-q)^3} + \frac{q}{1-q}
+\;=\; \frac{q(1-q+q^2)}{(1-q)^3}.
+\end{align*}
+
+\proofstep{Part 2: Parity-Fourier bound for additive continual counters.}
+Set $s_t := (-1)^{Z_t} \in \{-1,+1\}$ and define the adjacent parity products $w_k := s_{k-1}s_k$ (with $s_0 := 1$), so that $s_t = \prod_{j=1}^t w_j$. Shifting $Z \mapsto Z + \mathbf{1}_{\ge k}$ negates $s_k, \dots, s_T$ and therefore flips \emph{only} coordinate $w_k$. Thus the induced distribution $p$ on $\{-1,+1\}^T$ satisfies
+\[
+e^{-\eps} \;\le\; \frac{p(w)}{p(w^{\oplus k})} \;\le\; e^\eps
+\qquad \text{for all } w \in \{-1,+1\}^T,\; k \in [T].
+\]
+
+Write $p(w) = 2^{-T}(1 + f(w))$. Summing $p(w') \ge e^{-\eps d_H(w,w')}p(w)$ over all $w' \in \{-1,+1\}^T$ yields $1 \ge p(w)(1+e^{-\eps})^T$, and hence
+\[
+1 + f(w) \;\le\; \left(\frac{2}{1+e^{-\eps}}\right)^T
+\;=\; \left(\frac{e^{\eps/2}}{\cosh(\eps/2)}\right)^T
+\;\le\; e^{T\eps/2}.
+\]
+
+For any $a, b > 0$ with $e^{-\eps} \le a/b \le e^\eps$, setting $r := \sqrt{a/b}$ gives $(a-b)^2/(ab) = (r - 1/r)^2 \le 4\sinh^2(\eps/2)$. Applying this inequality to $a = 1 + f(w)$ and $b = 1 + f(w^{\oplus 1}) \le \big(\frac{2}{1+e^{-\eps}}\big)^T$ and averaging over $w \sim \Unif(\{-1,+1\}^T)$ yields
+\[
+\frac{1}{4}\,\E_w\!\left[(f(w) - f(w^{\oplus 1}))^2\right]
+\;\le\; \sinh^2(\eps/2)\left(\frac{2}{1+e^{-\eps}}\right)^T.
+\]
+
+Now observe that the $T$ prefix-parity characters $\chi_{S_t}(w) = \prod_{j=1}^t w_j = s_t$ for $S_t := \{1,\dots,t\}$ are distinct Fourier characters all containing coordinate $1$, with Fourier coefficients $\hat{f}(S_t) = \E[(-1)^{Z_t}]$. By Parseval's identity,
+\begin{align*}
+\sum_{t=1}^T \big(\E[(-1)^{Z_t}]\big)^2
+\;=\; \sum_{t=1}^T \hat{f}(S_t)^2
+&\;\le\; \sum_{S \ni 1} \hat{f}(S)^2
+\;=\; \frac{1}{4}\,\E_w\!\left[(f(w) - f(w^{\oplus 1}))^2\right] \\
+&\;\le\; \sinh^2(\eps/2)\left(\frac{2}{1+e^{-\eps}}\right)^T.
+\end{align*}
+Taking the minimum over $t \in [T]$ proves~\eqref{eq:app-parity}.
+
+\proofstep{Part 3: Non-additive constant-variance escape on $\F_m$.}
+Within $\F_m$, event-level neighbors $x(b), x'(b)$ differ only in $x_1$ (hence only in $Z$, which is $\eps$-DP), while neighbors $x(b), x(b')$ or $x'(b), x'(b')$ with $d_H(b, b') = 1$ differ only in a single bit $b_k$ (hence only in $\tilde{b}_k$, which is $\eps$-DP).
+
+By independence of $Z$ and $\{\tilde{b}_k\}$, we have $\E[\hat{p}_{t_k}] = 1 + b_k(x_1 - 1) = p_{t_k}$. Since $\Var(Z) = 2/\eps^2$, $\Var(\tilde{b}_k) = \frac{1}{4\sinh^2(\eps/2)}$, and $\E[Z]^2, \E[\tilde{b}_k]^2 \le 1$, we obtain
+\begin{align*}
+\Var(\hat{p}_{t_k})
+&\;=\; \Var(\tilde{b}_k)\Var(Z) + \E[\tilde{b}_k]^2\Var(Z) + \E[Z]^2\Var(\tilde{b}_k) \\
+&\;\le\; \frac{1}{2\eps^2\sinh^2(\eps/2)} + \frac{2}{\eps^2} + \frac{1}{4\sinh^2(\eps/2)}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{appremark}[Scope Caveats for Theorem~\ref{thm:app-deconv}(2)--(3)]
+\label{rem:app-caveats}
+Three caveats clarify the boundaries of Theorem~\ref{thm:app-deconv}(2)--(3):
+\begin{enumerate}
+\item \emph{Regime of~\eqref{eq:app-parity} vs.\ fixed-$\eps$ decay:} Using $t=1$ alone already gives $\min_t |\E[(-1)^{Z_t}]| \le \tanh(\eps/2)$. Thus~\eqref{eq:app-parity} improves on the trivial single-coordinate bound if and only if
+\[
+\cosh(\eps/2)\left(\frac{2}{1+e^{-\eps}}\right)^{T/2} \;<\; \sqrt{T}
+\]
+(roughly $T\eps < 2\ln T$). Corollary~\ref{cor:app-trunc-parity} removes any $T\eps$ restriction to give $O(\eps^{3/2})$ for all $T \ge 1/\eps$, while establishing $O_\eps(1/\sqrt{T})$ for fixed $\eps$ as $T \to \infty$ remains open.
+
+\item \emph{Small parity alone does not preclude bounded deconvolution:} Let $Z \in \{0,1\}$ satisfy $\Pr[Z=0] = b := \frac{1}{2} - h$ and $\Pr[Z=1] = a := \frac{1}{2} + h$ for any $h \in (0, 1/2)$. Then $|\E[(-1)^Z]| = 2h \to 0$, yet
+\[
+g(y) \;:=\; \begin{cases}
+0 & y \le 0,\\[2pt]
+1 - (-b/a)^{y-1} & y \ge 1
+\end{cases}
+\]
+satisfies $\E[g(c+Z)] = \ind{c > 0}$ identically for all $c \in \Z$, with $\sup_{y \in \Z} |g(y)| = 1 + b/a < 2$ uniformly in $h > 0$.
+
+\item \emph{Toy-family restriction:} In Part~3, $\hat{p}_{t_k} = 1 + \tilde{b}_k Z$ is neither DP nor unbiased on general turnstile streams, since neighbors of $\F_m$ exit $\F_m$; it illustrates only that non-additive correlations can eliminate $T$-dependence on this adversarial subfamily.
+\end{enumerate}
+\end{appremark}
+
+\begin{appremark}[Heuristic for Checkpointed $d$-Level Tree Deconvolution]
+\label{rem:app-tree-deconv}
+As a heuristic indication of why marginal exact deconvolution of tree-based continual counters stalls at $T^{1/3}$, consider estimating $c_t(u)$ at $M$ checkpoints via a $d$-level tree of branching factor $b = M^{1/d}$ storing sibling prefix sums with i.i.d.\ $\DLap(q)$ node noise. Each counter error $Z_t$ sums $d$ independent node noises, while a single event affects $db$ nodes.
+
+Under $(\eps,\delta)$-DP, each node requires $1-q = \tTh(\eps/\sqrt{d M^{1/d}})$. Since the $3$-point inverse filter $L_q$ of Theorem~\ref{thm:app-deconv}(1) has $\ell_1$-norm $\big(\frac{1+q}{1-q}\big)^2 \approx \frac{4}{(1-q)^2}$, composing $d$ copies yields a marginal $d$-fold deconvolver $g_d$ whose peak scales as
+\[
+\|g_d\|_\infty
+\;=\; \Omega\!\left(c_0^d(1-q)^{-2d}\right)
+\;=\; \tOm\!\left(\frac{(c_0 d)^d M}{\eps^{2d}}\right)
+\qquad (c_0 \approx 4),
+\]
+which is at least $\Omega(M)$ for every $d \ge 1$.
+
+Similarly, for full binary trees ($d = \log_2 T$), $|\hat{\mu}_d(\pi)|$ decays super-polynomially for Gaussian ($e^{-\Omega(\log^2 T)}$), Laplace ($(\log T)^{-\Omega(\log T)}$), and Cauchy ($e^{-\Omega(\log^{3/2} T)}$) node noise. This heuristic covers only marginal exact unbiased deconvolution of these trees, not biased, joint, or non-additive estimators.
+\end{appremark}
+
+% ============================================================================
+{\small\raggedright
+\begin{thebibliography}{10}
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{ACS26}
+A.~Aamand, J.~Y. Chen, and S.~Silwal.
+\newblock Skirting additive error barriers for private turnstile streams.
+\newblock {\em arXiv:2602.10360}, Feb 2026.
+
+\bibitem{AJS26}
+J.~D. Andersson, P.~Jain, and S.~Sivakumar.
+\newblock Improved accuracy for private continual cardinality estimation in fully dynamic streams via matrix factorization.
+\newblock {\em arXiv:2601.02257}, Jan 2026.
+
+\bibitem{AHSS25}
+B.~Aryanfard, M.~Henzinger, D.~Saulpic, and A.~R. Sricharan.
+\newblock Improved lower bounds for privacy under continual release.
+\newblock {\em arXiv:2512.15981}, Dec 2025.
+
+\bibitem{BUV14}
+M.~Bun, J.~Ullman, and S.~Vadhan.
+\newblock Fingerprinting codes and the price of approximate differential privacy.
+\newblock In {\em Proc.\ 46th ACM Symp.\ on Theory of Computing (STOC)}, pages 1--10, 2014. (Full version: {\em SIAM J.\ Comput.} 47(5):1888--1938, 2018.)
+
+\bibitem{CEMMOZ25}
+R.~Cummings, A.~Epasto, J.~Mao, T.~Mukherjee, T.~Ou, and P.~Zhong.
+\newblock Differentially private space-efficient algorithms for counting distinct elements in the turnstile model.
+\newblock {\em arXiv:2505.23682}, May 2025.
+
+\bibitem{DworkRoth2014}
+C.~Dwork and A.~Roth.
+\newblock The algorithmic foundations of differential privacy.
+\newblock {\em Foundations and Trends in Theoretical Computer Science}, 9(3--4):211--407, 2014.
+
+\bibitem{HSS24}
+M.~Henzinger, A.~R. Sricharan, and T.~A. Steiner.
+\newblock Private counting of distinct elements in the turnstile model and extensions.
+\newblock In {\em Proc.\ APPROX/RANDOM 2024}, {\em arXiv:2408.11637}, 2024.
+
+\bibitem{JKRSS23}
+P.~Jain, I.~Kalemaj, S.~Raskhodnikova, S.~Sivakumar, and A.~Smith.
+\newblock Counting distinct elements in the turnstile model with differential privacy under continual observation.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)}, {\em arXiv:2306.06723}, 2023.
+
+\bibitem{RS24}
+S.~Raskhodnikova and T.~A. Steiner.
+\newblock Fully dynamic graph algorithms with edge differential privacy.
+\newblock {\em arXiv:2409.17623}, 2024 (updated 2026).
+
+\bibitem{SteinkeUllman15}
+T.~Steinke and J.~Ullman.
+\newblock Interactive fingerprinting codes and the hardness of preventing false discovery.
+\newblock In {\em Proc.\ 28th Conf.\ on Learning Theory (COLT)}, pages 1588--1628, 2015.
+
+\end{thebibliography}
+}
+
+\end{document}

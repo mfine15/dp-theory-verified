@@ -1,0 +1,964 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,citecolor=blue!65!black,linkcolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+\usepackage{cleveref}
+\makeatletter
+\newcommand{\theHALG@line}{\thealgorithm.\arabic{ALG@line}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Geom}{\operatorname{Geom}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tO}{\tilde{O}}
+\newcommand{\tOmega}{\tilde{\Omega}}
+\newcommand{\tTheta}{\tilde{\Theta}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{\textbf{Subgradient Complexity of Non-Smooth Differentially Private SCO:\\
+Elementary Phased DP-AC-SA, Tightened Multilevel Ball Acceleration,\\
+and a Sharp 2D SGD Stability Transition}}
+
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the first-order subgradient query complexity of non-smooth differentially private stochastic convex optimization (DP-SCO) over a convex domain $\cW \subset \R^d$ of Euclidean diameter $R$ with $L$-Lipschitz convex losses and no smoothness assumption ($\beta = \infty$). While minimax-optimal excess population risk $RL\alpha^*$, where $\alpha^* = n^{-1/2} + \sqrt{d\ln(1/\delta)}/(\eps n)$, is achievable in $O(n)$ gradient queries for $O(1)$-smooth losses, whether $\tO(n)$ subgradient queries suffice for all dimensions $d$ under general $(\eps,\delta)$-DP remains open in the intermediate high-dimensional window $d \in (\sqrt{n},\, \eps^2 n^2)$. We make three rigorous advances toward resolving this complexity landscape, together with a sharp analysis of subsampling noise floors:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{Tighter elementary private-proxy-oracle algorithm (Theorem~\ref{thm:dp-ac-sa}):} Combining the uniform-ball-smoothed Phased DP-AC-SA template of Kulkarni, Lee, and Liu (2021) with $(\eps_0 \le 1)$ Gaussian subsampling amplification and advanced composition (Lemma~\ref{lem:accounting}) eliminates the artificial $\Omega(1/\sqrt{\eps})$ R\'enyi-DP noise floor. The resulting private-proxy-oracle algorithm achieves optimal risk---exact $O(RL/\sqrt{n})$ throughout $d \le \eps^2 n / (C\ln(n/\delta)\ln(2/\delta))$, and within $\sqrt{\ln(n/\delta)}$ globally---in
+    \[
+        \tO\!\left(\min\!\left(n,\,\frac{\eps^2 n^2}{d}\right) + \min\!\left(n^{3/4} d^{5/8},\;\frac{\eps^{3/2} n^{3/2}}{d^{1/8}}\right)\right)
+    \]
+    subgradient queries, strictly improving Kulkarni--Lee--Liu for all $d < n$ (and for all $d \le \eps^2 n^2$ when $\eps < 1$), expanding the private-proxy-oracle near-linear regime to $d \lesssim \min\{n^{2/5},\, \allowbreak \eps^2 n/\ln^2(n/\delta)\}$, and uniformly outperforming Carmon et al.\ (2023) across all $d$ whenever $\eps \lesssim n^{-1/15}$.
+    \item \textbf{Eliminating the $1/\eps$ penalty in ReSQue + Ball Acceleration (Theorem~\ref{thm:resque}):} We give a complete, self-contained privacy-accounting and multilevel-estimator tightening of Carmon et al.\ (FOCS~2023). Preserving sampling with replacement, we establish a unified subsampled and multi-epoch $(\eps_{\mathrm{call}},\delta_{\mathrm{call}})$-DP bound directly from Carmon et al.'s conditional R\'enyi-divergence lemma (Lemma~\ref{lem:unified-dp}), extend the multilevel proximal estimator to $2^{j_{\max}} = \Theta(K)$ levels---simultaneously repairing a top-level bias gap in Carmon et al.\ Proposition~9 (Lemma~\ref{lem:multilevel})---and combine dataset-independent pre-sampling (via an additive Chernoff bound) with heterogeneous advanced composition. This achieves excess population risk $O(RL(n^{-1/2} + \frac{\sqrt{d}}{\eps n}\ln^{3.5}(n/\delta)\ln\ln(e^2 n)))$ using a deterministic worst-case query count of
+    \[
+        \tO\!\left(\min\!\left(n,\,\frac{\eps^2 n^2}{d}\right) + \min\!\left((nd)^{2/3},\;\eps^{4/3} n^{4/3}\right)\right),
+    \]
+    shaving a full $1/\eps$ factor off the second term of Carmon et al.\ (2023) and expanding the near-linear-time regime from $d \lesssim \sqrt{n}\,\eps^{3/2}$ to $d \lesssim \min\!\left(\sqrt{n},\, \eps^2 n/\polylog(n/\delta)\right)$.
+    \item \textbf{Sharp dimensional phase transition of 1-pass non-smooth SGD stability at $d = 2$ (Theorem~\ref{thm:stability}):} In $d = 1$, 1-pass projected subgradient descent obeys $|T_\eta(x) - T_\eta(x')| \le \max(|x-x'|, 2\eta L)$ for arbitrary subgradient selections, enabling Phased SGD to solve 1D non-smooth DP-SCO in \emph{at most $n$ subgradient queries with zero smoothing and zero log factors} (sharpening the $O(n\log n)$ GLM-smoothing bound of Bassily--Guzm\'an--Menart, 2021). Conversely, already at $d = 2$, an explicit sequence of linear and rotated absolute-value losses on $B(0, R/2)$ forces $(1-\epsilon)2\eta L\sqrt{T}$ last-iterate and $(1-\epsilon)\frac{2\eta L}{T}(1 + \frac{2}{3}(T-1)^{3/2})$ averaged-iterate divergence for every finite $T \ge 1$, tightening the $d \ge \min\{T, 1/\eta^2\}$ construction of Bassily--Feldman--Guzm\'an--Talwar (2020) to constant dimension $d = 2$.
+\end{enumerate}
+Finally, Proposition~\ref{prop:noise-floor} establishes an explicit $\Omega(1/\sqrt{\ln(2/q)})$ noise floor for per-step Poisson-subsampled Gaussian mechanisms, and Remark~\ref{rem:template} clarifies why uniform-batch parallel-to-private templates encounter an $\tOmega(n^{5/4})$ barrier while variable-batch schedules evade it.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $\cW \subset \R^d$ be a closed convex domain of Euclidean diameter $R = \sup_{u,v \in \cW} \|u - v\|_2$, and let $S = (z_1, \dots, z_n) \stackrel{\text{i.i.d.}}{\sim} \cP^n$ be a dataset of $n$ samples from an unknown distribution $\cP$ over $\cZ$. For every $z \in \cZ$, the loss $f(\cdot; z) : \cW \to \R$ is convex and $L$-Lipschitz with respect to $\|\cdot\|_2$, with \emph{no smoothness assumption} ($\beta = \infty$). Let $F(w) := \E_{z \sim \cP}[f(w; z)]$ denote the population risk, $F_S(w) := \frac{1}{n}\sum_{i=1}^n f(w; z_i)$ the empirical risk, and $w^* \in \argmin_{w \in \cW} F(w)$.
+
+Under $(\eps,\delta)$-differential privacy (DP) with replacement adjacency (two datasets $S, S' \in \cZ^n$ are neighbors if they differ in at most one coordinate), for $\eps \in (0,1]$ and $\delta \in (0, 1/(2n))$, the minimax-optimal excess population risk is \cite{BST14,BFTT19}
+\[
+    \E[F(w_{\mathrm{out}}) - F(w^*)] = \Theta(RL \cdot \alpha^*),
+    \qquad
+    \alpha^* := \frac{1}{\sqrt{n}} + \frac{\sqrt{d\ln(1/\delta)}}{\eps n}.
+\]
+The non-trivial parameter regime is $d\ln(1/\delta) \lesssim \eps^2 n^2$ (otherwise $\alpha^* = \Omega(1)$ is achieved trivially by outputting any fixed point in $\cW$), with the statistical-to-privacy transition occurring at $d\ln(1/\delta) \asymp \eps^2 n$.
+
+A central question in differentially private optimization is the \emph{first-order subgradient query complexity} $Q$ required to attain excess population risk $O(RL\alpha^*)$ (or $\tO(RL\alpha^*)$) when $\beta = \infty$. For smooth losses with $\beta = O(1)$, near-linear $O(n)$ algorithms are known via Phased SGD \cite{FKT20} and accelerated privacy amplification \cite{CCGT24}. Without smoothness, however, standard $O(n)$ stability analyses collapse: Bassily, Feldman, Guzm\'an, and Talwar \cite{BFGT20} required $O(n^2)$ queries; Asi, Feldman, Koren, and Talwar \cite{AFKT21} improved this to $\tO(\min(n^{3/2}, \eps n^2/\sqrt{d}))$; Kulkarni, Lee, and Liu \cite{KLL21} achieved $\tO(\min\{n^{5/4} d^{1/8}\sqrt{\eps},\allowbreak\, \eps n^{3/2}/d^{1/8}\})$ via uniform ball smoothing and AC-SA; and Carmon, Jambulapati, Jin, Lee, Liu, Sidford, and Tian \cite{CJJLLST23} introduced ReSQue and Ball Acceleration to reach $\tO(\min\{n, \eps^2 n^2/d\} + \min\{(nd)^{2/3}/\eps,\allowbreak\, \eps^{1/3} n^{4/3}\})$. On the lower-bound side, Menart and Nikolov \cite{MN25} established the first superlinear lower bound $\tOmega(\min\{\sqrt{d}/(\alpha^*)^2,\allowbreak\, d\})$ in the \emph{private proxy oracle} model (where the optimizer interacts with $S$ solely through private minibatch gradient messages), and showed that re-tuned Phased Mini-Batch DP-SGD achieves $\tO(\min\{n\sqrt{d},\allowbreak\, \eps^2 n^2/\sqrt{d}\})$, tightly matching their lower bound for $d \gtrsim \eps^{4/3} n^{4/3}$.
+
+\subsection{Summary of Results and Comparison with Prior Work}
+
+Table~\ref{tab:comparison} summarizes the item-level non-smooth DP-SCO query complexity landscape alongside our results. Throughout, $\tO(\cdot)$ and $\tOmega(\cdot)$ hide $\polylog(n, d, 1/\delta)$ factors; exact logarithmic dependencies in both excess risk and query counts are tracked in Sections~\ref{sec:accounting}--\ref{sec:resque}.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{@{}lccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Method / LB} & \textbf{Subgradient Queries $Q$} & \textbf{Worst-Case in $d$} & \textbf{Near-Linear ($Q=\tO(n)$)} & \textbf{Model / Notes} \\
+\midrule
+BFGT20 \cite{BFGT20} & $O(n^2)$ & $O(n^2)$ & None & Direct stability $\eta L\sqrt{T}$ \\
+AFKT21 \cite{AFKT21} & $\tO(\min(n^{3/2},\, \eps n^2/\sqrt{d}))$ & $\tO(n^{3/2})$ & None ($d \le \eps^2 n^2$) & Phased mini-batch SGD \\
+MN26 Thm.\ 2 \cite{MN25} & $\tO(\min(n\sqrt{d},\, \eps^2 n^2/\sqrt{d}))$ & $\tO(\eps n^{3/2})$ & $d = \tO(1)$ & Oracle-priv.; tight $d \ge (\eps n)^{4/3}$ \\
+KLL21 \cite{KLL21} & $\tO(\min(n^{5/4} d^{1/8}\sqrt{\eps},\, \eps n^{3/2}/d^{1/8}))$ & $\tO(\eps^{3/4} n^{11/8})$ & None & Oracle-priv.; ball + AC-SA \\
+BGM21 Thm.\ 6 \cite{BGM21} & $O(n\log n)$ & $O(n\log n)$ & $d = 1$ (all $\eps$) & 1D GLM smoothing \\
+GLL22 \cite{GLL22} & $\tO(n\min(d,n))$ & $\tO(n^2)$ & $d = \tO(1)$ & 0th-order (tight for 0th-order) \\
+Carmon et al.\ \cite{CJJLLST23} & $\tO(\min(n,\frac{\eps^2 n^2}{d}) + \min(\frac{(nd)^{2/3}}{\eps},\eps^{1/3} n^{4/3}))$ & $\tO(\eps^{1/3} n^{4/3})$ & $d \lesssim \sqrt{n}\,\eps^{3/2}$ & Not oracle-priv.; $\tO$ risk \\
+MN26 LB \cite{MN25} & $\tOmega(\min(\sqrt{d}/(\alpha^*)^2,\, d))$ ($d \ge (\alpha^*)^{-2}$) & $\tOmega(n^{4/3})$ & --- & Private-proxy-oracle LB only \\
+\midrule
+\textbf{Thm.~\ref{thm:stability}(1)} ($d=1$) & \textbf{Exact $\le n$} & $\mathbf{n}$ & $\mathbf{d = 1}$ \textbf{(all $\eps$)} & Zero smoothing, zero logs \\
+\textbf{Thm.~\ref{thm:dp-ac-sa}} & $\tO(\min(n,\frac{\eps^2 n^2}{d}) + \min(n^{3/4} d^{5/8},\frac{\eps^{3/2} n^{3/2}}{d^{1/8}}))$ & $\tO(\eps^{5/4} n^{11/8})$ & $d \lesssim \min(n^{2/5},\frac{\eps^2 n}{\ln^2(n/\delta)})$ & \textbf{Oracle-priv.}; beats KLL21 $\forall d<n$ \\
+\textbf{Thm.~\ref{thm:resque}} & $\tO(\min(n,\frac{\eps^2 n^2}{d}) + \min((nd)^{2/3},\eps^{4/3} n^{4/3}))$ & $\tO(\eps^{4/3} n^{4/3})$ & $d \lesssim \min(\sqrt{n},\frac{\eps^2 n}{\polylog})$ & \textbf{Shaves $1/\eps$} off 2nd term of \cite{CJJLLST23} \\
+\bottomrule
+\end{tabularx}
+\caption{First-order subgradient query complexity for non-smooth $(\eps,\delta)$-DP-SCO. In Theorem~\ref{thm:dp-ac-sa} under Lemma~\ref{lem:accounting}(1), excess risk is exact $O(RL/\sqrt{n})$ throughout $d \le \eps^2 n/(C\ln(n/\delta)\ln(2/\delta))$ and $O(RL(n^{-1/2} + \sqrt{d\ln(2/\delta)\ln(n/\delta)}/(\eps n)))$ globally; switching to Lemma~\ref{lem:accounting}(2) yields exact minimax risk everywhere at cost $\eps^{-1/2}$ in queries. Theorem~\ref{thm:resque} attains $O(RL(n^{-1/2} + \sqrt{d}\ln^{3.5}(n/\delta)\ln\ln(e^2 n)/(\eps n)))$ risk and can be combined with MN26 Theorem~2 for $d > \eps^{4/3} n^{4/3}$ (Remark~\ref{rem:resque-scope}).}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Why Smooth Linear-Time Paradigms Fail at \texorpdfstring{$\beta = \infty$}{beta = infinity}}\label{sec:bottleneck}
+
+To contextualize our algorithms and lower bounds, we briefly record the five distinct obstructions that prevent existing linear-time smooth DP-SCO paradigms from extending directly to non-smooth losses:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \emph{Phased SGD smoothness threshold \cite{FKT20}:} In phase $i$ on a fresh slice of size $n_i = \lfloor n/2^i \rfloor$ with step size $\eta_i = 4^{-(i-1)}\eta$, the projected gradient map $x \mapsto \Pi_{\cW}(x - \eta_i \nabla f(x; z))$ is non-expansive when $\eta_i \le 2/\beta$, keeping sensitivity $\Delta_i \le 2\eta_i L$. Minimizing the telescoped excess risk sets $\eta \asymp \frac{R}{L}\min(n^{-1/2}, \eps/\sqrt{d\ln(1/\delta)})$, imposing the exact smoothness threshold $\beta \le \beta_{\mathrm{FKT}}$, where $\beta_{\mathrm{FKT}} \asymp \frac{L}{R}\max(\sqrt{n}, \sqrt{d\ln(1/\delta)}/\eps)$. When $\beta = \infty$, monotonicity gives only $\|x_{t+1} - x'_{t+1}\|_2^2 \le \|x_t - x'_t\|_2^2 + 4\eta_i^2 L^2$, inflating sensitivity to $\Theta(\eta_i L\sqrt{n_i})$ (shown tight already in $d = 2$ by Theorem~\ref{thm:stability}) and forcing $T = n^2$ steps to recover optimal risk \cite{BFGT20}.
+    \item \emph{Privacy Amplification by Iteration (PABI) \cite{FMTT18}:} PABI tracks shifted R\'enyi divergence using $1$-Lipschitzness of the gradient step $\psi_t$. For non-smooth $f(x,y) = L|y|$, points $(0, \pm \epsilon)$ at distance $2\epsilon \to 0$ jump to distance $|2\eta L - 2\epsilon| \to 2\eta L$, so $\operatorname{Lip}(\psi_t) = +\infty$ and additive expansion prevents privacy decay across steps.
+    \item \emph{Phased ERM (output perturbation):} Strong convexity $\lambda_i$ ensures $\ell_2$-sensitivity $\le 2L/(\lambda_i n_i)$ without smoothness, but preserving it via triangle inequality requires empirical suboptimality $\epsilon_{\mathrm{opt}} \le L^2/(2\lambda_i n_i^2)$, which costs $\Omega(n_i^2)$ stochastic subgradient queries via SGD, $\Omega(n_i^3)$ via deterministic GD, or $\tO(n_i d)$ via cutting-plane methods.
+    \item \emph{Moreau / proximal point smoothing:} The proximal map $\prox_{\gamma f(\cdot;z)}$ is firmly non-expansive \cite{Minty62} for every convex $f$, so Phased Proximal Point solves non-smooth DP-SCO in $O(n)$ proximal calls; however, approximating each proximal step to distance $\lesssim \gamma L/n$ from a subgradient oracle costs $\Theta(n^2)$ queries per sample via SGD or $\tO(d)$ via cutting-plane.
+    \item \emph{Randomized convolution smoothing invariant:} Smoothing $f$ by Gaussian convolution $f_\gamma(w) = \E_{u \sim \cN(0,\gamma^2 I_d)}[f(w+u)]$ gives approximation error $\Delta_{\mathrm{sm}} \le \gamma L\sqrt{d}$ and smoothness $\beta_{\mathrm{sm}} \le \sqrt{2/\pi}\,L/\gamma$, while uniform $\ell_2$-ball convolution $f_r(w) = \E_{u \sim \Unif(B(0,r))}[f(w+u)]$ gives $\Delta_{\mathrm{sm}} \le rL$ and $\beta_{\mathrm{sm}} \le L\sqrt{d}/r$ \cite{YNS12,DBW12}. Both obey the exact invariant $\Delta_{\mathrm{sm}} \cdot \beta_{\mathrm{sm}} = \Theta(L^2\sqrt{d})$. Setting $\Delta_{\mathrm{sm}} \le \alpha^* RL$ forces $\beta_{\mathrm{sm}} = \Theta(L\sqrt{d}/(\alpha^* R))$, exceeding $\beta_{\mathrm{FKT}}$ by $\sqrt{d}$ in the statistical regime. Since any finite Monte Carlo average remains non-smooth, convolution smoothing must be combined with per-step privatization (Theorem~\ref{thm:dp-ac-sa}) or importance-reweighted drift control (Theorem~\ref{thm:resque}).
+\end{enumerate}
+
+\section{Subsampled Gaussian Accounting without Small-\texorpdfstring{$\eps$}{epsilon} Artifacts}\label{sec:accounting}
+
+It has been known since Bassily, Smith, and Thakurta \cite[Theorem~2.1]{BST14} that combining the $(\eps_0 \le 1, \delta_0)$-DP Gaussian mechanism with subsampling amplification \cite{BBG18} and advanced composition \cite{DRV10,KOV15,MV16} avoids any $1/\sqrt{\eps}$ noise floor in the small-subsampling regime. In the non-smooth DP-SCO literature, however, analyses based on pure R\'enyi-DP (RDP) accounting---notably \cite[Lemma~4.4]{KLL21}, which enforces $\eps \le c_1 B^2 T / N^2$, and \cite[Theorem~3]{CJJLLST23}, which sets $\beta = \tTheta(\eps)$ to stay within truncated-CDP subsampling ranges---incurred artificial $\eps$-dependent penalties that are artifacts of RDP order caps rather than intrinsic privacy barriers.
+
+Lemma~\ref{lem:accounting} provides both accounting regimes with explicit, derived constants and complete self-contained proofs. In particular, Part~1 tightens the classical BST14/BBG18 + advanced composition bound via the Kairouz--Oh--Viswanath / Murtagh--Vadhan composition formula, while Part~2 gives a completely elementary, closed-form proof of pure subsampled Gaussian RDP that holds unconditionally across all $q \in (0, 1/2]$ and $\eps \in (0, 1]$---including the regime $\ln(1/\delta)/\eps \gg 1/q$ outside the direct hypothesis range of Mironov--Talwar--Zhang \cite[Theorem~11]{MTZ19}.
+
+\begin{lemma}[Subsampled Gaussian Accounting: BST14/BBG18+KOV15 vs.\ Pure RDP]\label{lem:accounting}
+Consider a $T$-step adaptive mechanism ($T \ge 1$) where each step $t \in [T]$ forms a Poisson-$q$-subsampled minibatch $B_t \subseteq S$ ($q \in (0, 1/2]$), computes a sum of vectors of $\ell_2$-norm at most $L$, divides by $B = qn$, and adds Gaussian noise $\cN(0, (\frac{2L}{B}\sigma_{\mathrm{rel}})^2 I_d)$. Fix $\eps \in (0, 1]$ and $\delta \in (0, 1/2)$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{(BST14 / BBG18 + Advanced Composition --- Zero $1/\eps$ Floor):} Under replacement adjacency, the $T$-step mechanism is $(\eps, \delta)$-DP whenever
+    \[
+        \sigma_{\mathrm{rel}} \ge \max\!\left\{\frac{1}{\sqrt{2}}\sqrt{\ln\!\left(\frac{8\max(1, Tq)}{\delta}\right)},\;\; \frac{5 q \sqrt{T \ln(2/\delta)\ln(8\max(1, Tq)/\delta)}}{\eps}\right\}.
+    \]
+    \item \textbf{(Pure RDP --- Exact $\sqrt{\ln(1/\delta)}$ Composition Factor, $\eps^{-1/2}$ Floor):} Under replacement adjacency, the $T$-step mechanism is $(\eps, \delta)$-DP whenever
+    \[
+        \sigma_{\mathrm{rel}} \ge \max\!\left\{2,\;\; 8\sqrt{\frac{\ln(1/\delta)}{\eps \ln(1/q)}},\;\; 14\,\frac{q \sqrt{T \ln(1/\delta)}}{\eps}\right\}.
+    \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Part~1.} Write replacement adjacency $S \to S_0 := S \setminus \{z_1\} \to S'$ as two add/remove steps. For one add/remove step on the non-subsampled Gaussian mechanism with sensitivity $L/B$ and noise standard deviation $\frac{2L}{B}\sigma_{\mathrm{rel}}$, the ratio of noise scale to sensitivity is $s := 2\sigma_{\mathrm{rel}}$. By the standard Gaussian mechanism \cite[Theorem~A.1]{DR14}, for any $\eps_0 \in (0,1]$ and $\delta_0 \in (0, 1/12)$, this non-subsampled step is $(\eps_0, \delta_0)$-DP whenever
+\[
+    \sigma_{\mathrm{rel}} \ge \frac{\sqrt{2\ln(1.25/\delta_0)}}{2\eps_0}.
+\]
+(Indeed, for $s = \sqrt{2\ln(1.25/\delta_0)}/\eps_0$ with $\delta_0 < 1/12$ and $\eps_0 \le 1$, we have $\eps_0 s > 2.32$, $t := \eps_0 s - \frac{1}{2s} > 2.11$, and the exact Gaussian hockey-stick divergence satisfies $\Phi(-t) \le \frac{1}{\sqrt{2\pi} t} e^{-t^2/2} \le \frac{\sqrt{e}}{2.11\sqrt{2\pi}} \frac{\delta_0}{1.25} < \delta_0$.)
+
+Apply Poisson subsampling at rate $q \in (0, 1/2]$ \cite[Theorem~8]{BBG18}: let $\mu = (1-q)P + qQ$ and $\mu_0 = P$, where $Q \le e^{\eps_0} P + \delta_0$ and $P \le e^{\eps_0} Q + \delta_0$. For any measurable set $A$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item Forward: $\mu(A) - (1 + q(e^{\eps_0}-1))P(A) = q(Q(A) - e^{\eps_0}P(A)) \le q\delta_0$.
+    \item Reverse: $Q(A) \ge e^{-\eps_0}(P(A) - \delta_0)$ implies $\mu(A) \ge (1 - q(1-e^{-\eps_0}))P(A) - qe^{-\eps_0}\delta_0$. Since
+    \[
+        (1 + q(e^{\eps_0}-1))(1 - q(1 - e^{-\eps_0})) = 1 + q(1-q)(e^{\eps_0}-1)(1-e^{-\eps_0}) \ge 1
+    \]
+    and $\frac{e^{-\eps_0}}{1 - q(1-e^{-\eps_0})} = \frac{1}{1 + (1-q)(e^{\eps_0}-1)} \le 1$, dividing yields $P(A) \le (1 + q(e^{\eps_0}-1))\mu(A) + q\delta_0$.
+\end{itemize}
+Hence one add/remove step is $(\eps_1, \delta_1)$-DP with $\eps_1 = \ln(1 + q(e^{\eps_0}-1)) \le (e-1)q\eps_0$ (using $e^{\eps_0}-1 \le (e-1)\eps_0$ on $(0,1]$) and $\delta_1 = q\delta_0$. By two-step group privacy ($S \to S_0 \to S'$), one replacement step is $(\tilde{\eps}, \tilde{\delta})$-DP with
+\[
+    \tilde{\eps} = 2\eps_1 \le 2(e-1)q\eps_0,
+    \qquad
+    \tilde{\delta} = (1 + e^{\eps_1})q\delta_0 \le 3q\delta_0,
+\]
+since $e^{\eps_1} = 1 + q(e^{\eps_0}-1) \le 1 + \frac{e-1}{2} < 2$.
+
+Choose $\delta_0 := \frac{\delta}{6\max(1, Tq)} < \frac{1}{12}$ (so $T\tilde{\delta} \le 3Tq\delta_0 \le \delta/2$ for all $T \ge 1$ and $q \in (0, 1/2]$, including $Tq \le \delta$) and
+\[
+    \eps_0 := \min\!\left\{1,\; \frac{3\eps}{8(e-1) q \sqrt{2T\ln(2/\delta)}}\right\} \in (0, 1].
+\]
+Then $\tilde{\eps} \le \frac{3\eps}{4\sqrt{2T\ln(2/\delta)}}$. Applying adaptive advanced composition \cite[Theorem~3.5]{KOV15,MV16} over $T$ steps with failure budget $\delta' = \delta/2$, the total failure probability is at most $T\tilde{\delta} + \delta/2 \le \delta$, and using $\frac{e^x-1}{e^x+1} = \tanh(x/2) \le x/2$ for all $x \ge 0$, the total privacy loss satisfies
+\[
+    \eps_{\mathrm{tot}} \le T\tilde{\eps}\,\frac{e^{\tilde{\eps}}-1}{e^{\tilde{\eps}}+1} + \tilde{\eps}\sqrt{2T\ln(2/\delta)}
+    \le \frac{1}{2}T\tilde{\eps}^2 + \frac{3}{4}\eps
+    \le \frac{9\eps^2}{64\ln(2/\delta)} + \frac{3}{4}\eps
+    < (0.11 + 0.75)\eps < \eps,
+\]
+since $\ln(2/\delta) > \ln 4$. Substituting $\delta_0$ and $\eps_0$ into $\frac{\sqrt{2\ln(1.25/\delta_0)}}{2\eps_0}$, and using $1.25/\delta_0 = 7.5\max(1,Tq)/\delta \allowbreak < 8\max(1,Tq)/\delta$ together with $\frac{8(e-1)}{3} < 4.59 < 5$, yields the stated bound.
+
+\medskip
+\noindent\textbf{Part~2.} Let $s := 2\sigma_{\mathrm{rel}}$, $P = \cN(0, s^2)$, $Q = \cN(1, s^2)$, and $\mu = (1-q)P + qQ$. We first show that for every integer $\lambda \ge 2$ and every $q \in (0, 1/2]$, whenever
+\[
+    s \ge \max\!\left\{4,\; \sqrt{\frac{24\lambda}{\ln(1/q)}}\right\},
+\]
+the single-step add/remove R\'enyi divergence satisfies
+\begin{equation}\label{eq:rdp-single}
+    D_\lambda(\mu \| P) \le 16\,\frac{\lambda q^2}{s^2}.
+\end{equation}
+(By \cite[Theorem~5]{MTZ19}, $D_\lambda(P \| \mu) \le D_\lambda(\mu \| P)$.) Write $\exp((\lambda-1)D_\lambda(\mu \| P)) = \E_{Z \sim \cN(0,1)}[(1 + qY)^\lambda]$, where $Y := e^u - 1$, $u := \frac{Z}{s} - \frac{1}{2s^2}$, and $\E[Y] = 0$. Observe four elementary facts:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item For all $x \le 1$, $|e^x - 1| \le (e-1)|x|$ (by convexity on $[0,1]$ and $0 < 1 - e^x \le |x|$ for $x < 0$) and $e^x - 1 \le x + x^2$ (since $f(x) = 1 + x + x^2 - e^x$ has $f(0) = f'(0) = 0$, $f''(x) = 2 - e^x > 0$ on $(-\infty, \ln 2)$, and $f(1) = 3 - e > 0$).
+    \item When $q \le e^{-1}$, $x \mapsto e^x / x^2$ has second derivative $e^x((x-2)^2+2)/x^4 > 0$, so its maximum on $[1, \ln(1/q)]$ occurs at an endpoint:
+    \[
+        \frac{q e^x}{x^2} \le \max\!\left\{e q,\; \frac{1}{\ln^2(1/q)}\right\} \le \frac{1}{\ln(1/q)}
+    \]
+    (using $q\ln(1/q) \le e^{-1}$ and $\ln(1/q) \ge 1$). Hence for every $z \in [s, s\ln(1/q)]$, $\lambda q e^{z/s} \le \frac{\lambda}{s^2\ln(1/q)} z^2 \le \frac{1}{24} z^2$.
+    \item We also have $\frac{\lambda q}{s^2} \le \frac{q\ln(1/q)}{24} \le \frac{1}{24e} < \frac{1}{64}$, and for $Y > 0$ we have $0 < u < Z/s$, so $u + u^2 < \frac{Z}{s} + \frac{Z^2}{s^2}$.
+\end{itemize}
+Set $Z_1 := \min(s, s\ln(1/q))$ and consider two cases.
+
+\emph{Case 1: $\frac{\lambda q}{s} \le 1$.} Since $\E[Y] = 0$, Taylor's theorem with integral remainder gives $\E[(1+qY)^\lambda] = 1 + \E[R_\lambda(qY)]$, where for all $v \ge -1$,
+\[
+    0 \le R_\lambda(v) := (1+v)^\lambda - 1 - \lambda v = \lambda(\lambda-1)\int_0^v (v-t)(1+t)^{\lambda-2}\,dt
+    \le \frac{\lambda(\lambda-1)}{2} v^2 \max\!\left\{1,\, (1+v)^{\lambda-2}\right\}.
+\]
+We bound $\frac{1}{2}\E[q^2 Y^2 \max(1, (1+qY)^{\lambda-2})]$ over three regions of $Z$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $Z \le Z_1$: Here $u \le 1$ and $|u| \le \frac{|Z| + 1/(2s)}{s} \le \frac{|Z| + 1/8}{s}$ (as $s \ge 4$), so $Y^2 \le \frac{(e-1)^2}{s^2}(|Z| + \frac{1}{8})^2$. If $Y \le 0$, $\max(1, (1+qY)^{\lambda-2}) = 1$; if $Y > 0$, $(1+qY)^{\lambda-2} \le e^{\lambda q(u + u^2)} \le e^{\frac{\lambda q}{s}Z + \frac{Z^2}{64}} \le e^{|Z| + Z^2/64}$. By symmetry of $Z \sim \cN(0,1)$ and completing the square with $a := \frac{31}{32}$,
+    \begin{align*}
+        \frac{(e-1)^2}{2}\E\!\left[\left(|Z|+\frac{1}{8}\right)^2 e^{|Z|+Z^2/64}\right]
+        &\le (e-1)^2 \int_{-\infty}^{\infty} \left(z+\frac{1}{8}\right)^2 e^{z - \frac{a}{2}z^2}\,\frac{dz}{\sqrt{2\pi}} \\
+        &= (e-1)^2 a^{-1/2} e^{1/(2a)}\!\left[\left(\frac{1}{a}+\frac{1}{8}\right)^2 + \frac{1}{a}\right] < 11.92,
+    \end{align*}
+    contributing at most $11.92\,\frac{\lambda(\lambda-1)q^2}{s^2}$.
+    \item $Z_1 < Z \le s\ln(1/q)$ (empty if $q > e^{-1}$): Here $Z > s \ge 4$, so $Y^2 < e^{2Z/s} \le e^{2Z^2/s^2} \le e^{Z^2/8}$ and $(1+qY)^{\lambda-2} \le e^{\lambda q e^{Z/s}} \le e^{Z^2/24}$. Thus
+    \begin{align*}
+        \frac{1}{2}\E\!\left[Y^2(1+qY)^{\lambda-2}\Ind_{Z_1 < Z \le s\ln(1/q)}\right]
+        &\le \frac{1}{2}\E\!\left[e^{Z^2/6}\Ind_{Z > s}\right] \\
+        &= \frac{1}{2}\sqrt{\frac{3}{2}}\,\Phi\!\left(-\sqrt{\frac{2}{3}}\,s\right)
+        \le \frac{\sqrt{6}}{8}\,e^{-s^2/3} < \frac{0.03}{s^2}
+    \end{align*}
+    (since $s^2 e^{-s^2/3} \le 16 e^{-16/3}$ for $s \ge 4$), contributing at most $0.03\,\frac{\lambda(\lambda-1)q^2}{s^2}$.
+    \item $Z > s\ln(1/q)$: Here $q e^{Z/s} > 1$, so $1 + qY < 2 q e^{Z/s}$ and $\frac{1}{2}q^2 Y^2(1+qY)^{\lambda-2} \le 2^{\lambda-3} q^\lambda e^{\lambda Z/s}$. Since $\frac{\lambda}{s} \le \frac{1}{24}s\ln(1/q)$,
+    \begin{align*}
+        \E\!\left[e^{\lambda Z/s}\Ind_{Z > s\ln(1/q)}\right]
+        &= e^{\lambda^2/(2s^2)}\,\Phi\!\left(-\left(s\ln(1/q) - \frac{\lambda}{s}\right)\right) \\
+        &\le \frac{1}{2}\exp\!\left(\frac{\lambda}{48}\ln(1/q) - \frac{529}{1152}s^2\ln^2(1/q)\right).
+    \end{align*}
+    Splitting $\frac{529}{1152} > \frac{1}{3} + \frac{1}{8}$ gives $2^{\lambda-3} q^\lambda \exp(\frac{\lambda}{48}\ln(1/q) - \frac{1}{3}s^2\ln^2(1/q)) \le 2^{\lambda-3} q^{(9-1/48)\lambda} \le q^{7\lambda} \le q^2$ (as $q \le 1/2, \lambda \ge 2$) and $\frac{1}{2}\exp(-\frac{1}{8}s^2\ln^2(1/q)) \le \frac{4}{e(\ln 2)^2 s^2} < \frac{3.07}{s^2}$ (using $e^{-x} \le (ex)^{-1}$), contributing at most $3.07\,\frac{\lambda(\lambda-1)q^2}{s^2}$.
+\end{enumerate}
+Summing (i)--(iii) gives $\E[(1+qY)^\lambda] \le 1 + 15.02\,\frac{\lambda(\lambda-1)q^2}{s^2}$, so $D_\lambda(\mu\|P) \le 16\,\frac{\lambda q^2}{s^2}$.
+
+\emph{Case 2: $\frac{\lambda q}{s} > 1$.} Bounding $\E[(1+qY)^\lambda]$ directly:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item On $\{Y \le 0\}$, $(1+qY)^\lambda \le 1$, contributing $\le 1$.
+    \item On $\{Y > 0, Z \le Z_1\}$, $(1+qY)^\lambda \le e^{\frac{\lambda q}{s}Z + \frac{Z^2}{64}}$, whose expectation over $\R$ is $\sqrt{\frac{32}{31}}\exp\!\left(\frac{16}{31}\frac{\lambda^2 q^2}{s^2}\right) \le \sqrt{\frac{32}{31}}\exp\!\left(\frac{32}{31}\frac{\lambda(\lambda-1)q^2}{s^2}\right)$ (since $\lambda^2 \le 2\lambda(\lambda-1)$).
+    \item On $\{Z_1 < Z \le s\ln(1/q)\}$, $\E[e^{Z^2/24}\Ind_{Z > s}] = \sqrt{\frac{12}{11}}\,\Phi(-\sqrt{11/12}\,s) < 1$.
+    \item On $\{Z > s\ln(1/q)\}$, $\E[(2q e^{Z/s})^\lambda \Ind_{Z > s\ln(1/q)}] \le \frac{1}{2}(2q)^\lambda q^{10\lambda} < 1$.
+\end{itemize}
+Since $X := \frac{\lambda(\lambda-1)q^2}{s^2} \ge \frac{1}{2}\frac{\lambda^2 q^2}{s^2} > \frac{1}{2}$, we obtain $\E[(1+qY)^\lambda] \le (3 + \sqrt{32/31})e^{\frac{32}{31}X} \le e^{4X}$, so $D_\lambda(\mu\|P) \le 4\frac{\lambda q^2}{s^2} \le 16\frac{\lambda q^2}{s^2}$, completing the proof of~\eqref{eq:rdp-single}.
+
+Finally, choose the integer order $\alpha := \lceil 1 + \frac{2\ln(1/\delta)}{\eps} \rceil$. Since $\delta < 1/2$ and $\eps \le 1$, we have $\alpha \ge 3$, $\frac{\ln(1/\delta)}{\alpha-1} \le \frac{\eps}{2}$, and $\alpha < 2 + \frac{2\ln(1/\delta)}{\eps} \le \frac{5\ln(1/\delta)}{\eps}$. By two-step RDP group privacy \cite[Proposition~2]{Mironov17} and monotonicity of R\'enyi divergence,
+\[
+    D_\alpha(\mu(S) \| \mu(S')) \le \frac{2\alpha-1}{2(\alpha-1)} D_{2\alpha}(\mu(S) \| P(S_0)) + D_{2\alpha-1}(P(S_0) \| \mu(S'))
+    \le \frac{9}{4} D_{2\alpha}(\mu \| P),
+\]
+using $\frac{2\alpha-1}{2\alpha-2} \le \frac{5}{4}$ for $\alpha \ge 3$. Setting $\lambda = 2\alpha$ and $s = 2\sigma_{\mathrm{rel}}$ in~\eqref{eq:rdp-single}, the condition $2\sigma_{\mathrm{rel}} \ge \max\{4, \sqrt{\frac{48\alpha}{\ln(1/q)}}\}$ holds whenever $\sigma_{\mathrm{rel}} \ge \max\{2, 8\sqrt{\frac{\ln(1/\delta)}{\eps\ln(1/q)}}\}$ (since $\sqrt{12 \cdot 5} < 8$), and yields per-step replacement RDP
+\[
+    D_\alpha^{\mathrm{repl}} \le \frac{9}{4} \cdot 16 \cdot \frac{(2\alpha)q^2}{4\sigma_{\mathrm{rel}}^2} = 18\,\frac{\alpha q^2}{\sigma_{\mathrm{rel}}^2}.
+\]
+By adaptive RDP composition over $T$ steps, $T \cdot 18\frac{\alpha q^2}{\sigma_{\mathrm{rel}}^2} \le \frac{\eps}{2}$ whenever $\sigma_{\mathrm{rel}} \ge 14\frac{q\sqrt{T\ln(1/\delta)}}{\eps}$ (since $\sqrt{36 \cdot 5} = \sqrt{180} < 14$). Converting $(\alpha, \eps/2)$-RDP to $(\eps, \delta)$-DP \cite[Proposition~3]{Mironov17} completes the proof.
+\end{proof}
+
+\begin{remark}[Floor Gap and Master Query Template]\label{rem:accounting-gap}
+Between the $\sqrt{\ln(8\max(1,Tq)/\delta)}$ floor of Lemma~\ref{lem:accounting}(1) and the $\Omega(1/\sqrt{\ln(2/q)})$ lower floor of Proposition~\ref{prop:noise-floor} lies a $\ln(n/\delta)$ gap (absorbed in $\tO$). Note also that at $\eps = 1$, exact pure RDP is tighter by a small constant factor, whereas as $\eps \to 0$, Lemma~\ref{lem:accounting}(1) avoids the $\eps^{-1/2}$ blow-up completely.
+
+More generally, for any uniform-batch inner DP-ERM solver inside Iterative Localization achieving excess empirical risk $\Delta = L^2\alpha^2/\lambda$ in $T = T(\alpha, d)$ rounds under per-round variance condition $\sigma_{\mathrm{tot}}^2/T \lesssim \alpha^2 L^2$, substituting $\sigma_{\mathrm{tot}}^2 = L^2(B^{-1} + 4d\sigma_{\mathrm{rel}}^2 B^{-2})$ with $\sigma_{\mathrm{rel}} = \Theta(\sigma_{\mathrm{floor}} + \frac{B\sqrt{T\ln(1/\delta)}}{\eps n})$ requires $B \gtrsim \max(\frac{1}{\alpha^2 T}, \frac{\sigma_{\mathrm{floor}}\sqrt{d}}{\alpha\sqrt{T}})$ and yields total queries
+\[
+    Q = BT = \tO\!\left(\frac{1}{\alpha^2} + \frac{\sigma_{\mathrm{floor}}\sqrt{d}}{\alpha}\sqrt{T(\alpha, d)}\right).
+\]
+Eliminating the $1/\sqrt{\eps}$ factor from $\sigma_{\mathrm{floor}}$ directly translates into Theorem~\ref{thm:dp-ac-sa} below.
+\end{remark}
+
+\section{Elementary Private-Proxy-Oracle Phased DP-AC-SA}\label{sec:dp-ac-sa}
+
+Following the algorithmic template of Kulkarni, Lee, and Liu \cite{KLL21}---uniform ball smoothing, composite strongly convex Multi-Stage AC-SA \cite{GL12,GL13}, and disjoint-slice iterative localization \cite{FKT20}---we replace their pure-RDP accounting with Lemma~\ref{lem:accounting} and add an explicit full-batch switch for late phases where $B_i^{\mathrm{raw}} > n_i/2$.
+
+\paragraph{Domain convention.}
+As is standard in smoothing-based DP-SCO \cite{KLL21,CJJLLST23}, either each $f(\cdot; z)$ is defined, convex, and $L$-Lipschitz on $\cW + B(0, r_1)$, or $\cW$ contains a Euclidean ball $B(w_{\mathrm{in}}, r_0)$ of inradius $r_0 = \Omega(R)$ (e.g., $\cW = B(0, R/2)$ with $r_0 = R/2$). In the latter case, we optimize over the shrunk domain $\cW' := (1 - \gamma)\cW + \gamma w_{\mathrm{in}}$ with $\gamma := r_1/r_0$ (stopping immediately at $w_0$ if $\alpha_1 \ge \min(1, 2r_0/R)$, in which case $F(w_0) - F(w^*) \le RL = O(RL\alpha_1)$). For $w' := (1-\gamma)w^* + \gamma w_{\mathrm{in}} \in \cW'$, convexity and $L$-Lipschitzness give $F(w') - F(w^*) \le \gamma RL = O(\alpha_1 RL)$, while $w + u \in \cW$ deterministically for all $w \in \cW'$ and $\|u\|_2 \le r_i \le r_1$.
+
+\begin{algorithm}[htbp]
+\caption{Phased DP-AC-SA with Uniform Ball Smoothing}
+\label{alg:dp-ac-sa}
+\begin{algorithmic}[1]
+\Require Dataset $S = (z_1,\dots,z_n)$, domain $\cW'$ (diameter $\le R$), Lipschitz constant $L$, privacy $(\eps, \delta)$, accounting mode $\in \{\text{Lemma~\ref{lem:accounting}(1)},\, \text{Lemma~\ref{lem:accounting}(2)}\}$.
+\State Partition $S$ into disjoint slices $S_1,\dots,S_k$ of sizes $n_i = \lfloor n/2^i \rfloor$, $k = \lfloor \log_2 n \rfloor$. Initialize $w_0 \in \cW'$.
+\State For each $i \in [k]$, set
+\[
+    \alpha_i := \begin{cases}
+        \dfrac{1}{\sqrt{n_i}} + \dfrac{\sqrt{d\ln(2/\delta)\ln(n/\delta)}}{\eps n_i} & \text{(Lemma~\ref{lem:accounting}(1) mode)},\\[8pt]
+        \dfrac{1}{\sqrt{n_i}} + \dfrac{\sqrt{d\ln(1/\delta)}}{\eps n_i} & \text{(Lemma~\ref{lem:accounting}(2) pure RDP mode)}.
+    \end{cases}
+\]
+\State Set $\lambda_1 := \frac{L}{R}\alpha_1$ and $\lambda_i := \lambda_1 \cdot 8^{i-1}$ for $i \ge 2$.
+\For{$i = 1, \dots, k$}
+    \If{$\alpha_i \ge 1$ \textbf{or} $n_i < 2$}
+        \State \Return $w_{i-1}$.
+    \EndIf
+    \State Set $\Delta_i := \frac{L^2\alpha_i^2}{\lambda_i}$, $r_i := \frac{\Delta_i}{4L} = \frac{L\alpha_i^2}{4\lambda_i}$, $\beta_i := \frac{L\sqrt{d}}{r_i} = \frac{4\lambda_i\sqrt{d}}{\alpha_i^2}$, $\kappa_i := \frac{\beta_i}{\lambda_i} = \frac{4\sqrt{d}}{\alpha_i^2}$.
+    \State Set $T_i := \lceil C_0 \sqrt{\kappa_i}\ln(4LR/\Delta_i) \rceil$ and
+    \[
+        \sigma_{\mathrm{floor}, i} := \begin{cases}
+            \sqrt{\ln(8\max(1, T_i)/\delta)} & \text{(Lemma~\ref{lem:accounting}(1))},\\
+            \max\!\left\{2,\, 8\sqrt{\frac{\ln(1/\delta)}{\eps\ln 2}}\right\} & \text{(Lemma~\ref{lem:accounting}(2))}.
+        \end{cases}
+    \]
+    \State Compute target batch size $B_i^{\mathrm{raw}} := \left\lceil C_3 \max\!\left\{1,\, \frac{1}{\alpha_i^2 T_i},\, \frac{\sigma_{\mathrm{floor}, i}\sqrt{d}}{\alpha_i\sqrt{T_i}}\right\}\right\rceil$.
+    \If{$B_i^{\mathrm{raw}} \le n_i/2$}
+        \State Set $B_i := B_i^{\mathrm{raw}}$, $q_i := B_i/n_i \le 1/2$, calibrate $\sigma_{\mathrm{rel}, i}$ via Lemma~\ref{lem:accounting} with $(T_i, q_i, \eps, \delta)$, and draw Poisson-$q_i$ minibatches $B_t \subseteq S_i$ at each step $t \in [T_i]$.
+    \Else
+        \State Set $B_i := n_i$ (full batch $B_t = S_i$) and $\sigma_{\mathrm{rel}, i} := \frac{2\sqrt{T_i\ln(2/\delta)}}{\eps}$.
+    \EndIf
+    \State Set $\sigma_{\mathrm{grad}, i} := \frac{2L}{B_i}\sigma_{\mathrm{rel}, i}$ and run $T_i$ iterations of Composite Strongly Convex Multi-Stage AC-SA \cite{GL12,GL13} from $w_{i-1}$ on
+    \[
+        \hat{F}_{i, r_i}(w) := \frac{1}{n_i}\sum_{z \in S_i} \E_{u \sim \Unif(B(0,r_i))}[f(w+u; z)] + \frac{\lambda_i}{2}\|w - w_{i-1}\|_2^2 + \mathbb{I}_{\cW'}(w),
+    \]
+    using stochastic gradient $\tilde{g}_t := \frac{1}{B_i}\sum_{j \in B_t} g_{t,j} + \xi_t$, where $u_{t,j} \stackrel{\text{i.i.d.}}{\sim} \Unif(B(0,r_i))$, $g_{t,j} \in \partial f(y_t + u_{t,j}; z_j)$, and $\xi_t \sim \cN(0, \sigma_{\mathrm{grad}, i}^2 I_d)$. Let $w_i$ be its output.
+\EndFor
+\State \Return $w_k$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Guarantees of Phased DP-AC-SA with Uniform Ball Smoothing]\label{thm:dp-ac-sa}
+Algorithm~\ref{alg:dp-ac-sa} operates strictly in the private-proxy-oracle model and satisfies $(\eps,\delta)$-DP under replacement adjacency for all $\eps \in (0,1]$ and $\delta \in (0, 1/2)$. For suitable universal constants $C_0, C_3, C > 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{(Exact Minimax Risk in Statistical Regime, Lemma~\ref{lem:accounting}(1)):} Whenever $d \le \frac{\eps^2 n}{C\ln(n/\delta)\ln(2/\delta)}$,
+    \[
+        \E[F(w_{\mathrm{out}}) - F(w^*)] = O\!\left(\frac{RL}{\sqrt{n}}\right),
+        \qquad
+        \E[Q] = O\!\left(n + n^{3/4} d^{5/8}\ln(n/\delta)\right).
+    \]
+    In particular, Algorithm~\ref{alg:dp-ac-sa} runs in near-linear time $\tO(n)$ whenever
+    \[
+        d \lesssim \min\!\left\{\frac{n^{2/5}}{\ln^{8/5}(n/\delta)},\;\; \frac{\eps^2 n}{\ln(n/\delta)\ln(2/\delta)}\right\}.
+    \]
+    \item \textbf{(All Regimes, Lemma~\ref{lem:accounting}(1)):} For all $d, n \ge 1$ and $\eps \in (0, 1]$,
+    \[
+        \E[F(w_{\mathrm{out}}) - F(w^*)] = O\!\left(RL\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{d\ln(2/\delta)\ln(n/\delta)}}{\eps n}\right)\right),
+    \]
+    \[
+        \E[Q] = \tO\!\left(\min\!\left(n,\, \frac{\eps^2 n^2}{d}\right) + \min\!\left(n^{3/4} d^{5/8},\; \frac{\eps^{3/2} n^{3/2}}{d^{1/8}}\right)\right).
+    \]
+    \item \textbf{(Exact Minimax Risk Everywhere, Lemma~\ref{lem:accounting}(2) Pure RDP):} Switching to Lemma~\ref{lem:accounting}(2) yields exact minimax risk $O(RL(n^{-1/2} + \sqrt{d\ln(1/\delta)}/(\eps n)))$ for all $d, n, \eps$, with expected queries
+    \[
+        \E[Q] = \tO\!\left(\min\!\left(n,\, \frac{\eps^2 n^2}{d}\right) + \min\!\left(\frac{n^{3/4} d^{5/8}}{\sqrt{\eps}},\; \frac{\eps n^{3/2}}{d^{1/8}}\right)\right).
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Exact Comparison with KLL21 and Carmon et al.]\label{rem:dp-ac-sa-comp}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \emph{Versus KLL21 \cite{KLL21}:} Writing the KLL21 query bound as $\tO(\min\{n^{5/4} d^{1/8}\sqrt{\eps},\allowbreak\, \eps n^{3/2}/d^{1/8}\})$, Theorem~\ref{thm:dp-ac-sa}(2) never exceeds KLL21 anywhere in $1 \le d \le \eps^2 n^2$ and \emph{strictly improves KLL21 for every $d < n$} (and for all $d \le \eps^2 n^2$ whenever $\eps < 1$). Indeed, when $d \le \eps^2 n$ we have $\eps \ge \sqrt{d/n}$, giving $n^{5/4} d^{1/8}\sqrt{\eps} \ge n d^{3/8} \ge n$ and
+    \[
+        \frac{n^{3/4} d^{5/8}}{n^{5/4} d^{1/8}\sqrt{\eps}} = \sqrt{\frac{d}{\eps n}} \le \sqrt{\eps} \le 1;
+    \]
+    when $\eps^2 n < d \le \eps^2 n^2$, we have
+    \[
+        \frac{\eps^{3/2} n^{3/2}/d^{1/8}}{\eps n^{3/2}/d^{1/8}} = \sqrt{\eps} \le 1
+        \qquad\text{and}\qquad
+        \frac{\eps^2 n^2/d}{\eps n^{3/2}/d^{1/8}} = \left(\frac{\eps^2 n}{d}\right)^{1/2} d^{-3/8} < 1.
+    \]
+    Thus Theorem~\ref{thm:dp-ac-sa} improves the best previously known private-proxy-oracle rate $\min(\text{AFKT21}, \text{KLL21})$ \cite{MN25} for all $d < n$.
+    \item \emph{Versus Carmon et al.\ \cite{CJJLLST23}:} Writing their query bound as $\tO(\min\{n,\allowbreak \eps^2 n^2/d\} + \min\{(nd)^{2/3}/\eps,\allowbreak \eps^{1/3} n^{4/3}\})$, Theorem~\ref{thm:dp-ac-sa}(2) outperforms it \emph{uniformly over all $d \in [1, \eps^2 n^2]$ whenever $\eps \lesssim n^{-1/15}$} (tightest at $d = n^{2/5}$). For larger $\eps$, Theorem~\ref{thm:dp-ac-sa}(2) beats \cite{CJJLLST23} pointwise whenever $d \in (\eps^{3/2}\sqrt{n}, n^{2/5}]$, or $d \in (\eps^{24} n^2, \eps^2 n]$ (which includes the peak $d = \eps^2 n$ iff $\eps \ll n^{-1/22}$), or $d \in (\eps^{28/3} n^{4/3}, \eps^2 n^2]$.
+\end{itemize}
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dp-ac-sa}]
+\noindent\textbf{Step 1 (Privacy).} The slices $S_1, \dots, S_k$ are pairwise disjoint. Conditioned on $w_{i-1}$, phase $i$ accesses $S_i$ solely through $T_i$ adaptive noisy minibatch queries $\tilde{g}_1, \dots, \tilde{g}_{T_i}$. When $B_i^{\mathrm{raw}} \le n_i/2$, Lemma~\ref{lem:accounting} guarantees $(\eps,\delta)$-DP on $S_i$. When $B_i^{\mathrm{raw}} > n_i/2$ (full batch $B_i = n_i$), each step adds $\cN(0, (\frac{2L}{n_i}\sigma_{\mathrm{rel}, i})^2 I_d)$ to a sum of replacement $\ell_2$-sensitivity $\frac{2L}{n_i}$; over $T_i$ adaptive steps with $\sigma_{\mathrm{rel}, i} = \frac{2\sqrt{T_i\ln(2/\delta)}}{\eps}$, Gaussian RDP composition at order $\alpha = 1 + \frac{2\ln(1/\delta)}{\eps}$ gives $D_\alpha = \frac{T_i \alpha}{2\sigma_{\mathrm{rel}, i}^2} = \frac{\eps^2(1 + 2\ln(1/\delta)/\eps)}{8\ln(2/\delta)} \le \frac{3}{8}\eps < \frac{\eps}{2}$ (since $\eps \le 1$ and $\ln(2/\delta) > \ln(1/\delta)$), yielding $(\eps,\delta)$-DP via \cite[Proposition~3]{Mironov17}. By parallel composition over disjoint slices and post-processing, Algorithm~\ref{alg:dp-ac-sa} is $(\eps,\delta)$-DP and operates in the private-proxy-oracle model.
+
+\medskip
+\noindent\textbf{Step 2 (Smoothed Oracle Properties and Domain Containment).}
+Observe first that for every phase $i$ that executes ($n_i \ge 2$ and $\alpha_i < 1$), we have $n_{i-1} \le 2n_i + 1 \le \frac{5}{2} n_i$, so $\alpha_i \le \frac{5}{2}\alpha_{i-1}$ and hence $r_i / r_{i-1} = (\alpha_i/\alpha_{i-1})^2 / 8 \le \frac{25}{32} < 1$. Thus $r_i \le r_1$ for all active phases, keeping $y_t + u_{t,j} \in \cW$ under the shrunk-domain convention. Moreover, since $\alpha_i < 1$, we necessarily have $d \le \eps^2 n_i^2 \le n^2$, which gives $\kappa_i = 4\sqrt{d}/\alpha_i^2 \le 4 n^{5/2}$ and $T_i = O(\sqrt{\kappa_i}\ln(4LR/\Delta_i)) = O(n^{5/4}\ln n)$, so $\ln(8\max(1, T_i)/\delta) = O(\ln(n/\delta))$ and $\max(1, T_i q_i) \le \max(1, T_i)$.
+
+By Rademacher's theorem, each $f(\cdot; z)$ is differentiable a.e.; since $u \sim \Unif(B(0, r_i))$ is absolutely continuous w.r.t.\ Lebesgue measure, $\E_u[g(y+u; z)] = \nabla f_{r_i}(y; z)$ everywhere. By \cite{YNS12} and \cite[Lemma~E.2]{DBW12}, $0 \le f_{r_i}(w; z) - f(w; z) \le L r_i = \Delta_i/4$, and $F_{S_i, r_i}(w) := \frac{1}{n_i}\sum_{z \in S_i} f_{r_i}(w; z)$ is convex and $\beta_i$-smooth with $\beta_i = L\sqrt{d}/r_i$. In the Poisson-$q_i$ branch, writing $\hat{g}_t := \frac{1}{B_i}\sum_{j \in S_i} I_{t,j} g_{t,j}$ with $I_{t,j} \stackrel{\text{i.i.d.}}{\sim} \Bern(q_i)$ independent of $u_{t,j}$, we have $\E[\hat{g}_t \mid y_t] = \nabla F_{S_i, r_i}(y_t)$ and
+\[
+    \E\!\left[\|\hat{g}_t - \nabla F_{S_i, r_i}(y_t)\|_2^2 \mid y_t\right]
+    = \frac{1}{B_i^2}\sum_{j \in S_i} \E\!\left[\|I_{t,j} g_{t,j} - q_i \nabla f_{r_i}(y_t; z_j)\|_2^2 \mid y_t\right]
+    \le \frac{1}{B_i^2}\sum_{j \in S_i} q_i L^2 = \frac{L^2}{B_i}.
+\]
+The same variance bound $\le L^2/n_i = L^2/B_i$ holds in the full-batch branch ($I_{t,j} \equiv 1$). Adding independent $\xi_t \sim \cN(0, \sigma_{\mathrm{grad}, i}^2 I_d)$ gives $\E[\tilde{g}_t \mid y_t] = \nabla F_{S_i, r_i}(y_t)$ and total conditional variance
+\[
+    \sigma_{\mathrm{tot}, i}^2 := \E\!\left[\|\tilde{g}_t - \nabla F_{S_i, r_i}(y_t)\|_2^2 \mid y_t\right]
+    \le L^2\!\left(\frac{1}{B_i} + \frac{4d\sigma_{\mathrm{rel}, i}^2}{B_i^2}\right).
+\]
+
+\medskip
+\noindent\textbf{Step 3 (Phase-$i$ Empirical Excess Risk).}
+Set $\hat{F}_i(w) := F_{S_i}(w) + \frac{\lambda_i}{2}\|w - w_{i-1}\|_2^2$, and let $\hat{w}_{i, r_i}^* := \argmin_{w \in \cW'} \hat{F}_{i, r_i}(w)$ and $\hat{w}_i^* := \argmin_{w \in \cW'} \hat{F}_i(w)$. Since $F_{S_i, r_i}$ is $L$-Lipschitz on $\cW'$, the initial suboptimality satisfies
+\[
+    \hat{F}_{i, r_i}(w_{i-1}) - \hat{F}_{i, r_i}(\hat{w}_{i, r_i}^*)
+    = F_{S_i, r_i}(w_{i-1}) - F_{S_i, r_i}(\hat{w}_{i, r_i}^*) - \frac{\lambda_i}{2}\|\hat{w}_{i, r_i}^* - w_{i-1}\|_2^2
+    \le LR.
+\]
+By Multi-Stage AC-SA for $\beta_i$-smooth, $\lambda_i$-strongly convex composite optimization \cite[Proposition~7]{GL12,GL13}, after $T_i = \lceil C_0\sqrt{\kappa_i}\ln(4LR/\Delta_i) \rceil$ iterations (for a universal constant $C_0$),
+\[
+    \E\!\left[\hat{F}_{i, r_i}(w_i) - \hat{F}_{i, r_i}(\hat{w}_{i, r_i}^*)\right]
+    \le \frac{\Delta_i}{4} + C_{\mathrm{ac}}\,\frac{\sigma_{\mathrm{tot}, i}^2}{\lambda_i T_i}.
+\]
+We bound $\frac{\sigma_{\mathrm{tot}, i}^2}{\lambda_i T_i} = \frac{L^2}{\lambda_i}\!\left(\frac{1}{B_i T_i} + \frac{4d\sigma_{\mathrm{rel}, i}^2}{B_i^2 T_i}\right)$ in both branches:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+    \item \emph{Subsampled branch ($B_i = B_i^{\mathrm{raw}} \le n_i/2$):} Under Lemma~\ref{lem:accounting}(1), since $\max(1, T_i q_i) \le \max(1, T_i)$ and $q_i = B_i/n_i$,
+    \[
+        \frac{4d\sigma_{\mathrm{rel}, i}^2}{B_i^2 T_i}
+        \le \frac{2d\,\sigma_{\mathrm{floor}, i}^2}{B_i^2 T_i} + \frac{100\,d\ln(2/\delta)\ln(8\max(1, T_i)/\delta)}{\eps^2 n_i^2}.
+    \]
+    By choice of $B_i^{\mathrm{raw}}$ (with $C_3$ large enough), $\frac{1}{B_i T_i} + \frac{2d\sigma_{\mathrm{floor}, i}^2}{B_i^2 T_i} \le \frac{\alpha_i^2}{8 C_{\mathrm{ac}}}$. Since $\ln(8\max(1, T_i)/\delta) = O(\ln(n/\delta))$, the second term is $O\!\left(\frac{d\ln(2/\delta)\ln(n/\delta)}{\eps^2 n_i^2}\right)$, which is at most $\frac{1}{8 C_{\mathrm{ac}} n_i} \le \frac{\alpha_i^2}{8 C_{\mathrm{ac}}}$ throughout the statistical regime $d \le \frac{\eps^2 n_i}{C\ln(n/\delta)\ln(2/\delta)}$, and at most $\frac{\alpha_i^2}{8 C_{\mathrm{ac}}}$ globally (absorbing a universal constant into $\alpha_i$). Under Lemma~\ref{lem:accounting}(2) pure RDP, the second term is $O\!\left(\frac{d\ln(1/\delta)}{\eps^2 n_i^2}\right) \le \frac{\alpha_i^2}{8 C_{\mathrm{ac}}}$ directly.
+    \item \emph{Full-batch branch ($B_i = n_i < 2 B_i^{\mathrm{raw}}$):} Here $\frac{1}{n_i T_i} < \frac{2}{B_i^{\mathrm{raw}} T_i}$ and $\frac{4d\sigma_{\mathrm{rel}, i}^2}{n_i^2 T_i} = \frac{16 d\ln(2/\delta)}{\eps^2 n_i^2} = O(\alpha_i^2)$.
+\end{itemize}
+Hence $C_{\mathrm{ac}}\frac{\sigma_{\mathrm{tot}, i}^2}{\lambda_i T_i} \le \frac{\Delta_i}{4}$. Adding the two-sided smoothing error $2 L r_i = \frac{\Delta_i}{2}$ gives $\E[\hat{F}_i(w_i) - \hat{F}_i(\hat{w}_i^*)] \le \Delta_i = \frac{L^2\alpha_i^2}{\lambda_i}$.
+
+\medskip
+\noindent\textbf{Step 4 (Iterative Localization and Early Stopping).}
+If early stopping triggers at $i = 1$ ($\alpha_1 \ge 1$ or $n_1 < 2$), then $w_0$ trivially satisfies $F(w_0) - F(w^*) \le RL \le RL\alpha_1$ with $0$ queries. Otherwise, let $k^* \in \{1, \dots, k\}$ be the final executed phase, and set $u_1 := w^*$, $u_i := \hat{w}_{i-1}^*$ ($2 \le i \le k^*$). By uniform stability of $\lambda_i$-strongly convex ERM \cite{SSSSS09}, $\E[F(\hat{w}_i^*) - F(u_i)] \le \frac{\lambda_i}{2}\E[\|u_i - w_{i-1}\|_2^2] + \frac{2L^2}{\lambda_i n_i}$, while $\lambda_i$-strong convexity gives $\E[\|w_i - \hat{w}_i^*\|_2^2] \le \frac{2\Delta_i}{\lambda_i}$. Telescoping from $i = 1$ to $k^*$ yields
+\[
+    \E[F(w_{k^*}) - F(w^*)]
+    \le L\sqrt{\frac{2\Delta_{k^*}}{\lambda_{k^*}}} + \frac{\lambda_1 R^2}{2} + \frac{2L^2}{\lambda_1 n_1}
+    + \sum_{i=2}^{k^*} \left(\frac{\lambda_i}{\lambda_{i-1}}\Delta_{i-1} + \frac{2L^2}{\lambda_i n_i}\right).
+\]
+For every active phase $n_i \ge 2$, we have $\frac{2}{3}\frac{n}{2^i} \le n_i \le \frac{n}{2^i}$. With $\lambda_i = \lambda_1 \cdot 8^{i-1}$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item $\frac{2L^2}{\lambda_i n_i} \le \frac{3 L^2}{\lambda_1 n_1}\cdot 4^{-(i-1)}$ decays geometrically.
+    \item $\frac{\lambda_i}{\lambda_{i-1}}\Delta_{i-1} = 8\frac{L^2\alpha_{i-1}^2}{\lambda_{i-1}} = O\!\left(\frac{L^2}{\lambda_1}\!\left(4^{-(i-1)} n_1^{-1} + 2^{-(i-1)}\frac{d\ln(2/\delta)\ln(n/\delta)}{\eps^2 n_1^2}\right)\right)$ decays geometrically (and analogously with $\ln(1/\delta)$ under Lemma~\ref{lem:accounting}(2)).
+    \item Residual term $L\sqrt{2\Delta_{k^*}/\lambda_{k^*}} = \frac{\sqrt{2}L^2\alpha_{k^*}}{\lambda_{k^*}}$: if $n_{k^*+1} < 2$ (including $k^* = k$), then $2^{k^*} = \Omega(n)$ and $\lambda_{k^*} = \Omega(\lambda_1 n^3)$, giving $O(RL / n^{5/2}) \le O(RL\alpha_1)$. If $\alpha_{k^*+1} \ge 1$ with $n_{k^*+1} \ge 2$, then $\alpha_{k^*+1} \le 3 \cdot 2^{k^*}\alpha_1$ implies $2^{k^*} = \Omega(1/\alpha_1)$ and $\lambda_{k^*} = \Omega(\lambda_1/\alpha_1^3)$, giving $O(L^2\alpha_1^3/\lambda_1) = O(RL\alpha_1^2) \le O(RL\alpha_1)$.
+\end{itemize}
+Setting $\lambda_1 = \frac{L}{R}\alpha_1$ gives $\E[F(w_{k^*}) - F(w^*)] = O(RL\alpha_1)$. In the statistical regime $d \le \frac{\eps^2 n}{C\ln(n/\delta)\ln(2/\delta)}$, we have $\alpha_1 = O(1/\sqrt{n})$, yielding exact minimax risk $O(RL/\sqrt{n})$.
+
+\medskip
+\noindent\textbf{Step 5 (Expected Query Complexity).}
+In both branches, $\E[Q_i] \le 2 B_i^{\mathrm{raw}} T_i$. Since $T_i = O(\frac{d^{1/4}}{\alpha_i}\ln n)$ (using $LR/\Delta_i = \alpha_1 8^{i-1}/\alpha_i^2 \le n^4$) and $T_i \le \frac{\sigma_{\mathrm{floor}, i} d^{5/8}}{\alpha_i^{3/2}}$ for all $d \ge 1, \alpha_i < 1, \sigma_{\mathrm{floor}, i} \ge 1$, phase $i$ makes
+\[
+    \E[Q_i] = O\!\left(\frac{1}{\alpha_i^2} + \frac{\sigma_{\mathrm{floor}, i}\sqrt{d T_i}}{\alpha_i}\right)
+    = O\!\left(\frac{1}{\alpha_i^2} + \frac{\sigma_{\mathrm{floor}, i}\sqrt{\ln n}\,d^{5/8}}{\alpha_i^{3/2}}\right)
+\]
+expected queries. Because $\alpha_i \ge \sqrt{3/4}\,2^{(i-1)/2}\alpha_1$ for all active phases, $\E[Q_i]$ decays geometrically as $2^{-3(i-1)/4}$, so $\sum_{i=1}^{k^*} \E[Q_i] = O(\E[Q_1])$. Substituting $\alpha_1$ and $\sigma_{\mathrm{floor}, 1}$ gives Parts~1--3.
+\end{proof}
+
+\section{Eliminating the \texorpdfstring{$1/\eps$}{1/epsilon} Penalty in ReSQue + Ball Acceleration}\label{sec:resque}
+
+In Carmon, Jambulapati, Jin, Lee, Liu, Sidford, and Tian \cite{CJJLLST23}, ReSQue (importance-reweighted Gaussian-smoothed gradients) coupled with Ball Acceleration reduces sequential oracle depth to $K = \tTheta((\kappa\sqrt{d})^{2/3})$. In their DP-ERM analysis \cite[Theorem~3]{CJJLLST23}, however, the inner privacy parameter is restricted to $\beta = \tTheta(\eps)$ in order to keep $\alpha = \frac{4\ln(2/\delta)}{\eps}$ within the truncated-CDP subsampling range $\alpha \le \frac{1}{C_{\mathrm{priv}}\beta^2\log^2(1/\delta)}$ of Bun--Dwork--Rothblum--Steinke \cite{BDRS18}, incurring a multiplicative $1/\eps$ penalty on the second term of their query complexity.
+
+We eliminate this $1/\eps$ penalty via a self-contained proof that: (i)~retains i.i.d.\ sampling \emph{with replacement} (preserving conditional unbiasedness of ReSQue), (ii)~converts \cite[Lemma~5]{CJJLLST23} directly into a unified $(\eps_{\mathrm{call}}, \delta_{\mathrm{call}})$-DP bound covering both subsampled ($N \le n/60$) and multi-epoch ($N > n/60$) budgets with no $\beta = O(\eps)$ cap (Lemma~\ref{lem:unified-dp}), (iii)~extends the multilevel proximal estimator to $2^{j_{\max}} = \Theta(K)$ levels, repairing a top-level bias gap in \cite[Proposition~9]{CJJLLST23} when $KT_3 \gg n$ (Lemma~\ref{lem:multilevel}), and (iv)~pairs dataset-independent pre-sampling (with an additive Chernoff bound) with heterogeneous advanced composition \cite{KOV15,MV16}.
+
+\begin{theorem}[Eliminating the $1/\eps$ Penalty in ReSQue + Ball Acceleration]\label{thm:resque}
+In the non-smooth DP-SCO setting on $\cW = B(0, R/2)$ (or under the domain extension convention of \cite[Problem~2]{CJJLLST23}), for any $\eps \in (0, 1]$ and $\delta \in (0, 1/6)$, there exists an $(\eps, \delta)$-DP algorithm achieving excess population risk
+\[
+    \E[F(w_{\mathrm{out}}) - F(w^*)] = O\!\left(RL\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\ln^{3.5}(n/\delta)\ln\ln(e^2 n)}{\eps n}\right)\right)
+\]
+using a \emph{deterministic worst-case} number of subgradient queries
+\[
+    Q = \tO\!\left(\min\!\left(n,\, \frac{\eps^2 n^2}{d}\right) + \min\!\left((nd)^{2/3},\; \eps^{4/3} n^{4/3}\right)\right).
+\]
+In particular, this shaves a full $1/\eps$ factor off the second term of \cite{CJJLLST23} and expands the near-linear-time $\tO(n)$ regime from $d \lesssim \sqrt{n}\,\eps^{3/2}$ to $d \lesssim \min\!\left(\sqrt{n},\, \eps^2 n/\polylog(n/\delta)\right)$.
+\end{theorem}
+
+\begin{remark}[Scope and Combined High-Dimensional Bound]\label{rem:resque-scope}
+Theorem~\ref{thm:resque} is a privacy-accounting and multilevel-estimator tightening of \cite{CJJLLST23}, not a new optimization primitive; it inherits polylogarithmic factors in the excess risk (here $\ln^{3.5}(n/\delta)\ln\ln(e^2 n)$) and does not operate in the private-proxy-oracle model. Whenever $d > \eps^{4/3} n^{4/3}$, switching to the $\eps$-free Phased Mini-Batch DP-SGD algorithm of Menart and Nikolov \cite[Theorem~2]{MN25} (whose query complexity $\tO(\min(n\sqrt{d}, \eps^2 n^2/\sqrt{d}))$ also admits a self-contained proof up to polylogs via Lemma~\ref{lem:accounting}(1)) yields the combined bound
+\[
+    \tO\!\left(\min\!\left(n,\, \frac{\eps^2 n^2}{d}\right) + \min\!\left((nd)^{2/3},\; \eps^{4/3} n^{4/3},\; \frac{\eps^2 n^2}{\sqrt{d}}\right)\right),
+\]
+which matches the private-proxy-oracle lower bound of \cite{MN25} for all $d \gtrsim \eps^{4/3} n^{4/3}$.
+\end{remark}
+
+\subsection{Unified Approximate-DP Bound and Extended Multilevel Estimator}
+
+\begin{lemma}[Unified $(\eps_{\mathrm{call}}, \delta_{\mathrm{call}})$-DP for Carmon et al.\ Algorithms 2-reg and 3]\label{lem:unified-dp}
+Let $\cM_2(N, \beta)$ denote Algorithm~2-reg of \cite{CJJLLST23} with query budget $N \in \N$ (drawing $N$ i.i.d.\ uniform indices from $[n]$ with replacement) and privacy parameter $\beta > 0$. Fix $\delta_{\mathrm{step}} \in (0, 1/6)$ and suppose $\frac{\rho}{r} \ge 1728\ln^2\!\left(\frac{16\max(1,\ln N)}{\delta_{\mathrm{step}}}\right)$. There exist universal constants $c_0 > 0$ and $C_{\mathrm{amp}} > 0$ such that whenever
+\[
+    \beta \cdot \max\!\left\{1,\; \frac{N}{n}\right\} \cdot \ln^{3/2}\!\left(\frac{4}{\delta_{\mathrm{step}}}\right) \le c_0,
+\]
+$\cM_2(N, \beta)$ satisfies $(\eps_{\mathrm{step}}, \delta_{\mathrm{step}})$-DP under replacement adjacency with
+\[
+    \eps_{\mathrm{step}} \le C_{\mathrm{amp}} \cdot \beta\,\frac{N}{n}\,\ln^{3/2}\!\left(\frac{4}{\delta_{\mathrm{step}}}\right) \le 1.
+\]
+Consequently, Algorithm~3 of \cite{CJJLLST23} ($\cM_3(N, \beta)$, which executes $k = \lceil \log_2\max(2, \log_2 N) \rceil$ calls to $\cM_2(2^{i-1-k}N,\, 2^{(k-i+1)/2}\beta)$ for $i \in [k]$) satisfies $(\eps_{\mathrm{call}}, \delta_{\mathrm{call}})$-DP with
+\[
+    \eps_{\mathrm{call}} \le 4 C_{\mathrm{amp}} \cdot \beta\,\frac{N}{n}\,\ln^{3/2}\!\left(\frac{4k}{\delta_{\mathrm{call}}}\right)
+\]
+whenever $\beta \cdot \max\!\left\{\sqrt{2\max(1,\log_2 N)},\; \frac{N}{n}\right\} \cdot \ln^{3/2}\!\left(\frac{4k}{\delta_{\mathrm{call}}}\right) \le c_0$ and $\frac{\rho}{r} \ge 1728\ln^2\!\left(\frac{16 k \max(1,\ln N)}{\delta_{\mathrm{call}}}\right)$.
+\end{lemma}
+
+\begin{proof}
+Let $\cD, \cD'$ be neighboring datasets differing in index $1$, and let $X \sim \Bin(\hat{N}-1, 1/n)$ be the number of times index $1$ is sampled during $\cM_2(N, \beta)$ ($\hat{N} \le N$). By \cite[Lemma~5 and Corollary~2]{CJJLLST23}---which hold for \emph{every} $N \in \N$ without assuming $N \le n/60$---for any fixed index sequence $\cI \in [n]^{\hat{N}-1}$ containing $b$ occurrences of index $1$ (or any pair of index sequences differing in at most $b$ slots), provided $\frac{\rho}{r} \ge 1728\ln^2(\frac{\max(1,\ln N)}{\delta_1})$, the conditional output distributions $\mu_{\cI}, \mu'_{\cI}$ satisfy
+\begin{equation}\label{eq:carmon-lem5}
+    D_{\alpha, \delta_1}(\mu_{\cI} \| \mu'_{\cI}) \le 1500\,\alpha \beta^2 b^2 \qquad \forall \alpha > 1.
+\end{equation}
+Set $\delta_1 := \delta_{\mathrm{step}}/16$ and $\delta_0 := \delta_{\mathrm{step}}/4$.
+
+\emph{Case A (Subsampled regime, $N \le n/60$).} Set $b_{\max} := \lceil \ln(4/\delta_{\mathrm{step}}) \rceil$ and $\cE := \{X \le b_{\max}\}$. Because $N/n \le 1/60 < e^{-4}$, the union bound $\Prb[X \ge m] \le \binom{N}{m}n^{-m} \le (N/n)^m/m! < e^{-4m}$ yields $\Prb[\cE^c] \le e^{-4b_{\max}} \le \delta_{\mathrm{step}}/4$. Conditioned on $\cE$ (whose probability depends only on the index draw, not on the dataset), decompose $\cM_2(\cD)\mid \cE = s P + (1-s)R$ and $\cM_2(\cD')\mid \cE = s Q + (1-s)R$, where $\cE_1 := \{1 \le X \le b_{\max}\}$, $P, Q$ condition on $\cE_1$, $R$ conditions on $\{X = 0\}$, and
+\[
+    s := \Prb[\cE_1 \mid \cE] \le \frac{\Prb[X \ge 1]}{1 - \delta_{\mathrm{step}}/4} \le \frac{N/n}{23/24} \le 1.05\,\frac{N}{n} \le \frac{1}{50}.
+\]
+By \eqref{eq:carmon-lem5}, the index coupling of \cite[Lemma~6]{CJJLLST23} (coupling $\cI \mid \cE_1$ with $\cI_0 \mid \{X=0\}$ so they differ in at most $b_{\max}$ slots), and quasi-convexity of approximate R\'enyi divergence, every pair $P_1, P_2 \in \{P, Q, R\}$ satisfies $D_{\alpha, \delta_1}(P_1 \| P_2) \le 1500\,\alpha\beta^2 b_{\max}^2$ for all $\alpha > 1$.
+
+Converting this approximate-RDP bound via \cite[Corollary~1]{CJJLLST23} at $\alpha = 1 + \sqrt{\ln(1/\delta_0)/v}$ with $v := 1500\,\beta^2 b_{\max}^2$ yields $(\eps_0, \tilde{\delta}_0)$-indistinguishability with $\eps_0 = v + 2\sqrt{v\ln(1/\delta_0)}$ and $\tilde{\delta}_0 = \delta_0 + (1+e^{\eps_0})\delta_1$. Whenever $\beta b_{\max}\sqrt{\ln(4/\delta_{\mathrm{step}})} \le \frac{1}{120}$ (ensured by $c_0 \le 1/240$, as $b_{\max} \le 2\ln(4/\delta_{\mathrm{step}})$), we have $\eps_0 \le 82\,\beta b_{\max}\sqrt{\ln(4/\delta_{\mathrm{step}})} < 0.69 < 1$ and $\tilde{\delta}_0 \le (\frac{1}{4} + \frac{1+e}{16})\delta_{\mathrm{step}} < \frac{1}{2}\delta_{\mathrm{step}}$.
+
+Now apply mixture amplification to $\mu := sP + (1-s)R$ vs.\ $\mu' := sQ + (1-s)R$: for any measurable set $A$, $P(A) \le e^{\eps_0}R(A) + \tilde{\delta}_0$ gives $\mu(A) \le (1 + s(e^{\eps_0}-1))R(A) + s\tilde{\delta}_0$, while $R(A) \le e^{\eps_0}Q(A) + \tilde{\delta}_0$ gives $\mu'(A) \ge (1 - s(1-e^{-\eps_0}))R(A) - se^{-\eps_0}\tilde{\delta}_0$. Eliminating $R(A)$ and using $s \le 1/50$, $\eps_0 \in (0, 1]$ (so $\frac{s(e^{\eps_0}-e^{-\eps_0})}{1 - s(1-e^{-\eps_0})} \le \frac{2.36}{0.987} s\eps_0 < 3 s\eps_0$ and $1 + e^{3s\eps_0}e^{-\eps_0} < 3$) gives $\mu(A) \le e^{3s\eps_0}\mu'(A) + 3s\tilde{\delta}_0$. Unconditioning on $\cE$ (since $\Prb[\cE]$ is identical for $\cD$ and $\cD'$, and $3s\tilde{\delta}_0 + \Prb[\cE^c] \le (\frac{3}{100} + \frac{1}{4})\delta_{\mathrm{step}} < \delta_{\mathrm{step}}$) gives $(\eps_{\mathrm{step}}, \delta_{\mathrm{step}})$-DP with
+\[
+    \eps_{\mathrm{step}} = 3s\eps_0 \le 3 \cdot 1.05\frac{N}{n} \cdot 82\,\beta b_{\max}\sqrt{\ln(4/\delta_{\mathrm{step}})} \le 520\,\beta\,\frac{N}{n}\,\ln^{3/2}\!\left(\frac{4}{\delta_{\mathrm{step}}}\right).
+\]
+
+\emph{Case B (Multi-epoch regime, $N > n/60$).} Set $b_{\max}(N) := \lceil 2\frac{N}{n} + 3\ln(4/\delta_{\mathrm{step}}) \rceil$ and $\cE := \{X \le b_{\max}(N)\}$. With $\mu_X = \E[X] \le N/n$ and $t := b_{\max}(N) - \mu_X \ge \mu_X + 3\ln(4/\delta_{\mathrm{step}})$, the multiplicative Chernoff bound yields $\Prb[\cE^c] \le \exp(-\frac{t^2}{2\mu_X + t}) \le e^{-t/3} \le \delta_{\mathrm{step}}/4$. Since $N/n > 1/60$ and $\ln(4/\delta_{\mathrm{step}}) > 3.17$, we have $b_{\max}(N) \le 200\,\frac{N}{n}\ln(4/\delta_{\mathrm{step}})$. Applying~\eqref{eq:carmon-lem5} directly on $\cE$ (no subsampling amplification needed) and converting via \cite[Corollary~1]{CJJLLST23} gives---whenever $\beta b_{\max}(N)\sqrt{\ln(4/\delta_{\mathrm{step}})} \le \frac{1}{120}$ (ensured by $c_0 \le 1/24000$)---that $\cM_2(N, \beta)$ is $(\eps_{\mathrm{step}}, \delta_{\mathrm{step}})$-DP with
+\[
+    \eps_{\mathrm{step}} \le 82\,\beta b_{\max}(N)\sqrt{\ln(4/\delta_{\mathrm{step}})} \le C_{\mathrm{amp}}\,\beta\,\frac{N}{n}\,\ln^{3/2}\!\left(\frac{4}{\delta_{\mathrm{step}}}\right)
+\]
+for $C_{\mathrm{amp}} = 16400$ (which covers both Case~A and Case~B).
+
+\emph{Algorithm~3 ($\cM_3(N, \beta)$).} The $k$ calls use $N_{i-1} = 2^{i-1-k}N$ and $\beta_{i-1} = 2^{(k-i+1)/2}\beta$, satisfying $\beta_{i-1} \le \sqrt{2\max(1,\log_2 N)}\,\beta$ and $\beta_{i-1} N_{i-1} = 2^{-(k-i+1)/2}\beta N$. Setting per-call failure $\delta_{\mathrm{step}} = \delta_{\mathrm{call}}/k$ and applying basic composition sums $\sum_{i=1}^k 2^{-(k-i+1)/2} < \frac{1}{1-1/\sqrt{2}} < 4$, yielding the claimed bound.
+\end{proof}
+
+In \cite[Algorithm~4 and Proposition~9]{CJJLLST23}, the multilevel tower stops at $2^{j_{\max}} T_3 \asymp n$ with $\tilde{\beta}_j = 2^{-j/2}\beta$, giving top-level product $\tilde{\beta}_{j_{\max}} N_{j_{\max}} = \Theta(\beta\sqrt{T_3 n})$ and bias $\Theta(\frac{L}{\lambda}\frac{\sqrt{d}}{\beta\sqrt{T_3 n}})$ rather than $\Theta(\frac{L}{\lambda}\frac{\sqrt{d}}{\beta n})$---which violates the Ball Acceleration bias target $\frac{L}{\lambda\kappa}$ whenever $K T_3 \gg n$. Because Lemma~\ref{lem:unified-dp} handles $N_j > n/60$ seamlessly, we simply extend the geometric tower to $2^{j_{\max}} = \Theta(K)$.
+
+\begin{lemma}[Extended Multilevel Proximal Estimator $\cO_{\mathrm{pg}}$]\label{lem:multilevel}
+Given center $\bar{x}$, $(r, \rho, \beta, \lambda)$, base budget $T_3 \in \N$, and $j_{\max} := \lceil \log_2(C_{\mathrm{ml}} K) \rceil$ (for a universal constant $C_{\mathrm{ml}} \ge 1$), run Algorithm~4 of \cite{CJJLLST23} with level-$j$ calls $\cM_3(N_j, \tilde{\beta}_j)$ where $N_j := 2^j T_3$ and $\tilde{\beta}_j := 2^{-j/2}\beta$ for $0 \le j \le j_{\max}$, averaging $j_{\max}$ independent draws $J_1, \dots, J_{j_{\max}} \stackrel{\text{i.i.d.}}{\sim} \Geom(1/2)$ (with $\Prb[J = j] = 2^{-j}$ for $j \ge 1$). Then:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \emph{(Utility and Bias):} Let $x^* = \argmin_{x \in B_{\bar{x}}(r)}\{\widehat{F_{\mathrm{erm},\rho}}(x) + \frac{\lambda}{2}\|x - \bar{x}\|_2^2\}$. Independently of $N_j/n$,
+    \[
+        \|\E[\hat{x}] - x^*\|_2 \le \frac{\sqrt{2 C_{\mathrm{sc}}}\,L}{\lambda \cdot 2^{j_{\max}/2}}\!\left(\frac{\sqrt{d}}{\beta T_3} + \frac{1}{\sqrt{T_3}}\right),
+        \qquad
+        \E\!\left[\|\hat{x} - x^*\|_2^2\right] \le \frac{16 C_{\mathrm{sc}}\,L^2}{\lambda^2}\!\left(\frac{d}{\beta^2 T_3^2} + \frac{1}{T_3}\right).
+    \]
+    \item \emph{(Per-Draw Privacy and Queries):} If $J_m = j \in \{1, \dots, j_{\max}\}$, draw $m$ makes at most $3$ calls to $\cM_3$ using at most $2^{j+1} T_3$ queries and (under Lemma~\ref{lem:unified-dp}'s hypotheses at level $j$) is $(\eps_{\mathrm{draw}}(j), 3\delta_{\mathrm{call}})$-DP with
+    \[
+        \eps_{\mathrm{draw}}(j) \le 12 C_{\mathrm{amp}} \cdot 2^{j/2}\,\beta\,\frac{T_3}{n}\,\ln^{3/2}\!\left(\frac{4 k_{\max}}{\delta_{\mathrm{call}}}\right),
+    \]
+    where $k_{\max} = \lceil \log_2\max(2, \log_2(2^{j_{\max}} T_3)) \rceil$. If $J_m > j_{\max}$, draw $m$ makes $1$ call to $\cM_3(T_3, \beta)$ ($T_3$ queries, satisfying the $j = 0$ bound $\eps_{\mathrm{draw}}(0)$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The utility analysis of \cite[Proposition~8]{CJJLLST23} uses only i.i.d.\ uniform sampling with replacement from $[n]$ (valid for every $N_j \in \N$, including $N_j > n$), giving
+\[
+    \E\!\left[\|x_j - x^*\|_2^2\right] \le \frac{2 C_{\mathrm{sc}} L^2}{\lambda^2}\!\left(\frac{d}{\tilde{\beta}_j^2 N_j^2} + \frac{1}{N_j}\right) = 2^{-j}\cdot \frac{2 C_{\mathrm{sc}} L^2}{\lambda^2}\!\left(\frac{d}{\beta^2 T_3^2} + \frac{1}{T_3}\right).
+\]
+Since $\E[\hat{x}] = \E[x_{j_{\max}}]$, Jensen's inequality yields the bias bound, and averaging $j_{\max}$ independent draws of variance $\sum_{j=1}^{j_{\max}} 2^j \E[\|x_j - x_{j-1}\|_2^2] \le 6 C_{\mathrm{sc}} j_{\max}\frac{L^2}{\lambda^2}(\frac{d}{\beta^2 T_3^2} + \frac{1}{T_3})$ yields the variance bound as in \cite[Proposition~9]{CJJLLST23}. For privacy, $\tilde{\beta}_j N_j = 2^{j/2}\beta T_3$, so applying Lemma~\ref{lem:unified-dp} to the at most $3$ calls ($x_0, x_{j-1}, x_j$) gives $\eps_{\mathrm{draw}}(j) \le 12 C_{\mathrm{amp}} 2^{j/2}\beta \frac{T_3}{n}\ln^{3/2}(4k_{\max}/\delta_{\mathrm{call}})$.
+\end{proof}
+
+\subsection{Complete Proof of Theorem~\ref{thm:resque}}
+
+\begin{algorithm}[htbp]
+\caption{Tightened ReSQue + Extended Multilevel Ball Acceleration (Convex DP-ERM Core)}
+\label{alg:resque}
+\begin{algorithmic}[1]
+\Require Dataset $S$ of size $n$, domain $B(0, R/2)$, Lipschitz constant $L$, privacy $(\eps, \delta)$.
+\State Set $\epsilon_{\mathrm{tot}} := C LR\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\ln^{3.5}(n/\delta)}{\eps n}\right)$ and $\kappa := \frac{LR}{\epsilon_{\mathrm{tot}}}$. If $\kappa < 2$, \Return $0$.
+\State Set $\rho := \frac{\epsilon_{\mathrm{tot}}}{L\sqrt{d}}$, $r := \frac{\rho}{\sqrt{C}\ln^2(n/\delta)}$, $K := (R/r)^{2/3}$, $M_{\mathrm{out}} := C_{\mathrm{ba}} K\ln\kappa$, $j_{\max} := \lceil \log_2(C_{\mathrm{ml}} K) \rceil$.
+\State Set $\beta := \min\!\left\{\frac{c_1}{\ln^2(n/\delta)},\;\; \frac{c_2 \eps n \sqrt{K}}{\kappa^2 \ln^{3.5}(n/\delta)}\right\}$ and oracle budgets $(T_1, T_2, T_3)$ as in~\eqref{eq:T123}.
+\State \textbf{Dataset-independent pre-sampling:} Draw $\{J_{t,m}\}_{t \in [M_{\mathrm{out}}],\, m \in [j_{\max}]} \stackrel{\text{i.i.d.}}{\sim} \Geom(1/2)$, and let $M_j := |\{(t,m) : J_{t,m} = j\}|$ for $j \in [j_{\max}]$ ($\mu_j := 2^{-j} M_{\mathrm{out}} j_{\max}$).
+\If{$M_j > 2\mu_j + 3\ln(8 j_{\max}/\delta_{\cG})$ for any $j \in [j_{\max}]$, where $\delta_{\cG} := \min(\delta/8, 1/(10\kappa))$}
+    \State \Return $0$ \Comment{Abort before accessing $S$ (zero privacy loss, zero queries).}
+\EndIf
+\State Run Ball Acceleration \cite[Proposition~2]{CJJLLST23} for $M_{\mathrm{out}}$ outer iterations using $\cO_{\mathrm{ls}}(T_1,\beta)$, $\cO_{\mathrm{bo}}(T_2,\beta)$, and the extended multilevel proximal oracle $\cO_{\mathrm{pg}}(T_3, \beta, j_{\max})$ (Lemma~\ref{lem:multilevel}) with pre-sampled levels $\{J_{t,m}\}$.
+\State \Return final iterate.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Proof of Theorem~\ref{thm:resque}]
+We first analyze the convex DP-ERM core (Algorithm~\ref{alg:resque}), then lift to strongly convex ERM and DP-SCO.
+
+\medskip
+\noindent\textbf{Step 1 (Calibration and Oracle Utility).}
+Set
+\[
+    \epsilon_{\mathrm{tot}} := C LR\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\ln^{3.5}(n/\delta)}{\eps n}\right),
+    \qquad
+    \kappa := \frac{LR}{\epsilon_{\mathrm{tot}}} \le \frac{1}{C}\min\!\left(\sqrt{n},\; \frac{\eps n}{\sqrt{d}\ln^{3.5}(n/\delta)}\right).
+\]
+If $\kappa < 2$, outputting $0 \in B(0, R/2)$ achieves excess risk $\le LR < 2\epsilon_{\mathrm{tot}}$ with $0$ queries and $(0,0)$-DP. Assume $\kappa \ge 2$ (hence $d \le \eps^2 n^2 \le n^2$). Set $\rho := \frac{\epsilon_{\mathrm{tot}}}{L\sqrt{d}}$, $r := \frac{\rho}{\sqrt{C}\ln^2(n/\delta)}$, $K := (R/r)^{2/3} = \Theta((\kappa\sqrt{d})^{2/3}\ln^{4/3}(n/\delta))$, $M_{\mathrm{out}} := C_{\mathrm{ba}} K\ln\kappa$, and $j_{\max} := \lceil \log_2(C_{\mathrm{ml}} K) \rceil = O(\ln n)$. Instead of $\beta = \tTheta(\eps)$ in \cite{CJJLLST23}, calibrate
+\[
+    \beta := \min\!\left\{\frac{c_1}{\ln^2(n/\delta)},\;\; \frac{c_2 \eps n \sqrt{K}}{\kappa^2 \ln^{3.5}(n/\delta)}\right\},
+\]
+with $c_1, c_2 > 0$ sufficiently small universal constants, and set the three oracle base budgets exactly as in \cite[Equations~(17)--(19)]{CJJLLST23}:
+\begin{equation}\label{eq:T123}
+\begin{aligned}
+    T_1 &:= \sqrt{C}\!\left(\frac{\kappa\sqrt{d}}{\beta\sqrt{K}\ln^2\kappa} + \frac{\kappa^2}{K\ln^3\kappa\ln(n/\delta)}\right),\\
+    T_2 &:= \sqrt{C}\!\left(\frac{\kappa\sqrt{d}}{\beta\sqrt{K}\sqrt{\ln\kappa}} + \frac{\kappa^2}{K\ln\kappa}\right),
+    \qquad
+    T_3 := \sqrt{C}\!\left(\frac{\kappa\sqrt{d}}{\beta\sqrt{K}} + \frac{\kappa^2}{K}\right).
+\end{aligned}
+\end{equation}
+Here $\cO_{\mathrm{ls}}$ makes $m_{\mathrm{ls}} = 20\ln(\kappa M_{\mathrm{out}})$ calls to $\cM_3(T_1,\beta)$ per outer step, $\cO_{\mathrm{bo}}$ makes $1$ call to $\cM_3(T_2,\beta)$ per outer step, and $\cO_{\mathrm{pg}}$ is the extended multilevel oracle of Lemma~\ref{lem:multilevel}. By the utility calculations of \cite[Theorem~3]{CJJLLST23}, $\cO_{\mathrm{ls}}$ and $\cO_{\mathrm{bo}}$ meet their Proposition~2 error bounds for any $\beta > 0$. For $\cO_{\mathrm{pg}}$, Lemma~\ref{lem:multilevel}(1) gives variance $\le \frac{\epsilon_{\mathrm{tot}}^2 K}{C_{\mathrm{ba}}^2 \lambda^2 R^2}$ and, since $2^{j_{\max}/2} \ge \sqrt{C_{\mathrm{ml}} K}$, $\frac{\sqrt{d}}{\beta T_3} \le \frac{\sqrt{K}}{\sqrt{C}\kappa}$, and $\frac{1}{\sqrt{T_3}} \le \frac{\sqrt{K}}{C^{1/4}\kappa}$, bias
+\[
+    \|\E[\hat{x}] - x^*\|_2 \le \frac{\sqrt{2 C_{\mathrm{sc}}}\,L}{\lambda\sqrt{C_{\mathrm{ml}} K}}\cdot \frac{2\sqrt{K}}{C^{1/4}\kappa} \le \frac{L}{C_{\mathrm{ba}}\lambda\kappa} = \frac{\epsilon_{\mathrm{tot}}}{C_{\mathrm{ba}}\lambda R},
+\]
+valid across all parameter regimes (including $K T_3 \gg n$).
+
+\medskip
+\noindent\textbf{Step 2 (Dataset-Independent Pre-Sampling via Additive Chernoff Bound).}
+Let $\delta_{\cG} := \min(\delta/8, 1/(10\kappa))$ and define the dataset-independent good event
+\[
+    \cG := \left\{\forall j \in \{1, \dots, j_{\max}\}:\;\; M_j \le 2\mu_j + 3\ln\!\left(\frac{8 j_{\max}}{\delta_{\cG}}\right)\right\},
+\]
+where $M_j \sim \Bin(M_{\mathrm{out}} j_{\max}, 2^{-j})$ has mean $\mu_j = 2^{-j} M_{\mathrm{out}} j_{\max}$. For each $j$, setting $t_j := \mu_j + 3\ln(8 j_{\max}/\delta_{\cG}) \ge \mu_j$, the multiplicative Chernoff bound gives $\Prb[M_j \ge \mu_j + t_j] \le \exp(-\frac{t_j^2}{2\mu_j + t_j}) \le e^{-t_j/3} \le \frac{\delta_{\cG}}{8 j_{\max}}$. By a union bound over $j \in [j_{\max}]$, $\Prb[\cG^c] \le \delta_{\cG}/8 < \min(\frac{\delta}{8}, \frac{1}{10\kappa})$. Aborting on $\cG^c$ incurs zero privacy loss and adds at most $\Prb[\cG^c]\cdot RL \le \frac{\epsilon_{\mathrm{tot}}}{10}$ to expected excess risk.
+
+Crucially, because the Chernoff deviation is \emph{additive} rather than multiplicative in $\mu_j$, on event $\cG$ we obtain (using $2^{j_{\max}} = \Theta(K)$, $M_{\mathrm{out}} = O(K\ln\kappa)$, $j_{\max} = O(\ln n)$, and $\ln(8j_{\max}/\delta_{\cG}) = O(\ln(n/\delta))$)
+\begin{equation}\label{eq:sum-2j-Mj}
+    \sum_{j=1}^{j_{\max}} 2^j M_j
+    \le 2\sum_{j=1}^{j_{\max}} 2^j \mu_j + 3\ln\!\left(\frac{8 j_{\max}}{\delta_{\cG}}\right)\sum_{j=1}^{j_{\max}} 2^j
+    = O\!\left(K\ln\kappa\ln^2 n + K\ln(n/\delta)\right)
+    = O\!\left(K\ln^3(n/\delta)\right).
+\end{equation}
+Meanwhile, the overflow count $M_> := |\{(t,m) : J_{t,m} > j_{\max}\}|$ satisfies the deterministic bound $M_> \le M_{\mathrm{out}} j_{\max} = O(K\ln\kappa\ln n)$.
+
+\medskip
+\noindent\textbf{Step 3 (Privacy Verification on Event $\cG$).}
+Set $\delta_{\mathrm{call}} := \frac{\delta}{8 M_{\mathrm{tot}}}$, where $M_{\mathrm{tot}} = M_{\mathrm{out}}(m_{\mathrm{ls}} + 1 + 3 j_{\max}) = O(K\ln^2 n)$ is a deterministic upper bound on the total number of $\cM_3$ calls, so $\sum \delta_{\mathrm{call}} \le \delta/8$ and $\ln(4k_{\max}/\delta_{\mathrm{call}}) = O(\ln(n/\delta))$. Since $2^{j_{\max}} T_3 \le \poly(n)$, we verify all three preconditions of Lemma~\ref{lem:unified-dp} across every level $0 \le j \le j_{\max}$ (which automatically cover $\cO_{\mathrm{ls}}$ and $\cO_{\mathrm{bo}}$ as $T_1, T_2 \le T_3$):
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item \emph{Smoothing ratio:} $\frac{\rho}{r} = \sqrt{C}\ln^2(n/\delta) \ge 1728\ln^2\!\left(\frac{16 k_{\max}\max(1,\ln(2^{j_{\max}}T_3))}{\delta_{\mathrm{call}}}\right)$ for $C$ sufficiently large.
+    \item \emph{Small-$\tilde{\beta}_j$ condition:} $\tilde{\beta}_j\sqrt{2\max(1,\log_2 N_j)}\ln^{3/2}(4k_{\max}/\delta_{\mathrm{call}}) \le \beta \cdot O(\sqrt{\ln n}\ln^{3/2}(n/\delta)) \le c_0$ since $\beta \le \frac{c_1}{\ln^2(n/\delta)}$ (for $c_1$ small enough).
+    \item \emph{Top-level privacy budget ($j = j_{\max}$, $2^{j_{\max}} = \Theta(K)$):}
+    \begin{align*}
+        \tilde{\beta}_{j_{\max}}\frac{N_{j_{\max}}}{n}\ln^{3/2}\!\left(\frac{4k_{\max}}{\delta_{\mathrm{call}}}\right)
+        &= O\!\left(\frac{\sqrt{K}\,\beta T_3}{n}\ln^{3/2}(n/\delta)\right) \\
+        &= O\!\left(\left(\frac{\kappa\sqrt{d}}{n} + \frac{\beta\kappa^2}{\sqrt{K}\,n}\right)\ln^{3/2}(n/\delta)\right)
+        = O\!\left(\frac{\eps}{\ln^2(n/\delta)}\right),
+    \end{align*}
+    which is $\ll \min(c_0, \eps) \le 1$ for $C$ large and $c_2$ small, ensuring Lemma~\ref{lem:unified-dp} applies and $\eps_{\mathrm{call}} \le 1$ on every call.
+\end{enumerate}
+
+Now sum $\eps_m^2$ across all oracle calls on $\cG$. Using~\eqref{eq:sum-2j-Mj} and Lemma~\ref{lem:multilevel}(2), the multilevel proximal oracle $\cO_{\mathrm{pg}}$ contributes
+\begin{align*}
+    \sum_{j=1}^{j_{\max}} M_j\,\eps_{\mathrm{draw}}(j)^2 + M_>\,\eps_{\mathrm{draw}}(0)^2
+    &= O\!\left(\left(\sum_{j=1}^{j_{\max}} 2^j M_j + M_>\right)\beta^2\frac{T_3^2}{n^2}\ln^3(n/\delta)\right) \\
+    &= O\!\left(K\ln^3(n/\delta)\cdot \beta^2\frac{T_3^2}{n^2}\ln^3(n/\delta)\right) \\
+    &= O\!\left(\frac{\ln^6(n/\delta)}{n^2}\left(\kappa^2 d + \frac{\beta^2\kappa^4}{K}\right)\right).
+\end{align*}
+Similarly, $\cO_{\mathrm{ls}}$ ($M_{\mathrm{out}} m_{\mathrm{ls}} = O(K\ln^2\kappa)$ calls) and $\cO_{\mathrm{bo}}$ ($M_{\mathrm{out}} = O(K\ln\kappa)$ calls) contribute
+\[
+    O\!\left(\frac{\ln^5(n/\delta)}{n^2}\left(\frac{\kappa^2 d}{\ln^2\kappa} + \frac{\beta^2\kappa^4}{K\ln^4\kappa\ln^2(n/\delta)}\right)\right)
+    \quad\text{and}\quad
+    O\!\left(\frac{\ln^4(n/\delta)}{n^2}\left(\kappa^2 d + \frac{\beta^2\kappa^4}{K\ln\kappa}\right)\right),
+\]
+both strictly smaller than the $\cO_{\mathrm{pg}}$ sum. Substituting $\kappa \le \frac{\eps n}{C\sqrt{d}\ln^{3.5}(n/\delta)}$ and $\beta \le \frac{c_2\eps n\sqrt{K}}{\kappa^2\ln^{3.5}(n/\delta)}$ makes the total sum of squared privacy losses
+\[
+    \sum_{\text{all calls}} \eps_m^2 = O\!\left(\frac{\eps^2}{\ln(n/\delta)}\right) \le \frac{\eps^2}{8\ln(4/\delta)}
+\]
+for $C$ large and $c_2$ small. By heterogeneous adaptive advanced composition \cite[Theorem~3.5]{KOV15,MV16} with failure budget $\delta' = \delta/4$ (using $\frac{e^x-1}{e^x+1} \le x/2$), total privacy loss is
+\[
+    \eps_{\mathrm{tot}} \le \frac{1}{2}\sum_m \eps_m^2 + \sqrt{2\ln(4/\delta)\sum_m \eps_m^2}
+    \le \frac{\eps^2}{16\ln 4} + \frac{\eps}{2} < \eps,
+\]
+and total failure probability is at most $\delta/8 + \delta/4 < \delta$. Thus Algorithm~\ref{alg:resque} is $(\eps, \delta)$-DP.
+
+\medskip
+\noindent\textbf{Step 4 (Deterministic Query Complexity).}
+On $\cG$ (and $0$ queries on $\cG^c$), using~\eqref{eq:sum-2j-Mj}, total subgradient queries are
+\begin{align*}
+    Q_{\mathrm{ERM}} &= O\!\left(M_{\mathrm{out}}(m_{\mathrm{ls}} T_1 + T_2) + T_3\left(\sum_{j=1}^{j_{\max}} 2^{j+1} M_j + M_>\right)\right) \\
+    &= O\!\left(K T_3 \ln^3(n/\delta)\right)
+    = \tO\!\left(\frac{\kappa\sqrt{d}\sqrt{K}}{\beta} + \kappa^2\right).
+\end{align*}
+Substituting $\frac{1}{\beta} = \tO\!\left(1 + \frac{\kappa^2}{\eps n\sqrt{K}}\right)$ gives
+\[
+    \frac{\kappa\sqrt{d}\sqrt{K}}{\beta} = \tO\!\left(\kappa\sqrt{d}\sqrt{K} + \frac{\kappa^3\sqrt{d}}{\eps n}\right).
+\]
+Because $\kappa \le \frac{\eps n}{\sqrt{d}}$, we have $\frac{\kappa\sqrt{d}}{\eps n} \le 1$, so $\frac{\kappa^3\sqrt{d}}{\eps n} = \kappa^2\cdot\frac{\kappa\sqrt{d}}{\eps n} \le \kappa^2$ is absorbed completely into $\kappa^2$ and no $1/\eps$ factor reappears. Since $K = \tTheta((\kappa\sqrt{d})^{2/3})$, we have $\kappa\sqrt{d}\sqrt{K} = \tTheta(\kappa^{4/3} d^{2/3})$, hence
+\[
+    Q_{\mathrm{ERM}} = \tO\!\left(\kappa^2 + \kappa^{4/3} d^{2/3}\right)
+    = \tO\!\left(\min\!\left(n,\, \frac{\eps^2 n^2}{d}\right) + \min\!\left((nd)^{2/3},\; \eps^{4/3} n^{4/3}\right)\right).
+\]
+
+\medskip
+\noindent\textbf{Step 5 (Strongly-Convex ERM and Disjoint-Slice SCO Reduction).}
+Following \cite[Corollary~3]{CJJLLST23}, lifting Algorithm~\ref{alg:resque} to $\lambda$-strongly convex regularized ERM $F_S(w) + \frac{\lambda}{2}\|w - w_0\|_2^2$ takes $k_{\mathrm{sc}} = \lceil \log_2\max(2,\log_2 n) \rceil$ geometric restarts with per-restart privacy $(\eps/k_{\mathrm{sc}}, \delta/k_{\mathrm{sc}})$ via basic composition, yielding excess empirical risk $O\!\left(\frac{L^2}{\lambda}\left(\frac{1}{n} + \frac{d\ln^7(n/\delta)(\ln\ln(e^2 n))^2}{\eps^2 n^2}\right)\right)$ in $O(k_{\mathrm{sc}} Q_{\mathrm{ERM}})$ deterministic queries. Finally, substituting this strongly convex DP-ERM solver into disjoint-slice iterative localization (as in Theorem~\ref{thm:dp-ac-sa} Step~4, with $n_i = \lfloor n/2^i \rfloor$, $\lambda_i = \lambda_1 \cdot 8^{i-1}$, early stopping at $\alpha_{k^*+1} \ge 1$, and parallel composition at full $(\eps,\delta)$-DP per slice) achieves excess population risk
+\[
+    O\!\left(RL\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\ln^{3.5}(n/\delta)\ln\ln(e^2 n)}{\eps n}\right)\right)
+\]
+with total deterministic queries $\sum_{i=1}^{k^*} Q_{\mathrm{ERM}}(n_i, d, \eps, \delta) = O(Q_{\mathrm{ERM}}(n, d, \eps, \delta))$ by geometric decay of $n_i^{2/3}$.
+\end{proof}
+
+\section{Sharp Dimensional Transition of 1-Pass Non-Smooth SGD Stability}\label{sec:stability}
+
+In $d = 1$, every convex loss $f(w; z)$ can be viewed as a generalized linear model (GLM) with scalar feature $x = 1$, for which Bassily, Guzm\'an, and Menart \cite[Theorem~6]{BGM21} achieve minimax-optimal risk in $O(n\log n)$ subgradient queries via smoothing and localization. Theorem~\ref{thm:stability}(1) removes both the $\log n$ factor and all smoothing via a three-line argument-stability property of 1D subgradient descent. Theorem~\ref{thm:stability}(2) shows that this stability breaks sharply already at $d = 2$, tightening the $d \ge \min\{T, 1/\eta^2\}$ instability lower bound of \cite{BFGT20} to constant dimension $d = 2$ with an explicit finite-$T$ averaged-iterate bound. (We emphasize that Theorem~\ref{thm:stability} is a sharp phase transition in worst-case \emph{argument stability of 1-pass SGD}, not in DP-SCO query complexity: Theorems~\ref{thm:dp-ac-sa} and~\ref{thm:resque} already run in $\tO(n)$ time at $d = 2$.)
+
+\begin{theorem}[Sharp Phase Transition of 1-Pass Non-Smooth SGD Stability at $d = 2$]\label{thm:stability}
+Let $\cW \subset \R^d$ be closed and convex with Euclidean diameter $R$, and let $f(\cdot; z)$ be convex and $L$-Lipschitz on $\cW$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+    \item \textbf{($d = 1$ Exact Linear-Time Non-Smooth DP-SCO, Zero Smoothing):} For $d = 1$, any $\eta > 0$, and any subgradient selection $g(x) \in \partial f(x)$, the projected subgradient step $T_\eta(x) := \Pi_{\cW}(x - \eta g(x))$ satisfies
+    \[
+        |T_\eta(x) - T_\eta(x')| \le \max\!\left(|x - x'|,\; 2\eta L\right) \qquad \forall x, x' \in \cW.
+    \]
+    Consequently, 1-pass projected SGD on neighboring datasets $S, S'$ has last-iterate and averaged-iterate $\ell_2$-sensitivity at most $2\eta L$ (independent of $T$ and $\beta$), and Phased SGD \cite{FKT20} achieves minimax-optimal excess population risk
+    \[
+        \E[F(w_{\mathrm{out}}) - F(w^*)] = O\!\left(RL\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{\ln(1/\delta)}}{\eps n}\right)\right)
+    \]
+    under $(\eps, \delta)$-DP using \emph{at most $n$ stochastic subgradient queries} (exact $O(n)$, zero smoothing, zero log factors).
+    \item \textbf{($d = 2$ Tight Finite-$T$ $\Theta(\eta L\sqrt{T})$ Breakdown):} Let $d = 2$ and $\cW = B(0, R/2)$ (diameter $R$). For any $T \ge 1$, any $\eta \in (0, \frac{R}{4L\sqrt{T}}]$, and any $\epsilon \in (0, 1/4]$, there exist convex $L$-Lipschitz functions $f_1, f'_1, f_2, \dots, f_T : B(0, R/2) \to \R$---specifically linear $f_1(w) = -L w_1$, $f'_1(w) = +L w_1$, and $f_t(w) = L|\langle u_t, w\rangle|$ with $\|u_t\|_2 = 1$ for $t = 2, \dots, T$---such that 1-pass projected SGD from $x_0 = x'_0 = 0$ on $(f_1, f_2, \dots, f_T)$ versus $(f'_1, f_2, \dots, f_T)$ never activates projection onto $B(0, R/2)$ and satisfies
+    \[
+        \|x_T - x'_T\|_2 \ge (1 - \epsilon) \cdot 2\eta L\sqrt{T},
+    \]
+    \[
+        \left\|\frac{1}{T}\sum_{t=1}^T (x_t - x'_t)\right\|_2
+        \ge (1 - \epsilon) \cdot \frac{2\eta L}{T}\!\left(1 + \frac{2}{3}(T - 1)^{3/2}\right)
+        \ge (1 - \epsilon)\!\left(1 - \frac{3}{2T}\right)\frac{4}{3}\eta L\sqrt{T}.
+    \]
+    In particular, for every $\epsilon > 0$ there exists $T_0(\epsilon) = O(1/\epsilon)$ such that $\|\frac{1}{T}\sum_{t=1}^T (x_t - x'_t)\|_2 \ge (1 - \epsilon)\frac{4}{3}\eta L\sqrt{T}$ for all $T \ge T_0(\epsilon)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part~1 ($d = 1$).} Since $\Pi_{\cW}$ is $1$-Lipschitz, assume without loss of generality $x \ge x'$ and set $\Delta := x - x' \ge 0$, $\delta_g := g(x) - g(x')$. If $x = x'$ (even with different subgradient selections at a kink), $|(x - \eta g(x)) - (x' - \eta g(x'))| = \eta|\delta_g| \le 2\eta L$. If $x > x'$, monotonicity of 1D convex subgradients (for every selection at kinks) and $L$-Lipschitzness give $0 \le \delta_g \le 2L$, hence
+\[
+    \Delta - 2\eta L \le (x - \eta g(x)) - (x' - \eta g(x')) = \Delta - \eta\delta_g \le \Delta.
+\]
+Taking absolute values yields $|\Delta - \eta\delta_g| \le \max(\Delta, 2\eta L - \Delta) \le \max(\Delta, 2\eta L)$.
+
+For 1-pass SGD on neighboring slices $S_i, S'_i$ of size $n_i = \lfloor n/2^i \rfloor$ differing at index $j$, we have $x_t = x'_t$ for $t < j$, $|x_j - x'_j| \le 2\eta_i L$, and by induction $|x_t - x'_t| \le \max(|x_{t-1}-x'_{t-1}|, 2\eta_i L) = 2\eta_i L$ for all $t > j$. Thus $\bar{w}_i := \frac{1}{n_i}\sum_{t=1}^{n_i} x_t$ has $\ell_2$-sensitivity at most $2\eta_i L$. In Phased SGD \cite{FKT20} over $k = \lfloor \log_2 n \rfloor$ disjoint slices with $\eta_i = 4^{-(i-1)}\eta$ and $w_i = \Pi_{\cW}(\bar{w}_i + \xi_i)$, $\xi_i \sim \cN(0, \sigma_i^2)$ with $\sigma_i = \frac{2\eta_i L\sqrt{2\ln(1.25/\delta)}}{\eps}$, parallel composition gives $(\eps,\delta)$-DP. Because the 1-pass online-to-batch bound $\E[F(\bar{w}_i) - F(u)] \le \frac{\E[(w_{i-1}-u)^2]}{2\eta_i n_i} + \frac{\eta_i L^2}{2}$ requires no smoothness, telescoping with $u_1 = w^*$ and $u_i = \bar{w}_{i-1}$ ($i \ge 2$) gives
+\[
+    \E[F(w_k) - F(w^*)]
+    \le L\sigma_k + \frac{R^2}{2\eta_1 n_1} + \frac{\eta_1 L^2}{2} + \sum_{i=2}^k \left(\frac{\sigma_{i-1}^2}{2\eta_i n_i} + \frac{\eta_i L^2}{2}\right)
+    = O\!\left(\frac{R^2}{\eta n} + \eta L^2\!\left(1 + \frac{\ln(1/\delta)}{\eps^2 n}\right)\right).
+\]
+Choosing $\eta = \frac{R}{L}\min\{n^{-1/2},\, \eps/\sqrt{\ln(1/\delta)}\}$ yields excess risk $O(RL(n^{-1/2} + \sqrt{\ln(1/\delta)}/(\eps n)))$ (with $L\sigma_k = O(RL/n^2)$) in $\sum_{i=1}^k \lfloor n/2^i \rfloor < n$ subgradient queries.
+
+\medskip
+\noindent\textbf{Part~2 ($d = 2$).} Set $\epsilon' := \epsilon/3 \in (0, 1/12]$ and $\tau := \frac{\epsilon'}{4 T^{3/2}}$. Set $f_1(w) = -L w_1$ and $f'_1(w) = +L w_1$ (both linear, hence convex and $L$-Lipschitz). From $x_0 = x'_0 = 0$, step~1 yields $x_1 = (\eta L, 0)$, $x'_1 = (-\eta L, 0)$, $x_1 + x'_1 = 0$, and $v_1 := x_1 - x'_1 = (2\eta L, 0)$. Inductively at step $t \ge 1$, assuming $x_t + x'_t = 0$ and $v_t = x_t - x'_t \neq 0$:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+    \item Pick a unit vector $w_t \perp v_t$ such that $\langle -w_t, e_1\rangle \ge 0$ (possible since $\pm w_t$ are both orthogonal to $v_t$).
+    \item Define the unit vector $u_t := \frac{w_t + \tau \hat{v}_t}{\sqrt{1+\tau^2}}$ ($\hat{v}_t := v_t / \|v_t\|_2$) and the convex $L$-Lipschitz loss $f_{t+1}(w) := L|\langle u_t, w\rangle|$.
+    \item Since $x_t = +\frac{1}{2}v_t$ and $x'_t = -\frac{1}{2}v_t$, we have $\langle u_t, x_t\rangle = +\frac{\tau\|v_t\|_2}{2\sqrt{1+\tau^2}} > 0$ and $\langle u_t, x'_t\rangle = -\frac{\tau\|v_t\|_2}{2\sqrt{1+\tau^2}} < 0$, so $f_{t+1}$ is differentiable at both $x_t$ and $x'_t$ with $\nabla f_{t+1}(x_t) = +L u_t$ and $\nabla f_{t+1}(x'_t) = -L u_t$.
+    \item Thus $x_{t+1} + x'_{t+1} = 0$ is preserved and $v_{t+1} = v_t - 2\eta L u_t$, yielding
+    \[
+        \|v_{t+1}\|_2^2 = \|v_t\|_2^2 - \frac{4\eta L\tau\|v_t\|_2}{\sqrt{1+\tau^2}} + 4\eta^2 L^2.
+    \]
+\end{enumerate}
+Inductively $\|v_t\|_2 \le 2\eta L\sqrt{t}$, so $\|x_t\|_2 = \|x'_t\|_2 = \frac{1}{2}\|v_t\|_2 \le \eta L\sqrt{T} \le R/4 < R/2$ and projection onto $B(0, R/2)$ never activates. Summing the negative term and using $\sum_{s=1}^{t-1}\sqrt{s} \le \int_0^t \sqrt{x}\,dx = \frac{2}{3}t^{3/2} < t^{3/2}$ gives, for all $1 \le t \le T$,
+\[
+    \|v_t\|_2^2 \ge 4\eta^2 L^2 t - 8\eta^2 L^2 \tau \sum_{s=1}^{t-1}\sqrt{s}
+    \ge 4\eta^2 L^2 t(1 - 2\tau\sqrt{t})
+    \ge (1 - \epsilon')^2 \cdot 4\eta^2 L^2 t
+\]
+(as $2\tau\sqrt{t} \le \frac{\epsilon'}{2T} \le \epsilon'$ and $(1-\epsilon')^2 \le 1 - \epsilon'$), proving $\|v_t\|_2 \ge (1-\epsilon')2\eta L\sqrt{t}$ and hence $\|v_T\|_2 \ge (1-\epsilon)2\eta L\sqrt{T}$.
+
+For the averaged iterate, let $\theta_t \in (-\pi/2, \pi/2)$ be the signed angle of $v_t$ from $+e_1$ ($\theta_1 = 0$). In the orthonormal basis $(\hat{v}_t, -w_t)$,
+\[
+    v_{t+1} = \underbrace{\left(\|v_t\|_2 - \frac{2\eta L\tau}{\sqrt{1+\tau^2}}\right)}_{a_t > 0}\hat{v}_t + \underbrace{\frac{2\eta L}{\sqrt{1+\tau^2}}}_{b_t > 0}(-w_t).
+\]
+Since $\langle -w_t, e_1\rangle \ge 0$, each step rotates $v_t$ toward $+e_1$ by angle $\phi_t := \arctan(b_t/a_t)$, so $|\theta_{t+1}| = \big||\theta_t| - \phi_t\big|$ (with $|\theta_2| = \phi_1$). From $(1-\epsilon')2\eta L\sqrt{t} \le \|v_t\|_2 \le 2\eta L\sqrt{t}$ and $\tau \le \epsilon'\sqrt{t}$,
+\[
+    \frac{1}{\sqrt{1+\tau^2}\sqrt{t}} \le \frac{b_t}{a_t} = \frac{2\eta L}{\sqrt{1+\tau^2}\|v_t\|_2 - 2\eta L\tau} \le \frac{1}{(1-2\epsilon')\sqrt{t}}.
+\]
+We claim by induction that $|\theta_t| \le \arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t-1}}\right)$ for all $t \ge 2$. The base case $t = 2$ is immediate since $|\theta_2| = \phi_1$. For the inductive step ($t \ge 2$), since $\sqrt{\frac{t}{t-1}}\sqrt{1+\tau^2} \le \sqrt{2}\cdot 1.001 < 1.42 < \frac{5}{3} \le 2(1-2\epsilon')$, we have $\frac{1}{2(1-2\epsilon')\sqrt{t-1}} \le \frac{1}{\sqrt{1+\tau^2}\sqrt{t}}$; concavity of $\arctan$ on $[0,\infty)$ ($\arctan(2x) \le 2\arctan(x)$) then gives $\arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t-1}}\right) \le 2\arctan\!\left(\frac{1}{\sqrt{1+\tau^2}\sqrt{t}}\right) \le 2\phi_t$. Hence
+\[
+    |\theta_{t+1}| = \big||\theta_t| - \phi_t\big|
+    \le \max\!\left\{\arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t-1}}\right) - \phi_t,\; \phi_t\right\}
+    = \phi_t \le \arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t}}\right).
+\]
+Consequently, for every $t \ge 2$,
+\[
+    \cos\theta_t \ge \frac{(1-2\epsilon')\sqrt{t-1}}{\sqrt{(1-2\epsilon')^2(t-1) + 1}} \ge (1-2\epsilon')\sqrt{\frac{t-1}{t}},
+\]
+so $\langle v_t, e_1\rangle = \|v_t\|_2\cos\theta_t \ge (1-\epsilon')(1-2\epsilon')2\eta L\sqrt{t-1} \ge (1-\epsilon)2\eta L\sqrt{t-1}$ (while $\langle v_1, e_1\rangle = 2\eta L$). Using $\sum_{k=1}^{T-1}\sqrt{k} \ge \int_0^{T-1}\sqrt{x}\,dx = \frac{2}{3}(T-1)^{3/2}$ yields
+\[
+    \left\|\frac{1}{T}\sum_{t=1}^T v_t\right\|_2
+    \ge \frac{1}{T}\sum_{t=1}^T \langle v_t, e_1\rangle
+    \ge (1-\epsilon)\cdot\frac{2\eta L}{T}\!\left(1 + \frac{2}{3}(T-1)^{3/2}\right).
+\]
+Finally, by convexity of $g(x) = x^{3/2}$ on $[0,\infty)$, $(T-1)^{3/2} \ge T^{3/2} - \frac{3}{2}T^{1/2} = T^{3/2}(1 - \frac{3}{2T})$ for all $T \ge 1$, completing the proof.
+\end{proof}
+
+\section{Subsampling Noise Floor and Open Frontier}\label{sec:lower}
+
+Menart and Nikolov \cite{MN25} proved that in the private-proxy-oracle model, for $d \ge (\alpha^*)^{-2}$, achieving excess risk $\alpha^*$ requires $Q = \Omega(\min\{\sqrt{d}/(\alpha^*)^2,\, d/\ln(1/\alpha^*)\})$ subgradient queries, which matches re-tuned DP-SGD for $d \gtrsim \eps^{4/3} n^{4/3}$. Inside the private-proxy-oracle model, Theorem~\ref{thm:dp-ac-sa} improves the best known upper bound for all $d < n$; outside it, Theorem~\ref{thm:resque} shaves $1/\eps$ off the second term of \cite{CJJLLST23}.
+
+To complement Lemma~\ref{lem:accounting}(1), the following proposition records an explicit noise floor showing why no per-step Poisson-subsampled Gaussian mechanism can set $\sigma_{\mathrm{rel}} = o(1/\sqrt{\ln(2/q)})$ over $\Omega(1/q)$ steps.
+
+\begin{proposition}[Unavoidable Subsampling Noise Floor]\label{prop:noise-floor}
+Consider a $T$-step Poisson-$q$-subsampled Gaussian mechanism with $q \in (0, 1/4]$, $T \ge \lceil 1/q \rceil$, unit per-step sensitivity along a fixed direction, and relative noise standard deviation $\sigma_{\mathrm{rel}} > 0$. If $\eps \in (0, 1]$ and
+\[
+    \sigma_{\mathrm{rel}} \le \frac{1}{2\sqrt{2\ln(2/q)}},
+\]
+then the mechanism violates $(\eps, \delta)$-DP for every $\delta < \frac{2}{5}$ (in fact, its multi-step hockey-stick divergence exceeds $0.48$).
+\end{proposition}
+
+\begin{proof}
+Consider neighboring datasets where the differing element shifts the mean by $1$ whenever sampled, so each step's marginal distribution along the sensitivity direction is $\mu = (1-q)P + qQ$ versus $P$, where $P = \cN(0, \sigma^2)$, $Q = \cN(1, \sigma^2)$, and $\sigma := \sigma_{\mathrm{rel}}$. Let $C := \frac{e^\eps - 1 + q}{q} > 1$. Since $q \le 1/4$ and $\eps \in (0,1]$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $e^\eps - 1 + q \le e - 1 + 0.25 < 1.97 < 2 \implies C \le \frac{2}{q}$;
+    \item $C = 1 + \frac{e^\eps - 1}{q} \ge 1 + 4(e^\eps - 1) = 4e^\eps - 3 \ge e^{2\eps} \implies \frac{e^\eps}{\sqrt{C}} \le 1$, since $4y - 3 - y^2 = (y-1)(3-y) \ge 0$ for all $y = e^\eps \in [1, e]$.
+\end{enumerate}
+Define the single-step threshold event $A := \{x : \frac{d\mu}{dP}(x) > e^\eps\} = \{x : x > x^*\}$, where $x^* := \frac{1}{2} + \sigma^2\ln C$. Because $C > 1$ and $\sigma^2 \le \frac{1}{8\ln(2/q)} \le \frac{1}{8\ln 8}$ (so $\sigma < 0.246 < 1/4$), we have $\frac{1}{2} < x^* \le \frac{1}{2} + \frac{\ln(2/q)}{8\ln(2/q)} = \frac{5}{8}$. Therefore:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item Under $Q$: $Q(A) = \Phi(\frac{1-x^*}{\sigma}) \ge \Phi(\frac{3/8}{1/4}) = \Phi(1.5) > 0.933$, hence $\mu(A) \ge q Q(A) > 0.933 q$.
+    \item Under $P$: expanding $(x^*)^2/(2\sigma^2) = \frac{1}{8\sigma^2} + \frac{1}{2}\ln C + \frac{\sigma^2(\ln C)^2}{2} \ge \ln(2/q) + \frac{1}{2}\ln C$ and using $u := x^*/\sigma > 2$ in the Gaussian tail bound $\Phi(-u) \le \frac{1}{\sqrt{2\pi}\,u}e^{-u^2/2}$ gives
+    \[
+        P(A) = \Phi(-u) \le \frac{1}{2\sqrt{2\pi}}\exp\!\left(-\ln\!\left(\frac{2}{q}\right) - \frac{1}{2}\ln C\right) = \frac{q}{4\sqrt{2\pi}\sqrt{C}}.
+    \]
+\end{itemize}
+By post-processing, discard all outputs after the first $k := \lceil 1/q \rceil \le T$ steps (ensuring the null probability does not accumulate when $T \gg 1/q$), and set $E := \bigcup_{t=1}^k \{X_t > x^*\}$. Then
+\[
+    \Prb_{\mu^{\otimes k}}[E] = 1 - (1 - \mu(A))^k \ge 1 - e^{-k\mu(A)} \ge 1 - e^{-0.933} > 0.606,
+\]
+while using $k \le \frac{1}{q} + 1 \le \frac{5}{4q}$ (as $q \le 1/4$) and $\frac{e^\eps}{\sqrt{C}} \le 1$,
+\[
+    e^\eps \Prb_{P^{\otimes k}}[E] \le e^\eps \cdot k \cdot P(A) \le \frac{5}{16\sqrt{2\pi}}\cdot\frac{e^\eps}{\sqrt{C}} \le \frac{5}{16\sqrt{2\pi}} < 0.125.
+\]
+Subtracting yields $\Prb_{\mu^{\otimes k}}[E] - e^\eps \Prb_{P^{\otimes k}}[E] > 0.606 - 0.125 = 0.481 > \frac{2}{5}$, violating $(\eps,\delta)$-DP for all $\delta < \frac{2}{5}$.
+\end{proof}
+
+\begin{remark}[Template Observation on Uniform-Batch Parallel Reductions --- Not a General Barrier]\label{rem:template}
+Within the uniform-batch master template of Remark~\ref{rem:accounting-gap}---where every round $t \in [T]$ uses the \emph{same} batch size $B$, per-step subsampled Gaussian noise $\sigma_{\mathrm{rel}} = \Omega(1/\sqrt{\ln(n/\delta)})$ (Proposition~\ref{prop:noise-floor}), and optimization error is controlled via $\sigma_{\mathrm{tot}}^2/T \lesssim \alpha^2 L^2$---we obtain $B = \tOmega(\frac{\sqrt{d}}{\alpha\sqrt{T}})$ and $Q = BT = \tOmega(\frac{\sqrt{d}}{\alpha}\sqrt{T})$. Substituting the non-private parallel depth lower bound $T = \tOmega(\min(1/\alpha^2, \sqrt{d}))$ of Bubeck, Jiang, Lee, Li, and Sidford \cite{BJLLS19} yields $Q = \tOmega(n^{5/4})$ at $d = n, \alpha = n^{-1/2}$.
+
+This observation is strictly a property of the uniform-batch template and \emph{not} an unconditional lower bound, even among per-step subsampled Gaussian methods:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+    \item \emph{Variable batch sizes evade it:} On a linear instance, accurate weighted averaging across heterogeneous rounds requires only $\sum_{t=1}^T B_t^2 \gtrsim d/\alpha^2$, which bounds $\sum_t B_t \ge (\sum_t B_t^2)^{1/2} \gtrsim \sqrt{d}/\alpha$ with no $\sqrt{T}$ factor. At $d = n, \alpha = n^{-1/2}$, one round with $B_1 = n$ followed by $\sqrt{n}$ rounds with $B_t = \sqrt{n}$ satisfies both $\sum_t B_t^2 \ge n^2$ and depth $T = \sqrt{n}$ in total queries $Q \approx 2n \ll n^{5/4}$.
+    \item \emph{No joint hard instance:} The variance condition $\sigma_{\mathrm{tot}}^2/T \lesssim \alpha^2 L^2$ is an upper-bound template assumption, and the statistical/variance and parallel-depth lower bounds come from different hard instances; an adaptive method can vary its batch schedule across instances.
+    \item \emph{Model scope:} As noted in Remark~\ref{rem:resque-scope}, ReSQue (Theorem~\ref{thm:resque}) lies outside the per-step private-oracle model. The sharpest rigorous lower bound in the private-proxy-oracle model at $d = n$ remains $\tOmega(n)$ \cite{MN25}.
+\end{enumerate}
+\end{remark}
+
+\paragraph{The open frontier for general DP-SCO.}
+Closing the intermediate window $d \in (\sqrt{n}, \eps^2 n^2)$ (widest at $d = \Theta(n), \eps = 1$: $\tOmega(n)$ versus $\tO(n^{4/3})$) for general \emph{final-output-only} $(\eps,\delta)$-DP algorithms remains open. Any general DP algorithm observes exact, unnoised subgradients internally and privatizes only its final output, so standard data-independent chaining instances are solved internally in $O(1/\alpha^2) \le O(n)$ queries; meanwhile, additivity of $F_S(w) = \frac{1}{n}\sum_{i=1}^n f(w; z_i)$ over i.i.d.\ samples prevents individual losses from encoding a hidden sequential chain depending on all other samples without leaking per-sample signal. Breaking $\tO(n^{4/3})$ at $d = n$ will require either a few-pass non-oracle-private method with implicit stability, or a new lower-bound technique uniting fingerprinting codes with adaptive first-order query complexity.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem{AFKT21}
+H.~Asi, V.~Feldman, T.~Koren, and K.~Talwar.
+\newblock Private stochastic convex optimization: Optimal rates in $\ell_1$ geometry.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pages 393--403, 2021.
+
+\bibitem{BBG18}
+B.~Balle, G.~Barthe, and M.~Gaboardi.
+\newblock Privacy amplification by subsampling: Tight analyses via couplings and divergences.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~31, 2018.
+
+\bibitem{BFGT20}
+R.~Bassily, V.~Feldman, C.~Guzm\'an, and K.~Talwar.
+\newblock Stability of stochastic gradient descent on nonsmooth convex losses.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~33, pages 4381--4391, 2020.
+
+\bibitem{BFTT19}
+R.~Bassily, V.~Feldman, K.~Talwar, and A.~Guha~Thakurta.
+\newblock Private stochastic convex optimization with optimal rates.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~32, 2019.
+
+\bibitem{BGM21}
+R.~Bassily, C.~Guzm\'an, and M.~Menart.
+\newblock Differentially private stochastic optimization: New results in convex and non-convex settings.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~34, pages 9317--9329, 2021.
+
+\bibitem{BST14}
+R.~Bassily, A.~Smith, and A.~Thakurta.
+\newblock Private empirical risk minimization: Efficient algorithms and tight error bounds.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 464--473, 2014.
+
+\bibitem{BJLLS19}
+S.~Bubeck, Q.~Jiang, Y.~T.~Lee, Y.~Li, and A.~Sidford.
+\newblock Complexity of highly parallel non-smooth convex optimization.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~32, 2019.
+
+\bibitem{BDRS18}
+M.~Bun, C.~Dwork, G.~N.~Rothblum, and T.~Steinke.
+\newblock Composable and versatile privacy via truncated CDP.
+\newblock In \emph{ACM Symposium on Theory of Computing (STOC)}, pages 74--86, 2018.
+
+\bibitem{CJJLLST23}
+Y.~Carmon, A.~Jambulapati, Y.~Jin, Y.~T.~Lee, D.~Liu, A.~Sidford, and K.~Tian.
+\newblock Resqueing parallel and private stochastic convex optimization.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 2031--2058, 2023.
+\newblock Extended version: \texttt{arXiv:2301.00457v2}.
+
+\bibitem{CCGT24}
+C.~A.~Choquette-Choo, A.~Ganesh, and A.~Thakurta.
+\newblock Optimal rates for differentially private stochastic convex optimization in linear time under smoothness.
+\newblock \emph{Preprint}, 2024.
+
+\bibitem{DBW12}
+J.~C.~Duchi, P.~L.~Bartlett, and M.~J.~Wainwright.
+\newblock Randomized smoothing for stochastic optimization.
+\newblock \emph{SIAM Journal on Optimization}, 22(2):674--701, 2012.
+
+\bibitem{DR14}
+C.~Dwork and A.~Roth.
+\newblock The algorithmic foundations of differential privacy.
+\newblock \emph{Foundations and Trends in Theoretical Computer Science}, 9(3--4):211--407, 2014.
+
+\bibitem{DRV10}
+C.~Dwork, G.~N.~Rothblum, and S.~Vadhan.
+\newblock Boosting and differential privacy.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 51--60, 2010.
+
+\bibitem{FKT20}
+V.~Feldman, T.~Koren, and K.~Talwar.
+\newblock Private stochastic convex optimization: Optimal rates in linear time.
+\newblock In \emph{ACM Symposium on Theory of Computing (STOC)}, pages 439--449, 2020.
+
+\bibitem{FMTT18}
+V.~Feldman, I.~Mironov, K.~Talwar, and A.~Thakurta.
+\newblock Privacy amplification by iteration.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 521--532, 2018.
+
+\bibitem{GL12}
+S.~Ghadimi and G.~Lan.
+\newblock Optimal stochastic approximation algorithms for strongly convex stochastic composite optimization~I: A generic algorithmic framework.
+\newblock \emph{SIAM Journal on Optimization}, 22(4):1469--1492, 2012.
+
+\bibitem{GL13}
+S.~Ghadimi and G.~Lan.
+\newblock Optimal stochastic approximation algorithms for strongly convex stochastic composite optimization~II: Shrinking procedures and optimal algorithms.
+\newblock \emph{SIAM Journal on Optimization}, 23(4):2061--2089, 2013.
+
+\bibitem{GLL22}
+S.~Gopi, Y.~T.~Lee, and D.~Liu.
+\newblock Private convex optimization via exponential mechanism.
+\newblock In \emph{Conference on Learning Theory (COLT)}, pages 1948--1989, 2022.
+
+\bibitem{KOV15}
+P.~Kairouz, S.~Oh, and P.~Viswanath.
+\newblock The composition theorem for differential privacy.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pages 1376--1385, 2015.
+
+\bibitem{KLL21}
+J.~Kulkarni, Y.~T.~Lee, and D.~Liu.
+\newblock Private non-smooth ERM and SCO in subquadratic steps.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~34, pages 4053--4064, 2021.
+
+\bibitem{MN25}
+M.~Menart and A.~Nikolov.
+\newblock Query complexity lower bounds for differentially private stochastic convex optimization.
+\newblock \texttt{arXiv:2511.13999}, 2025.
+
+\bibitem{Minty62}
+G.~J.~Minty.
+\newblock Monotone (nonlinear) operators in Hilbert space.
+\newblock \emph{Duke Mathematical Journal}, 29(3):341--346, 1962.
+
+\bibitem{Mironov17}
+I.~Mironov.
+\newblock R\'enyi differential privacy.
+\newblock In \emph{IEEE Computer Security Foundations Symposium (CSF)}, pages 263--275, 2017.
+
+\bibitem{MTZ19}
+I.~Mironov, K.~Talwar, and L.~Zhang.
+\newblock R\'enyi differential privacy of the sampled Gaussian mechanism.
+\newblock \texttt{arXiv:1908.10530}, 2019.
+
+\bibitem{MV16}
+J.~Murtagh and S.~Vadhan.
+\newblock The complexity of computing the optimal composition of differential privacy.
+\newblock In \emph{Theory of Cryptography Conference (TCC)}, pages 157--175, 2016.
+
+\bibitem{SSSSS09}
+S.~Shalev-Shwartz, O.~Shamir, N.~Srebro, and K.~Sridharan.
+\newblock Stochastic convex optimization.
+\newblock In \emph{Conference on Learning Theory (COLT)}, 2009.
+
+\bibitem{YNS12}
+F.~Yousefian, A.~Nedi\'c, and U.~V.~Shanbhag.
+\newblock On stochastic gradient and subgradient methods with adaptive steplength sequences.
+\newblock \emph{Automatica}, 48(1):56--67, 2012.
+
+\end{thebibliography}
+
+\end{document}
