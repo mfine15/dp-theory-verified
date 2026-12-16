@@ -92,7 +92,7 @@ Retitle as a formalization of selected lemmas toward HG08. List conditional inpu
 Lean 4.37.0. I ran the requested command in the supplied project, without leanchecker. Exit **0**, **0 errors**, **0 warnings**. The 57 lines of [compile output](/tmp/hg08_compile.log) comprise 56 axiom reports and the gate result. No edits to the target, lakefile, core or paper.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/HG08_LpSchattenSCO.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/HG08_LpSchattenSCO.lean
 ```
 
 | Target SHA-256 | Digest |

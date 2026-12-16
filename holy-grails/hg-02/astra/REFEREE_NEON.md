@@ -1,8 +1,8 @@
 # Hostile Independent Referee Report (`gemini-4-neon`)
 
 **Target submission:** Holy Grail #2 Astra — *Rare transcripts in multi-epoch Gaussian reshuffling*
-- Manuscript: [`SOLUTION.md`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-02/astra/SOLUTION.md)
-- Verification script: [`verify.py`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-02/astra/verify.py)
+- Manuscript: [`SOLUTION.md`](holy-grails/hg-02/astra/SOLUTION.md)
+- Verification script: [`verify.py`](holy-grails/hg-02/astra/verify.py)
 
 **Verdict:** **`MINOR REVISION`** *(Mathematically sound; every main theorem, asymptotic formula, and finite inequality withstood line-by-line hostile auditing and independent adversarial checks. Minor revisions are requested for one omitted directly related citation, one wording ambiguity in Theorem 1 Eq. (2) regarding reverse Poisson, unpacking several ultra-compressed proof steps, and minor test-coverage hardening in `verify.py`.)*
 

@@ -2,7 +2,7 @@
 
 **MINOR REVISION · 0 P0, 0 P1, 1 residual P2.** All three substantive Round‑1 repairs hold in the stated finite-dimensional scope. I would withhold clean sign-off because the witness documentation still overstates what is tested, and the previous two-stage skip-pilot risk test was removed. The universal results survive the tests below.
 
-Reviewed 2026-12-16. L refers to [the audited module](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper16_Waterfilling.lean), T to [the manuscript](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/paper1_waterfilling_book.tex). Finding IDs follow [Round 1](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper16_ASTRA.md).
+Reviewed 2026-12-16. L refers to [the audited module](lean-dp/DPTheory/Papers/Paper16_Waterfilling.lean), T to [the manuscript](lean-dp/sources/paper1_waterfilling_book.tex). Finding IDs follow [Round 1](lean-dp/DPTheory/Papers/REVIEW_Paper16_ASTRA.md).
 
 ## What still needs work
 
@@ -53,7 +53,7 @@ The raw definitions still admit the Round‑1 attacks. L2065–2076, L2124–214
 Ran from the Lean project root with Lean 4.37.0, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper16_Waterfilling.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper16_Waterfilling.lean
 ```
 
 **Exit 0, 0 errors, 0 warnings.** The [compiler transcript](/tmp/p16r2.vUSS1oxD/compile.log) has two informational ring_nf suggestions, 39 axiom printouts and the passing gate. No leanchecker. I stopped my first concurrent temporary build under heavy swap pressure and reran that build serially after the requested command succeeded. The [completed temporary build](/tmp/p16r2.vUSS1oxD/rebuild.log) used a byte-identical copy checked with cmp.

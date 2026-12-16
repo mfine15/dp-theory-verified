@@ -29,7 +29,7 @@ Let `D = choose(d − m_(k−1), q)` and `A = (exp ε − 1)²`. Packing and Pin
 Ran the requested command with Lean 4.37.0 (commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`).
 
 ```sh
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper14_LDPHierarchy.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper14_LDPHierarchy.lean
 ```
 
 **Exit 0.** Zero errors, warnings, `sorry`, `admit`, custom axioms or disallowed dependencies. All 63 printed dependency sets contain exactly `propext`, `Classical.choice` and `Quot.sound`. Literal zero axiom dependencies would be inaccurate. L7165–7187 checked 588 local declarations, reporting zero unsafe and zero authored partial declarations. The sole partial companion was `BlackboardProtocol.execPrefix._unsafe_rec`. The gate exempts that suffix from its partial check and still checks dependencies. The source scan found no authored escape. No Lean file or Round-1 report was edited.

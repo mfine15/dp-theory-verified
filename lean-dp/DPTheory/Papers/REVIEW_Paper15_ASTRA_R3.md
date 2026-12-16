@@ -76,7 +76,7 @@ The earlier detector and corruption proofs (L3751, 3787), radial privacy (L1176)
 Lean 4.37.0, aarch64 Linux, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. The requested standalone command exited **0 with 0 errors and 0 warnings**. Output comprised 49 axiom reports and a passing gate. I did not run leanchecker or modify an existing Lean file, Lake configuration or earlier report. Temporary checks used a separate directory under `/tmp`.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper15_SparsePCA.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper15_SparsePCA.lean
 ```
 
 | Target SHA-256 | Value |

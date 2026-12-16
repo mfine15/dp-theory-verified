@@ -353,7 +353,7 @@ $$\Psi_G(F, \sim; \sigma) := \inf_{S \in \mathbb{R}^{M \times M}\text{ causal}} 
 
 ## 5. Verification Summary (`verify.py`)
 
-The companion pure-stdlib Python 3 suite [`verify.py`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/moonshot-01-dynamic-herdisc/neon/verify.py) runs synchronously and passes all tests (`exit 0`):
+The companion pure-stdlib Python 3 suite [`verify.py`](holy-grails/moonshot-01-dynamic-herdisc/neon/verify.py) runs synchronously and passes all tests (`exit 0`):
 - **Test 1 (Theorem A1):** Verified Reverse-Gram–Schmidt Causalization on square full-rank, rectangular multi-query, rank-deficient (singular $R$), and zero-output-step causal workloads: reconstruction error $\le 2\times 10^{-14}$, strict causality of both $\widetilde{L}$ and $\widetilde{R}$ to $10^{-15}$, exact sensitivity preservation $\|\widetilde{R} v\|_2 = \|R v\|_2$ on event- and user-level vectors, Loewner PSD domination $\lambda_{\min}(LL^\top - \widetilde{L}\widetilde{L}^\top) \ge -6\times 10^{-16}$, and Monte Carlo $\ell_\infty$ contraction.
 - **Test 2 (Theorem A1b & Proposition A1c):** Verified exact rational $3 \times 3$ non-causal witness $L R = P_3$ with $\|L\|_{2\to\infty}\|R\|_{1\to 1} = 1.671212 < \sqrt{3} = 1.732051 = \gamma_{1\to 2}^{\mathrm{causal}}(P_3)$, and verified dyadic LCA causalization on $T = 4, 8, 16$.
 - **Test 3 (Lemma A2.1 & Lemma A2.3):** Verified exact attainment of $C_{\mathrm{DP}}^*(\varepsilon,\delta)$ to $10^{-11}$, $0$ violations across $5{,}000$ random $(\varepsilon,\delta)$-DP pairs ($\max C_{\mathrm{emp}}/C_{\mathrm{DP}}^* = 0.9780 \le 1.0$), and verified 5-copy median variance finiteness on an infinite-variance $\mathrm{Pareto}(\alpha=1.15)$ distribution.

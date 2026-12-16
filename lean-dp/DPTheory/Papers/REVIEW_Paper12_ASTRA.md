@@ -13,7 +13,7 @@ L refers to [Paper12_MultiEpochPABI.lean](Paper12_MultiEpochPABI.lean) and T to 
 Ran the requested command with Lean 4.37.0 on aarch64 Linux. Exit **0**, **0 errors**, **0 warnings**. No leanchecker run. The report is the only project file written by this review.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper12_MultiEpochPABI.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper12_MultiEpochPABI.lean
 ```
 
 | Target SHA-256 | Digest |

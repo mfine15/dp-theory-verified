@@ -4,7 +4,7 @@
 
 I found a counterexample to the advertised separation for every polynomially small $\delta$, a false uniform-in-$\rho$ lower bound, and gaps in both fingerprinting arguments. The headline exact deconvolution law also exceeds the displayed theorem. The strict-turnstile fixed-$\rho$ advance and the phase tradeoff look substantial. I give independent arguments below for the restricted conclusions, including a way to remove the deconvolution logarithms. These are referee contributions, not evidence that the submitted proofs already establish those results.
 
-Line numbers refer to [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-05/neon/SOLUTION.md) and [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-05/neon/verify.py) at the hashes below.
+Line numbers refer to [SOLUTION.md](holy-grails/hg-05/neon/SOLUTION.md) and [verify.py](holy-grails/hg-05/neon/verify.py) at the hashes below.
 
 | Claim | Finding |
 |---|---|
@@ -143,7 +143,7 @@ All eight arXiv identifiers resolve to the named authors and topics. The qualifi
 - [ACS, ICLR 2026](https://arxiv.org/abs/2602.10360). For distinct counting both multiplicative and additive errors are polylogarithmic. The $1+o(1)$ relative statement there pertains to $F_2$.
 - [BGW, FORC 2026](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FORC.2026.22). Correct general separation, using a correlated-vector problem. It supplies neither an adaptive CountDistinct theorem nor the interactive composition argument here.
 - [KKMNS, September 2026, Section 6, Theorem 6.4](https://arxiv.org/pdf/2609.05329). The insertion-only obstruction is an instance-adaptive consequence of retroactivity and a per-round lower bound. It is not a new worst-case separation for ordinary streams.
-- [Paper 8, local source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob10_book.tex). Checked the two-phase theorem at 250, core equivalence at 370, activation at 406–435, K-phase theorem and online remark at 795–876, one-item reduction at 936–946 and deconvolution/parity at 983 onward. The comparison rates and reduction architecture are real. Its one-item condition already permits bias. Its online remark expressly avoids advance knowledge. Its appendix theorem counters reset by section, so cite the labels instead of unsupported numbers 9 and 11. The source establishes approximate DP for zero suppression.
+- [Paper 8, local source](lean-dp/sources/prob10_book.tex). Checked the two-phase theorem at 250, core equivalence at 370, activation at 406–435, K-phase theorem and online remark at 795–876, one-item reduction at 936–946 and deconvolution/parity at 983 onward. The comparison rates and reduction architecture are real. Its one-item condition already permits bias. Its online remark expressly avoids advance knowledge. Its appendix theorem counters reset by section, so cite the labels instead of unsupported numbers 9 and 11. The source establishes approximate DP for zero suppression.
 - For privacy terminology and accounting see [Bun–Steinke on concentrated DP](https://arxiv.org/pdf/1605.02065) and [Dong–Roth–Su on Gaussian DP, especially Corollary 3.3](https://arxiv.org/pdf/1905.02383). These distinguish a Gaussian mechanism satisfying two calibrations from a general equivalence of privacy definitions.
 
 ## 9. Reproducibility and evidentiary limits

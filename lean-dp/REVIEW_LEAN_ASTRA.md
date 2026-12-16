@@ -4,7 +4,7 @@
 
 The build and transitive axiom checks pass. The most serious failure is semantic. At order 1 the public RDP predicate certifies a deterministic release of the entire input at budget zero. The finite KL and Pearson functions also silently drop singular mass. I found no false theorem under the hypotheses actually checked, including the adaptive composition theorems. Fix the public domains before using this stack to state paper results.
 
-All paths below are relative to `/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/`. Line numbers refer to the reviewed sources. I changed no Lean source, build configuration or toolchain.
+All paths below are relative to `lean-dp/`. Line numbers refer to the reviewed sources. I changed no Lean source, build configuration or toolchain.
 
 ## P0 — RDP accepts every mechanism at every order ≤ 1
 

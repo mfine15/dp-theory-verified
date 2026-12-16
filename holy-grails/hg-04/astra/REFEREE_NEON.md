@@ -1,8 +1,8 @@
 # Hostile Independent Referee Report (`gemini-4-neon`)
 
 **Target Manuscript:**
-- [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-04/astra/SOLUTION.md)
-- [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-04/astra/verify.py)
+- [SOLUTION.md](holy-grails/hg-04/astra/SOLUTION.md)
+- [verify.py](holy-grails/hg-04/astra/verify.py)
 
 **Audit Date:** 16 December 2026  
 **Overall Verdict:** **`MINOR REVISION`** *(Core theorems, KL-contraction machinery, adaptive forced-tree bounds, and Section 7 multi-scale signed prediction are mathematically sound and free of circularity; two minor specification edge cases—high-precision dyadic $p_0$ threshold-interval coin budget and on-demand row stopping—plus one scope note on Bob-only output $z$ require brief, mechanical fixes before camera-ready acceptance.)*
@@ -11,13 +11,13 @@
 
 ## 1. Executive Summary
 
-This manuscript establishes a restricted black-box barrier at every fixed accuracy exponent $1/4 + g$ ($0 < g < 1/4$) against universal compilers from two-party pure-$\varepsilon$-DP uniform inner-product channels (both sign and bit variants) to Oblivious Transfer (OT) or Approximate Weak Erasure Channels (AWEC). It dramatically generalizes the single-call, non-adaptive, truthful-delivery, prescribed-linear-output barrier in Appendix B of Paper 2 ([prob17_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob17_book.tex)) to:
+This manuscript establishes a restricted black-box barrier at every fixed accuracy exponent $1/4 + g$ ($0 < g < 1/4$) against universal compilers from two-party pure-$\varepsilon$-DP uniform inner-product channels (both sign and bit variants) to Oblivious Transfer (OT) or Approximate Weak Erasure Channels (AWEC). It dramatically generalizes the single-call, non-adaptive, truthful-delivery, prescribed-linear-output barrier in Appendix B of Paper 2 ([prob17_book.tex](lean-dp/sources/prob17_book.tex)) to:
 
 1. **Polynomially many ($t = \mathrm{poly}(n)$) independent channel calls** with **arbitrary joint nonlinear outputs** $F$ (covering direct random/chosen-message OT without amplification assumptions);
 2. **Adaptive public decision-tree coordinate reveals** arbitrarily interleaved with up to $s = O(n^a)$ extra Alice bits ($s_0 = O(n^{a_0})$ before the last coordinate op), up to $b$ extra Bob bits ($2^b = O(n^\beta)$), noisy branch-0 delivery ($n p_0 + h = O(\sqrt{n})$), whenever $3(a+\beta)+a_0 < 4g$ (or $a+\beta < 2g$ when honest Alice ignores $U$);
 3. **Estimate-dependent branch-0 Bob feedback** for direct bit OT (Section 7), removing the branch-0 $z$-independence restriction for any constant $b \ge 0$ (with $a < g/(2^b+1)$) and nonuniformly for $2^b \le (\log_2 n)^{1-\xi}$, $s = O((\log n)^A)$.
 
-I audited every lemma, constant, conditioning step, adaptive tree argument, privacy proof, and asymptotic bound line-by-line, ran [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-04/astra/verify.py), and wrote two independent adversarial verification suites (`/tmp/adversarial_audit.py` and `/tmp/adversarial_end2end.py`) attempting to break the KL contraction, slice bounds, adaptive forced-tree identities, finite pure-DP ratios, and Section 7 signed-prediction inequality.
+I audited every lemma, constant, conditioning step, adaptive tree argument, privacy proof, and asymptotic bound line-by-line, ran [verify.py](holy-grails/hg-04/astra/verify.py), and wrote two independent adversarial verification suites (`/tmp/adversarial_audit.py` and `/tmp/adversarial_end2end.py`) attempting to break the KL contraction, slice bounds, adaptive forced-tree identities, finite pure-DP ratios, and Section 7 signed-prediction inequality.
 
 **The core mathematics holds up completely.** Most importantly, there is **no circularity** (avoiding the classic pitfall of assuming adaptively conditioned views remain unbiased slices, as in Paper 2's Round-1 Theorem 3B): slice sub-Gaussianity is applied *strictly* to the unconditioned reference $P_{V,\tau}$, while arbitrary adaptive correlation between $(X, U, \omega_A)$ induced by extra Alice bits and the output $F$ is absorbed cleanly via KL contraction ($\theta$) and the forced-tree KL budget $\mathbb{E}_{V,\tau} D(Q_{V,\tau} \| P_{V,\tau}) \le s \ln 2$.
 
@@ -116,7 +116,7 @@ All cited prior works and publication statuses were independently verified:
 - **Haitner, Mazor, Silbak, Tsfadia (STOC 2022, arXiv:2108.07664):** Accurately cited for KA from $o_\varepsilon(\sqrt{n})$-error 2P-CDP inner product and its distinction from McGregor et al. (FOCS 2010).
 - **Haitner, Mazor, Silbak, Tsfadia, Yan (CRYPTO 2025, arXiv:2502.15629):** Accurately cited for the $O_\varepsilon(n^{1/6})$ OT threshold and differing full-version vs. proceedings titles.
 - **Arora, Chung, Li, Tan (arXiv:2304.07239v3):** Correctly flagged as **withdrawn** (due to the missing step relating PSPACE probability to statistical distinguishing probability) and properly distinguished in direction.
-- **Paper 2 ([prob17_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob17_book.tex)):** Accurately contrasted; Astra substantially extends Paper 2's single-call perturbed-reveal AWEC barrier to multi-call, adaptive, interactive, nonlinear direct-OT compilers and estimate-dependent feedback via genuinely novel KL-contraction and multi-scale overlap techniques.
+- **Paper 2 ([prob17_book.tex](lean-dp/sources/prob17_book.tex)):** Accurately contrasted; Astra substantially extends Paper 2's single-call perturbed-reveal AWEC barrier to multi-call, adaptive, interactive, nonlinear direct-OT compilers and estimate-dependent feedback via genuinely novel KL-contraction and multi-scale overlap techniques.
 - **Literature check through Dec 2026:** No intervening work supersedes this barrier; the unrestricted $[n^{1/4}, o_\varepsilon(\sqrt{n}))$ gap remains open and is honestly framed as such.
 
 ---

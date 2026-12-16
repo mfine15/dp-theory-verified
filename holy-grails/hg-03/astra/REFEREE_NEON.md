@@ -1,10 +1,10 @@
 # Independent Hostile Referee Report (`gemini-4-neon`)
 
 **Manuscript audited:**
-- [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/SOLUTION.md) (`sha256: 794c3573e4184cc3ba13d90df2f56aa107067eceda88f25a7f3f0f8dfc3b289b`)
-- [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/verify.py) (`sha256: 7e4c87f53436f269ca7d539c5464c754b6ff522acfd8663d3b6886a5d2c1caa5`)
+- [SOLUTION.md](holy-grails/hg-03/astra/SOLUTION.md) (`sha256: 794c3573e4184cc3ba13d90df2f56aa107067eceda88f25a7f3f0f8dfc3b289b`)
+- [verify.py](holy-grails/hg-03/astra/verify.py) (`sha256: 7e4c87f53436f269ca7d539c5464c754b6ff522acfd8663d3b6886a5d2c1caa5`)
 
-**Context:** Holy Grail #3 (`Vadhan 7.9`: closing the $d^{3/4} \to d^{1/2}$ polynomial-time sample-complexity gap for differentially private $3$-way marginals), audited against supplied Paper 1 ([prob01_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob01_book.tex)) and public literature through December 2026.
+**Context:** Holy Grail #3 (`Vadhan 7.9`: closing the $d^{3/4} \to d^{1/2}$ polynomial-time sample-complexity gap for differentially private $3$-way marginals), audited against supplied Paper 1 ([prob01_book.tex](lean-dp/sources/prob01_book.tex)) and public literature through December 2026.
 
 ---
 
@@ -23,7 +23,7 @@ However, as a hostile STOC/FOCS referee, I cannot issue a rubber-stamp `ACCEPT` 
 
 ## 1. Line-by-Line Mathematical Audit
 
-### Section 1: Sparse Extension Lemma & Random Support ([SOLUTION.md:19-63](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/SOLUTION.md#L19-L63))
+### Section 1: Sparse Extension Lemma & Random Support ([SOLUTION.md:19-63](holy-grails/hg-03/astra/SOLUTION.md#L19-L63))
 
 - **Post-processing & Fourier conversion (L21–31):** **Verified.** The layer-cake level-set proof of data-independent post-processing for $(\varepsilon,\delta)$-DP and $\mathrm{TV}$ is exact. Fourier inversion $p_{U,b} = 2^{-|U|} \sum_{V \subseteq U} \chi_V(b)\mu_V$ and its inverse $\mu_U = \sum_b \chi_U(b) p_{U,b}$ imply $|\hat{\mu}_U - \mu_U| \le 2^{|U|} \max_b |\hat{p}_{U,b} - p_{U,b}|$ even for inconsistent pattern estimates.
 - **Deterministic lemma (L33–44):** **Verified.**
@@ -45,7 +45,7 @@ However, as a hostile STOC/FOCS referee, I cannot issue a rubber-stamp `ACCEPT` 
 
 ---
 
-### Section 2: Boosted SoS Release Lower Bound ([SOLUTION.md:64-105](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/SOLUTION.md#L64-L105))
+### Section 2: Boosted SoS Release Lower Bound ([SOLUTION.md:64-105](holy-grails/hg-03/astra/SOLUTION.md#L64-L105))
 
 - **Completion rules 1 & 2 imply rule 3 with $C=1$ (L72–76):** **Verified.** On good supports $F$, the sparse extension $y^*$ of coordinatewise clipped weighted means $z_U$ achieves the unconstrained box minimum $f_*$ on $[-1,1]^{\mathcal Q}$ with $\|y^*\|_2^2 \le |R(F)|$. For Rule 2 ($\lambda$-approximate minimizer of $f(y) + \lambda\|y\|_2^2$), $f(y) \ge f_*$ gives $\|y\|_2^2 \le \|y^*\|_2^2 + 1 \le |R(F)|+1$. Setting $\lambda = \alpha^2/(400q)$ yields $f(y) - \min_K f \le \lambda(q+1) \le \alpha^2/200$, legitimately satisfying Paper 1's Step 4 tolerance ($\alpha^2/100$ ideal, $\alpha^2/200$ rounded).
 - **Rejection-sampling coupling & Theorem (L78–90):** **Verified.**
@@ -54,17 +54,17 @@ However, as a hostile STOC/FOCS referee, I cannot issue a rubber-stamp `ACCEPT` 
   - Induction: $\|y^{(s)}\|_2^2 \le q/(32T) \implies |\{U : |y^{(s)}_U| \ge 1/2\}| \le q/(8T)$, so outside a union of size $< q/8$, every $U$ has $|y^{(s)}_U - \mu_U| > 1/2 \ge 3\alpha/4$ (for $\alpha \le 2^{-k-1} \le 1/16$), forcing ramp loss $= 1$ in every prior round and $|I_t| \ge 7q/8$. Since $\lfloor q/2 \rfloor < 7q/8 \le |I_t|$ for every $q \ge 1$, every $V_{t,j} \le 1/2$ lands in $I_t$ and auto-accepts; hence $S \le m/4$ accepted draws form a subset $F_t \subseteq P_t$, inheriting Conditions 1–2 and the $|R|$ bound.
   - At termination, at most $q/8$ coordinates ever reached $|y^{(t)}_U| \ge 1/2$; for large $d$, $\binom{d}{k} > q/8$, so some $k$-set has every round prediction (and hence the median, odd or even $T$) strictly inside $(-1/2, 1/2)$, yielding parity error $> 1/2$ and some $k$-way pattern error $> 2^{-k-1}$.
 - **Privacy & sample translation (3) and zCDP composition (L91–102):** **Verified.**
-  - Matches Paper 1's exact check $n_{\mathrm{priv}} = \lceil 32\sqrt{S} T^{3/2}\sqrt{\ln(2/\delta)}/(\varepsilon\alpha) \rceil$ ([prob01_book.tex:729](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob01_book.tex#L729)). Below $n_{\mathrm{priv}}$, the zero parity output gives pattern error $1 - 2^{-k} > 2^{-k-1}$. Above $n_{\mathrm{priv}}$ with $S > m/4$, (3) follows strictly, giving exponent $d^{k/4}(\log d)^{3/2-p/2}$ (log exponent $5/4$ for $k=3$).
+  - Matches Paper 1's exact check $n_{\mathrm{priv}} = \lceil 32\sqrt{S} T^{3/2}\sqrt{\ln(2/\delta)}/(\varepsilon\alpha) \rceil$ ([prob01_book.tex:729](lean-dp/sources/prob01_book.tex#L729)). Below $n_{\mathrm{priv}}$, the zero parity output gives pattern error $1 - 2^{-k} > 2^{-k-1}$. Above $n_{\mathrm{priv}}$ with $S > m/4$, (3) follows strictly, giving exponent $d^{k/4}(\log d)^{3/2-p/2}$ (log exponent $5/4$ for $k=3$).
   - The 6-line self-contained zCDP proof via $\psi''(t) = \mathrm{Var}_{P_t}(L) \le c^2$ and Taylor's theorem at $-1$ and $\lambda > 0$ is completely rigorous.
 
 **Hostile Referee Critique of Section 2:**
-1. **Non-private failure mechanism & solver fragility:** The failure on $n$ identical rows holds even with *noiseless* observations. It is purely an artifact of minimum-norm / ridge-regularized completion setting unsampled coordinates to $0$. Our adversarial Test 1a on the Petersen instance ($d=15, \ell=2, q=575, |R(F)|=10$) confirms that while the sparse extension has $\|y_{\text{sparse}}\|_2^2 = 10$ (rank $61/121$), the strictly interior full-rank feasible point $(1-\theta)\mathbf{1}$ (for $\theta = 10^{-3}$) satisfies $f \le 10\theta^2 \ll \alpha^2/100$ and achieves max parity error $10^{-3}$ while violating Rule 3 ($\|y\|_2^2 \approx 573.9$). Paper 1's Turing-machine implementation ([prob01_book.tex:1068-1086](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob01_book.tex#L1068-L1086)) uses the rational ellipsoid method with radial shrinkage, which is *not* proven to satisfy Rule 3. (The author acknowledges this honestly in L104.)
+1. **Non-private failure mechanism & solver fragility:** The failure on $n$ identical rows holds even with *noiseless* observations. It is purely an artifact of minimum-norm / ridge-regularized completion setting unsampled coordinates to $0$. Our adversarial Test 1a on the Petersen instance ($d=15, \ell=2, q=575, |R(F)|=10$) confirms that while the sparse extension has $\|y_{\text{sparse}}\|_2^2 = 10$ (rank $61/121$), the strictly interior full-rank feasible point $(1-\theta)\mathbf{1}$ (for $\theta = 10^{-3}$) satisfies $f \le 10\theta^2 \ll \alpha^2/100$ and achieves max parity error $10^{-3}$ while violating Rule 3 ($\|y\|_2^2 \approx 573.9$). Paper 1's Turing-machine implementation ([prob01_book.tex:1068-1086](lean-dp/sources/prob01_book.tex#L1068-L1086)) uses the rational ellipsoid method with radial shrinkage, which is *not* proven to satisfy Rule 3. (The author acknowledges this honestly in L104.)
 2. **Sample-complexity dependence on $\alpha$:** Equation (3) scales as $d^{k/4}/(\varepsilon\alpha)$, whereas Paper 1's upper bound scales as $d^{k/4}/(\varepsilon\alpha^2)$.
 3. **Finite-$d$ domain nit:** Equation (2) divides by $m$, so the theorem should explicitly state "for sufficiently large $d$ (so $m \ge 4$ and $\binom{d}{k} > q/8$)" rather than only remarking "We use $m \to \infty$."
 
 ---
 
-### Section 3: Weighted Projection & Conditional Batch Privacy ([SOLUTION.md:106-150](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/SOLUTION.md#L106-L150))
+### Section 3: Weighted Projection & Conditional Batch Privacy ([SOLUTION.md:106-150](holy-grails/hg-03/astra/SOLUTION.md#L106-L150))
 
 - **Exact projection & Gaussian width (L108):** **Verified.** Choosing $F \subseteq \binom{[d]}{k}$ of size $M = m$ satisfying Conditions 1–2 (guaranteed to exist for large $d$ since duplicate probability is $o(1)$), the strict scalar clipping inequality $(y_U - b_U)^2 \ge (z_U - b_U)^2 + (y_U - z_U)^2$ forces *every* exact $K$-minimizer to equal $z_U = \operatorname{clip}_{[-1,1]}(b_U)$ on $F$. Normalized Gaussian width on $F$ is exact: $\sqrt{2M/\pi}$.
 - **Post-clipping DP lower bound (4) (L110–129):** **Verified.**
@@ -89,7 +89,7 @@ However, as a hostile STOC/FOCS referee, I cannot issue a rubber-stamp `ACCEPT` 
 
 ---
 
-### Section 4: Adaptive Noisy Parity SQ Barrier ([SOLUTION.md:151-241](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/SOLUTION.md#L151-L241))
+### Section 4: Adaptive Noisy Parity SQ Barrier ([SOLUTION.md:151-241](holy-grails/hg-03/astra/SOLUTION.md#L151-L241))
 
 This is the strongest and most technically original section of the note. I audited every step closely for hidden martingale or stopping-time bugs:
 
@@ -115,7 +115,7 @@ This is the strongest and most technically original section of the note. I audit
 
 ---
 
-### Section 5 & Section 6 ([SOLUTION.md:242-264](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-03/astra/SOLUTION.md#L242-L264))
+### Section 5 & Section 6 ([SOLUTION.md:242-264](holy-grails/hg-03/astra/SOLUTION.md#L242-L264))
 
 - **Section 5 (Nonadaptive arbitrary-feature Gaussian barrier):** **Verified.** Parseval on orthonormal nonconstant parities + Gaussian $\chi^2$ integral $\int (r_x - 1)^2\,d\Phi = e^{\|f(x)\|^2} - 1 \le e^{B_0}-1$ + Cauchy–Schwarz + $n$-row hybridization yields $n \ge \sqrt{N}/(2\sqrt{e^{B_0}-1})$ (and $an+1 \ge \sqrt{N}/(2\sqrt{e^{B_0}-1})$ via padding). Clean and completely rigorous.
 - **Section 6 (Petersen graph, Kikuchi lift, growing $\ell$):** **Verified.** Petersen graph girth-5 forest bound ($\ge s+2$ boundary edges for $1 \le s \le 4$), $121 \times 121$ degree-$4$ PSD check, Kikuchi degree/multiplicity identities, and growing-degree $\ell = d^{o(1)}$ scaling of (1)–(3) are all exact.
@@ -144,9 +144,9 @@ This is the strongest and most technically original section of the note. I audit
   - **Lebeda, Nikolov & Tang (PODS 2026, `arXiv:2512.21499`)**, *"Weighted Fourier Factorizations: Optimal Gaussian Noise for Differentially Private Marginal and Product Queries"*: verified accurate.
   - **Schmidhuber & Hastings (July 2026, `arXiv:2607.29672`)**, *"The Kikuchi Hierarchy is Sharp for $k$XOR"*: verified accurate (sharp $m \gtrsim \rho^{-2} d^{k/2}/\ell^{k/2-1}$ without log loss in time $d^{O(\ell)}$).
   - **Basu, Lin & Manohar (November 2026, `arXiv:2611.08114`)**, *"Sum-of-Squares Refutation Implies Planted Recovery for Semirandom CSPs"*: verified exact authors and claim.
-- **Exact relation to Paper 1 ([prob01_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob01_book.tex)):**
+- **Exact relation to Paper 1 ([prob01_book.tex](lean-dp/sources/prob01_book.tex)):**
   - Every cited line range in L15 (`136–195`, `233–254`, `699–808`, `828–880`, `979–998`, `1124+`) matches `prob01_book.tex` verbatim, as do the triple width $14 d^{1/4}\sqrt{(d+1)\ln(2d+2)}$, the ramp loss, $T = \lceil 11 \ln m_{\mathcal Q}\rceil$, $\eta = 1/2$, $n_{\mathrm{priv}}$, and $\sigma_0$.
-  - **What `SOLUTION.md` adds beyond Paper 1's Appendix C:** Paper 1's Proposition C.1 ([prob01_book.tex:1129-1190](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob01_book.tex#L1129-L1190)) only invoked KMOW17 to show worst-case weighted Gaussian width $\widetilde{\Omega}(d^{k/4})$ and a multi-hypergraph $k$-XOR refutation barrier, explicitly remarking that it does *not* lower-bound estimator risk or DP mechanisms. `SOLUTION.md` genuinely advances past Appendix C in three distinct directions: (i) an end-to-end failure theorem for minimum-norm/ridge-regularized boosted SoS (§2), (ii) actual post-clipping DP and approximate-minimizer risk obstructions (§3), and (iii) an independent adaptive noisy parity SQ lower bound via Walsh envelopes (§4).
+  - **What `SOLUTION.md` adds beyond Paper 1's Appendix C:** Paper 1's Proposition C.1 ([prob01_book.tex:1129-1190](lean-dp/sources/prob01_book.tex#L1129-L1190)) only invoked KMOW17 to show worst-case weighted Gaussian width $\widetilde{\Omega}(d^{k/4})$ and a multi-hypergraph $k$-XOR refutation barrier, explicitly remarking that it does *not* lower-bound estimator risk or DP mechanisms. `SOLUTION.md` genuinely advances past Appendix C in three distinct directions: (i) an end-to-end failure theorem for minimum-norm/ridge-regularized boosted SoS (§2), (ii) actual post-clipping DP and approximate-minimizer risk obstructions (§3), and (iii) an independent adaptive noisy parity SQ lower bound via Walsh envelopes (§4).
 - **Missing scholarly references to add in revision:**
   - §1's equivalence-class pseudoexpectation on girth/expanding XOR systems should cite **Grigoriev (2001)** and **Schoenebeck (FOCS 2008)** alongside KMOW17.
   - §4's adaptive noisy parity SQ barrier should be positioned against **Kearns (1998)** (SQ parity hardness), **Kasiviswanathan et al. (FOCS 2008 / SICOMP 2011)** (SQ $\leftrightarrow$ LDP equivalence), and **Feldman, Grigorescu, Reyzin, Vempala & Xiao (JACM 2017)** (statistical query dimension / adaptive SQ bounds), noting clearly what is new here (Gaussian/pure-DP sum-query channels with pathwise precision budget and unbounded arity rather than adversarial tolerance).

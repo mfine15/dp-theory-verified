@@ -2,7 +2,7 @@
 
 **Verdict — MINOR REVISION.** The Round-1 major objection is resolved. The new bounded-test estimate proves both disputed separations in the stated models. I found no regression in the three sample-complexity bounds, including the endpoint constants. I withhold unconditional sign-off because the revised Theorem 1 contains a false strict inequality, and Corollary 1.1 omits a necessary privacy condition. Both have local repairs. The numerical and wording corrections below also leave the rates intact.
 
-I audited the Part A mathematics, the verification code, and the response to Round 1. Line numbers refer to the hashed versions below. I checked the imported staircase risk, contraction and lower-bound comparison against the local [Paper 14 source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob16_book.tex:116). I did not assess Part B, priority or the attribution of privacy models to the external literature.
+I audited the Part A mathematics, the verification code, and the response to Round 1. Line numbers refer to the hashed versions below. I checked the imported staircase risk, contraction and lower-bound comparison against the local [Paper 14 source](lean-dp/sources/prob16_book.tex:116). I did not assess Part B, priority or the attribution of privacy models to the external literature.
 
 ## Required corrections
 

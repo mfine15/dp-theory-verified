@@ -2,14 +2,14 @@
 
 **ACCEPT — all five Round-1 findings closed.** No blocking regression found. The result covers arbitrary measurable analyzers over finite views. Standard Borel public coins and message alphabets beyond the finite case remain outside the formalization. One optional edit concerns a tie between two bounds.
 
-Reviewed the [Lean module](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper13_ShuffleDP.lean) against the [paper](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob15_book.tex) and [Round-1 report](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper13_ASTRA.md). Line references below use the audited revision unless marked TeX.
+Reviewed the [Lean module](lean-dp/DPTheory/Papers/Paper13_ShuffleDP.lean) against the [paper](lean-dp/sources/prob15_book.tex) and [Round-1 report](lean-dp/DPTheory/Papers/REVIEW_Paper13_ASTRA.md). Line references below use the audited revision unless marked TeX.
 
 ## Build and integrity
 
 Lean 4.37.0 on aarch64 Linux, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. The required direct invocation was
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper13_ShuffleDP.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper13_ShuffleDP.lean
 ```
 
 **Exit 0, 0 errors, 0 warnings.** All 68 axiom printouts and the gate message were informational. No leanchecker run. The only project file written was this new report. The temporary compilation and probes used a separate directory under `/tmp`.

@@ -4,7 +4,7 @@
 
 P0 denotes a trust failure or a fatal counterexample to a central formal claim. P1 denotes material divergence from a claimed paper result. P2 denotes a narrower statement, a risk of misuse or documentation/test defect that leaves the main mathematical result intact. Counts are by numbered finding. The coverage and witness tables supply supporting evidence.
 
-Reviewed 2026-12-16. L references [Paper16_Waterfilling.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper16_Waterfilling.lean), T references [paper1_waterfilling_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/paper1_waterfilling_book.tex), and Defs references [Defs.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Defs.lean).
+Reviewed 2026-12-16. L references [Paper16_Waterfilling.lean](lean-dp/DPTheory/Papers/Paper16_Waterfilling.lean), T references [paper1_waterfilling_book.tex](lean-dp/sources/paper1_waterfilling_book.tex), and Defs references [Defs.lean](lean-dp/DPTheory/Defs.lean).
 
 ## Reproduction and integrity
 
@@ -14,7 +14,7 @@ Reviewed 2026-12-16. L references [Paper16_Waterfilling.lean](/home/mfine/.t3/sc
 * No existing Lean, Lake configuration or source files edited. All probe and build work was in /tmp/a16astra. The project deliverable is this report.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper16_Waterfilling.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper16_Waterfilling.lean
 ```
 
 **Independent sweep.** I compiled a byte-identical copy as module Audit under /tmp, checked it with cmp and SHA-256, then imported the complete module including private declarations. I enumerated the serialized ModuleData.constants array, independent of the source gate's map₂ loop and its exceptions. Every name was inspected with Lean.collectAxioms, ConstantInfo kind and safety flags, Lean.isExtern and Lean.Compiler.getImplementedBy?. The [declaration ledger](/tmp/a16astra/list.tsv) contains name, kind, unsafe, partial, extern, implemented-by, forbidden dependencies and complete axiom set. Its SHA-256 is `476cec4e4602e58964c2a913ffbf31b4c4be9268370ca18d3da01feab59b11a6`. Module-local private names carry the temporary module prefix.

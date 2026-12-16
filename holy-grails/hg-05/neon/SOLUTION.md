@@ -4,7 +4,7 @@
 
 **Verdict: Partial Breakthrough — Two-Sided Advance Beyond Paper 8, Including the First Unconditional Super-Polylogarithmic Break of $T^{1/3}$ under Event-Level $\rho$-zCDP / $\mu$-GDP (and Moderate-$\eps$ $(\eps, T^{-d})$-DP), Exact Minimax Characterization of Marginal Gaussian Step Deconvolution, and Tight $K$-Phase Minimax Complexity $\tilde{\Theta}(T^{1/4} K^{1/8} / \eps^{3/4})$; Polynomial Exponent $\theta^* \in [1/4, 1/3]$ for Constant-$\eps$, $\delta = T^{-d}$ Remains OPEN.**
 
-Specifically, what we **genuinely prove** (completely self-contained, verified numerically in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-05/neon/verify.py)) versus what **remains open**:
+Specifically, what we **genuinely prove** (completely self-contained, verified numerically in [verify.py](holy-grails/hg-05/neon/verify.py)) versus what **remains open**:
 
 1. **Breaking $T^{1/3}$ Super-Polylogarithmically & First Unconditional Event-vs-Item Separation (Theorems 1–3):**
    - For **strict-turnstile** continual count-distinct under **event-level $\rho$-zCDP** (constant $\rho > 0$, equivalently $\mu$-GDP with $\mu = \sqrt{2\rho}$), we construct an explicit, strictly online, **non-presence-determined** mechanism (using a **Root-Cancelled Chebyshev-Exponential Deconvolver** $g_{\mathrm{trunc}}$ applied to parallel padded Gaussian Binary Trees) achieving worst-case additive error
@@ -34,7 +34,7 @@ Specifically, what we **genuinely prove** (completely self-contained, verified n
 
 ## 2. Verified Late-2026 Literature Positioning
 
-We verified the current (through late 2026) literature on continual turnstile count-distinct and inspected Paper 8 ([prob10_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob10_book.tex)):
+We verified the current (through late 2026) literature on continual turnstile count-distinct and inspected Paper 8 ([prob10_book.tex](lean-dp/sources/prob10_book.tex)):
 
 | Reference | Contribution | Relation to Our Results |
 |---|---|---|
@@ -343,7 +343,7 @@ Define $T_i(\bar{S}, Z_i; p) := \sum_{g=1}^K (\frac{\bar{S}_{g, c}}{b} - p_{g, c
 
 ## 7. Verification Suite Results
 
-Running [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-05/neon/verify.py) (pure Python 3 standard library, 140-digit `decimal.Decimal` arithmetic) exited with code `0` and verified:
+Running [verify.py](holy-grails/hg-05/neon/verify.py) (pure Python 3 standard library, 140-digit `decimal.Decimal` arithmetic) exited with code `0` and verified:
 - **Test 1:** Exact hyperbolic inequality $2e^u - 1 \ge \cosh(2\sqrt{u})$, exact zeros $Q(e^{-j\delta_0}) = 0$ to $<10^{-80}$, exact closed-form bias $|\E[g_{\mathrm{trunc}}(c+Z)] - \ind{c > 0}| \le \beta_1$ across $c \in \{0, \dots, 10000\}$ and $\sigma \in \{6, 10, 18, 30\}$, midpoint quadrature + 50k-sample Monte Carlo match at $\sigma = 0.8$, $\ln M / (\sigma^{2/3} L^{2/3} \ln^2)$ monotonicity, and general-turnstile negative control ($c = -5$).
 - **Test 2:** Exact integer verification of $\E[\mathrm{He}_k((c+Z)/\sigma)] = (c/\sigma)^k$ and $\E[\mathrm{He}_k(Z/\sigma)^2] = k!$ for $k = 0\dots 8$, numerical verification of Lemma 1.1 (Binomial-Chebyshev Discrete OR bound) across $R \in \{80, 160\}$, and the $\rho$-zCDP vs. $(\eps, T^{-d})$-DP phase transition.
 - **Test 3:** Exact dyadic-tree $\ell_2$-sensitivity (add/remove, replacement, and item-level negative control), uniform marginal variance of `OnlinePaddedBinaryTree`, bit-identical online causality, non-presence-determined escape of HSS24, and exact $1$-event adjacency preservation of unary handoff across all valid strict-turnstile neighbors.

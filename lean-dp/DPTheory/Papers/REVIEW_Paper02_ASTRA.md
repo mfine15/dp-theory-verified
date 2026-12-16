@@ -2,7 +2,7 @@
 
 **Verdict — MAJOR REVISION.** The kernel check passes. The predictor inequalities and the discrete tightness witness are substantive. The blocking issue is the claim of a full perturbed-reveal barrier. The last conjunct of the headline theorem assumes the two attacker bounds that the paper needs to derive. No protocol, induced attack probabilities, or theorem connecting the two appears in the statement.
 
-Line numbers below refer to [Paper02_TwoPartyCDP.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper02_TwoPartyCDP.lean) (L) and [prob17_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob17_book.tex) (T). This review distinguishes the file's stated aim of formalizing mathematical components (L18) from a full proof of each paper theorem.
+Line numbers below refer to [Paper02_TwoPartyCDP.lean](lean-dp/DPTheory/Papers/Paper02_TwoPartyCDP.lean) (L) and [prob17_book.tex](lean-dp/sources/prob17_book.tex) (T). This review distinguishes the file's stated aim of formalizing mathematical components (L18) from a full proof of each paper theorem.
 
 | Headline | Lean | Paper | Finding |
 |---|---|---|---|
@@ -74,7 +74,7 @@ The guards on n,s,Ω and conditional masks (L632) prevent empty averages here. A
 
 L2729–2745 use the paper's integer threshold |r|−1 and prove masked dependence. L2747–2962 identify both signed sum laws. Atoms matter. The difference on Rᵢ = 1 is P(S = −1) + P(S = 0), equal by symmetry to E[max(0,1−|S|/2)] (L2963–3077). Using the continuous equality P(|S| ≤ 1) from T397 would overcount +1. L3078–3182 average over the half of masks containing i, obtain the strict constant and avoid division by zero for empty masks. Privacy at L2387 is for the exact mechanism used at L2823. This is a valid alternative witness to the existential claim. The continuous Fourier identity, rounding analysis and asymptotic statement at T399–419 are separate claims.
 
-**Channel and moments.** [Defs.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Defs.lean) lines 78–79, 228–243 use Hamming distance ≤ 1, measurable events, probability normalization and nonnegative budgets for ProbPureDP. [Mechanisms.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Mechanisms.lean) lines 697–698, 759–769 define the normalized two-sided geometric and additive PMF with rate budget/sensitivity. Thus L3267–3348 really give Alice independent rates ε/4 and 1/ℓ′, and Bob the scalar rate 1/ℓ′. The scalar privacy cost 2/ℓ′ ≤ ε/2 follows from ℓ′ ≥ 4/ε. The probability instances and composition rule exclude a zero-measure shortcut. L3353–3388 prove the strict scalar tail using the positive floor and factor 2r/(1+r) < 1. Transfer to the output event is still needed.
+**Channel and moments.** [Defs.lean](lean-dp/DPTheory/Defs.lean) lines 78–79, 228–243 use Hamming distance ≤ 1, measurable events, probability normalization and nonnegative budgets for ProbPureDP. [Mechanisms.lean](lean-dp/DPTheory/Mechanisms.lean) lines 697–698, 759–769 define the normalized two-sided geometric and additive PMF with rate budget/sensitivity. Thus L3267–3348 really give Alice independent rates ε/4 and 1/ℓ′, and Bob the scalar rate 1/ℓ′. The scalar privacy cost 2/ℓ′ ≤ ε/2 follows from ℓ′ ≥ 4/ε. The probability instances and composition rule exclude a zero-measure shortcut. L3353–3388 prove the strict scalar tail using the positive floor and factor 2r/(1+r) < 1. Transfer to the output event is still needed.
 
 L3194–3229 and 3392–3647 establish second moments, integrability and symmetry-based mean zero. L3651–3775 correctly use strict one-sided tails, including the strict miss-event inclusion at L3761–3764. L3780–4054 require nonempty slices for probabilistic claims, handle m = 1 and d = 0 separately and compute the finite-population correction at L4012–4023. L4060–4141 derive the constant 128 and bound actual bad-set cardinality. L4147–4174 use d ≤ m to bound the noise coefficient. These results have ordinary instances. For example n = m = 4, W = 0, ε = 1, η = 1/4, ℓ = 28 and a singleton subset satisfy the relevant bounds. For ε = 32 with the other values unchanged, τ(4) = 1 and two changes trigger the detector. The gaps arise when transferring these facts to the protocol.
 
@@ -90,7 +90,7 @@ Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d. The requested comm
 
 ```sh
 export PATH="$HOME/.elan/bin:$PATH"
-cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp
+cd lean-dp
 lake env lean DPTheory/Papers/Paper02_TwoPartyCDP.lean
 grep -nE '\b(sorry|admit|axiom|unsafe|native_decide|implemented_by|extern|partial|opaque)\b' DPTheory/Papers/Paper02_TwoPartyCDP.lean
 ```

@@ -1,0 +1,1209 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=NavyBlue,
+  urlcolor=NavyBlue,
+  bookmarksnumbered=true,
+  pdfauthor={},
+  pdftitle={Exact Theta(log* N log log* N) Sample Complexity for Private Interior Points, Proper Thresholds, and VC-1 Classes}
+]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\numberwithin{equation}{section}
+
+% Clean boxed algorithm environment
+\newcounter{algorithm}
+\renewcommand{\thealgorithm}{\arabic{algorithm}}
+\newenvironment{algobox}[2]{%
+  \refstepcounter{algorithm}%
+  \begin{figure}[htbp]%
+  \centering%
+  \begin{minipage}{0.96\textwidth}%
+  \hrule height 1pt\vspace{4pt}%
+  \noindent\textbf{Algorithm~\thealgorithm:} #1\label{#2}\vspace{4pt}%
+  \hrule height 0.5pt\vspace{6pt}%
+  \small%
+}{%
+  \vspace{4pt}\hrule height 1pt%
+  \end{minipage}%
+  \end{figure}%
+}
+
+% Macros
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calH}{\mathcal{H}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\VC}{\mathrm{VC}}
+\newcommand{\Ldim}{\mathrm{Ldim}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\logstar}{\log^*}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\poly}{\mathrm{poly}}
+
+\title{%
+  Exact \texorpdfstring{$\Theta(\log^* N \cdot \log\log^* N)$}{Theta(log* N log log* N)} Sample Complexity\\
+  for Private Interior Points, Proper Thresholds, and VC-1 Classes%
+}
+\author{}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the exact asymptotic sample complexity of differentially private interior point release and proper differentially private PAC learning of one-dimensional threshold functions over $[N]$ in the standard inverse-polynomial privacy slack regime. Writing $k = \log_2^* N$, for fixed privacy parameter $0 < \eps \le 1$, accuracy and confidence $0 < \alpha,\beta \le 1/4$, and slack $\delta(n) = c\, n^{-1-\gamma}$ with $0 < c \le 1/100$ and fixed $\gamma > 0$, we prove that
+\[
+  n_{\mathrm{proper}} = \Theta(k \log k) \qquad \text{and} \qquad n_{\IP} = \Theta(k \log k) \qquad (N \to \infty).
+\]
+This closes the remaining polylogarithmic gap from both directions:
+\begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=2pt]
+  \item \textbf{Single-logarithm upper bound:} We give a proper $(\eps,\delta)$-DP threshold learner and interior point mechanism with sample complexity
+  \[
+    O\!\left(\frac{1 + \logstar N}{\alpha \eps}\log\!\frac{10^6(1 + \logstar N)}{\beta \min(\delta,\eps)}\right),
+  \]
+  shaving the $\log^2\!\left(\frac{\logstar N}{\beta\delta}\right)$ factor of Cohen, Lyu, Nelson, Sarl\'os, and Stemmer~(STOC 2023) down to a single logarithm. The key algorithmic ingredients are a fixed-length scoring block paired with a \emph{discarded} random-length buffer (enabling exact synchronization via a single $\pm 1$ buffer shift), deterministic deletion of the top-$2t$ recursive depths (eliminating private vertex-finding), and a single global injective change of variables $\Phi$ on the pre-drawn random tape.
+  \item \textbf{Matching $\Omega(k \log k)$ lower bound and single-database output-law obstruction:} Breaking the decade-old $\Omega(\logstar N)$ lower bound of Bun, Nissim, Stemmer, and Vadhan (FOCS 2015) and Alon, Livni, Malliaris, and Moran (STOC 2019), we establish $\Omega(k \log k)$ sample complexity not only for interior points and proper threshold learners, but for \emph{any} improper learner whose output law concentrates on a bounded-VC family. Specifically, via an explicit constructive Ramsey tower and a two-point erasure moment calculation, we show that any $(\eps, c n^{-1-\gamma})$-DP threshold learner using $o(k \log k)$ samples must, on a \emph{single fixed realizable database} $S$ chosen independently of $\calF$, place probability greater than $\frac{1}{4 m^{1+\gamma/4}}$ outside \emph{every} hypothesis family $\calF$ of VC dimension up to the tower-height bound $T_{\lfloor k/3 \rfloor}$.
+  \item \textbf{Exact worst-case proper rate for VC-1 classes:} Combining our interior point primitive with a laminar-tree stability histogram and a deterministic finite-list proper extension construction (of size at most $2^{\lceil 8/\alpha \rceil}$), we improve the $\log^2$ factor of Yan~(2025) to a single logarithm and establish the exact worst-case proper sample complexity $\Theta((\logstar L)\log(\logstar L))$ over nonempty finite VC-1 classes of Littlestone dimension at most $L$.
+\end{enumerate}
+The exact complexity of \emph{unrestricted} improper threshold learning at $\delta(n) = c n^{-1-\gamma}$ remains open between $\Omega(k)$ and $O(k\log k)$; we exhibit an explicit negative control explaining why output-law separation alone cannot resolve it.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Learning one-dimensional threshold functions $\calT_N = \{h_a : [N] \to \{0,1\} \mid h_a(x) = \ind[x \le a],\; 0 \le a \le N\}$ under $(\eps,\delta)$-differential privacy (DP) is the canonical touchstone of private statistical learning. Without privacy, $\calT_N$ has VC dimension $1$ and is properly PAC learnable with $O(\alpha^{-1}\log(1/\beta))$ samples, completely independent of the domain size $N$. Under pure $(\eps,0)$-DP, the sample complexity jumps to $\Theta(\log N)$~\cite{BNSV15}. Under approximate $(\eps,\delta)$-DP with cryptographically or polynomially small slack $\delta(n) \ll 1/n$, the sample complexity exhibits an extraordinary iterated-logarithmic dependence on $N$ that connects private learning to online learnability, Ramsey theory, and the interior point ($\IP$) problem.
+
+Over the past decade, a sequence of landmark results narrowed the sample complexity of private threshold learning on $[N]$ (with $k = \log_2^* N$):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Lower bounds:} Bun, Nissim, Stemmer, and Vadhan~\cite{BNSV15} reduced proper threshold learning to the private interior point problem and proved a lower bound of $\Omega(\logstar N)$ for $\delta(n) \le \frac{1}{50 n^2}$. Alon, Livni, Malliaris, and Moran~\cite{ALMM19} extended the $\Omega(\logstar N)$ lower bound to \emph{improper} learners and established that private PAC learnability implies finite Littlestone dimension. Very recently, Dharangutte and Sanyal~\cite{DS26} extended the $\Omega(\logstar N)$ improper lower bound down to slack $\delta(n) = c/n$ (for a sufficiently small constant $c > 0$).
+  \item \textbf{Upper bounds:} Bun et al.~\cite{BNSV15} gave an initial upper bound of $2^{O(\logstar N)}$. Kaplan, Ligett, Mansour, Naor, and Stemmer~\cite{KLMNS20} closed the exponential gap, achieving $\tilde{O}((\logstar N)^{1.5})$. In a major breakthrough, Cohen, Lyu, Nelson, Sarl\'os, and Stemmer~\cite{CLNSS23} introduced the \emph{Reorder-Slice-Compute} paradigm and improved the proper upper bound to
+  \[
+    O\!\left(\frac{\logstar N \cdot \log^2\!\left(\frac{\logstar N}{\beta\delta}\right)}{\alpha\eps}\right),
+  \]
+  which evaluates to $O(k \log^2 k)$ in the standard regime $\delta(n) = c\,n^{-1-\gamma}$ with fixed $\eps,\alpha,\beta,\gamma$.
+  \item \textbf{VC-1 and general Littlestone classes:} Bun, Livni, and Moran~\cite{BLM20} proved that finite Littlestone dimension $L$ suffices for private PAC learning, and Ghazi, Golowich, Kumar, and Manurangsi~\cite{GGKM21} achieved polynomial proper sample complexity in $L$. For VC-1 classes of Littlestone dimension $L$, Yan~\cite{Yan25} established a tree-based learner with sample complexity
+  \[
+    O\!\left(\frac{\logstar L \cdot \log^2\!\left(\frac{\logstar L}{\eps\beta\delta}\right)}{\alpha\eps}\log\frac{1}{\alpha\beta}\right),
+  \]
+  matching the $\log^2$ scaling of~\cite{CLNSS23}. For general classes of Littlestone dimension $L$, Moran and Yan~\cite{MY26} obtained a nearly linear $O(L \log L)$ upper bound, while Stemmer and Tsfadia~\cite{ST26} refuted the log-star conjecture for general classes by constructing finite VC-2 classes of Littlestone dimension $L$ requiring $\Omega(L \log L)$ samples even for improper learners at $\delta(n) = 1/(2 n^{1.1})$.
+\end{itemize}
+
+Despite these advances, a fundamental question remained wide open even for one-dimensional thresholds and interior points: \emph{is the true sample complexity $\Theta(k)$ (matching~\cite{BNSV15,ALMM19,DS26}), $\Theta(k \log^2 k)$ (matching~\cite{CLNSS23}), or something strictly in between?}
+
+\subsection{Main Results}
+\label{sec:main-results}
+
+We resolve this question completely for private interior points, proper threshold learning, bounded-VC improper threshold learning, and worst-case proper learning of VC-1 classes in the inverse-polynomial slack regime $\delta(n) = c\, n^{-1-\gamma}$ ($\gamma > 0$). Remarkably, the true answer is \emph{neither} $\Theta(k)$ nor $\Theta(k \log^2 k)$, but rather the exact intermediate rate $\Theta(k \log k)$.
+
+\begin{theorem}[Single-Logarithm Upper Bound for Interior Points and Proper Thresholds]
+\label{thm:main-ub}
+Let $0 < \eps \le 1$ and $0 < \alpha,\beta,\delta < 1$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
+  \item \emph{(Interior Points.)} For every ordered universe of size $M \ge 1$, there exists an interior point mechanism (Algorithm~\ref{alg:ip}) with sample size
+  \[
+    n_0 = O\!\left(\frac{1 + \logstar M}{\eps}\log\!\frac{10^6(1+\logstar M)}{\beta \min(\delta,\eps)}\right)
+  \]
+  that is $(\eps,\delta)$-DP under replacement (and under add/remove across all sizes via a public-padding wrapper) and succeeds with probability at least $1-\beta$ on every multiset of size $n_0$.
+  \item \emph{(Proper Thresholds.)} There exists a proper $(\eps,\delta)$-DP realizable PAC learner (Algorithm~\ref{alg:thresh}) for $\calT_N$ with sample complexity
+  \[
+    n = O\!\left(\frac{1 + \logstar N}{\alpha\eps}\log\!\frac{10^6(1+\logstar N)}{\beta \min(\delta,\eps)}\right).
+  \]
+\end{enumerate}
+In particular, for fixed $0 < \eps \le 1$, $0 < \alpha,\beta < 1$, $c > 0$, $\gamma > 0$, and $\delta(n) = c\, n^{-1-\gamma}$, both tasks admit sample complexity $O(k \log k)$, where $k = \log_2^* N$.
+\end{theorem}
+
+On the lower-bound side, we prove that the $\log k$ factor is \emph{unavoidable} for interior points, proper threshold learners, and indeed every threshold learner whose output distribution concentrates on a hypothesis family of bounded (or even tower-growing) VC dimension. Write $T_0 = 1$ and $T_{j+1} = 2^{T_j}$ for the base-$2$ tower function.
+
+\begin{theorem}[Single-Database Output-Law Obstruction and Lower Bound]
+\label{thm:main-lb}
+Fix $0 < \eps \le 1$, $0 < \alpha,\beta \le 1/4$, $0 < c \le 1/100$, and $\gamma > 0$, and let $\delta(n) = c\, n^{-1-\gamma}$. Let $k = \log_2^* N$ and $m = 2\lfloor k/16 \rfloor$. There exists a constant $k_0 = k_0(\eps,\alpha,\gamma)$ such that for all $N$ with $k \ge k_0$ and any $(\eps,\delta(n))$-DP realizable PAC learner $\calA$ for $\calT_N$ using
+\[
+  n \le \frac{\gamma}{32\alpha(e^\eps - 1)}\, m \ln m
+\]
+samples (returning arbitrary Boolean functions on $[N]$), there exists a \emph{single realizable labeled database} $S$ of size $n$ such that the output distribution $Q = \calA(S)$ satisfies
+\[
+  Q(\calF) < 1 - \frac{1}{4\, m^{1 + \gamma/4}}
+\]
+for \emph{every} hypothesis family $\calF \subseteq \{0,1\}^{[N]}$ of VC dimension at most $T_{\lfloor k/3 \rfloor}$. Importantly, the database $S$ depends only on $\calA$ and is completely independent of $\calF$.
+\end{theorem}
+
+Because the threshold class $\calT_N$ has VC dimension $1$ (for $N \ge 1$), Theorem~\ref{thm:main-lb} immediately implies an $\Omega(k \log k)$ lower bound for proper threshold learning---and for any improper learner outputting hypotheses from a fixed-VC class---matching Theorem~\ref{thm:main-ub} up to constant factors.
+
+\begin{theorem}[Matching Lower Bound for Private Interior Points]
+\label{thm:main-ip-lb}
+Fix $0 < \eps \le 1$, $0 < c \le 1/100$, and $\gamma > 0$, and let $\delta(n) = c\, n^{-1-\gamma}$. Let $k = \log_2^* N$ and $m = 2\lfloor k/16 \rfloor$. For all sufficiently large $k$, any replacement $(\eps,\delta(n))$-DP interior point algorithm on $[N]$ that succeeds with probability at least $3/4$ on every size-$n$ multiset must use
+\[
+  n > \frac{\gamma}{8(e^\eps - 1)}\, m \ln m = \Omega(k \log k)
+\]
+samples. The same asymptotic lower bound holds for add/remove $(\eps,\delta(n))$-DP algorithms over all sizes.
+\end{theorem}
+
+Combining Theorems~\ref{thm:main-ub}, \ref{thm:main-lb}, and~\ref{thm:main-ip-lb} yields our headline characterization:
+\[
+  n_{\mathrm{proper}} = \Theta(k \log k) \qquad \text{and} \qquad n_{\IP} = \Theta(k \log k) \qquad (N \to \infty).
+\]
+
+Finally, we lift our single-logarithm interior point primitive to arbitrary finite concept classes of VC dimension at most $1$ and Littlestone dimension at most $L$, achieving a \emph{proper} learner whose worst-case rate in $L$ is also tight up to constant factors.
+
+\begin{theorem}[Exact Worst-Case Proper Rate for VC-1 Classes]
+\label{thm:main-vc1}
+Let $\calH \subseteq \{0,1\}^{\calX}$ be a nonempty finite concept class with $\VC(\calH) \le 1$ and $\Ldim(\calH) \le L$. For any $0 < \eps \le 1$ and $0 < \alpha,\beta,\delta < 1$, there exists a \emph{proper} $(\eps,\delta)$-DP realizable PAC learner for $\calH$ (Algorithm~\ref{alg:vc1}) with sample complexity
+\[
+  n = O\!\left(\frac{1 + \logstar L}{\alpha\eps}\log\!\frac{10^6(1+\logstar L)}{\beta \min(\delta,\eps)} + \frac{1}{\alpha^2 \eps} + \frac{\log(1/\beta)}{\alpha\eps}\right).
+\]
+Consequently, for fixed $0 < \eps \le 1$, $0 < \alpha,\beta \le 1/4$, $0 < c \le 1/100$, $\gamma > 0$, and $\delta(n) = c\, n^{-1-\gamma}$, the worst-case proper sample complexity over nonempty finite VC-1 classes of Littlestone dimension at most $L$ is
+\[
+  n_{\mathrm{proper}}^{\VC \le 1}(L) = \Theta\!\big((\logstar L)\log(\logstar L)\big) \qquad (L \to \infty).
+\]
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the state of the art and situates Theorems~\ref{thm:main-ub}--\ref{thm:main-vc1} against prior work.
+
+\begin{table}[t]
+\centering
+\caption{Sample complexity in the standard regime of fixed $\eps \in (0,1]$, $\alpha,\beta \in (0,1/4]$, and $\delta(n) = c\, n^{-1-\gamma}$ ($0 < c \le 1/100$, $\gamma > 0$). Here $k = \log_2^* N$ and $L = \Ldim(\calH)$.}
+\label{tab:summary}
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{4.5pt}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Problem} & \textbf{Prior Lower} & \textbf{Prior Upper} & \textbf{This Work} \\
+\midrule
+Interior Point on $[N]$ & $\Omega(k)$ \cite{BNSV15} & $O(k \log^2 k)$ \cite{CLNSS23} & $\boldsymbol{\Theta(k \log k)}$ (Thms.~\ref{thm:main-ub}, \ref{thm:main-ip-lb}) \\
+Proper Thresholds on $[N]$ & $\Omega(k)$ \cite{BNSV15,ALMM19} & $O(k \log^2 k)$ \cite{CLNSS23} & $\boldsymbol{\Theta(k \log k)}$ (Thms.~\ref{thm:main-ub}, \ref{thm:main-lb}) \\
+Bounded-VC Improper Thresholds & $\Omega(k)$ \cite{ALMM19,DS26} & $O(k \log^2 k)$ \cite{CLNSS23} & $\boldsymbol{\Theta(k \log k)}$ ($\VC \le T_{\lfloor k/3\rfloor}$) \\
+Unrestricted Improper Thresholds & $\Omega(k)$ \cite{ALMM19,DS26} & $O(k \log^2 k)$ \cite{CLNSS23} & $\Omega(k)$ vs.\ $O(k \log k)$ (open) \\
+Proper VC-1 ($\Ldim \le L$, worst-case) & $\Omega(\logstar L)$ \cite{BNSV15} & $O(\logstar L \log^2 \logstar L)$ \cite{Yan25}$^\dagger$ & $\boldsymbol{\Theta(\logstar L \log \logstar L)}$ (Thm.~\ref{thm:main-vc1}) \\
+General $\Ldim \le L$ ($\VC \le 2$) & $\Omega(L \log L)$ \cite{ST26} & $O(L \log L)$ \cite{MY26} & (resolved by \cite{MY26,ST26}) \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\footnotesize{$^\dagger$The bound in~\cite{Yan25} is improper in general; Theorem~\ref{thm:main-vc1} both improves $\log^2$ to $\log$ and makes the learner proper.}
+\end{table}
+
+\section{Technical Overview}
+\label{sec:overview}
+
+We highlight the three core technical innovations behind Theorems~\ref{thm:main-ub}--\ref{thm:main-vc1}.
+
+\subsection{Upper Bound: Shaving \texorpdfstring{$\log^2$}{log\textasciicircum 2} to a Single Logarithm}
+\label{sec:overview-ub}
+
+To see why prior algorithms paid an extra $\log(1/\delta)$ factor, consider the Reorder-Slice-Compute framework of~\cite{CLNSS23}. At each recursive level, their mechanism trims a random geometric prefix and suffix of size $\hat{m} = t + \mathrm{Geom}(1 - e^{-\eps})$ and places the \emph{entire variable-length slice} into the border scoring dataset $D_{\mathrm{border}}$. On add/remove neighbors $(F, F')$, when the extra element lands inside this random slice, the two border sets differ while the remaining databases can still fail to align; synchronizing them in~\cite{CLNSS23} requires simulating up to $Z_1 = O(\log(1/\hat{\delta}))$ geometric trials (their Lemma~2.8), paying privacy loss $O(\eps \log(1/\hat{\delta}))$. Rescaling the per-step privacy parameter by $1/\log(1/\delta)$ inflates the block size $t$ from $O(\eps^{-1}\log(k/(\beta\delta)))$ to $O(\eps^{-1}\log^2(k/(\beta\delta)))$.
+
+Our interior point mechanism (Algorithm~\ref{alg:ip}) eliminates this $\log(1/\delta)$ overhead via three coupled design changes:
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Fixed-length scoring block plus a \emph{discarded} random buffer.} At each non-base recursive level, we sort the current multiset in increasing order, save the \emph{fixed} prefix of the first $t$ records into the scoring block $C$, and then discard both those $t$ records \emph{and} an additional $J \in \{0, 1, \dots, 2t\}$ records, where $\Pr[J = j] \propto e^{-b|j-t|}$. We then repeat from the right in decreasing order with a fresh buffer. Crucially, \emph{buffer records never enter $C$}. On add/remove neighbors $(F, F')$ (with ties broken by placing the extra element after identical copies):
+  \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item If the extra record has rank $> t$, we couple $J' = J$. The length-$t$ scoring blocks are \emph{identical}, zero privacy budget is spent, and the remainders still differ by one insertion (either the extra record itself if it survived the buffer, or a single displaced boundary record if it fell inside the buffer).
+    \item At the \emph{first} cut where the extra record enters rank $\le t$, shifting the buffer by $\pm 1$ (specifically, increasing the buffer by $1$ on the larger database) causes the remaining multisets to become \emph{identically equal with probability $1$} (provided $J \notin \{0, 2t\}$), while the two length-$t$ scoring blocks differ by at most \emph{one substitution}. Once synchronized, all subsequent buffers, tree operations, and recursive calls are identical and incur zero further privacy loss.
+  \end{itemize}
+
+  \item \textbf{Deterministic top-$2t$ depth deletion and depth stability.} Following~\cite{CLNSS23}, we place the current universe on the leaves of a complete binary tree of height $H = \lceil \log_2 M_{\mathrm{current}} \rceil$, measure for every internal node $v$ its smaller-child weight $q(v)$, and test $G = \max_v q(v)$ against a Sparse-Vector-style threshold $3t/4 + R$ using fresh level noise $Z$. If $G + Z < 3t/4 + R$, we descend along the heavier child (breaking ties left) and assign each record of the remainder $A$ the depth $j \in \{0,\dots,H\}$ at which it leaves the heavy path. Instead of a randomized third slice or a private vertex-finding subroutine, we simply \emph{deterministically delete the largest $2t$ depths} and recurse on the remaining depth multiset over $\{0,\dots,H\}$.
+
+  Why is this stable? On a good continuation trajectory, $G < 7t/8$ on the source implies $G' \le G + 1 < t$ on the target. If the two heavy paths first diverge at a node $u$ of depth $d_0$, changing the heavier child by one insertion forces a tie or near-tie at $u$; since the smaller child has weight $\le t-1$ on both sides, the \emph{entire divergent subtree} under $u$ has total weight at most $2t - 1 < 2t$ on both databases! Consequently, \emph{every} depth $\ge d_0$ is deterministically deleted on both sides, so (i) replacing all subtree depths by $d_0$ leaves both retained multisets unchanged and proves they remain add/remove neighbors, and (ii) any depth $d$ interior to the source retained list must have source node weight $\ge 2t + 1$, forcing $d < d_0$ and hence guaranteeing that the heavy-path node at depth $d$ is \emph{identically the same} on both databases.
+
+  \item \textbf{Single global injective change of variables $\Phi$.} Rather than applying general concurrent composition across Sparse Vector, buffer synchronization, and exponential draws, we pre-draw the entire random tape $\omega = (R, Z_0,\dots,Z_{D-1}, J_{0,L}, J_{0,R},\dots,J_{D-1,L}, J_{D-1,R}, \text{discrete choices})$ and construct an explicit piecewise-translation map $\Phi$ on the set $\Omega_{\mathrm{good}}$ of good source trajectories:
+  \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item $R' = R + 1$; at the unique heavy stopping level $\ell$ (if any), $Z'_\ell = Z_\ell + 2$; all other $Z_i$ are copied identically. Since $|G_i(Y) - G_i(X)| \le 1$, this shift strictly preserves every negative threshold decision and the unique positive stopping decision, keeping the stopping level $\ell$ invariant.
+    \item Buffers follow the synchronization rule chronologically until equality, then copy identically.
+    \item All discrete indices (heavy node by absolute tree address, base draw by universe element, returning candidate by index in $\{0,1,2\}$) are copied verbatim.
+  \end{itemize}
+  Crucially, $\Phi$ is \emph{globally injective} on $\Omega_{\mathrm{good}}$ with unit Jacobian on every discrete piece: given $(X,Y)$ and the target tape $\omega'$, running $Y$ on $\omega'$ reveals $\ell$ (inverting $(R, \mathbf{Z})$), and top-down simulation knows both multisets prior to every buffer cut (uniquely inverting all shifts of $\mathbf{J}$). Summing the density ratios gives $P(E) \le e^{9b} P'(E) + B^{-2}$ in a single integration step, with $b = \eps/40$ requiring \emph{no} $\log(1/\delta)$ rescaling.
+\end{enumerate}
+
+\subsection{Lower Bound: Explicit Ramsey Tower and Two-Point Erasure}
+\label{sec:overview-lb}
+
+Why did previous lower bounds~\cite{BNSV15,ALMM19,DS26} plateau at $\Omega(k)$? In~\cite{ALMM19}, a single point or fixed threshold pair is manipulated via standard $(\eps,\delta)$-DP over $O(1)$ sample changes, which only pays a constant privacy factor and yields $\Omega(k)$ even for $\delta = \Theta(1/n)$.
+
+To exploit the inverse-polynomial slack $\delta(n) = c\, n^{-1-\gamma}$ and capture the extra $\log k$ factor, we draw inspiration from the erasure-style group privacy calculation in~\cite{ST26} and combine it with an explicit constructive hypergraph Ramsey tower:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item For even $m = 2\lfloor k/16 \rfloor$ and every ordered $m$-subset $x_1 < \dots < x_m$ of $\{2,\dots,N\}$, place probability mass $4\alpha/m$ on each $x_j$ (first half labeled $+1$, second half labeled $-1$) and the remaining mass $1 - 4\alpha$ on a positive dummy point $(1, +1)$. Because any function constant on $\{x_1,\dots,x_m\}$ incurs error $2\alpha > \alpha$, the sum over adjacent pairs of output disagreement probabilities is at least $1-\beta$, so some index $i \in [m-1]$ achieves disagreement probability at least $(1-\beta)/(m-1)$.
+  \item Represent the i.i.d.\ sample by its index word $w \in \{0,\dots,m\}^n$ and \emph{erase every occurrence of both $i$ and $i+1$ simultaneously} to the dummy index $0$. The number of erased entries is $a \sim \Bin(n, p)$ with $p = 8\alpha/m$. Iterating replacement $(\eps,\delta)$-DP $a$ times and taking expectations yields the exact multiplicative factor $U = \E[e^{a\eps}] = (1 + p(e^\eps - 1))^n$ and additive slack $V = \delta\, \E\!\left[\sum_{j=0}^{a-1} e^{j\eps}\right] = \delta(U-1)/(e^\eps - 1)$.
+  \item When $n \le a_0 m \ln m$ with $a_0 \le \frac{\gamma}{32\alpha(e^\eps - 1)}$, we have $U \le m^{\gamma/4}$, while $(m-1)V \le 8\alpha c\, n^{-\gamma} U \le 1/4$ (splitting cleanly at $n \le \sqrt{m}$ vs.\ $n > \sqrt{m}$ to avoid any circular preliminary lower bound). Thus some fixed index word $w^*$ satisfies $Q_{w^*}(h(x_i) \ne h(x_{i+1})) \ge \eta := \frac{1}{2mU}$.
+  \item Coloring each $m$-subset by the pair $(i, w^*)$ uses at most $c_0 = (m+1)^{n+1}$ colors. By an explicit constructive Ramsey bound $R_m(K+m; c_0)$ whose exact tower height satisfies $\log_2^* R_m \le k - 2$, we obtain a monochromatic $(K+m)$-subset with $K = T_{\lfloor k/2 \rfloor}$. Fixing the smallest $i-1$ and largest $m-i-1$ elements leaves $K$ middle points such that \emph{every} pair $(u, v)$ placed in positions $(i, i+1)$ induces the \emph{exact same single realizable database $S$}, making all $K$ points $\eta$-separated under the pseudometric $d_Q(u,v) = \Pr_{h\sim Q}[h(u) \ne h(v)]$ for the single law $Q = \calA(S)$.
+  \item Finally, if $Q(\calF) \ge 1 - \eta/2$ for a family $\calF$ of VC dimension $v$, drawing $s = \lceil 6\ln K/\eta \rceil$ i.i.d.\ hypotheses from $Q|_{\calF}$ separates all $K$ points with positive probability. Dual VC dimension ($< 2^{v+1}$) and Sauer--Shelah force $K \le (s+1)^{2^{v+1}}$, which fails for all $v \le T_{\lfloor k/3 \rfloor}$. For interior points, the analogous construction gives probability $\ge \eta$ on $\lfloor K/2 \rfloor$ pairwise disjoint closed intervals under one law $Q$, contradicting $\lfloor K/2 \rfloor \cdot \eta \le 1$.
+\end{enumerate}
+
+\subsection{Extension to Proper Learning of VC-1 Classes}
+\label{sec:overview-vc1}
+
+Following~\cite{Yan25}, XORing a finite VC-1 class $\calH$ with a public member $h_0 \in \calH$ ensures $\mathbf{0} \in \calH$ and organizes the nonempty support sets $V_x = \{h \in \calH : h(x) = 1\}$ into a laminar rooted tree of height strictly less than $2^{L+1}$, where every concept occupies a root-to-node chain ending at a unique terminal node.
+
+To learn $\calH$ \emph{properly} with a single logarithm in $\logstar L$, we split the sample into two independent halves $S_1, S_2$:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Private prefix identification on $S_1$:} Map positive examples to their node depths (and everything else to $0$), extract ranks $r+1,\dots,2r$ in decreasing order (replacement sensitivity $\le 1$ substitution), and invoke Algorithm~\ref{alg:ip} on $\{0,\dots,2^{L+1}-1\}$ to obtain a private depth $d$. If $d > 0$, build a stability-thresholded Laplace histogram over observed depth-$d$ ancestors of positive examples at depth $\ge d$. Even on arbitrary unrealizable data, this is $(2b, 2/B)$-DP; on realizable data, it privately recovers an ancestor $u_{\mathrm{sel}}$ of the target $h^*$ below which the positive mass is at most $\alpha/8$.
+  \item \textbf{Deterministic finite-list proper extension:} The prefix predictor induced by $u_{\mathrm{sel}}$ need not belong to $\calH$. Starting at $u_{\mathrm{sel}}$ with budget $J = \lceil 8/\alpha \rceil$, we recursively branch down the tree---stopping immediately whenever a node has a terminating concept (which has zero false positives relative to $h^*$!), or fanning out to $u+1$ arbitrary child representatives when fanout $f > u+1$, or recursing on all $f$ children with budget $u-(f-1)$ otherwise. This deterministic recursion produces a list $\calL \subseteq \calH$ of size at most $2^J$ guaranteed to contain a proper hypothesis of error at most $\alpha/4$.
+  \item \textbf{Private validation on $S_2$:} Run the exponential mechanism over $\calL$ on $S_2$, paying $O(1/(\alpha^2\eps) + \log(1/\beta)/(\alpha\eps))$ samples---completely independent of $L$.
+\end{enumerate}
+
+\section{Formal Model and Preliminaries}
+\label{sec:prelims}
+
+We work with multisets (databases) $D$ over a data universe $\mathcal{U}$, counting multiplicities. Two multisets $D, D'$ are \emph{add/remove neighbors} if one is obtained from the other by inserting a single element; they are \emph{replacement neighbors} if $|D| = |D'|$ and they differ in the substitution of a single element.
+
+\begin{definition}[Differential Privacy]
+A randomized algorithm $\calA$ is \emph{$(\eps,\delta)$-differentially private} ($(\eps,\delta)$-DP) under a given neighborhood relation if for every ordered neighboring pair $(D, D')$ and every measurable event $E$,
+\[
+  \Pr[\calA(D) \in E] \le e^{\eps} \Pr[\calA(D') \in E] + \delta.
+\]
+\end{definition}
+
+When a mechanism is run on a sample split $D = (D_1, D_2)$, the split is formed via a uniformly random permutation of the input rows independent of the data values; on replacement neighbors we couple the identical permutation, so the differing row lands in exactly one part.
+
+\begin{definition}[Private PAC Learning and Interior Points]
+Let $\calX$ be a domain and $\calH \subseteq \{0,1\}^{\calX}$ a concept class.
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \emph{Private PAC learning:} A learner $\calA$ takes a labeled multiset $S \in (\calX \times \{0,1\})^n$ and outputs a hypothesis $h : \calX \to \{0,1\}$. It is \emph{proper} if $h \in \calH$ almost surely, and \emph{improper} otherwise. It is an \emph{$(\alpha,\beta)$-accurate, $(\eps,\delta)$-DP realizable PAC learner} for $\calH$ if: (i) $\calA$ is $(\eps,\delta)$-DP under replacement over \emph{all} labeled multisets in $(\calX \times \{0,1\})^n$ (including unrealizable ones), and (ii) for every distribution $\calD$ over $\calX$ and every $h^* \in \calH$, when $S \sim \calD_{h^*}^n$ consists of $n$ i.i.d.\ labeled draws $(x, h^*(x))$, we have $\Pr[\err_{\calD,h^*}(\calA(S)) \le \alpha] \ge 1 - \beta$, where $\err_{\calD,h^*}(h) = \Pr_{x\sim\calD}[h(x) \ne h^*(x)]$.
+  \item \emph{Threshold class:} For $N \ge 1$, the threshold class on $[N] = \{1,\dots,N\}$ is $\calT_N = \{h_a : 0 \le a \le N\}$, where $h_a(x) = \ind[x \le a]$ (retaining both constant functions $h_0 \equiv 0$ and $h_N \equiv 1$).
+  \item \emph{Interior point ($\IP$) problem:} Given a nonempty multiset $D$ over a totally ordered universe $\calX$, an algorithm solves $\IP$ with error $\beta$ if it outputs $z \in \calX$ satisfying $\min(D) \le z \le \max(D)$ with probability at least $1-\beta$.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[VC Dimension and Littlestone Dimension]
+For $\calH \subseteq \{0,1\}^{\calX}$:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item The \emph{VC dimension} $\VC(\calH)$ is the largest $d \ge 0$ for which there exist $x_1,\dots,x_d \in \calX$ such that $\{(h(x_1),\dots,h(x_d)) : h \in \calH\} = \{0,1\}^d$.
+  \item The \emph{Littlestone dimension} $\Ldim(\calH)$ is the largest depth $d \ge 0$ of a complete binary mistake tree whose internal nodes are labeled by instances in $\calX$ with outgoing edges labeled $0$ and $1$, such that every root-to-leaf path is realized by some $h \in \calH$ on its queried instances.
+\end{itemize}
+\end{definition}
+
+Note that $\VC(\calT_N) = 1$ for $N \ge 1$ (the two-point pattern $(0,1)$ on $x < y$ cannot occur) and $\Ldim(\calT_N) = \lfloor \log_2(N+1) \rfloor$ (distinct leaves require distinct thresholds, and any consecutive block of at least $2^h$ threshold indices can be split into two parts of size at least $2^{h-1}$ by a single point query). A nonempty class with $\Ldim(\calH) = 0$ contains exactly one function.
+
+\paragraph{Logarithms and tower notation.}
+Throughout, $\ln$ denotes the natural logarithm, while $\log_2$ is used for tree heights, power-of-$2$ towers, and the iterated logarithm. Define the tower function $T_0 = 1$ and $T_{j+1} = 2^{T_j}$ for $j \ge 0$ (so $T_1 = 2$, $T_2 = 4$, $T_3 = 16$, $T_4 = 65536$). Define $\log_2^* x$ (written $\logstar x$) stopping at $1$: $\logstar x = 0$ for $x \le 1$, and $\logstar x = 1 + \logstar(\log_2 x)$ for $x > 1$. Equivalently, for every integer $N \ge 2$, $k = \logstar N$ if and only if $T_{k-1} < N \le T_k$.
+
+\paragraph{Adaptive composition.}
+We record the exact form of two-step adaptive composition used in Section~\ref{sec:vc1}.
+
+\begin{lemma}[Two-Step Adaptive Composition]
+\label{lem:adapt-comp}
+Suppose $M_1$ is $(\eps_1,\delta_1)$-DP and, for every fixed output $d$ of $M_1$, $M_2(\cdot; d)$ is $(\eps_2,\delta_2)$-DP. Then the adaptive composition
+\[
+  M(D) = \big(M_1(D),\, M_2(D; M_1(D))\big)
+\]
+is $(\eps_1 + \eps_2,\; \delta_2 + e^{\eps_2}\delta_1)$-DP.
+\end{lemma}
+
+\begin{proof}
+Fix neighboring databases $(D, D')$ and a measurable event $E$, and write $E_d = \{u : (d, u) \in E\}$ and $f(d) = \Pr[M_2(D'; d) \in E_d] \in [0,1]$. By privacy of $M_2(\cdot; d)$,
+\[
+  \Pr[M(D) \in E] = \E_{d \sim M_1(D)}\!\big[\Pr[M_2(D; d) \in E_d]\big] \le \delta_2 + e^{\eps_2}\, \E_{d \sim M_1(D)}[f(d)].
+\]
+By the layer-cake identity and privacy of $M_1$,
+\begin{align*}
+  \E_{d \sim M_1(D)}[f(d)] &= \int_0^1 \Pr_{d \sim M_1(D)}[f(d) > \tau]\, d\tau \\
+  &\le \int_0^1 \Big(e^{\eps_1} \Pr_{d \sim M_1(D')}[f(d) > \tau] + \delta_1\Big)\, d\tau = e^{\eps_1}\, \E_{d \sim M_1(D')}[f(d)] + \delta_1.
+\end{align*}
+Multiplying by $e^{\eps_2}$ and adding $\delta_2$ yields $\Pr[M(D) \in E] \le e^{\eps_1 + \eps_2}\Pr[M(D') \in E] + \delta_2 + e^{\eps_2}\delta_1$.
+\end{proof}
+
+\section{Single-Logarithm Upper Bounds for Interior Points and Thresholds}
+\label{sec:upper}
+
+In this section we present our recursive interior point mechanism, prove its utility and privacy by an injective change of variables, and convert it into a proper private threshold learner, proving Theorem~\ref{thm:main-ub}.
+
+\subsection{The Recursive Interior Point Mechanism}
+\label{sec:ip-alg}
+
+Let the public ordered universe have size $M \ge 1$ (identified with $\{1, \dots, M\}$). Let $D \ge 0$ be the number of iterations of the map $M \mapsto 1 + \lceil \log_2 M \rceil$ needed to reach size at most $8$. Fix $0 < \eps \le 1$ and $0 < \beta, \delta < 1$, and set
+\begin{equation}
+\label{eq:ip-params}
+  b = \frac{\eps}{40}, \qquad
+  B = \frac{10^6(D+1)}{\beta \min(\delta, \eps)}, \qquad
+  t = \left\lceil \frac{64 \ln B}{b} \right\rceil, \qquad
+  n_0 = (8D + 2)t.
+\end{equation}
+We analyze the mechanism on all input sizes in the band $\{n_0, n_0 + 1, \dots, n_0 + 4\}$; the privacy guarantee of Algorithm~\ref{alg:ip} holds for all add/remove neighboring pairs whose sizes lie in this band (which suffices directly for the threshold learner and for an all-sizes wrapper; see Proposition~\ref{prop:edge-regimes}).
+
+For a finite multiset $F$ over a totally ordered set, define the interiority score
+\[
+  s_F(z) = \min\!\big(\#\{x \in F : x \le z\},\; \#\{x \in F : x \ge z\}\big).
+\]
+Given a finite indexed list $(z_1, \dots, z_m)$ and a score function $s$, an \emph{exponential draw with parameter $b$ and score $s$} returns index $i \in \{1,\dots,m\}$ with probability proportional to $\exp(b\, s(z_i))$. All random draws are independent except for a single shared threshold noise $R$. Specifically:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Draw one continuous real $R \sim \Lap(1/b)$ (density $\frac{b}{2} e^{-b|r|}$) for the entire run.
+  \item For each non-base level $i \in \{0, \dots, D-1\}$, draw one fresh real $Z_i \sim \Lap(1/b)$ and two independent integer buffer lengths $J_{i,L}, J_{i,R} \in \{0, 1, \dots, 2t\}$ from the symmetric discrete Laplace law
+  \begin{equation}
+  \label{eq:buffer-law}
+    \Pr[J = j] = \frac{e^{-b|j-t|}}{\sum_{k=0}^{2t} e^{-b|k-t|}}, \qquad j \in \{0, 1, \dots, 2t\}.
+  \end{equation}
+\end{itemize}
+All recursive levels use the \emph{same} original parameters $t$ and $b$. The procedure is specified in Algorithm~\ref{alg:ip}.
+
+\begin{algobox}{Recursive Private Interior Point Mechanism $\mathsf{RecIP}(F; M_{\mathrm{cur}}, i)$}{alg:ip}
+\textbf{Global parameters:} $b, t, D$ as in~\eqref{eq:ip-params}; shared threshold noise $R \sim \Lap(1/b)$; per-level noises $Z_i \sim \Lap(1/b)$ and buffers $J_{i,L}, J_{i,R}$ from~\eqref{eq:buffer-law} for $0 \le i < D$.\\
+\textbf{Input:} Multiset $F$ over ordered universe $\{1,\dots,M_{\mathrm{cur}}\}$ at recursion depth $i$ (initially $M_{\mathrm{cur}} = M$, $i = 0$).
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{Base case ($M_{\mathrm{cur}} \le 8$):} Draw an element $z \in \{1,\dots,M_{\mathrm{cur}}\}$ with probability proportional to $\exp(b\, s_F(z))$ and return $z$.
+  \item \textbf{Fixed scoring block + discarded random buffers:}
+  \begin{enumerate}[label=(\alph*), leftmargin=1.5em, itemsep=1pt]
+    \item Sort $F$ in non-decreasing order. Save the first $t$ records as $C_L$, then discard the first $t + J_{i,L}$ records.
+    \item Sort the remaining records in non-increasing order. Save the first $t$ records as $C_R$, then discard the first $t + J_{i,R}$ records.
+    \item Set $C_i = C_L \cup C_R$ (multiset union of size $2t$; buffer records \emph{never} enter $C_i$) and let $A_i$ be the remaining multiset.
+  \end{enumerate}
+  \item \textbf{Binary tree and heavy score:} Place $\{1,\dots,M_{\mathrm{cur}}\}$ in order on the leaves of a complete binary tree of height $H = \lceil \log_2 M_{\mathrm{cur}} \rceil$, appending empty leaves on the right if $M_{\mathrm{cur}} < 2^H$. For each node $v$, let $w(v)$ count the records of $A_i$ in the subtree of $v$. For each internal node $v$, let $q(v) = \min(w(v_L), w(v_R))$ be its smaller-child weight. Set $G_i = \max_v q(v)$ over \emph{all} internal nodes $v$.
+  \item \textbf{Heavy stop:} If $G_i + Z_i \ge \frac{3t}{4} + R$:
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item If $\{v : q(v) > 0\} \ne \emptyset$, draw an internal node $v^*$ from $\{v : q(v) > 0\}$ with probability proportional to $\exp(b\, q(v))$, and return the rightmost leaf of its left child $v^*_L$.
+    \item Otherwise (which occurs only on bad noise), return leaf $1$.
+  \end{itemize}
+  \item \textbf{Heavy path and deterministic top-$2t$ depth deletion:} Otherwise, follow the heavier child from the root to a leaf, breaking ties to the left; denote the resulting path nodes by $v_0, v_1, \dots, v_H$ (root at depth $0$). Assign each record $x \in A_i$ depth $j \in \{0,\dots,H-1\}$ if it branches off the path at $v_j$, and depth $H$ if it lies at leaf $v_H$. Deterministically delete the largest $2t$ depth values (counting multiplicities) to obtain a depth multiset $F_{i+1}$ over $\{0,\dots,H\}$ (universe size $H+1$). Recursively compute $d = \mathsf{RecIP}(F_{i+1}; H+1, i+1)$.
+  \item \textbf{Return lift:} Let $v = v_d$ be the heavy-path node at depth $d$. Form the candidate list consisting of the leftmost leaf of $v$, the rightmost leaf of $v$, and (if $d < H$) the rightmost leaf of $v_L$; clamp each leaf index into $\{1,\dots,M_{\mathrm{cur}}\}$ and retain repetitions. Draw one list index with probability proportional to $\exp(b\, s_{C_i}(\cdot))$ and return its value.
+\end{enumerate}
+\end{algobox}
+
+\begin{lemma}[Recursion Depth and Size Invariant]
+\label{lem:depth-size}
+The recursion depth satisfies $D \le 1 + \logstar M$. Moreover, on any input $F$ of size $|F| \ge n_0 = (8D+2)t$, every non-base level has $|A_i| \ge 4t$ prior to deletion in Step~5, and the base case (if reached) receives at least $2t$ records.
+\end{lemma}
+
+\begin{proof}
+For $M > 8$, we have $1 + \lceil \log_2 M \rceil < M$, so the universe size strictly shrinks until reaching $\le 8$. For the tower bound, recall $T_0 = 1$ and $T_{j+1} = 2^{T_j}$. For any $j \ge 2$ and $M \le 2 T_j$,
+\[
+  1 + \lceil \log_2 M \rceil \le 1 + (1 + T_{j-1}) = 2 + T_{j-1} \le 2 T_{j-1},
+\]
+since $T_{j-1} \ge T_1 = 2$. At $j = 1$, $2 T_1 = 4 \le 8$. If $k = \logstar M$, then $M \le T_k \le 2 T_k$ (for $k \ge 1$), so at most $k - 1$ steps reduce size to $\le 2 T_1 = 4 \le 8$ (and $D = 0 \le 1 + \logstar M$ for $M \le 8$). Thus $D \le 1 + \logstar M$ for all $M \ge 1$.
+
+At each non-base level, Step~2 removes $2t + J_{i,L} + J_{i,R} \le 6t$ records, and Step~5 removes $2t$ records, for a total loss of at most $8t$ records per level. Hence at level $i \le D-1$, $|F_i| \ge (8(D-i)+2)t$, so $|A_i| \ge |F_i| - 6t \ge (8(D-i-1)+4)t \ge 4t$, and at base level $i = D$, $|F_D| \ge 2t$.
+\end{proof}
+
+\subsection{Utility Analysis}
+\label{sec:ip-utility}
+
+To analyze both utility and privacy cleanly, we identify a high-probability set of \emph{good trajectories}. Pre-draw all continuous noises $(R, Z_0,\dots,Z_{D-1})$ and all buffers $(J_{0,L}, J_{0,R}, \dots, J_{D-1,L}, J_{D-1,R})$ in advance, and let the discrete choices be drawn on demand during execution.
+
+\begin{definition}[Good Trajectory]
+\label{def:good-traj}
+An execution trajectory of $\mathsf{RecIP}(F)$ on input $F$ (with $|F| \in \{n_0, \dots, n_0+4\}$) is \emph{good} if:
+\begin{enumerate}[label=(G\arabic*), leftmargin=2.4em, itemsep=1pt]
+  \item $|R| \le t/16$ and $|Z_i| \le t/16$ for all $0 \le i < D$ (including unused levels), and $J_{i,L}, J_{i,R} \notin \{0, 2t\}$ for all $0 \le i < D$;
+  \item if the algorithm executes a heavy stop (Step~4), the selected internal node $v^*$ satisfies $q(v^*) \ge 2$;
+  \item the base draw (Step~1, if reached) and every returning list draw (Step~6, as recursion unwinds) select an element with strictly positive score ($s_{F_D} > 0$ at base, and $s_{C_i} > 0$ at each returning level $i$).
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Utility and Failure Probability]
+\label{lem:ip-utility}
+For every multiset $F$ with $|F| \in \{n_0, \dots, n_0+4\}$:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+  \item Every good trajectory returns an interior point of $F$.
+  \item The probability $p_{\mathrm{bad}}(F)$ that a trajectory fails to be good satisfies $p_{\mathrm{bad}}(F) < B^{-2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (a).} We verify by bottom-up induction that on any good trajectory, the value returned from level $i$ is interior to $F_i$.
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \emph{Base case (Step~1):} By (G3), the returned element $z$ has $s_{F_D}(z) > 0$, meaning $\min(F_D) \le z \le \max(F_D)$.
+  \item \emph{Heavy stop (Step~4):} By (G1), $G_i + Z_i \ge \frac{3t}{4} + R$ implies
+  \[
+    G_i \ge \frac{3t}{4} - \frac{t}{16} - \frac{t}{16} = \frac{5t}{8} \ge 2.
+  \]
+  Hence $\{v : q(v) > 0\}$ is nonempty, and by (G2) the selected node $v^*$ has $q(v^*) \ge 2 > 0$. Thus both $v^*_L$ and $v^*_R$ contain real records of $A_i$. In particular, the rightmost leaf of $v^*_L$ is strictly left of a real leaf (so it is a real universe element, never an appended empty leaf) and lies between a record in $v^*_L$ and a record in $v^*_R$. Therefore it is interior to $A_i \subseteq F_i$.
+  \item \emph{Returning level (Step~6):} By (G3), the chosen candidate $z$ satisfies $s_{C_i}(z) > 0$, so $z$ lies between $\min(C_i)$ and $\max(C_i)$, and since $C_i \subseteq F_i$, $z$ is interior to $F_i$.
+\end{itemize}
+This already establishes Part~(a); for Part~(b) we also need to verify that whenever the recursive return $d$ is interior to $F_{i+1}$, at least one element of the candidate list in Step~6 is interior to $A_i$ (and hence scores at least $t$ on $C_i$). Suppose $d$ is interior to $F_{i+1}$ and let $v = v_d$ be the heavy-path node at depth $d$. Since Step~5 deleted $2t$ depths and at least one retained depth in $F_{i+1}$ is at least $d$, the subtree of $v$ contains at least $2t + 1$ records of $A_i$.
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If any record of $A_i$ lies outside $v$, then either there is a record strictly left of $v$ (in which case the leftmost leaf of $v$ is real and interior to $A_i$, since $v$ is nonempty) or a record strictly right of $v$ (in which case the rightmost leaf of $v$ is strictly left of that record, hence real, not clamped, and interior to $A_i$).
+  \item If all records of $A_i$ lie inside $v$, then every record of $A_i$ has depth $\ge d$. Because $d$ is interior to $F_{i+1}$, the minimum retained depth is $d$, so some record has depth exactly $d$. If $d = H$ (a leaf), that leaf itself equals every record of $A_i$ and is real and interior. If $d < H$, some record leaves the heavy path at $v_d$ (i.e., enters the lighter child of $v_d$), so the heavier child is also nonempty; hence both children of $v_d$ contain records of $A_i$, making the rightmost leaf of $v_{d,L}$ real and interior to $A_i$.
+\end{itemize}
+In all cases, at least one candidate in the list is interior to $A_i$. Since every record of $C_L$ is $\le \min(A_i)$ and every record of $C_R$ is $\ge \max(A_i)$ with $|C_L| = |C_R| = t$, every element interior to $A_i$ satisfies $s_{C_i}(z) \ge t$.
+
+\emph{Part (b).} We union-bound the probability of the \emph{first} violation among (G1)--(G3) in the order of execution:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \emph{Violation of (G1):} Each of the $D+1$ Laplace noises has $\Pr[|X| > t/16] = e^{-bt/16}$. Each of the $2D$ buffers has normalizer $\sum_{k=0}^{2t} e^{-b|k-t|} \ge 1$ (from $k=t$), so $\Pr[J \in \{0, 2t\}] \le 2 e^{-bt}$. Total: $(D+1)e^{-bt/16} + 4D e^{-bt}$.
+  \item \emph{Violation of (G2) given (G1):} At a heavy stop under (G1), we saw $G_i \ge 5t/8$, so the maximum score node contributes at least $e^{5bt/8}$ to the normalizer. How many internal nodes can have $q(v) > 0$? Restricting the binary tree to the occupied leaves of $A_i$ and contracting degree-$1$ internal paths yields a nonempty full binary tree whose internal nodes are precisely the nodes with $q(v) > 0$. By edge counting, a nonempty full binary tree with $m_{\mathrm{occ}} \le |A_i|$ leaves has $m_{\mathrm{occ}} - 1 \le |A_i| - 1 < n_0 + 4$ internal nodes. Therefore, the probability of choosing a node with $q(v) = 1$ is at most
+  \[
+    \frac{(n_0 + 4)\, e^b}{e^{5bt/8}} = (n_0 + 4)\, e^{b(1 - 5t/8)}.
+  \]
+  \item \emph{Violation of (G3) given (G1) and prior success:} At the base case (if reached), $|F_D| \ge 2t$, so a median of $F_D$ has score $s_{F_D} \ge t$, while at most $8$ universe elements have score $0$; failure probability is at most $8 e^{-bt}$. At each returning level $i \in \{0,\dots,D-1\}$, conditioned on (G1) and on the recursive call returning an interior depth (which holds whenever no prior failure occurred), we proved above that the candidate list (of size at most $3$) contains an element of score $s_{C_i} \ge t$; hence the probability of drawing a zero-score candidate is at most $3 e^{-bt}$.
+\end{enumerate}
+Summing over the first failure gives
+\begin{equation}
+\label{eq:pbad}
+  p_{\mathrm{bad}}(F) \le (D+1) e^{-bt/16} + 4D e^{-bt} + (n_0 + 4) e^{b(1 - 5t/8)} + (8 + 3D) e^{-bt}.
+\end{equation}
+We verify numerically that this is strictly less than $B^{-2}$. From~\eqref{eq:ip-params} and $0 < \eps \le 1$, $0 < \beta,\delta < 1$, we have $B \ge 10^6(D+1) \ge 10^6$, $D+1 \le B$, $1/b = 40/\eps \le B$, and $bt \ge 64 \ln B$. Hence $t \le 1 + 64 B \ln B \le 65 B^2$, $n_0 + 4 = (8D+2)t + 4 \le 520 B^3 + 4 \le 700 B^3$, and $e^b \le e^{1/40} < 2$. Substituting $e^{-bt/16} \le B^{-4}$, $e^{-5bt/8} \le B^{-40}$, and $e^{-bt} \le B^{-64}$ into~\eqref{eq:pbad} yields
+\[
+  p_{\mathrm{bad}}(F) \le B^{-3} + 4 B^{-63} + 1400 B^{-37} + 8 B^{-63} < B^{-2},
+\]
+since $B \ge 10^6$. Notice that this proof uses a direct union bound without conditioning privacy on utility.
+\end{proof}
+
+\subsection{Privacy by an Injective Change of Variables}
+\label{sec:ip-privacy}
+
+We establish privacy for every ordered pair $(F, F')$ of add/remove neighbors with $|F|, |F'| \in \{n_0, \dots, n_0 + 4\}$, covering both directions ($|F'| = |F| + 1$ and $|F'| = |F| - 1$). We begin with two elementary structural lemmas.
+
+\begin{lemma}[Fixed Scoring Block with Discarded Buffer]
+\label{lem:buffer-sync}
+Let $F, F'$ be add/remove neighboring multisets of size at least $3t$ over a totally ordered set, sorted in the same direction (either both non-decreasing or both non-increasing), and denote by $F[:t]$ the length-$t$ prefix. Break ties in the larger multiset by placing the extra element after all identical copies. Let $J \in \{1, \dots, 2t-1\}$ be a buffer length for $F$, and define the coupled buffer $J'$ for $F'$ as follows:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{Case 1 ($F[:t] = F'[:t]$):} Set $J' = J$. Then the scoring blocks are identical, the density ratio is $1$, and the remainders after discarding $t + J$ records are still add/remove neighbors (with the same size relation $|F'| - |F|$).
+  \item \emph{Case 2 ($F[:t] \ne F'[:t]$):} Set $J' = J + (|F'| - |F|) \in \{0, \dots, 2t\}$. Then the remainders after discarding $t + J$ (resp.\ $t + J'$) records are \emph{identically equal}, the scoring blocks $F[:t]$ and $F'[:t]$ differ by at most one substitution, and the buffer probability ratio satisfies $\Pr[J] / \Pr[J'] \le e^b$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Suppose without loss of generality that $F' = F \cup \{x^*\}$ (the reverse direction is symmetric by exchanging the roles of $F$ and $F'$). Let $r^*$ be the $1$-based rank of the extra copy $x^*$ in sorted $F'$, placed after all copies equal to $x^*$.
+
+If $r^* > t$, then the first $t$ elements of $F'$ agree identically with $F[:t]$. With $J' = J$: if $r^* > t + J$, the extra record $x^*$ survives into the remainder of $F'$, so the remainders differ by inserting $x^*$; if $t < r^* \le t + J$, $x^*$ is discarded inside the buffer of $F'$, which pushes the $(t+J)$-th element of $F$ (which was discarded in $F$) into the remainder of $F'$ as the single extra element. In both subcases, the remainders are add/remove neighbors with $|A'| = |A| + 1$.
+
+If $r^* \le t$, then $F'[:t]$ is obtained from $F[:t]$ by inserting $x^*$ and dropping the $t$-th element of $F$, i.e., a single substitution. Moreover, setting $J' = J + 1$ discards $t + J + 1$ elements from $F'$, which removes $x^*$ together with the exact same first $t + J$ elements of $F$. Thus the two remainders are identically equal. Since $J \in \{1, \dots, 2t-1\}$, $J' \in \{0, \dots, 2t\}$ is valid, and by~\eqref{eq:buffer-law}, $\big||J - t| - |J' - t|\big| \le 1$, so $\Pr[J]/\Pr[J'] \le e^b$.
+\end{proof}
+
+\begin{lemma}[Depth Stability under Deterministic Top-$2t$ Deletion]
+\label{lem:depth-stab}
+Let $A, A'$ be add/remove neighboring multisets of size at least $4t$ over $\{1,\dots,M_{\mathrm{cur}}\}$, and suppose the heavy-node maxima satisfy $G(A) < t$ and $G(A') < t$. Let $F_{\mathrm{next}}$ and $F'_{\mathrm{next}}$ be the depth multisets over $\{0,\dots,H\}$ obtained in Step~5 of Algorithm~\ref{alg:ip} after deleting the largest $2t$ depths from $A$ and $A'$, respectively. Then:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+  \item $F_{\mathrm{next}}$ and $F'_{\mathrm{next}}$ are add/remove neighbors (with $|F'_{\mathrm{next}}| - |F_{\mathrm{next}}| = |A'| - |A|$).
+  \item Every depth $d \in \{0,\dots,H\}$ that is interior to $F_{\mathrm{next}}$ satisfies $v_d(A) = v_d(A')$ (i.e., the heavy paths of $A$ and $A'$ agree at depth $d$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Without loss of generality, let $A' = A \cup \{x^*\}$ (the symmetric case $A = A' \cup \{x^*\}$ follows by relabeling; Part~(b) is verified for whichever side is the source).
+
+If the heavy paths of $A$ and $A'$ never diverge, every record of $A$ receives the identical depth in both trees, and $x^*$ contributes one extra depth value; deleting the largest $2t$ values from two add/remove neighboring multisets preserves add/remove adjacency, and Part~(b) is immediate.
+
+Otherwise, let $u$ be the first (shallowest) node where the heavy paths of $A$ and $A'$ diverge, and let $d_0 < H$ be the depth of $u$. Let $w_L, w_R$ be the weights of $u_L, u_R$ in $A$, and $w'_L, w'_R$ in $A'$. Recall that ties break to the left. There are two cases for how inserting $x^*$ flips the choice at $u$:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item \emph{$A$ goes left and $A'$ goes right:} This requires $w_L \ge w_R$ and $w'_L < w'_R$. Since inserting $x^*$ changes at most one child weight by $1$, we must have $x^* \in u_R$ and $w_L = w_R$. Because $G(A) < t$, $q_A(u) = w_L \le t - 1$, so the total weight of $u$ in $A'$ is $w_{A'}(u) = 2 w_L + 1 \le 2t - 1$.
+  \item \emph{$A$ goes right and $A'$ goes left:} This requires $w_L < w_R$ and $w'_L \ge w'_R$. Thus $x^* \in u_L$ and $w_R = w_L + 1$, giving $w'_L = w'_R = w_R$. Because $G(A') < t$, $q_{A'}(u) = w_R \le t - 1$, so $w_{A'}(u) = 2 w_R \le 2t - 2$.
+\end{itemize}
+In both cases, the entire divergent subtree under $u$ has total weight strictly less than $2t$ in \emph{both} $A$ and $A'$. Every record inside $u$ receives a depth $\ge d_0$, whereas every record outside $u$ branches off the common prefix $v_0, \dots, v_{d_0 - 1}$ and therefore receives the \emph{exact same} depth $< d_0$ in both $A$ and $A'$.
+
+Because fewer than $2t$ records have depth $\ge d_0$ on each side, \emph{all} records in $u$ are among the $2t$ largest depths deleted in Step~5 on both $A$ and $A'$. Formally, replacing every depth $\ge d_0$ by $d_0$ on both sides leaves $F_{\mathrm{next}}$ and $F'_{\mathrm{next}}$ completely unchanged (all replaced values are still strictly larger than all depths $< d_0$ and remain among the deleted top $2t$). After this replacement, the full depth multisets of $A$ and $A'$ differ solely by the single extra copy of $d_0$ from $x^*$. Deleting the largest $2t$ values from two add/remove neighboring lists preserves add/remove adjacency, proving Part~(a).
+
+For Part~(b), notice that any depth $d$ interior to $F_{\mathrm{next}}$ satisfies $\max(F_{\mathrm{next}}) \ge d$, so at least $2t + 1$ records of the source database (the $2t$ deleted records plus at least one retained record) have depth $\ge d$, meaning the source node at depth $d$ has weight at least $2t + 1$. Since the divergent node $u$ has weight $< 2t$ on both $A$ and $A'$, we must have $d < d_0$, so the two heavy paths coincide at depth $d$.
+\end{proof}
+
+We now assemble the complete privacy proof of Algorithm~\ref{alg:ip}.
+
+\begin{theorem}[Privacy of $\mathsf{RecIP}$]
+\label{thm:ip-privacy}
+For every ordered pair $(F, F')$ of add/remove neighboring multisets over $\{1,\dots,M\}$ with $|F|, |F'| \in \{n_0, \dots, n_0 + 4\}$, and every subset $E \subseteq \{1,\dots,M\}$,
+\[
+  \Pr[\mathsf{RecIP}(F) \in E] \le e^{9b} \Pr[\mathsf{RecIP}(F') \in E] + B^{-2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix add/remove neighbors $X = F$ (source) and $Y = F'$ (target) with $|X|, |Y| \in \{n_0, \dots, n_0+4\}$. Represent the randomness of a run by a trajectory
+\[
+  \omega = \big(R,\; Z_0, \dots, Z_{D-1},\; J_{0,L}, J_{0,R}, \dots, J_{D-1,L}, J_{D-1,R},\; \mathbf{c}\big),
+\]
+where $R, Z_i \in \R$ are the pre-drawn continuous Laplace noises, $J_{i,L}, J_{i,R} \in \{0,\dots,2t\}$ are the pre-drawn integer buffers, and $\mathbf{c}$ records the sequence of discrete choices made during execution:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item if the algorithm stops at a heavy level $\ell \in \{0,\dots,D-1\}$, $c_{\mathrm{stop}}$ is the \emph{absolute tree address} of the chosen internal node $v^*$ (independent of which other nodes are eligible);
+  \item if the algorithm reaches the base level $\ell = D$, $c_{\mathrm{stop}} \in \{1,\dots,M_D\}$ is the chosen base element;
+  \item for each returning level $i \in \{0, \dots, \ell-1\}$, $c_i \in \{1, 2, 3\}$ is the list index drawn in Step~6.
+\end{itemize}
+Let $\Omega_{\mathrm{good}}(X)$ be the set of good source trajectories (Definition~\ref{def:good-traj}). We define a deterministic map $\Phi : \Omega_{\mathrm{good}}(X) \to \Omega(Y)$, $\omega \mapsto \omega' = (R', \mathbf{Z}', \mathbf{J}', \mathbf{c}')$, as follows:
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{Buffers ($\mathbf{J}'$):} Simulate $X$ and $Y$ top-down from level $i = 0$ up to the stopping level $\ell \in \{0,\dots,D\}$ of $X$ on $\omega$. While the current sub-databases remain unequal, apply Lemma~\ref{lem:buffer-sync} at each left cut and right cut in chronological order. Once a cut achieves equality (synchronization), copy all subsequent buffers (including all buffers at unused levels $i > \ell$ or $i \ge \ell$) identically: $J'_{i,s} = J_{i,s}$.
+  \item \textbf{Continuous noises ($R', \mathbf{Z}'$):} Set $R' = R + 1$. If $\ell < D$ (a heavy stop), set $Z'_\ell = Z_\ell + 2$ and $Z'_i = Z_i$ for all $i \ne \ell$. If $\ell = D$ (base stop), set $Z'_i = Z_i$ for all $0 \le i < D$.
+  \item \textbf{Discrete choices ($\mathbf{c}'$):} Copy every discrete choice identically: $\mathbf{c}' = \mathbf{c}$.
+\end{enumerate}
+
+We verify four properties of $\Phi$ on $\Omega_{\mathrm{good}}(X)$:
+
+\medskip
+\noindent\textbf{1. Well-definedness, stopping-level invariance, and output equality.}
+We check by induction on $i = 0, 1, \dots, \ell$ that prior to Step~4 at level $i$, the remainders $(A_i, A'_i)$ are either identically equal (if already synchronized) or add/remove neighbors, and that $Y$ on $\omega'$ makes the exact same continuation/stopping decision as $X$ on $\omega$ at every level $i \le \ell$.
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item At level $i$, if $F_i = F'_i$ then copying buffers preserves $C_i = C'_i$ and $A_i = A'_i$. If $F_i, F'_i$ are add/remove neighbors, Lemma~\ref{lem:buffer-sync} (valid since $J_{i,L}, J_{i,R} \notin \{0, 2t\}$ by (G1)) ensures $(A_i, A'_i)$ are either equal or add/remove neighbors, and at most one scoring block $C_i$ over the entire run can ever differ from $C'_i$ (by at most one substitution, right at synchronization).
+  \item Because every smaller-child count $q(v)$ has add/remove sensitivity at most $1$, the maximum $G_i = \max_v q(v)$ satisfies $|G_i(A'_i) - G_i(A_i)| \le 1$.
+  \item For every continuation level $i < \ell$, $X$ satisfies $G_i(A_i) + Z_i < \frac{3t}{4} + R$, so
+  \[
+    G_i(A'_i) + Z'_i \le G_i(A_i) + 1 + Z_i < \frac{3t}{4} + (R + 1) = \frac{3t}{4} + R'.
+  \]
+  Thus $Y$ also continues at level $i$. Moreover, by (G1), $G_i(A_i) < \frac{3t}{4} + \frac{t}{16} + \frac{t}{16} = \frac{7t}{8}$, hence $G_i(A'_i) \le G_i(A_i) + 1 < t$ (as $t \ge 64 \ln(10^6) > 8$). Therefore Lemma~\ref{lem:depth-stab}(a) guarantees that $F_{i+1}, F'_{i+1}$ remain add/remove neighbors (or equal if already synchronized), closing the induction.
+  \item If $\ell < D$, $X$ stops at $\ell$ with $G_\ell(A_\ell) + Z_\ell \ge \frac{3t}{4} + R$, so
+  \[
+    G_\ell(A'_\ell) + Z'_\ell \ge G_\ell(A_\ell) - 1 + Z_\ell + 2 \ge \frac{3t}{4} + (R + 1) = \frac{3t}{4} + R'.
+  \]
+  Thus $Y$ also stops at level $\ell$!
+\end{itemize}
+Next we verify that all copied discrete choices $\mathbf{c}' = \mathbf{c}$ are valid on $Y$ and produce the \emph{exact same final output}:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $\ell < D$ (heavy stop), by (G2) the chosen node $v^*$ has $q_{A_\ell}(v^*) \ge 2$, so $q_{A'_\ell}(v^*) \ge 1 > 0$. Thus $v^*$ is eligible on $Y$ and outputs the same rightmost leaf of $v^*_L$.
+  \item If $\ell = D$ (base stop), both runs share the same universe $\{1,\dots,M_D\}$, so $c_{\mathrm{stop}}$ is valid and outputs the same element.
+  \item On every returning level $i = \ell - 1, \dots, 0$, by bottom-up induction both runs receive the same recursive depth $d$ from level $i+1$. Since $\omega \in \Omega_{\mathrm{good}}(X)$, Lemma~\ref{lem:ip-utility}(a) guarantees that $d$ is interior to $F_{i+1}$. By Lemma~\ref{lem:depth-stab}(b) (or trivially if synchronized), the heavy-path nodes coincide: $v_d(A_i) = v_d(A'_i)$. Hence the clamped candidate lists in Step~6 are \emph{identically equal} on $X$ and $Y$ (even if $\omega'$ is outside $\Omega_{\mathrm{good}}(Y)$), so copying list index $c_i$ is valid and produces the identical returned value at every level, including the final output.
+\end{itemize}
+
+\medskip
+\noindent\textbf{2. Global injectivity and unit Jacobian.}
+Fix the ordered pair $(X, Y)$. Given any image $\omega' = \Phi(\omega)$, we uniquely reconstruct $\omega$ as follows:
+\begin{enumerate}[leftmargin=1.8em, itemsep=1pt]
+  \item Execute $Y$ on $\omega'$ to read off its stopping level $\ell \in \{0,\dots,D\}$. Because $\Phi$ preserves $\ell$, we immediately recover $R = R' - 1$, $Z_\ell = Z'_\ell - 2$ (if $\ell < D$), and $Z_i = Z'_i$ for all other $i$.
+  \item Reconstruct the buffers chronologically from $i = 0$ to $\ell$: immediately prior to each cut $(i, s) \in \{0,\dots,\ell-1\} \times \{L, R\}$, by induction we know both current sorted multisets $(F, F')$ and therefore know whether $F[:t] = F'[:t]$ (so $J_{i,s} = J'_{i,s}$) or $F[:t] \ne F'[:t]$ (so $J_{i,s} = J'_{i,s} - (|F'| - |F|)$), and whether synchronization has already occurred. All unused buffers are simply copied: $J_{i,s} = J'_{i,s}$.
+  \item Recover $\mathbf{c} = \mathbf{c}'$.
+\end{enumerate}
+Thus $\Phi$ is injective on $\Omega_{\mathrm{good}}(X)$. Moreover, for each fixed tuple $(\mathbf{j}, \ell, \mathbf{c})$, the restriction of $\Phi$ to the continuous coordinates $(R, Z_0,\dots,Z_{D-1})$ is a constant translation, hence has unit Jacobian determinant.
+
+\medskip
+\noindent\textbf{3. Pointwise density-ratio bound.}
+Fix $\omega \in \Omega_{\mathrm{good}}(X)$ and let $\omega' = \Phi(\omega)$. We bound the ratio $p_X(\omega) / p_Y(\omega')$ factor by factor:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \emph{Continuous noises:} $R$ shifts by $1$ (ratio $\le e^b$) and at most one $Z_\ell$ shifts by $2$ (ratio $\le e^{2b}$), giving total continuous density ratio at most $e^{3b}$.
+  \item \emph{Buffers:} At most one buffer over the entire run is shifted (by $\pm 1$ at synchronization), contributing a factor at most $e^b$ by Lemma~\ref{lem:buffer-sync}.
+  \item \emph{Returning Step~6 draws:} For every returning level $i$, the candidate lists are identical, and $C_i \ne C'_i$ for \emph{at most one} level $i_0$ (the unique synchronization level). At $i_0$, $C_{i_0}$ and $C'_{i_0}$ differ by at most one substitution, so $|s_{C_{i_0}}(z) - s_{C'_{i_0}}(z)| \le 1$ for every $z$. For any common finite list with scores differing pointwise by at most $1$, comparing numerator ($e^{b s} / e^{b s'} \le e^b$) and normalizer ($\sum e^{b s'} / \sum e^{b s} \le e^b$) gives a probability ratio of at most $e^{2b}$. All other returning levels have ratio $1$.
+  \item \emph{Stopping draw ($c_{\mathrm{stop}}$):} Either $\ell = D$ (base stop) or $\ell < D$ (heavy stop); these are mutually exclusive.
+  \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item If $\ell = D$, $F_D$ and $F'_D$ are add/remove neighbors (or equal), so $|s_{F_D}(z) - s_{F'_D}(z)| \le 1$ on the common universe $\{1,\dots,M_D\}$, giving ratio at most $e^{2b}$.
+    \item If $\ell < D$, let $W = \sum_{v : q_X(v) > 0} e^{b q_X(v)}$ and $W' = \sum_{v : q_Y(v) > 0} e^{b q_Y(v)}$. Every node with $q_X(v) > 0$ satisfies $q_Y(v) \le q_X(v) + 1$, while every node with $q_X(v) = 0$ and $q_Y(v) > 0$ has $q_Y(v) = 1$, and there are at most $|A'_\ell| - 1 < n_0 + 4$ nodes with $q_Y(v) > 0$. Therefore,
+    \[
+      W' \le e^b W + (n_0 + 4) e^b.
+    \]
+    Since $\omega \in \Omega_{\mathrm{good}}(X)$, we have $G_\ell(A_\ell) \ge 5t/8$, so $W \ge e^{5bt/8}$. As verified in the proof of Lemma~\ref{lem:ip-utility},
+    \[
+      \frac{(n_0 + 4) e^b}{W} \le (n_0 + 4) e^{b(1 - 5t/8)} < B^{-2} \le b,
+    \]
+    where the last inequality holds because $B \ge 10^6/\eps \implies B^{-2} \le 10^{-12}\eps^2 \le \eps/40 = b$. Using $e^{2b} - e^b = e^b(e^b - 1) \ge b$, we obtain $W'/W \le e^b + b \le e^{2b}$. Combined with $e^{b q_X(v^*)} / e^{b q_Y(v^*)} \le e^b$, the heavy-draw probability ratio is at most $e^{3b}$.
+  \end{itemize}
+\end{itemize}
+Multiplying all factors gives $p_X(\omega) / p_Y(\Phi(\omega)) \le e^{(3 + 1 + 2 + 3)b} = e^{9b}$ (in fact, if synchronization occurs before level $\ell$ then $A_\ell = A'_\ell$ and the stopping draw has ratio $1$, so the sharp exponent is $7b$; $9b$ is valid and conservative).
+
+\medskip
+\noindent\textbf{4. Integration.}
+For any output event $E \subseteq \{1,\dots,M\}$, let $\Omega_E(X) = \{\omega : \text{output}_X(\omega) \in E\}$. By Lemma~\ref{lem:ip-utility}(b), injectivity of $\Phi$ with unit Jacobian, and output preservation ($\Phi(\Omega_{\mathrm{good}}(X) \cap \Omega_E(X)) \subseteq \Omega_E(Y)$),
+\begin{align*}
+  \Pr[\mathsf{RecIP}(X) \in E]
+  &\le \Pr[\Omega_{\mathrm{good}}(X) \cap \Omega_E(X)] + p_{\mathrm{bad}}(X) \\
+  &\le e^{9b} \Pr[\Phi(\Omega_{\mathrm{good}}(X) \cap \Omega_E(X))] + B^{-2} \\
+  &\le e^{9b} \Pr[\mathsf{RecIP}(Y) \in E] + B^{-2}. \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{PAC Conversion for Proper Thresholds and Edge Regimes}
+\label{sec:pac-conv}
+
+We now convert Algorithm~\ref{alg:ip} into a proper private threshold learner over $[N]$ (Algorithm~\ref{alg:thresh}).
+
+\begin{algobox}{Proper Private Threshold Learner on $[N]$}{alg:thresh}
+\textbf{Parameters:} $0 < \eps \le 1$, $0 < \alpha, \beta, \delta < 1$. Set $M = N + 1$ (universe $\{0, 1, \dots, N\}$), let $D, b, B, t, n_0$ be given by~\eqref{eq:ip-params}, set $r = n_0 / 2$ (an integer since $n_0 = (8D+2)t$), and draw sample size
+\[
+  n = \left\lceil \frac{8r + 16\ln(4/\beta)}{\alpha} \right\rceil.
+\]
+\textbf{Input:} Labeled multiset $S = \{(x_i, y_i)\}_{i=1}^n \in ([N] \times \{0,1\})^n$.
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item Collect all positive instances $\{x_i : y_i = 1\}$, append $r$ dummy copies of $0$, and select the $r$ largest elements to form $P_+$.
+  \item Collect all shifted negative instances $\{x_i - 1 : y_i = 0\}$, append $r$ dummy copies of $N$, and select the $r$ smallest elements to form $P_-$.
+  \item Form the multiset $F = P_+ \cup P_-$ of size $2r = n_0$ over $\{0, 1, \dots, N\}$.
+  \item Run $a = \mathsf{RecIP}(F; N+1, 0)$ and output the proper threshold $h_a(x) = \ind[x \le a]$.
+\end{enumerate}
+\end{algobox}
+
+\begin{theorem}[Proof of Theorem~\ref{thm:main-ub}]
+\label{thm:thresh-ub}
+Algorithm~\ref{alg:thresh} is a proper $(\eps,\delta)$-DP realizable PAC learner for $\calT_N$ with sample complexity
+\[
+  n = O\!\left(\frac{1 + \logstar N}{\alpha\eps}\log\!\frac{10^6(1 + \logstar N)}{\beta \min(\delta,\eps)}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Sample complexity.} By Lemma~\ref{lem:depth-size}, $D \le 1 + \logstar(N+1) = O(1 + \logstar N)$, so $r = n_0/2 = (4D+1)t = O\!\left(\frac{1+\logstar N}{\eps}\log\frac{10^6(1+\logstar N)}{\beta\min(\delta,\eps)}\right)$, yielding the stated bound on $n$.
+
+\emph{Privacy.} Let $S, S' \in ([N] \times \{0,1\})^n$ be arbitrary replacement neighbors (possibly unrealizable). Substituting one labeled point changes the positive multiset by at most one insertion or deletion (or substitution), so the multiset $P_+$ of the $r$ largest elements changes by at most one substitution; likewise $P_-$ changes by at most one substitution. Thus $F = P_+ \cup P_-$ and $F' = P'_+ \cup P'_-$ both have size $n_0$ and differ by at most $2$ substitutions. Connecting $F$ to $F'$ by performing insertions before deletions yields a chain of at most $4$ add/remove steps whose intermediate sizes all lie in $\{n_0, n_0+1, n_0+2\} \subseteq \{n_0, \dots, n_0+4\}$. Iterating Theorem~\ref{thm:ip-privacy} four times gives
+\begin{align*}
+  \Pr[\mathsf{RecIP}(F) \in E]
+  &\le e^{36b} \Pr[\mathsf{RecIP}(F') \in E] + \big(1 + e^{9b} + e^{18b} + e^{27b}\big) B^{-2} \\
+  &\le e^{\eps} \Pr[\mathsf{RecIP}(F') \in E] + 4 e^{36b} B^{-2},
+\end{align*}
+since $36b = \frac{9}{10}\eps \le \eps$. Finally, $4 e^{36b} B^{-2} \le 4 e^{0.9} \cdot 10^{-12} \delta^2 < \delta$, proving $(\eps,\delta)$-DP.
+
+\emph{Utility.} Suppose $S \sim \calD_{h_{a^*}}^n$ for some target threshold $h_{a^*} \in \calT_N$. Call the positive side \emph{heavy} if $\Pr_{x \sim \calD}[x \le a^*] > \alpha$, and in that case let $I_+ = [u_+, a^*]$ be the shortest interval ending at $a^*$ with $\calD(I_+) > \alpha$. Similarly, call the negative side \emph{heavy} if $\Pr_{x \sim \calD}[x > a^*] > \alpha$, and let $I_- = [a^*+1, u_-]$ be the shortest interval starting at $a^*+1$ with $\calD(I_-) > \alpha$.
+
+For a heavy interval $I \in \{I_+, I_-\}$, the count $X$ of samples landing in $I$ is $\Bin(n, q)$ with mean $\mu = nq > n\alpha \ge 8r + 16\ln(4/\beta)$. By a standard Chernoff bound,
+\begin{equation}
+\label{eq:chernoff}
+  \Pr[X \le \mu/2] \le e^{\mu/2}\, \E[e^{-X}] = e^{\mu/2}(1 - q(1 - e^{-1}))^n \le e^{-(1/2 - e^{-1})\mu} \le e^{-\mu/8},
+\end{equation}
+using $1/2 - e^{-1} > 0.132 > 1/8$. Since $\mu/2 \ge 4r \ge r$ and $\mu/8 \ge 2\ln(4/\beta) > \ln(4/\beta)$, each heavy interval contains at least $r$ samples except with probability at most $\beta/4$. By a union bound, both (at most two) heavy intervals contain at least $r$ samples except with probability at most $\beta/2$.
+
+Condition on this event and on $\mathsf{RecIP}(F)$ succeeding (which fails with probability at most $B^{-2} < \beta/2$ by Lemma~\ref{lem:ip-utility}). On realizable data, every $x \in P_+$ satisfies $x \le a^*$ and every $x - 1 \in P_-$ satisfies $x - 1 \ge a^*$. Let $a \in [\min(F), \max(F)]$ be the returned threshold:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $a < a^*$, then $h_a$ errs only on $(a, a^*]$. If the positive side is not heavy, $\err(h_a) \le \calD([1, a^*]) \le \alpha$. If it is heavy, $I_+$ contains at least $r$ samples, so every element of $P_+$ is at least $u_+$, giving $a \ge \min(F) \ge u_+$. Because $I_+ = [u_+, a^*]$ is the \emph{shortest} interval ending at $a^*$ of mass $> \alpha$, the strictly shorter interval $(a, a^*] \subseteq (u_+, a^*]$ has mass at most $\alpha$.
+  \item If $a > a^*$, then $h_a$ errs only on $[a^*+1, a]$. If the negative side is not heavy, $\err(h_a) \le \alpha$. If it is heavy, $I_-$ contains at least $r$ samples, so every shifted negative in $P_-$ is at most $u_- - 1$, giving $a \le \max(F) \le u_- - 1$. Thus $[a^*+1, a] \subseteq [a^*+1, u_- - 1]$ is strictly shorter than $I_-$, hence has mass at most $\alpha$.
+\end{itemize}
+Therefore $\err_{\calD, h_{a^*}}(h_a) \le \alpha$ outside total failure probability at most $\beta/2 + B^{-2} < \beta$.
+\end{proof}
+
+We also record the elementary wrapper for all-sizes IP and two classic edge regimes showing why a $\Theta(k\log k)$ rate cannot hold uniformly across all $\delta$ regimes.
+
+\begin{proposition}[All-Sizes IP Wrapper and Edge Regimes]
+\label{prop:edge-regimes}
+\leavevmode
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
+  \item \emph{(All-sizes IP.)} To obtain an add/remove $(\eps,\delta)$-DP interior point mechanism over \emph{all} input sizes with utility at a public target size $n_0$ (as in~\eqref{eq:ip-params} with $b = \eps/20$), augment any input $F$ with $n_0$ copies of the public maximum $M$ and run $\mathsf{RecIP}$ on the $n_0$ smallest elements. This agrees identically with $F$ whenever $|F| = n_0$, and any add/remove change to $F$ alters the selected length-$n_0$ multiset by at most one substitution (two in-band add/remove steps), giving $(18b, 4B^{-2})$-DP $\le (\eps,\delta)$-DP across all sizes.
+  \item \emph{(Large slack: subsampling.)} For any $\delta > 0$, drawing a uniform subset of $s = \lceil \ln(1/\beta)/\alpha \rceil$ rows from a sample of size $n = \lceil s/\delta \rceil = O(\frac{1+\ln(1/\beta)}{\alpha\delta})$ and returning the largest positive (or $0$ if none) is $(0,\delta)$-DP (by coupling the chosen indices, any given row is inspected with probability at most $s/n \le \delta$) and $(\alpha,\beta)$-accurate (the shortest $> \alpha$-mass positive suffix is missed with probability at most $(1-\alpha)^s \le \beta$).
+  \item \emph{(Pure privacy: $\delta = 0$.)} Sampling a threshold $a \in \{0,\dots,N\}$ with weight $\exp(-\frac{\eps}{2}\, \mathrm{err}_S(h_a))$, where $\mathrm{err}_S(h_a) = \#\{(x,y)\in S : h_a(x) \ne y\}$, is $(\eps,0)$-DP and $(\alpha,\beta)$-accurate for $n \ge \frac{\ln((N+1)/\beta)}{\alpha(1 - e^{-\eps/2})} = O(\frac{\log(N/\beta)}{\alpha\eps})$, since each cut of population error $> \alpha$ has expected weight at most $\exp(-n\alpha(1 - e^{-\eps/2}))$ while $a^*$ has weight $1$.
+\end{enumerate}
+\end{proposition}
+
+\section{Tight \texorpdfstring{$\Omega(k \log k)$}{Omega(k log k)} Lower Bounds and Output-Law Obstruction}
+\label{sec:lower}
+
+We now prove Theorems~\ref{thm:main-lb} and~\ref{thm:main-ip-lb}. For any probability distribution $Q$ over Boolean functions $\{0,1\}^{[N]}$, define the disagreement pseudometric
+\[
+  d_Q(x, y) = Q\{h : h(x) \ne h(y)\}.
+\]
+A subset $W \subseteq [N]$ is \emph{$\eta$-separated under $Q$} if $d_Q(x, y) \ge \eta$ for all distinct $x, y \in W$.
+
+\subsection{Explicit Constructive Ramsey Bound}
+\label{sec:ramsey}
+
+To track exact tower heights without hidden asymptotic constants, we use an explicit elementary bound for hypergraph Ramsey numbers.
+
+\begin{lemma}[Explicit Hypergraph Ramsey Tower]
+\label{lem:ramsey}
+For integers $c_0 \ge 2$ and $s \ge j \ge 1$, define recursively
+\[
+  R_1(s; c_0) = c_0 s + 1, \qquad
+  R_j(s; c_0) = (r + 1)\, c_0^{r^j} \quad \text{where } r = R_{j-1}(s; c_0).
+\]
+Then every $c_0$-coloring of the $j$-element subsets of an ordered set of size at least $R_j(s; c_0)$ contains a monochromatic $s$-element subset.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $j$. For $j = 1$, pigeonholing $c_0 s + 1$ elements into $c_0$ colors yields a monochromatic $s$-set.
+
+For $j \ge 2$, let $U_0$ be an ordered set of size at least $R_j(s; c_0)$. We greedily extract $r = R_{j-1}(s; c_0)$ points $y_1 < y_2 < \dots < y_r$ while shrinking a remaining pool $P \subseteq U_0$ of elements strictly larger than the already-selected points:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item At step $t = 1, \dots, r$, let $y_t$ be the smallest element of the current pool $P$, and remove $y_t$ from $P$.
+  \item For each newly formed $(j-1)$-subset $A \subseteq \{y_1, \dots, y_t\}$ (containing $y_t$), partition the remaining pool $P$ according to the color of $A \cup \{z\}$ for $z \in P$, assign $A$ the color of a largest color class, and replace $P$ by that largest color class.
+\end{itemize}
+In total, across all $r$ steps we perform $r$ single-element deletions (subtracting $1$ from $|P|$) and $\binom{r}{j-1} \le r^j$ refinements (each dividing $|P|$ by at most $c_0$). Since $(L - 1)/c_0 \ge L/c_0 - 1$ for $c_0 \ge 1$, deferring all $r$ subtractions to the end bounds the final pool size from below by
+\[
+  |P_{\mathrm{final}}| \ge \frac{R_j(s; c_0)}{c_0^{r^j}} - r = (r + 1) - r = 1.
+\]
+Hence the pool never empties before all $r$ points $y_1 < \dots < y_r$ are extracted, and there remains at least one element $y_{r+1} \in P_{\mathrm{final}}$ (needed when $j - 1 = r$, or simply confirming non-emptiness at every step). By construction, the color of any $j$-subset $\{y_{i_1}, \dots, y_{i_j}\}$ ($i_1 < \dots < i_j$) depends solely on its first $j-1$ elements $\{y_{i_1}, \dots, y_{i_{j-1}}\}$, matching the induced $(j-1)$-coloring. Applying the inductive hypothesis to $\{y_1, \dots, y_r\}$ yields an $s$-subset monochromatic under the induced $(j-1)$-coloring, which is therefore monochromatic under the original $j$-coloring.
+\end{proof}
+
+\subsection{Two-Point Erasure Separation Theorem}
+\label{sec:erasure}
+
+\begin{theorem}[Two-Point Erasure Separation]
+\label{thm:erasure}
+Fix an even integer $m \ge 2$, integers $K \ge 2$ and $n \ge 1$, $0 < \alpha, \beta \le 1/4$, $\eps \ge 0$, and $\delta \ge 0$. Suppose $\calA$ is a replacement $(\eps,\delta)$-DP realizable PAC learner for $\calT_N$ with accuracy $\alpha$ and failure probability $\beta$ using $n$ samples (returning arbitrary Boolean functions). Set
+\[
+  p = \frac{8\alpha}{m}, \qquad
+  U = \big(1 + p(e^\eps - 1)\big)^n, \qquad
+  V = \begin{cases}
+    \delta\, \dfrac{U - 1}{e^\eps - 1}, & \eps > 0, \\[8pt]
+    \delta n p, & \eps = 0.
+  \end{cases}
+\]
+If
+\begin{equation}
+\label{eq:erasure-cond}
+  N - 1 \ge R_m\!\big(K + m;\; (m+1)^{n+1}\big) \qquad \text{and} \qquad (m - 1)V \le \frac{1}{4},
+\end{equation}
+then there exists a \emph{single realizable labeled database} $S \in ([N] \times \{0,1\})^n$ whose output distribution $Q = \calA(S)$ admits a subset $W \subseteq [N]$ of size $K$ that is $\eta$-separated under $d_Q$, where $\eta = \frac{1}{2mU}$.
+\end{theorem}
+
+\begin{proof}
+For each ordered $m$-subset $X = \{x_1 < \dots < x_m\} \subseteq \{2, \dots, N\}$, define a distribution $\calD_X$ on $[N]$ placing probability mass $4\alpha/m$ on each $x_j$ ($1 \le j \le m$) and the remaining mass $1 - 4\alpha \ge 0$ (as $\alpha \le 1/4$) on the dummy point $x_0 := 1$. Label points according to the threshold $h_{x_{m/2}}$: $x_0, x_1, \dots, x_{m/2}$ receive label $+1$, and $x_{m/2+1}, \dots, x_m$ receive label $-1$.
+
+Any Boolean function $h : [N] \to \{0,1\}$ that is constant on $\{x_1, \dots, x_m\}$ errs on at least $m/2$ of these points, incurring population error at least $\frac{m}{2}\cdot\frac{4\alpha}{m} = 2\alpha > \alpha$. Thus every hypothesis $h$ with $\err_{\calD_X, h_{x_{m/2}}}(h) \le \alpha$ must disagree on at least one adjacent pair $(x_i, x_{i+1})$ ($1 \le i \le m-1$). By accuracy of $\calA$ and a union bound,
+\[
+  1 - \beta \le \Pr_{S \sim \calD_X^n,\, h \sim \calA(S)}\big[\exists\, i \in [m-1] : h(x_i) \ne h(x_{i+1})\big]
+  \le \sum_{i=1}^{m-1} \Pr_{S \sim \calD_X^n,\, h \sim \calA(S)}[h(x_i) \ne h(x_{i+1})].
+\]
+Hence there exists an index $i = i(X) \in \{1, \dots, m-1\}$ such that
+\begin{equation}
+\label{eq:adj-disagree}
+  \Pr_{S \sim \calD_X^n,\, h \sim \calA(S)}[h(x_i) \ne h(x_{i+1})] \ge \frac{1 - \beta}{m - 1}.
+\end{equation}
+
+Represent an i.i.d.\ sample $S \sim \calD_X^n$ by its index word $w = (w_1, \dots, w_n) \in \{0, 1, \dots, m\}^n$, where $w_t = j$ denotes the labeled example $(x_j, h_{x_{m/2}}(x_j))$ (so $w_t = 0$ is the positive dummy $(1, +1)$). Let $\tilde{w}$ be obtained from $w$ by \emph{erasing every occurrence of $i$ and $i+1$ to $0$}, and let $a(w) = \#\{t \in [n] : w_t \in \{i, i+1\}\}$. Denote by $S_w$ and $S_{\tilde{w}}$ the corresponding labeled databases, and let $E = \{h : h(x_i) \ne h(x_{i+1})\}$.
+
+Because $S_w$ and $S_{\tilde{w}}$ differ in exactly $a(w)$ entries, iterating the replacement $(\eps,\delta)$-DP inequality $a = a(w)$ times along a path of single-entry replacements gives
+\[
+  \Pr[\calA(S_w) \in E] \le e^{a\eps} \Pr[\calA(S_{\tilde{w}}) \in E] + \delta \sum_{j=0}^{a-1} e^{j\eps},
+\]
+where the sum is empty (zero) for $a = 0$. (Note that every intermediate database on this path is realizable.) Taking the expectation over $w$ (where $a(w) \sim \Bin(n, p)$ with $p = 8\alpha/m$) and applying~\eqref{eq:adj-disagree},
+\[
+  \frac{1 - \beta}{m - 1} \le \E_w\big[e^{a(w)\eps} \Pr[\calA(S_{\tilde{w}}) \in E]\big] + \delta\, \E_w\!\left[\sum_{j=0}^{a(w)-1} e^{j\eps}\right].
+\]
+Computing the exact binomial moment generating function gives
+\[
+  \E_w[e^{a(w)\eps}] = \big(1 - p + p e^\eps\big)^n = \big(1 + p(e^\eps - 1)\big)^n = U,
+\]
+and for $\eps > 0$,
+\[
+  \delta\, \E_w\!\left[\sum_{j=0}^{a(w)-1} e^{j\eps}\right] = \delta\, \E_w\!\left[\frac{e^{a(w)\eps} - 1}{e^\eps - 1}\right] = \delta\, \frac{U - 1}{e^\eps - 1} = V,
+\]
+while for $\eps = 0$ the sum equals $a(w)$ and its expectation is $\delta n p = V$. Subtracting $V$ and normalizing by $U = \E_w[e^{a(w)\eps}]$, there must exist a witness index word $w = w(X) \in \{0, \dots, m\}^n$ such that the erased word $\tilde{w} = \tilde{w}(X)$ satisfies
+\[
+  \Pr[\calA(S_{\tilde{w}}) \in E] \ge \frac{(1 - \beta)/(m - 1) - V}{U}.
+\]
+Since $\beta \le 1/4$ and $(m - 1)V \le 1/4$, the numerator is at least $\frac{3}{4(m-1)} - \frac{1}{4(m-1)} = \frac{1}{2(m-1)} \ge \frac{1}{2m}$, so
+\begin{equation}
+\label{eq:witness-sep}
+  \Pr_{h \sim \calA(S_{\tilde{w}})}[h(x_i) \ne h(x_{i+1})] \ge \frac{1}{2mU} = \eta.
+\end{equation}
+
+Deterministically select one such pair $(i(X), \tilde{w}(X))$ for every $m$-subset $X \subseteq \{2,\dots,N\}$. This defines a coloring of all $m$-subsets of $\{2,\dots,N\}$ using at most $(m-1)(m+1)^n \le (m+1)^{n+1}$ colors. By condition~\eqref{eq:erasure-cond} and Lemma~\ref{lem:ramsey}, there exists a monochromatic $(K + m)$-subset
+\[
+  H = \{z_1 < z_2 < \dots < z_{K+m}\} \subseteq \{2, \dots, N\}
+\]
+with common color $(i^*, \tilde{w}^*)$.
+
+Fix the prefix $L_{\mathrm{fix}} = \{z_1, \dots, z_{i^*-1}\}$ (of size $i^* - 1$) and the suffix $R_{\mathrm{fix}} = \{z_{K + i^* + 2}, \dots, z_{K+m}\}$ (of size $m - i^* - 1$), leaving the middle set
+\[
+  W = \{z_{i^*}, z_{i^*+1}, \dots, z_{K + i^* - 1}\}
+\]
+of size $K$ (in fact $K + 2 \ge K$ middle elements are available). For \emph{every} pair $u < v$ in $W$, form the $m$-subset
+\[
+  X_{u,v} = L_{\mathrm{fix}} \cup \{u, v\} \cup R_{\mathrm{fix}} \subseteq H.
+\]
+In $X_{u,v}$, $u$ and $v$ occupy exactly positions $i^*$ and $i^* + 1$, while every index $j \notin \{i^*, i^*+1\}$ maps to the \emph{exact same} fixed element of $\{1\} \cup L_{\mathrm{fix}} \cup R_{\mathrm{fix}}$ with the \emph{exact same} fixed label! Since the erased word $\tilde{w}^*$ never contains $i^*$ or $i^* + 1$, the labeled database $S := S_{\tilde{w}^*}(X_{u,v})$ is completely \emph{identical} for all pairs $u < v$ in $W$, and is realizable by a threshold (even if one label side is absent from $\tilde{w}^*$). Applying~\eqref{eq:witness-sep} to every $u < v$ in $W$ yields $d_Q(u, v) \ge \eta$ for $Q = \calA(S)$, completing the proof.
+\end{proof}
+
+\subsection{Conversion to VC Dimension and Direct Interior Point Lower Bound}
+\label{sec:vc-and-ip}
+
+\begin{lemma}[Packing Obstruction for Bounded-VC Families]
+\label{lem:vc-pack}
+Let $Q$ be a probability distribution over $\{0,1\}^{[N]}$ admitting a $K$-element $\eta$-separated subset $W \subseteq [N]$ under $d_Q$ ($K \ge 2$, $\eta > 0$). If a family $\calF \subseteq \{0,1\}^{[N]}$ of VC dimension $v \ge 0$ satisfies $Q(\calF) \ge 1 - \eta/2$, then
+\[
+  K \le (s + 1)^{2^{v+1}}, \qquad \text{where } s = \left\lceil \frac{6 \ln K}{\eta} \right\rceil.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $Q' = Q(\cdot \mid \calF)$ be $Q$ conditioned on $\calF$. For every distinct pair $x, y \in W$,
+\[
+  Q'\{h : h(x) \ne h(y)\} = \frac{Q(\{h \in \calF : h(x) \ne h(y)\})}{Q(\calF)} \ge Q\{h : h(x) \ne h(y)\} - (1 - Q(\calF)) \ge \frac{\eta}{2}.
+\]
+Draw $s = \lceil 6 \ln K / \eta \rceil$ hypotheses $h_1, \dots, h_s$ independently from $Q'$. For each distinct pair $x, y \in W$, the probability that $(h_1(x),\dots,h_s(x)) = (h_1(y),\dots,h_s(y))$ is at most $(1 - \eta/2)^s \le e^{-s\eta/2} \le K^{-3}$. By a union bound over all $\binom{K}{2} < K^2/2$ pairs, the probability that any two elements of $W$ share the same prediction column is at most $\frac{1}{2K} < 1$. Hence there exist $h_1, \dots, h_s \in \calF$ such that the $K$ columns $c_x = (h_1(x), \dots, h_s(x)) \in \{0,1\}^s$ ($x \in W$) are all distinct.
+
+Consider the dual set system $\calC = \{c_x : x \in W\} \subseteq \{0,1\}^s$ on the $s$ row indices $\{1, \dots, s\}$. We claim $\VC(\calC) < 2^{v+1}$. Indeed, suppose for contradiction that some $2^{v+1}$ row indices were shattered by $\calC$; index these rows by all binary strings $b \in \{0,1\}^{v+1}$. For each coordinate $j \in \{1, \dots, v+1\}$, shattering yields a column $c_{x_j} \in \calC$ whose entry on row $b$ equals $b_j$. Then the $v+1$ points $x_1, \dots, x_{v+1} \in W$ realize all $2^{v+1}$ binary patterns across the $2^{v+1}$ rows $h_b \in \calF$, contradicting $\VC(\calF) = v$.
+
+Thus $d := \VC(\calC) \le 2^{v+1} - 1 < 2^{v+1}$. For completeness, we recall the elementary Sauer--Shelah bound $|\calC| \le \sum_{j=0}^d \binom{s}{j}$: by induction on $s + d$, projecting out the final coordinate counts every distinct prefix once (a family of VC dimension $\le d$ on $s-1$ coordinates) plus each prefix occurring with both final bits $0$ and $1$ (a family of VC dimension $\le d-1$ on $s-1$ coordinates, since the final bit extends any shattering); Pascal's identity completes the induction from the base cases ($|\calC| \le 1$ if $s = 0$ or $d = 0$, and $0$ if $\calC = \emptyset$). Finally, for $d \ge 1$, $\sum_{j=0}^d \binom{s}{j} \le (s+1)^d \le (s+1)^{2^{v+1}}$ (encoding any subset of size $\le d$ as a length-$d$ tuple over $\{0, 1, \dots, s\}$ padded with zeros), and for $d = 0$, $1 \le (s+1)^2$. Thus $K = |\calC| \le (s+1)^{2^{v+1}}$.
+\end{proof}
+
+\begin{theorem}[Direct Interior Point Lower Bound Criterion]
+\label{thm:ip-erasure}
+Fix an integer $m \ge 2$, integers $K \ge 2$ and $n \ge 1$, $\eps \ge 0$, and $\delta \ge 0$. Suppose $\calA$ is a replacement $(\eps,\delta)$-DP interior point algorithm on $[N]$ that succeeds with probability at least $3/4$ on every multiset of size $n$. Set $p = 2/m$, $U = (1 + p(e^\eps - 1))^n$, and $V = \delta(U-1)/(e^\eps - 1)$ (or $\delta np$ at $\eps = 0$). If
+\[
+  N \ge R_m\!\big(K + m;\; (m+1)^{n+1}\big) \qquad \text{and} \qquad (m - 1)V \le \frac{1}{4},
+\]
+then $\lfloor K/2 \rfloor \le 2mU$. The same conclusion holds for an add/remove $(\eps_0, \delta_0)$-DP algorithm over all sizes, upon setting $\eps = 2\eps_0$ and $\delta = (1 + e^{\eps_0})\delta_0$.
+\end{theorem}
+
+\begin{proof}
+For each ordered $m$-subset $X = \{x_1 < \dots < x_m\} \subseteq [N]$, draw $n$ samples i.i.d.\ uniformly from $X$. Whenever the algorithm returns an interior point of the sample, that point lies in $[x_1, x_m] = \bigcup_{i=1}^{m-1} [x_i, x_{i+1}]$. Hence some index $i = i(X) \in [m-1]$ satisfies
+\[
+  \Pr_{S \sim \mathrm{Unif}(X)^n}[\calA(S) \in [x_i, x_{i+1}]] \ge \frac{3/4}{m - 1}.
+\]
+Represent the sample by its index word $w \in \{1,\dots,m\}^n$, and erase every occurrence of $i$ and $i+1$ to the public value $1$ (using index $0$ in the erased word $\tilde{w} \in \{0,1,\dots,m\}^n$ to denote the public value $1$, so no element needs to be excluded from $[N]$ since $\IP$ requires no realizability). The erased count is $a(w) \sim \Bin(n, 2/m)$. Exactly as in Theorem~\ref{thm:erasure}, $(m-1)V \le 1/4$ yields a witness word $\tilde{w}(X)$ with
+\[
+  \Pr[\calA(S_{\tilde{w}}) \in [x_i, x_{i+1}]] \ge \frac{3/(4(m-1)) - V}{U} \ge \frac{1}{2mU}.
+\]
+Coloring all $m$-subsets of $[N]$ by $(i(X), \tilde{w}(X))$ (at most $(m+1)^{n+1}$ colors) and invoking Lemma~\ref{lem:ramsey} yields a monochromatic $(K+m)$-subset $H$, and hence a single size-$n$ multiset $S$ and $K$ ordered middle points $w_1 < w_2 < \dots < w_K$ such that $\Pr[\calA(S) \in [w_a, w_b]] \ge \frac{1}{2mU}$ for all $1 \le a < b \le K$. Taking the $\lfloor K/2 \rfloor$ consecutive pairs $(w_1, w_2), (w_3, w_4), \dots, (w_{2\lfloor K/2\rfloor - 1}, w_{2\lfloor K/2\rfloor})$ yields $\lfloor K/2 \rfloor$ \emph{pairwise disjoint} closed intervals, each receiving probability at least $\frac{1}{2mU}$ under the single distribution $\calA(S)$. Therefore $\lfloor K/2 \rfloor \cdot \frac{1}{2mU} \le 1$, i.e., $\lfloor K/2 \rfloor \le 2mU$. For add/remove $(\eps_0,\delta_0)$-DP over all sizes, any replacement neighbor is connected by two add/remove steps, yielding replacement $(2\eps_0, (1+e^{\eps_0})\delta_0)$-DP.
+\end{proof}
+
+\subsection{Asymptotic Rates and Explicit Tower Comparisons}
+\label{sec:rates}
+
+We now plug in concrete parameters to complete the proofs of Theorems~\ref{thm:main-lb} and~\ref{thm:main-ip-lb}, and verify the sample-size-dependent slack matching for Theorem~\ref{thm:main-ub}.
+
+\begin{proof}[Proof of Theorems~\ref{thm:main-lb} and~\ref{thm:main-ip-lb}]
+Fix $0 < \eps \le 1$, $0 < \alpha,\beta \le 1/4$, $0 < c \le 1/100$, and $\gamma > 0$, with $\delta(n) = c\, n^{-1-\gamma}$. Let $k = \logstar N$ (so $N > T_{k-1}$), and set
+\[
+  m = 2\lfloor k/16 \rfloor, \qquad K = T_{\lfloor k/2 \rfloor}.
+\]
+We work with $k$ sufficiently large (depending only on $\eps,\alpha,\gamma$).
+
+\paragraph{Step 1: Bounding $U$ and $(m-1)V$.}
+For thresholds, assume $n \le a_0 m \ln m$ with $a_0 = \frac{\gamma}{32\alpha(e^\eps - 1)}$ (for $\IP$, replace $8\alpha$ by $2$ and set $a_0 = \frac{\gamma}{8(e^\eps - 1)}$). Then
+\[
+  U = \left(1 + \frac{8\alpha(e^\eps - 1)}{m}\right)^n \le \exp\!\left(\frac{8\alpha(e^\eps - 1)n}{m}\right) \le \exp\!\left(\frac{\gamma}{4}\ln m\right) = m^{\gamma/4}.
+\]
+Next, for every $u \ge 0$ we have $(1 + u)^n - 1 = u \sum_{j=0}^{n-1} (1 + u)^j \le n u (1 + u)^n$. Applying this with $u = p(e^\eps - 1)$ gives $V \le \delta(n)\, n p U$, and therefore
+\[
+  (m - 1)V \le m \cdot \delta(n)\, n \cdot \frac{8\alpha}{m}\, U = 8\alpha\, c\, n^{-\gamma} U.
+\]
+We split into two cases to cover all $n \ge 1$ without assuming any preliminary linear lower bound:
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $n \le \sqrt{m}$, then $U \le \exp(8\alpha(e^\eps - 1) m^{-1/2}) \le 2$ for all sufficiently large $m$, so $(m-1)V \le 16\alpha c \le 16 \cdot \frac{1}{4} \cdot \frac{1}{100} = 0.04 \le \frac{1}{4}$.
+  \item If $n > \sqrt{m}$, then $n^{-\gamma} < m^{-\gamma/2}$, so $(m-1)V \le 8\alpha c\, m^{-\gamma/2} m^{\gamma/4} = 8\alpha c\, m^{-\gamma/4} \le 0.02\, m^{-\gamma/4} \le \frac{1}{4}$.
+\end{itemize}
+(For $\IP$, replacing $8\alpha$ by $2$ gives $4c \le 0.04$ in the first case and $2c\, m^{-\gamma/4} \le 0.02$ in the second.) Thus $(m-1)V \le 1/4$ holds for all $1 \le n \le a_0 m \ln m$.
+
+\paragraph{Step 2: Explicit tower comparison for $R_m(K+m; c_0)$.}
+Put $c_0 = (m + 1)^{n+1}$. Since $\ln c_0 = (n+1)\ln(m+1) = O(k (\ln k)^2)$ whereas $\ln K = (\ln 2)\, T_{\lfloor k/2 \rfloor - 1}$ grows faster than any polynomial in $k$ (already $T_j \ge 2^j$), we have $c_0 \le K/4$ and $K \ge \max(2^{16}, m + 1)$ for all sufficiently large $k$. Therefore
+\[
+  R_1(K+m; c_0) = c_0(K+m) + 1 \le \frac{K}{4}(2K) + 1 \le K^2 \le 2^K = T_{\lfloor k/2 \rfloor + 1}.
+\]
+Now consider any step $j \in \{2, \dots, m\}$ with $r = R_{j-1}(K+m; c_0)$. We have $r \ge R_1 \ge 2^{16}$, $j \le m \le \sqrt{r}$, and $c_0 \le r$. Hence
+\[
+  \log_2 R_j = \log_2(r + 1) + r^j \log_2 c_0 \le r^j + r^j \log_2 r \le 2 r^{j+1}.
+\]
+We claim $2 r^{j+1} \le 2^r$. Taking $\log_2$, this is equivalent to $1 + (j + 1)\log_2 r \le r$. For $r \ge 2^{16}$, the function $g(r) = \sqrt{r}/2 - \log_2 r$ satisfies $g(2^{16}) = 128 - 16 > 0$ and $g'(r) = \frac{\sqrt{r}\ln 2 - 4}{4r\ln 2} > 0$, so $\log_2 r \le \sqrt{r}/2$. Thus
+\[
+  1 + (j + 1)\log_2 r \le 1 + (\sqrt{r} + 1)\frac{\sqrt{r}}{2} = \frac{r + \sqrt{r} + 2}{2} \le r
+\]
+for all $r \ge 4$. Consequently $R_j \le 2^{2^r}$, which increases $\logstar$ by at most $2$ per step: $\logstar R_j \le \logstar r + 2$. Inducting from $j = 1$ to $m$ gives
+\[
+  \logstar R_m(K+m; c_0) \le \logstar R_1 + 2(m - 1) \le \lfloor k/2 \rfloor + 1 + 2(m - 1) = \lfloor k/2 \rfloor + 2m - 1.
+\]
+Because $m \le k/8$, we have $\lfloor k/2 \rfloor + 2m - 1 \le \frac{3k}{4} - 1 \le k - 2$ for all $k \ge 4$. Therefore $R_m(K+m; c_0) \le T_{k-2} < T_{k-1} - 1 < N - 1$, verifying~\eqref{eq:erasure-cond} with no hidden Ramsey constants.
+
+\paragraph{Step 3: VC-dimension obstruction and IP contradiction.}
+For thresholds, Theorem~\ref{thm:erasure} produces a single realizable database $S$ of size $n$ whose output law $Q = \calA(S)$ has a $K$-element $\eta$-separated set with $\eta = \frac{1}{2mU} \ge \frac{1}{2 m^{1 + \gamma/4}}$. Suppose a family $\calF \subseteq \{0,1\}^{[N]}$ of VC dimension $v$ satisfies $Q(\calF) \ge 1 - \frac{1}{4 m^{1+\gamma/4}} \ge 1 - \eta/2$. By Lemma~\ref{lem:vc-pack}, $K \le (s+1)^{2^{v+1}}$ where
+\[
+  s = \left\lceil \frac{6\ln K}{\eta} \right\rceil \le 1 + 12 m^{1+\gamma/4} \ln K.
+\]
+Since $12 m^{1+\gamma/4} = O(k^{1+\gamma/4}) \ll \log_2 K = T_{\lfloor k/2 \rfloor - 1}$, for sufficiently large $k$ we have $s + 1 \le (\log_2 K)^2$, hence $\log_2(s + 1) \le 2 \log_2 \log_2 K$. Taking logarithms twice in $K \le (s+1)^{2^{v+1}}$ yields
+\[
+  2^{v+1} \ge \frac{\log_2 K}{\log_2(s+1)} \ge \frac{\log_2 K}{2\log_2\log_2 K},
+\]
+and therefore
+\[
+  v \ge \log_2\log_2 K - \log_2(2\log_2\log_2 K) - 1 > T_{\lfloor k/3 \rfloor}
+\]
+for all sufficiently large $k$, because $\log_2\log_2 K = T_{\lfloor k/2 \rfloor - 2}$ dominates $T_{\lfloor k/3 \rfloor}$ super-exponentially. Thus every family $\calF$ with $\VC(\calF) \le T_{\lfloor k/3 \rfloor}$ must satisfy $Q(\calF) < 1 - \frac{1}{4 m^{1+\gamma/4}}$, proving Theorem~\ref{thm:main-lb}.
+
+For interior points, Theorem~\ref{thm:ip-erasure} yields $\lfloor K/2 \rfloor \le 2mU \le 2 m^{1+\gamma/4}$, which is impossible for $K = T_{\lfloor k/2 \rfloor}$ once $k$ is large enough, proving Theorem~\ref{thm:main-ip-lb}.
+\end{proof}
+
+\begin{remark}[Matching Sample-Size-Dependent Slack in the Upper Bound]
+\label{rem:slack-match}
+To match the sample-size-dependent slack $\delta(n) = c\, n^{-1-\gamma}$ in Theorem~\ref{thm:main-ub}, configure Algorithm~\ref{alg:ip} or Algorithm~\ref{alg:thresh} with the fixed target slack $\delta' := c\, k^{-2(1+\gamma)}$ (for $k \ge 2$). At fixed $\eps, \alpha, \beta, c, \gamma$, the resulting sample complexity is $n = O(k \ln(k/\delta')) = O((1+\gamma)k \ln k)$, which satisfies $n \le k^2$ for all sufficiently large $k$. Consequently $\delta' = c\, k^{-2(1+\gamma)} \le c\, n^{-1-\gamma} = \delta(n)$ at the actual sample size $n$. Together with Theorems~\ref{thm:main-lb} and~\ref{thm:main-ip-lb}, this establishes the exact rate $\Theta(k \log k)$ for both proper thresholds and interior points.
+\end{remark}
+
+\section{Extension to Proper Private Learning of VC-1 Classes}
+\label{sec:vc1}
+
+We now prove Theorem~\ref{thm:main-vc1}, showing that any finite concept class $\calH$ with $\VC(\calH) \le 1$ and $\Ldim(\calH) \le L$ can be \emph{properly} privately learned with a single logarithmic factor in $\logstar L$, yielding the exact worst-case proper rate $\Theta((\logstar L)\log(\logstar L))$. If $L = 0$, $\calH$ is a singleton and we return its unique concept using $0$ samples; assume henceforth $L \ge 1$.
+
+\subsection{Laminar Tree Structure}
+\label{sec:vc1-tree}
+
+Following Yan~\cite{Yan25}, we organize a VC-1 class into a rooted tree.
+
+\begin{lemma}[Laminar Tree Representation]
+\label{lem:vc1-tree}
+Let $\calH \subseteq \{0,1\}^{\calX}$ be a finite nonempty class with $\VC(\calH) \le 1$ and $\Ldim(\calH) \le L$. Fix any public concept $h_0 \in \calH$ and replace each $h \in \calH$ by $h \oplus h_0$ (and each sample label $y$ by $y \oplus h_0(x)$). Then $\mathbf{0} \in \calH$, both $\VC(\calH)$ and $\Ldim(\calH)$ are preserved, and the collection of distinct nonempty support sets
+\[
+  \mathcal{V} = \{V_x : x \in \calX,\; V_x \ne \emptyset\} \cup \{\calH\}, \qquad V_x := \{h \in \calH : h(x) = 1\},
+\]
+ordered by reverse inclusion (root $V_{\mathrm{root}} = \calH$ at depth $0$) forms a rooted tree $\mathcal{T}$ with the following properties:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+  \item \emph{(Nesting.)} Any two intersecting sets in $\mathcal{V}$ are nested ($U \subseteq W$ or $W \subseteq U$), and every non-root node $V \in \mathcal{V} \setminus \{\calH\}$ is a strict subset of $\calH$ with a unique smallest strict superset as its parent.
+  \item \emph{(Unique chains and terminators.)} Each concept $h \in \calH$ belongs precisely to the nodes along a chain starting at the root and ending at a unique node $\mathrm{term}(h)$ (its \emph{terminal node}) such that $h$ belongs to no child of $\mathrm{term}(h)$. At most one concept terminates at any given node $V \in \mathcal{V}$.
+  \item \emph{(Height bound.)} Every node in $\mathcal{T}$ has depth strictly less than $2^{L+1}$.
+  \item \emph{(Realizable positives.)} On data realizable by $h^* \in \calH$, every positive example $(x, 1)$ has $V_x \ne \emptyset$ and $h^* \in V_x$ (so $V_x$ is an ancestor of $\mathrm{term}(h^*)$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+XORing by $h_0$ is a bijection on $\{0,1\}$ at every $x \in \calX$, preserving set shattering and mistake-tree shattering (swap outgoing edge labels at every node where $h_0(x) = 1$), and maps $h_0$ to $\mathbf{0} \in \calH$.
+
+For~(a), since $\mathbf{0} \in \calH \setminus V_x$, every nonempty $V_x$ is a strict subset of $\calH$. If $V_x \cap V_y \ne \emptyset$ and neither contains the other, then picking $h_{11} \in V_x \cap V_y$, $h_{10} \in V_x \setminus V_y$, $h_{01} \in V_y \setminus V_x$, and $h_{00} = \mathbf{0}$ shatters $\{x, y\}$, contradicting $\VC(\calH) \le 1$. Thus the strict supersets of any $V \in \mathcal{V} \setminus \{\calH\}$ are linearly ordered by inclusion, giving a unique minimal strict superset (parent).
+
+For~(b), the children of any node $V$ are pairwise disjoint subsets of $V$, so a concept $h \in V$ belongs to at most one child of $V$. Thus $\{V \in \mathcal{V} : h \in V\}$ is a root-to-node chain ending at a unique terminal node $\mathrm{term}(h)$. Since $h(x) = \ind[h \in V_x]$, a concept is uniquely determined by its chain, and hence by $\mathrm{term}(h)$; at most one concept can terminate at a given node.
+
+For~(c), suppose a node $V_h$ has depth $h$ along the root-to-$V_h$ path $\calH = V_0 \supsetneq V_1 \supsetneq \dots \supsetneq V_h$. Picking $h_j \in V_j \setminus V_{j+1}$ for $0 \le j < h$ and $h_h \in V_h$ produces $h + 1$ concepts realizing all $h + 1$ prefix patterns $1^j 0^{h-j}$ ($0 \le j \le h$) on the $h$ representative domain points $x_1, \dots, x_h$ with $V_{x_j} = V_j$. As with thresholds, binary search on these $h + 1$ prefix patterns builds a complete mistake tree of depth $\lfloor \log_2(h + 1) \rfloor$, so $\lfloor \log_2(h + 1) \rfloor \le L$, i.e., $h + 1 < 2^{L+1}$ and $h < 2^{L+1}$. Part~(d) is immediate from $h^*(x) = 1 \iff h^* \in V_x$.
+\end{proof}
+
+\subsection{The Proper VC-1 Learning Algorithm}
+\label{sec:vc1-alg}
+
+Algorithm~\ref{alg:vc1} combines windowed-rank interior point depth selection, a stability-thresholded ancestor histogram, a deterministic finite-list proper extension, and exponential-mechanism validation on an independent sample split.
+
+\begin{algobox}{Proper Private Learner for Finite VC-1 Classes}{alg:vc1}
+\textbf{Parameters:} $0 < \eps \le 1$, $0 < \alpha, \beta, \delta < 1$, $\Ldim(\calH) \le L$ ($L \ge 1$). Let $M = 2^{L+1}$, let $D, b, B, t, n_0$ be given by~\eqref{eq:ip-params} at universe size $M$ with the original $\eps,\delta,\beta$, and set $r = n_0$ and $J = \lceil 8/\alpha \rceil$. Draw $n = n_1 + n_2$ samples where
+\[
+  n_1 = \left\lceil \frac{32 r + 64 \ln(8/\beta)}{\alpha} \right\rceil, \qquad
+  n_2 = \left\lceil \frac{4(J \ln 2 + \ln(2/\beta))}{b\alpha} \right\rceil.
+\]
+\textbf{Input:} Labeled multiset $S \in (\calX \times \{0,1\})^n$.
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt]
+  \item \textbf{XOR and random split:} Fix a public $h_0 \in \calH$, XOR all concepts and sample labels with $h_0$, and construct the laminar tree $\mathcal{T}$ of Lemma~\ref{lem:vc1-tree} (depth $< 2^{L+1}$). Randomly split $S$ (via an independent uniform permutation) into $S_1$ of size $n_1$ and $S_2$ of size $n_2$.
+  \item \textbf{Private prefix depth:} Map each $(x, y) \in S_1$ to $\mathrm{depth}(V_x) \in \{1,\dots,2^{L+1}-1\}$ if $y = 1$ and $V_x \ne \emptyset$, and to $0$ otherwise. Sort these $n_1$ depths in non-increasing order and extract the window $W$ of ranks $r + 1, \dots, 2r$ (size $r = n_0$). Run $d = \mathsf{RecIP}(W; 2^{L+1}, 0)$ over $\{0, \dots, 2^{L+1}-1\}$.
+  \item \textbf{Stability-thresholded ancestor selection:} If $d = 0$, set $u_{\mathrm{sel}} = V_{\mathrm{root}}$. If $d \ge 1$:
+  \begin{enumerate}[label=(\alph*), leftmargin=1.5em, itemsep=1pt]
+    \item For every observed depth-$d$ node $u \in \mathcal{T}$ that has at least one example $(x, 1) \in S_1$ with $V_x \ne \emptyset$ in the subtree of $u$, let $c(u)$ be the count of such examples in $S_1$.
+    \item For each such observed $u$, draw independent noise $\xi_u \sim \Lap(1/b)$ and retain $u$ if $c(u) + \xi_u > 1 + \frac{\ln B}{b}$.
+    \item Set $u_{\mathrm{sel}}$ to the surviving node with largest noisy count $c(u) + \xi_u$ (breaking zero-probability ties deterministically by fixed node order), or $V_{\mathrm{root}}$ if no node survives.
+  \end{enumerate}
+  \item \textbf{Deterministic finite-list proper extension:} Call $\calL = \mathsf{BuildList}(u_{\mathrm{sel}}, J)$, defined recursively on a node $u \in \mathcal{T}$ and integer budget $u_{\mathrm{bud}} \ge 0$ by:
+  \begin{itemize}[leftmargin=1.3em, itemsep=1pt]
+    \item If a concept $h_u$ terminates at $u$, return $\{h_u\}$ (stopping this branch).
+    \item Else if $u_{\mathrm{bud}} = 0$, return $\{h\}$ for one arbitrary concept $h \in u$.
+    \item Else let $f$ be the number of children of $u$ (necessarily $f \ge 2$). If $f > u_{\mathrm{bud}} + 1$, pick $u_{\mathrm{bud}} + 1$ distinct children of $u$ and return one arbitrary concept from each. If $f \le u_{\mathrm{bud}} + 1$, return $\bigcup_{w \text{ child of } u} \mathsf{BuildList}(w,\, u_{\mathrm{bud}} - (f - 1))$.
+  \end{itemize}
+  \item \textbf{Private validation:} Using $S_2$, draw $\hat{h} \in \calL$ with probability proportional to $\exp(-b\, \mathrm{err}_{S_2}(h))$, where $\mathrm{err}_{S_2}(h)$ counts errors of $h$ on $S_2$. Undo the XOR and output $\hat{h} \oplus h_0 \in \calH$.
+\end{enumerate}
+\end{algobox}
+
+\subsection{Analysis of Privacy and Utility}
+\label{sec:vc1-analysis}
+
+\begin{lemma}[Prefix Identification: Privacy and Utility]
+\label{lem:vc1-prefix}
+Steps~2--3 of Algorithm~\ref{alg:vc1} on $S_1$ satisfy:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=2pt]
+  \item \emph{(Privacy on arbitrary data.)} Under replacement on arbitrary (possibly unrealizable) datasets $S_1 \in (\calX \times \{0,1\})^{n_1}$, the mechanism outputting $(d, u_{\mathrm{sel}})$ is $(20b,\; 2/B + 4 e^{2b} B^{-2})$-DP, which is stronger than $(\eps/2, \delta)$-DP.
+  \item \emph{(Utility on realizable data.)} If $S_1 \sim \calD_{h^*}^{n_1}$ for $h^* \in \calH$, then with probability at least $1 - \beta/4$, we have $h^* \in u_{\mathrm{sel}}$ and
+  \[
+    \Pr_{x \sim \calD}\big[h^*(x) = 1 \text{ and } \mathrm{depth}(V_x) > \mathrm{depth}(u_{\mathrm{sel}})\big] \le \frac{\alpha}{8}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (a).} Let $S_1, S'_1$ be arbitrary replacement neighbors of size $n_1$. First consider the depth window $W$ of ranks $r+1, \dots, 2r$ in non-increasing order. Removing the single differing row produces a common sorted list of length $n_1 - 1$; inserting one value into a sorted list shifts each element's rank by at most $1$, so the common ranks $r+1, \dots, 2r-1$ of the $(n_1-1)$-list belong to both $W$ and $W'$. Hence $W$ and $W'$ differ by at most \emph{one substitution}, which is connected by two in-band add/remove steps (inserting first, staying in $\{n_0, n_0+1\}$). By Theorem~\ref{thm:ip-privacy}, Step~2 is $(18b, (1+e^{9b})B^{-2})$-DP, hence $(18b, 4B^{-2})$-DP (since $9b \le 9/40 \implies 1 + e^{9b} < 4$).
+
+Next fix any $d \ge 1$ and consider Step~3 on $(S_1, S'_1)$ (for $d = 0$, Step~3 is constant and $(0,0)$-DP). Replacing one row in $S_1$ changes the count of at most two depth-$d$ ancestors, each by at most $1$: thus on the set $K_{\mathrm{com}}$ of keys observed in both $S_1$ and $S'_1$, the $\ell_1$-difference is $\sum_{u \in K_{\mathrm{com}}} |c(u) - c'(u)| \le 2$, while each dataset has at most one exclusive key (observed only on that side), which necessarily has count $1$. By standard Laplace tail bounds, an exclusive key of count $1$ survives the threshold $1 + \frac{\ln B}{b}$ with probability
+\[
+  \Pr\left[1 + \xi_u > 1 + \frac{\ln B}{b}\right] = \frac{1}{2} e^{-\ln B} = \frac{1}{2B}.
+\]
+Let $\mathcal{E}_{\mathrm{ex}}$ (resp.\ $\mathcal{E}'_{\mathrm{ex}}$) be the event that the possible exclusive key of $S_1$ (resp.\ $S'_1$) survives. On $\neg \mathcal{E}_{\mathrm{ex}}$ and $\neg \mathcal{E}'_{\mathrm{ex}}$, the output of Step~3 is a deterministic post-processing of the noisy vector $\{c(u) + \xi_u : u \in K_{\mathrm{com}}\}$, whose density ratio between $S_1$ and $S'_1$ is at most $\exp(b \sum_{u \in K_{\mathrm{com}}} |c(u) - c'(u)|) \le e^{2b}$ everywhere. Hence for every event $E$,
+\begin{align*}
+  \Pr[u_{\mathrm{sel}}(S_1) \in E]
+  &\le \Pr[u_{\mathrm{sel}}(S_1) \in E \text{ and } \neg \mathcal{E}_{\mathrm{ex}}] + \frac{1}{2B} \\
+  &\le e^{2b} \Pr[u_{\mathrm{sel}}(S'_1) \in E \text{ and } \neg \mathcal{E}'_{\mathrm{ex}}] + \frac{1}{2B} + e^{2b}\cdot \frac{1}{2B} \\
+  &\le e^{2b} \Pr[u_{\mathrm{sel}}(S'_1) \in E] + \frac{1 + e^{2b}}{2B}
+  \le e^{2b} \Pr[u_{\mathrm{sel}}(S'_1) \in E] + \frac{2}{B},
+\end{align*}
+using $e^{2b} \le e^{1/20} < 3$. Applying Lemma~\ref{lem:adapt-comp} to Steps~2 and~3 yields $(20b,\; 2/B + 4 e^{2b} B^{-2})$-DP. Since $20b = \eps/2$ and $2/B + 4 e^{2b} B^{-2} \le 2\cdot 10^{-6}\delta + 5\cdot 10^{-12}\delta^2 < \delta$, this is stronger than $(\eps/2, \delta)$-DP.
+
+\emph{Part (b).} Assume $S_1 \sim \calD_{h^*}^{n_1}$ is realizable by $h^* \in \calH$. Let $j^* \ge 0$ be the largest integer such that $\Pr_{x\sim\calD}[h^*(x) = 1 \text{ and } \mathrm{depth}(V_x) \ge j^*] > \alpha/8$ (if no $j \ge 1$ has mass $> \alpha/8$, set $j^* = 0$).
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $j^* \ge 1$, the number $X$ of examples in $S_1$ with $h^*(x) = 1$ and $\mathrm{depth}(V_x) \ge j^*$ has mean $\mu > n_1 \alpha/8 \ge 4r + 8\ln(8/\beta)$. By the Chernoff bound~\eqref{eq:chernoff}, $\Pr[X < 2r] \le \Pr[X \le \mu/2] \le e^{-\mu/8} \le \beta/8$. When $X \ge 2r$, every element of the window $W$ (ranks $r+1, \dots, 2r$) is at least $j^*$.
+  \item By Lemma~\ref{lem:ip-utility}(b), $\mathsf{RecIP}(W)$ returns an interior point $d \in [\min(W), \max(W)]$ except with probability at most $B^{-2}$. On the joint good event, $d \ge j^*$.
+  \item If $d = 0$, then $u_{\mathrm{sel}} = V_{\mathrm{root}} \ni h^*$ and $j^* = 0$, so positive mass at depth $\ge 1$ is at most $\alpha/8$.
+  \item If $d \ge 1$, since $d$ is interior to ranks $r+1, \dots, 2r$ in non-increasing order, at least $r + 1$ examples in $S_1$ are positive with $\mathrm{depth}(V_x) \ge d$. By Lemma~\ref{lem:vc1-tree}(a),(d), every such example has $h^* \in V_x$, so all $\ge r+1$ of them share the \emph{unique} depth-$d$ ancestor $u^*$ of $\mathrm{term}(h^*)$, and \emph{no other} depth-$d$ node is observed! Thus $c(u^*) \ge r + 1 > 2t$, and $u^*$ fails to survive the threshold $1 + \frac{\ln B}{b}$ with probability
+  \[
+    \Pr\left[c(u^*) + \xi_{u^*} \le 1 + \frac{\ln B}{b}\right]
+    \le \frac{1}{2} \exp\!\big(-b(2t - 1 - \ln(B)/b)\big)
+    \le \frac{1}{2} \exp(-126\ln B) < \frac{1}{B},
+  \]
+  since $bt \ge 64 \ln B$ and $b \le 1/40$. When $u^*$ survives, $u_{\mathrm{sel}} = u^*$ contains $h^*$ and has $\mathrm{depth}(u_{\mathrm{sel}}) = d \ge j^*$, so by maximality of $j^*$ the mass of positives strictly deeper than $u_{\mathrm{sel}}$ is at most $\alpha/8$.
+\end{itemize}
+The total failure probability is at most $\beta/8 + B^{-2} + 1/B \le \beta/8 + 2\cdot 10^{-6}\beta < \beta/4$.
+\end{proof}
+
+\begin{lemma}[Deterministic Finite-List Proper Extension]
+\label{lem:vc1-list}
+Let $u_{\mathrm{sel}} \in \mathcal{T}$ be any node and $J = \lceil 8/\alpha \rceil \ge 1$. The list $\calL = \mathsf{BuildList}(u_{\mathrm{sel}}, J) \subseteq u_{\mathrm{sel}} \subseteq \calH$ constructed in Step~4 of Algorithm~\ref{alg:vc1} satisfies:
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+  \item $|\calL| \le 2^J$.
+  \item Suppose $h^* \in u_{\mathrm{sel}}$ and $\Pr_{x\sim\calD}[h^*(x)=1,\; \mathrm{depth}(V_x) > \mathrm{depth}(u_{\mathrm{sel}})] \le \alpha/8$. Then there exists $h \in \calL$ such that $\err_{\calD, h^*}(h) \le \alpha/4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (a).} We prove $|\mathsf{BuildList}(u, u_{\mathrm{bud}})| \le 2^{u_{\mathrm{bud}}}$ by induction on $u_{\mathrm{bud}} \ge 0$. First note that whenever $u$ has no terminating concept, every concept in $u$ belongs to some child of $u$, and since each child is a strict subset of $u$ (and children are pairwise disjoint), $u$ must have $f \ge 2$ children.
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If $u$ has a terminating concept or $u_{\mathrm{bud}} = 0$, the list has size $1 \le 2^{u_{\mathrm{bud}}}$.
+  \item If $u_{\mathrm{bud}} > 0$ and $f > u_{\mathrm{bud}} + 1$, the list has size $u_{\mathrm{bud}} + 1 \le 2^{u_{\mathrm{bud}}}$.
+  \item If $u_{\mathrm{bud}} > 0$ and $2 \le f \le u_{\mathrm{bud}} + 1$, then $u_{\mathrm{bud}} - (f - 1) \ge 0$ is strictly smaller than $u_{\mathrm{bud}}$; by induction,
+  \[
+    |\mathsf{BuildList}(u, u_{\mathrm{bud}})| \le f \cdot 2^{u_{\mathrm{bud}} - (f - 1)} \le 2^{f - 1} \cdot 2^{u_{\mathrm{bud}} - (f - 1)} = 2^{u_{\mathrm{bud}}},
+  \]
+  using the elementary inequality $f \le 2^{f-1}$ for all integers $f \ge 1$.
+\end{itemize}
+Evaluating at $u_{\mathrm{bud}} = J$ gives $|\calL| \le 2^J$.
+
+\emph{Part (b).} First note that every $h \in \calL$ belongs to $u_{\mathrm{sel}}$, so $h$ agrees with $h^*$ on all $x$ with $V_x$ on the root-to-$u_{\mathrm{sel}}$ path (all such $x$ have $h(x) = h^*(x) = 1$). Hence any false negative of $h$ relative to $h^*$ must satisfy $h^*(x) = 1$ and $\mathrm{depth}(V_x) > \mathrm{depth}(u_{\mathrm{sel}})$, which has $\calD$-mass at most $\alpha/8$ by hypothesis.
+
+Now trace the root-to-$\mathrm{term}(h^*)$ chain downward starting from $u = u_{\mathrm{sel}}$ with initial budget $u_{\mathrm{bud}} = J$:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \emph{Case 1: The trace reaches a node $u$ containing a terminating concept $h_u$.} Then $h_u \in \calL$. Because $h_u$ terminates at $u$ and $h^* \in u$, whenever $h_u(x) = 1$ we have $u \subseteq V_x$, hence $h^* \in V_x$ and $h^*(x) = 1$. Thus $h_u$ has \emph{zero false positives} relative to $h^*$, so $\err_{\calD, h^*}(h_u) \le \alpha/8 \le \alpha/4$.
+  \item \emph{Case 2: The trace never encounters a terminating concept.} We collect a family $\mathcal{N}$ of pairwise incomparable \emph{nontarget} nodes (nodes $w$ strictly below $u_{\mathrm{sel}}$ with $h^* \notin w$) such that every $w \in \mathcal{N}$ supplies at least one representative $h_w \in \calL \cap w$:
+  \begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+    \item At each full recursive step ($2 \le f \le u_{\mathrm{bud}} + 1$), $h^*$ belongs to a unique child $w^*$ of $u$, and the other $f - 1$ sibling children do not contain $h^*$; each such sibling yields at least one listed concept in its subtree, adding $f - 1$ nontarget nodes while the budget decreases by $f - 1$.
+    \item If the trace stops because $f > u_{\mathrm{bud}} + 1$, at most one of the $u_{\mathrm{bud}} + 1$ selected children contains $h^*$, so at least $u_{\mathrm{bud}}$ selected children are nontarget nodes, each contributing a representative.
+    \item If the trace reaches $u_{\mathrm{bud}} = 0$, the previous full recursive steps have already decreased the budget from $J$ to $0$, collecting $J$ nontarget nodes.
+  \end{itemize}
+  In all subcases of Case~2, $|\mathcal{N}| \ge J$. Because the nodes $w \in \mathcal{N}$ are pairwise incomparable in the laminar tree $\mathcal{T}$, the corresponding domain subsets $X(w) := \{x \in \calX : V_x \subseteq w\}$ are \emph{pairwise disjoint}! Hence some $w \in \mathcal{N}$ has $\calD(X(w)) \le 1/J \le \alpha/8$. Take its representative $h_w \in \calL \cap w$. For any $x \in \calX$ with $h_w(x) = 1$ and $h^*(x) = 0$, we have $h_w \in V_x$ and $h^* \notin V_x$; since $h_w \in w$ and every strict ancestor of $w$ along the trace contains $h^*$, nesting forces $V_x \subseteq w$, i.e., $x \in X(w)$. Therefore $h_w$ has false-positive probability at most $\calD(X(w)) \le \alpha/8$, and hence total error $\err_{\calD, h^*}(h_w) \le \alpha/8 + \alpha/8 = \alpha/4$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-vc1}]
+\emph{Sample complexity.} Since $M = 2^{L+1}$, $\logstar M = 1 + \logstar(L+1) = O(1 + \logstar L)$, so $n_1 = O\!\left(\frac{1 + \logstar L}{\alpha\eps}\log\frac{10^6(1+\logstar L)}{\beta\min(\delta,\eps)}\right)$ and $n_2 = O\!\left(\frac{1}{\alpha^2\eps} + \frac{\log(1/\beta)}{\alpha\eps}\right)$, giving the claimed total $n = n_1 + n_2$.
+
+\emph{Privacy.} Couple the identical uniform random permutation split on replacement neighbors $S, S' \in (\calX \times \{0,1\})^n$. The differing row falls either into $S_1$ (with $S_2 = S'_2$) or into $S_2$ (with $S_1 = S'_1$).
+\begin{itemize}[leftmargin=1.5em, itemsep=1pt]
+  \item If the differing row lands in $S_1$, the rest of the algorithm (Steps~4--5) is post-processing of $(d, u_{\mathrm{sel}})$, so privacy is $(20b,\; 2/B + 4 e^{2b} B^{-2})$-DP $\le (\eps/2, \delta)$-DP by Lemma~\ref{lem:vc1-prefix}(a).
+  \item If the differing row lands in $S_2$, then $\calL$ is identical on both runs, and replacing one row in $S_2$ changes each hypothesis's empirical error count by at most $1$. By the standard common-list exponential mechanism ratio, Step~5 is $(2b, 0)$-DP $\le (\eps/20, 0)$-DP.
+\end{itemize}
+Averaging over the independent split gives $(\eps, \delta)$-DP on all inputs.
+
+\emph{Utility.} Condition on the good event of Lemma~\ref{lem:vc1-prefix}(b) on $S_1$ (which holds with probability $\ge 1 - \beta/4$). By Lemma~\ref{lem:vc1-list}, $\calL \subseteq \calH$ has size $|\calL| \le 2^J$ and contains a good hypothesis $h_{\mathrm{good}} \in \calL$ with $\err(h_{\mathrm{good}}) \le \alpha/4$. Consider any bad hypothesis $h_{\mathrm{bad}} \in \calL$ with $\err(h_{\mathrm{bad}}) > \alpha$, and let $E_{\mathrm{good}}, E_{\mathrm{bad}}$ be their empirical error counts on the independent sample $S_2$. The probability that Step~5 outputs $h_{\mathrm{bad}}$ is at most
+\[
+  \E_{S_2}\!\left[\frac{e^{-b E_{\mathrm{bad}}}}{e^{-b E_{\mathrm{good}}} + e^{-b E_{\mathrm{bad}}}}\right] \le \E_{S_2}\!\big[e^{b(E_{\mathrm{good}} - E_{\mathrm{bad}})}\big].
+\]
+For a single i.i.d.\ example $(x, y) \sim \calD_{h^*}$, let $Y = \ind[h_{\mathrm{good}}(x) \ne y] - \ind[h_{\mathrm{bad}}(x) \ne y] \in \{-1, 0, +1\}$. Write $p_{10} = \Pr[Y = 1]$, $p_{01} = \Pr[Y = -1]$, and $p_{11} = \Pr[h_{\mathrm{good}} \text{ and } h_{\mathrm{bad}} \text{ both err}]$, so $\err(h_{\mathrm{good}}) = p_{10} + p_{11} \le \alpha/4$ and $\err(h_{\mathrm{bad}}) = p_{01} + p_{11} > \alpha$. Then
+\begin{align*}
+  \E[e^{bY}]
+  &= 1 + (e^b - 1) p_{10} - (1 - e^{-b}) p_{01} \\
+  &= 1 + (e^b - 1)\err(h_{\mathrm{good}}) - (1 - e^{-b})\err(h_{\mathrm{bad}}) - \big[(e^b - 1) - (1 - e^{-b})\big] p_{11}.
+\end{align*}
+Since $(e^b - 1) - (1 - e^{-b}) = (e^{b/2} - e^{-b/2})^2 \ge 0$, dropping the simultaneous-error term only increases the right-hand side. For $0 < b = \eps/40 \le 1/40$, we have $e^b - 1 \le 2b$ and $1 - e^{-b} \ge 3b/4$, yielding
+\[
+  \E[e^{bY}] \le 1 + (2b)\frac{\alpha}{4} - \left(\frac{3b}{4}\right)\alpha = 1 - \frac{b\alpha}{4} \le e^{-b\alpha/4}.
+\]
+By independence of the $n_2$ samples in $S_2$ and a union bound over all at most $2^J$ bad hypotheses in $\calL$, the validation failure probability is at most
+\[
+  2^J e^{-n_2 b\alpha / 4} \le 2^J \exp\!\big(-(J \ln 2 + \ln(2/\beta))\big) = \frac{\beta}{2}.
+\]
+Thus Algorithm~\ref{alg:vc1} outputs a proper hypothesis of error at most $\alpha$ except with total probability at most $\beta/4 + \beta/2 = 3\beta/4 < \beta$.
+
+\emph{Matching worst-case proper rate.} For the lower bound at Littlestone dimension $L \ge 1$, take $\calH = \calT_N$ with $N = 2^L - 1$, which satisfies $\VC(\calT_N) = 1$, $\Ldim(\calT_N) = \lfloor \log_2(2^L) \rfloor = L$, and $\logstar N = \logstar(2^L - 1) = \logstar L + O(1)$. Applying Theorem~\ref{thm:main-lb} and the slack substitution $\delta' = c (\logstar L)^{-2(1+\gamma)}$ (Remark~\ref{rem:slack-match}) yields $n_{\mathrm{proper}}^{\VC \le 1}(L) = \Theta((\logstar L)\log(\logstar L))$.
+\end{proof}
+
+\section{Limitations, Negative Controls, and Open Problems}
+\label{sec:limitations}
+
+We conclude with a candid discussion of the boundaries of our techniques, explicit negative controls showing why key structural assumptions are needed, and the main remaining open problems.
+
+\subsection{Why Unrestricted Improper Thresholds Remain Open}
+\label{sec:improper-barrier}
+
+For unrestricted improper threshold learners in the regime $\delta(n) = c\, n^{-1-\gamma}$, our work narrows the gap to $\Omega(k)$ versus $O(k \log k)$ (Table~\ref{tab:summary}), and Theorem~\ref{thm:main-lb} shows that any $o(k \log k)$ learner must place significant probability mass outside every family of VC dimension up to $T_{\lfloor k/3 \rfloor}$ even on a single fixed realizable database.
+
+Two elementary negative controls show why the packing step of Section~\ref{sec:lower} cannot by itself rule out unrestricted improper learners:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+  \item \emph{Data-independent random bits:} A uniform random Boolean function $h \sim \mathrm{Unif}(\{0,1\}^{[N]})$ satisfies $d_Q(x, y) = 1/2$ for all distinct $x, y \in [N]$, achieving maximum separation on the entire universe $[N]$ with zero privacy cost. While not a learner, this confirms that large $d_Q$-separation alone yields no contradiction without a structural restriction (like bounded VC dimension) on $Q$.
+  \item \emph{Pointwise randomized response defeats repeated-support constructions:} Consider the purely local mechanism that, on input $S$, independently samples each output bit $h(x) \in \{0,1\}$ with log-odds $\frac{\eps}{2}(\#\{(x,1) \in S\} - \#\{(x,0) \in S\})$. Differentiating $\ln(1/(1+e^{-z}))$ shows each record substitution shifts the log-probability of any output vector by at most $\eps$ (pure $(\eps,0)$-DP), yet at any point $x$ appearing $u$ times with a consistent label, the pointwise error is $1/(1 + e^{\eps u / 2})$. Thus any lower bound strategy built solely from distributions with heavily repeated support points can be defeated by local randomized response; resolving unrestricted improper thresholds must exploit generalization to \emph{unseen} points of $[N]$.
+\end{enumerate}
+
+\subsection{Necessity of Algorithm Design Choices and Scope Caveats}
+\label{sec:design-controls}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \emph{Discarded buffers and top-$2t$ trimming are essential:} Scoring the buffer elements alongside the fixed prefix $C$ would break Lemma~\ref{lem:buffer-sync}, because an extra record falling inside the buffer would alter the score without triggering synchronization; conversely, a deterministic buffer length would eliminate the shifted atom needed for exact alignment. Likewise, omitting the deterministic top-$2t$ depth deletion in Step~5 allows a heavy-path switch to break add/remove adjacency of the recursive depth multisets. (All finite identities, coupled descents, exact one-round output-law integrations, and these negative controls were sanity-checked numerically on small finite instances in a companion verification script; of course, our proofs in Sections~\ref{sec:upper}--\ref{sec:vc1} are completely analytic.)
+  \item \emph{Dependence on $\gamma \downarrow 0$:} In Theorem~\ref{thm:main-lb}, the lower bound scales as $\Omega(\gamma k \log k)$ while the upper bound (via Remark~\ref{rem:slack-match}) scales as $O((1+\gamma) k \log k)$. As $\gamma \downarrow 0$ (approaching $\delta(n) = c/n$), the lower bound collapses to $\Omega(k)$, matching~\cite{DS26}; we do not claim a tight interpolation in $\gamma$.
+  \item \emph{Parameter edge cases:} In~\eqref{eq:ip-params}, $B$ places $\min(\delta, \eps)$ in the denominator (used to guarantee $B^{-2} \le b$ in the heavy-stop normalizer bound of Theorem~\ref{thm:ip-privacy}), introducing an extra $\log(1/\eps)$ factor in the non-standard regime $\eps \ll \delta$. For $\eps > 1$, the upper bound simply runs at $\eps = 1$. In Section~\ref{sec:vc1}, the validation sample $n_2 = O(\alpha^{-2}\eps^{-1} + \alpha^{-1}\eps^{-1}\log(1/\beta))$ has suboptimal $\alpha^{-2}$ dependence because $|\calL| \le 2^{\lceil 8/\alpha \rceil}$, though it is completely independent of $L$. Finally, all sample complexities are information-theoretic in the exact real-valued Laplace sampling model.
+\end{itemize}
+
+\subsection{Open Problems}
+\label{sec:open-problems}
+
+\begin{openproblem}[Unrestricted Improper Thresholds]
+At fixed $\eps, \alpha, \beta$ and $\delta(n) = c\, n^{-1-\gamma}$ ($\gamma > 0$), is the sample complexity of \emph{unrestricted improper} $(\eps,\delta(n))$-DP threshold learning on $[N]$ equal to $\Theta(k \log k)$, $\Theta(k)$, or an intermediate rate? By Theorem~\ref{thm:main-lb}, any $o(k\log k)$ improper learner must inherently rely on an output distribution supported on functions of tower-height VC dimension $> T_{\lfloor k/3 \rfloor}$.
+\end{openproblem}
+
+\begin{openproblem}[Sharp Dependence on $\alpha$, $\gamma$, and $\eps$]
+\leavevmode
+\begin{enumerate}[label=(\alph*), leftmargin=2em, itemsep=1pt]
+  \item Can proper VC-1 learning achieve the single-logarithm dependence on $\logstar L$ of Theorem~\ref{thm:main-vc1} while improving the validation cost from $O(1/(\alpha^2\eps))$ to the optimal $O(1/(\alpha\eps))$?
+  \item Can the $\min(\delta,\eps)$ inside the logarithm of Theorem~\ref{thm:main-ub} be replaced by $\delta$ alone when $\eps \ll \delta$?
+  \item What is the exact threshold behavior in $\delta(n)$ between $\delta(n) = c/n$ and $\delta(n) = c\, n^{-1-\gamma}$?
+\end{enumerate}
+\end{openproblem}
+
+\begin{thebibliography}{10}
+
+\bibitem{ALMM19}
+Noga Alon, Roi Livni, Maryanthe Malliaris, and Shay Moran.
+\newblock Private {PAC} learning implies finite {Littlestone} dimension.
+\newblock In \emph{Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing (STOC 2019)}, pages 852--860, 2019.
+\newblock \href{https://arxiv.org/abs/1806.00949}{arXiv:1806.00949}.
+
+\bibitem{BLM20}
+Mark Bun, Roi Livni, and Shay Moran.
+\newblock An equivalence between private classification and online prediction.
+\newblock In \emph{Proceedings of the 61st IEEE Annual Symposium on Foundations of Computer Science (FOCS 2020)}, pages 389--402, 2020.
+\newblock \href{https://arxiv.org/abs/2003.00563}{arXiv:2003.00563}.
+
+\bibitem{BNSV15}
+Mark Bun, Kobbi Nissim, Uri Stemmer, and Salil Vadhan.
+\newblock Differentially private release and learning of threshold functions.
+\newblock In \emph{Proceedings of the 56th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2015)}, pages 634--649, 2015.
+\newblock \href{https://arxiv.org/abs/1504.07553}{arXiv:1504.07553}.
+
+\bibitem{CLNSS23}
+Edith Cohen, Xin Lyu, Jelani Nelson, Tam\'as Sarl\'os, and Uri Stemmer.
+\newblock Optimal differentially private learning of thresholds and quasi-concave optimization.
+\newblock In \emph{Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023)}, pages 472--482, 2023.
+\newblock \href{https://arxiv.org/abs/2211.06387}{arXiv:2211.06387}.
+
+\bibitem{DS26}
+Prathamesh Dharangutte and Amartya Sanyal.
+\newblock New lower bounds for private {PAC} learning.
+\newblock Preprint, 2026.
+\newblock \href{https://arxiv.org/abs/2610.41980}{arXiv:2610.41980}.
+
+\bibitem{GGKM21}
+Badih Ghazi, Noah Golowich, Ravi Kumar, and Pasin Manurangsi.
+\newblock Sample-efficient proper {PAC} learning with approximate differential privacy.
+\newblock In \emph{Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing (STOC 2021)}, pages 183--196, 2021.
+\newblock \href{https://arxiv.org/abs/2012.03893}{arXiv:2012.03893}.
+
+\bibitem{KLMNS20}
+Haim Kaplan, Katrina Ligett, Yishay Mansour, Moni Naor, and Uri Stemmer.
+\newblock Privately learning thresholds: Closing the exponential gap.
+\newblock In \emph{Proceedings of the 33rd Conference on Learning Theory (COLT 2020)}, volume 125 of \emph{PMLR}, pages 2263--2285, 2020.
+\newblock \href{https://arxiv.org/abs/1911.10137}{arXiv:1911.10137}.
+
+\bibitem{MY26}
+Shay Moran and Chao Yan.
+\newblock Nearly linear private learning of {Littlestone} classes.
+\newblock Preprint, 2026.
+\newblock \href{https://arxiv.org/abs/2610.23160}{arXiv:2610.23160}.
+
+\bibitem{ST26}
+Uri Stemmer and Eliad Tsfadia.
+\newblock Refuting the log-star conjecture for private learning.
+\newblock Preprint (v2, December 13, 2026), 2026.
+\newblock \href{https://arxiv.org/abs/2611.39890}{arXiv:2611.39890}.
+
+\bibitem{Yan25}
+Chao Yan.
+\newblock An {$\tilde{O}$}ptimal differentially private learner for concept classes with {VC} dimension 1.
+\newblock Preprint, 2025.
+\newblock \href{https://arxiv.org/abs/2505.06581}{arXiv:2505.06581}.
+
+\end{thebibliography}
+
+\end{document}

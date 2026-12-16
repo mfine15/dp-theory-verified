@@ -1,8 +1,8 @@
 # Independent Hostile Referee Report #2 (`gemini-4-neon`)
 
 **Target:** Holy Grail #6 Astra — *"Private GLMs without releasing the design"*
-- [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/SOLUTION.md)
-- [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/verify.py)
+- [SOLUTION.md](holy-grails/hg-06/astra/SOLUTION.md)
+- [verify.py](holy-grails/hg-06/astra/verify.py)
 
 **Audit Protocol:** Conducted completely independently without reading `REFEREE_ASTRA.md`. Every inequality, constant, edge case, computational bit-length claim, and literature citation was re-derived from scratch and attacked with an independent pure-Python adversarial test suite (`/tmp/attack_hg06.py`).
 
@@ -84,7 +84,7 @@ This is the core technical innovation of the paper, and every step survives host
 
 ## 4. Independent Adversarial Python Attack Suite (`/tmp/attack_hg06.py`)
 
-Note that [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/verify.py) ran cleanly, but only exhaustively checked the leverage filter in **1D** and did not test multi-dimensional leverage peeling, non-odd/kinked solver contraction under adversarial step noise, $d > 1$ Gaussian Hockey-Stick divergence, the finite-bit $LDL^\top$/CDF sampler, or non-symmetric preconditioner reductions. Our independent pure-Python script `/tmp/attack_hg06.py` attacked all of these directly:
+Note that [verify.py](holy-grails/hg-06/astra/verify.py) ran cleanly, but only exhaustively checked the leverage filter in **1D** and did not test multi-dimensional leverage peeling, non-odd/kinked solver contraction under adversarial step noise, $d > 1$ Gaussian Hockey-Stick divergence, the finite-bit $LDL^\top$/CDF sampler, or non-symmetric preconditioner reductions. Our independent pure-Python script `/tmp/attack_hg06.py` attacked all of these directly:
 
 1. **Attack 1 — Multi-dimensional ($d=2, 3$) exact-rational leverage filter:** Tested 105 structured $d=3$ neighboring pairs (66 jointly safe, including norm-$10^{20}$ outliers, zero rows, $\kappa = 10^{24}$ designs, $d=3$ cascading leverage cliffs, rank-drop boundaries, and a tight $|q - q'| = 2$ jump) plus 40 randomized $d=2$ near-collinear/rank-cliff pairs. **Result:** All assertions passed ($\max|q-q'|=2$, $\max\sum|w_a-w'_a| = 2.80 \le 4$, $\max\|E\|_*/\ell = 0.1313 \le 4$, leverage $\le \ell$ on both sides verified exactly in $\mathbb{Q}$).
 2. **Attack 2 — Malicious $d=3$ kinked-link solver & $d=2$ $\kappa \approx 10^{20}$ logistic near $h = 1/6$:**

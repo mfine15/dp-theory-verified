@@ -4,9 +4,9 @@
 
 **The near-linear sample claim survives.** I found no fatal counterexample or missing mathematical lemma in the stated central, approximate-DP theorem. The key contribution is a one-sided certificate for a nonlinear fit with a moving ridge penalty. It controls both the incoming and outgoing rows under fixed-size replacement adjacency. The proof of the noise comparison uses a nuclear norm bound on the relative precision change. Both points matter. I can make the gate attain its full claimed sensitivity, change the precision in 64 independent directions with one replacement, and destroy privacy in two ablations. None breaks the submitted mechanism.
 
-This verdict concerns the regular GLM question in [Problem 32, §1.4 and L305](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-open-problems-batch2/prob-32/SOLUTION.md:305). It covers prediction-norm parameter recovery with high probability, hence small population excess on the same event. It does **not** establish unconditional expected risk, singular-population utility, pure privacy, computational practicality, or universal priority. The result appears new in the literature I could check through **16 December 2026**.
+This verdict concerns the regular GLM question in [Problem 32, §1.4 and L305](batch2-open-problems/prob-32/SOLUTION.md:305). It covers prediction-norm parameter recovery with high probability, hence small population excess on the same event. It does **not** establish unconditional expected risk, singular-population utility, pure privacy, computational practicality, or universal priority. The result appears new in the literature I could check through **16 December 2026**.
 
-I read all 283 lines of [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/SOLUTION.md) and 377 lines of [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/verify.py). L numbers below refer to the former unless specified. The two files were left untouched. Reproduction details and hashes appear at the end.
+I read all 283 lines of [SOLUTION.md](holy-grails/hg-06/astra/SOLUTION.md) and 377 lines of [verify.py](holy-grails/hg-06/astra/verify.py). L numbers below refer to the former unless specified. The two files were left untouched. Reproduction details and hashes appear at the end.
 
 ## 1. Worst-case privacy audit
 
@@ -167,8 +167,8 @@ The supplied suite passed, including 4,200 small filter pairs (1,828 jointly saf
 
 | File | SHA-256 before and after review |
 |---|---|
-| [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/SOLUTION.md) | 3388f80ecd4c72359dd8907633c91a58e8b189f2cfb9c93a236c749911afc219 |
-| [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/verify.py) | 1b8fd6fe3524e3f8123a4587c4cc3f6b41a40976a208930b0bfe34d82ff1684b |
+| [SOLUTION.md](holy-grails/hg-06/astra/SOLUTION.md) | 3388f80ecd4c72359dd8907633c91a58e8b189f2cfb9c93a236c749911afc219 |
+| [verify.py](holy-grails/hg-06/astra/verify.py) | 1b8fd6fe3524e3f8123a4587c4cc3f6b41a40976a208930b0bfe34d82ff1684b |
 
 The [independent script](/tmp/astra42ff_attack.py) has SHA-256 3b2a0ee8d36f98cfea347cb505fa581338f2da5b3c9e8ad7e35b907f51e15455. The [run log](/tmp/astra42ff_attack.log) and script are temporary artifacts. The report records the substantive examples so the conclusions remain inspectable if those files expire.
 

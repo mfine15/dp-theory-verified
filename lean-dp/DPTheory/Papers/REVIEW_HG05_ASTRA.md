@@ -27,7 +27,7 @@ Ran the following from the supplied project. No `leanchecker` invocation. The ta
 
 ```bash
 export PATH="$HOME/.elan/bin:$PATH"
-cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp
+cd lean-dp
 lake env lean DPTheory/Papers/HG05_TurnstileQuarterPower.lean
 ```
 

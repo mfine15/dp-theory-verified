@@ -4,7 +4,7 @@
 
 The adaptive SPIDER transcript privacy proof and finite-space information bound are substantial. The principal population stationarity and minimax guarantees remain unproved for the paper's algorithms. The most serious application defect is that the two Proposition 3 lemmas cannot describe the same gradient in the intended nontrivial setting. Restrict the scope claims immediately, then connect the output laws to the risks.
 
-Reviewed [Paper11_NonConvexSCO.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper11_NonConvexSCO.lean) against [prob13_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob13_book.tex). The numbered items below group related defects by the result or check they affect.
+Reviewed [Paper11_NonConvexSCO.lean](lean-dp/DPTheory/Papers/Paper11_NonConvexSCO.lean) against [prob13_book.tex](lean-dp/sources/prob13_book.tex). The numbered items below group related defects by the result or check they affect.
 
 ## Findings
 
@@ -115,7 +115,7 @@ L5552–5659 against T1046–1064. The corner induction proves the sharp ‖Aμ�
 - Only the review was written in the project. All test modules and build outputs for the audit were under /tmp/a11astra. No source, configuration or existing Lean edits.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper11_NonConvexSCO.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper11_NonConvexSCO.lean
 ```
 
 **Independent inventory.** I verified the entire target was a byte-identical prefix of the scratch module, with a second checker appended at EOF. The scratch module name changes private-name prefixes. The checker enumerated the complete local constants map, including private and generated names without namespace filters or suffix exceptions. There were **322 distinct rows** matching the target gate count, including DPTheory.HammingAdj.congr_simp outside the paper namespace. By kind there were 281 theorem entries, 38 definitions, one inductive, one constructor and one recursor. These are environment entries, not a count of paper results.

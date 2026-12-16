@@ -8,7 +8,7 @@ I found a replacement pair that breaks the implemented privacy guarantee by an o
 
 Consider the event that the output is a vector. Take binary logistic regression, replacement adjacency, public
 \(d=1,n=12{,}000{,}000,\varepsilon=1,\delta=0.1,\beta=0.05\).
-On D every feature is 1 and the labels alternate 0 and 1. On D' replace just the last feature by \(a=10^{20}\), preserving its label. Use the actual cap in [verify.py:796](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/neon/verify.py:796), giving \(\tau=158.369196\), \(\nu_0=0.0936870\). Even the stronger manuscript prerequisite holds. Give the implementation fresh ideal randomness and interpret any failed solve as rejection, two concessions in its favor.
+On D every feature is 1 and the labels alternate 0 and 1. On D' replace just the last feature by \(a=10^{20}\), preserving its label. Use the actual cap in [verify.py:796](holy-grails/hg-06/neon/verify.py:796), giving \(\tau=158.369196\), \(\nu_0=0.0936870\). Even the stronger manuscript prerequisite holds. Give the implementation fresh ideal randomness and interpret any failed solve as rejection, two concessions in its favor.
 
 * On D the scatter is 1, the curvature margin is 1, the MLE is 0 and the Fisher margin is 1/4. The first rejection probability is \(\tfrac12\exp[-0.5n/(51\tau)]\). The second conditional rejection probability is \(\tfrac12\exp[-(0.25-2\nu_0)n/(405\tau)]<4.1\cdot10^{-6}\). The probability of a vector exceeds 0.999995.
 * On D' let \(S_0=(n-1+a^2)/n\). In the scalar MM iteration, before the cutoff, ordinary rows have weight 1 and

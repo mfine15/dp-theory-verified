@@ -75,7 +75,7 @@ Both negative controls are effective. L6544 uses adjacent zero and single-e₀-r
 I ran the following standalone command under Lean 4.37.0 (8ace68f13a4e75a6379035dc8cb6366221ca8c1d). Exit **0**, **0 errors**, **0 warnings**. Output comprised 31 axiom reports and the successful gate message. I did not run leanchecker or modify existing Lean, Lake configuration or source files.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper15_SparsePCA.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper15_SparsePCA.lean
 ```
 
 | Target SHA-256 | Digest |

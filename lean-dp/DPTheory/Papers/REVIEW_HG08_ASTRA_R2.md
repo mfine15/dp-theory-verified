@@ -60,7 +60,7 @@ L23172 gives a strictly positive discarded pairing for a lifted vector in dimens
 Lean 4.37.0, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. The [requested compile](/tmp/hg08_r2_compile.log) exited **0 with 0 errors and 0 warnings**. There were 87 headline axiom reports and one gate result, including wrapped lines. No leanchecker. I wrote only the new report in the project. Temporary diagnostics and the test import are under /tmp.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/HG08_LpSchattenSCO.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/HG08_LpSchattenSCO.lean
 ```
 
 | Target SHA-256 | Digest |

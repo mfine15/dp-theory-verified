@@ -2,8 +2,8 @@
 
 - **Reviewer:** `gemini-4-neon` (independent STOC/FOCS/COLT audit)
 - **Audited files (verified unmodified via SHA-256):**
-  - [`SOLUTION.md`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-09/astra/SOLUTION.md) (`b5f866bfdb715d1af749c46f2c34a06a974bb9a02d2fcab570530635a16e3e21`)
-  - [`verify.py`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-09/astra/verify.py) (`b53130263f2833ecd8837c466dc25981e6f940e9fb6935a130baebc68f16ba6`)
+  - [`SOLUTION.md`](holy-grails/hg-09/astra/SOLUTION.md) (`b5f866bfdb715d1af749c46f2c34a06a974bb9a02d2fcab570530635a16e3e21`)
+  - [`verify.py`](holy-grails/hg-09/astra/verify.py) (`b53130263f2833ecd8837c466dc25981e6f940e9fb6935a130baebc68f16ba6`)
 - **Verdict:** **`MINOR REVISION`** *(Mathematically sound, genuinely novel, and surprisingly airtight; survived aggressive analytical and numerical attacks on every component. A handful of minor expositional/bookkeeping slips—most notably one incomplete parenthetical justification in Step 4—should be tightened before final acceptance.)*
 
 ---

@@ -481,7 +481,7 @@ If one solely seeks the population $\Sigma$-metric guarantee $\|\Sigma^{1/2}(\ti
 
 ## 6. Explicit Edge-Case, Floating-Point, & Adversarial Failure-Mode Audit
 
-Every non-obvious privacy and numerical edge case was audited mathematically and stress-tested in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/neon/verify.py):
+Every non-obvious privacy and numerical edge case was audited mathematically and stress-tested in [verify.py](holy-grails/hg-06/neon/verify.py):
 
 1. **The Multi-Outlier Curvature-Flip Trap (Why Radial Capping $\tilde{x}_i = \sqrt{w_i} x_i$ Is Mandatory):**
    - *Naive failure:* Putting $w_i$ *outside* $\phi_{y_i}$ (minimizing $\frac{1}{n}\sum w_i(X)\phi_{y_i}(x_i^\top \theta)$) allows $m = \Theta(n/\log n)$ outliers of norm $10^4$ near $x_i^\top \hat\theta \approx 0$ to pass Gate 1 while flipping $\phi_{y_i}''(x_i^\top \theta)$ from $\frac{1}{4}$ to $0$ simultaneously under an $O(\sqrt{d}/n)$ parameter shift, blowing up $\|\widehat{H}^{-1/2}\widehat{H}'\widehat{H}^{-1/2} - I_d\|_F$ to $\Omega(1)$.
@@ -498,7 +498,7 @@ Every non-obvious privacy and numerical edge case was audited mathematically and
    - A rank-1 relative covariance change $\lambda_1 = \eta$ contributes $\frac{1}{2}\eta(g_1^2 - 1)$ to the privacy loss, whose $\chi_1^2$ tail decays as $\exp(-t)$ (not $\exp(-t^2)$). Thus $\|E\|_F = O(\varepsilon/\log(1/\delta))$ and the $d\log(1/\delta)/\varepsilon$ Gate 2 / Stage 3 term are sharp for Gaussian covariance perturbation.
 5. **Floating-Point Hardening Against $10^{20}$/$10^{100}$ Outliers & $10^{-30}$ Scaling (Referee Regression):**
    - A naive IEEE-754 implementation that pre-whitens by raw $S_0 = \frac{1}{n}\sum x_i x_i^\top$ and applies absolute Cholesky pivot cutoffs (`s <= 1e-18`) fails catastrophically on a single $10^{20}$ outlier (where $S_0 \approx 10^{40}/n$ causes the whitened scatter to drop below $10^{-18}$ and falsely return $\gamma = 0$) and breaks scale equivariance at uniform scale $10^{-10}$.
-   - In [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/neon/verify.py), we eliminate this failure mode completely via:
+   - In [verify.py](holy-grails/hg-06/neon/verify.py), we eliminate this failure mode completely via:
      1. **Median column equilibration** (scaling each coordinate $j$ by $\mathrm{median}_i\{|x_{ij}| : x_{ij} \ne 0\}$, impervious to single $10^{100}$ outliers and exact under uniform or axis-aligned rescaling down to $10^{-30}$);
      2. **Overflow-safe normalized row evaluation** using `math.hypot`, unit directions $\hat{u}_i = x_i / \|x_i\|_2$, and the analytical cancellation $w(s_i) x_i x_i^\top = \frac{\tau}{q_i}(1 - \frac{\tau}{4 r_i^2 q_i})\hat{u}_i \hat{u}_i^\top$ (and $\tilde{x}_i = \sqrt{\frac{\tau}{q_i}(1 - \frac{\tau}{4 r_i^2 q_i})}\hat{u}_i$) for $s_i > \frac{1}{2}$, so $\|x_i\|_2 = 10^{100}$ never overflows;
      3. **Outlier-safe clipped initialization** $S_{\mathrm{init}} = \frac{1}{n}\sum \min(r_i^2, \tau)\hat{u}_i\hat{u}_i^\top$ + scale-free Cholesky (`s <= 0.0`) + dynamic re-whitening + explicit gradient-norm certification with **geodesic Riemannian GD fallback**;
@@ -507,7 +507,7 @@ Every non-obvious privacy and numerical edge case was audited mathematically and
 
 ### Summary of `verify.py` Execution
 
-All 11 verification tests in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/neon/verify.py) (pure Python 3 stdlib, `exit 0` in 43.02s) pass:
+All 11 verification tests in [verify.py](holy-grails/hg-06/neon/verify.py) (pure Python 3 stdlib, `exit 0` in 43.02s) pass:
 - **Test 1:** Lemma 1 $C^2$ splice, scalar/scaling bounds, global geodesic convexity/$\tau$-smoothness, and Lemma 1(6) MM concavity $c \mapsto w(s/c)$.
 - **Test 2:** Lemma 3(a) projection trace inequality across 50 random contractions (`max lhs/rhs = 0.6203 <= 1.0`).
 - **Test 3:** Exact linear equivariance at $\kappa(\Sigma) = 10^{10}$ (`d_R = 8.54e-7`, `err_th = 1.54e-12`, `err_H = 9.46e-7`) and uniform scales $10^{-10}, 10^{-30}, 10^{20}$ (`|d_gamma| < 1e-12`).

@@ -1,6 +1,6 @@
 # Hostile STOC/FOCS Referee Report (`gemini-4-neon`)
 
-- **Manuscript reviewed:** [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/astra/SOLUTION.md) and companion verifier [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/astra/verify.py)
+- **Manuscript reviewed:** [SOLUTION.md](holy-grails/hg-01/astra/SOLUTION.md) and companion verifier [verify.py](holy-grails/hg-01/astra/verify.py)
 - **Date:** 16 December 2026
 - **Verdict:** **`BREAKTHROUGH CONFIRMED (ACCEPT)`** *(with precise literature positioning and minor editorial/scope notes below)*
 

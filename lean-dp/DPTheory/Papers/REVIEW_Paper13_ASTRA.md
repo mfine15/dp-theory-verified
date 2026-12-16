@@ -4,7 +4,7 @@
 
 The finite shuffle lower bounds and the two IKOS guarantees survived the audit. The release issue is the claim of coverage. The vector theorems quantify over a smaller analyzer class than advertised, and one of the four cases of Corollary 1 is missing. I found no false headline conclusion, hidden proof assumption of the desired bound, or probability bypass. P0 denotes a soundness failure or vacuous central claim, P1 a material gap in the claimed formalization, and P2 a narrower statement or documentation issue.
 
-Line numbers below refer to [the audited Lean module](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper13_ShuffleDP.lean) and [the source paper](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob15_book.tex).
+Line numbers below refer to [the audited Lean module](lean-dp/DPTheory/Papers/Paper13_ShuffleDP.lean) and [the source paper](lean-dp/sources/prob15_book.tex).
 
 ## Findings and closure criteria
 
@@ -45,7 +45,7 @@ At 4204 an MSE lower bound is glossed as an ℓ₂ error bound. This directly co
 Lean 4.37.0, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. The requested command ran directly on the original file.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper13_ShuffleDP.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper13_ShuffleDP.lean
 ```
 
 **Exit 0, 0 errors, 0 warnings.** The 44 axiom printouts and gate message are informational. No leanchecker run. No project Lean, configuration or source edits.

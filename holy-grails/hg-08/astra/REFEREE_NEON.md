@@ -1,6 +1,6 @@
 # Independent Hostile Referee Report — HG 08 Astra (`gemini-4-neon`)
 
-**Manuscript audited:** [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/SOLUTION.md) (318 lines) and [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/verify.py) (313 lines)  
+**Manuscript audited:** [SOLUTION.md](holy-grails/hg-08/astra/SOLUTION.md) (318 lines) and [verify.py](holy-grails/hg-08/astra/verify.py) (313 lines)  
 **Referee:** Independent Cross-Model STOC/FOCS/COLT Hostile Referee #2 (`gemini-4-neon`)  
 **Adversarial verification script:** [/tmp/referee_neon_adversarial.py](/tmp/referee_neon_adversarial.py)  
 

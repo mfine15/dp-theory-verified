@@ -4,7 +4,7 @@
 
 P0 denotes a trust failure, compilation failure, or demonstrated invalidation of a guarded headline result. P1 denotes a material missing implication or incorrect identification with the paper. P2 denotes a narrower domain, test, or exposition problem. Each numbered finding counts once. The two TeX-only corrections are included in P2. I found no contradiction or impossible universal premise making the entire development vacuous.
 
-In this report L refers to [Paper17_SyntheticInference.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper17_SyntheticInference.lean) and T to [paper3_synthetic_inference.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/paper3_synthetic_inference.tex). Numbers are one-based source lines.
+In this report L refers to [Paper17_SyntheticInference.lean](lean-dp/DPTheory/Papers/Paper17_SyntheticInference.lean) and T to [paper3_synthetic_inference.tex](lean-dp/sources/paper3_synthetic_inference.tex). Numbers are one-based source lines.
 
 ## Build and independent trust check
 
@@ -13,7 +13,7 @@ In this report L refers to [Paper17_SyntheticInference.lean](/home/mfine/.t3/scr
 - Lean toolchain `leanprover/lean4:v4.37.0`. The requested command exited **0**, with **0 errors and 0 warnings**. Output comprised 27 axiom prints and the gate message, with some lines wrapped. No leanchecker. No existing Lean, Lake configuration or source edits.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper17_SyntheticInference.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper17_SyntheticInference.lean
 ```
 
 The last theorem begins at L7769. The namespace closes at L7775. Only axiom prints and the gate follow. The final gate command starts at L7808 and its log ends at L7871, followed only by whitespace. For the independent run I copied the complete file byte for byte to /tmp, checked the prefix with cmp, appended a second command after the gate, and compiled that file. I traversed the entire constant table, excluding constants with an imported module index. This differs from the internal map₂ traversal and uses no namespace filter or compiler exemptions. I checked every constant's safety, kind, extern and implementation metadata and collected its transitive axioms individually. The independent pass exited 0. Appendix B contains all 446 distinct names, including 169 with private prefixes. The count includes generated declarations.

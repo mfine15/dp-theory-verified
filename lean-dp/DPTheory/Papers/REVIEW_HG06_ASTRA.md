@@ -4,7 +4,7 @@
 
 The calibrated mechanism has a real, normalized worst-case privacy proof. I found no singular-input escape. The advertised approximate-DP preconditioning lower bound, however, assumes a scalar inequality already stronger than its conclusion. The pure-DP theorem changes the probability experiment. The paper’s end-to-end statistical and computational claims exceed what the file proves. These are findings about the formalization, not counterexamples to the paper’s mathematical results.
 
-I compared the statements and definitions in [HG06_NonlinearGLM.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/HG06_NonlinearGLM.lean) against [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/SOLUTION.md). Line numbers below refer to the audited Lean file unless otherwise indicated. P0 means a claimed principal result is effectively assumed, P1 means a substantial theorem or integration gap, and P2 means a narrower scope or wording defect. The eight numbered findings are the complete count.
+I compared the statements and definitions in [HG06_NonlinearGLM.lean](lean-dp/DPTheory/Papers/HG06_NonlinearGLM.lean) against [SOLUTION.md](holy-grails/hg-06/astra/SOLUTION.md). Line numbers below refer to the audited Lean file unless otherwise indicated. P0 means a claimed principal result is effectively assumed, P1 means a substantial theorem or integration gap, and P2 means a narrower scope or wording defect. The eight numbered findings are the complete count.
 
 ## Findings in priority order
 
@@ -81,7 +81,7 @@ Lines 69–70 need the paper’s both-positive qualifier. At 4489, zero score fo
 
 ### Section 4 · Worst-case privacy
 
-**All datasets for fixed admissible functions and public parameters — yes. Zero external premises for the generic theorem — no.** The conclusion is the actual probability-guarded DP predicate, including its normalization conjunct. See [Defs.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Defs.lean) lines 217–248. It quantifies over every measurable event, with both directions obtained by symmetry. It requires nonnegative budgets. The theorem permits δ≥1 as well, but works at nontrivial δ<1, including 1/10 in the probes.
+**All datasets for fixed admissible functions and public parameters — yes. Zero external premises for the generic theorem — no.** The conclusion is the actual probability-guarded DP predicate, including its normalization conjunct. See [Defs.lean](lean-dp/DPTheory/Defs.lean) lines 217–248. It quantifies over every measurable event, with both directions obtained by symmetry. It requires nonnegative budgets. The theorem permits δ≥1 as well, but works at nontrivial δ<1, including 1/10 in the probes.
 
 `stdGaussian_map_orthogonal` at 3634 is equality of pushforwards of the actual product of unit Gaussians. `gaussianRelease` at 3933 maps that measure by the shifted scaled inverse square root. `gaussianRelease_epsDeltaClose` at 3952 proves directed (ε/2,δ/4) closeness under SPD, perturbation, whitened shift and budget hypotheses. These are discharged for the two-positive case inside the outer theorem. The Gaussian law is never required for a singular inverse.
 

@@ -6,7 +6,7 @@ The main step is an information contraction argument. Given an erased receiver's
 
 ## Position relative to the sources
 
-I checked arXiv full texts, publication records, web searches including IACR ePrint and 2026-specific searches, and the supplied [Paper 2 source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob17_book.tex). These are the strongest relevant results I could verify in that search. Search coverage cannot certify the absence of a later manuscript.
+I checked arXiv full texts, publication records, web searches including IACR ePrint and 2026-specific searches, and the supplied [Paper 2 source](lean-dp/sources/prob17_book.tex). These are the strongest relevant results I could verify in that search. Search coverage cannot certify the absence of a later manuscript.
 
 * [Goyal, Khurana, Mironov, Pandey and Sahai, ICALP 2016](https://drops.dagstuhl.de/storage/00lipics/lipics-vol055-icalp2016/LIPIcs.ICALP.2016.29/LIPIcs.ICALP.2016.29.pdf) concern optimal accuracy and overwhelming agreement for Boolean XOR and related functionalities. Neither fractional exponent comes from that result.
 * [Haitner, Mazor, Silbak and Tsfadia, STOC 2022, Theorem 4.12 and footnotes 30–31](https://arxiv.org/pdf/2108.07664#page=36) give key agreement even for privacy against an external observer, with success at least \(c e^{c\varepsilon}\mu/\sqrt n\) at radius \(\mu\ge\log n\), including the stated extension to \(\delta=1/n^2\) and average accuracy. At constant privacy and constant success, pad the radius to at least \(\log n\). This already covers \(o(\sqrt n)\) under those hypotheses. Their [introduction, footnote 4](https://arxiv.org/pdf/2108.07664#page=5) distinguishes the McGregor et al. 2010 \(\sqrt n/(e^\varepsilon\log n)\) bound with approximate privacy from their stronger small-constant pure-privacy bound. One should specify the privacy regime.
@@ -261,5 +261,5 @@ for a pair satisfying (5). The score when independently guessing on abstention h
 
 ## 8. Reproducible checks
 
-Run [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-04/astra/verify.py) with Python 3. It uses standard-library exact finite enumerations and rational inequalities, plus labeled numerical checks of logs and Gaussian sums. It checks the source manuscript's Fejér constant separately. The proof above uses discrete concentration and contraction in place of that argument. Finite tests cannot establish the asymptotic security statement.
+Run [verify.py](holy-grails/hg-04/astra/verify.py) with Python 3. It uses standard-library exact finite enumerations and rational inequalities, plus labeled numerical checks of logs and Gaussian sums. It checks the source manuscript's Fejér constant separately. The proof above uses discrete concentration and contraction in place of that argument. Finite tests cannot establish the asymptotic security statement.
 

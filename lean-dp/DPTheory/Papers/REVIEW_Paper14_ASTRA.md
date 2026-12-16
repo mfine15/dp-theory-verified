@@ -45,7 +45,7 @@ Singleton factorization, sums over histories, and the positive-atom support argu
 Executed from the requested project with the installed Lean 4.37.0 release, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`.
 
 ```sh
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper14_LDPHierarchy.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper14_LDPHierarchy.lean
 grep -nEw 'sorry|admit|axiom|unsafe|native_decide|implemented_by|extern|partial|opaque' DPTheory/Papers/Paper14_LDPHierarchy.lean
 ```
 

@@ -2,7 +2,7 @@
 
 **ACCEPT for the documented lower-bound scope.** Round 2 P1.2 is closed. Both models cover nonatomic standard Borel messages, including adaptive use of continuous histories. I found no regression in the other Round 2 findings.
 
-Line references use [the Lean source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper14_LDPHierarchy.lean) (L) and [the paper](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob16_book.tex) (T). The baseline is [Round 2](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper14_ASTRA_R2.md).
+Line references use [the Lean source](lean-dp/DPTheory/Papers/Paper14_LDPHierarchy.lean) (L) and [the paper](lean-dp/sources/prob16_book.tex) (T). The baseline is [Round 2](lean-dp/DPTheory/Papers/REVIEW_Paper14_ASTRA_R2.md).
 
 ## P1.2 · Standard Borel messages
 
@@ -29,14 +29,14 @@ The probe applies both data-law bridges, clipping, both general propositions and
 ## Verification record
 
 ```sh
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper14_LDPHierarchy.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper14_LDPHierarchy.lean
 ```
 
 Lean 4.37.0, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. **Exit 0, zero errors and zero warnings.** All 62 selected prints contained exactly the three allowed axioms. The gate at L9376–9399 ends at EOF with 580 declarations. Source inspection found no `sorry`, `admit`, custom axiom, `native_decide`, user-authored unsafe or partial declaration, opaque declaration, `implemented_by` or `extern`.
 
 [Audit.lean](/tmp/P14R3i4ozJw/Audit.lean) independently enumerated the compiled module including private declarations, collected every declaration's axioms and walked local types and bodies to imported dependencies. It exited 0. The 580 distinct names match the fresh source gate. Of these, 493 use all three allowed axioms, 62 use only propext, 8 use propext and Quot.sound, and 17 use none. The union is exactly {propext, Classical.choice, Quot.sound}. No unsafe, axiom or opaque entries were found. The only partial entry was the compiler-generated `BlackboardProtocol.execPrefix._unsafe_rec`, included in the walk.
 
-To limit shared-machine load, both temporary probes used a cached Paper 14 object from the [Fable Round 3 build](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper14_FABLE_R3.md) documented for the same source SHA-256. The requested direct source check ran independently. No full-Mathlib replay was run.
+To limit shared-machine load, both temporary probes used a cached Paper 14 object from the [Fable Round 3 build](lean-dp/DPTheory/Papers/REVIEW_Paper14_FABLE_R3.md) documented for the same source SHA-256. The requested direct source check ran independently. No full-Mathlib replay was run.
 
 | Input | SHA-256 |
 | --- | --- |

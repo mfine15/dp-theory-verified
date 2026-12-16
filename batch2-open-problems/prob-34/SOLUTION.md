@@ -645,7 +645,7 @@ We verify every degenerate and limiting regime across both Part 1 and Part 2:
 
 ## 6. Verification Suite (`verify.py`)
 
-All algebraic identities, gadget truth tables, concentration/anti-concentration inequalities, rank bounds, real DP mechanism simulations, negative controls, and sanity arithmetic are verified programmatically in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-open-problems-batch2/prob-34/verify.py):
+All algebraic identities, gadget truth tables, concentration/anti-concentration inequalities, rank bounds, real DP mechanism simulations, negative controls, and sanity arithmetic are verified programmatically in [verify.py](batch2-open-problems/prob-34/verify.py):
 1. **Garey–Johnson–Stockmeyer gadget:** Exhaustive check across all $2^4 = 16$ assignments ($7/10$ completeness, $6/10$ soundness, strict $\le 7/10$ ceiling).
 2. **Shift constructions & Cauchy–Schwarz transfer:** Exact $\chi^2$-divergence and density-ratio identities for Parts 1 & 2, hierarchy checks, and Lemma 3.1 transfer inequalities.
 3. **Lemma 4.3 & Lemma 4.4(1) anti-concentration + simplex net:** Elementary hyperbolic inequalities, exact $2^{12}$ enumeration for Lemma 4.3, and direct numerical check of Lemma 4.4(1) (testing the $\frac{2}{3}\tau$-net, strict $2\tau < \frac{3}{32}$ endpoint, and MWU simplex optimization across random Rademacher matrices).

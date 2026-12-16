@@ -42,7 +42,7 @@ Retain the proofs and terminal gate. The substantive findings below concern the 
 I ran the requested check in the project root with Lean 4.37.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, aarch64 Linux.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper04_VCPacking.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper04_VCPacking.lean
 ```
 
 Exit status **0**, no errors or warnings. All 29 explicit prints, including all nine requested names, reported exactly [propext, Classical.choice, Quot.sound]. The final output was

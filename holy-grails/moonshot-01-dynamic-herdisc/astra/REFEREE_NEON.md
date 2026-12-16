@@ -1,8 +1,8 @@
 # Hostile Referee Report (Gemini 4 Neon) — Grand Moonshot #1
 
 **Manuscript audited:**
-- [`SOLUTION.md`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/moonshot-01-dynamic-herdisc/astra/SOLUTION.md)
-- [`verify.py`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/moonshot-01-dynamic-herdisc/astra/verify.py)
+- [`SOLUTION.md`](holy-grails/moonshot-01-dynamic-herdisc/astra/SOLUTION.md)
+- [`verify.py`](holy-grails/moonshot-01-dynamic-herdisc/astra/verify.py)
 
 **Independent adversarial attack script:**
 - [`/tmp/moonshot01_neon_attack.py`](/tmp/moonshot01_neon_attack.py)

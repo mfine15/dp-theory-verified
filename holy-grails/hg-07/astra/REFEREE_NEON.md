@@ -1,8 +1,8 @@
 # Independent Hostile Referee Report (`gemini-4-neon`) — Holy Grail #7 (Astra)
 
 **Target files audited (read-only):**
-- [`SOLUTION.md`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-07/astra/SOLUTION.md) (`sha256: aefd04c8d416783c05357efbb7617ffa4b6a88803a29ab343a57c2b5b586a0a5`)
-- [`verify.py`](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-07/astra/verify.py) (`sha256: f90661411559095f6ecc561b92487080fcca3f82c532f0af730952dc0e30ca51`)
+- [`SOLUTION.md`](holy-grails/hg-07/astra/SOLUTION.md) (`sha256: aefd04c8d416783c05357efbb7617ffa4b6a88803a29ab343a57c2b5b586a0a5`)
+- [`verify.py`](holy-grails/hg-07/astra/verify.py) (`sha256: f90661411559095f6ecc561b92487080fcca3f82c532f0af730952dc0e30ca51`)
 
 ---
 

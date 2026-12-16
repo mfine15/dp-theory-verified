@@ -7,7 +7,7 @@
 I ran the requested command with Lean 4.37.0 on aarch64 Linux.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper04_VCPacking.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper04_VCPacking.lean
 ```
 
 Exit **0** with zero errors, warnings, proof holes or custom axioms. All 51 selected declarations reported exactly `propext`, `Classical.choice` and `Quot.sound`. These are standard Lean dependencies. The terminal gate reported

@@ -146,4 +146,4 @@ All **4 P1** items and **7 P2** items from `REFEREE_FABLE_R2.md` have been resol
 
 ## Verification Status
 
-Ran `/home/mfine/projects/coding-agent-evals/.venv/bin/python verify.py`: **ALL 8 VERIFICATION SUITES PASSED (exit 0)**, with `SOLUTION.md` Section 8 (**L484–L494**) synced to the exact printed metrics.
+Ran `<venv>/bin/python verify.py`: **ALL 8 VERIFICATION SUITES PASSED (exit 0)**, with `SOLUTION.md` Section 8 (**L484–L494**) synced to the exact printed metrics.

@@ -4,7 +4,7 @@
 
 **Verdict: Partial Breakthrough on Pillar I (Thresholds / Interior Point & All $\mathrm{VC}=1$ Classes); Core General-Littlestone / $\mathrm{VC}=2$ Chasm Remains Open.**
 
-Specifically, what is **genuinely proved here (complete, self-contained, verified in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/neon/verify.py))**:
+Specifically, what is **genuinely proved here (complete, self-contained, verified in [verify.py](holy-grails/hg-01/neon/verify.py))**:
 
 1. **Superlinear $\omega(\log^* N)$ & Multiplicative $\Omega\!\left(\frac{1}{\varepsilon} \log^* N \cdot \log\frac{(1-\beta)\varepsilon}{\delta \log^* N}\right)$ Lower Bound for Private Interior Point (Theorem 1A & Corollary 1):**
    Via a self-contained **Equipartition Group-Privacy + Erdős–Rado Hypergraph Ramsey** argument, we prove that $\log^* N$ and $\log(1/\delta)$ are **provably multiplicative** (not additive) for the $(\varepsilon,\delta)$-DP Interior Point problem on $[N]$—even on pairwise-distinct inputs. In the standard approximate-DP regime $\delta \le \min(\varepsilon / n^{1+\gamma}, \delta_0)$ (for any fixed $\gamma > 0$, including $\delta = 1/n^2$), every $(\varepsilon,\delta)$-DP Interior Point algorithm requires
@@ -290,7 +290,7 @@ For all $N \ge 4$, $\mathrm{VC}(\mathcal{H}_{\mathrm{Int}_N}) = 2$ and $d_L(\mat
 
 ## 6. Theorem 3: Exact Ultrametric 1-Lipschitz Iterated-LCA Compression & Self-Bounding Occupancy
 
-Toward simpler, non-composing tree reductions for Private Interior Point and Thresholds, we establish three exact structural primitives (all verified exhaustively in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/neon/verify.py)).
+Toward simpler, non-composing tree reductions for Private Interior Point and Thresholds, we establish three exact structural primitives (all verified exhaustively in [verify.py](holy-grails/hg-01/neon/verify.py)).
 
 Embed $\{0, 1, \dots, 2^H - 1\}$ as the leaves of the complete binary tree $T_H$ of height $H$ (root at depth $0$, leaves at depth $H$). For $a, b \in \{0, \dots, 2^H - 1\}$, let $\mathrm{depth}_{T_H}(\mathrm{LCA}(a, b))$ be $H$ if $a = b$ and $H - \lfloor \log_2(a \oplus b) \rfloor - 1$ otherwise. Define the adjacent-LCA multiset map
 $$\Phi_1^{(H)} : \{0, \dots, 2^H - 1\}^m \longrightarrow \{0, \dots, H\}^{m - 1}, \qquad \Phi_1^{(H)}(S) := \big\{\!\big\{\, \mathrm{depth}_{T_H}(\mathrm{LCA}(x_{(i)}, x_{(i+1)})) : 1 \le i \le m - 1 \,\big\}\!\big\},$$
@@ -326,7 +326,7 @@ proving that $D(A)$ is $(2, 0)$-self-bounding.
 
 ## 7. Explicit Edge-Case Audit
 
-Every boundary condition and potential counterexample was audited both analytically and in [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/neon/verify.py):
+Every boundary condition and potential counterexample was audited both analytically and in [verify.py](holy-grails/hg-01/neon/verify.py):
 
 1. **Small $\varepsilon \ll 1$ vs. Large $\varepsilon \ge 1$:**
    - In Theorem 1A, $\delta_d = \frac{e^{\varepsilon d}-1}{e^\varepsilon - 1}\delta \le \frac{e^{\varepsilon d}}{\varepsilon}\delta$ holds for **all** $\varepsilon > 0$ (since $e^\varepsilon - 1 \ge \varepsilon$), giving exact $1/\varepsilon$ scaling as $\varepsilon \to 0^+$.
@@ -336,9 +336,9 @@ Every boundary condition and potential counterexample was audited both analytica
 3. **Small $N$ or Huge $1/\delta$ (when $m_0 < 2$):**
    - If $\log^*(\varepsilon/\delta) \ge \log^* N - 7$, then $m_0 < 2$ and Theorems 1A–1B correctly abstain; in that regime $\log(1/\delta) \gtrsim \log N$ and the pure-DP packing lower bound $\Omega(\frac{1}{\varepsilon}\log N)$ already matches the Exponential Mechanism.
 4. **Distinct-Element Inputs:**
-   - Verified in Test 6a of [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/neon/verify.py): partitioning $[N]$ into $N' = \lfloor N/k \rfloor$ blocks of size $k$ preserves distinctness, disjointness of $J_t$, and the exact lower bound up to $\log^* N - 1$.
+   - Verified in Test 6a of [verify.py](holy-grails/hg-01/neon/verify.py): partitioning $[N]$ into $N' = \lfloor N/k \rfloor$ blocks of size $k$ preserves distinctness, disjointness of $J_t$, and the exact lower bound up to $\log^* N - 1$.
 5. **Domain-Height Recurrence in Theorem 3:**
-   - Outputs of $\Phi_1^{(H)}$ lie in $\{0, \dots, H\}$ (cardinality $H + 1$, **not** $H$). As caught by Test 5 of [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-01/neon/verify.py), setting $H_1 = \lceil \log_2 H_0 \rceil = 4$ for $H_0 = 16$ overflows the tree domain and breaks 1-Lipschitzness; the exact recurrence $H_{r+1} = \lceil \log_2(H_r + 1) \rceil$ restores exact replacement sensitivity $1$ for all $r$.
+   - Outputs of $\Phi_1^{(H)}$ lie in $\{0, \dots, H\}$ (cardinality $H + 1$, **not** $H$). As caught by Test 5 of [verify.py](holy-grails/hg-01/neon/verify.py), setting $H_1 = \lceil \log_2 H_0 \rceil = 4$ for $H_0 = 16$ overflows the tree domain and breaks 1-Lipschitzness; the exact recurrence $H_{r+1} = \lceil \log_2(H_r + 1) \rceil$ restores exact replacement sensitivity $1$ for all $r$.
 6. **Negative Controls:**
    - When $\delta \ge (1-\beta)/(2m)$, group privacy fails to contract the $\delta$-term below $(1-\beta)/(2m)$ (Test 2e).
    - $\mathrm{VC}=2$ intervals violate the monotone restriction property of Theorem 2 (Test 4), and $\mathcal{H}_{\mathrm{Int}_N}$ collapses to $\tilde{O}(\log^* N)$ even agnostically and properly via the exact CDF-difference identity (Proposition 5.1, Test 4c).

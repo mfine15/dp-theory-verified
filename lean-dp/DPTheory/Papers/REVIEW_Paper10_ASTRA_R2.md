@@ -16,7 +16,7 @@ L numbers refer to [the audited Lean module](Paper10_NonSmoothSCO.lean). TeX num
 Lean 4.37.0, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. **Exit 0, 0 errors, 0 warnings** for the requested command. The log contains three informational ring_nf suggestions, 47 selected axiom reports and the successful 592-declaration gate. No existing project files were edited. I did not run leanchecker.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper10_NonSmoothSCO.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper10_NonSmoothSCO.lean
 ```
 
 I verified the byte-identical source prefix of a temporary module and appended an independent enumeration. It required 592 names, inspected each local constant including private and generated declarations, and used no suffix exceptions. I parsed every emitted row separately, required uniqueness and checked the exact transitive axiom sets again. The temporary module name changes private name prefixes. The check relies on Lean's imported axiom metadata and does not replay dependencies.

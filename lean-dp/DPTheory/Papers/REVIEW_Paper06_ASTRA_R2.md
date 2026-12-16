@@ -7,7 +7,7 @@
 Lean 4.37.0. The requested command exited **0**, with **0 errors and 0 warnings**. Output comprised axiom diagnostics and the final pass message. I did not run leanchecker. I wrote only this report in the project. All instrumentation, compiled probe artifacts and logs were under `/tmp/`.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper06_Halfspaces.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper06_Halfspaces.lean
 ```
 
 ```text

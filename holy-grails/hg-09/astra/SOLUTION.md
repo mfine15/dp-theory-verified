@@ -55,7 +55,7 @@ For example, with $d=2$, $T=3H/2$ and $M$ sufficiently large, the error is of or
 
 ## 2. Literature check and scope
 
-I inspected [Problem 35, especially §§2.4–2.5, 3.2 and 5.2](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-open-problems-batch2/prob-35/SOLUTION.md). Its cap $1024\log(16/\delta)/\varepsilon$ and the smaller number dropped in its lower bounds can straddle a very large tier. Its §5.2 grid example is an upper bound. The Gaussian pure-DP statement with truly unbounded location in §2.5 is vacuous for fixed finite uniform error, as explained below.
+I inspected [Problem 35, especially §§2.4–2.5, 3.2 and 5.2](batch2-open-problems/prob-35/SOLUTION.md). Its cap $1024\log(16/\delta)/\varepsilon$ and the smaller number dropped in its lower bounds can straddle a very large tier. Its §5.2 grid example is an upper bound. The Gaussian pure-DP statement with truly unbounded location in §2.5 is vacuous for fixed finite uniform error, as explained below.
 
 I searched the web and arXiv on 2026-12-16 for instance optimality, heterogeneous user-level mean estimation, deterministic or identical data, and sharp private selection. Relevant records I could verify include the following.
 

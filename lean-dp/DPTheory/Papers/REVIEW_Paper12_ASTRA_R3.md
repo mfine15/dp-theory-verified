@@ -2,7 +2,7 @@
 
 **MINOR REVISION.** Both Round-2 refutations are closed. The aligned suffix, chain KL, shuffled prefix, clock calculus and randomized degradation repairs are substantive. I found no counterexample to the revised Lean conclusions. Sign-off still requires correcting the claimed scope of the clock result and two numerical claims in the documentation. Full parity with the paper would require additional work beyond those corrections.
 
-L denotes the [audited Lean file](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper12_MultiEpochPABI.lean), T the [source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob14_book.tex). IDs follow the [Round-2 audit](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper12_ASTRA_R2.md). I judge conditional results by their explicit hypotheses and distinguish mathematical non-vacuity from existence proved in this module.
+L denotes the [audited Lean file](lean-dp/DPTheory/Papers/Paper12_MultiEpochPABI.lean), T the [source](lean-dp/sources/prob14_book.tex). IDs follow the [Round-2 audit](lean-dp/DPTheory/Papers/REVIEW_Paper12_ASTRA_R2.md). I judge conditional results by their explicit hypotheses and distinguish mathematical non-vacuity from existence proved in this module.
 
 ## Findings to resolve before sign-off
 
@@ -108,7 +108,7 @@ The [combined probes](/tmp/p12r3.UBAKvu/Probes.lean) compiled against the Round-
 Replay from the project root using the scratch files while available.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper12_MultiEpochPABI.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper12_MultiEpochPABI.lean
 d=/tmp/p12r3.UBAKvu
 cmp DPTheory/Papers/Paper12_MultiEpochPABI.lean "$d/Paper12.lean" &&
 lake env bash -c '

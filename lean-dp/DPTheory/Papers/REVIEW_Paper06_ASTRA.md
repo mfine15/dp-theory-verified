@@ -18,7 +18,7 @@ TeX     9a60f64f6f364fe344f5d1c724c6833e50d5f58e3d9c210be8d7160d9023fff3
 ```
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper06_Halfspaces.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper06_Halfspaces.lean
 ```
 
 I appended a separate environment traversal to a temporary copy after the original gate. I collected each local constant's name, kind, safety flags, extern status, implementation override and transitive Lean.collectAxioms result. I parsed the multiline results independently, checked distinct names and rejected any unrecognized axiom or flag. This uses Lean's own dependency collector, with no reliance on the target's exemptions or printed count. The last original command starts at L5566–67 and ends at EOF L5630. No declaration follows it.

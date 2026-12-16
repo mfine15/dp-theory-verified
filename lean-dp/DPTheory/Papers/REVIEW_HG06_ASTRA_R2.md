@@ -4,7 +4,7 @@
 
 **Scope of acceptance.** All eight Round-1 repairs pass for the formalization described at lines 121–165. No regression found. Lean proves worst-case privacy of a specific wrapped mechanism, its full output-law equivariance, its accuracy at an explicit sample size on a deterministic good event, and both preconditioning reductions under stated distributional hypotheses. **The unconditional iid guarantee and the Gaussian/Haar premises of the lower bounds remain outside this sign-off.** Calling the entire paper machine-verified would overstate the result.
 
-I compared the [Lean source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/HG06_NonlinearGLM.lean), [Round-1 report](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_HG06_ASTRA.md) and [paper](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-06/astra/SOLUTION.md). Line numbers below refer to the current Lean source. The review concerns mathematical statements and proof dependencies, without assessing novelty or priority.
+I compared the [Lean source](lean-dp/DPTheory/Papers/HG06_NonlinearGLM.lean), [Round-1 report](lean-dp/DPTheory/Papers/REVIEW_HG06_ASTRA.md) and [paper](holy-grails/hg-06/astra/SOLUTION.md). Line numbers below refer to the current Lean source. The review concerns mathematical statements and proof dependencies, without assessing novelty or priority.
 
 ## Verification record
 

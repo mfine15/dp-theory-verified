@@ -4,7 +4,7 @@
 
 I found no counterexample or missing rate factor in the fixed-$p$ proof, including for rectangular real Schatten balls. The two hardest steps survive independently. The biased oracle only needs to support comparisons on the lifted feasible set. The population lower bound counts each independently generated prototype exactly once in the score and charges its actual multiplicity to privacy. Interchanging either pair of roles would invalidate the proof.
 
-**Qualification for any announcement.** The model in [lines 7–33](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/SOLUTION.md#1-statement) is fixed public $n$, replacement privacy, $0<\varepsilon\le1$, $0<\delta\le1/(400n)$, expected excess, and information-theoretic algorithms. The matching assertion uses in addition $\delta\le n^{-1-\eta}$, fixed $\eta>0$. It is asymptotically valid under that latter condition alone. Part A remains open. Its empirical logarithm has prior art. No proof of computational efficiency, uniform constants for growing $p$, or absolute priority follows from this review.
+**Qualification for any announcement.** The model in [lines 7–33](holy-grails/hg-08/astra/SOLUTION.md#1-statement) is fixed public $n$, replacement privacy, $0<\varepsilon\le1$, $0<\delta\le1/(400n)$, expected excess, and information-theoretic algorithms. The matching assertion uses in addition $\delta\le n^{-1-\eta}$, fixed $\eta>0$. It is asymptotically valid under that latter condition alone. Part A remains open. Its empirical logarithm has prior art. No proof of computational efficiency, uniform constants for growing $p$, or absolute priority follows from this review.
 
 ## 1. What closed relative to Problem 28
 
@@ -21,7 +21,7 @@ Use $E=n\varepsilon$, $D=mb$, $q=p/(p-1)$, with $(m,b)=(d,1)$ for vectors and $m
 
 Add $\min(m^{1/2-1/p}/\sqrt n,n^{-1/p})$ for SCO only, then cap at one. The ratio of the first linear numerator to the second is $(H/b)^{1/2-1/p}$. Equating each to the middle branch gives the advertised two possible crossovers. In particular $E_0=d$ for vectors, and $E_0=\sqrt{bH}$ for a single matrix row. The middle interval can collapse. At $H=D$ the pure cost $D/E$ wins after capping. At $p=2$ all three uncapped expressions coincide. The replacement of $H$ in the lower bound by $H_-=\min(D,\log(1/(n\delta)))$ costs at most $(1+1/\eta)^{1/2}$ here. It can cost a diverging factor near $\delta=1/(400n)$.
 
-I compared the audited [Problem 28](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-open-problems-batch2/prob-28/SOLUTION.md) at Table 2, Proposition 5.3, Theorem 4, Proposition 4.1, Theorem 5 and Corollary 6.2. Its linear lower construction already uses sparse rows and spectral control. Its general-loss upper proof pays a dual norm error on each noisy batch gradient, leading to powers $1/(3p)$ for SCO and $1/(2p)$ for ERM up to logs. Its vector low-dimensional Gibbs logarithm $1/p$ is already present. The advances here are the general-loss exponent $1/p$ without extra polylogs, the matching small-$\delta$ lower logarithms, and the two competing rectangular linear terms. This result leaves the $p<2$ questions alone.
+I compared the audited [Problem 28](batch2-open-problems/prob-28/SOLUTION.md) at Table 2, Proposition 5.3, Theorem 4, Proposition 4.1, Theorem 5 and Corollary 6.2. Its linear lower construction already uses sparse rows and spectral control. Its general-loss upper proof pays a dual norm error on each noisy batch gradient, leading to powers $1/(3p)$ for SCO and $1/(2p)$ for ERM up to logs. Its vector low-dimensional Gibbs logarithm $1/p$ is already present. The advances here are the general-loss exponent $1/p$ without extra polylogs, the matching small-$\delta$ lower logarithms, and the two competing rectangular linear terms. This result leaves the $p<2$ questions alone.
 
 ## 2. Upper bound attacks
 
@@ -71,7 +71,7 @@ The midpoint integration proof gives (8) with the factor $2\kappa$ in the conjug
 
 Contracting toward the minimum gives $Z(k)\ge t^D Z(kt)$ with equality at one, so the left derivative has the sign required for $\mathbb E[V-\min V]\le D/k$. The KL variational inequality against (8) gives $2\kappa W^l\le\mathrm{KL}$, and the symmetrized KL is at most $2kW/n$. Thus $W\le2^{l/(l-1)}N\le4N$. This is dimension-free in the chosen metric.
 
-The [Round 1 failure](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-open-problems-batch2/prob-28/REVISION_NOTES.md) would reappear if the statistical power penalty were always active. Here the statistical cost is exactly bounded by $N$ since the radius normalization is inside each power. For $n\ge m$ only the quadratic statistical term remains. For $n<m$ it is the power term. The privacy power term costs at most $B_p$ whenever used. The low-dimensional regime forces $n\ge E_0\ge m$, while in the intermediate branch $a^p=m/h^2\ge1/n$ absorbs the statistical scale. For ERM there is no statistical penalty. I find no hidden $\mu_p$ bias.
+The [Round 1 failure](batch2-open-problems/prob-28/REVISION_NOTES.md) would reappear if the statistical power penalty were always active. Here the statistical cost is exactly bounded by $N$ since the radius normalization is inside each power. For $n\ge m$ only the quadratic statistical term remains. For $n<m$ it is the power term. The privacy power term costs at most $B_p$ whenever used. The low-dimensional regime forces $n\ge E_0\ge m$, while in the intermediate branch $a^p=m/h^2\ge1/n$ absorbs the statistical scale. For ERM there is no statistical penalty. I find no hidden $\mu_p$ bias.
 
 ## 3. Lower bound attacks
 
@@ -119,7 +119,7 @@ The total is below $.011D$, a strict contradiction. A fixed codebook determines 
 
 ## 4. Part A and novelty audit
 
-The transfer in lines 298–310 is correct for **expected Euclidean gradient norm** under the unconstrained initial-gap assumptions in [Paper 11](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob13_book.tex). Put $u=\Pi_{B_2}w$. Then $\nabla F(w)=(u-\mu)/2$, Lipschitz constant of the gradient is at most $1/2$, the loss is 1-Lipschitz and the initial gap is $\|\mu\|_2^2/4$. These statements hold for every empirical mean too. If $v$ maximizes $\langle u,v\rangle$ on the unit ball (zero is allowed for $u=0$), then
+The transfer in lines 298–310 is correct for **expected Euclidean gradient norm** under the unconstrained initial-gap assumptions in [Paper 11](lean-dp/sources/prob13_book.tex). Put $u=\Pi_{B_2}w$. Then $\nabla F(w)=(u-\mu)/2$, Lipschitz constant of the gradient is at most $1/2$, the loss is 1-Lipschitz and the initial gap is $\|\mu\|_2^2/4$. These statements hold for every empirical mean too. If $v$ maximizes $\langle u,v\rangle$ on the unit ball (zero is allowed for $u=0$), then
 \[
  \|\mu\|_2-\langle\mu,v\rangle\le2\|\mu-u\|_2=4\|\nabla F(w)\|_2.
 \]
@@ -143,7 +143,7 @@ Then $\log(A/B)\le(e^\varepsilon-1)/8+(1-e^{-\varepsilon})/7<0.36\varepsilon$, a
 
 ## 5. Independent adversarial checks
 
-I read every line of [the submission](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/SOLUTION.md) (1–318) and [the companion code](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/verify.py) (1–313). Running the latter with assertions enabled passed all nine tests. Lines 46–70 test branch algebra, 72–123 sorted lifts and a missing-box control, 124–164 phase scales, 165–187 a scalar toy solver, 188–211 a two-sign identity and binomial derivative, 213–242 float parameter checks, 243–256 Huber, 257–285 two-row geometry, and 286–308 tilts. The scalar toy has no actual tail clipping. The rectangular test uses singular lists and the sparse tests largely use floating-point scale checks. These are useful diagnostics with limited coverage.
+I read every line of [the submission](holy-grails/hg-08/astra/SOLUTION.md) (1–318) and [the companion code](holy-grails/hg-08/astra/verify.py) (1–313). Running the latter with assertions enabled passed all nine tests. Lines 46–70 test branch algebra, 72–123 sorted lifts and a missing-box control, 124–164 phase scales, 165–187 a scalar toy solver, 188–211 a two-sign identity and binomial derivative, 213–242 float parameter checks, 243–256 Huber, 257–285 two-row geometry, and 286–308 tilts. The scalar toy has no actual tail clipping. The rectangular test uses singular lists and the sparse tests largely use floating-point scale checks. These are useful diagnostics with limited coverage.
 
 I ran additional Python experiments under [the temporary review directory](/tmp/hg8review.7uq2US) using seeds 515549 and 763312, Python 3.11, NumPy 2.4.6, CVXPY 1.9.4, Clarabel 0.11.1, SciPy 1.17.1 and mpmath 1.4.1. All five requested values $2.1,3,4,8,20$ were included. Files under this directory are temporary. The results below are sufficient to interpret the review without retaining that environment.
 
@@ -168,8 +168,8 @@ I ran additional Python experiments under [the temporary review directory](/tmp/
 
 | File | SHA-256 |
 |---|---|
-| [SOLUTION.md](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/SOLUTION.md) | `72e0c98911a262cdd6f2e5f5cc6f35791bd043c80b790f826691b7dbe3e57281` |
-| [verify.py](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-holy-grails/hg-08/astra/verify.py) | `15ee9c104de0c9519dc62fc65538c6ab6e8c45a3bc100379f9091d8879dbcd61` |
-| [Problem 28](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/dp-open-problems-batch2/prob-28/SOLUTION.md) | `290539b913c09368b265f11914ddabcebfab308c9f287828dc3e1d721d00449a` |
+| [SOLUTION.md](holy-grails/hg-08/astra/SOLUTION.md) | `72e0c98911a262cdd6f2e5f5cc6f35791bd043c80b790f826691b7dbe3e57281` |
+| [verify.py](holy-grails/hg-08/astra/verify.py) | `15ee9c104de0c9519dc62fc65538c6ab6e8c45a3bc100379f9091d8879dbcd61` |
+| [Problem 28](batch2-open-problems/prob-28/SOLUTION.md) | `290539b913c09368b265f11914ddabcebfab308c9f287828dc3e1d721d00449a` |
 
 **Bottom line.** The advertised fixed-$p$ Part B result survives the attacks in the stated model. The scope and attribution cautions above require no mathematical repair to that theorem.

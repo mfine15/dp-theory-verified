@@ -1,0 +1,1071 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{15,45,110}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Notation macros
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\Xeff}{\mathcal{X}_{\mathrm{eff}}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\CD}{\mathrm{CD}^*}
+\newcommand{\PRDim}{\mathrm{PRDim}}
+\newcommand{\VC}{\mathrm{VC}}
+\newcommand{\EVAL}{\mathrm{EVAL}}
+\newcommand{\POINT}{\mathrm{POINT}}
+\newcommand{\THRESH}{\mathrm{THRESH}}
+\newcommand{\INDEX}{\mathrm{INDEX}}
+\newcommand{\LINEQ}{\mathrm{LINE}_{\Q}}
+\newcommand{\imp}{\mathrm{imp}}
+\newcommand{\prop}{\mathrm{prop}}
+\newcommand{\Rone}{R^{\to}}
+\newcommand{\nimp}{n_{\imp}}
+\newcommand{\nprop}{n_{\prop}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\logplus}{\log^+}
+
+\title{\Large\textbf{Unweighted Hall Ratios, a Sharp Saturation Cutoff, and}\\[2pt]
+\Large\textbf{Tight Proper--Improper Tradeoffs for Pure Private Learning}}
+
+\author{\vspace{-1.4em}}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve three structural questions on the sample complexity of pure $\eps$-DP realizable PAC learning, its equivalence with the probabilistic representation dimension ($\PRDim$) and one-way randomized communication complexity ($\Rone$), and the separation between improper and proper private learners.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \textbf{An unweighted distinct-support Hall-ratio characterization.} For a nonempty concept class $\cC \subseteq \{0,1\}^{\cX}$, let $D(\cC)$ be the largest integer $r \ge 1$ admitting a nonempty finite family $\cF$ of realizable partial labelings on \emph{pairwise distinct} $r$-element subsets of $\cX$ whose contradiction graph $G(\cF)$ has independence number $\alpha(G(\cF)) \le 2^{-r/8}|\cF|$ (optionally capped at $|\cF| \le \lceil 4n\,2^{r/4}\rceil$ on support-union size $n$), and set $H(\cC) := \max(D(\cC), \ind_{|\cC|>1})$. We prove that $H(\cC) \asymp \PRDim_{1/4,1/4}(\cC) \asymp \Rone_{1/3}(\EVAL_{\cC}) \asymp \eps\nimp(\cC)$ up to universal constant factors, eliminating weights, repeated supports, distributions, protocols, and auxiliary hypotheses from the characterization.
+\item \textbf{A sharp saturation cutoff at $\CD \le 2$ vs.\ $\CD = 3$.} Let $W_m(\cC)$ denote the width-$m$ fractional clique number of Alon, Moran, Schefler, and Yehudayoff (COLT~2024) and $\CD(\cC) := \sup\{m : W_m(\cC) = 2^m\}$. We prove a sharp phase transition: every class (finite or infinite) with $\CD(\cC) \le 2$ satisfies the uniform cubic profile bound $W_m(\cC) \le 2(14m)^3$ for all $m \ge 1$ and admits a $15$-bit one-way protocol ($\PRDim = O(1)$). In stark contrast, for every prime $q \ge 3$, the moment-curve line system $\cC_q$ in $\F_q^3$ has $\CD(\cC_q) = 3$ (proved via exact degree-$3$ Fourier cancellation and a girth-$8$ polynomial perturbation), yet obeys $\PRDim(\cC_q) = \Theta(\log q)$ and $W_m(\cC_q) \ge 2^m / (1 + (2^m - 1 - m)/q) \to 2^m$ for \emph{every} fixed $m \ge 1$. This refutes the uniform-polynomial reading of Question~6.2 of Alon, Moran, Schefler, and Yehudayoff.
+\item \textbf{A sharpened proper floor and the exact range of attainable $(I,P)$ costs.} Using an iterative Gaussian rounding argument on the minimax proper embedding, we prove $\ln|\Xeff| = O(M/\gamma^2)$ for proper fractional cover number $M = M_a^{\prop}(\cC)$ and margin $\gamma = 1-2a$, shaving a full $\log M$ factor off the double-logarithmic proper floor of a companion work to obtain $\log M \ge \log L - \log(1+\log L) - O_a(1)$ where $L = \log|\cC|$. Furthermore, for constant-accuracy improper and proper costs $(I,P)$ (in either $\PRDim$ or normalized pure-DP sample complexity $\eps n$), every finite class of size $N = 2^L \ge 2$ satisfies $I \le P \lesssim L$ and $I \gtrsim 1 + \logplus(L/P)$, and conversely for every $N \ge 2$ and every real $1 \le i \le p \le L$ there exists a class of exact size $N$ simultaneously realizing $I = \Theta(i + \log(L/p))$ and $P = \Theta(p + \log(L/p))$.
+\end{enumerate}
+As an independent geometric check, we also give a self-contained integer-shear proof that rational lines $\LINEQ$ require $\Omega(\log n)$ bits even for interactive two-way protocols on $n$-bit integer grids, matched by an elementary prime-residue one-way upper bound, alongside $\Theta(k\log k)$ proper cost.
+\end{abstract}
+
+%==============================================================================
+\section{Introduction}
+\label{sec:intro}
+%==============================================================================
+
+Characterizing the sample complexity of realizable pure $\eps$-differentially private ($\eps$-DP) PAC learning has been a central program in private learning theory since the foundational separation of Kasiviswanathan, Lee, Nissim, Raskhodnikova, and Smith~\cite{KLNRS08} and Beimel, Kasiviswanathan, and Nissim~\cite{BKN10} (complementing parallel lower-bound work in the approximate-DP setting, e.g.,~\cite{DS26}). For fixed accuracy $a \in (0,1/2)$, failure probability $b \in (0,1/2)$, and privacy parameter $0 < \eps \le 1$, Beimel, Nissim, and Stemmer~\cite{BNS13,BNS19} proved that the normalized sample complexity $\eps n(\cC; \cH)$ of pure $\eps$-DP learning a concept class $\cC \subseteq \{0,1\}^{\cX}$ with hypothesis class $\cH \in \{\{0,1\}^{\cX}, \cC\}$ is characterized up to constant factors by the \emph{probabilistic representation dimension} $\PRDim_{a,b}(\cC;\cH)$. In the improper case ($\cH = \{0,1\}^{\cX}$), Feldman and Xiao~\cite{FX14} further established equivalence up to constant factors with the public-coin one-way randomized communication complexity $\Rone_{1/3}(\EVAL_{\cC})$ of the concept evaluation problem.
+
+Despite these landmark equivalences, three basic structural questions remained open:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=2pt,topsep=3pt]
+\item \textbf{A purely combinatorial, quantitative characterization of improper pure-DP learning.} Both $\PRDim$ and $\Rone$ quantify over auxiliary hypotheses, distributions, or randomized protocols. Alon, Moran, Schefler, and Yehudayoff~\cite{AMSY24} introduced the \emph{contradiction graph} on realizable partial datasets of size $m$ and its fractional clique number $W_m(\cC) \in [1, 2^m]$, defining the \emph{fractional clique dimension} $\CD(\cC) := \sup\{m \ge 1 : W_m(\cC) = 2^m\}$. They proved a striking \emph{qualitative} theorem: $\cC$ is improperly pure-DP learnable if and only if $\CD(\cC) < \infty$. However, their characterization gives no quantitative bound on $\PRDim(\cC)$, and they asked~\cite[Question~6.2]{AMSY24} whether finite $\CD(\cC)$ implies polynomial growth of the fractional clique profile $W_m(\cC)$ in $m$, which would link $\CD(\cC)$ quantitatively to sample complexity.
+\item \textbf{Quantitative limits of the exact saturation parameter $\CD(\cC)$.} Does $\CD(\cC)$ quantitatively govern either the fractional clique profile $W_m(\cC)$ or $\PRDim(\cC)$ uniformly across classes of fixed $\CD(\cC) = d$, and if it fails, at what exact threshold $d$ does the failure begin?
+\item \textbf{The proper vs.\ improper landscape.} While $\POINT_N$ exhibits a maximal $O(1)$ vs.\ $\Theta(\log N)$ improper--proper gap~\cite{BKN10}, a companion manuscript~\cite{Paper5} established a universal double-logarithmic floor $\log M_a^{\prop}(\cC) \ge \log L - 2\log\log L - O_a(1)$ (where $L = \log|\cC|$) and proved that no infinite class is properly pure-DP learnable. What is the sharpest floor on proper fractional cover, and which triples of class size $N = 2^L$, improper cost $I$, and proper cost $P$ are simultaneously attainable?
+\end{enumerate}
+
+In this paper we answer all three questions with self-contained proofs. Throughout, $\log$ denotes the base-$2$ logarithm, $\ln$ the natural logarithm, and $\logplus x := \max(0, \log x)$. All concepts in $\cC \subseteq \{0,1\}^{\cX}$ are distinct Boolean functions, and $\cC$ is assumed nonempty.
+
+\subsection{Main Results}
+
+\paragraph{1. An unweighted distinct-support Hall-ratio characterization.}
+Our first theorem replaces the weighted LP profile $W_m(\cC)$ with a single unweighted, sub-saturation global graph parameter that characterizes improper pure-DP learning up to universal constant factors.
+
+\begin{definition}[Unweighted Hall-Ratio Dimension]
+\label{def:hall-dim}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be a nonempty concept class. For an integer $r \ge 1$, a \emph{Hall-ratio witness of width $r$} for $\cC$ is a nonempty finite family $\cF$ of realizable partial labelings $S : T_S \to \{0,1\}$ (each agreeing with some $c \in \cC$ on $T_S$) whose supports $\{T_S : S \in \cF\}$ are \emph{pairwise distinct} $r$-element subsets of $\cX$, such that the contradiction graph $G(\cF)$---whose vertices are $\cF$ with an edge between $S$ and $S'$ whenever $S(x) \neq S'(x)$ for some $x \in T_S \cap T_{S'}$---satisfies
+\begin{equation}
+\label{eq:hall-cond}
+\alpha(G(\cF)) \;\le\; 2^{-r/8}\,|\cF|,
+\end{equation}
+where $\alpha(G)$ denotes the independence number of $G$. Define $D(\cC)$ to be the supremum of all $r \ge 1$ admitting a Hall-ratio witness of width $r$ (with $D(\cC) = 0$ if none exist), and set
+\[
+H(\cC) \;:=\; \max\bigl(D(\cC),\,\ind_{|\cC|>1}\bigr).
+\]
+One may optionally impose the family-size cap $|\cF| \le \lceil 4n\,2^{r/4}\rceil$, where $n := \bigl|\bigcup_{S \in \cF} T_S\bigr|$.
+\end{definition}
+
+Note that \eqref{eq:hall-cond} uses no vertex weights, no repeated supports, no probability distributions, no communication protocols, and no auxiliary hypothesis classes. Crucially, the threshold $2^{-r/8}$ is set strictly below the exact saturation threshold $2^{-r}$ used in $\CD(\cC)$, and the test is genuinely global rather than local (consistent with the high-girth locality barriers of~\cite{Paper5}).
+
+\begin{theorem}[Unweighted Hall-Ratio Characterization]
+\label{thm:hall-char}
+With either convention on the family-size cap $|\cF| \le \lceil 4n\,2^{r/4}\rceil$, every nonempty concept class $\cC \subseteq \{0,1\}^{\cX}$ satisfies
+\[
+H(\cC) \;\asymp\; \PRDim_{1/4,1/4}(\cC) \;\asymp\; \Rone_{1/3}(\EVAL_{\cC}) \;\asymp\; \eps\nimp(\cC),
+\]
+where the sender in $\EVAL_{\cC}$ holds the concept $c \in \cC$, the receiver holds $x \in \cX$, $\eps\nimp(\cC)$ is the normalized sample complexity of realizable pure $\eps$-DP $(1/4,1/4)$-PAC learning ($0 < \eps \le 1$, replacement adjacency), and $\asymp$ hides universal positive constant factors. The same equivalence holds for any fixed error and failure parameters strictly in $(0,1/2)$, with constants depending only on those parameters.
+\end{theorem}
+
+\paragraph{2. A sharp saturation cutoff between $\CD \le 2$ and $\CD = 3$.}
+Why did Theorem~\ref{thm:hall-char} need to drop below saturation ($2^{-r/8}$ instead of $2^{-r}$)? Our next two theorems show that exact saturation $\CD(\cC)$ exhibits a razor-sharp phase transition precisely between $2$ and $3$.
+
+\begin{theorem}[Uniform Collapse at $\CD \le 2$]
+\label{thm:cd-le-2}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be any (finite or infinite) concept class with $\CD(\cC) \le 2$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt,topsep=2pt]
+\item $W_m(\cC) \le 2(14m)^3$ for every integer $m \ge 1$;
+\item $\Rone_{1/3}(\EVAL_{\cC}) \le 15$;
+\item $\PRDim_{1/4,1/4}(\cC) = O(1)$ and $\eps\nimp(\cC) = O(1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Explosion at $\CD = 3$ and Refutation of Uniform-Polynomial AMSY Question~6.2]
+\label{thm:cd-eq-3}
+For every prime $q \ge 3$, let $\cC_q$ be the incidence system on $\cX_q = \F_q^3$ consisting of the $q^3$ moment-curve lines
+\[
+\ell_{t,b,c} \;:=\; \bigl\{(x,\, tx + b,\, t^2 x + c) : x \in \F_q\bigr\}, \qquad (t,b,c) \in \F_q^3.
+\]
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt,topsep=2pt]
+\item $\CD(\cC_q) = 3$;
+\item for every integer $m \ge 1$,
+\[
+2^m \;\ge\; W_m(\cC_q) \;\ge\; \frac{2^m}{1 + (2^m - 1 - m)/q};
+\]
+in particular, $\sup_{\CD(\cC) \le 3} W_m(\cC) = 2^m$ for \emph{every} $m \ge 1$, ruling out any uniform polynomial bound $W_m(\cC) \le P_3(m)$ (indeed any nontrivial uniform upper bound below $2^m$) across classes of fractional clique dimension~$3$;
+\item $\PRDim_{1/4,1/4}(\cC_q) = \Theta(\log q)$, $\Rone_{1/3}(\EVAL_{\cC_q}) = \Theta(\log q)$, and $\eps\nimp(\cC_q) = \Theta(\log q)$, while proper lists require $K_{1/4,1/4}^{\prop}(\cC_q) \ge \frac{3}{4}q^3$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:cd-eq-3} gives a negative answer to the uniform-polynomial reading of~\cite[Question~6.2]{AMSY24} and proves that no function $f(\CD(\cC))$ can upper-bound $\PRDim(\cC)$ once $\CD(\cC) \ge 3$. We emphasize carefully what it does \emph{not} refute: it leaves open whether each individual class with $\CD(\cC) < \infty$ obeys a class-dependent bound $W_m(\cC) \le A_{\cC}(1+m)^{f(\CD(\cC))}$ with unrestricted multiplier $A_{\cC}$. Moreover, the disjoint union $\bigsqcup_q \cC_q$ has $\sup_q W_m(\cC_q) = 2^m$ for all $m$, hence $\CD(\bigsqcup_q \cC_q) = \infty$, so there is no tension with the qualitative theorem of~\cite{AMSY24}.
+
+\paragraph{3. A sharpened proper floor and the exact range of proper--improper tradeoffs.}
+Turning to proper learning ($\cH = \cC$), let $M_a^{\prop}(\cC)$ denote the proper fractional $\alpha$-cover number at accuracy $a \in (0,1/2)$ (defined formally in Section~\ref{sec:model}) and let $\Xeff$ be the set of distinct columns of $\cC$. Our fourth theorem sharpens the universal proper lower bound of~\cite{Paper5} by a full $\log M$ factor via an iterative Gaussian rounding argument.
+
+\begin{theorem}[Sharpened Proper Floor via Iterative Gaussian Rounding]
+\label{thm:proper-floor}
+Let $\cC \subseteq \{0,1\}^{\cX}$ be a finite concept class, let $a \in (0,1/2)$ with $\gamma := 1 - 2a$, and set $M := M_a^{\prop}(\cC)$ and $L := \log|\cC|$. Then the number $n_X := |\Xeff|$ of distinct effective points satisfies
+\begin{equation}
+\label{eq:gaussian-nx}
+\ln n_X \;=\; O\!\left(\frac{M}{\gamma^2}\right).
+\end{equation}
+Consequently, for every finite class with $|\cC| \ge 2$,
+\begin{equation}
+\label{eq:proper-floor}
+L \;\le\; O_a(M \log M) \qquad\text{and}\qquad \log M \;\ge\; \log L - \log(1 + \log L) - O_a(1).
+\end{equation}
+Furthermore, no infinite concept class has finite $M_a^{\prop}(\cC)$ or admits a proper pure $\eps$-DP $(a, 1/4)$-PAC learner.
+\end{theorem}
+
+The companion manuscript~\cite{Paper5} bounded $\ln n_X$ by $\VC(\cC^*)\cdot(\ln M + O(1))$ via Haussler's packing lemma and $\VC(\cC^*) \le O_a(M)$, yielding $\ln n_X = O_a(M \ln M)$ and $\log M \ge \log L - 2\log\log L - O_a(1)$. Equation~\eqref{eq:gaussian-nx} eliminates the $\ln M$ factor from the $\ln n_X$ bound entirely, tightening the second-order term in \eqref{eq:proper-floor} from $-2\log\log L$ to $-\log(1+\log L)$.
+
+Finally, we determine the exact attainable region of triples $(L, I, P)$ up to universal constant factors, where $L = \log|\cC|$ and $(I, P)$ denote constant-accuracy improper and proper costs (either $(\PRDim_{1/4,1/4}^{\imp}, \PRDim_{1/4,1/4}^{\prop})$ or $(\eps\nimp, \eps\nprop)$).
+
+\begin{theorem}[Exact Range of Attainable $(L,I,P)$ Triples]
+\label{thm:tradeoff}
+Fix accuracy $1/4$, failure probability $1/4$, and privacy $0 < \eps \le 1$, and let $(I(\cC), P(\cC))$ denote either $(\PRDim_{1/4,1/4}^{\imp}(\cC), \PRDim_{1/4,1/4}^{\prop}(\cC))$ or $(\eps\nimp(\cC), \eps\nprop(\cC))$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{(Necessary tradeoff.)} Every finite concept class $\cC$ of cardinality $N \ge 2$ ($L = \log N$) satisfies
+\[
+I(\cC) \;\le\; P(\cC) \;\lesssim\; L \qquad\text{and}\qquad I(\cC) \;\gtrsim\; 1 + \logplus\!\left(\frac{L}{P(\cC)}\right).
+\]
+\item \emph{(Matching realization.)} Conversely, for every integer $N \ge 2$ ($L = \log N$) and every pair of real numbers $1 \le i \le p \le L$, there exists a concept class $\cC$ of exact cardinality $|\cC| = N$ that simultaneously realizes
+\[
+I(\cC) \;=\; \Theta\!\left(i + \log(L/p)\right) \qquad\text{and}\qquad P(\cC) \;=\; \Theta\!\left(p + \log(L/p)\right)
+\]
+for both $\PRDim_{1/4,1/4}$ and normalized pure-DP sample complexity $\eps n$, with universal $\Theta(\cdot)$ constants independent of $N, i, p$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:tradeoff} reveals the full Pareto frontier of proper vs.\ improper pure-DP learning: for example, bounded improper cost $I = O(1)$ forces maximal proper cost $P = \Theta(L)$ (with constants depending on the bound on $I$), whereas at $I = \Theta(\log L)$ one can realize every proper cost between $\Theta(\log L)$ and $\Theta(L)$ at the exact same class cardinality $N$. Note that this characterizes the \emph{globally attainable} triples $(L, I, P)$; it does not predict $P(\cC)$ for an individual class from $(|\cC|, I(\cC))$ alone.
+
+Table~\ref{tab:summary} places our results alongside the prior literature.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Axis} & \textbf{Prior State of the Art} & \textbf{This Work} \\
+\midrule
+Quantitative improper pure-DP characterization
+& $\eps\nimp \asymp \PRDim$~\cite{BNS13,BNS19} $\asymp \Rone(\EVAL_{\cC})$~\cite{FX14} (distributional / protocol quantities); qualitative $\CD < \infty$~\cite{AMSY24}.
+& \textbf{Theorem~\ref{thm:hall-char}:} Purely combinatorial, \emph{unweighted}, distinct-support Hall-ratio dimension $H(\cC) \asymp \PRDim \asymp \Rone \asymp \eps\nimp$ (with optional size cap $\lceil 4n\,2^{r/4}\rceil$). \\[4pt]
+Fractional clique dimension $\CD$ vs.\ $W_m$ and $\PRDim$
+& Qualitative equivalence $\CD < \infty \iff$ learnable; uniform polynomial growth of $W_m$ asked in~\cite[Q.~6.2]{AMSY24}.
+& \textbf{Theorems~\ref{thm:cd-le-2}--\ref{thm:cd-eq-3}:} Sharp cutoff at $2$ vs.\ $3$: $\CD \le 2 \implies W_m \le 2(14m)^3$ and $\Rone_{1/3} \le 15$; at $\CD = 3$, moment-curve lines $\cC_q$ give $\PRDim = \Theta(\log q)$ and $\sup_{\CD\le 3} W_m = 2^m$ for every $m$. \\[4pt]
+Universal proper lower bound ($L = \log|\cC|$)
+& $\POINT_N$ gap~\cite{BKN10}; $\log M_a^{\prop} \ge \log L - 2\log\log L - O_a(1)$ via Haussler packing + Parseval~\cite{Paper5}.
+& \textbf{Theorem~\ref{thm:proper-floor}:} Iterative Gaussian rounding gives $\ln n_X = O(M/\gamma^2)$, improving the floor to $\log M_a^{\prop} \ge \log L - \log(1+\log L) - O_a(1)$. \\[4pt]
+Proper--improper cost tradeoff $(L, I, P)$
+& Extreme endpoints known ($\POINT_N$, $\THRESH_N$, cubes); intermediate $(I,P)$ frontier uncharacterized.
+& \textbf{Theorem~\ref{thm:tradeoff}:} Exact attainable frontier $I \gtrsim 1 + \logplus(L/P)$ with matching realization of $(I,P) = (\Theta(i+\log(L/p)), \Theta(p+\log(L/p)))$ for every $N \ge 2$, $1 \le i \le p \le L$. \\[4pt]
+Point--line incidence over $\Q$ / $n$-bit grids
+& $\Theta(\log n)$ randomized communication on $n$-bit integer lines~\cite{GHRS26}.
+& \textbf{Theorem~\ref{thm:rational-lines}:} Self-contained integer-shear $\Omega(\log n)$ interactive lower bound, matching prime-residue $O(\log n)$ one-way upper bound, and $\Theta(k\log k)$ proper cost. \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of main results relative to prior and companion work.}
+\label{tab:summary}
+\end{table}
+
+%==============================================================================
+\section{Technical Overview}
+\label{sec:overview}
+%==============================================================================
+
+We briefly sketch the main ideas behind each of our arguments.
+
+\paragraph{1. Removing weights and repeated supports (Theorem~\ref{thm:hall-char}).}
+The fractional clique profile $W_m(\cC)$ of~\cite{AMSY24} already captures improper learnability through minimax duality: $W_m(\cC) \le 2^{m/2}$ implies a prior $\mu$ extending every width-$m$ realizable partial labeling with probability at least $2^{-m/2}$, and sampling $m$ i.i.d.\ points from any target law $(D, c)$ yields $\E_{h\sim\mu}[(1-\err_{D,c}(h))^m] \ge 2^{-m/2}$, hence $\Pr[\err(h) \le 1/3] = \Omega(2^{-m/2})$ and $\PRDim = O(m)$. Conversely, a $b$-bit protocol of small pointwise error $q \le 1/256$ yields a random decoder that hits accuracy $1/128$ with probability $\ge 2^{-b-1}$; flipping each bit independently with rate $1/128$ repairs up to $r/128$ mistakes on a width-$r$ test with probability $\ge 2^{-r h_2(1/128)}$, forcing $W_r \le 2^{b + 1 + r h_2(1/128)}$. Since $h_2(1/128) < 1/8$, any unweighted family $\cF$ passing \eqref{eq:hall-cond} forces $2^{r/8} \le |\cF|/\alpha(G(\cF)) \le W_r$, giving $r = O(b+1)$.
+
+The main challenge is the reverse reduction: turning a potentially highly skewed continuous witnessing distribution $\nu$ with $W_m > 2^{m/2}$ into an \emph{unweighted} family on \emph{pairwise distinct} supports of exact size $r = 2m$. On $n \ge 16m$ coordinates ($m \ge 4$), we sample $J = \lceil 4n\,2^{m/2}\rceil$ tests i.i.d.\ from $\nu$. An exponential moment bound $\E[2^{Y_h}] \le \exp(J\,2^{-m/2})$ beats the union bound over all $2^n$ labelings $h \in \{0,1\}^n$, guaranteeing that no labeling extends $2J\,2^{-m/2}$ sampled tests. We then pad each sampled test along its realizing concept to a \emph{fresh} $2m$-element support in $[n]$ (additionally placing coordinate $j$ in the $j$-th padded test for $1 \le j \le n$ so the support union has exact size $n$). Because $\binom{n-m}{m} \ge 15^m > J$ for $n \ge 16m$, fresh supports always exist; extending a partial labeling can only shrink the set of consistent hypotheses, so $\alpha(G(\cF)) < 2J\,2^{-m/2} \le 2^{-r/8} J$. To handle infinite classes cleanly without measurability assumptions on nonatomic domains, we use an elementary compactness argument on the product $[0,1]^{\cA}$ indexed by the cylinder algebra $\cA$.
+
+\paragraph{2. The sharp $\CD \le 2$ vs.\ $\CD = 3$ phase transition (Theorems~\ref{thm:cd-le-2} and~\ref{thm:cd-eq-3}).}
+At the heart of Theorem~\ref{thm:cd-le-2} is a structural reduction from $W_3 < 8$ to a $(2,3)$-orientable bipartite incidence graph:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item First, we prove a fractional saturation lemma (Lemma~\ref{lem:linear-sat}): any finite linear incidence system (distinct lines meet in at most one point) with line sizes $\ge 3$, point degrees $\ge 3$, and every collinear triple realizable as all-negative satisfies $W_3 = 8$. The witnessing distribution mixes $1/4$ weight on collinear triples (balanced all-positive / all-negative) with $3/4$ weight on $2$-line paths centered at a point $x$, chosen with exact degree-proportional weights so that every nonconstant Walsh--Fourier coefficient of degrees $1, 2, 3$ vanishes identically. At minimum point degree $4$, the all-negative condition is automatic.
+\item Second, if $\CD(\cC) \le 2$ (so $W_3 < 8$), no complete depth-$3$ mistake tree exists. Hence at every column $x$, one branch of rows has Littlestone dimension at most $1$. Complementing columns to make these branches the positive sets $A_x$, any two columns sharing at least two rows satisfy $|A_x \triangle A_y| \le 2$. A maximal $C_4$-free collection $R$ of retained columns therefore represents every omitted column up to at most $2$ exceptional rows. By Lemma~\ref{lem:linear-sat}, the retained incidence graph has no nonempty $(3,4)$-core (row degrees $\ge 3$, column degrees $\ge 4$), so iterative peeling orients all edges with row outdegree $\le 2$ and column outdegree $\le 3$. Alice hashes her row and its $\le 2$ outgoing retained columns; Bob performs at most $2 + 3 + 2 = 7$ hash checks. Hashing into $[14m]$ yields $W_m \le 2(14m)^3$; hashing into $[21]$ yields a $15$-bit $\Rone_{1/3}$ protocol directly.
+\end{itemize}
+
+Conversely, why does this break at $\CD = 3$? Consider the $q^3$ moment-curve lines $\ell_{t,b,c} = \{(x, tx+b, t^2x+c) : x \in \F_q\}$ in $\F_q^3$ (prime $q \ge 3$). Distinct lines meet in at most one point, and three lines cannot form a triangle because $(1,t_1,t_1^2), (1,t_2,t_2^2), (1,t_3,t_3^2)$ are linearly independent by the Vandermonde determinant! Thus the bipartite incidence graph has girth at least $8$ (no $4$-cycles and no $6$-cycles). Lemma~\ref{lem:linear-sat} gives $W_3 = 8$, while a novel polynomial perturbation argument (Lemma~\ref{lem:girth8}) proves $W_m < 2^m$ for all $m \ge 4$ in \emph{every} finite girth-$8$ incidence system: the centered sum $F(u) = \sum_\ell \sum_{T \subseteq \ell,\, 2 \le |T| \le m} \prod_{x\in T} u_x$ has conditional expectation at least $g(k) = 2^k - 1 - k - (m-k)\ind_{k>0}$ on any width-$m$ realizable cylinder with $k$ positives (because girth $\ge 8$ ensures each negative point is paired with at most one positive on at most one off-target line). The binomial mean of $g(k)$ is $\mu_m = (3/2)^m - 1 - m + m\,2^{-m} > 0$ for all $m \ge 4$, so adding a symmetric Walsh correction $G(u)$ canceling $g(k) - \mu_m$ produces a positive density $1 + \eta(F + G)$ strictly beating $2^{-m}$ on every realizable test of size $\le m$. Thus $\CD(\cC_q) = 3$. Meanwhile, Fourier analysis on $\F_q^3$ bounds the variance of line averages by $\E_\ell[(a_\ell - s)^2] \le \frac{2}{q}s(1-s)$ (since every nonzero frequency $v$ satisfies $v_1 + v_2 t + v_3 t^2 = 0$ for at most two directions $t$), which simultaneously forces $\PRDim(\cC_q) = \Theta(\log q)$ and $W_m(\cC_q) \ge 2^m / (1 + (2^m - 1 - m)/q) \to 2^m$.
+
+\paragraph{3. Iterative Gaussian rounding and exact $(I, P)$ realization (Theorems~\ref{thm:proper-floor} and~\ref{thm:tradeoff}).}
+For a finite class with proper fractional cover $M = M_a^{\prop}(\cC)$ and optimal proper prior $\mu$, minimax duality yields dominated probability vectors $p_c \le M\mu$ predicting every $c(x)$ with margin $\gamma = 1 - 2a$. Setting $v_x(j) = \sqrt{\mu_j}\,j(x)$ and $w_c(j) = p_c(j)/\sqrt{\mu_j}$ embeds the effective domain into the unit sphere with pairwise separation $\|v_x - v_{x'}\|_2 \ge 2/\sqrt{M}$ and $\|w_c\|_2^2 \le M$. The key property of \emph{properness} is self-reconstruction: knowing the signs $\sgn(\langle w_j, v_x \rangle) = j(x)$ for $j \in \supp(\mu)$ reconstructs the entire vector $v_x$ itself!
+
+Instead of bounding $\ln n_X$ via dual VC dimension and Haussler packing (which loses a $\log M$ factor), we run a $T$-step iterative Gaussian rounding process starting from $z_0 = 0$: at step $t$, add independent Gaussian noise $Y_t \sim \mathcal{N}(0, \sigma_t^2 I)$ to $z_{t-1}$ and round coordinatewise via $z_t(j) = \sqrt{\mu_j}\,\sgn(\langle w_j, z_{t-1} + Y_t \rangle)$. Shrinking the target radius geometrically ($\|z_t - v_x\|_2^2 \le 4^{-t}$) while lowering $\sigma_t^2 = \gamma^2/[2M(t\ln 4 + \ln 8)]$ makes the Radon--Nikodym change-of-measure cost $\sum_{t=1}^T 4^{1-t}/\sigma_t^2$ converge to a constant multiple of $M/\gamma^2$. After $T = 1 + \lceil\log_4 M\rceil$ steps, the final balls of radius $2^{-T} \le 1/(2\sqrt{M})$ around distinct $v_x$ are disjoint, yet each has probability $\exp(-O(M/\gamma^2))$ under the single reference law, proving $\ln n_X = O(M/\gamma^2)$.
+
+For Theorem~\ref{thm:tradeoff}, the necessary bound $I \gtrsim 1 + \logplus(L/P)$ combines primal VC ($d = O(I)$), dual VC orthogonality ($d^* \le 4 M_{1/4}^{\imp} = 2^{O(I)}$), and a direct random-row subsampling packing estimate ($s = \lceil 3M\ln n_X\rceil$ draws from the proper prior eliminate all column collisions, giving $n_X \le (s+1)^{d^*}$). To match every budget triple $(N, i, p)$, we glue three disjoint domain blocks: a shattered cube of dimension $b \approx i$ (forcing improper cost $\Omega(i)$), $2^{\lfloor p\rfloor}$ isolated point functions (forcing proper cost $\Omega(p)$), and a block of $N$ points encoded by a random low-agreement code of length $T = \Theta(L/p)$ over alphabet $B = 2^{\Theta(p)}$ whose coordinate-symbol indicators serve as proper helpers covering all remaining singletons.
+
+\paragraph{4. Rational lines (Theorem~\ref{thm:rational-lines}).}
+To avoid any unproved assumption about embedding finite-field planes into $\Q^2$, we analyze an explicit integer-grid distribution over lines $y = ax + b$ using a shear $(a,b) \mapsto (a + t, b - xt)$ with $t = k!/(x'-x)$. This yields near-orthogonality of distinct $x$-coordinates ($\E[Z^2] \le 1/k + 4/k^2$), which via rectangle decomposition gives an $\Omega(\log k)$ lower bound even for \emph{interactive two-way} protocols (consistent with~\cite{GHRS26}), matched by a self-contained prime-residue one-way protocol using Chebyshev's elementary prime count.
+
+%==============================================================================
+\section{Formal Model, Minimax Duality, and Compactness}
+\label{sec:model}
+%==============================================================================
+
+Let $\cC \subseteq \{0,1\}^{\cX}$ be a nonempty concept class of distinct Boolean functions on a domain $\cX$. Two points $x, x' \in \cX$ are \emph{equivalent} if $c(x) = c(x')$ for all $c \in \cC$; denote the set of equivalence classes (effective columns) by $\Xeff$ and write $n_X := |\Xeff|$. Whenever $\cC$ is finite, $n_X \le 2^{|\cC|} < \infty$.
+
+For general (possibly uncountable) domains $\cX$, we work with finitely supported or countably supported input laws $D$ on $\cX$, and equip $\{0,1\}^{\cX}$ with the product $\sigma$-algebra $\sigma(\cA)$ generated by the cylinder algebra $\cA$ (finite unions of cylinder sets depending on finitely many coordinates). No joint measurability assumption on arbitrary nonatomic spaces is needed. For a concept $c \in \cC$, input law $D$, and hypothesis $h \in \{0,1\}^{\cX}$, define $\err_{D,c}(h) := \Pr_{x \sim D}[h(x) \neq c(x)]$, and for $\cH \in \{\{0,1\}^{\cX}, \cC\}$ let $B_a(c, D; \cH) := \{h \in \cH : \err_{D,c}(h) \le a\}$.
+
+\begin{definition}[List Size, Representation Dimension, and Fractional Cover]
+Fix $a, b \in (0, 1/2)$ and $\cH \in \{\{0,1\}^{\cX}, \cC\}$.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item Let $K_{a,b}(\cC;\cH)$ be the least integer $K \ge 1$ such that there exists a cylinder-measurable random list $\cL = (h_1, \dots, h_K) \in \cH^K$ satisfying
+\[
+\Pr_{\cL}\bigl[\exists\, j \in [K] : \err_{D,c}(h_j) \le a\bigr] \;\ge\; 1 - b
+\]
+for every $c \in \cC$ and every discrete input law $D$ on $\cX$ (with $K_{a,b} = \infty$ if no finite $K$ suffices). Define $\PRDim_{a,b}(\cC;\cH) := \log K_{a,b}(\cC;\cH)$.
+\item Let $M_a(\cC;\cH)$ be the infimum of $M \ge 1$ for which there exists a probability measure $\mu$ on $(\cH, \sigma(\cA))$ satisfying $\mu(B_a(c, D; \cH)) \ge 1/M$ for all $c \in \cC$ and discrete laws $D$ (with $M_a = \infty$ if none exists).
+\end{itemize}
+We omit $\cH$ (or write superscript $\imp$) when $\cH = \{0,1\}^{\cX}$, and write superscript $\prop$ when $\cH = \cC$.
+\end{definition}
+
+\begin{lemma}[List--Prior Equivalence]
+\label{lem:list-prior}
+For either hypothesis convention $\cH \in \{\{0,1\}^{\cX}, \cC\}$ and all $a, b \in (0,1/2)$,
+\[
+(1-b)\,M_a(\cC;\cH) \;\le\; K_{a,b}(\cC;\cH) \;\le\; \bigl\lceil 2 M_a(\cC;\cH) \ln(1/b) \bigr\rceil.
+\]
+\end{lemma}
+
+\begin{proof}
+Given a random list $\cL = (h_1, \dots, h_K)$ witnessing $K_{a,b}$, choosing $j \in [K]$ uniformly at random defines a prior $\mu$ on $\cH$ with $\mu(B_a(c,D;\cH)) \ge (1-b)/K$ for every $(c,D)$, giving $M_a \le K/(1-b)$. Conversely, if $M_a < \infty$, pick any $M' \in (M_a, 2M_a)$ (the factor $2$ accommodates a non-attained infimum) and a prior $\mu$ with $\mu(B_a(c,D;\cH)) \ge 1/M'$ for all $(c,D)$. Drawing $K = \lceil 2 M_a \ln(1/b) \rceil$ independent hypotheses from $\mu$ misses $B_a(c,D;\cH)$ with probability at most $(1 - 1/M')^K \le e^{-K/M'} < b$, since $K \ge 2M_a \ln(1/b) > M'\ln(1/b)$.
+\end{proof}
+
+\begin{definition}[Pure-DP PAC Learning and One-Way Communication]
+A randomized learner $A : (\cX \times \{0,1\})^n \to \cH$ is \emph{pure $\eps$-DP} under replacement adjacency if $\Pr[A(S) \in E] \le e^{\eps}\Pr[A(S') \in E]$ for every cylinder-measurable $E \subseteq \cH$ and every pair of datasets $S, S'$ differing in at most one entry. It is an \emph{$(a,b)$-PAC learner} for $\cC$ if for every $c \in \cC$ and discrete input law $D$, drawing $S = ((x_1, c(x_1)), \dots, (x_n, c(x_n)))$ with $x_i \stackrel{\mathrm{i.i.d.}}{\sim} D$ yields $\Pr_{S,A}[\err_{D,c}(A(S)) \le a] \ge 1 - b$. Let $\nimp(\cC)$ and $\nprop(\cC)$ denote the minimum sample size $n$ for $a = b = 1/4$ with $\cH = \{0,1\}^{\cX}$ and $\cH = \cC$, respectively, for $0 < \eps \le 1$, and use $\eps n$ as the normalized sample cost. (For $|\cC|=1$, $n = 0$.)
+
+For $q \in (0, 1/2)$, let $\Rone_q(\EVAL_{\cC})$ denote the minimum integer $b \ge 0$ such that there is a public-coin randomized one-way protocol (equivalently, a cylinder-measurable distribution over pairs $(E, D)$ with encoder $E : \cC \to \{0,1\}^b$ and decoder $D : \{0,1\}^b \times \cX \to \{0,1\}$) satisfying $\Pr[D(E(c), x) = c(x)] \ge 1 - q$ for every $(c, x) \in \cC \times \cX$.
+\end{definition}
+
+\begin{definition}[Fractional Clique Profile and Dimension~\cite{AMSY24}]
+For $m \ge 1$, a \emph{realizable partial assignment (or test)} of width at most $m$ is a function $S : T_S \to \{0,1\}$ on a subset $T_S \subseteq \cX$ with $1 \le |T_S| \le m$ that agrees with some $c \in \cC$ on $T_S$. Define the \emph{width-$m$ fractional clique number}
+\[
+W_m(\cC) \;:=\; \sup_{\nu} \left(\max_{h \in \{0,1\}^{\cX}} \Pr_{S \sim \nu}[h \text{ extends } S]\right)^{-1},
+\]
+where $\nu$ ranges over all finitely supported probability distributions on realizable partial assignments of width at most $m$. Since fair independent random labels extend any width-$m$ test with probability at least $2^{-m}$, we have $1 \le W_m(\cC) \le 2^m$. Repeating entries in a dataset has no effect; moreover, whenever $|\cX| \ge m$, extending smaller assignments along a realizing concept to exactly $m$ distinct coordinates can only decrease $\max_h \Pr[h \text{ extends } S]$, so restricting to width \emph{exactly} $m$ yields the same value $W_m(\cC)$. Define the \emph{fractional clique dimension}
+\[
+\CD(\cC) \;:=\; \sup\bigl\{m \ge 1 : W_m(\cC) = 2^m\bigr\},
+\]
+with $\CD(\cC) := 0$ when the set is empty.
+\end{definition}
+
+We record the elementary duality and compactness principles used throughout the paper.
+
+\begin{proposition}[Finite Minimax Duality and Cylinder-Algebra Compactness]
+\label{prop:duality-compactness}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{(Finite minimax duality.)} Let $A \in \R^{U \times V}$ be a finite payoff matrix and let $P \subseteq \Delta(U)$ be a nonempty compact convex set of probability vectors. Then
+\[
+\max_{p \in P} \min_{v \in V} (p^{\top} A)_v \;=\; \min_{\nu \in \Delta(V)} \max_{p \in P} p^{\top} A \nu.
+\]
+In particular, on any finite domain $\cX_0$, the optimum worst-case consistency probability of a random labeling $h \in \{0,1\}^{\cX_0}$ on width-$(\le m)$ realizable tests equals $1/W_m(\cC|_{\cX_0})$.
+\item \emph{(Compactness on arbitrary domains.)} Let $\Omega = \Sigma^{\Lambda}$ be a product of a fixed finite alphabet $\Sigma$ over an arbitrary index set $\Lambda$, let $\cA$ be its cylinder algebra, and let $\Phi$ be a collection of closed linear inequalities on finite-coordinate cylinder probabilities $\mu(A)$ ($A \in \cA$). If every finite subsystem of $\Phi$ is satisfied by a probability measure on $\Omega$, then there exists a countably additive probability measure $\mu$ on $(\Omega, \sigma(\cA))$ satisfying all of $\Phi$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} The inequality $\le$ is immediate by averaging. For the reverse, let $t \in \R$ be strictly greater than the left-hand side. Then the compact convex set $K := \{p^{\top} A : p \in P\} \subseteq \R^V$ is disjoint from the closed convex orthant $Q_t := [t, \infty)^V$. Let $u^* \in K$ and $q^* \in Q_t$ minimize the squared Euclidean distance $\|q - u\|_2^2$ over $(u, q) \in K \times Q_t$, and set $w := q^* - u^* \neq 0$. Differentiating $\|(1-\lambda)q^* + \lambda q - u^*\|_2^2$ at $\lambda = 0$ gives $\langle w, q - q^* \rangle \ge 0$ for all $q \in Q_t$; taking $q = q^* + e_v$ shows $w_v \ge 0$ for all $v \in V$, and taking $q = t\mathbf{1} \in Q_t$ yields $\langle w, t\mathbf{1} \rangle \ge \langle w, q^* \rangle$. Likewise, differentiating along segments in $K$ gives $\langle w, u - u^* \rangle \le 0$ for all $u \in K$. Since $\langle w, q^* - u^* \rangle = \|w\|_2^2 > 0$, we obtain
+\[
+\max_{u \in K} \langle w, u \rangle \;\le\; \langle w, u^* \rangle \;<\; \langle w, q^* \rangle \;\le\; t \sum_{v \in V} w_v.
+\]
+Normalizing $\nu := w / \sum_{v} w_v \in \Delta(V)$ yields $\max_{p \in P} p^{\top} A \nu < t$. Since $t$ was arbitrary above the left-hand side, equality holds. Applying this to the consistency matrix between $\{0,1\}^{\cX_0}$ and the finite set of realizable width-$(\le m)$ tests gives the stated formula for $1/W_m$.
+
+\emph{(b)} Work in the compact product space $[0,1]^{\cA}$ with one coordinate $\mu(A)$ for each cylinder $A \in \cA$. Impose the closed conditions $\mu(\Omega) = 1$, $\mu(\emptyset) = 0$, finite additivity $\mu(A \cup B) = \mu(A) + \mu(B)$ for disjoint $A, B \in \cA$, and all inequalities in $\Phi$. Each finite set of conditions involves only finitely many coordinates of $\Lambda$, hence admits a solution in $[0,1]^{\cA}$ by assumption. Thus the closed solution sets of finite subsystems form a family with the finite intersection property. By the maximal principle (chains have unions), extend it to a maximal family $\mathcal{U}$ of subsets of $[0,1]^{\cA}$ with the finite intersection property. For every binary partition of $[0,1]^{\cA}$, $\mathcal{U}$ contains one side; hence for each $A \in \cA$, successively bisecting $[0,1]$ determines a unique limit value $\mu(A) \in [0,1]$, and the resulting tuple $\mu \in [0,1]^{\cA}$ satisfies every closed finite-coordinate condition.
+
+To verify countable additivity on $\cA$, observe that the exact same finite-intersection argument on the finite-alphabet coordinates $\Sigma^{\Lambda}$ shows that every countable cover of a cylinder $A \in \cA$ by cylinders $\{A_i\}_{i \ge 1} \subseteq \cA$ admits a finite subcover (if not, the closed complements $A \setminus \bigcup_{i=1}^k A_i$ have the finite intersection property, yielding a point in $A \setminus \bigcup_{i \ge 1} A_i$). Consequently $\mu$ is countably additive on $\cA$. Defining the Carath\'eodory outer measure $\mu^*(E) := \inf\{\sum_{i=1}^\infty \mu(A_i) : E \subseteq \bigcup_{i=1}^\infty A_i,\; A_i \in \cA\}$, the finite-subcover property implies $\mu^*(A) = \mu(A)$ for all $A \in \cA$. Splitting covers along any cylinder $A \in \cA$ shows that $\mu^*(E) = \mu^*(E \cap A) + \mu^*(E \setminus A)$ for every $E \subseteq \Omega$. The sets satisfying this Carath\'eodory splitting identity form a $\sigma$-algebra (applying the splitting identity inductively to disjoint sets and using countable subadditivity) containing $\cA$, hence containing $\sigma(\cA)$, on which $\mu^*$ is a countably additive probability measure extending $\mu$.
+\end{proof}
+
+Applying Proposition~\ref{prop:duality-compactness}(b) to $\Omega = \{0,1\}^{\cX}$ yields an optimal prior extending all width-$(\le m)$ tests with probability at least $1/W_m(\cC)$ on arbitrary domains $\cX$; applying it to the finite-alphabet space $\Omega = [K]^{\cC} \times \{0,1\}^{[K] \times \cX}$ extends finite-restriction one-way protocols of fixed bit length $\log K$ to arbitrary infinite classes $\cC$.
+
+%==============================================================================
+\section{The Unweighted Hall-Ratio Characterization}
+\label{sec:hall}
+%==============================================================================
+
+In this section we prove Theorem~\ref{thm:hall-char}. We establish the key weight-removal lemma first, then complete the equivalence cycle across $H(\cC)$, $\PRDim_{1/4,1/4}(\cC)$, $\Rone_{1/3}(\EVAL_{\cC})$, and $\eps\nimp(\cC)$.
+
+\begin{lemma}[Weight Removal and Fresh-Support Padding]
+\label{lem:weight-removal}
+Let $m \ge 4$ be an integer. Suppose some finite restriction of $\cC$ to $n \ge 16m$ coordinates satisfies $W_m > 2^{m/2}$. Then $\cC$ admits a Hall-ratio witness $\cF$ of width $r = 2m$ supported on those $n$ coordinates, with support-union size exactly $n$ and family size $|\cF| = \lceil 4n\,2^{r/4}\rceil$. In particular, $D(\cC) \ge 2m$ under either convention on the family-size cap.
+\end{lemma}
+
+\begin{proof}
+Identify the $n$ coordinates with $[n]$ and let $\nu$ be a distribution on realizable partial assignments of width at most $m$ on $[n]$ such that
+\[
+p_h \;:=\; \Pr_{S \sim \nu}[h \text{ extends } S] \;<\; 2^{-m/2} \qquad \text{for every } h \in \{0,1\}^n.
+\]
+Set $J := \lceil 4n\,2^{m/2}\rceil$, and draw $S_1, \dots, S_J$ independently from $\nu$. For any fixed labeling $h \in \{0,1\}^n$, let $Y_h := \sum_{j=1}^J \ind[h \text{ extends } S_j]$. Since $1 + p_h \le e^{p_h} \le \exp(2^{-m/2})$, the moment generating function satisfies
+\[
+\E\bigl[2^{Y_h}\bigr] \;=\; (1 + p_h)^J \;\le\; \exp\!\left(J\,2^{-m/2}\right).
+\]
+By Markov's inequality,
+\begin{align*}
+\Pr\bigl[Y_h \ge 2J\,2^{-m/2}\bigr]
+&\;\le\; 2^{-2J\,2^{-m/2}} \exp\!\left(J\,2^{-m/2}\right) \\
+&\;=\; \exp\!\left(-(2\ln 2 - 1)\,J\,2^{-m/2}\right) \\
+&\;\le\; \exp\!\left(-4(2\ln 2 - 1)\,n\right) \;<\; 2^{-n},
+\end{align*}
+because $4(2\ln 2 - 1) > 1.545 > \ln 2 \approx 0.693$. By a union bound over all $2^n$ labelings $h \in \{0,1\}^n$, there exists a deterministic tuple $(S_1, \dots, S_J)$ such that
+\begin{equation}
+\label{eq:yh-bound}
+\max_{h \in \{0,1\}^n} \bigl|\{j \in [J] : h \text{ extends } S_j\}\bigr| \;<\; 2J\,2^{-m/2}.
+\end{equation}
+
+We now pad each $S_j$ along a realizing concept $c_j \in \cC$ to a partial labeling $\widetilde{S}_j := c_j|_{T_j}$ on a subset $T_j \subseteq [n]$ of exact size $r = 2m$, choosing $T_1, \dots, T_J$ sequentially to be pairwise distinct and additionally requiring $j \in T_j$ for each $1 \le j \le n$ (so that $\bigcup_{j=1}^J T_j = [n]$ has exact size $n$). Let $s_j := |\supp(S_j)| \le m$.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item For any $j \in \{1, \dots, J\}$, the number of $2m$-element subsets of $[n]$ containing $\supp(S_j)$ is $\binom{n - s_j}{2m - s_j} \ge \binom{n-m}{m}$ (since $\binom{A}{B} / \binom{A-1}{B-1} = A/B > 1$). Factor by factor, $\frac{n - m - k}{m - k} \ge \frac{n-m}{m}$ for $0 \le k < m$, so
+\[
+\binom{n-m}{m} \;\ge\; \left(\frac{n-m}{m}\right)^m.
+\]
+At $n = 16m$ ($m \ge 4$), we have $15^m > 64m\,2^{m/2} + 1 \ge J$: at $m = 4$, $15^4 = 50{,}625 > 1{,}025$, and incrementing $m$ multiplies the left-hand side by $15$ while multiplying $64m\,2^{m/2}$ by at most $\frac{5}{4}\sqrt{2} < 2$. Moreover, for $n \ge 16m$, the ratio $\frac{((n-m)/m)^m}{n}$ increases strictly with $n$ (its logarithmic derivative is $\frac{m}{n-m} - \frac{1}{n} > 0$), whereas $J/n \le 4\cdot 2^{m/2} + 1/n$ decreases. Hence $\binom{n-m}{m} > J$ for all $n \ge 16m$.
+\item For $1 \le j \le n$, if $j \notin \supp(S_j)$ we need a $2m$-element subset containing $\supp(S_j) \cup \{j\}$, leaving $\binom{n - s_j - 1}{2m - s_j - 1} \ge \binom{n - m - 1}{m - 1}$ choices. By the same factor-by-factor estimate,
+\[
+\binom{n - m - 1}{m - 1} \;\ge\; \left(\frac{n - m - 1}{m - 1}\right)^{m-1} \;>\; 15^{m-1}.
+\]
+At $n = 16m$ ($m \ge 4$), $15^{m-1} \ge 3{,}375 > 64 = 16 \cdot 4$ (and grows by factor $15$ per step vs.\ $5/4$), and for $n \ge 16m$ the ratio to $n$ increases strictly. Thus $\binom{n - m - 1}{m - 1} > n \ge j$, so a fresh support $T_j$ containing $j$ always exists.
+\end{itemize}
+
+Set $\cF := \{\widetilde{S}_1, \dots, \widetilde{S}_J\}$. Its supports are pairwise distinct $r$-sets with union $[n]$ of size $n$ and $|\cF| = J = \lceil 4n\,2^{r/4}\rceil$. In the contradiction graph $G(\cF)$, any independent set consists of pairwise compatible partial labelings, which therefore admit a common total extension $h \in \{0,1\}^n$. Since extending $S_j$ to $\widetilde{S}_j$ can only shrink the set of consistent labelings, \eqref{eq:yh-bound} yields
+\begin{align*}
+\alpha(G(\cF))
+&\;\le\; \max_{h \in \{0,1\}^n} \bigl|\{j \in [J] : h \text{ extends } S_j\}\bigr| \\
+&\;<\; 2J\,2^{-m/2} \;=\; 2^{1 - m/2}\,|\cF| \;\le\; 2^{-m/4}\,|\cF| \;=\; 2^{-r/8}\,|\cF|,
+\end{align*}
+where the last inequality uses $m \ge 4$. Hence $\cF$ is a Hall-ratio witness of width $r = 2m$, and $D(\cC) \ge 2m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hall-char}]
+If $|\cC| = 1$, then $D(\cC) = H(\cC) = 0$ and all four quantities equal $0$. Assume henceforth that $|\cC| \ge 2$, so $H(\cC) \ge 1$. Testing opposite labels on a single point $x_0$ where two concepts disagree forces $K_{1/4,1/4}(\cC) \ge 2$ (hence $\PRDim_{1/4,1/4}(\cC) \ge 1$), $\Rone_{1/3}(\EVAL_{\cC}) \ge 1$, and $\frac{3}{4} \le e^{\eps n} \cdot \frac{1}{4}$ for any pure $\eps$-DP $(1/4,1/4)$-PAC learner, giving $\eps\nimp(\cC) \ge \ln 3$. Thus all four quantities are $\Omega(1)$. We prove the chain
+\begin{align*}
+\eps\nimp(\cC) &\;\lesssim\; \PRDim_{1/4,1/4}(\cC) \;\lesssim\; \Rone_{1/3}(\EVAL_{\cC}) \;\lesssim\; H(\cC), \\
+H(\cC) &\;\lesssim\; \Rone_{1/3}(\EVAL_{\cC}) \;\lesssim\; \PRDim_{1/4,1/4}(\cC) \;\lesssim\; \eps\nimp(\cC).
+\end{align*}
+
+\paragraph{Step 1: From $H(\cC)$ to a random list and a one-way protocol.}
+Suppose $D(\cC) < \infty$ and put $m := \max(4, D(\cC) + 1) = \Theta(H(\cC))$. If $|\cX| < 16m$, then $|\cC| \le 2^{|\cX|} < 2^{16m}$; listing every concept in $\cC$ gives a deterministic zero-error list of log size $< 16m = O(H(\cC))$ and a zero-error protocol of at most $16m$ bits.
+
+Assume now that $|\cX| \ge 16m$. Every finite subset of coordinates can be augmented by unused coordinates of $\cX$ to a finite subset of size at least $16m$. Since $D(\cC) < 2m$, the contrapositive of Lemma~\ref{lem:weight-removal} implies $W_m(\cC|_{\cX_0}) \le 2^{m/2}$ on every finite restriction $\cX_0 \subseteq \cX$, and hence $W_m(\cC) \le 2^{m/2}$. By Proposition~\ref{prop:duality-compactness}, there exists a cylinder-measurable prior $\mu$ on $\{0,1\}^{\cX}$ extending every realizable partial assignment of width at most $m$ with probability at least $2^{-m/2}$.
+
+Fix any target $c \in \cC$ and any discrete (finitely or countably supported) input law $D$ on $\cX$. Drawing $S = ((x_1, c(x_1)), \dots, (x_m, c(x_m)))$ with $x_i \stackrel{\mathrm{i.i.d.}}{\sim} D$, Tonelli's theorem for countable sums of nonnegative terms gives
+\[
+\E_{h \sim \mu}\!\left[(1 - \err_{D,c}(h))^m\right] \;=\; \E_{S \sim (D,c)^m}\bigl[\Pr_{h \sim \mu}[h \text{ extends } S]\bigr] \;\ge\; 2^{-m/2}.
+\]
+Splitting at $\err_{D,c}(h) \le 1/3$ yields
+\[
+\Pr_{h \sim \mu}\bigl[\err_{D,c}(h) \le 1/3\bigr] \;\ge\; 2^{-m/2} - (2/3)^m \;\ge\; \frac{17}{81}\,2^{-m/2},
+\]
+since $m \ge 4$ and $(2/3)^4 \cdot 2^{2} = 64/81$. Taking $K = \lceil \frac{81}{17} 2^{m/2} \ln 12 \rceil = 2^{O(m)}$ independent draws from $\mu$ gives a random list of size $K$ achieving error $\le 1/3$ with probability at least $11/12$, so $\E[\min_{h \in \cL} \err_{D,c}(h)] \le \frac{1}{3} + \frac{1}{12} = \frac{5}{12}$.
+
+More generally, suppose a random list $\cL$ of size $K$ satisfies $\E_{\cL}[\min_{j \in [K]} \err_{D,c}(h_j)] \le 7/16$ for every $(c, D)$ (note that any $(1/4,1/4)$-list satisfies this, since $(1 - 1/4)\cdot(1/4) + (1/4)\cdot 1 = 7/16$). On any finite restriction $\cC_0 \times \cX_0$, fix $c \in \cC_0$. Against any distribution $D \in \Delta(\cX_0)$, Alice can pick the list index minimizing $\err_{D,c}(h_j)$ given the public randomness of $\cL$, attaining expected error $\le 7/16$. By finite minimax duality (Proposition~\ref{prop:duality-compactness}(a), applied to Alice's randomized choice of index $j \in [K]$ as a function of the public list $\cL$ versus Nature's choice of $x \in \cX_0$), for each $c \in \cC_0$ there exists a randomized encoding rule into $[K]$ with error at most $7/16$ on \emph{every} $x \in \cX_0$. By compactness on $[K]^{\cC} \times \{0,1\}^{[K] \times \cX}$ (Proposition~\ref{prop:duality-compactness}(b)), there is a public-coin protocol of $\lceil \log K \rceil$ bits with pointwise error at most $7/16$ on all of $\cC \times \cX$.
+
+Repeating this protocol independently $t$ times and taking the majority vote reduces the pointwise error from $7/16$ to any desired fixed $q \in (0, 1/2)$: the mean of $t$ independent Bernoulli$(7/16)$ indicators has variance at most $1/(4t)$, so Chebyshev's inequality gives error at most $q$ for $t = \lceil 64/q \rceil = O_q(1)$. In particular:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item From the $(1/3, 1/12)$-list above, $\Rone_{1/3}(\EVAL_{\cC}) = O(m) = O(H(\cC))$.
+\item From any $(1/4, 1/4)$-list of size $K$, $\Rone_q(\EVAL_{\cC}) = O_q(\log K + 1)$ for every fixed $q > 0$, hence $\Rone_{1/3}(\EVAL_{\cC}) = O(\PRDim_{1/4,1/4}(\cC))$.
+\end{itemize}
+
+\paragraph{Step 2: From a one-way protocol to lists, pure-DP learners, and $H(\cC)$.}
+Conversely, any $b$-bit public-coin protocol with pointwise error $q$ induces a random list of $2^b$ decoder functions whose expected minimum error under every $(c,D)$ is at most $q$; by Markov's inequality, its failure probability at accuracy $a$ is at most $q/a$. Amplifying a $\Rone_{1/3}$ protocol by a constant factor to error $q \le 1/256$ therefore produces a $(1/16, 1/16)$-list of size $K = 2^{O(\Rone_{1/3} + 1)}$ (and in particular $\PRDim_{1/4,1/4}(\cC) \le O(\Rone_{1/3}(\EVAL_{\cC}))$).
+
+\emph{Pure-DP upper bound.} Given any $(1/16, 1/16)$-list $\cL$ of size $K$ (either improper or proper) drawn independently of the sample $S = ((x_1, y_1), \dots, (x_n, y_n))$, define the exponential mechanism that outputs $h \in \cL$ with probability proportional to $\exp(-\frac{\eps}{2} \sum_{i=1}^n \ind[h(x_i) \neq y_i])$. Changing one record of $S$ changes each mistake count by at most $1$, so both each unnormalized weight and the normalizing sum change by at most a factor $e^{\eps/2}$; hence the mechanism is pure $\eps$-DP. For accuracy, three bad events can occur:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=1pt,topsep=2pt]
+\item $\cL$ contains no $h^*$ with $\err_{D,c}(h^*) \le 1/16$: probability at most $1/16$.
+\item Some $h \in \cL$ has empirical risk deviating from $\err_{D,c}(h)$ by more than $1/32$: for any centered Bernoulli variable $Z = X - p$, $\psi(\lambda) := \ln \E[e^{\lambda Z}]$ satisfies $\psi(0) = \psi'(0) = 0$ and $\psi''(\lambda) \le 1/4$ (variance of a tilted Bernoulli), so $\psi(\lambda) \le \lambda^2/8$ and exponential Markov gives two-sided tail $2 e^{-2nt^2}$. By a union bound over $\cL$, the probability is at most $2K e^{-n/512} \le 1/16$ for $n \ge 512\ln(32K)$.
+\item The exponential mechanism outputs an $h \in \cL$ whose empirical risk exceeds $\min_{h' \in \cL} \widehat{\err}_S(h') + 1/16$: by weight comparison against the empirical minimizer, this probability is at most $K e^{-\eps n/32} \le 1/16$ for $n \ge \frac{32}{\eps}\ln(16K)$.
+\end{enumerate}
+Outside these three events (total failure probability $\le 3/16 < 1/4$), the output hypothesis has true error at most $\frac{1}{16} + \frac{1}{32} + \frac{1}{16} + \frac{1}{32} = \frac{3}{16} < \frac{1}{4}$. Thus $\eps\nimp(\cC) = O(1 + \ln K) = O(\PRDim_{1/4,1/4}(\cC))$. (Notice that this exact argument also yields $\eps\nprop(\cC) = O(1 + \log K_{1/16,1/16}^{\prop}(\cC))$ with no proper boosting required.)
+
+\emph{Pure-DP lower bound.} Let $A$ be a pure $\eps$-DP $(1/4,1/4)$-PAC learner using $n$ samples, fix an arbitrary dataset $S_0 \in (\cX \times \{0,1\})^n$, and let $\mu$ be the distribution of $A(S_0)$. For every dataset $S$, changing at most $n$ entries yields $\mu(E) \ge e^{-\eps n}\Pr[A(S) \in E]$ by group privacy. Averaging over $S \sim (D, c)^n$ gives $\mu(B_{1/4}(c,D)) \ge \frac{3}{4} e^{-\eps n}$, so $M_{1/4}(\cC) \le \frac{4}{3} e^{\eps n}$ and Lemma~\ref{lem:list-prior} yields $\PRDim_{1/4,1/4}(\cC) = O(1 + \eps n) = O(\eps\nimp(\cC))$.
+
+\emph{Reverse repair bound ($H(\cC) = O(\Rone_{1/3}(\EVAL_{\cC}))$).} Let $b = O(\Rone_{1/3}(\EVAL_{\cC}) + 1)$ be the bit length of a public-coin protocol with pointwise error $q \le 1/256$. Define a random decoder $h_0$ by choosing the protocol's message uniformly at random from $\{0,1\}^b$ and evaluating the public decoder. For any target $c \in \cC$ and discrete law $D$, with probability $2^{-b}$ the guessed message equals $E(c)$; conditional on this event, Markov's inequality implies $\err_{D,c}(h_0) \le 1/128$ with probability at least $1/2$. Hence $\Pr[\err_{D,c}(h_0) \le 1/128] \ge 2^{-b-1}$. Now form $h$ by flipping each coordinate of $h_0$ independently with probability $1/128$. For any realizable test $S$ of width $r' \le r$, take $D = \Unif(\supp(S))$. Conditional on $\err_{D,c}(h_0) \le 1/128$, $h_0$ makes $k \le r'/128$ mistakes on $S$, so the probability that independent $1/128$-flips repair every mistake and introduce no new ones is
+\[
+(1/128)^k (127/128)^{r'-k} \;\ge\; (1/128)^{r'/128} (127/128)^{127r'/128} \;=\; 2^{-r' h_2(1/128)} \;\ge\; 2^{-r h_2(1/128)},
+\]
+where $h_2(t) := -t\log t - (1-t)\log(1-t)$ is binary entropy. Averaging over any distribution $\nu$ on width-$(\le r)$ tests gives
+\begin{equation}
+\label{eq:repair-bound}
+W_r(\cC) \;\le\; 2^{b + 1 + r h_2(1/128)}.
+\end{equation}
+Now let $\cF$ be any Hall-ratio witness of width $r$ (with or without the size cap). Taking $\nu = \Unif(\cF)$ in the definition of $W_r(\cC)$ yields $|\cF|/\alpha(G(\cF)) \le W_r(\cC)$, because every $h \in \{0,1\}^{\cX}$ extends an independent set of $G(\cF)$. Combining \eqref{eq:hall-cond} and \eqref{eq:repair-bound} gives
+\[
+2^{r/8} \;\le\; \frac{|\cF|}{\alpha(G(\cF))} \;\le\; W_r(\cC) \;\le\; 2^{b + 1 + r h_2(1/128)}.
+\]
+Since $h_2(1/128) \approx 0.0659 < 1/8$ (equivalently, $128^{128} < 2^{16} \cdot 127^{127}$), we conclude that
+\[
+r \;\le\; \frac{b+1}{1/8 - h_2(1/128)} \;=\; O(b + 1).
+\]
+Thus $D(\cC) = O(\Rone_{1/3}(\EVAL_{\cC}) + 1)$, and since $\Rone_{1/3}(\EVAL_{\cC}) \ge 1$ for $|\cC| \ge 2$, we obtain $H(\cC) = O(\Rone_{1/3}(\EVAL_{\cC}))$. This completes the equivalence cycle.
+
+Finally, for any fixed $a, b \in (0, 1/2)$, taking the union of a constant number of independent $(a,b)$-lists brings expected minimum error strictly below $1/2$ for the list-to-protocol direction, while in the privacy upper bound taking list accuracy and empirical tolerances to be sufficiently small constant fractions of $a$ and each of the three failure probabilities below $b/3$ preserves the equivalence up to $(a,b)$-dependent constants.
+\end{proof}
+
+%==============================================================================
+\section{The Sharp Saturation Cutoff: \texorpdfstring{$\CD \le 2$ vs.\ $\CD = 3$}{CD* <= 2 vs. CD* = 3}}
+\label{sec:cutoff}
+%==============================================================================
+
+We now establish the sharp phase transition between $\CD(\cC) \le 2$ (Theorem~\ref{thm:cd-le-2}) and $\CD(\cC) = 3$ (Theorem~\ref{thm:cd-eq-3}).
+
+\subsection{Fractional Saturation in Linear Incidence Systems}
+\label{subsec:linear-sat}
+
+Viewing the positive supports of the rows of a finite concept class $\cC \subseteq \{0,1\}^{\cX}$ as \emph{lines}, call the incidence system \emph{linear} if any two distinct lines intersect in at most one point.
+
+\begin{lemma}[Linear Incidence Saturation]
+\label{lem:linear-sat}
+Let $\cC$ be a finite linear incidence system in which every line has size at least $3$, every point lies on at least $3$ lines, and every triple of points on a common line can be labeled all-negative by some row of $\cC$. Then $W_3(\cC) = 8$. Moreover, the all-negative condition holds automatically whenever every point lies on at least $4$ lines.
+\end{lemma}
+
+\begin{proof}
+First verify the automatic condition when every point has degree at least $4$: since lines have size $\ge 3$ and distinct lines meet in at most one point, there cannot be only $3$ points (which would allow at most one line of size $3$, contradicting point degree $\ge 4$). Hence for any collinear triple $T$, there exists a point $p \notin T$. At most three lines through $p$ can intersect $T$, leaving at least one line through $p$ completely disjoint from $T$, which labels $T$ all-negative.
+
+Let $s_\ell := |\ell| \ge 3$ be the size of line $\ell$, $d_x \ge 3$ the degree of point $x$, and $B := \sum_\ell s_\ell = \sum_x d_x$ the total number of incidences. Define a distribution over unordered pairs $\{x, y\}$ as follows: pick a line $\ell$ with probability $s_\ell / B$, and then sample a uniformly random $3$-element subset $T \subseteq \ell$. Let $w_{xy}$ be the probability that $\{x, y\} \subseteq T$. For any collinear pair $\{x, y\}$ lying on its unique line $\ell$,
+\[
+w_{xy} \;=\; \frac{s_\ell}{B} \cdot \frac{\binom{s_\ell - 2}{1}}{\binom{s_\ell}{3}} \;=\; \frac{6}{B(s_\ell - 1)}.
+\]
+Summing over $y \in \ell \setminus \{x\}$ yields $\sum_{y \in \ell \setminus \{x\}} w_{xy} = 6/B$, independent of $s_\ell$. Consequently,
+\[
+s_x \;:=\; \sum_{y \neq x} w_{xy} \;=\; \frac{6 d_x}{B}, \qquad \sum_x s_x \;=\; 6, \qquad \sum_{\{x,y\}} w_{xy} \;=\; 3.
+\]
+
+Construct a distribution $\nu$ on realizable width-$3$ partial labelings $(S, y)$ (written in sign notation $y \in \{-1, +1\}^S$) as a mixture of two types:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Type 1 (weight $1/4$).} Sample a line $\ell$ with probability $s_\ell / B$ and a uniform $3$-subset $S \subseteq \ell$. Label $S$ either $(+1,+1,+1)$ or $(-1,-1,-1)$, each with probability $1/2$. Both are realizable (by $\ell$ and by the all-negative hypothesis).
+\item \textbf{Type 2 (weight $3/4$).} Sample a center point $x$ with probability $s_x / 6 = d_x / B$, then sample two distinct lines $\ell_1, \ell_2$ through $x$ uniformly without replacement, and sample uniform points $y_1 \in \ell_1 \setminus \{x\}$ and $y_2 \in \ell_2 \setminus \{x\}$. Set $S = \{x, y_1, y_2\}$, always label $x$ by $+1$, and label $(y_1, y_2)$ as:
+\[
+(-1,-1) \text{ with prob.\ } \tfrac{1}{2}, \qquad (+1,-1) \text{ with prob.\ } \tfrac{1}{4}, \qquad (-1,+1) \text{ with prob.\ } \tfrac{1}{4}.
+\]
+Each pattern is realizable: $(+1,+1,-1)$ by $\ell_1$, $(+1,-1,+1)$ by $\ell_2$, and $(+1,-1,-1)$ by a third line $\ell_3 \notin \{\ell_1, \ell_2\}$ through $x$ (which exists since $d_x \ge 3$ and avoids both $y_1$ and $y_2$ by linearity).
+\end{itemize}
+
+For any fixed labeling $u \in \{-1, +1\}^{\cX}$, the indicator that $u$ extends $(S, y)$ expands as
+\begin{align*}
+\ind[u \text{ extends } (S, y)] &\;=\; 2^{-3} \prod_{v \in S} (1 + y_v u_v) \\
+&\;=\; \frac{1}{8}\left(1 + \sum_{v \in S} y_v u_v + \sum_{\{a,b\} \subseteq S} y_a y_b u_a u_b + \Bigl(\prod_{v \in S} y_v\Bigr)\prod_{v \in S} u_v\right).
+\end{align*}
+We verify that the expectation over $\nu$ of every nonconstant monomial vanishes:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{Conditional on Type~2,} for any collinear pair $\{x, y\}$ on line $\ell$, the probability that $x$ is the center and $y$ is one of the two ends is
+\[
+\frac{d_x}{B} \cdot \frac{2}{d_x} \cdot \frac{1}{s_\ell - 1} \;=\; \frac{2}{B(s_\ell - 1)} \;=\; \frac{w_{xy}}{3}.
+\]
+Summing over $y$, each point $v$ occurs as an end of a Type~2 path with probability $\sum_y w_{vy}/3 = s_v/3$, twice as often as it occurs as a center ($s_v/6$).
+\item \emph{Degree $3$:} On Type~1, $\prod_{v \in S} y_v \in \{+1, -1\}$ has mean $0$ on every support. On Type~2, $\prod_{v \in S} y_v$ takes value $+1$ with probability $1/2$ and $-1$ with probability $1/2$, so its mean is $0$ on every support.
+\item \emph{Degree $1$:} On Type~1, every sign has mean $0$. On Type~2, the center has sign $+1$ and each end has expected sign $\frac{1}{2}(-1) + \frac{1}{4}(+1) + \frac{1}{4}(-1) = -1/2$. Thus the coefficient of $u_v$ is $\frac{3}{4}\bigl(\frac{s_v}{6}\cdot 1 + \frac{s_v}{3}\cdot(-1/2)\bigr) = 0$.
+\item \emph{Degree $2$:} For non-collinear pairs $\{a, b\}$, Type~1 never produces $\{a, b\}$, and in Type~2 they can only appear as the two ends $\{y_1, y_2\}$, whose product $y_1 y_2$ has mean $\frac{1}{2}(+1) + \frac{1}{2}(-1) = 0$. For collinear pairs $\{a, b\}$, Type~1 gives $+1$ with probability $w_{ab}$, while Type~2 selects $\{a, b\}$ as a center--end pair with probability $2 \cdot (w_{ab}/3)$ (either $a$ or $b$ as center), and the center--end product has mean $-1/2$. Hence the coefficient of $u_a u_b$ is
+\[
+\frac{1}{4}\,w_{ab} \;+\; \frac{3}{4}\cdot\frac{2w_{ab}}{3}\cdot\left(-\frac{1}{2}\right) \;=\; 0.
+\]
+\end{itemize}
+Therefore $\Pr_{(S,y) \sim \nu}[u \text{ extends } (S,y)] = 1/8$ for every $u \in \{-1, +1\}^{\cX}$, proving $W_3(\cC) = 8$.
+\end{proof}
+
+\subsection{Uniform Collapse Below Three (Proof of Theorem~\ref{thm:cd-le-2})}
+\label{subsec:cd-le-2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cd-le-2}]
+Assume $\CD(\cC) \le 2$, so $W_3(\cC) < 8$. Work first on an arbitrary finite restriction $\cC_0 \subseteq \{0,1\}^{\cX_0}$ of $\cC$ (identifying duplicate rows).
+
+\paragraph{Step 1: Littlestone-$1$ branches and column complementation.}
+At each column $x \in \cX_0$, at least one of the two branches $\{c \in \cC_0 : c(x) = 1\}$ or $\{c \in \cC_0 : c(x) = 0\}$ contains no complete depth-$2$ binary mistake tree (a binary tree whose internal nodes query columns of $\cX_0$ and whose $4$ root-to-leaf paths are each realized by a row in the branch). Indeed, if both branches contained a complete depth-$2$ mistake tree, joining them at root $x$ would produce a complete depth-$3$ mistake tree in $\cC_0$; its $8$ root-to-leaf paths form $8$ mutually contradictory realizable width-$3$ tests, so taking the uniform distribution over those $8$ paths gives $W_3(\cC_0) = 8$, contradicting $W_3(\cC) < 8$.
+
+Complement columns as needed so that, for every $x \in \cX_0$, the chosen depth-$1$ branch is the positive set $A_x := \{c \in \cC_0 : c(x) = 1\}$. Column complementation preserves all contradiction graphs and $W_m$. In any branch $A_x$ without a complete depth-$2$ mistake tree, any column $y \in \cX_0$ splits off at most one row on at least one of its sides (if $|A_x \cap A_y| \ge 2$ and $|A_x \setminus A_y| \ge 2$, then both sides contain two distinct rows that can be separated by further columns, forming a complete depth-$2$ tree). Therefore, whenever $|A_x \cap A_y| \ge 2$, both $|A_x \setminus A_y| \le 1$ and $|A_y \setminus A_x| \le 1$, hence $|A_x \triangle A_y| \le 2$.
+
+\paragraph{Step 2: $C_4$-free representatives and $(2,3)$-peeling.}
+Greedily select a maximal subset $R \subseteq \cX_0$ of retained columns such that $|A_x \cap A_y| \le 1$ for all distinct $x, y \in R$. For each $x \in R$, set its representative $r(x) := x$. For each omitted column $x \in \cX_0 \setminus R$, maximality guarantees a representative $r(x) \in R$ with $|A_x \cap A_{r(x)}| \ge 2$, and hence an exceptional row set $E_x := A_x \triangle A_{r(x)}$ of size $|E_x| \le 2$. (Set $E_x := \emptyset$ for $x \in R$.)
+
+Consider the bipartite incidence graph $G_R$ between rows $\cC_0$ and retained columns $R$ (with an edge $(c, x)$ iff $c \in A_x$). Because $|A_x \cap A_y| \le 1$ for distinct $x, y \in R$, $G_R$ has no $4$-cycle; equivalently, no two distinct rows share two columns in $R$. We claim that $G_R$ contains no nonempty induced subgraph $H$ in which every row has degree at least $3$ and every column has degree at least $4$. Indeed, in such a subgraph $H$, the rows are pairwise distinct (as lines of size $\ge 3$ sharing at most one column cannot coincide) and form a finite linear incidence system with line sizes $\ge 3$ and point degrees $\ge 4$. By Lemma~\ref{lem:linear-sat}, $H$ would satisfy $W_3 = 8$, contradicting $W_3(\cC_0) < 8$.
+
+Iteratively delete a row of degree at most $2$ or a column of degree at most $3$ from $G_R$, orienting all remaining edges incident to the deleted vertex outward from it. Because no $(3,4)$-core exists, this peeling procedure exhausts all of $G_R$ and produces an edge orientation in which every row $c \in \cC_0$ has at most $2$ outgoing neighbors in $R$, and every retained column $y \in R$ has at most $3$ outgoing neighbors in $\cC_0$.
+
+\paragraph{Step 3: Hashing scheme, cubic $W_m$ bound, and $15$-bit protocol.}
+Fix a hash range $[M_H]$, and draw independent public uniform hash functions $h_{\mathrm{row}} : \cC_0 \to [M_H]$ and $h_{\mathrm{col}} : R \cup \{\bot\} \to [M_H]$. Given her row $c \in \cC_0$, Alice sends the $3$-tuple
+\[
+\bigl(h_{\mathrm{row}}(c),\; h_{\mathrm{col}}(y_1(c)),\; h_{\mathrm{col}}(y_2(c))\bigr) \in [M_H]^3,
+\]
+where $y_1(c), y_2(c) \in R \cup \{\bot\}$ are the at most two outgoing neighbors of $c$ in $G_R$ (padded with the dummy symbol $\bot$). Given a column $x \in \cX_0$, Bob determines $r(x) \in R$, its at most three outgoing neighbor rows $c_1, c_2, c_3$, and the at most two exceptional rows in $E_x$. He tests:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=1pt,topsep=2pt]
+\item whether $h_{\mathrm{col}}(r(x))$ equals $h_{\mathrm{col}}(y_1(c))$ or $h_{\mathrm{col}}(y_2(c))$ ($2$ comparisons), or whether $h_{\mathrm{row}}(c)$ equals $h_{\mathrm{row}}(c_k)$ for one of the $\le 3$ outgoing neighbors $c_k$ of $r(x)$ ($3$ comparisons), yielding an estimate of $\ind[c \in A_{r(x)}]$;
+\item whether $h_{\mathrm{row}}(c)$ equals $h_{\mathrm{row}}(e)$ for either of the $\le 2$ exceptional rows $e \in E_x$ ($2$ comparisons), toggling the answer if so;
+\item finally, Bob undoes the initial column complementation on $x$.
+\end{enumerate}
+For any fixed $(c, x)$, a true match always agrees, and at most $2 + 3 + 2 = 7$ non-matching pairs are compared; each false collision occurs with probability $1/M_H$. Hence the pointwise error probability is at most $7/M_H$.
+
+\emph{Proof of (a).} Choose $M_H := 14m$. Then each coordinate $x$ errs with probability at most $7/(14m) = 1/(2m)$. On any single realizable test $S$ of width at most $m$, a union bound over all $|S| \le m$ coordinates of $S$ shows that, given the true $3$-tuple of symbols for a realizing row $c$, the decoder succeeds simultaneously on all coordinates of $S$ with probability at least $1 - m \cdot \frac{1}{2m} = \frac{1}{2}$. Guessing Alice's $3$ symbols uniformly at random from $[14m]^3$ therefore yields a random labeling that extends $S$ with probability at least $\frac{1}{2(14m)^3}$. Averaging over any test distribution on $\cX_0$ proves $W_m(\cC_0) \le 2(14m)^3$. For an arbitrary (possibly infinite) class $\cC$, every finitely supported test distribution $\nu$ lives on a finite restriction (retaining the finite union of supports and one realizing row per test in $\supp(\nu)$), so $W_m(\cC) \le 2(14m)^3$ holds for all $m \ge 1$.
+
+\emph{Proof of (b) and (c).} Choose $M_H := 21$ instead. The pointwise error on every $(c, x) \in \cC_0 \times \cX_0$ is at most $7/21 = 1/3$, and encoding each of the $3$ symbols in $[21]$ takes $\lceil \log 21 \rceil = 5$ bits, giving $\Rone_{1/3}(\EVAL_{\cC_0}) \le 15$ on every finite restriction $\cC_0 \times \cX_0$. Applying Proposition~\ref{prop:duality-compactness}(b) to the compact finite-alphabet encoder/decoder space $[2^{15}]^{\cC} \times \{0,1\}^{[2^{15}] \times \cX}$ yields $\Rone_{1/3}(\EVAL_{\cC}) \le 15$ for arbitrary infinite classes $\cC$ as well. Part~(c) follows immediately from Theorem~\ref{thm:hall-char}.
+\end{proof}
+
+\subsection{Strict Non-Saturation in Finite Girth-8 Incidence Systems}
+\label{subsec:girth8}
+
+\begin{lemma}[Girth-8 Polynomial Perturbation]
+\label{lem:girth8}
+Let $\cC$ be a finite incidence system whose bipartite point--line incidence graph has neither a $4$-cycle nor a $6$-cycle (equivalently, distinct lines meet in at most one point and no three lines form a triangle). Then $W_m(\cC) < 2^m$ for every integer $m \ge 4$, and hence $\CD(\cC) \le 3$.
+\end{lemma}
+
+\begin{proof}
+Fix an integer $m \ge 4$. Write labelings in sign notation $u \in \{-1, +1\}^{\cX}$ and endow $\{-1,+1\}^{\cX}$ with the uniform (fair independent) measure $\pi_0$. Define the mean-zero polynomial
+\[
+F(u) \;:=\; \sum_{\ell \in \cC} \sum_{\substack{T \subseteq \ell \\ 2 \le |T| \le m}} \prod_{x \in T} u_x.
+\]
+Consider any realizable partial labeling $(S, y)$ on a subset $S \subseteq \cX$ of exact size $m$ (if $|\cX| < m$, then $W_m(\cC) = W_{|\cX|}(\cC) \le 2^{|\cX|} < 2^m$ trivially), realized by a line $\ell_0 \in \cC$. Let $P := S \cap \ell_0$ be the set of positively labeled points ($k := |P| \in \{0, \dots, m\}$) and $N := S \setminus \ell_0$ the set of negatively labeled points ($|N| = m - k$).
+
+Condition on the cylinder event $\{u|_S = y\}$. By independence of coordinates outside $S$, a monomial $\prod_{x \in T} u_x$ has nonzero conditional expectation if and only if $T \subseteq S$, in which case its value is $(-1)^{|T \cap N|}$. For each line $\ell \in \cC$, let $p_\ell := |\ell \cap P|$ and $z_\ell := |\ell \cap N|$. Its contribution to $\E_{\pi_0}[F(u) \mid u|_S = y]$ is
+\[
+C(\ell) \;:=\; \sum_{\substack{T \subseteq \ell \cap S \\ 2 \le |T| \le m}} (-1)^{|T \cap N|}
+\;=\; (1 + 1)^{p_\ell}(1 - 1)^{z_\ell} - 1 - (p_\ell - z_\ell)
+\;=\; 2^{p_\ell}\ind[z_\ell = 0] - 1 - p_\ell + z_\ell.
+\]
+(Note that $|\ell \cap S| \le |S| = m$, so the upper cap $|T| \le m$ omits no subsets of $\ell \cap S$.) We examine all lines $\ell \in \cC$:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{The realizing line $\ell = \ell_0$:} Here $p_{\ell_0} = k$ and $z_{\ell_0} = 0$, so $C(\ell_0) = 2^k - 1 - k$.
+\item \emph{Any line $\ell \neq \ell_0$ with $p_\ell = 0$:} If $z_\ell = 0$ then $C(\ell) = 0$; if $z_\ell \ge 1$ then $C(\ell) = z_\ell - 1 \ge 0$.
+\item \emph{Any line $\ell \neq \ell_0$ with $p_\ell \ge 1$:} Because there are no $4$-cycles, $\ell$ meets $\ell_0$ in at most one point, so $p_\ell = 1$. If $z_\ell = 0$ then $C(\ell) = 0$; if $z_\ell \ge 1$ then $C(\ell) = z_\ell - 2 \ge -z_\ell$.
+\end{itemize}
+Crucially, consider the collection of lines $\ell \neq \ell_0$ with $p_\ell = 1$ and $z_\ell \ge 1$. For any point $x \in N$, can $x$ belong to two distinct such lines $\ell_1, \ell_2$? If $\ell_1$ and $\ell_2$ met $\ell_0$ at the same positive point $v \in P$, then $\{x, v\}$ would lie on both $\ell_1$ and $\ell_2$, forming a $4$-cycle. If they met $\ell_0$ at distinct positive points $v_1, v_2 \in P$, then $\ell_0, \ell_1, \ell_2$ would form a triangle (a $6$-cycle in the bipartite incidence graph). Both are forbidden! Hence the sets $\ell \cap N$ over all off-target lines with $p_\ell = 1$ are pairwise disjoint subsets of $N$, and their total contribution is at least $-\sum_{\ell \neq \ell_0,\, p_\ell = 1} z_\ell \ge -|N|\ind[k > 0] = -(m-k)\ind[k > 0]$.
+
+Summing over all lines yields
+\begin{equation}
+\label{eq:g-lower}
+\E_{\pi_0}[F(u) \mid u|_S = y] \;\ge\; g(k) \;:=\; 2^k - 1 - k - (m - k)\ind[k > 0].
+\end{equation}
+For $k \sim \mathrm{Bin}(m, 1/2)$, the expectation of $g(k)$ is
+\begin{align*}
+\mu_m \;:=\; \E[g(k)]
+&\;=\; (3/2)^m - 1 - \frac{m}{2} - \left(\frac{m}{2} - m\,2^{-m}\right) \\
+&\;=\; (3/2)^m - 1 - m + m\,2^{-m}.
+\end{align*}
+At $m = 4$, the values of $g(k)$ for $k = 0,1,2,3,4$ are $0, -3, -1, 3, 11$, giving
+\[
+\mu_4 \;=\; \frac{1\cdot 0 + 4(-3) + 6(-1) + 4(3) + 1(11)}{16} \;=\; \frac{5}{16} \;>\; 0.
+\]
+Moreover, for all $m \ge 4$,
+\[
+\mu_{m+1} - \mu_m \;=\; \frac{1}{2}\left(\frac{3}{2}\right)^m - 1 - \frac{m - 1}{2^{m+1}} \;\ge\; \frac{81}{32} - 1 - \frac{3}{32} \;>\; 1 \;>\; 0,
+\]
+so $\mu_m \ge 5/16 > 0$ for every $m \ge 4$.
+
+Now view $\mu_m - g(|P|)$ as a function on $\{-1,+1\}^m$ (where $|P|$ counts $+1$ entries) and expand it in the orthonormal squarefree Walsh basis $\{\prod_{i \in I} z_i : I \subseteq [m]\}$. Its constant coefficient is $\E[\mu_m - g(k)] = 0$, and by permutation symmetry the coefficient $c_{|I|}$ of $\prod_{i \in I} z_i$ depends only on $|I| \in \{1, \dots, m\}$. Define the global centered polynomial
+\[
+G(u) \;:=\; \sum_{d=1}^{m} c_d \sum_{\substack{T \subseteq \cX \\ |T| = d}} \prod_{x \in T} u_x.
+\]
+Conditioning $G(u)$ on any width-$m$ cylinder $\{u|_S = y\}$ retains precisely the monomials with $T \subseteq S$, yielding $\E_{\pi_0}[G(u) \mid u|_S = y] = \mu_m - g(k)$. Combining with \eqref{eq:g-lower}, the mean-zero polynomial $F + G$ satisfies
+\[
+\E_{\pi_0}[(F + G)(u) \mid u|_S = y] \;\ge\; \mu_m \;>\; 0
+\]
+for every realizable width-$m$ partial assignment $(S, y)$.
+
+Because $\cX$ is finite, $M_{F+G} := \max_{u \in \{-1,+1\}^{\cX}} |(F + G)(u)| < \infty$. Choose $\eta > 0$ small enough that $\eta M_{F+G} \le 1/4$, and define the probability measure $\pi_\eta$ on $\{-1,+1\}^{\cX}$ with density $1 + \eta(F + G)$ relative to $\pi_0$. Since $\pi_0(F+G) = 0$ and $1 + \eta(F+G) \in [3/4, 5/4]$, $\pi_\eta$ is a valid probability measure. Every realizable width-$m$ test $(S,y)$ has
+\[
+\Pr_{u \sim \pi_\eta}[u|_S = y] \;=\; 2^{-m}\bigl(1 + \eta\,\E_{\pi_0}[(F+G)(u) \mid u|_S = y]\bigr) \;\ge\; 2^{-m}(1 + \eta\mu_m) \;>\; 2^{-m},
+\]
+and every realizable test of width $r \le m - 1$ has probability at least $\frac{3}{4}\,2^{-r} \ge \frac{3}{2}\,2^{-m} > 2^{-m}$. By finiteness (or minimax duality, Proposition~\ref{prop:duality-compactness}(a)), we conclude that $W_m(\cC) \le \frac{2^m}{\min(1 + \eta\mu_m,\, 3/2)} < 2^m$. Since this holds for every $m \ge 4$, $\CD(\cC) \le 3$.
+\end{proof}
+
+\begin{remark}
+The perturbation size $\eta$ in Lemma~\ref{lem:girth8} depends on $\max_u |(F+G)(u)|$, hence on the size of the finite incidence system $\cC$. Thus Lemma~\ref{lem:girth8} does not yield a uniform bound across an infinite family of girth-$8$ systems---and Theorem~\ref{thm:cd-eq-3} next shows that no such uniform bound exists.
+\end{remark}
+
+\subsection{Moment-Curve Lines in \texorpdfstring{$\F_q^3$}{Fq^3} (Proof of Theorem~\ref{thm:cd-eq-3})}
+\label{subsec:moment-curve}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cd-eq-3}]
+Fix a prime $q \ge 3$. In $\cX_q = \F_q^3$, each line $\ell_{t,b,c} = \{(x, tx+b, t^2 x + c) : x \in \F_q\}$ has direction vector $d_t := (1, t, t^2) \in \F_q^3$ and size $q \ge 3$. Each point $(x_0, y_0, z_0) \in \F_q^3$ lies on exactly one line of each direction $t \in \F_q$ (taking $b = y_0 - t x_0$ and $c = z_0 - t^2 x_0$), so every point has degree $q \ge 3$. For any triple of points on a line $\ell_{t,b,c}$, any distinct parallel line $\ell_{t,b',c'}$ (with $(b',c') \neq (b,c)$) is completely disjoint from $\ell_{t,b,c}$ and labels the triple all-negative.
+
+\paragraph{Part (a): $\CD(\cC_q) = 3$.}
+Distinct lines meet in at most one point: parallel lines ($t_1 = t_2$) are disjoint, while lines with $t_1 \neq t_2$ determine $x$ uniquely from $t_1 x + b_1 = t_2 x + b_2$. Moreover, no three lines form a triangle: if $\ell_{t_1,b_1,c_1}, \ell_{t_2,b_2,c_2}, \ell_{t_3,b_3,c_3}$ met pairwise at three distinct vertices $p_{12}, p_{23}, p_{31}$, then their directions $t_1, t_2, t_3$ would be pairwise distinct and $(p_{12} - p_{31}) + (p_{23} - p_{12}) + (p_{31} - p_{23}) = 0$ would yield a nontrivial linear dependence among $d_{t_1}, d_{t_2}, d_{t_3}$. However, the Vandermonde determinant
+\[
+\det\begin{pmatrix} 1 & 1 & 1 \\ t_1 & t_2 & t_3 \\ t_1^2 & t_2^2 & t_3^2 \end{pmatrix} \;=\; (t_2 - t_1)(t_3 - t_1)(t_3 - t_2) \;\neq\; 0
+\]
+over $\F_q$, a contradiction. Therefore $\cC_q$ is a finite linear incidence system with no $4$-cycles and no $6$-cycles. Lemma~\ref{lem:linear-sat} gives $W_3(\cC_q) = 8$, and Lemma~\ref{lem:girth8} gives $W_m(\cC_q) < 2^m$ for all $m \ge 4$. Hence $\CD(\cC_q) = 3$.
+
+\paragraph{Fourier variance bound on line averages.}
+Let $h : \F_q^3 \to \{0,1\}$ be an arbitrary Boolean hypothesis of mean $s := q^{-3} \sum_{p \in \F_q^3} h(p)$, and for each line $\ell \in \cC_q$ let $a_\ell := q^{-1} \sum_{p \in \ell} h(p)$. Writing $\omega := e^{2\pi i / q}$, the additive characters $\chi_v(p) := \omega^{\langle v, p \rangle}$ ($v \in \F_q^3$) form an orthonormal basis of $L^2(\F_q^3, \Unif)$ by the geometric series identity and dimension counting. Expanding $f(p) := h(p) - s = \sum_{v \neq 0} \hat{f}(v) \chi_v(p)$, Parseval gives $\sum_{v \neq 0} |\hat{f}(v)|^2 = s(1-s)$.
+
+Because every line $\ell$ contains exactly $q$ points, sampling a uniform line $\ell \in \cC_q$ is identically distributed to sampling $t \sim \Unif(\F_q)$ and $p_0 \sim \Unif(\F_q^3)$ independently and setting $\ell = p_0 + \F_q d_t$. For fixed $t$ and $p_0$,
+\[
+a_{p_0 + \F_q d_t} - s \;=\; \frac{1}{q}\sum_{x \in \F_q} f(p_0 + x d_t) \;=\; \sum_{v \neq 0} \hat{f}(v)\,\omega^{\langle v, p_0 \rangle}\,\ind[\langle v, d_t \rangle = 0].
+\]
+Averaging $|a_\ell - s|^2$ over $p_0 \in \F_q^3$ (by orthogonality of characters) and then over $t \in \F_q$ yields
+\[
+\E_{\ell}\bigl[(a_\ell - s)^2\bigr] \;=\; \sum_{v \neq 0} |\hat{f}(v)|^2\,\Pr_{t \sim \Unif(\F_q)}[v_1 + v_2 t + v_3 t^2 = 0].
+\]
+For every nonzero $v = (v_1, v_2, v_3) \in \F_q^3$, the polynomial $v_1 + v_2 t + v_3 t^2$ is nonzero of degree at most $2$ over the field $\F_q$, so it has at most $2$ roots in $\F_q$. Therefore
+\begin{equation}
+\label{eq:line-var}
+\E_{\ell}[a_\ell] \;=\; s, \qquad \E_{\ell}\bigl[(a_\ell - s)^2\bigr] \;\le\; \frac{2}{q}\,s(1-s).
+\end{equation}
+
+\paragraph{Parts (b) and (c): Profile explosion and communication/representation bounds.}
+For each target line $\ell \in \cC_q$, let $D_\ell$ be the balanced input distribution that with probability $1/2$ draws uniformly from $\ell$ (size $q$) and with probability $1/2$ draws uniformly from $\F_q^3 \setminus \ell$ (size $q^3 - q$). Since the average of $h$ off $\ell$ is $(q^3 s - q a_\ell)/(q^3 - q) = (s - q^{-2} a_\ell)/(1 - q^{-2})$, the single-draw agreement probability of $h$ with $\ind_\ell$ under $D_\ell$ is
+\[
+1 - \err_{D_\ell, \ell}(h) \;=\; \frac{1}{2}\,a_\ell + \frac{1}{2}\left(1 - \frac{s - q^{-2} a_\ell}{1 - q^{-2}}\right) \;=\; \frac{1 + Z_\ell}{2}, \qquad Z_\ell \;:=\; \frac{a_\ell - s}{1 - q^{-2}}.
+\]
+Notice that $|Z_\ell| \le 1$ (since $q^3 s \ge q a_\ell$ and $q^3(1-s) \ge q(1-a_\ell)$ imply $|a_\ell - s| \le 1 - q^{-2}$), $\E_\ell[Z_\ell] = 0$, and by \eqref{eq:line-var} and $s(1-s) \le 1/4$,
+\[
+\E_\ell[Z_\ell^2] \;\le\; \frac{1}{2q(1 - q^{-2})^2} \;\le\; \frac{81}{128q} \;<\; \frac{1}{q} \qquad (q \ge 3).
+\]
+
+To prove (b), form the distribution $\nu_m$ on width-$(\le m)$ realizable tests by drawing $\ell \sim \Unif(\cC_q)$ and then $m$ independent labeled examples from $(D_\ell, \ind_\ell)$. For every fixed $h : \F_q^3 \to \{0,1\}$, using $|Z_\ell|^k \le Z_\ell^2$ for all $k \ge 2$,
+\begin{align*}
+\Pr_{S \sim \nu_m}[h \text{ extends } S]
+\;=\; \E_\ell\!\left[\left(\frac{1 + Z_\ell}{2}\right)^m\right]
+&\;=\; 2^{-m}\left(1 + m\,\E_\ell[Z_\ell] + \sum_{k=2}^m \binom{m}{k}\E_\ell[Z_\ell^k]\right) \\
+&\;\le\; 2^{-m}\left(1 + (2^m - 1 - m)\,\E_\ell[Z_\ell^2]\right) \\
+&\;\le\; 2^{-m}\left(1 + \frac{2^m - 1 - m}{q}\right).
+\end{align*}
+Taking reciprocals proves $W_m(\cC_q) \ge \frac{2^m}{1 + (2^m - 1 - m)/q}$. Since there are infinitely many primes (a prime divisor of $1 + \prod_{p \in S} p$ escapes any finite list $S$), letting $q \to \infty$ gives $\sup_{\CD(\cC) \le 3} W_m(\cC) = 2^m$ for every $m \ge 1$.
+
+To prove (c), achieving $\err_{D_\ell, \ell}(h) \le 1/4$ requires $Z_\ell \ge 1/2$, so by Chebyshev's inequality any single hypothesis $h$ covers at most $4\,\E_\ell[Z_\ell^2] < 4/q$ fraction of lines $\ell \in \cC_q$. Hence $M_{1/4}(\cC_q) \ge q/4$ and Lemma~\ref{lem:list-prior} gives $K_{1/4,1/4}(\cC_q) \ge \frac{3}{4} M_{1/4}(\cC_q) \ge \frac{3}{16} q$, so $\PRDim_{1/4,1/4}(\cC_q) = \Omega(\log q)$. Directly for any $b$-bit public-coin protocol with $B = 2^b$ decoders $h_1, \dots, h_B$, the expected maximum bias satisfies
+\[
+\E_\ell\bigl[\max_{j \in [B]} Z_\ell(h_j)\bigr] \;\le\; \E_\ell\!\left[\sqrt{\sum_{j=1}^B Z_\ell(h_j)^2}\right] \;\le\; \sqrt{\sum_{j=1}^B \E_\ell[Z_\ell(h_j)^2]} \;\le\; \sqrt{\frac{B}{q}},
+\]
+so error $\le 1/3$ (requiring average bias $\ge 1/3$) forces $B \ge q/9$, i.e., $\Rone_{1/3}(\EVAL_{\cC_q}) = \Omega(\log q)$. Conversely, Alice can send the line index $(t, b, c) \in \F_q^3$ in $3\lceil \log q \rceil$ bits, giving matching $O(\log q)$ upper bounds for $\Rone_{1/3}$, $\PRDim_{1/4,1/4}$, and $\eps\nimp$ (by Theorem~\ref{thm:hall-char}). Finally, for proper lists, testing the uniform law on two distinct points of a line $\ell$ forces any proper $(1/4)$-accurate hypothesis to equal $\ell$ itself (any other line meets $\ell$ in at most one point, incurring error $\ge 1/2$), so $M_{1/4}^{\prop}(\cC_q) = q^3$ and $K_{1/4,1/4}^{\prop}(\cC_q) \ge \frac{3}{4} q^3$.
+\end{proof}
+
+%==============================================================================
+\section{A Sharper Proper Floor via Iterative Gaussian Rounding}
+\label{sec:proper-floor}
+%==============================================================================
+
+In this section we prove Theorem~\ref{thm:proper-floor}. Work first with a finite concept class $\cC$ on its set $\Xeff$ of $n_X = |\Xeff|$ distinct effective columns. Fix $a \in (0, 1/2)$, set $\gamma := 1 - 2a > 0$, and write $M := M_a^{\prop}(\cC)$ and $L := \log|\cC|$.
+
+\paragraph{Proper minimax embedding.}
+Because $\cC$ and $\Xeff$ are finite, only finitely many distinct error balls $B_a(c, D; \cC)$ occur as $(c, D)$ varies; hence an optimal proper prior $\mu \in \Delta(\cC)$ achieving $\mu(B_a(c, D; \cC)) \ge 1/M$ for all $(c, D)$ exists. Write concepts in sign notation $c : \Xeff \to \{-1, +1\}$ and let $S := \{j \in \cC : \mu_j > 0\}$ be the support of $\mu$.
+
+Consider the compact convex set $P_M := \{p \in \Delta(\cC) : p(j) \le M\mu_j \text{ for all } j \in \cC\}$ (necessarily supported on $S$). For any $c \in \cC$ and any $D \in \Delta(\Xeff)$, conditioning $\mu$ on the ball $B_a(c, D; \cC)$ yields a distribution $p \in P_M$ whose expected margin $\E_{x \sim D}[c(x)\sum_{j \in S} p(j) j(x)]$ is at least $1 - 2a = \gamma$. By finite minimax duality (Proposition~\ref{prop:duality-compactness}(a)), for every $c \in \cC$ there exists $p_c \in P_M$ such that
+\begin{equation}
+\label{eq:proper-margin}
+c(x)\sum_{j \in S} p_c(j)\,j(x) \;\ge\; \gamma \qquad \text{for all } x \in \Xeff.
+\end{equation}
+Furthermore, any two distinct columns $x, x' \in \Xeff$ are distinguished by some $c \in \cC$ with $c(x) \neq c(x')$; putting $D = \frac{1}{2}(\delta_x + \delta_{x'})$, every $j \in B_a(c, D; \cC)$ must agree with $c$ on both $x$ and $x'$ (as $a < 1/2$), hence $j(x) \neq j(x')$. Thus
+\begin{equation}
+\label{eq:col-sep}
+\Pr_{j \sim \mu}[j(x) \neq j(x')] \;\ge\; \frac{1}{M} \qquad \text{for all distinct } x, x' \in \Xeff.
+\end{equation}
+
+Define vectors $v_x, w_c \in \R^S$ by
+\[
+v_x(j) \;:=\; \sqrt{\mu_j}\,j(x), \qquad w_c(j) \;:=\; \frac{p_c(j)}{\sqrt{\mu_j}} \qquad (j \in S).
+\]
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt,topsep=2pt]
+\item $\|v_x\|_2^2 = \sum_{j \in S} \mu_j = 1$, and for distinct $x, x' \in \Xeff$, \eqref{eq:col-sep} gives $\|v_x - v_{x'}\|_2^2 = 4\sum_{j : j(x) \neq j(x')} \mu_j \ge 4/M$, i.e., $\|v_x - v_{x'}\|_2 \ge 2/\sqrt{M}$;
+\item $0 < \|w_c\|_2^2 = \sum_{j \in S} p_c(j)^2/\mu_j \le M \sum_{j \in S} p_c(j) = M$ (since $\sum_{j \in S} p_c(j) = 1$);
+\item by \eqref{eq:proper-margin}, $c(x)\langle w_c, v_x \rangle \ge \gamma$ for all $c \in \cC$ and $x \in \Xeff$.
+\end{enumerate}
+The decisive feature of properness is that each $j \in S$ is itself a concept in $\cC$, so the signs of $\langle w_j, v_x \rangle$ recover $j(x)$ and---upon rescaling by $\sqrt{\mu_j}$---reconstruct the entire vector $v_x$.
+
+\begin{lemma}[Iterative Gaussian Rounding]
+\label{lem:gaussian-rounding}
+In the setting above, $\ln n_X \le \left(4 + \frac{136\ln 2}{9}\right)\frac{M}{\gamma^2} = O(M/\gamma^2)$.
+\end{lemma}
+
+\begin{proof}
+Set $T := 1 + \lceil \log_4 M \rceil$, and for $t = 1, \dots, T$ define the noise variance
+\[
+\sigma_t^2 \;:=\; \frac{\gamma^2}{2M(t\ln 4 + \ln 8)}.
+\]
+Consider the following common reference experiment $P_0$ in $\R^S$: initialize $z_0 := 0$, and for $t = 1, \dots, T$ sample independent isotropic Gaussians $Y_t \sim \mathcal{N}(0, \sigma_t^2 I_S)$ and round coordinatewise via
+\[
+z_t(j) \;:=\; \sqrt{\mu_j}\,\sgn\!\bigl(\langle w_j, z_{t-1} + Y_t \rangle\bigr), \qquad j \in S.
+\]
+(Since $w_j \neq 0$, ties $\langle w_j, z_{t-1} + Y_t \rangle = 0$ have probability $0$.)
+
+Fix a target column $x \in \Xeff$, and define the events $E_t(x) := \{\|z_t - v_x\|_2^2 \le 4^{-t}\}$ and $H_t(x) := \bigcap_{s=1}^t E_s(x)$, with $H_0(x)$ the whole probability space (noting $\|z_0 - v_x\|_2^2 = 1 = 4^0$). Condition on any history $z_1, \dots, z_{t-1}$ lying in $H_{t-1}(x)$, and put $b := v_x - z_{t-1}$, so $\|b\|_2^2 \le 4^{1-t}$.
+
+Temporarily shift just step $t$'s Gaussian from $P_0 = \mathcal{N}(0, \sigma_t^2 I_S)$ to $P_b := \mathcal{N}(b, \sigma_t^2 I_S)$, writing $\widetilde{Y}_t = b + Y_t$ so that $z_{t-1} + \widetilde{Y}_t = v_x + Y_t$. For each $j \in S$,
+\[
+j(x)\langle w_j, v_x + Y_t \rangle \;=\; j(x)\langle w_j, v_x \rangle + j(x)\langle w_j, Y_t \rangle \;\ge\; \gamma + G_j,
+\]
+where $G_j := j(x)\langle w_j, Y_t \rangle \sim \mathcal{N}(0, \sigma_t^2 \|w_j\|_2^2)$ has variance at most $\sigma_t^2 M$. Using the scalar Gaussian tail $\Pr[\mathcal{N}(0,1) \ge u] \le e^{-u^2/2}$ (obtained by exponential Markov $\E[e^{\lambda G}] = e^{\lambda^2/2}$ at $\lambda = u$), each coordinate errs under $P_b$ with probability
+\[
+\Pr_{P_b}\bigl[\sgn(\langle w_j, v_x + Y_t \rangle) \neq j(x)\bigr] \;\le\; \exp\!\left(-\frac{\gamma^2}{2\sigma_t^2 M}\right) \;=\; \exp(-(t\ln 4 + \ln 8)) \;=\; \frac{4^{-t}}{8}.
+\]
+Therefore the expected squared error under $P_b$ satisfies
+\[
+\E_{P_b}\bigl[\|z_t - v_x\|_2^2 \mid z_{t-1}\bigr] \;=\; \sum_{j \in S} 4\mu_j \Pr_{P_b}[\text{coord.\ } j \text{ errs}] \;\le\; 4\sum_{j \in S}\mu_j\,\frac{4^{-t}}{8} \;=\; \frac{4^{-t}}{2}.
+\]
+By Markov's inequality, $P_b(E_t(x) \mid z_{t-1}) \ge 1/2$.
+
+Now pass back to the centered law $P_0$ via the Radon--Nikodym derivative
+\[
+\frac{dP_b}{dP_0}(y) \;=\; \exp\!\left(\frac{\langle y, b \rangle - \|b\|_2^2/2}{\sigma_t^2}\right).
+\]
+Its second moment under $P_0$ is
+\[
+\E_{P_0}\!\left[\left(\frac{dP_b}{dP_0}\right)^2\right] \;=\; \exp\!\left(-\frac{\|b\|_2^2}{\sigma_t^2}\right)\E_{P_0}\!\left[\exp\!\left(\frac{2\langle Y_t, b \rangle}{\sigma_t^2}\right)\right] \;=\; \exp\!\left(\frac{\|b\|_2^2}{\sigma_t^2}\right).
+\]
+By Cauchy--Schwarz,
+\[
+\frac{1}{2} \;\le\; P_b(E_t(x) \mid z_{t-1}) \;=\; \E_{P_0}\!\left[\ind_{E_t(x)}\,\frac{dP_b}{dP_0} \,\Big|\, z_{t-1}\right] \;\le\; \sqrt{P_0(E_t(x) \mid z_{t-1})}\,\exp\!\left(\frac{\|b\|_2^2}{2\sigma_t^2}\right),
+\]
+whence
+\[
+P_0(E_t(x) \mid z_{t-1}) \;\ge\; \frac{1}{4}\exp\!\left(-\frac{\|b\|_2^2}{\sigma_t^2}\right) \;\ge\; \frac{1}{4}\exp\!\left(-\frac{4^{1-t}}{\sigma_t^2}\right).
+\]
+
+Multiplying these conditional lower bounds over $t = 1, \dots, T$ yields
+\[
+P_0(E_T(x)) \;\ge\; P_0(H_T(x)) \;\ge\; 4^{-T} \exp\!\left(-\sum_{t=1}^T \frac{4^{1-t}}{\sigma_t^2}\right).
+\]
+We bound both factors cleanly. First, the prefactor satisfies $4^{-T} = 4^{-1-\lceil\log_4 M\rceil} \ge \frac{1}{16M}$; since $\ln(16M) \le 4M \le 4M/\gamma^2$ for all $M \ge 1$ and $\gamma \in (0,1]$, we have $4^{-T} \ge \exp(-4M/\gamma^2)$. Second, the exponent sum is bounded by $\frac{2M}{\gamma^2}$ times the convergent geometric series
+\[
+\sum_{t=1}^{\infty} (t\ln 4 + \ln 8)\,4^{1-t}
+\;=\; (2\ln 2)\sum_{t=1}^{\infty} t\,4^{1-t} + (3\ln 2)\sum_{t=1}^{\infty} 4^{1-t}
+\;=\; (2\ln 2)\cdot\frac{16}{9} + (3\ln 2)\cdot\frac{4}{3}
+\;=\; \frac{68}{9}\ln 2.
+\]
+Hence every target $x \in \Xeff$ satisfies
+\[
+P_0(E_T(x)) \;\ge\; \exp\!\left(-\left(4 + \frac{136\ln 2}{9}\right)\frac{M}{\gamma^2}\right).
+\]
+Finally, by our choice $T = 1 + \lceil \log_4 M \rceil$, the final radius is $2^{-T} \le \frac{1}{2\sqrt{M}} < \frac{1}{\sqrt{M}}$. Because distinct signals satisfy $\|v_x - v_{x'}\|_2 \ge \frac{2}{\sqrt{M}} > 2 \cdot 2^{-T}$, the events $\{E_T(x)\}_{x \in \Xeff}$ are pairwise disjoint! Summing their probabilities gives $1 \ge \sum_{x \in \Xeff} P_0(E_T(x))$, and taking logarithms establishes $\ln n_X \le \left(4 + \frac{136\ln 2}{9}\right)\frac{M}{\gamma^2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:proper-floor}]
+Let $d := \VC(\cC)$. Testing the uniform distribution on a shattered $d$-element set gives $M_a(\cC) \ge 2^{d(1 - h_2(a))}$ even improperly: indeed, any fixed hypothesis $h$ covers at most $2^{d h_2(a)}$ strings within Hamming distance $ad$ (under independent coin flips of bias $a$, every string with $\le ad$ flips has probability $\ge a^{ad}(1-a)^{(1-a)d} = 2^{-d h_2(a)}$, so their total count is at most $2^{d h_2(a)}$). Since $M \ge M_a(\cC)$, we obtain $d \le \frac{\log M}{1 - h_2(a)} = O_a(\log M)$.
+
+We also recall the self-contained Sauer--Shelah bound $|\cC| \le \sum_{j=0}^d \binom{n_X}{j} \le (n_X + 1)^d$. For the first inequality, proceed by induction on $n_X + d$ (base cases $d = 0$ or $n_X = 0$ give $1$): deleting one coordinate $x_0$ splits $\cC$ into the projection $\cC_1$ on $\Xeff \setminus \{x_0\}$ (with $\VC(\cC_1) \le d$) and the set $\cC_2$ of patterns on $\Xeff \setminus \{x_0\}$ that appear with both labels on $x_0$ (with $\VC(\cC_2) \le d - 1$); then $|\cC| = |\cC_1| + |\cC_2| \le \sum_{j=0}^d \binom{n_X-1}{j} + \sum_{j=0}^{d-1}\binom{n_X-1}{j} = \sum_{j=0}^d \binom{n_X}{j}$ by Pascal's identity. The second inequality follows by encoding each subset of size $\le d$ of $[n_X]$ as a length-$d$ tuple in $\{0, 1, \dots, n_X\}^d$ (padding with zeros).
+
+Combining this with Lemma~\ref{lem:gaussian-rounding} and $d = O_a(\log M)$ gives, for $|\cC| \ge 2$ (where $n_X \ge 1$ and $M \ge 2$ if $|\cC| \ge 2$, or $M \ge 1$ in general, with $\log(n_X + 1) = O_a(M)$):
+\[
+L \;=\; \log|\cC| \;\le\; d\log(n_X + 1) \;\le\; C_a M\log M
+\]
+for a constant $C_a > 0$ depending only on $a$ (note that for $|\cC| \ge 2$, testing opposite labels on one distinguishing point forces $M \ge 2$, so $\log M \ge 1$). Splitting cases at $M = L$: if $M \ge L$ then $\log M \ge \log L$; if $M < L$ then $L \le C_a M \log L \le C_a M(1 + \log L)$, so $\log M \ge \log L - \log(1 + \log L) - \log C_a$. This proves \eqref{eq:proper-floor}.
+
+Finally, suppose $\cC$ is an infinite concept class with a putative proper prior $\mu$ attaining finite $M = M_a^{\prop}(\cC) < \infty$. For arbitrarily large $N$, pick $N$ distinct concepts $c_1, \dots, c_N \in \cC$ and a finite subset $\cX_0 \subseteq \cX$ containing one distinguishing point for each pair $(c_i, c_j)$. Restricting the \emph{entire} class $\cC$ (and the pushforward of $\mu$) to $\cX_0$ yields a finite concept class $\cC|_{\cX_0}$ of cardinality at least $N$ whose proper fractional cover number is at most $M$ (every error ball on $\cX_0$ is an error ball on $\cX$, and the pushforward of $\mu$ remains supported on $\cC|_{\cX_0}$). Applying \eqref{eq:proper-floor} gives $\log M \ge \log\log N - \log(1 + \log\log N) - O_a(1)$; letting $N \to \infty$ contradicts $M < \infty$. By group privacy (as in the proof of Theorem~\ref{thm:hall-char}), any proper pure $\eps$-DP $(a, 1/4)$-PAC learner implies $M_a^{\prop}(\cC) \le \frac{4}{3}e^{\eps n} < \infty$, so no infinite class is properly pure-DP learnable.
+\end{proof}
+
+%==============================================================================
+\section{The Exact Range of Proper and Improper Costs}
+\label{sec:tradeoff}
+%==============================================================================
+
+We now prove Theorem~\ref{thm:tradeoff}, characterizing all attainable triples $(L, I, P)$ up to universal constant factors.
+
+\subsection{Necessary Tradeoff (Proof of Theorem~\ref{thm:tradeoff}(a))}
+\label{subsec:tradeoff-lb}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tradeoff}(a)]
+Let $\cC$ be a finite class of cardinality $N \ge 2$ and $L = \log N \ge 1$. Under either cost convention ($\PRDim_{1/4,1/4}$ or $\eps n$ at accuracy $1/4$, failure $1/4$, $0 < \eps \le 1$), $I(\cC) \le P(\cC)$ holds by inclusion $\cC \subseteq \{0,1\}^{\cX}$, and $P(\cC) \lesssim L$ holds by taking the full list $\cC$ (which has error $0$, giving both $\PRDim^{\prop} \le L$ and $\eps\nprop = O(L)$ via the exponential mechanism of Section~\ref{sec:hall}). Moreover, as noted in the proof of Theorem~\ref{thm:hall-char}, $N \ge 2$ implies $I(\cC) = \Omega(1)$ and $P(\cC) = \Omega(1)$.
+
+Set $U := M_{1/4}^{\imp}(\cC)$ and $M := M_{1/4}^{\prop}(\cC)$. By Lemma~\ref{lem:list-prior} and the group-privacy lower bound of Section~\ref{sec:hall}, we have $\log U = O(I)$ and $\log M = O(P)$. Let $d := \VC(\cC)$ and let $d^* := \VC(\cC^*)$ be the dual VC dimension (the largest $k$ such that some $k$ concepts $c_1, \dots, c_k \in \cC$ are shattered by columns of $\cX$).
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{Primal VC bound:} As in Theorem~\ref{thm:proper-floor}, $U \ge 2^{d(1 - h_2(1/4))}$, so $d = O(\log U) = O(I)$.
+\item \emph{Dual VC bound ($d^* \le 4U$):} Let $c_1, \dots, c_{d^*} \in \cC$ be shattered by a subset $\cX_1 \subseteq \cX$ of $2^{d^*}$ columns realizing all sign patterns in $\{-1,+1\}^{d^*}$, and let $D := \Unif(\cX_1)$. Viewing $c_1, \dots, c_{d^*}$ on $\cX_1$ as the $d^*$ coordinate functions of the Boolean cube $\{-1,+1\}^{d^*}$, they form an orthonormal system in $L^2(\cX_1, D)$. Any hypothesis $h : \cX_1 \to \{-1,+1\}$ with $\err_{D,c_i}(h) \le 1/4$ satisfies $\langle h, c_i \rangle_D \ge 1/2$. Subtracting the orthogonal projection of $h$ onto $\mathrm{span}\{c_1, \dots, c_{d^*}\}$ gives Bessel's inequality $\sum_{i=1}^{d^*} \langle h, c_i \rangle_D^2 \le \|h\|_2^2 = 1$, so $h$ belongs to at most $4$ balls among $\{B_{1/4}(c_i, D)\}_{i=1}^{d^*}$. Averaging over an optimal improper prior $\mu$ yields
+\[
+\frac{d^*}{U} \;\le\; \sum_{i=1}^{d^*} \mu\bigl(B_{1/4}(c_i, D)\bigr) \;\le\; 4,
+\]
+whence $d^* \le 4U = 2^{O(I)}$.
+\item \emph{Random-row packing bound on $n_X$:} If $n_X = 1$, then $N \le 2$ and $L \le 1$, so the claim is immediate. Assume $n_X \ge 2$, and sample $s := \lceil 3M \ln n_X \rceil$ rows independently from an optimal proper prior $\mu_{\prop}$. By \eqref{eq:col-sep}, each pair of distinct columns $x, x' \in \Xeff$ agrees on all $s$ sampled rows with probability at most $(1 - 1/M)^s \le e^{-s/M} \le n_X^{-3}$. A union bound over all $\binom{n_X}{2} < n_X^2$ pairs shows that with positive probability the $s$ sampled rows distinguish all $n_X$ columns. Viewing columns as concepts on the $s$-element set of sampled rows (a class of VC dimension at most $d^*$), the Sauer--Shelah bound from Section~\ref{sec:proper-floor} gives $n_X \le (s + 1)^{d^*}$. Writing $u := \log n_X \ge 1$, we have $s + 1 \le 3M u \ln 2 + 2 \le 5Mu$, so $u \le d^*\log(5Mu)$. Putting $v := u / d^*$ gives $v \le \log(5M d^*) + \log v$; since $\log v \le v/2$ for $v \ge 4$, we obtain $v \le \max(4, 2\log(5M d^*))$, hence
+\[
+\log n_X \;=\; u \;=\; O\!\bigl(d^*\log(10 M d^*)\bigr).
+\]
+\end{itemize}
+Combining the three estimates with $L \le d\log(n_X + 1)$ and $I = \Omega(1)$, $P \ge I = \Omega(1)$ yields
+\[
+L \;\le\; O\!\bigl(I \cdot 2^{O(I)} \cdot (P + I)\bigr) \;\le\; P \cdot 2^{O(I)}.
+\]
+Taking logarithms gives $\logplus(L/P) \le O(I)$, and since $I = \Omega(1)$ for $N \ge 2$, we conclude that $I \gtrsim 1 + \logplus(L/P)$.
+\end{proof}
+
+\subsection{Matching Realization for Every Cardinality (Proof of Theorem~\ref{thm:tradeoff}(b))}
+\label{subsec:tradeoff-ub}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tradeoff}(b)]
+Fix an integer $N \ge 2$, set $L := \log N$, and let $1 \le i \le p \le L$ be arbitrary real numbers. All constructions below assemble components on pairwise disjoint domain blocks, extending every function by $0$ outside its own block. Note that when a class is a union of block-disjoint subfamilies, taking the union of their lists (each extended by $0$ outside its block) preserves accuracy on any common distribution $D$ across all blocks (since extending by $0$ adds zero false positives on other blocks). We consider three regimes.
+
+\paragraph{Case 1: $L < 512$.}
+Take $\cC$ to consist of the $N$ singleton point functions on an $N$-point domain. As checked in Section~\ref{sec:examples}, $I(\cC) = \Theta(1)$ and $P(\cC) = \Theta(L)$. Since $1 \le i \le p \le L < 512$, both $i + \log(L/p)$ and $p + \log(L/p)$ lie in $[1, 512]$, so $I(\cC)$ and $P(\cC)$ match the target orders up to universal constants. (We remark explicitly that this shortcut for bounded $L < 512$ can introduce a constant factor of order $512$ in the universal $\Theta(\cdot)$ bounds when $i = p = L$ approaches $512$, because the improper cost of point functions remains $O(1)$.)
+
+\paragraph{Case 2: $L \ge 512$ and $p \ge L/512$.}
+Set $b := \min(\lfloor i \rfloor, \lfloor L \rfloor - 3) \ge 1$. Notice that $b = \Theta(i)$ and $2^b \le N/8$. On Block~1 (size $b$), include all $2^b$ Boolean functions (which includes the identically zero function). On a disjoint Block~2 of $N - 2^b \ge \frac{7}{8}N$ points, include all $N - 2^b$ singleton indicators. Thus $|\cC| = N$ exactly.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \emph{Proper cost:} The $N - 2^b \ge \frac{7}{8}N$ isolated singletons have pairwise disjoint good balls (under point masses), forcing $M_{1/4}^{\prop} \ge \frac{7}{8}N$ and hence $P(\cC) = \Omega(L)$. The full list gives $P(\cC) = O(L)$. Since $p \in [L/512, L]$, $p + \log(L/p) = \Theta(L)$, so $P(\cC) = \Theta(p + \log(L/p))$.
+\item \emph{Improper cost:} Block~1 shatters $b$ points, forcing $I(\cC) = \Omega(b) = \Omega(i)$. Conversely, a one-way protocol sends a $1$-bit block tag together with either the $b$ bits (for Block~1) or a constant-range public hash of the active point (for Block~2), using $b + O(1) = O(i)$ bits. By Theorem~\ref{thm:hall-char}, $I(\cC) = \Theta(i) = \Theta(i + \log(L/p))$.
+\end{itemize}
+
+\paragraph{Case 3: $L \ge 512$ and $1 \le p < L/512$.}
+Again set $b := \min(\lfloor i \rfloor, \lfloor L \rfloor - 3) = \Theta(i)$, and build three disjoint domain blocks:
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{Block 1 (cube):} $b$ points carrying all $2^b \le N/8$ Boolean functions.
+\item \emph{Block 2 (isolated singletons):} $2^{\lfloor p \rfloor}$ points carrying all $2^{\lfloor p \rfloor}$ singleton indicators.
+\item \emph{Block 3 (low-agreement code helpers + padded singletons):} Take $N$ points $x_1, \dots, x_N$, and set
+\[
+T \;:=\; \left\lceil \frac{4L}{\lceil p \rceil} \right\rceil, \qquad B \;:=\; 2^{128\lceil p \rceil}.
+\]
+We claim there exist $N$ codewords $w^{(1)}, \dots, w^{(N)} \in [B]^T$ such that any two distinct codewords agree in at most $T/16$ coordinates. Indeed, draw $w^{(1)}, \dots, w^{(N)}$ independently and uniformly from $[B]^T$. For any fixed pair $r \neq r'$, the probability that they agree on at least $T/16$ positions is at most
+\[
+\sum_{k = \lceil T/16 \rceil}^T \binom{T}{k} B^{-k} \;\le\; 2^T B^{-T/16} \;=\; 2^{T(1 - 8\lceil p \rceil)} \;\le\; 2^{-7T\lceil p \rceil} \;\le\; 2^{-28L} \;=\; N^{-28},
+\]
+since $\lceil p \rceil \ge 1$ and $T\lceil p \rceil \ge 4L$. Since there are $\binom{N}{2} < N^2$ pairs, a union bound confirms the existence of such a code.
+
+For each $(t, \sigma) \in [T] \times [B]$, define the \emph{helper concept} $h_{t,\sigma}$ on Block~3 by $h_{t,\sigma}(x_r) := \ind[w^{(r)}_t = \sigma]$ (extended by $0$ outside Block~3). Include all distinct helper concepts in $\cC$. Their count is at most
+\[
+TB \;\le\; \left(\frac{4L}{\lceil p \rceil} + 1\right) 2^{128\lceil p \rceil} \;\le\; 5L\,2^{L/2},
+\]
+using $\lceil p \rceil \le 2p < L/256$ (so $128\lceil p \rceil < L/2$). Together with Block~1 and Block~2, the total number of distinct concepts included so far is at most
+\[
+2^b + 2^{\lfloor p \rfloor} + 5L\,2^{L/2} \;\le\; \frac{N}{8} + N^{1/512} + 5L\sqrt{N} \;<\; N \qquad (L \ge 512).
+\]
+Finally, add singleton indicators $\ind_{\{x_r\}}$ from Block~3 (that are not already present among the helpers) until $\cC$ has exact cardinality $|\cC| = N$. Even if some helpers happen to be singletons, Block~3 provides $N$ distinct singletons in total, so there are always enough distinct rows to reach cardinality $N$.
+\end{enumerate}
+
+We verify both costs simultaneously for $\PRDim_{1/4,1/4}$ and $\eps n$:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \emph{Proper upper bound:} Let $\cH_0 \subseteq \cC$ be the deterministic proper list consisting of all Block~1 rows, all Block~2 rows, and all Block~3 helper rows. Its size is at most $2^b + 2^{\lfloor p \rfloor} + TB$, so
+\[
+\log|\cH_0| \;=\; O\bigl(b + p + \log T + \log B\bigr) \;=\; O\bigl(p + \log(L/p)\bigr).
+\]
+Every concept in $\cH_0$ is covered with error $0$. For any added Block~3 singleton $\ind_{\{x_r\}}$, draw $t \in [T]$ uniformly at random and consider the helper $h_{t, w^{(r)}_t} \in \cH_0$: it always outputs $1$ on $x_r$ (zero error on $x_r$), outputs $0$ outside Block~3, and for any $x_{r'} \neq x_r$ outputs $1$ with probability $\Pr_t[w^{(r')}_t = w^{(r)}_t] \le 1/16$. Hence for every input law $D$, $\E_t[\err_{D, \ind_{\{x_r\}}}(h_{t, w^{(r)}_t})] \le 1/16$, so some $h \in \cH_0$ satisfies $\err_{D, \ind_{\{x_r\}}}(h) \le 1/16$. Thus $\cH_0$ is a deterministic proper $(1/16)$-cover. By the exponential-mechanism upper bound of Section~\ref{sec:hall} (which applies directly to a proper $(1/16,1/16)$-list with no proper boosting), both $\PRDim_{1/4,1/4}^{\prop}(\cC)$ and $\eps\nprop(\cC)$ are $O(\log|\cH_0|) = O(p + \log(L/p))$.
+\item \emph{Proper lower bound:} Block~2's $2^{\lfloor p \rfloor}$ isolated singletons force $M_{1/4}^{\prop} \ge 2^{\lfloor p \rfloor}$, hence $P(\cC) = \Omega(p)$. Meanwhile Theorem~\ref{thm:proper-floor} gives $P(\cC) = \Omega(\log L)$ (since $L \ge 512$). Because $\log p \le p$, we have $p + \log L \asymp p + \log(L/p)$, establishing $P(\cC) = \Theta(p + \log(L/p))$.
+\item \emph{Improper upper bound:} Consider the following public-coin one-way protocol for $\EVAL_{\cC}$: Alice sends a $2$-bit type tag indicating whether her concept $c$ lies in (1)~Block~1, (2)~a singleton in Block~2 or Block~3, or (3)~a Block~3 helper $h_{t,\sigma}$. For type~(1), she sends the $b$ bits of $c$ on Block~1. For type~(2), she sends a public uniform hash of her active point into $[3]$. For type~(3), she sends the coordinate index $t \in [T]$ ($\lceil \log T \rceil$ bits) and a public uniform hash of $\sigma \in [B]$ into $[3]$. Bob first checks whether his input $x$ lies in the matching block (returning $0$ otherwise), and then evaluates directly (type~1) or compares hashes (types~2 and~3, using $w^{(r)}_t$ on $x = x_r$ for type~3). The pointwise error is at most $1/3$, and the communication cost is $O(b + \log T + 1) = O(i + \log(L/p))$ bits. By Theorem~\ref{thm:hall-char}, $I(\cC) = O(i + \log(L/p))$.
+\item \emph{Improper lower bound:} Block~1 shatters $b$ points, giving $I(\cC) = \Omega(b) = \Omega(i)$. To get the $\log(L/p)$ term, set $v := \log(L/p) \ge 0$. By part~(a), there is a universal constant $C_0 > 0$ such that $L \le P(\cC)\,2^{C_0 I(\cC)}$, whence
+\[
+v \;=\; \log(L/p) \;\le\; C_0 I(\cC) + \log\!\left(\frac{P(\cC)}{p}\right).
+\]
+Using the proper upper bound $P(\cC) \le C_1(p + v) \le C_1 p(1 + v)$ (since $p \ge 1$), we obtain
+\[
+v \;\le\; C_0 I(\cC) + \log C_1 + \log(1 + v).
+\]
+Since $\log(1 + v) \le v/2 + 1$, rearranging yields $I(\cC) = \Omega(1 + v)$ (recalling $I(\cC) = \Omega(1)$). Combining with $I(\cC) = \Omega(i)$ gives $I(\cC) = \Theta(i + \log(L/p))$.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:tradeoff}.
+\end{proof}
+
+%==============================================================================
+\section{Canonical Classes, Edge Cases, and Rational Lines}
+\label{sec:examples}
+%==============================================================================
+
+We verify our framework on standard benchmark classes and prove a self-contained characterization for rational-line incidence.
+
+\subsection{Benchmark Classes and Edge Cases}
+
+\begin{itemize}[leftmargin=*,itemsep=3pt,topsep=3pt]
+\item \textbf{Point functions ($\POINT_N$) and countable output spaces.} For $N$ singleton indicators on $[N]$, a point mass at $x \in [N]$ forces its own proper row, so $M_a^{\prop}(\POINT_N) = N$ for every $a < 1/2$. At $a = b = 1/4$, the exact proper list size is $K_{1/4,1/4}^{\prop}(\POINT_N) = \lceil 3N/4 \rceil$, achieved by a uniform $\lceil 3N/4 \rceil$-subset of $\POINT_N$, and $\eps\nprop = \Theta(\log N)$ for $N \ge 2$. Improperly, hashing the target point publicly into $256$ bins achieves pointwise error $\le 1/256$ on any domain (even infinite $\POINT_{\N}$), giving $H = \Theta(1)$ and $\eps\nimp = \Theta(1)$.
+
+On a countably infinite domain, however, no \emph{countable} output hypothesis class $\cH$ suffices for pure-DP learning of any infinite class $\cC$ (generalizing~\cite[Theorem~7.2]{BNSV15} and recovering~\cite{Paper5}). Indeed, if a prior $\mu$ on a countable $\cH$ gives every ball $B_a(c, D; \cH)$ mass at least $1/M$, pick a finite subset $\cH_0 \subseteq \cH$ with $\mu(\cH_0) > 1 - 1/M$. Any two points $x, x'$ having the same evaluation pattern across $\cH_0$ must agree under every $c \in \cC$ (otherwise the two-point law $D = \frac{1}{2}(\delta_x + \delta_{x'})$ would have $B_a(c, D; \cH) \subseteq \cH \setminus \cH_0$ of mass $< 1/M$). Since $\cH_0$ defines at most $2^{|\cH_0|}$ patterns, there are finitely many effective points and hence only finitely many distinct concepts in $\cC$. This explains why improper pure-DP learning of $\POINT_{\N}$ intrinsically requires the uncountable output space $\{0,1\}^{\N}$.
+
+\item \textbf{Thresholds ($\THRESH_N$).} For $N$ ordered threshold functions on $[N]$ and $d = \lfloor \log N \rfloor$, binary search among $2^d$ thresholds yields a complete depth-$d$ mistake tree whose $2^d$ paths are mutually contradictory realizable tests, so $W_d(\THRESH_N) = 2^d$. The repair bound \eqref{eq:repair-bound} immediately forces $\Rone_{1/3} = \Omega(d)$, $\PRDim = \Omega(d)$, and $\eps\nimp = \Omega(d)$, matching the trivial $O(\log N)$ upper bound. Properly, each interior threshold is isolated by putting equal mass on its two adjacent points across the cut (and extreme constant thresholds by the corresponding endpoints). Any infinite linearly ordered threshold family contains arbitrarily long finite chains, so both improper and proper costs are infinite.
+
+\item \textbf{Full Boolean cube vs.\ reversed $\INDEX$.} On $d$ independent coordinates ($\cC = \{0,1\}^d$), $W_d = 2^d$, giving $\Theta(d)$ improper and proper costs. Transposing the incidence matrix gives reversed $\INDEX_d$: $d$ rows on $2^d$ points realizing all $2^d$ columns. Here the dual orthogonality bound of Section~\ref{subsec:tradeoff-lb} yields $M_{1/4}^{\imp} \ge d/4$, while listing all $d$ rows costs $\log d$, so both improper and proper costs are $\Theta(\log d)$. Because Alice holds the row, this highlights the essential asymmetry of communication direction in $\EVAL_{\cC}$.
+
+\item \textbf{Exact check on the $4$-point cube.} On the $4$-point full cube $\{0,1\}^4$, the exact minimum list size at the inclusive $a = 1/4$ threshold and $b = 1/4$ is $K_{1/4,1/4} = 6$. Indeed, under any input law $D$ on $4$ points, some coordinate has mass at most $1/4$, so every good ball $B_{1/4}(c, D)$ contains an edge $\{c, c \oplus e_i\}$ of the $4$-cube; conversely, weights $(1,3,3,3)/10$ realize every individual edge as a good ball. Thus the minimal good sets are precisely the edges of the $4$-cube. Covering all $8$ edges of a perfect matching with probability at least $3/4$ each requires expected size $\ge 8 \cdot (3/4) = 6$, while choosing a uniform $6$-subset of the $8$ even-parity vertices hits every edge (which has one even-parity endpoint) with probability $6/8 = 3/4$. Note that replacing $\le 1/4$ by strict $< 1/4$ would change the minimal good sets to singletons (requiring $12$ entries), making this a sharp boundary check.
+\end{itemize}
+
+\subsection{Rational Lines and Interactive Communication}
+\label{subsec:rational-lines}
+
+Let $\LINEQ$ be the concept class on $\Q^2$ consisting of indicators of rational lines $y = ax + b$ ($a, b \in \Q$). (Adding vertical lines cannot decrease improper complexity.) Unlike finite-field planes, one cannot simply assert that $\F_q^2$ embeds into $\Q^2$. The following self-contained integer-shear argument proves a logarithmic lower bound even for \emph{interactive two-way} randomized protocols on finite integer grids, matching the recent bound of G\"o\"os, Harms, Richter, and Sofronova~\cite{GHRS26}, together with a matching elementary prime-residue one-way upper bound.
+
+\begin{theorem}[Rational Lines and Finite Integer Grids]
+\label{thm:rational-lines}
+For any integer $k \ge 2$, put $\Delta := k!$, $A := k^2 \Delta$, and $B := k^3 \Delta$, and let $\cC_{\mathrm{grid}}(k)$ be the restriction of $\LINEQ$ to the $AB$ lines $\{(a,b) \in [A] \times [B]\}$ on the finite grid of points $\{(x, y) : x \in [k],\, y \in [kA + B + \Delta]\}$ (whose coordinates have $n = \Theta(k\log k)$ bits). Then:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt,topsep=2pt]
+\item Every public-coin \emph{interactive two-way} randomized protocol computing $\EVAL_{\cC_{\mathrm{grid}}(k)}$ with error $\le 1/3$ requires $\Omega(\log k) = \Omega(\log n)$ bits of communication.
+\item $\Rone_{1/3}(\EVAL_{\cC_{\mathrm{grid}}(k)}) = O(\log n) = O(\log k)$, and hence $\PRDim_{1/4,1/4}(\cC_{\mathrm{grid}}(k)) = \Theta(\log k)$ and $\eps\nimp(\cC_{\mathrm{grid}}(k)) = \Theta(\log k)$.
+\item Properly, $\PRDim_{1/4,1/4}^{\prop}(\cC_{\mathrm{grid}}(k)) = \Theta(k \log k)$ and $\eps\nprop(\cC_{\mathrm{grid}}(k)) = \Theta(k \log k)$.
+\item On the full domain $\Q^2$, both improper and proper costs of $\LINEQ$ are infinite.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a): Integer shear and interactive lower bound.} Sample $(a, b) \sim \Unif([A] \times [B])$. Define the task distribution $D_{a,b}$ that samples $x \sim \Unif([k])$ and places equal weight $1/2$ on the positive point $(x, ax+b)$ (label $1$) and the negative point $(x, ax+b+\Delta)$ (label $0$). For any Boolean function $h$ on the grid (extended arbitrarily to $\Z^2$), set $\Delta_x(a,b) := h(x, ax+b) - h(x, ax+b+\Delta) \in \{-1, 0, +1\}$ and
+\[
+Z(h; a, b) \;:=\; \frac{1}{k}\sum_{x=1}^k \Delta_x(a, b),
+\]
+so that the agreement probability of $h$ under $D_{a,b}$ is $(1 + Z(h; a,b))/2$.
+
+For any distinct $x, x' \in [k]$, $t := \Delta/(x' - x)$ is an integer with $|t| \le \Delta$. Consider the integer shear $\tau(a, b) := (a + t, b - xt)$. Observe that $\tau$ preserves the height at $x$,
+\[
+(a + t)x + (b - xt) \;=\; ax + b,
+\]
+and raises the height at $x'$ by $(x' - x)t = \Delta$:
+\[
+(a + t)x' + (b - xt) \;=\; ax' + b + \Delta.
+\]
+Hence $\Delta_x(\tau(a,b)) = \Delta_x(a,b)$ and $h(x', (a+t)x' + (b-xt)) = h(x', ax'+b+\Delta)$. Let $P := \Unif([A]\times[B])$ and let $Q := \tau_{\#} P$ be the uniform law on the shifted box $([A]+t) \times ([B]-xt)$. By overlapping intervals, the number of points in $([A]\times[B]) \setminus (([A]+t)\times([B]-xt))$ is at most $|t|B + x|t|A$, so
+\[
+d_{\mathrm{TV}}(P, Q) \;\le\; \frac{|t|}{A} + \frac{x|t|}{B} \;\le\; \frac{\Delta}{k^2\Delta} + \frac{k\Delta}{k^3\Delta} \;=\; \frac{2}{k^2}.
+\]
+Applying this to the function $f(a,b) := \Delta_x(a,b)\,h(x', ax'+b) \in [-1, 1]$ (which has range width $2$) gives
+\[
+\bigl|\E_P[\Delta_x \Delta_{x'}]\bigr| \;=\; \bigl|\E_P[f] - \E_Q[f]\bigr| \;\le\; 2\,d_{\mathrm{TV}}(P, Q) \;\le\; \frac{4}{k^2}.
+\]
+Since $\Delta_x^2 \le 1$, expanding $Z^2$ yields
+\begin{equation}
+\label{eq:shear-var}
+\E_{(a,b) \sim P}\bigl[Z(h; a, b)^2\bigr] \;\le\; \frac{1}{k} + \frac{4}{k^2}
+\end{equation}
+for every Boolean function $h$.
+
+Now consider any deterministic $c$-bit interactive two-way protocol (appending the $1$-bit output to the transcript gives at most $2^{c+1}$ transcripts). By standard induction on the rounds of communication, the set of inputs $((a,b), p)$ producing any fixed accepting transcript $\pi$ is a combinatorial rectangle $U_\pi \times V_\pi$. Setting $h_\pi(p) := \ind[p \in V_\pi]$, the signed bias of rectangle $U_\pi \times V_\pi$ between the positive and negative halves of the experiment $(P, D_{a,b})$ is
+\[
+\bigl|\E_{(a,b) \sim P}\bigl[\ind[(a,b) \in U_\pi]\,Z(h_\pi; a, b)\bigr]\bigr|
+\;\le\; \sqrt{\E_P\bigl[Z(h_\pi; a, b)^2\bigr]}
+\;\le\; \sqrt{\frac{1}{k} + \frac{4}{k^2}}
+\]
+by Cauchy--Schwarz and \eqref{eq:shear-var}. Summing over all accepting transcripts (at most $2^c$, or $2^{c+1}$) bounds the overall advantage of any deterministic $c$-bit protocol by $2^{c+1}\sqrt{1/k + 4/k^2}$. Averaging over public coins, any randomized interactive protocol with error $\le 1/3$ (advantage $\ge 1/3$) must satisfy $2^{c+1}\sqrt{1/k + 4/k^2} \ge 1/3$, forcing $c = \Omega(\log k)$. Since $\Delta = k!$ satisfies $(k/2)^{\lfloor k/2 \rfloor} \le k! \le k^k$, all grid coordinates have $n = \Theta(k\log k)$ bits, so $\log k = \Theta(\log n)$.
+
+\emph{Part (b): Prime-residue one-way upper bound.} To avoid any unproved prime-density assumption, we verify directly that at least $s$ primes lie below $2s^3$ for all sufficiently large $s$. For any integer $u \ge 1$, the central binomial coefficient satisfies $\binom{2u}{u} \ge \frac{4^u}{2u+1}$ (being the largest of $2u+1$ terms summing to $4^u$). By Legendre's formula, the exponent of any prime $p \le 2u$ in $\binom{2u}{u}$ is $\sum_{j \ge 1} \bigl(\lfloor 2u/p^j \rfloor - 2\lfloor u/p^j \rfloor\bigr)$, where each summand is $0$ or $1$ and vanishes for $p^j > 2u$; hence $p^{v_p(\binom{2u}{u})} \le 2u$. Multiplying over all $\pi(2u)$ primes at most $2u$ gives $(2u)^{\pi(2u)} \ge \binom{2u}{u} \ge \frac{4^u}{2u+1}$, so
+\[
+\pi(2u) \;\ge\; \frac{2u - \log(2u+1)}{\log(2u)}.
+\]
+Taking $u = s^3$ gives $\pi(2s^3) \ge s$ for all sufficiently large $s$.
+
+On the $n$-bit integer grid, any nonzero discrepancy $y - ax - b$ has absolute value at most $2^{2n+2}$, hence at most $2n + 2$ distinct prime divisors. Choose $s := 12(n+1)$ (handling the bounded small-$n$ cases directly by sending the line), let Alice and Bob publicly sample a uniform prime $p$ from the first $s$ primes (each having $O(\log s) = O(\log n)$ bits), and let Alice send $(a \bmod p,\, b \bmod p)$ in $O(\log n)$ bits. Bob accepts iff $y \equiv ax + b \pmod p$. A point on the line is always accepted, while an off-line point produces a false positive with probability at most $(2n+2)/s = 1/6 < 1/3$. Thus $\Rone_{1/3}(\EVAL_{\cC_{\mathrm{grid}}(k)}) = O(\log n) = O(\log k)$, and Theorem~\ref{thm:hall-char} yields $\PRDim_{1/4,1/4} = \Theta(\log k)$ and $\eps\nimp = \Theta(\log k)$.
+
+\emph{Parts (c) and (d).} For proper learning on $\cC_{\mathrm{grid}}(k)$, putting equal mass on two distinct points of a line $(a,b)$ isolates it uniquely among all $AB$ lines (distinct lines intersect in at most one point), so $M_{1/4}^{\prop} = AB$ and $P(\cC_{\mathrm{grid}}(k)) = \Theta(\log(AB)) = \Theta(k \log k)$. Letting $k \to \infty$ gives infinite improper and proper costs for $\LINEQ$ on $\Q^2$.
+\end{proof}
+
+%==============================================================================
+\section{Limitations and Open Problems}
+\label{sec:open}
+%==============================================================================
+
+We close by delineating precisely what our theorems leave open.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=3pt,topsep=3pt]
+\item \textbf{Global extremum vs.\ local or computational characterizations.} The Hall-ratio dimension $H(\cC)$ of Theorem~\ref{thm:hall-char} is an extremum over arbitrarily large finite families of partial labelings. It yields neither a polynomial-time algorithm for computing $\PRDim(\cC)$, nor a bounded-size forbidden-submatrix list, nor a row-local shattering dimension. Indeed, as shown in~\cite{Paper5} via high-girth Ramanujan expanders, no finite forbidden-submatrix list or Hanf-local criterion can characterize $\PRDim(\cC)$ up to polynomial factors.
+
+\item \textbf{Class-dependent polynomial bounds for AMSY Question~6.2.} Theorem~\ref{thm:cd-eq-3} refutes any \emph{uniform} polynomial bound $W_m(\cC) \le P_d(m)$ at $d = \CD(\cC) = 3$, and proves that $\PRDim(\cC)$ cannot be bounded by any function of $\CD(\cC)$ once $\CD(\cC) \ge 3$. However, it remains open whether every \emph{individual} concept class $\cC$ with $\CD(\cC) < \infty$ satisfies a class-dependent polynomial bound
+\[
+W_m(\cC) \;\le\; A_{\cC}\,(1 + m)^{f(\CD(\cC))} \qquad \text{for all } m \ge 1,
+\]
+with an unrestricted multiplier $A_{\cC}$ depending on $\cC$ (for instance, for $\cC_q$ we have $W_m(\cC_q) \le q^3$ trivially for all $m$, so $A_{\cC_q} = q^3$ suffices).
+
+\item \textbf{Closing the remaining iterated-logarithm slack in the proper floor.} Theorem~\ref{thm:proper-floor} improves the universal proper fractional-cover floor from $\log L - 2\log\log L - O_a(1)$ to $\log L - \log(1+\log L) - O_a(1)$. Does the sharp bound $\log M_a^{\prop}(\cC) \ge \log L - O_a(1)$ hold (eliminating the remaining $\log(1+\log L)$ term), or can $L$ grow as $\omega(M)$ for fixed $a \in (0,1/2)$?
+
+\item \textbf{Individual-class proper characterization, derandomization, and vanishing $(\alpha,\beta)$.} Theorem~\ref{thm:tradeoff} determines the exact globally attainable triples $(L, I, P)$, but it does not predict $P(\cC)$ for an individual class $\cC$ without solving a proper representation optimization. Finding a purely combinatorial parameter that characterizes $\PRDim^{\prop}(\cC)$ up to constant factors, determining whether exact-accuracy proper derandomization holds without accuracy slack (cf.\ the $(2+o(1))$ slack-tolerant derandomization in~\cite{Paper5}), and pinning down the exact joint dependence on vanishing accuracy $a \to 0$ and failure $b \to 0$ remain open.
+\end{enumerate}
+
+%==============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AMSY24}
+N.~Alon, S.~Moran, H.~Schefler, and A.~Yehudayoff.
+\newblock A unified characterization of private learnability via graph theory.
+\newblock In \emph{Proceedings of the 37th Annual Conference on Learning Theory (COLT)}, PMLR~247, 2024.
+\newblock Full version: arXiv:2304.03996.
+
+\bibitem{BKN10}
+A.~Beimel, S.~P. Kasiviswanathan, and K.~Nissim.
+\newblock Bounds on the sample complexity for private learning and private data release.
+\newblock In \emph{Proceedings of the 7th Theory of Cryptography Conference (TCC)}, pages 437--454, 2010.
+
+\bibitem{BNS13}
+A.~Beimel, K.~Nissim, and U.~Stemmer.
+\newblock Characterizing the sample complexity of private learners.
+\newblock In \emph{Proceedings of the 4th Conference on Innovations in Theoretical Computer Science (ITCS)}, pages 97--110, 2013.
+
+\bibitem{BNS19}
+A.~Beimel, K.~Nissim, and U.~Stemmer.
+\newblock Characterizing the sample complexity of pure private learners.
+\newblock \emph{Journal of Machine Learning Research}, 20(146):1--33, 2019.
+
+\bibitem{BNSV15}
+M.~Bun, K.~Nissim, U.~Stemmer, and S.~Vadhan.
+\newblock Differentially private release and learning of threshold functions.
+\newblock In \emph{Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 634--649, 2015.
+\newblock arXiv:1504.07553.
+
+\bibitem{DS26}
+P.~Dharangutte and A.~Sanyal.
+\newblock New lower bounds for private {PAC} learning.
+\newblock arXiv:2610.41980, 2026.
+
+\bibitem{FX14}
+V.~Feldman and D.~Xiao.
+\newblock Sample complexity bounds on differentially private learning via communication complexity.
+\newblock \emph{SIAM Journal on Computing}, 44(6):1740--1764, 2015.
+\newblock Preliminary version in COLT~2014; arXiv:1402.6278.
+
+\bibitem{GHRS26}
+M.~G{\"o}{\"o}s, N.~Harms, A.~Richter, and A.~Sofronova.
+\newblock No constant-cost protocol for point--line incidence.
+\newblock \emph{Electronic Colloquium on Computational Complexity (ECCC)}, Report TR26-049, April 2026.
+
+\bibitem{KLNRS08}
+S.~P. Kasiviswanathan, H.~K. Lee, K.~Nissim, S.~Raskhodnikova, and A.~Smith.
+\newblock What can we learn privately?
+\newblock \emph{SIAM Journal on Computing}, 40(3):793--826, 2011.
+\newblock Preliminary version in FOCS~2008.
+
+\bibitem{Paper5}
+Companion manuscript (Paper~5).
+\newblock \emph{Proper vs.\ Improper Pure Differentially Private {PAC} Learning: A Double-Logarithmic Floor and Combinatorial Locality Barriers}.
+\newblock 2026.
+
+\end{thebibliography}
+
+\end{document}

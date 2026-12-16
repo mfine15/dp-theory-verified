@@ -2,7 +2,7 @@
 
 **MAJOR REVISION.** The stationary Rényi separation, Fréchet calculus and stochastic double-well gap now have substantive proofs. Two contract failures alone preclude sign-off. The purported chain interface can be refuted with ordinary Gaussians, and the Poincaré predicate excludes every finite constant for the target Gibbs measure. Neither issue implies a contradiction in Lean. The former is an unused definition. The latter makes one advertised implication vacuous.
 
-L refers to [the audited Lean source](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper12_MultiEpochPABI.lean), T to [the paper](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob14_book.tex). I use the [Round-1 report](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper12_ASTRA.md) numbering below. The task groups some new names differently. The chain RDP result belongs to Round-1 P1.2 and the unbounded linear result to P2.2.
+L refers to [the audited Lean source](lean-dp/DPTheory/Papers/Paper12_MultiEpochPABI.lean), T to [the paper](lean-dp/sources/prob14_book.tex). I use the [Round-1 report](lean-dp/DPTheory/Papers/REVIEW_Paper12_ASTRA.md) numbering below. The task groups some new names differently. The chain RDP result belongs to Round-1 P1.2 and the unbounded linear result to P2.2.
 
 ## Sign-off blockers
 
@@ -78,7 +78,7 @@ The general weak triangle, order monotonicity and probability-guarded conversion
 Lean 4.37.0 on aarch64 Linux. The requested command exited **0** with **0 errors and 0 warnings**. No leanchecker run. The report is the only project file written by this review. Scratch builds and probes are under `/tmp/p12r2.3KiVU9/`.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper12_MultiEpochPABI.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper12_MultiEpochPABI.lean
 ```
 
 | Target SHA-256 | Digest |

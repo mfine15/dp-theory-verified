@@ -4,7 +4,7 @@
 
 ## Inputs and reproducibility
 
-L denotes [Paper02_TwoPartyCDP.lean](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper02_TwoPartyCDP.lean). I checked the [Round-1 report](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper02_ASTRA.md) against the current statements. The requested source filename `prob02_book.tex` is absent. T denotes [prob17_book.tex](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/prob17_book.tex), identified by both L20 and Round 1. Its SHA-256 is `40e468bf5aa98bb99ea650228d7ee6f76190418c58a07d9c395fae5ca5865c5a`, exactly the Round-1 source digest. The audit makes no claim about an unseen second source.
+L denotes [Paper02_TwoPartyCDP.lean](lean-dp/DPTheory/Papers/Paper02_TwoPartyCDP.lean). I checked the [Round-1 report](lean-dp/DPTheory/Papers/REVIEW_Paper02_ASTRA.md) against the current statements. The requested source filename `prob02_book.tex` is absent. T denotes [prob17_book.tex](lean-dp/sources/prob17_book.tex), identified by both L20 and Round 1. Its SHA-256 is `40e468bf5aa98bb99ea650228d7ee6f76190418c58a07d9c395fae5ca5865c5a`, exactly the Round-1 source digest. The audit makes no claim about an unseen second source.
 
 | Check | Result |
 |---|---|
@@ -14,7 +14,7 @@ L denotes [Paper02_TwoPartyCDP.lean](/home/mfine/.t3/scratch/2026-12-15-open-pro
 | Required direct compile | Exit 0, 0 errors, 0 warnings, 71 explicit axiom prints and gate success on 690 declarations |
 
 ```sh
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper02_TwoPartyCDP.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper02_TwoPartyCDP.lean
 ```
 
 I used temporary files under `/tmp/p02auditR2/` for the extra checks. No existing Lean source, Lake configuration or prior review was edited. I did not run leanchecker. This is ordinary Lean elaboration and kernel checking with the available imports, plus dependency and statement review. I did not independently rebuild or replay the imported libraries.
@@ -81,7 +81,7 @@ I appended a fresh command after L7641 in a temporary module with the target as 
 
 For the temporary module named `PaperAudit`, the SHA-256 of the sorted UTF-8 declaration names with one LF per name is `a4ad75c2df58609174318e500cdc4b4c809de55b75557f13bef7442dd452ac47`. The module's first 7,641 lines hash to the target digest.
 
-**Generated helper.** The one exception to a literal “no partial declarations” reading is `DPTheory.Papers.Paper02.bitsToFinEquiv._unsafe_rec`. The source at L1062 recurses structurally on k, and the public definition is safe. Lean generates the executable companion with `DefinitionSafety.partial`. See [Structural/Main.lean](/home/mfine/.elan/toolchains/leanprover--lean4---v4.37.0/src/lean/Lean/Elab/PreDefinition/Structural/Main.lean:201), [PreDefinition/Basic.lean](/home/mfine/.elan/toolchains/leanprover--lean4---v4.37.0/src/lean/Lean/Elab/PreDefinition/Basic.lean:285) and [Declaration.lean](/home/mfine/.elan/toolchains/leanprover--lean4---v4.37.0/src/lean/Lean/Declaration.lean:429) for the distinction between partial and unsafe. This is normal compiler machinery, with no user-written partial implementation or additional proof axiom. Source scanning found no proof holes, native decisions, user axioms, unsafe, partial, opaque, implemented_by or extern declarations. The negative control uses `decide +kernel`.
+**Generated helper.** The one exception to a literal “no partial declarations” reading is `DPTheory.Papers.Paper02.bitsToFinEquiv._unsafe_rec`. The source at L1062 recurses structurally on k, and the public definition is safe. Lean generates the executable companion with `DefinitionSafety.partial`. See [Structural/Main.lean]($HOME/.elan/toolchains/leanprover--lean4---v4.37.0/src/lean/Lean/Elab/PreDefinition/Structural/Main.lean:201), [PreDefinition/Basic.lean]($HOME/.elan/toolchains/leanprover--lean4---v4.37.0/src/lean/Lean/Elab/PreDefinition/Basic.lean:285) and [Declaration.lean]($HOME/.elan/toolchains/leanprover--lean4---v4.37.0/src/lean/Lean/Declaration.lean:429) for the distinction between partial and unsafe. This is normal compiler machinery, with no user-written partial implementation or additional proof axiom. Source scanning found no proof holes, native decisions, user axioms, unsafe, partial, opaque, implemented_by or extern declarations. The negative control uses `decide +kernel`.
 
 **Gate controls.** Three independent stdin controls with the same imports and gate each exited 1 for an unused private axiom, unsafe definition and private proof using sorry, respectively. A fourth control containing a hand-written partial loop and an opaque numeral passed the gate with three locals. The independent census classified two opaque declarations and one partial auxiliary. This is a gate coverage limitation. The gate checks unsafe status and the axiom allowlist. It does not enforce a ban on partial or opaque declarations. A future hygiene check could report these kinds and implementation attributes separately, distinguishing generated companions from source declarations.
 

@@ -2,7 +2,7 @@
 
 **MAJOR REVISION.** The build and trust checks pass. The new randomized splits and Gaussian minimax proof are substantial repairs. I cannot certify all twelve findings closed. The main gaps are the reduction from an interleaved protocol to the assumed experiment, the Taylor and multivariate distribution arguments, the passage from weak convergence to moments, general-family IBP, and the clipping conditions for consistency. I found no kernel-level failure or refutation of a guarded Lean theorem.
 
-L refers to [the audited module](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/Paper17_SyntheticInference.lean), T to [the source paper](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/sources/paper3_synthetic_inference.tex). IDs follow the [Round 1 report](/home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp/DPTheory/Papers/REVIEW_Paper17_ASTRA.md). Lines are one-based. I treated the disclosed CLT/Slutsky, external optimization and hidden allocation results as exclusions. A theorem about the exact limiting Gaussian experiment still requires its own proof.
+L refers to [the audited module](lean-dp/DPTheory/Papers/Paper17_SyntheticInference.lean), T to [the source paper](lean-dp/sources/paper3_synthetic_inference.tex). IDs follow the [Round 1 report](lean-dp/DPTheory/Papers/REVIEW_Paper17_ASTRA.md). Lines are one-based. I treated the disclosed CLT/Slutsky, external optimization and hidden allocation results as exclusions. A theorem about the exact limiting Gaussian experiment still requires its own proof.
 
 ## Build, integrity and regression checks
 
@@ -16,7 +16,7 @@ L refers to [the audited module](/home/mfine/.t3/scratch/2026-12-15-open-problem
 | Regression comparison | All 446 Round 1 inventory names retain their recorded axiom sets. 372 additional names. All 11 original probes pass. |
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper17_SyntheticInference.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper17_SyntheticInference.lean
 ```
 
 The last theorem starts at L16653. The namespace closes at L16701. Only prints and the final gate follow. The command at L16779–16843 ends with its log, then whitespace through EOF. No declaration follows the gate. I wrote the independent checker after that point in a temporary copy and verified its original prefix byte-for-byte with cmp. The checker uses the whole environment and excludes imported module indices, without filtering on namespace or accepting compiler exceptions. In particular it caught `finProdFinEquiv.eq_1` outside DPTheory.Paper17. It collects each declaration’s transitive axioms and checks its metadata. No sorryAx, holes, native_decide or additional trust mechanism surfaced. I did not run leanchecker or change any existing Lean file, configuration, source or prior report. Name and axiom retention alone cannot establish semantic equivalence to the earlier revision.

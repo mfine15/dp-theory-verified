@@ -75,7 +75,7 @@ These certificates cover positive batches with a supplied disjoint slot embeddin
 Lean 4.37.0, commit `8ace68f13a4e75a6379035dc8cb6366221ca8c1d`. Standalone command, **exit 0, 0 errors, 0 warnings**, 35 axiom reports and a passing gate. No leanchecker. No existing Lean file, Lake configuration, source or prior report edited. All auxiliary compilation and probes used `/tmp/p15r2_13413`.
 
 ```bash
-export PATH="$HOME/.elan/bin:$PATH" && cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp && lake env lean DPTheory/Papers/Paper15_SparsePCA.lean
+export PATH="$HOME/.elan/bin:$PATH" && cd lean-dp && lake env lean DPTheory/Papers/Paper15_SparsePCA.lean
 ```
 
 | Target SHA-256 | Digest |

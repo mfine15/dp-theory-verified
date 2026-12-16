@@ -1,0 +1,1308 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{navy}{RGB}{15,48,108}
+\definecolor{boxbg}{RGB}{248,250,253}
+\definecolor{boxrule}{RGB}{30,64,124}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{remark}[theorem]{Remark}
+\newcounter{algorithm}
+
+% Macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cond}{\operatorname{cond}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Lap}{\operatorname{Lap}}
+\newcommand{\Ndist}{\mathcal{N}}
+\newcommand{\botatom}{\bot}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\newcommand{\nuc}[1]{\left\|#1\right\|_*}
+\newcommand{\Frob}[1]{\left\|#1\right\|_F}
+\newcommand{\Otilde}{\widetilde{O}}
+\newcommand{\Omegatilde}{\widetilde{\Omega}}
+\DeclareRobustCommand{\code}[1]{\begingroup\footnotesize\ttfamily\renewcommand{\_}{\textunderscore\allowbreak}#1\endgroup}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+\title{\bfseries Condition-Number-Free Private Nonlinear GLMs\\Without Covariance Release}
+\author{DP Theory Research Group}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We design a polynomial-time $(\eps,\delta)$-differentially private estimator for nonlinear generalized linear models (GLMs) with arbitrary unknown symmetric positive definite design second moment $\Sigma \succ 0$, unbounded sub-Gaussian whitened features, and only local link curvature. For fixed regularity constants and prediction-norm signal radius $\norm{\theta_*}_\Sigma \le \Gamma$, our algorithm achieves prediction-norm parameter recovery $\norm{\widehat{\theta} - \theta_*}_\Sigma \le \alpha$---and hence $O(\alpha^2)$ excess population risk---using
+\[
+  n = \Otilde\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha\eps}\right)
+\]
+samples, with no dependence on the condition number $\kappa(\Sigma)$ or the Euclidean parameter norm $\norm{\theta_*}_2$. We prove a matching $\Omega(d/\alpha^2 + d/(\alpha\eps))$ lower bound for Gaussian logistic regression in the standard $\delta \le \eps/\sqrt{d}$ regime.
+
+Our estimator breaks the $d^{3/2} \to d$ covariance-preconditioning barrier without releasing any covariance matrix, spectral preconditioner, or optimization transcript. We show that this avoidance is statistically necessary: releasing even an arbitrary invertible (possibly non-symmetric) preconditioner $T$ attaining $\cond(T\Sigma T^\top) \le C$ up to unknown overall scaling requires $\Omega(d^{3/2}/(\sqrt{C}\eps))$ samples under approximate DP (for small $\delta$) and $\Omega(d^2/\eps)$ samples under pure DP, even when the input condition number is only $16C$. We also show that pure DP cannot achieve scale- or condition-number-free GLM estimation without an unavoidable $\Omega((d-1)\log(\sqrt{\kappa}/4)/\eps)$ range cost.
+
+The core algorithmic device is a single \emph{soft-masked curvature certificate} evaluated at a mildly ridge-regularized clipped-score fit over an averaged low-leverage Gram matrix $G$. Checking that rows with moderate fitted predictors span every direction relative to $G$ simultaneously certifies local strong monotonicity on neighboring datasets and self-bounds the fitted vector $\norm{b}_G$ without Euclidean assumptions, thereby controlling the moving design-dependent ridge penalty even on an incoming row. We give both an exact-real affine-equivariant analysis and a complete polynomial-time finite-bit Turing implementation for rationally encoded inputs with a public coordinate magnitude bound and an efficient precision oracle for the link. Finally, we report a machine-checked Lean~4 formalization (\texttt{HG06\_NonlinearGLM.lean}, 561 kernel-checked declarations, zero \texttt{sorry}s or extra axioms) covering worst-case privacy, pushforward affine equivariance, deterministic-event accuracy, and the non-circular preconditioning lower bounds, with all external i.i.d.\ concentration and Haar-rotation premises explicitly scoped.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Generalized linear models (GLMs)---including logistic regression, probit regression, and canonical exponential-family regression---are foundational to statistical inference and machine learning. Under central differential privacy (DP)~\cite{BHS23,CWZ21}, achieving near-optimal sample complexity for high-dimensional GLMs with \emph{unbounded} covariates and an \emph{arbitrary unknown} positive definite design covariance $\Sigma = \E[xx^\top] \succ 0$ has remained a central open problem.
+
+Two severe obstacles block standard approaches:
+\begin{enumerate}
+  \item \textbf{The $d^{3/2}$ covariance-preconditioning barrier.} Standard noisy gradient methods~\cite{CWZ21,RAM26} require bounded covariate norms, bounded Euclidean parameter radius $\norm{\theta_*}_2$, and known covariance lower bounds; their error scales with the condition number $\kappa(\Sigma)$ and ambient Euclidean geometry. A natural remedy is to privately estimate $\Sigma$ (or an invertible preconditioner $T$ whitening $\Sigma$), transform the covariates, and then run a well-conditioned private GLM solver. However, privately estimating a $d \times d$ Gaussian covariance in relative spectral norm requires $\Omegatilde(d^{3/2}/(\alpha\eps))$ samples under approximate DP~\cite{BHS23,Nar23,PH24}, strictly exceeding the $O(d/\alpha^2 + d/(\alpha\varepsilon))$ statistical optimum for parameter recovery.
+  \item \textbf{Nonlinearity and logit saturation.} Recent breakthroughs~\cite{BHHKLOPS24,RGH26} bypass covariance release for \emph{linear} regression (ordinary least squares) using leverage filtering, residual control, and anisotropic perturbation scaled to an internal empirical Gram matrix. Those methods rely crucially on constant global Hessian curvature (the design Gram itself). In a nonlinear GLM such as logistic regression, the link derivative $\psi''(x^\top \theta)$ vanishes exponentially when predictors saturate ($|x^\top \theta| \gg 1$). On an adversarial dataset, all fitted predictors can saturate simultaneously, destroying curvature and causing a single row replacement to move the MLE by arbitrarily many noise standard deviations.
+\end{enumerate}
+
+\paragraph{Our main results.}
+We resolve this problem affirmatively for $(\eps,\delta)$-DP with fixed regularity constants, arbitrary unknown $\Sigma \succ 0$, and unbounded sub-Gaussian whitened features $z = \Sigma^{-1/2} x$:
+\begin{itemize}
+  \item \textbf{Condition-number-free nonlinear GLMs in $\Otilde(d)$ samples (Theorem~\ref{thm:main}).} We present a polynomial-time $(\eps,\delta)$-DP mechanism (Algorithm~\ref{alg:glm}) that outputs $\widehat{\theta} \in \R^d \cup \{\botatom\}$ satisfying
+  \[
+    \norm{\widehat{\theta} - \theta_*}_\Sigma \le \alpha
+    \qquad\text{with probability at least } 1-\beta,
+  \]
+  whenever $n = \Otilde\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha\eps}\right)$ (with logarithmic factors in $d, 1/\alpha, 1/\eps, 1/\delta, 1/\beta$). For any canonical GLM with upper slope bound $L_\psi$, this immediately implies population excess loss at most $\frac{L_\psi}{2}\alpha^2$ on the same high-probability event. The sample complexity has \emph{zero} dependence on $\kappa(\Sigma)$ or $\norm{\theta_*}_2$. In the exact-real model, the output law is strictly affine-equivariant under all invertible feature transformations $x \mapsto Ax$, $\theta_* \mapsto A^{-\top}\theta_*$.
+  \item \textbf{Finite-bit Turing implementation (Section~\ref{sec:computation}).} Beyond the exact-real model, we specify a complete polynomial-time Turing implementation for rational inputs bounded in coordinate magnitude by a public $2^b$, equipped with an efficient precision oracle for the link $f$. Using exact rational elimination, rational PSD bisection, public dyadic stochastic rounding postprocessing, and a uniform total-variation discrete Gaussian/Laplace simulator (with $\Theta(\log^2(d/\min(\beta,\delta)))$ fixed-point guard bits for Taylor evaluation of the Gaussian CDF), the finite-bit algorithm preserves worst-case $(\eps,\delta)$-DP and achieves the same sample complexity on the encoded domain---with $b$ affecting only bit precision, never sample size. For unbounded Gaussian features with $\norm{\Sigma}_{\op} \le 2^{2b_0}$, choosing $b = b_0 + O(\log(nd/\beta))$ bridges the continuous and finite-bit models cleanly.
+  \item \textbf{Matching logistic lower bound (Theorem~\ref{thm:logistic-lb}).} For $d \ge 2$ and isotropic Gaussian logistic regression with fixed regularity constants, any $(\eps,\delta)$-DP estimator achieving $\norm{\widehat{\theta}-\theta_*}_\Sigma \le \alpha$ (or small root excess loss) with probability at least $3/4$ requires $n = \Omega\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha(\eps + \delta\sqrt{d})}\right)$, matching our upper bound in dimension, accuracy, and $\eps$ whenever $\delta \le \eps/\sqrt{d}$.
+  \item \textbf{Statistical refutation of covariance-preconditioning routes (Theorem~\ref{thm:spiked-lb} and Corollary~\ref{cor:precond-lb}).} We prove that bypassing covariance release is not merely convenient, but \emph{statistically required}. Even releasing an arbitrary invertible (possibly non-symmetric) matrix $T \in \R^{d \times d}$ satisfying $\cond(T\Sigma T^\top) \le C$ with \emph{unknown} overall scale requires
+  \[
+    n = \Omega\!\left(\frac{d^{3/2}}{\sqrt{C}\,(\eps + \delta\sqrt{d})}\right) \quad\text{under $(\eps,\delta)$-DP},
+    \qquad\text{and}\qquad
+    n = \Omega\!\left(\frac{d^2}{\eps}\right) \quad\text{under $(\eps,0)$-DP},
+  \]
+  even when the hard input family has condition number only $16C$. In the same framework, relative spectral covariance estimation to accuracy $\alpha \le 1/16$ requires $\Omega(d/\alpha^2 + d^{3/2}/(\alpha\eps))$ samples for $\delta \le \eps/\sqrt{d}$.
+  \item \textbf{Pure-DP range obstruction (Proposition~\ref{prop:range}).} No finite pure-DP sample bound can be uniform over arbitrary design scales or condition numbers: even for Gaussian logistic regression with standard normal logits, achieving prediction error $\le 1/4$ uniformly over designs of condition number $\kappa$ requires $n\eps \ge (d-1)\log(\sqrt{\kappa}/4) + \log(3/4)$ under pure DP, and $n \ge \eps^{-1}\log(1 + 3(e^\eps-1)/(4\delta))$ under approximate DP.
+  \item \textbf{Machine-checked Lean~4 formalization (Section~\ref{sec:lean}).} We formalize the core privacy, equivariance, deterministic-event utility, and non-circular preconditioning lower bounds in Lean~4 (\texttt{HG06\_NonlinearGLM.lean}, 9{,}196 lines, 561 kernel-checked declarations, zero \texttt{sorry}s, zero extra axioms).
+\end{itemize}
+
+\paragraph{Comparison with prior work.}
+Table~\ref{tab:comparison} situates our theorem among the closest results in private covariance estimation, linear regression, and GLMs. Our leverage-peeling and averaged-Gram filtering draws directly on Brown, Hopkins, and Smith~\cite{BHS23} and Brown et al.~\cite{BHHKLOPS24}, while the propose-test-release (PTR) architecture connects to Liu, Kong, and Oh~\cite{LKO22}, Redberg, Zhu, and Wang~\cite{RZW23}, Shen, Tong, and Wang~\cite{STW26}, and Shenfeld, Tsfadia, and Ligett~\cite{STL26}. Asi, Duchi, and Talwar~\cite{ADT25} introduce local curvature stability certificates for individual scalar functionals (including quasi-self-concordant logistic models), whereas we require full $d$-dimensional parameter recovery in the unknown design metric without paying a $d$-fold composition cost. On the lower-bound side, spiked-projector and covariance hardness results appear in~\cite{Nar23,PH24,CXZ24,DS26} for approximate DP and in~\cite{DNM26} for pure-DP Schatten norms; Section~\ref{sec:precond-lb} supplies a direct Grassmannian--Stein overlap proof with explicit $\delta$ dependence that extends cleanly to arbitrary non-symmetric preconditioners with unknown scale. To our knowledge, no prior work simultaneously achieves polynomial runtime, $(\eps,\delta)$-DP, arbitrary unknown $\Sigma \succ 0$ without condition-number or Euclidean-radius dependence, unbounded sub-Gaussian features, only local link curvature, and $\Otilde(d/\alpha^2 + d/(\alpha\eps))$ sample complexity for nonlinear GLMs.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Work} & \textbf{Task / Link} & \textbf{Runtime} & \textbf{$\kappa(\Sigma)$-free?} & \textbf{Sample Complexity / Key Limitation} \\
+\midrule
+Brown, Hopkins, Smith~\cite{BHS23} & Mean \& spectral covariance & Poly-time & Yes (affine-inv.) & $\Otilde(d/\alpha^2 + d/(\alpha\eps))$ for mean; $\Otilde(d^{3/2}/(\alpha\eps))$ for covariance. \\
+Narayanan~\cite{Nar23}, Portella--Harvey~\cite{PH24} & Covariance lower bounds & Info-theoretic & N/A & $\Omegatilde(d^{3/2}/(\alpha\eps))$ spectral / $\Omega(d^2/(\alpha\eps))$ Frobenius lower bounds. \\
+Cai, Wang, Zhang~\cite{CWZ21} & Private GLMs (sparse/low-dim) & Poly-time & No & Requires bounded $\norm{x}_2$, bounded $\kappa(\Sigma)$, bounded mean function. \\
+Milionis et al.~\cite{MKFI22} & Unbounded binary / OLS & Poly-time & Partial & Gaussian binary regression up to scalar multiple; $d^{3/2}/\eps$ privacy term. \\
+Liu, Kong, Oh~\cite{LKO22} (HPTR) & Linear regression & Exp-time & Yes & Near-linear statistical rate via resilience; not poly-time for general GLMs. \\
+Brown et al.~\cite{BHHKLOPS24}, Rubinstein et al.~\cite{RGH26} & Linear regression (OLS) & Poly-time & Yes & Condition-number-free OLS via leverage/residual control or STAR; linear only. \\
+Anderson et al.~\cite{ABMT25} & Robust + private linear reg. & Poly-time (SoS) & Yes (Gaussian) & Linear Gaussian design; displayed bound contains a $d^2/\alpha^2$ term. \\
+Chen et al.~\cite{CLRS25}, Cao--Bi--Zhang~\cite{CBZ26} & Ill-cond.\ OLS / public-$\Sigma$ GLM & Poly-time & OLS / Public $\Sigma$ & Bounded GLM bandits or requires public second moments for GLM transform. \\
+Roth--Avella Medina~\cite{RAM26}, Shen et al.~\cite{STW26} & Noisy SGD / safety scores & Poly-time & No & Compact domain / bounded features / well-conditioned design assumptions. \\
+\midrule
+\textbf{This work} & \textbf{Nonlinear GLMs (local curv.)} & \textbf{Poly-time (real \& bit)} & \textbf{Yes (unknown $\Sigma \succ 0$)} & $\Otilde(d/\alpha^2 + d/(\alpha\eps))$, unbounded sub-Gaussian features, no covariance release; matching logistic \& preconditioner LBs. \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison with prior work on private covariance estimation, linear regression, and generalized linear models.}
+\label{tab:comparison}
+\end{table}
+
+\section{Technical Overview}
+\label{sec:overview}
+
+Our mechanism never outputs a covariance estimate, a leverage filter, or an optimization transcript. Instead, it computes a single mildly regularized empirical fit $\bar{b}$, tests one scalar safety score $s$ with Laplace noise, and upon passing releases $\bar{b} + \tau G^{-1/2} Z$ with $Z \sim \Ndist(0, I_d)$ scaled to the internal filtered Gram matrix $G$. Five interlocking ideas make this work on \emph{all} worst-case neighboring datasets without any condition-number dependence.
+
+\paragraph{1. Greatest-feasible-subset leverage peeling.}
+For a sequence of shifted leverage thresholds $t_j = (8/\ell - j)^{-1}$ ($j = 0, \dots, 2k$), we repeatedly delete any row whose leverage $x_i^\top G_S^{-1} x_i$ exceeds $t_j$ until no violations remain (returning $\emptyset$ if $G_S$ loses rank). Because $G_S \succeq G_F \succ 0 \implies G_S^{-1} \preceq G_F^{-1}$, no element of any $t_j$-feasible full-rank subset $F$ can ever be deleted. Hence the output $S_j$ is uniquely the \emph{greatest} $t_j$-feasible subset, completely independent of deletion order or ties (Lemma~\ref{lem:peel-order}). Under single-row replacement at index $p$, removing $p$ from $S_j$ leaves $G_{S_j \setminus \{p\}} \succeq (1 - t_j) G_{S_j}$ and multiplies leverages by at most $(1 - t_j)^{-1}$, which satisfies the exact algebraic shift identity
+\[
+  \frac{t_j}{1 - t_j} = t_{j+1} \implies S_j \setminus \{p\} \subseteq S'_{j+1}.
+\]
+Defining $q = \min(k, \min_{0 \le j \le k}(j + n - |S_j|))$ and $s_1 = (k - q)/2$ yields a globally $1$-Lipschitz design-safety score, even across transitions to singular datasets (Lemma~\ref{lem:peel-shift}).
+
+\paragraph{2. Averaged Gram and nuclear-norm covariance stability.}
+When $q < k$, we form averaged weights $w_i = k^{-1}\sum_{j=k}^{2k-1} \Ind_{\{i \in S_j\}}$ and the \emph{sum} Gram $G = \sum_{i=1}^n w_i x_i x_i^\top$. Telescoping the shifted inclusions across $j = k, \dots, 2k-1$ bounds the total $\ell_1$ weight movement across neighbors (treating the two versions of row $p$ as distinct atoms) by $\sum_a |w_a - w'_a| \le 4$. Crucially, a single row replacement can move \emph{many} shared weights simultaneously---indeed, one can construct a $64$-dimensional neighboring pair where $G^{-1/2}(G' - G)G^{-1/2}$ has full rank $64$, refuting any rank-one shortcut. Nevertheless, bounding positive and negative Gram changes first in their own metrics establishes $(1-2\ell)G \preceq G' \preceq (1-2\ell)^{-1}G$, so every positive-weight atom on either side has leverage at most $\ell$ in \emph{both} $G$ and $G'$. Summing rank-one nuclear norms yields
+\[
+  \nuc{G^{-1/2}(G' - G)G^{-1/2}} \le 4\ell.
+\]
+This nuclear-norm bound---rather than an operator-norm bound alone---is precisely what controls the quadratic term $\frac{1}{2} Z^\top E Z$ in the anisotropic Gaussian log-density ratio without paying a factor of $d$: in an eigenbasis of $E = G^{-1/2}G'G^{-1/2} - I$, $|Z^\top E Z| / \nuc{E}$ is dominated by a convex combination of $\chi_1^2$ random variables, whose moment generating function at $1/4$ is at most $\sqrt{2}$ by convexity (Theorem~\ref{thm:privacy}).
+
+\paragraph{3. One-sided soft-masked curvature certificate self-bounding $\norm{b}_G$.}
+The central challenge for nonlinear GLMs is certifying that the empirical fit $b = \arg\min_v F(v)$ of the clipped-score ridge-regularized objective
+\[
+  F(v) = \sum_{i=1}^n w_i \!\left[\int_0^{x_i^\top v} c_M(f(t))\,dt - c_M(y_i) x_i^\top v\right] + \frac{1}{2n}\norm{v}_G^2
+\]
+is stable in the $G$-metric. Two subtle pitfalls arise simultaneously:
+\begin{enumerate}
+  \item Even with clipped labels $c_M(y_i)$ and clipped link $c_M(f(t))$, the ridge penalty $\frac{1}{2n}\norm{v}_G^2$ changes with $G$, contributing $(w'_a - w_a) \frac{x_a^\top b}{n} x_a$ to $\nabla F'(b) - \nabla F(b)$. On an adversarial dataset, $\norm{b}_G$ could be enormous, blowing up the incoming row's ridge score $|x'_p{}^\top b|/n$.
+  \item Curvature on the neighbor $D'$ could vanish if predictors saturate outside $[-B-1, B+1]$, and testing both neighbors directly is circular.
+\end{enumerate}
+Both problems are solved simultaneously by a single spectral test. Define the $4$-Lipschitz soft mask $m(t) = \min(1, \max(0, 4(B + 1/2 - |t|)))$, the masked Gram $W(v) = \sum_i w_i m(x_i^\top v) x_i x_i^\top$, and the minimum generalized eigenvalue
+\[
+  h(v) = \inf_{u \neq 0} \frac{u^\top W(v) u}{u^\top G u}.
+\]
+Suppose only that $\bar{h} > 1/6$ on \emph{one} side of a neighboring pair (say $D$), which implies $h(b) \ge 1/8$. Evaluating the Rayleigh quotient \emph{at the fitted vector $b$ itself} yields the self-bounding inequality
+\[
+  \frac{1}{8}\norm{b}_G^2 \le b^\top W(b) b = \sum_{i=1}^n w_i m(x_i^\top b) (x_i^\top b)^2 \le n(B+1)^2,
+\]
+because $m(x_i^\top b) = 0$ whenever $|x_i^\top b| \ge B + 1/2$. This immediately implies $|x_a^\top b|/n \le \sqrt{8\ell}(B+1)/\sqrt{n} \le M$ for \emph{every} retained atom on either dataset, including the incoming row $x'_p$, with zero Euclidean-norm assumption (Lemma~\ref{lem:self-bound})! Consequently, $\norm{\nabla F'(b)}_{G^{-1}} \le 12 M \sqrt{\ell}$.
+
+Moreover, the $1/2$-margin between the mask support $|t| \le B + 1/2$ and the link curvature boundary $[-B-1, B+1]$ guarantees that throughout the ball $\norm{v - b}_G \le (4\sqrt{\ell})^{-1}$, every positive-mask row on $D'$ stays inside $[-B-3/4, B+3/4]$, retaining link secant slope $\ge \mu$. Thus $\nabla F'$ is strongly monotone with matrix at least $\mu W'(b) \succeq (\mu/16) G$ throughout that ball. Because the outward radial derivative at the boundary is strictly positive, convexity traps $b'$ inside the ball and gives $\norm{b' - b}_G \le 192 M\sqrt{\ell}/\mu$ from \emph{one side alone} (Lemma~\ref{lem:fit-stability}). Because $m$ is $4$-Lipschitz, this also bounds $|\bar{h}' - \bar{h}| \le 1024 M \ell / \mu$, yielding a globally $1$-Lipschitz combined safety score $s = \min(s_1, (\bar{h} - 1/6)_+ / (1024 M\ell/\mu))$ without any third-derivative bound or optimizer-trajectory sensitivity.
+
+\paragraph{4. Data-independent contraction and finite-bit Turing simulation.}
+Because $F$ has the ridge term $\frac{1}{2n}\norm{v}_G^2$ and $c_M \circ f$ is nondecreasing and $1$-Lipschitz, in $G^{1/2}$-coordinates every secant Hessian lies in $[1/n, 1 + 1/n]\,I$---even on malicious datasets or non-differentiable links! Thus the fixed-step preconditioned update $v \leftarrow v - \frac{1}{2} G^{-1}\nabla F(v)$ contracts $G$-distance to $b$ by at most $1 - 1/(2n)$ per step, reaching $\norm{\bar{b} - b}_G \le n^{-2}$ in $T = \lceil 2n \log(4Mn^4)\rceil$ steps from $0$ (Section~\ref{sec:computation}). For finite-bit Turing machines, we avoid the known pitfalls of floating-point DP by discretizing \emph{after} the ideal mechanism via public dyadic stochastic rounding (postprocessing), and simulating that rounded reference law uniformly within total variation $\rho = \min(\beta,\delta)/32$ using exact rational arithmetic, rational $LDL^\top$, binary-search discrete CDF coupling (provably immune to tail non-monotonicity), and Taylor integration of $\Phi$ with $\Theta(R^2)$ guard bits.
+
+\paragraph{5. Unified score lower bounds and arbitrary non-symmetric preconditioners.}
+All our lower bounds flow from one elementary row-replacement score inequality (Lemma~\ref{lem:score}) combined with orthogonal-rotation integration by parts. For logistic regression, rotating the spherical prior $v \sim \operatorname{Unif}(S^{d-1})$ yields the matching $\Omega(d/\alpha^2 + d/(\alpha\eps))$ bound. For covariance preconditioning, rotating a uniform rank-$r$ projector $P$ on the Grassmannian under $\Sigma_P = I + (s-1)P$ gives a direct cross-block score identity (Theorem~\ref{thm:spiked-lb}) for approximate DP, and a Herbst log-MGF concentration bound for pure DP. Any invertible (possibly non-symmetric) preconditioner $T$ satisfying $\cond(T\Sigma_P T^\top) \le C$ with unknown scale induces $M = T^{-1}T^{-\top}$ satisfying $a\Sigma_P \preceq M \preceq aC\Sigma_P$; setting $s = 16C$, Courant--Fischer forces the top-$r$ eigenspace projector $Q$ of $M$ to satisfy $\tr(PQ) \ge 15r/16$ independently of the unknown scale $a$ (Corollary~\ref{cor:precond-lb}).
+
+\section{Formal Model, Public Parameters, and Main Theorem}
+\label{sec:model}
+
+\paragraph{Notation.}
+Throughout, $\log$ denotes the natural logarithm unless an explicit base (such as $\log_2$) is written. For a symmetric positive definite (SPD) matrix $G \succ 0$ and $v \in \R^d$, write $\norm{v}_G = \sqrt{v^\top G v}$ and $\norm{v}_{G^{-1}} = \sqrt{v^\top G^{-1} v}$. Write $\norm{\cdot}$ for the Euclidean $\ell_2$ norm on $\R^d$, $\norm{\cdot}_{\op}$ for operator norm, $\Frob{\cdot}$ for Frobenius norm, and $\nuc{\cdot}$ for nuclear norm (sum of singular values). For symmetric matrices $A, B$, $A \preceq B$ denotes the Loewner order ($B - A$ is positive semidefinite). For $x \in \R$, $(x)_+ = \max(x, 0)$ and $c_M(x) = \min(M, \max(-M, x))$ denotes clipping to $[-M, M]$.
+
+\paragraph{Differential privacy model.}
+We work in central differential privacy with fixed public sample size $n \ge 1$ and dimension $d \ge 1$. Two datasets $D = ((x_1, y_1), \dots, (x_n, y_n))$ and $D' = ((x'_1, y'_1), \dots, (x'_n, y'_n))$ in $(\R^d \times \R)^n$ are \emph{neighboring} (written $D \sim D'$) if they differ in at most one row index $p \in \{1, \dots, n\}$ (single-row replacement of both covariate and label). A randomized mechanism $\mathcal{M}$ taking values in $\R^d \cup \{\botatom\}$ is \emph{$(\eps,\delta)$-differentially private} ($(\eps,\delta)$-DP) if for every pair of neighboring datasets $D \sim D'$ and every measurable event $E \subseteq \R^d \cup \{\botatom\}$,
+\[
+  \Prb(\mathcal{M}(D) \in E) \le e^\eps \Prb(\mathcal{M}(D') \in E) + \delta.
+\]
+Privacy holds in the \emph{worst case} over all datasets in $(\R^d \times \R)^n$ (for fixed public parameters), without any distributional assumptions.
+
+\paragraph{Statistical model (for utility only).}
+Let $0 < \eps \le 1$, $0 < \delta < 1$, and $0 < \beta \le 1/4$. For utility, the rows $(x_1, y_1), \dots, (x_n, y_n)$ are i.i.d.\ draws of $(x, y) \in \R^d \times \R$ satisfying:
+\begin{enumerate}[label=(M\arabic*)]
+  \item \label{ass:design} \textbf{Unknown SPD design with sub-Gaussian whitened features:} $\Sigma = \E[xx^\top] \succ 0$ is arbitrary and unknown, and the whitened feature $z = \Sigma^{-1/2} x$ satisfies, for a public parameter $K \ge 1$,
+  \[
+    \Prb(|u^\top z| > t) \le 2 e^{-t^2/(2K^2)} \qquad \text{for all unit } u \in S^{d-1} \text{ and all } t \ge 0.
+  \]
+  \item \label{ass:signal} \textbf{Prediction-norm signal bound:} The true parameter $\theta_* \in \R^d$ satisfies $\norm{\theta_*}_\Sigma \le \Gamma$ for a public $\Gamma \ge 0$. Set $t_* = x^\top \theta_*$.
+  \item \label{ass:response} \textbf{Normalized GLM with conditional sub-Gaussian noise:}
+  \[
+    y = f(t_*) + \xi, \qquad \E[e^{s\xi} \mid x] \le e^{s^2/2} \quad \forall s \in \R,
+  \]
+  where the public link function $f : \R \to \R$ satisfies $f(0) = 0$, is nondecreasing, and is $1$-Lipschitz on $\R$.
+  \item \label{ass:curvature} \textbf{Local link curvature:} There exist public constants $B \ge 0$ and $\mu \in (0, 1]$ such that
+  \[
+    \Prb(|t_*| > B) \le \frac{1}{256 K^4},
+    \qquad\text{and}\qquad
+    \frac{f(t) - f(t')}{t - t'} \ge \mu \quad \forall\, t \neq t' \in [-B-1, B+1].
+  \]
+\end{enumerate}
+For instance, since $t_* = (\Sigma^{1/2}\theta_*)^\top z$ is sub-Gaussian with proxy $K\Gamma$, one may always choose $B = K\Gamma \sqrt{2\log(512 K^4)}$ whenever a positive lower slope $\mu$ is available on $[-B-1, B+1]$. Public upper bounds on $K, \Gamma, B$ and lower bounds on $\mu$ suffice.
+
+\begin{remark}[Reduction from canonical GLMs and logistic regression]
+\label{rem:canonical}
+Consider a general canonical GLM with log-partition function $\psi$ ($\psi'' \le L_\psi$ globally, $\psi''(t) \ge \mu_0 > 0$ on $[-B-1, B+1]$) and response $Y = \psi'(t_*) + \tilde{\xi}$ whose residual $\tilde{\xi}$ has conditional sub-Gaussian variance proxy $\sigma^2$. Subtracting $\psi'(0)$ from both response and mean and dividing by $A \ge \max(1, L_\psi, \sigma)$ gives normalized units with $f(t) = (\psi'(t) - \psi'(0))/A$ satisfying~\ref{ass:response}--\ref{ass:curvature} with $\mu = \mu_0/A$. Moreover, for any $\theta \in \R^d$, conditioning on $x$, canceling the linear term via $\E[Y \mid x] = \psi'(t_*)$, and integrating $\psi'' \le L_\psi$ shows that the original expected canonical loss $\mathcal{L}(\theta) = \E[\psi(x^\top\theta) - Y x^\top\theta]$ has excess risk
+\[
+  \mathcal{L}(\theta) - \mathcal{L}(\theta_*) \le \frac{L_\psi}{2}\norm{\theta - \theta_*}_\Sigma^2.
+\]
+Replacing $\alpha$ by $\alpha \min(1, \sqrt{2/L_\psi})$ therefore achieves excess population risk at most $\alpha^2$. For logistic regression, $\psi'(t) = (1 + e^{-t})^{-1}$, so $f(t) = (1 + e^{-t})^{-1} - 1/2$, $A = 1$, and $\mu = e^{-(B+1)}/4$ (or any smaller positive bound). Centered Bernoulli noise satisfies $\E[e^{s\xi} \mid x] \le e^{s^2/2}$ because the second derivative of its log-MGF is a tilted Bernoulli variance at most $1/4$ and the first derivative at $0$ vanishes.
+\end{remark}
+
+\paragraph{Public parameters.}
+Given public $(d, n, \eps, \delta, \beta, K, \Gamma, B, \mu)$ and the link $f$, define
+\begin{equation}
+\label{eq:params}
+\begin{aligned}
+  D &= \lceil \log_2(16/\delta) \rceil, &
+  H &= \lceil \log_2(64/\beta) \rceil, &
+  J &= \lceil \log_2(64n/\beta) \rceil, \\
+  V &= 3d + H, &
+  U &= 3d + J, &
+  k &= \lceil 2 + 4(D + H)/\eps \rceil, \\
+  \ell &= \frac{128 K^2 U}{n}, &
+  q_0 &= \frac{1}{65536 K^4}, &
+  r_0 &= \frac{\sqrt{q_0}}{5}, \\
+  a &= 4\sqrt{\frac{V}{n}} + \frac{2\Gamma}{n}, &
+  \tau &= \frac{6400\, M \sqrt{\ell D}}{\mu \eps}.
+\end{aligned}
+\end{equation}
+Choose a public clipping parameter $M$ satisfying
+\begin{equation}
+\label{eq:M-choice}
+  M \ge \max\!\left(1,\, \frac{B+1}{\sqrt{n}},\, \sup_{|t| \le B+1} |f(t)|\right)
+\end{equation}
+(since $f(0)=0$ and $f$ is $1$-Lipschitz, $\sup_{|t|\le B+1}|f(t)| \le B+1$ always suffices) and, for utility, large enough that on clean i.i.d.\ data
+\begin{equation}
+\label{eq:M-clean}
+  \Prb\!\left(\max_{1 \le i \le n} \max(|y_i|, |f(t_{*i})|) \le M\right) \ge 1 - \frac{\beta}{16}.
+\end{equation}
+For general sub-Gaussian responses, adding the extra bound $M \ge (K\Gamma + 1)\sqrt{2J}$ guarantees~\eqref{eq:M-clean} by two sub-Gaussian tail bounds and a union bound over $i \in [n]$ (the zero-signal case $\Gamma=0$ is immediate). For normalized logistic regression, $|y_i|, |f(t_{*i})| \le 1$ deterministically, so no extra bound beyond~\eqref{eq:M-choice} is needed. Crucially, only~\eqref{eq:M-choice} is needed for \emph{privacy}; condition~\eqref{eq:M-clean} enters only the utility proof.
+
+\begin{theorem}[Main Theorem: Condition-Number-Free Private Nonlinear GLMs]
+\label{thm:main}
+Consider Algorithm~\ref{alg:glm} with public parameters~\eqref{eq:params}--\eqref{eq:M-choice}. Impose the three public parameter checks
+\begin{equation}
+\label{eq:public-checks}
+  n \ge 16384 K^4 V, \qquad a \le \frac{\mu r_0}{8}, \qquad \frac{k M \ell}{\mu} \le \frac{1}{4096}.
+\end{equation}
+If any check in~\eqref{eq:public-checks} fails, the algorithm returns $\botatom$ deterministically. Then:
+\begin{enumerate}
+  \item \textbf{Worst-case privacy:} For every input in $(\R^d \times \R)^n$, the mechanism is $(\eps,\delta)$-DP (in fact $(\eps, \delta/4)$-DP in the exact-real model, and $(\eps,\delta)$-DP in the finite-bit Turing implementation of Section~\ref{sec:computation}).
+  \item \textbf{Accuracy:} Under the statistical model~\ref{ass:design}--\ref{ass:curvature} and~\eqref{eq:M-clean}, with probability at least $1 - \beta$ the mechanism outputs a vector $\widehat{\theta} \in \R^d$ satisfying
+  \begin{equation}
+  \label{eq:error-bound}
+    \norm{\widehat{\theta} - \theta_*}_\Sigma \le \frac{3a}{\mu} + \frac{3}{n^2} + 8\tau \sqrt{\frac{V}{n}}.
+  \end{equation}
+  \item \textbf{Sample complexity:} For $0 < \alpha \le 1$, fixed model constants $(K, \Gamma, B, \mu)$, and the minimal indicated choice of $M$, let $L = \log(128 d / (\alpha \eps \delta \beta))$. Taking
+  \[
+    n = \left\lceil C\!\left(\frac{d}{\alpha^2} + \frac{d}{\alpha\eps}\right) L^3 \right\rceil
+  \]
+  for a sufficiently large constant $C = C(K, \Gamma, B, \mu)$ satisfies all checks in~\eqref{eq:public-checks} and makes the right-hand side of~\eqref{eq:error-bound} at most $\alpha$. There is no dependence on $\kappa(\Sigma)$ or $\norm{\theta_*}_2$.
+  \item \textbf{Computation and affine equivariance:} Given an efficient precision oracle for $f$, the exact-real mechanism runs in polynomial arithmetic time and its unrounded output distribution is strictly affine-equivariant under $x \mapsto Ax$, $\theta_* \mapsto A^{-\top}\theta_*$ for all $A \in \mathrm{GL}(d, \R)$. For rational inputs bounded in magnitude by a public $2^b$, the finite-bit Turing implementation of Section~\ref{sec:computation} runs in $\operatorname{poly}(n, d, b, \text{bit-lengths}, \log(1/(\beta\delta)))$ bit operations and preserves $(\eps,\delta)$-DP and~\eqref{eq:error-bound} on the encoded domain.
+\end{enumerate}
+\end{theorem}
+
+\noindent Notice how the explicit terms in~\eqref{eq:public-checks}--\eqref{eq:error-bound} govern the rate: substituting~\eqref{eq:params},
+\[
+  8\tau\sqrt{\frac{V}{n}} = \frac{51200\sqrt{128}\, K M \sqrt{U V D}}{\mu\, n\eps},
+\]
+while the third check in~\eqref{eq:public-checks} requires $n \ge 524288 K^2 U k M / \mu$ with $k = O(L/\eps)$ and $M = O((L + \log C)^{1/2})$. Both terms scale linearly in $d/\eps$ up to polylogarithmic factors.
+
+\section{The Mechanism}
+\label{sec:mechanism}
+
+Throughout the mechanism, all Gram matrices use \emph{unnormalized sums} rather than averages. Algorithm~\ref{alg:glm} specifies the complete procedure.
+
+\par\medskip\noindent
+\refstepcounter{algorithm}\label{alg:glm}%
+\fboxsep=8pt
+\fboxrule=0.8pt
+\fcolorbox{boxrule}{boxbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{Algorithm~\thealgorithm: Condition-Number-Free Private GLM Estimator}
+\vspace{3pt}\hrule\vspace{5pt}
+\textbf{Input:} Dataset $D = ((x_1, y_1), \dots, (x_n, y_n)) \in (\R^d \times \R)^n$; public parameters $(d, n, \eps, \delta, \beta, K, \Gamma, B, \mu, M)$ and link~$f$.\\
+\textbf{Output:} $\widehat{\theta} \in \R^d \cup \{\botatom\}$.
+\vspace{3pt}
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt,topsep=2pt]
+  \item \textbf{Public checks:} Compute $(D, H, J, V, U, k, \ell, q_0, r_0, a, \tau)$ via~\eqref{eq:params}. If any inequality in~\eqref{eq:public-checks} fails, return $\botatom$.
+  \item \textbf{Greatest-feasible-subset leverage peeling:} For each $j = 0, 1, \dots, 2k$, set $t_j = (8/\ell - j)^{-1}$. Initialize $S \leftarrow \{1, \dots, n\}$. While $S \neq \emptyset$:
+  \begin{itemize}[topsep=1pt,itemsep=1pt]
+    \item Form $G_S = \sum_{i \in S} x_i x_i^\top$. If $\operatorname{rank}(G_S) < d$, set $S \leftarrow \emptyset$ and break.
+    \item If there exists $i \in S$ with $x_i^\top G_S^{-1} x_i > t_j$, delete any such index $i$ from $S$; otherwise break.
+  \end{itemize}
+  Record the resulting index set as $S_j$.
+  \item \textbf{Design safety score and averaged Gram:} Set
+  \[
+    q = \min\!\left(k,\; \min_{0 \le j \le k} (j + n - |S_j|)\right), \qquad s_1 = \frac{k - q}{2}.
+  \]
+  If $q = k$, set $s = 0$ and skip to Step~6. Otherwise, define averaged weights and sum Gram
+  \[
+    w_i = \frac{1}{k} \sum_{j=k}^{2k-1} \Ind_{\{i \in S_j\}} \quad (i = 1, \dots, n),
+    \qquad
+    G = \sum_{i=1}^n w_i x_i x_i^\top.
+  \]
+  \item \textbf{Regularized clipped-score fit:} Let $b \in \R^d$ be the unique minimizer of the strictly convex objective
+  \begin{equation}
+  \label{eq:obj-F}
+    F(v) = \sum_{i=1}^n w_i \!\left[\int_0^{x_i^\top v} c_M(f(t))\,dt - c_M(y_i) x_i^\top v\right] + \frac{1}{2n}\norm{v}_G^2.
+  \end{equation}
+  Compute an approximate minimizer $\bar{b} \in \R^d$ satisfying $\norm{\bar{b} - b}_G \le n^{-2}$ (using the fixed-iteration preconditioned gradient solver in Section~\ref{sec:computation}).
+  \item \textbf{Soft-masked curvature certificate:} Define the soft mask $m(t) = \min(1, \max(0, 4(B + \tfrac{1}{2} - |t|)))$, the masked Gram $W(v) = \sum_{i=1}^n w_i m(x_i^\top v) x_i x_i^\top$, and the generalized minimum eigenvalue
+  \[
+    h(v) = \inf_{u \neq 0} \frac{u^\top W(v) u}{u^\top G u}.
+  \]
+  Compute an approximation $\bar{h}$ with $|\bar{h} - h(\bar{b})| \le \ell$ (via rational PSD bisection on $[0, 1]$). Set the combined safety score
+  \[
+    s = \min\!\left(s_1,\; \frac{(\bar{h} - 1/6)_+}{1024 M \ell / \mu}\right).
+  \]
+  \item \textbf{Laplace gate and anisotropic Gaussian release:} If $s = 0$, return $\botatom$. Otherwise, draw $\zeta \sim \Lap(2/\eps)$ (density $\frac{\eps}{4}e^{-\eps|z|/2}$). If $s + \zeta \le 1 + 2D/\eps$, return $\botatom$. Otherwise, draw $Z \sim \Ndist(0, I_d)$ independently of $\zeta$ and return
+  \[
+    \widehat{\theta} = \bar{b} + \tau G^{-1/2} Z.
+  \]
+  (Any factor $C$ with $CC^\top = \tau^2 G^{-1}$ yields the identical distribution $\Ndist(\bar{b}, \tau^2 G^{-1})$.)
+\end{enumerate}
+\end{minipage}%
+}\par\medskip
+
+No intermediate statistic---neither $G$, nor $w$, nor $\bar{h}$, nor any solver iterate---is ever released. Notice also that Step~6 requires only the deterministic approximation contracts $\norm{\bar{b} - b}_G \le n^{-2}$ and $|\bar{h} - h(\bar{b})| \le \ell$, rather than stability of the optimization trajectory itself.
+
+\section{Worst-Case Privacy Analysis}
+\label{sec:privacy}
+
+Fix all public parameters and suppose the public checks~\eqref{eq:public-checks} pass (if they fail, Algorithm~\ref{alg:glm} outputs $\botatom$ deterministically, which is $(0,0)$-DP). Notice that~\eqref{eq:public-checks} together with $M \ge 1$, $\mu \le 1$, and $\ell = 128 K^2 U / n \ge 128/n$ immediately implies
+\begin{equation}
+\label{eq:check-conseq}
+  k\ell \le \frac{k M \ell}{\mu} \le \frac{1}{4096}, \qquad
+  2k \le \frac{1}{2048\ell} < \frac{4}{\ell}, \qquad
+  t_{2k} = \frac{1}{8/\ell - 2k} < \frac{\ell}{4} < 1, \qquad
+  k < n.
+\end{equation}
+Let $D, D' \in (\R^d \times \R)^n$ be any two datasets differing at most at row index $p \in \{1, \dots, n\}$. Denote all quantities computed on $D'$ with primes ($S'_j, q', s'_1, w'_i, G', F', b', \bar{b}', W', h', \bar{h}', s'$). None of the proofs in this section use any distributional assumption on $D$ or $D'$.
+
+\subsection{Leverage Filter and Nuclear-Norm Covariance Stability}
+\label{sec:privacy-filter}
+
+Call a subset $F \subseteq \{1, \dots, n\}$ \emph{$t$-feasible} (on dataset $D$) if $G_F = \sum_{i \in F} x_i x_i^\top$ is full rank ($G_F \succ 0$) and $x_i^\top G_F^{-1} x_i \le t$ for every $i \in F$.
+
+\begin{lemma}[Greatest feasible subset and order independence]
+\label{lem:peel-order}
+For every $j \in \{0, \dots, 2k\}$, Step~2 terminates in at most $n+1$ iterations and returns $S_j$ equal to the unique greatest $t_j$-feasible subset of $\{1, \dots, n\}$ (or $\emptyset$ if no $t_j$-feasible subset exists), independently of deletion order and tie-breaking. Consequently, $S_0 \subseteq S_1 \subseteq \dots \subseteq S_{2k}$.
+\end{lemma}
+
+\begin{proof}
+Suppose $F \subseteq S$ is any $t_j$-feasible subset. Then $G_S \succeq G_F \succ 0$, so $G_S$ has full rank and conjugating by $G_S^{-1/2}$ and inverting eigenvalues yields $G_S^{-1} \preceq G_F^{-1}$. Hence for every $i \in F$,
+\[
+  x_i^\top G_S^{-1} x_i \le x_i^\top G_F^{-1} x_i \le t_j.
+\]
+Thus no element of $F$ can ever be deleted during Step~2, and $G_S$ can never become rank-deficient while $F \subseteq S$. Therefore $F \subseteq S_j$ upon termination. Since $S_j$ itself is either $\emptyset$ (if rank failure occurred, which implies no $t_j$-feasible subset existed) or $t_j$-feasible (upon normal termination), $S_j$ is the unique inclusion-maximal $t_j$-feasible subset. Monotonicity $t_0 < t_1 < \dots < t_{2k}$ immediately implies $S_0 \subseteq S_1 \subseteq \dots \subseteq S_{2k}$.
+\end{proof}
+
+\begin{lemma}[Exact shift identity and design score sensitivity]
+\label{lem:peel-shift}
+For every $0 \le j < 2k$,
+\begin{equation}
+\label{eq:shift-inclusion}
+  S_j \setminus \{p\} \subseteq S'_{j+1}.
+\end{equation}
+Consequently, $|q - q'| \le 2$, and $s_1 = (k - q)/2$ is globally $1$-Lipschitz: $|s_1 - s'_1| \le 1$.
+\end{lemma}
+
+\begin{proof}
+If $S_j = \emptyset$, \eqref{eq:shift-inclusion} is trivial. Otherwise $S_j$ is $t_j$-feasible on $D$, and $t_j < 1$ by~\eqref{eq:check-conseq}. If $p \notin S_j$, then $S_j$ uses only unchanged rows and is already $t_j$-feasible (hence $t_{j+1}$-feasible) on $D'$, so $S_j \subseteq S'_{j+1}$ by Lemma~\ref{lem:peel-order}. If $p \in S_j$, Cauchy--Schwarz in $G_{S_j}$-coordinates gives
+\[
+  (u^\top x_p)^2 = (u^\top G_{S_j}^{1/2} G_{S_j}^{-1/2} x_p)^2 \le (u^\top G_{S_j} u)(x_p^\top G_{S_j}^{-1} x_p) \le t_j\, u^\top G_{S_j} u \qquad \forall u \in \R^d,
+\]
+i.e., $x_p x_p^\top \preceq t_j G_{S_j}$. Setting $F = S_j \setminus \{p\}$, we obtain
+\[
+  G_F = G_{S_j} - x_p x_p^\top \succeq (1 - t_j) G_{S_j} \succ 0.
+\]
+Thus $G_F$ has full rank and $G_F^{-1} \preceq (1 - t_j)^{-1} G_{S_j}^{-1}$. For every $i \in F$, its leverage in $G_F$ satisfies
+\[
+  x_i^\top G_F^{-1} x_i \le \frac{t_j}{1 - t_j} = \frac{1/(8/\ell - j)}{1 - 1/(8/\ell - j)} = \frac{1}{8/\ell - (j+1)} = t_{j+1}.
+\]
+Because $F$ contains only unchanged rows, $F$ is $t_{j+1}$-feasible on $D'$, so $S_j \setminus \{p\} = F \subseteq S'_{j+1}$ by Lemma~\ref{lem:peel-order}.
+
+For the sensitivity of $q$, if $q = k$ then $q' \le k \le q + 2$ trivially. If $q < k$, let $j^* \in \{0, \dots, k\}$ achieve $q = j^* + n - |S_{j^*}|$. Since $n - |S_{j^*}| \ge 0$, we have $j^* \le q \le k - 1$, so $j^* + 1 \le k$ is a valid index in the minimization for $q'$. By~\eqref{eq:shift-inclusion}, $|S'_{j^*+1}| \ge |S_{j^*} \setminus \{p\}| \ge |S_{j^*}| - 1$, whence
+\[
+  q' \le (j^* + 1) + n - |S'_{j^*+1}| \le (j^* + 1) + n - (|S_{j^*}| - 1) = q + 2.
+\]
+Swapping $D$ and $D'$ gives $|q - q'| \le 2$, and therefore $|s_1 - s'_1| = |q - q'|/2 \le 1$.
+\end{proof}
+
+Next, we establish the weight, nuclear-norm, and Rayleigh-quotient stability bounds when both neighboring designs qualify ($q < k$ and $q' < k$).
+
+\begin{lemma}[Weight stability, nuclear-norm Gram stability, and Rayleigh sensitivity]
+\label{lem:gram-stability}
+Suppose $q < k$ on $D$. Then $G \succ 0$, every row with $w_i > 0$ has $x_i^\top G^{-1} x_i \le \ell/2$, and for all $u, v \in \R^d$:
+\begin{equation}
+\label{eq:single-h-bounds}
+  |h(u) - h(v)| \le 4\sqrt{\ell}\,\norm{u - v}_G, \qquad |\bar{h} - h(b)| \le 5\ell.
+\end{equation}
+Suppose moreover that $q' < k$ on $D'$. View $D$ and $D'$ as weighted sums over the union of $n+1$ atoms (treating the two versions of row $p$ as distinct atoms with zero weight on the opposite dataset, and discarding atoms with zero weight on both sides). Then:
+\begin{enumerate}
+  \item $\sum_a |w_a - w'_a| \le 4$, and every atom $x_a$ in the union has leverage at most $\ell$ in \emph{both} $G$ and $G'$.
+  \item The relative Gram perturbation and fixed-vector masked Gram satisfy
+  \begin{equation}
+  \label{eq:nuclear-and-W}
+    \nuc{G^{-1/2}(G' - G)G^{-1/2}} \le 4\ell, \qquad
+    -4\ell\, G \preceq W'(v) - W(v) \preceq 4\ell\, G \quad \forall v \in \R^d.
+  \end{equation}
+  \item For every fixed $v \in \R^d$, $|h'(v) - h(v)| \le 8\ell$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $q < k$, there is $j \le k$ with $n - |S_j| < k$, so $|S_k| \ge |S_j| > n - k > 0$ (using $k < n$ from~\eqref{eq:check-conseq}). In particular $S_k$ is nonempty and hence full rank, and $S_{2k} \setminus S_k$ has fewer than $k$ elements. Because every row in $S_k$ receives weight $w_i = 1$, we have $G \succeq G_{S_k}$. Furthermore, every row in $S_{2k} \setminus S_k$ has leverage at most $t_{2k} < \ell/4$ in $G_{S_{2k}}$, so
+\[
+  G_{S_k} = G_{S_{2k}} - \sum_{i \in S_{2k} \setminus S_k} x_i x_i^\top \succeq \left(1 - \frac{k\ell}{4}\right) G_{S_{2k}} \succeq \frac{1}{2} G_{S_{2k}}
+\]
+by~\eqref{eq:check-conseq}. Hence $G \succeq G_{S_k} \succeq \frac{1}{2} G_{S_{2k}} \succ 0$. Every row with $w_i > 0$ lies in $S_{2k-1} \subseteq S_{2k}$, so its leverage in $G$ is at most $2 t_{2k} \le \ell/2$.
+
+For the single-dataset bounds~\eqref{eq:single-h-bounds}, every row with $w_i > 0$ satisfies $|x_i^\top(u - v)| \le \sqrt{\ell}\,\norm{u - v}_G$ (since $x_i^\top G^{-1} x_i \le \ell/2 < \ell$). Because $m$ is $4$-Lipschitz, $|m(x_i^\top u) - m(x_i^\top v)| \le 4\sqrt{\ell}\,\norm{u - v}_G$, which gives
+\[
+  -4\sqrt{\ell}\norm{u-v}_G\, G \preceq W(u) - W(v) \preceq 4\sqrt{\ell}\norm{u-v}_G\, G.
+\]
+Taking infima of Rayleigh quotients yields $|h(u) - h(v)| \le 4\sqrt{\ell}\norm{u - v}_G$. Using $|\bar{h} - h(\bar{b})| \le \ell$, $\norm{\bar{b} - b}_G \le n^{-2}$, and $n^{-2} \le \sqrt{\ell}$ (since $\ell \ge 128/n$), we get $|\bar{h} - h(b)| \le \ell + 4\sqrt{\ell}\,n^{-2} \le 5\ell$.
+
+Now assume also $q' < k$. By~\eqref{eq:shift-inclusion}, for every unchanged index $i \neq p$ and every $j \in \{k, \dots, 2k-1\}$, $\Ind_{\{i \in S_j\}} \le \Ind_{\{i \in S'_{j+1}\}}$. Summing over $j = k, \dots, 2k-1$ telescopes to
+\[
+  w_i - w'_i = \frac{1}{k}\sum_{j=k}^{2k-1} \left(\Ind_{\{i \in S_j\}} - \Ind_{\{i \in S'_j\}}\right)
+  \le \frac{1}{k}\sum_{j=k}^{2k-1} \left(\Ind_{\{i \in S'_{j+1}\}} - \Ind_{\{i \in S'_j\}}\right)
+  = \frac{\Ind_{\{i \in S'_{2k}\}} - \Ind_{\{i \in S'_k\}}}{k}.
+\]
+Because $S'_k$ misses fewer than $k$ indices, $\sum_{i \neq p} (w_i - w'_i)_+ \le |S'_{2k} \setminus S'_k|/k < 1$. By symmetry, $\sum_{i \neq p} (w'_i - w_i)_+ < 1$. Adding the two versions of row $p$ (each of weight at most $1$) gives total atom weight change $\sum_a |w_a - w'_a| \le 4$, and each signed sum satisfies $\sum_a (w_a - w'_a)_+ \le 2$ and $\sum_a (w'_a - w_a)_+ \le 2$.
+
+To compare $G$ and $G'$, bound only the \emph{positive} contributions in each side's own metric:
+\[
+  G - G' \preceq \sum_a (w_a - w'_a)_+ x_a x_a^\top \preceq \sum_a (w_a - w'_a)_+ \left(\frac{\ell}{2} G\right) \preceq \ell G \preceq 2\ell G,
+\]
+so $G' \succeq (1 - 2\ell) G$, and symmetrically $G \succeq (1 - 2\ell) G'$. Since $2\ell \le 1/2048 < 1/2$, we have $(1 - 2\ell)^{-1} \le 2$, so every positive-weight atom on either side has leverage at most $2(\ell/2) = \ell$ in \emph{both} $G$ and $G'$.
+
+Now let $E = G^{-1/2}(G' - G)G^{-1/2} = \sum_a (w'_a - w_a) (G^{-1/2} x_a)(G^{-1/2} x_a)^\top$. By the triangle inequality for nuclear norm and $\nuc{zz^\top} = \norm{z}^2$,
+\[
+  \nuc{E} \le \sum_a |w'_a - w_a| \norm{G^{-1/2} x_a}^2 \le 4 \cdot \ell = 4\ell.
+\]
+At any fixed $v \in \R^d$, since $m(x_a^\top v) \in [0, 1]$ and $x_a x_a^\top \preceq \ell G$ for every atom in the union,
+\[
+  -4\ell G \preceq -\sum_a |w'_a - w_a| m(x_a^\top v) x_a x_a^\top \preceq W'(v) - W(v) \preceq \sum_a |w'_a - w_a| m(x_a^\top v) x_a x_a^\top \preceq 4\ell G,
+\]
+proving~\eqref{eq:nuclear-and-W}. Finally, for any $u \neq 0$, using $0 \preceq W'(v) \preceq G'$ and $|u^\top(G' - G)u| \le 4\ell\, u^\top G u$,
+\[
+  \left|\frac{u^\top W'(v) u}{u^\top G' u} - \frac{u^\top W(v) u}{u^\top G u}\right|
+  \le \frac{|u^\top (W'(v) - W(v)) u|}{u^\top G u} + \frac{u^\top W'(v) u}{u^\top G' u} \cdot \frac{|u^\top(G - G')u|}{u^\top G u}
+  \le 4\ell + 1 \cdot 4\ell = 8\ell.
+\]
+Taking infima over $u \neq 0$ yields $|h'(v) - h(v)| \le 8\ell$.
+\end{proof}
+
+\subsection{One-Sided Curvature Certificate and Fit Stability}
+\label{sec:privacy-fit}
+
+When $q < k$, $G \succ 0$, so the ridge term $\frac{1}{2n}\norm{v}_G^2$ makes $F(v)$ in~\eqref{eq:obj-F} coercive and $(1/n)$-strongly convex in the $G$-metric, ensuring a unique global minimizer $b \in \R^d$ with $\nabla F(b) = 0$.
+
+\begin{lemma}[Self-bounding $\norm{b}_G$ and neighboring gradient bound]
+\label{lem:self-bound}
+Suppose $q, q' < k$ and $\bar{h} > 1/6$ on $D$. Then $h(b) \ge 1/8$,
+\begin{equation}
+\label{eq:self-bound}
+  \norm{b}_G^2 \le 8 n (B + 1)^2,
+\end{equation}
+every atom $x_a$ in the union of $D, D'$ satisfies $|x_a^\top b|/n \le M$, and the neighboring gradient at $b$ satisfies
+\begin{equation}
+\label{eq:grad-neighbor}
+  \norm{\nabla F'(b)}_{G^{-1}} \le 12 M \sqrt{\ell}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:single-h-bounds} and $\ell \le 1/4096$, $h(b) \ge \bar{h} - 5\ell > \frac{1}{6} - \frac{5}{4096} > \frac{1}{8}$. Applying the Rayleigh-quotient definition of $h(b)$ to the fitted vector $b$ itself gives
+\[
+  \frac{1}{8}\norm{b}_G^2 \le b^\top W(b) b = \sum_{i=1}^n w_i m(x_i^\top b) (x_i^\top b)^2 \le n(B + 1)^2,
+\]
+because $w_i, m(x_i^\top b) \in [0, 1]$ and $m(t) = 0$ whenever $|t| \ge B + 1/2 < B + 1$. This proves~\eqref{eq:self-bound}.
+
+By Lemma~\ref{lem:gram-stability}, every atom $x_a$ in the union (including a brand-new row $x'_p$) satisfies $x_a^\top G^{-1} x_a \le \ell$. Hence by Cauchy--Schwarz,~\eqref{eq:self-bound}, $8\ell \le 1/512 \le 1$, and the public requirement $M \ge (B+1)/\sqrt{n}$ in~\eqref{eq:M-choice},
+\[
+  \frac{|x_a^\top b|}{n} \le \frac{\sqrt{x_a^\top G^{-1} x_a}\,\norm{b}_G}{n} \le \sqrt{8\ell}\,\frac{B+1}{\sqrt{n}} \le M.
+\]
+To bound $\nabla F'(b)$, write the ridge gradient $\frac{1}{n} G v = \sum_i w_i \frac{x_i^\top v}{n} x_i$ inside the per-row score:
+\[
+  \nabla F(v) = \sum_{i=1}^n w_i \!\left[c_M(f(x_i^\top v)) - c_M(y_i) + \frac{x_i^\top v}{n}\right] x_i,
+\]
+and analogously for $\nabla F'(v)$. Since $\nabla F(b) = 0$, subtracting gives
+\[
+  \nabla F'(b) = \nabla F'(b) - \nabla F(b) = \sum_a (w'_a - w_a) \!\left[c_M(f(x_a^\top b)) - c_M(y_a) + \frac{x_a^\top b}{n}\right] x_a.
+\]
+Each bracketed scalar has magnitude at most $M + M + M = 3M$, while $\norm{x_a}_{G^{-1}} \le \sqrt{\ell}$ and $\sum_a |w'_a - w_a| \le 4$. By the triangle inequality, $\norm{\nabla F'(b)}_{G^{-1}} \le 4 \cdot 3M \cdot \sqrt{\ell} = 12 M \sqrt{\ell}$.
+\end{proof}
+
+\begin{lemma}[One-sided local strong monotonicity, fit stability, and global safety sensitivity]
+\label{lem:fit-stability}
+Suppose $q, q' < k$ and $\bar{h} > 1/6$ on $D$. Then
+\begin{equation}
+\label{eq:fit-stability}
+  \norm{b' - b}_G \le \frac{192 M \sqrt{\ell}}{\mu}, \qquad
+  \norm{\bar{b}' - \bar{b}}_G \le \frac{200 M \sqrt{\ell}}{\mu}, \qquad
+  |\bar{h}' - \bar{h}| \le \frac{1024 M \ell}{\mu}.
+\end{equation}
+Furthermore, for \emph{all} neighboring datasets $D \sim D' \in (\R^d \times \R)^n$ (without assuming $q, q' < k$ or $\bar{h} > 1/6$), the combined safety score $s$ is globally $1$-Lipschitz: $|s - s'| \le 1$.
+\end{lemma}
+
+\begin{proof}
+Consider the closed $G$-ball $\mathcal{B} = \{v \in \R^d : \norm{v - b}_G \le (4\sqrt{\ell})^{-1}\}$. For every atom $x_a$ with $w'_a > 0$ and $m(x_a^\top b) > 0$, we have $|x_a^\top b| < B + 1/2$, and for every $v \in \mathcal{B}$,
+\[
+  |x_a^\top v| \le |x_a^\top b| + \sqrt{x_a^\top G^{-1} x_a}\,\norm{v - b}_G < B + \frac{1}{2} + \sqrt{\ell} \cdot \frac{1}{4\sqrt{\ell}} = B + \frac{3}{4} < B + 1.
+\]
+By~\eqref{eq:M-choice}, $M \ge \sup_{|t| \le B+1}|f(t)|$, so $c_M \circ f = f$ on $[-B-1, B+1]$, where $f$ has secant slope at least $\mu$. On all remaining rows (where $m(x_a^\top b) = 0$), $c_M \circ f$ is still nondecreasing, so $(c_M(f(x_a^\top v)) - c_M(f(x_a^\top b)))(x_a^\top(v - b)) \ge 0$. Dropping the nonnegative ridge term $\frac{1}{n}\norm{v - b}_{G'}^2$ as well, we obtain for every $v \in \mathcal{B}$:
+\[
+  \inner{\nabla F'(v) - \nabla F'(b)}{v - b}
+  \ge \sum_{i=1}^n w'_i m(x'_i{}^\top b) \cdot \mu (x'_i{}^\top (v - b))^2
+  = \mu (v - b)^\top W'(b) (v - b).
+\]
+By Lemma~\ref{lem:self-bound} and~\eqref{eq:nuclear-and-W}, $W'(b) \succeq W(b) - 4\ell G \succeq (h(b) - 4\ell) G \succeq (\frac{1}{8} - 4\ell) G \succeq \frac{1}{16} G$. Hence
+\begin{equation}
+\label{eq:radial-monotone}
+  \inner{\nabla F'(v)}{v - b}
+  = \inner{\nabla F'(v) - \nabla F'(b)}{v - b} + \inner{\nabla F'(b)}{v - b}
+  \ge \frac{\mu}{16}\norm{v - b}_G^2 - 12 M \sqrt{\ell}\,\norm{v - b}_G
+\end{equation}
+for all $v \in \mathcal{B}$, using~\eqref{eq:grad-neighbor} and Cauchy--Schwarz. On the boundary $\norm{v - b}_G = (4\sqrt{\ell})^{-1}$, the right-hand side of~\eqref{eq:radial-monotone} is strictly positive because
+\[
+  \frac{\mu}{16} \cdot \frac{1}{4\sqrt{\ell}} > 12 M \sqrt{\ell}
+  \iff \frac{768 M \ell}{\mu} < 1,
+\]
+which holds by~\eqref{eq:public-checks} ($M\ell/\mu \le kM\ell/\mu \le 1/4096$). Since $F'$ is convex, its directional derivative along any ray from $b$ is nondecreasing; hence if $b'$ lay outside $\mathcal{B}$, the point $v$ where the segment $[b, b']$ crosses $\partial\mathcal{B}$ would satisfy $\inner{\nabla F'(v)}{v - b} \le 0$, a contradiction. Therefore $b' \in \mathcal{B}$. Evaluating~\eqref{eq:radial-monotone} at $v = b'$ (where $\nabla F'(b') = 0$) gives
+\[
+  \norm{b' - b}_G \le \frac{16 \cdot 12 M \sqrt{\ell}}{\mu} = \frac{192 M \sqrt{\ell}}{\mu}.
+\]
+For the approximate minimizers, $G \preceq (1 - 2\ell)^{-1} G' \preceq 2 G'$ implies $\norm{\bar{b}' - b'}_G \le \sqrt{2}\norm{\bar{b}' - b'}_{G'} \le \sqrt{2}\,n^{-2}$. By the triangle inequality and $n^{-2} \le \sqrt{\ell} \le M\sqrt{\ell}/\mu$,
+\[
+  \norm{\bar{b}' - \bar{b}}_G \le \norm{b' - b}_G + (1 + \sqrt{2}) n^{-2} \le \frac{192 M \sqrt{\ell}}{\mu} + 3 n^{-2} \le \frac{200 M \sqrt{\ell}}{\mu}.
+\]
+For the approximate certificates, combining~\eqref{eq:single-h-bounds} on both $D$ and $D'$ with $|h'(b') - h(b')| \le 8\ell$ (Lemma~\ref{lem:gram-stability}) gives
+\begin{align*}
+  |\bar{h}' - \bar{h}|
+  &\le |\bar{h}' - h'(b')| + |h'(b') - h(b')| + |h(b') - h(b)| + |h(b) - \bar{h}| \\
+  &\le 5\ell + 8\ell + 4\sqrt{\ell}\,\norm{b' - b}_G + 5\ell \\
+  &\le 18\ell + \frac{768 M \ell}{\mu} \le \frac{1024 M \ell}{\mu},
+\end{align*}
+since $M/\mu \ge 1$. This proves~\eqref{eq:fit-stability}.
+
+Finally, we check global sensitivity $|s - s'| \le 1$ across all cases:
+\begin{itemize}
+  \item If $q = k$ (so $s = 0$), Lemma~\ref{lem:peel-shift} gives $s'_1 \le s_1 + 1 = 1$, hence $0 \le s' \le s'_1 \le 1$. By symmetry the same holds if $q' = k$.
+  \item If $q, q' < k$ and both $\bar{h} \le 1/6$ and $\bar{h}' \le 1/6$, then $s = s' = 0$.
+  \item If $q, q' < k$ and at least one of $\bar{h}, \bar{h}'$ exceeds $1/6$, orient the argument from that side. By~\eqref{eq:fit-stability}, $|\bar{h}' - \bar{h}| \le 1024 M \ell/\mu$, so the rescaled positive part $(\bar{h} - 1/6)_+ / (1024 M\ell/\mu)$ changes by at most $1$. Since $s_1$ also changes by at most $1$ (Lemma~\ref{lem:peel-shift}), their minimum $s$ satisfies $|s - s'| \le 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Laplace Gate and Anisotropic Gaussian Privacy}
+\label{sec:privacy-release}
+
+\begin{theorem}[Ideal-randomness worst-case privacy]
+\label{thm:privacy}
+Under the public checks~\eqref{eq:public-checks}, Algorithm~\ref{alg:glm} (with exact continuous Laplace and Gaussian draws and any deterministic approximations satisfying $\norm{\bar{b} - b}_G \le n^{-2}$ and $|\bar{h} - h(\bar{b})| \le \ell$) is $(\eps, \delta/4)$-DP on $(\R^d \times \R)^n$.
+\end{theorem}
+
+\begin{proof}
+Let $D \sim D'$ be neighboring datasets. We split into two cases depending on whether both safety scores are positive.
+
+\paragraph{Case 1: Either $s = 0$ or $s' = 0$.}
+By Lemma~\ref{lem:fit-stability}, the other score is at most $1$. For a dataset with score $0$, the output is deterministically $\botatom$. For a dataset with score $s^* \in (0, 1]$, the probability of passing the Laplace gate is
+\[
+  \Prb\!\left(s^* + \Lap(2/\eps) > 1 + \frac{2D}{\eps}\right)
+  \le \Prb\!\left(\Lap(2/\eps) > \frac{2D}{\eps}\right)
+  = \frac{1}{2} e^{-D} \le \frac{1}{2} 2^{-D} \le \frac{\delta}{32},
+\]
+since $D = \lceil \log_2(16/\delta)\rceil$. Hence the total variation distance between the two output laws is at most $\delta/32 < \delta/4$, which trivially implies $(\eps, \delta/4)$-DP in both orientations.
+
+\paragraph{Case 2: Both $s > 0$ and $s' > 0$.}
+Then $q, q' < k$, $\bar{h} > 1/6$, and $\bar{h}' > 1/6$, so~\eqref{eq:nuclear-and-W} and~\eqref{eq:fit-stability} hold in \emph{both} orientations. First, for the binary gate decision, since $|s - s'| \le 1$ and $\zeta \sim \Lap(2/\eps)$ has density $\frac{\eps}{4} e^{-\eps|z|/2}$, shifting by at most $1$ changes the density by a factor at most $e^{\eps/2}$. Thus the pass probabilities $p = \Prb(\text{pass on } D)$ and $p' = \Prb(\text{pass on } D')$ satisfy
+\begin{equation}
+\label{eq:gate-ratio}
+  p \le e^{\eps/2} p', \qquad 1 - p \le e^{\eps/2}(1 - p').
+\end{equation}
+
+Next, consider the conditional Gaussian release $P = \Ndist(\bar{b}, \tau^2 G^{-1})$ versus $P' = \Ndist(\bar{b}', \tau^2 (G')^{-1})$. Set
+\[
+  E = G^{-1/2} G' G^{-1/2} - I, \qquad u = \frac{1}{\tau} G^{1/2}(\bar{b} - \bar{b}').
+\]
+By Lemma~\ref{lem:gram-stability}, $\nuc{E} \le 4\ell$ (so $\norm{E}_{\op} \le 4\ell \le 1/1024$). By Lemma~\ref{lem:fit-stability} and $\tau = 6400 M \sqrt{\ell D}/(\mu\eps)$,
+\[
+  \norm{u} = \frac{\norm{\bar{b} - \bar{b}'}_G}{\tau} \le \frac{200 M \sqrt{\ell}/\mu}{6400 M \sqrt{\ell D}/(\mu\eps)} = \frac{\eps}{32\sqrt{D}}.
+\]
+Let $X = \bar{b} + \tau G^{-1/2} Z \sim P$ with $Z \sim \Ndist(0, I_d)$. Since $G^{1/2}(\bar{b} - \bar{b}')/\tau = u$ and $(X - \bar{b}')^\top G' (X - \bar{b}') / \tau^2 = (Z + u)^\top (I + E) (Z + u)$, the exact log-density ratio $\Lambda(X) = \log \frac{dP}{dP'}(X)$ is
+\begin{equation}
+\label{eq:log-density-ratio}
+  \Lambda(X) = -\frac{1}{2}\log\det(I + E) + \frac{1}{2} Z^\top E Z + Z^\top(I + E) u + \frac{1}{2} u^\top(I + E) u.
+\end{equation}
+We bound each of the four terms in absolute value:
+\begin{enumerate}
+  \item \textbf{Log-determinant term:} Let $\lambda_1, \dots, \lambda_d$ be the eigenvalues of $E$. Since $|\lambda_j| \le 4\ell \le 1/2$ and $|\log(1+t)| \le 2|t|$ for $|t| \le 1/2$,
+  \[
+    \left|-\frac{1}{2}\log\det(I + E)\right| \le \frac{1}{2}\sum_{j=1}^d |\log(1 + \lambda_j)| \le \sum_{j=1}^d |\lambda_j| = \nuc{E} \le 4\ell.
+  \]
+  \item \textbf{Quadratic term via nuclear-norm MGF:} If $E = 0$, then $\frac{1}{2} Z^\top E Z = 0$. Otherwise, in an orthonormal eigenbasis of $E$, $Z^\top E Z = \sum_{j=1}^d \lambda_j \tilde{Z}_j^2$ where $\tilde{Z}_j \stackrel{\text{i.i.d.}}{\sim} \Ndist(0,1)$ by rotational invariance. Writing $p_j = |\lambda_j| / \nuc{E}$ (which sum to $1$), we have $|Z^\top E Z| \le \nuc{E} \sum_{j=1}^d p_j \tilde{Z}_j^2 \le 4\ell W$ where $W = \sum_{j=1}^d p_j \tilde{Z}_j^2$. By convexity of $t \mapsto e^{t/4}$,
+  \[
+    \E[e^{W/4}] \le \sum_{j=1}^d p_j\, \E[e^{\tilde{Z}_j^2/4}] = (1 - 2 \cdot \tfrac{1}{4})^{-1/2} = \sqrt{2}.
+  \]
+  By Markov's inequality, $\Prb(W > 4D) \le \sqrt{2}\, e^{-D}$. Thus $\frac{1}{2}|Z^\top E Z| \le 8 D \ell$ except with probability at most $\sqrt{2}\, e^{-D}$.
+  \item \textbf{Linear term:} $Z^\top(I + E) u \sim \Ndist(0, \norm{(I+E)u}^2)$ has standard deviation $\sigma_{\mathrm{lin}} \le (1 + 4\ell)\norm{u} \le 2\norm{u}$. By the Gaussian tail bound at $2\sqrt{D}\,\sigma_{\mathrm{lin}}$,
+  \[
+    \left|Z^\top(I+E)u\right| \le 2\sqrt{D} \cdot 2\norm{u} \le 4\sqrt{D}\cdot \frac{\eps}{32\sqrt{D}} = \frac{\eps}{8}
+  \]
+  except with probability at most $2 e^{-2D}$.
+  \item \textbf{Mean-shift quadratic term:} Since $\norm{I+E}_{\op} \le 2$,
+  \[
+    \frac{1}{2} u^\top (I+E) u \le \norm{u}^2 \le \frac{\eps^2}{1024 D}.
+  \]
+\end{enumerate}
+Summing the four bounds and using $k \ge 4D/\eps$ and $k\ell \le 1/4096$ (which implies $D\ell \le \eps/16384$ and $\ell \le \eps/16384$), we obtain off an event $\mathcal{E}_{\mathrm{bad}}$ of probability at most $\sqrt{2}\,e^{-D} + 2 e^{-2D}$:
+\[
+  \Lambda(X) \le (4 + 8D)\ell + \frac{\eps}{8} + \frac{\eps^2}{1024 D} < \frac{\eps}{2}.
+\]
+Because $0 < \delta < 1 \implies D \ge 5$, the exceptional mass satisfies
+\[
+  \Prb_P(\mathcal{E}_{\mathrm{bad}}) \le \sqrt{2}\,e^{-D} + 2 e^{-2D} \le (\sqrt{2} + 2 e^{-5}) 2^{-D} \le (\sqrt{2} + 2 e^{-5})\frac{\delta}{16} < \frac{\delta}{4}.
+\]
+Integrating $dP \le e^{\eps/2} dP'$ over $E \setminus \mathcal{E}_{\mathrm{bad}}$ gives $P(E) \le e^{\eps/2} P'(E) + \delta/4$ for every measurable $E \subseteq \R^d$.
+
+Finally, combine the gate and the conditional release for any measurable $A \subseteq \R^d \cup \{\botatom\}$. Write $A_0 = A \cap \R^d$ and $a_\bot = \Ind_{\{\botatom \in A\}}$. Multiplying $P(A_0) \le e^{\eps/2} P'(A_0) + \delta/4$ by $p \in [0, 1]$ \emph{before} applying~\eqref{eq:gate-ratio} yields
+\begin{align*}
+  \Prb(\mathcal{M}(D) \in A)
+  &= p\, P(A_0) + (1 - p)\, a_\bot \\
+  &\le p\left(e^{\eps/2} P'(A_0) + \frac{\delta}{4}\right) + (1 - p)\, a_\bot \\
+  &\le e^{\eps} p'\, P'(A_0) + e^{\eps/2}(1 - p')\, a_\bot + \frac{\delta}{4}
+  \le e^\eps \Prb(\mathcal{M}(D') \in A) + \frac{\delta}{4}.
+\end{align*}
+Symmetry of the assumptions establishes the reverse inequality as well.
+\end{proof}
+
+\section{Accuracy and Sample Complexity}
+\label{sec:accuracy}
+
+We now prove the utility half of Theorem~\ref{thm:main} under the statistical model~\ref{ass:design}--\ref{ass:curvature} and~\eqref{eq:M-clean}. Recall $z_i = \Sigma^{-1/2} x_i$ and $t_{*i} = x_i^\top \theta_*$.
+
+\paragraph{Covering nets.}
+Recall that for any $\eta \in (0, 1)$, the Euclidean unit sphere $S^{d-1}$ admits an $\eta$-net $\mathcal{N}_\eta$ of size $|\mathcal{N}_\eta| \le (1 + 2/\eta)^d$ (take a maximal $\eta$-separated subset; disjoint balls of radius $\eta/2$ centered at net points lie inside the ball of radius $1 + \eta/2$). For any vector $v \in \R^d$, $\norm{v} \le (1-\eta)^{-1} \max_{u \in \mathcal{N}_\eta} |u^\top v|$; for any symmetric matrix $A$, $\norm{A}_{\op} \le (1 - 2\eta)^{-1} \max_{u \in \mathcal{N}_\eta} |u^\top A u|$ (since $|u^\top A u - \tilde{u}^\top A \tilde{u}| \le (\norm{u} + \norm{\tilde{u}})\norm{u - \tilde{u}}\norm{A}_{\op} \le 2\eta\norm{A}_{\op}$). We use $\eta = 1/2$ ($|\mathcal{N}_{1/2}| \le 5^d$, factor $2$) for vectors and $\eta = 1/4$ ($|\mathcal{N}_{1/4}| \le 9^d$, factor $2$) for symmetric matrices.
+
+\begin{lemma}[Full and window empirical Gram concentration]
+\label{lem:gram-conc}
+Under~\ref{ass:design},~\ref{ass:curvature}, and~\eqref{eq:public-checks}, with probability at least $1 - \beta/16$,
+\begin{equation}
+\label{eq:good-gram}
+  \frac{3}{4} I \preceq \frac{1}{n} \sum_{i=1}^n z_i z_i^\top \preceq \frac{5}{4} I,
+  \qquad\text{and}\qquad
+  \frac{1}{n} \sum_{i : |t_{*i}| \le B} z_i z_i^\top \succeq \frac{1}{2} I.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix any unit vector $u \in S^{d-1}$ and set $T = (u^\top z)^2$. Integrating the sub-Gaussian tail $\Prb(T > s) \le 2 e^{-s/(2K^2)}$ yields, for every integer $p \ge 1$,
+\[
+  \E[T^p] = \int_0^\infty p s^{p-1} \Prb(T > s)\,ds \le 2 p (2K^2)^p \Gamma(p) = 2(2K^2)^p p!.
+\]
+The same bound holds for $Y = T \cdot \Ind_E$ for any event $E$ (in particular $E = \Omega$ or $E = \{|t_*| \le B\}$). By convexity of $|\cdot|^p$, $\E[|Y - \E Y|^p] \le 2^p \E[Y^p] \le 2(4K^2)^p p!$. Expanding the exponential series from degree $2$ onward, for $|\lambda| \le (8K^2)^{-1}$,
+\[
+  \E[e^{\lambda(Y - \E Y)}] \le 1 + \sum_{p=2}^\infty \frac{|\lambda|^p \cdot 2(4K^2)^p p!}{p!}
+  = 1 + \frac{32 K^4 \lambda^2}{1 - 4K^2|\lambda|}
+  \le 1 + 64 K^4 \lambda^2 \le e^{64 K^4 \lambda^2}.
+\]
+Applying Markov's inequality to $\frac{1}{n}\sum_{i=1}^n (Y_i - \E Y_i)$ at $\lambda = \pm (1024 K^4)^{-1}$ bounds $\Prb(|\frac{1}{n}\sum_i(Y_i - \E Y_i)| > 1/8)$ by $2 e^{-n/(16384 K^4)}$.
+
+For the windowed population matrix $M_B = \E[z z^\top \Ind_{\{|t_*| \le B\}}]$, Cauchy--Schwarz, $\E[T^2] \le 16 K^4$, and~\ref{ass:curvature} give
+\[
+  u^\top (I - M_B) u = \E[T \Ind_{\{|t_*| > B\}}] \le \sqrt{\E[T^2]\,\Prb(|t_*| > B)} \le \sqrt{\frac{16 K^4}{256 K^4}} = \frac{1}{4},
+\]
+so $M_B \succeq \frac{3}{4} I$. Taking a union bound over the two centered empirical matrices and a $1/4$-net $\mathcal{N}_{1/4}$ ($|\mathcal{N}_{1/4}| \le 9^d$) bounds the failure probability by
+\[
+  4 \cdot 9^d \exp\!\left(-\frac{n}{16384 K^4}\right) \le 4 e^{d\log 9 - V} \le 4 e^{-H} \le \frac{\beta}{16},
+\]
+since $n \ge 16384 K^4 V$ by~\eqref{eq:public-checks}, $V = 3d + H$, and $\log 9 < 3$. Off this event, operator-norm deviations are at most $2 \cdot (1/8) = 1/4$, yielding~\eqref{eq:good-gram}.
+\end{proof}
+
+\begin{lemma}[Uniform small-subset spectral bound]
+\label{lem:subset-conc}
+Under~\ref{ass:design} and~\eqref{eq:public-checks}, with probability at least $1 - \beta/16$, every subset $I_0 \subseteq \{1, \dots, n\}$ of cardinality $|I_0| \le q_0 n$ satisfies
+\begin{equation}
+\label{eq:subset-bound}
+  \frac{1}{n} \sum_{i \in I_0} z_i z_i^\top \preceq \frac{1}{8} I.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For any fixed unit vector $u$, integrating the tail of $T = (u^\top z)^2$ gives
+\[
+  \E\!\left[e^{T/(4K^2)}\right] = 1 + \frac{1}{4K^2}\int_0^\infty e^{s/(4K^2)} \Prb(T > s)\,ds
+  \le 1 + \frac{1}{2K^2}\int_0^\infty e^{-s/(4K^2)}\,ds = 3.
+\]
+For any fixed subset $I_0$ with $|I_0| \le q_0 n$, Markov's inequality at $\lambda = (4K^2)^{-1}$ gives
+\[
+  \Prb\!\left(\sum_{i \in I_0} (u^\top z_i)^2 > \frac{n}{16}\right) \le 3^{q_0 n} e^{-n/(64 K^2)}.
+\]
+The number of subsets of $\{1, \dots, n\}$ of size at most $q_0 n$ is bounded by
+\[
+  \sum_{j=0}^{\lfloor q_0 n \rfloor} \binom{n}{j} \le q_0^{-q_0 n} \sum_{j=0}^n \binom{n}{j} q_0^j = q_0^{-q_0 n}(1 + q_0)^n \le \left(\frac{e}{q_0}\right)^{q_0 n}.
+\]
+Because $q_0 = (65536 K^4)^{-1}$ and $\log K \le K^2$, we have
+\[
+  q_0 \log\!\left(\frac{3e}{q_0}\right) = \frac{\log(3e \cdot 65536) + 4\log K}{65536 K^4} \le \frac{13 + 4K^2}{65536 K^4} \le \frac{1}{128 K^2}.
+\]
+Taking a union bound over all such subsets and a $1/4$-net $\mathcal{N}_{1/4}$ yields failure probability at most
+\[
+  9^d \exp\!\left(q_0 n \log\!\left(\frac{3e}{q_0}\right) - \frac{n}{64 K^2}\right)
+  \le 9^d \exp\!\left(-\frac{n}{128 K^2}\right)
+  \le e^{3d - V} \le e^{-H} \le \frac{\beta}{16}.
+\]
+Off this event, the $1/4$-net factor of $2$ gives $\frac{1}{n}\sum_{i \in I_0} z_i z_i^\top \preceq \frac{1}{8} I$ simultaneously for all $|I_0| \le q_0 n$.
+\end{proof}
+
+\begin{lemma}[Full retention and unclipped gradient bound]
+\label{lem:retention-grad}
+Under~\ref{ass:design}--\ref{ass:response},~\eqref{eq:M-clean}, and~\eqref{eq:public-checks}, with probability at least $1 - 3\beta/16$ jointly with~\eqref{eq:good-gram}:
+\begin{enumerate}
+  \item $\max_{1 \le i \le n} \norm{z_i} \le 2K\sqrt{2U}$, all leverage filters retain all $n$ rows ($S_0 = \dots = S_{2k} = \{1, \dots, n\}$), $q = 0$, $s_1 = k/2$, $w_i \equiv 1$, and $G = \sum_{i=1}^n x_i x_i^\top$.
+  \item The empirical objective gradient at $\theta_*$ satisfies $\norm{n^{-1}\Sigma^{-1/2}\nabla F(\theta_*)} \le a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each $i \in \{1, \dots, n\}$, taking a union bound over a $1/2$-net $\mathcal{N}_{1/2}$ of size $|\mathcal{N}_{1/2}| \le 5^d$ shows that $\max_{u \in \mathcal{N}_{1/2}} |u^\top z_i| \le K\sqrt{2U}$ except with probability at most $2 \cdot 5^d e^{-U}$. Unioning over $i \in [n]$ gives failure probability at most
+\[
+  2 n 5^d e^{-U} = 2 n 5^d e^{-3d - J} \le 2 n e^{-J} \le \frac{\beta}{16},
+\]
+since $\log 5 < 3$ and $J = \lceil \log_2(64n/\beta) \rceil$. Off this event, $\max_i \norm{z_i} \le 2K\sqrt{2U}$. On the event~\eqref{eq:good-gram}, $G_{\mathrm{all}} = \sum_{i=1}^n x_i x_i^\top \succeq \frac{3}{4} n \Sigma$, so every row's leverage in $G_{\mathrm{all}}$ satisfies
+\[
+  x_i^\top G_{\mathrm{all}}^{-1} x_i \le \frac{4}{3n} \norm{z_i}^2 \le \frac{4}{3n} \cdot 8 K^2 U = \frac{32 K^2 U}{3n} = \frac{\ell}{12} < \frac{\ell}{8} = t_0.
+\]
+Hence every filter $S_j$ ($0 \le j \le 2k$) retains all $n$ rows, giving $q = 0$, $s_1 = k/2$, $w_i = 1$, and $G = \sum_{i=1}^n x_i x_i^\top$.
+
+For the gradient at $\theta_*$, consider first the \emph{unclipped} score noise $g_{\mathrm{noise}} = -n^{-1}\sum_{i=1}^n z_i \xi_i$, conditioned on covariates satisfying~\eqref{eq:good-gram} (note that we do \emph{not} condition on the response-clipping event~\eqref{eq:M-clean}). For any unit vector $u$, conditional independence and~\ref{ass:response} give
+\[
+  \E\!\left[\exp(s\, u^\top g_{\mathrm{noise}}) \mid x_1, \dots, x_n\right]
+  \le \exp\!\left(\frac{s^2}{2n^2} \sum_{i=1}^n (u^\top z_i)^2\right)
+  \le \exp\!\left(\frac{5 s^2}{8n}\right),
+\]
+using~\eqref{eq:good-gram}. Optimizing $s$ gives $\Prb(|u^\top g_{\mathrm{noise}}| > 2\sqrt{V/n} \mid x_1, \dots, x_n) \le 2 e^{-8V/5}$. A union bound over a $1/2$-net $\mathcal{N}_{1/2}$ bounds the failure probability by $2 \cdot 5^d e^{-8V/5} \le 2 e^{d\log 5 - \frac{24}{5}d - \frac{8}{5}H} \le 2 e^{-H} \le \beta/16$, off which $\norm{g_{\mathrm{noise}}} \le 4\sqrt{V/n}$.
+
+Now intersect with the clean-response event~\eqref{eq:M-clean} (failure probability $\le \beta/16$). On the intersection, $c_M(f(t_{*i})) = f(t_{*i})$ and $c_M(y_i) = y_i$ for all $i \in [n]$, so
+\[
+  n^{-1}\Sigma^{-1/2}\nabla F(\theta_*) = -\frac{1}{n}\sum_{i=1}^n z_i \xi_i + \frac{1}{n^2}\sum_{i=1}^n z_i z_i^\top \Sigma^{1/2}\theta_*.
+\]
+By~\eqref{eq:good-gram}, the ridge bias term has norm at most $\frac{5}{4n}\norm{\theta_*}_\Sigma \le \frac{2\Gamma}{n}$. Thus $\norm{n^{-1}\Sigma^{-1/2}\nabla F(\theta_*)} \le 4\sqrt{V/n} + 2\Gamma/n = a$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} (Accuracy and Sample Complexity)]
+Condition on the intersection $\mathcal{G}$ of the good events from Lemmas~\ref{lem:gram-conc},~\ref{lem:subset-conc}, and~\ref{lem:retention-grad} (total failure probability at most $\frac{1}{16}\beta + \frac{1}{16}\beta + \frac{3}{16}\beta = \frac{5}{16}\beta$).
+
+\paragraph{Step 1: Uniform local curvature and minimizer localization.}
+Consider any $v \in \R^d$ with $\norm{v - \theta_*}_\Sigma \le r_0$. Define the bad-shift index set $I_0(v) = \{i \in [n] : |x_i^\top(v - \theta_*)| > 1/4\}$. By Markov's inequality and~\eqref{eq:good-gram},
+\[
+  \frac{|I_0(v)|}{16} \le \sum_{i=1}^n \bigl(z_i^\top \Sigma^{1/2}(v - \theta_*)\bigr)^2 \le \frac{5}{4} n \norm{v - \theta_*}_\Sigma^2 \le \frac{5}{4} n r_0^2,
+\]
+so $|I_0(v)| \le 20 n r_0^2 = \frac{4}{5} q_0 n \le q_0 n$. On every index $i \notin I_0(v)$ with $|t_{*i}| \le B$, we have $|x_i^\top v| \le B + 1/4$, where the mask satisfies $m(x_i^\top v) = 1$. Therefore, by~\eqref{eq:good-gram} and~\eqref{eq:subset-bound},
+\[
+  \frac{1}{n} \Sigma^{-1/2} W(v) \Sigma^{-1/2}
+  \succeq \frac{1}{n} \sum_{i : |t_{*i}| \le B} z_i z_i^\top - \frac{1}{n} \sum_{i \in I_0(v)} z_i z_i^\top
+  \succeq \left(\frac{1}{2} - \frac{1}{8}\right) I = \frac{3}{8} I.
+\]
+Hence $W(v) \succeq \frac{3}{8} n \Sigma$ and, since $G \preceq \frac{5}{4} n \Sigma$,
+\[
+  h(v) = \inf_{u \neq 0} \frac{u^\top W(v) u}{u^\top G u} \ge \frac{3/8}{5/4} = \frac{3}{10}.
+\]
+Furthermore, for every $i \notin I_0(v)$ with $|t_{*i}| \le B$, both $x_i^\top \theta_*$ and $x_i^\top v$ lie in $[-B - 1/4, B + 1/4] \subset [-B-1, B+1]$, where $c_M \circ f = f$ has secant slope at least $\mu$. Since all remaining rows and the ridge contribute nonnegatively,
+\begin{align*}
+  \frac{1}{n}\inner{\nabla F(v)}{v - \theta_*}
+  &= \frac{1}{n}\inner{\nabla F(v) - \nabla F(\theta_*)}{v - \theta_*} + \frac{1}{n}\inner{\nabla F(\theta_*)}{v - \theta_*} \\
+  &\ge \frac{3\mu}{8}\norm{v - \theta_*}_\Sigma^2 - a \norm{v - \theta_*}_\Sigma.
+\end{align*}
+At the boundary $\norm{v - \theta_*}_\Sigma = r_0$, the right-hand side is strictly positive because $a \le \mu r_0 / 8 < 3\mu r_0 / 8$ by~\eqref{eq:public-checks}. By convexity of $F$, the unique minimizer $b$ must satisfy $\norm{b - \theta_*}_\Sigma \le r_0$, and evaluating the inequality at $v = b$ ($\nabla F(b) = 0$) gives
+\[
+  \norm{b - \theta_*}_\Sigma \le \frac{8a}{3\mu} \le \frac{3a}{\mu}.
+\]
+
+\paragraph{Step 2: Gate pass probability and noise error.}
+Since $\norm{b - \theta_*}_\Sigma \le r_0$, we have $h(b) \ge 3/10$, and~\eqref{eq:single-h-bounds} gives $\bar{h} \ge 3/10 - 5\ell \ge 7/24$. Because $7/24 - 1/6 = 1/8$ and $1024 M \ell / \mu \le 1/(4k)$ by~\eqref{eq:public-checks},
+\[
+  \frac{(\bar{h} - 1/6)_+}{1024 M\ell/\mu} \ge \frac{1/8}{1/(4k)} = \frac{k}{2} = s_1,
+\]
+so $s = k/2$. By~\eqref{eq:params}, $k \ge 2 + 4(D+H)/\eps$, hence $s - (1 + 2D/\eps) \ge 2H/\eps$. The probability that the Laplace gate fails is therefore at most
+\[
+  \Prb\!\left(\Lap(2/\eps) \le -\frac{2H}{\eps}\right) = \frac{1}{2} e^{-H} \le \frac{\beta}{128}.
+\]
+Independently, for $Z \sim \Ndist(0, I_d)$, a union bound over a $1/2$-net $\mathcal{N}_{1/2}$ yields $\norm{Z} \le 4\sqrt{V}$ except with probability at most $2 \cdot 5^d e^{-2V} \le 2 e^{-2H} \le \beta/64$. On this event and $\mathcal{G}$, since $G \succeq \frac{3}{4} n \Sigma$ implies $\norm{v}_\Sigma \le \frac{2}{\sqrt{n}}\norm{v}_G$, we have
+\[
+  \norm{\bar{b} - b}_\Sigma \le \frac{2}{\sqrt{n}} n^{-2} \le \frac{2}{n^2}, \qquad
+  \norm{\tau G^{-1/2} Z}_\Sigma \le \frac{2\tau}{\sqrt{n}}\norm{Z} \le 8\tau \sqrt{\frac{V}{n}}.
+\]
+Including an extra $1/n^2$ allowance for output discretization (Section~\ref{sec:computation}) yields~\eqref{eq:error-bound}. The total failure probability is at most $\frac{5}{16}\beta + \frac{1}{128}\beta + \frac{1}{64}\beta = \frac{43}{128}\beta$ (leaving more than $\beta/2$ slack for the finite-bit simulation error $\rho \le \beta/32$).
+
+\paragraph{Step 3: Headline sample complexity.}
+For $0 < \alpha \le 1$ and fixed $(K, \Gamma, B, \mu)$, set $L = \log(128 d / (\alpha\eps\delta\beta))$ and $n = \lceil C(d/\alpha^2 + d/(\alpha\eps)) L^3 \rceil$. Then $J = O(L + \log C)$, $U, V = O(d(L + \log C))$, $k = O(L/\eps)$, and $M = O(\sqrt{L + \log C})$ for the minimal indicated choices. Checking~\eqref{eq:public-checks} and~\eqref{eq:error-bound}:
+\begin{itemize}
+  \item $n / V = \Omega(C L^2/\alpha^2)$, easily exceeding $16384 K^4$ for large $C$;
+  \item $a = O(\sqrt{V/n} + \Gamma/n) = O(\alpha / (L\sqrt{C}))$, giving $3a/\mu \le \alpha/3$ and $a \le \mu r_0/8$;
+  \item $k M \ell / \mu = O\!\left(\frac{L}{\eps} \cdot \sqrt{L+\log C} \cdot \frac{d(L+\log C)}{C(d/(\alpha\eps))L^3}\right) = O\!\left(\frac{\alpha (L+\log C)^{3/2}}{C L^2}\right) \le \frac{1}{4096}$;
+  \item $8\tau\sqrt{V/n} = O\!\left(\frac{M \sqrt{UVD}}{\mu n \eps}\right) = O\!\left(\frac{\alpha (L+\log C)^{3/2}}{C L^{5/2}}\right) \le \frac{\alpha}{3}$.
+\end{itemize}
+Thus a sufficiently large model-dependent $C = C(K, \Gamma, B, \mu)$ satisfies all checks and achieves $\norm{\widehat{\theta} - \theta_*}_\Sigma \le \alpha$.
+\end{proof}
+
+\section{Polynomial-Time Computation and Finite-Bit Implementation}
+\label{sec:computation}
+
+A central concern in differential privacy is distinguishing an exact-real mathematical mechanism from a genuinely private polynomial-time Turing machine. We first analyze the exact-real arithmetic algorithm (which is strictly affine-equivariant) and then give a complete finite-bit Turing implementation that avoids floating-point privacy leakage.
+
+\subsection{Exact-Real Arithmetic Model and Affine Equivariance}
+\label{sec:exact-real}
+
+Assume the link $f$ can be evaluated efficiently (as for logistic regression). In Step~2, each of the $2k + 1$ thresholds ($k < n$) removes at least one row per iteration, requiring at most $n + 1$ matrix factorizations per threshold.
+
+For Step~4 (when $q < k$, so $G \succ 0$), define the preconditioned gradient update
+\begin{equation}
+\label{eq:solver-step}
+  v^{(t+1)} = v^{(t)} - \frac{1}{2} G^{-1} \nabla F(v^{(t)}), \qquad v^{(0)} = 0.
+\end{equation}
+
+\begin{lemma}[Unconditional contraction and worst-case iteration complexity]
+\label{lem:solver}
+For any dataset with $G \succ 0$ and any nondecreasing $1$-Lipschitz link $f$:
+\begin{enumerate}
+  \item Every step~\eqref{eq:solver-step} contracts $G$-distance to the exact minimizer $b$ by at least $1 - \frac{1}{2n}$:
+  \[
+    \norm{\left(v - \frac{1}{2} G^{-1}\nabla F(v)\right) - b}_G \le \left(1 - \frac{1}{2n}\right)\norm{v - b}_G \qquad \forall v \in \R^d.
+  \]
+  \item The exact minimizer satisfies the unconditional worst-case bound $\norm{b}_G \le 2 M n^{3/2}$.
+  \item Running $T = \lceil 2n \log(4 M n^4) \rceil$ (or more) steps from $v^{(0)} = 0$, even with worst-case per-step $G$-norm perturbation at most $(4n^3)^{-1}$, produces $\bar{b} = v^{(T)}$ with $\norm{\bar{b} - b}_G \le n^{-2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Change coordinates to $\tilde{v} = G^{1/2} v$, $\tilde{b} = G^{1/2} b$, and $\tilde{x}_i = G^{-1/2} x_i$ (so $\sum_i w_i \tilde{x}_i \tilde{x}_i^\top = I$). For any $v \in \R^d$, write the scalar clipped-link secant slope as $s_i = \frac{c_M(f(x_i^\top v)) - c_M(f(x_i^\top b))}{x_i^\top(v - b)} \in [0, 1]$ (setting $s_i = 0$ if $x_i^\top(v - b) = 0$). Since $\nabla F(b) = 0$,
+\[
+  G^{-1/2}\nabla F(v) = G^{-1/2}(\nabla F(v) - \nabla F(b)) = H_{v,b}(\tilde{v} - \tilde{b}),
+  \qquad
+  H_{v,b} = \frac{1}{n} I + \sum_{i=1}^n w_i s_i \tilde{x}_i \tilde{x}_i^\top.
+\]
+Because $s_i \in [0, 1]$, $H_{v,b}$ is symmetric with $\frac{1}{n} I \preceq H_{v,b} \preceq \left(1 + \frac{1}{n}\right) I$. Therefore
+\[
+  \left(\frac{1}{2} - \frac{1}{2n}\right) I \preceq I - \frac{1}{2} H_{v,b} \preceq \left(1 - \frac{1}{2n}\right) I,
+\]
+so $\norm{I - \frac{1}{2} H_{v,b}}_{\op} \le 1 - \frac{1}{2n}$, proving~(1).
+
+For~(2), since $\frac{1}{n}\norm{b}_G^2 \le \inner{\nabla F(b) - \nabla F(0)}{b} = -\inner{\nabla F(0)}{b} \le \norm{\nabla F(0)}_{G^{-1}}\norm{b}_G$, we have $\norm{b}_G \le n\norm{\nabla F(0)}_{G^{-1}}$. For any scalars $c_i$, duality gives
+\begin{equation}
+\label{eq:duality-G}
+  \norm{G^{-1/2} \sum_{i=1}^n w_i c_i x_i}
+  = \sup_{\norm{u}=1} \sum_{i=1}^n w_i c_i (u^\top \tilde{x}_i)
+  \le \sup_{\norm{u}=1} \sqrt{\sum_{i=1}^n w_i c_i^2}\,\sqrt{\sum_{i=1}^n w_i (u^\top \tilde{x}_i)^2}
+  = \sqrt{\sum_{i=1}^n w_i c_i^2}.
+\end{equation}
+At $v = 0$, $|c_M(f(0)) - c_M(y_i)| \le M$ (even without using $f(0) = 0$, $|c_M(f(0)) - c_M(y_i)| \le 2M$), so $\norm{\nabla F(0)}_{G^{-1}} \le 2M\sqrt{n}$ and $\norm{b}_G \le 2 M n^{3/2}$.
+
+For~(3), unrolling the noisy contraction with per-step error $e_t \le (4n^3)^{-1}$ gives
+\begin{align*}
+  \norm{v^{(T)} - b}_G
+  &\le \left(1 - \frac{1}{2n}\right)^T \norm{b}_G + \sum_{t=0}^{T-1}\left(1 - \frac{1}{2n}\right)^t \frac{1}{4n^3} \\
+  &\le e^{-T/(2n)} \cdot 2Mn^{3/2} + 2n \cdot \frac{1}{4n^3}
+  \le \frac{1}{2n^{5/2}} + \frac{1}{2n^2} \le \frac{1}{n^2}. \qedhere
+\end{align*}
+\end{proof}
+
+In Step~5, $\bar{h}$ is computed to additive error $\ell$ by $\lceil \log_2(1/\ell) \rceil$ steps of bisection on $[0, 1]$, each testing $W(\bar{b}) - t G \succeq 0$. Thus the exact-real mechanism uses polynomially many arithmetic operations in $(n, d, \log(M/\ell))$---independently of $\kappa(G)$ and with no search of unknown convergence on bad data.
+
+\begin{proposition}[Exact affine equivariance]
+\label{prop:equivariance}
+In the exact-real model with the fixed-iteration solver~\eqref{eq:solver-step} and exact $h(\bar{b})$ (or any affine-invariant bisection), for every invertible $A \in \mathrm{GL}(d, \R)$, transforming the input dataset via $x_i \mapsto A x_i$ pushes forward the entire output distribution on $\R^d \cup \{\botatom\}$ by $\theta \mapsto A^{-\top}\theta$ (fixing $\botatom$).
+\end{proposition}
+
+\begin{proof}
+Under $x_i \mapsto A x_i$, every subset Gram transforms as $G_S \mapsto A G_S A^\top$, leaving all leverages $x_i^\top G_S^{-1} x_i$, filtered sets $S_j$, $q$, $s_1$, weights $w_i$, and $G \mapsto A G A^\top$ invariant/congruent. By induction on $t$, $v^{(t)} \mapsto A^{-\top} v^{(t)}$ preserves every predictor $x_i^\top v^{(t)}$ and transforms $\nabla F(v) \mapsto A \nabla F(v)$, hence $G^{-1}\nabla F(v) \mapsto A^{-\top} G^{-1} \nabla F(v)$. Thus $\bar{b} \mapsto A^{-\top}\bar{b}$, $W(\bar{b}) \mapsto A W(\bar{b}) A^\top$, $h(\bar{b})$ and $s$ are invariant, and $A^{-\top}(\bar{b} + \tau G^{-1/2} Z)$ has covariance $\tau^2 A^{-\top} G^{-1} A^{-1} = \tau^2 (A G A^\top)^{-1}$, which matches the output Gaussian law by orthogonal invariance of $Z \sim \Ndist(0, I_d)$.
+\end{proof}
+
+\subsection{Finite-Bit Turing Implementation}
+\label{sec:finite-bit}
+
+Naive floating-point implementations can violate differential privacy, especially near the leverage-peeling and PSD-testing boundaries. We therefore specify an explicit polynomial-time Turing implementation that is provably $(\eps,\delta)$-DP on all encoded inputs.
+
+\paragraph{Input encoding and exact rational linear algebra.}
+Assume rational inputs $(x_i, y_i) \in \Q^d \times \Q$ and rational public parameters with polynomial bit descriptions, including a public bound $2^b$ on the coordinate magnitudes of encoded features ($\norm{x_i}_\infty \le 2^b$), valid rational bounds for model constants, and a polynomial-time absolute-precision oracle for $f$ on rationals. (Public checks with radicals in~\eqref{eq:public-checks} are performed exactly by squaring with sign checks; replace $T$ by $2n\lceil\log_2(4Mn^4)\rceil$.)
+
+All thresholds $t_j$, weights $w_i$, and Gram matrices $G_S, G$ are rational. Exact Gaussian elimination / Schur complements run in polynomial bit length by clearing denominators and expressing every intermediate pivot and Schur complement as a ratio of integer minors (whose bit lengths are polynomial by Hadamard's/determinant expansion bounds). Exact rational PSD testing for $W(\bar{b}) - t G \succeq 0$ proceeds by exact elimination on positive diagonal pivots: reject if any diagonal entry is negative, or if a diagonal entry is zero while another entry in its row is nonzero (violating PSD via the $2 \times 2$ principal minor); drop any all-zero row/column. This handles equality and rank deficiency without rounding error.
+
+\paragraph{Polynomial-bit solver iterates.}
+At each step of~\eqref{eq:solver-step}, evaluate $c_M(f(x_i^\top v^{(t)}))$ and $c_M(y_i)$ to absolute error at most $(16 n^4)^{-1}$ each. By~\eqref{eq:duality-G}, the induced $G$-norm error in $\frac{1}{2} G^{-1}\nabla F(v^{(t)})$ is at most $\sqrt{n}/(16 n^4)$. Round each coordinate of the updated vector to a rational multiple with absolute error at most $(16 n^4 d\, 2^b)^{-1}$; since $|x_i^\top \Delta| \le d\, 2^b \norm{\Delta}_\infty \le (16 n^4)^{-1}$ on every row, this adds $G$-norm error at most $\sqrt{n}/(16 n^4)$, keeping total per-step $G$-error at most $\sqrt{n}/(8n^4) \le (4n^3)^{-1}$ (Lemma~\ref{lem:solver}). Because the iterates stay bounded in $G$-norm by the contraction bound and $G^{-1}$ has polynomial bit length, all intermediate rationals maintain polynomial bit length. For logistic regression ($f(t) = (1+e^{-t})^{-1} - 1/2$), evaluating $f(t)$ to $p$ bits replaces $f(t)$ by its limit $\pm 1/2$ when $|t| > p + 3$, and otherwise evaluates $e^{-|t|}$ via its Taylor polynomial to error $2^{-p-3}$ (polynomially many terms suffice since $m! \ge (m/e)^m$) inside the stable rational formula.
+
+\paragraph{Postprocessed reference law and Gaussian range bridge.}
+To simulate a continuous Gaussian in total variation on a Turing machine, we first discretize \emph{after} the ideal mechanism (preserving privacy by postprocessing), and then approximate that discretized reference law uniformly in total variation. Let $\eta$ be the largest dyadic power of two with $\eta \le (n^2 d\, 2^b)^{-1}$. Define the reference law $\mathcal{M}_{\mathrm{ref}}(D)$ by taking the output of the ideal mechanism (using the exact same deterministic finite-bit $\bar{b}, \bar{h}$) and, when it is not $\botatom$, independently stochastically rounding each coordinate $x \in \R$ to its adjacent mesh points $\eta \lfloor x/\eta \rfloor$ and $\eta (\lfloor x/\eta \rfloor + 1)$ with probabilities preserving expectation. By postprocessing, $\mathcal{M}_{\mathrm{ref}}$ is $(\eps, \delta/4)$-DP, and on any encoded vector $x \in [-2^b, 2^b]^d$, the rounding displacement $\Delta$ satisfies $|x^\top \Delta| \le d\, 2^b \eta \le n^{-2}$, adding at most $n^{-2}$ to prediction error.
+
+\begin{remark}[Bridging continuous Gaussians to {$[-2^b, 2^b]^d$}]
+\label{rem:gaussian-range}
+The finite-bit utility bound applies directly to the encoded distribution supported on $[-2^b, 2^b]^d$ (no implicit quantization of an arbitrary continuous experiment is hidden). For an unbounded Gaussian feature distribution $x \sim \Ndist(0, \Sigma)$ with $\norm{\Sigma}_{\op} \le 2^{2b_0}$, a standard Gaussian tail bound and union bound over all $nd$ coordinates show that choosing $b = b_0 + O(\log(nd/\beta))$ ensures that truncating to $[-2^b, 2^b]^d$ leaves all $n$ samples unchanged with probability at least $1 - \beta$. The public encoding bound $2^b$ sets arithmetic and output precision only; it never enters the sample complexity or replaces a lower eigenvalue bound on $\Sigma$.
+\end{remark}
+
+\paragraph{Uniform-TV discrete simulation.}
+Set $\rho = \min(\beta, \delta)/32$. We simulate $\mathcal{M}_{\mathrm{ref}}(D)$ within total variation $\rho$ on \emph{every} input $D$ as follows:
+\begin{enumerate}
+  \item \textbf{Binary Laplace gate (TV budget $\rho/4$):} The pass probability $p(s)$ is a piecewise exponential of a rational. Approximate $p(s)$ to additive error $\rho/8$ (replacing exponentials below $\rho/16$ by $0$) and sample a Bernoulli coin to additional error $\rho/8$ using dyadic random bits.
+  \item \textbf{Rational $LDL^\top$ and tail clipping (TV budget $\rho/8$):} Since $\tau^2 G^{-1}$ is rational SPD, compute its exact rational unit-triangular factorization $\tau^2 G^{-1} = L \operatorname{diag}(d_1, \dots, d_d) L^\top$ with $d_j > 0$, so $C = L \operatorname{diag}(\sqrt{d_1}, \dots, \sqrt{d_d})$ satisfies $C C^\top = \tau^2 G^{-1}$. Set the polynomial-bit entry bound $F_0 = 1 + \tau^2 \tr(G^{-1}) \ge 1$ (since $|C_{ij}| \le \norm{C}_F = \sqrt{\tau^2 \tr(G^{-1})} \le F_0$). Choose integer $R = \lceil \log_2(32d/\rho) \rceil + 2$ and a dyadic power of two $h_0$ within a factor $2$ of $\min\!\left(1, \frac{\rho \eta}{16 d^2 (F_0 + R + 1)}\right)$. Approximate every entry of $C$ to error $h_0$ by bisection on $\sqrt{d_j}$. Couple each $Z_j \sim \Ndist(0, 1)$ to its floor on the mesh $h_0 \mathbb{Z}$ clipped to $[-R, R]$. The clipping event $\norm{Z}_\infty > R$ has probability at most $2d e^{-R^2/2} \le \rho/8$.
+  \item \textbf{Binary-search discrete CDF coupling (TV budget $\rho/16$):} To sample each clipped mesh normal $Z_j^{\mathrm{grid}}$, binary-search its exact CDF $F_0 < F_1 < \dots < F_K$ ($K \le 2R/h_0 + 2$) using a single uniform $U_j \in [0, 1)$. Set $e_0 = \rho/(64d)$ and approximate both $U_j$ (via dyadic bits) and every queried CDF value $F_m$ to absolute error $\eps_{\mathrm{cdf}} = e_0 / (2R/h_0 + 2)$. Crucially, even if approximations $\hat{F}_m$ are \emph{non-monotone} in the deep Gaussian tails, coupling to the exact binary search on the same continuous uniform $U_j$ can only disagree if $U_j$ lies within $2\eps_{\mathrm{cdf}}$ of at least one exact threshold $F_m$. Unioning over all $K$ thresholds and $d$ coordinates bounds the total disagreement probability by $d \cdot K \cdot 4\eps_{\mathrm{cdf}} \le 4 d e_0 = \rho/16$, while search depth and bit precision remain polynomial in $\log(R/h_0)$ and $\log(1/\rho)$.
+
+  Each interior CDF value is $\Phi(t) = \frac{1}{2} + \frac{1}{\sqrt{2\pi}}\int_0^t e^{-u^2/2}\,du$ for $t \in [-R, R]$. Integrate the Taylor polynomial of $e^{-u^2/2}$ termwise on $[-R, R]$; at degree $j$ in $u^2$, the integrand remainder is at most $(R^2/2)^{j+1}/(j+1)!$, so degree polynomial in $R$ and target precision bits suffices. For fixed-point evaluation of $\Phi$, allocate $\Theta(R^2) = \Theta(\log^2(d/\min(\beta,\delta)))$ guard bits to absorb alternating-sign cancellation near $\pm R$ (since the absolute Taylor terms sum to $e^{R^2/2}$ at the endpoints). Compute $\pi$ via Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ using the integrated geometric series, and $\sqrt{2\pi}$ by bisection.
+  \item \textbf{Pre-rounding displacement and dyadic rounding (TV budget $3\rho/16$):} Off the clipping and CDF-disagreement events, each coordinate of $\bar{b} + \hat{C} Z^{\mathrm{grid}}$ differs from $\bar{b} + C Z$ by at most $d h_0 (F_0 + R + 1) \le \frac{\rho \eta}{16 d}$. Two stochastic rounding laws at inputs $x, x' \in \R$ have total variation at most $|x - x'|/\eta$ (by linear interpolation on each mesh cell and the triangle inequality), so the $d$-coordinate product rounding laws differ in TV by at most $\rho/16$. Simulating each of the $d$ rounding Bernoullis within $\rho/(8d)$ adds TV at most $\rho/8$.
+\end{enumerate}
+
+Summing all TV budgets gives $\frac{1}{4}\rho + \frac{1}{8}\rho + \frac{1}{16}\rho + \frac{1}{16}\rho + \frac{1}{8}\rho = \frac{5}{8}\rho < \rho$. Because every step is compared against the \emph{same} public postprocessing $\mathcal{M}_{\mathrm{ref}}(D)$ (even though the internal grid $h_0$ depends on $F_0$), a TV perturbation of $\rho$ on both $D$ and $D'$ adds at most $(1 + e^\eps)\rho$ to the ideal privacy parameter $\delta/4$, giving total additive privacy parameter
+\[
+  \frac{\delta}{4} + (1 + e^\eps)\rho \le \frac{\delta}{4} + \frac{1 + e}{32}\delta < \delta,
+\]
+and adds at most $\rho \le \beta/32$ to the failure probability. All operations have fixed polynomial bit complexity in $(n, d, b, \text{input bit-lengths}, \log(1/(\beta\delta)))$, as no step ever enumerates the mesh. (As usual, the finite-bit implementation need not preserve exact affine equivariance.)
+
+\section{Matching Lower Bounds and Preconditioning Obstructions}
+\label{sec:lower-bounds}
+
+We now establish our three lower bounds: (i)~a matching logistic regression lower bound, (ii)~an information-theoretic refutation of covariance preconditioning even for arbitrary non-symmetric preconditioners with unknown scale, and (iii)~a pure-DP range and condition-number obstruction. All score arguments share the following elementary lemma.
+
+\begin{lemma}[Row-replacement score inequality]
+\label{lem:score}
+Let $\mathcal{M}$ be an $(\eps,\delta)$-DP mechanism ($0 < \eps \le 1$) taking datasets $D = (X_1, \dots, X_n)$. For a fixed index $i \in [n]$, let $Z_i = \phi(X_i, \mathcal{M}(D))$ be a real-valued statistic satisfying $|Z_i| \le L_i$ uniformly over all outputs of $\mathcal{M}$, where $L_i = L(X_i) \ge 0$ depends only on $X_i$. Let $D^{(i)}$ replace $X_i$ by an independent copy $X'_i$, and evaluate the \emph{same} function on the \emph{original} row $X_i$: $Z'_i = \phi(X_i, \mathcal{M}(D^{(i)}))$. If $\E[Z'_i] = 0$, then
+\begin{equation}
+\label{eq:score-ineq}
+  \E[Z_i] \le 2\eps\,\E[|Z'_i|] + 2\delta\,\E[L_i].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Condition on the underlying parameter, $D$, and $D^{(i)}$, so only the randomness of $\mathcal{M}$ remains; denote conditional expectations by $\E_c[\cdot]$. Write $Z_i = (Z_i)_+ - (Z_i)_-$, both bounded in $[0, L_i]$. Integrating the forward DP inequality $\Prb((Z_i)_+ > t) \le e^\eps \Prb((Z'_i)_+ > t) + \delta$ over $t \in [0, L_i]$ gives $\E_c[(Z_i)_+] \le e^\eps \E_c[(Z'_i)_+] + \delta L_i$. Integrating the reverse DP inequality $\Prb((Z'_i)_- > t) \le e^\eps \Prb((Z_i)_- > t) + \delta$ over $t \in [0, L_i]$ gives $\E_c[(Z_i)_-] \ge e^{-\eps}(\E_c[(Z'_i)_-] - \delta L_i)$. Subtracting and using $e^\eps - 1 \le 2\eps$ and $1 - e^{-\eps} \le \eps \le 2\eps$ (for $\eps \le 1$),
+\begin{align*}
+  \E_c[Z_i] - \E_c[Z'_i]
+  &\le (e^\eps - 1)\E_c[(Z'_i)_+] + (1 - e^{-\eps})\E_c[(Z'_i)_-] + (1 + e^{-\eps})\delta L_i \\
+  &\le 2\eps\,\E_c[|Z'_i|] + 2\delta L_i.
+\end{align*}
+Taking total expectations and using $\E[Z'_i] = 0$ yields~\eqref{eq:score-ineq}.
+\end{proof}
+
+\subsection{Matching Logistic Regression Lower Bound}
+\label{sec:logistic-lb}
+
+\begin{theorem}[Logistic regression lower bound]
+\label{thm:logistic-lb}
+Let $d \ge 2$, $0 < \eps \le 1$, $\delta \in [0, 1)$, and $0 < \alpha \le 1/4$. Consider isotropic Gaussian covariates $x \sim \Ndist(0, I_d)$ and Bernoulli labels $y \in \{0, 1\}$ with $\Prb(y = 1 \mid x) = (1 + e^{-x^\top \theta_*})^{-1}$. Suppose an $(\eps,\delta)$-DP estimator $\widehat{\theta}$ satisfies $\Prb(\norm{\widehat{\theta} - \theta_*} \le \alpha) \ge 3/4$ for every $\theta_*$ with $\norm{\theta_*} = R := 4\alpha$. Then
+\begin{equation}
+\label{eq:logistic-lb}
+  n \ge \max\!\left\{\frac{25(d - 1)^2}{256 R^2 d},\; \frac{5(d - 1)}{32 R(\eps + \delta\sqrt{d})}\right\}.
+\end{equation}
+In particular, when $\delta \le \eps/\sqrt{d}$, $n = \Omega(d/\alpha^2 + d/(\alpha\eps))$. The same asymptotic lower bound holds for achieving small root excess logistic loss.
+\end{theorem}
+
+\begin{proof}
+Draw $v \sim \operatorname{Unif}(S^{d-1})$ (by normalizing a standard Gaussian) and set $\theta_* = R v$. Define the postprocessed estimator $w \in \R^d$ by dividing $\widehat{\theta}$ by $R$ and radially projecting onto the unit ball ($\norm{w} \le 1$), mapping failures $\botatom$ to $0$. Because radial projection onto the closed unit ball cannot increase distance to $v \in S^{d-1}$, on the success event $\norm{\widehat{\theta} - Rv} \le \alpha = R/4$ we have $\norm{w - v} \le 1/4$, hence $v^\top w \ge 1 - \frac{1}{2}\norm{w - v}^2 \ge 3/4$. Since $v^\top w \ge -1$ always,
+\[
+  \E[v^\top w] \ge \frac{3}{4} \cdot \frac{3}{4} - \frac{1}{4} = \frac{5}{16}.
+\]
+
+For each pair $1 \le j < k \le d$, let $A = e_j e_k^\top - e_k e_j^\top$ be the coordinate skew-symmetric generator, and let $\partial_A$ denote differentiation along $v \mapsto e^{tA} v$ at $t = 0$, holding data $D$ and output $w$ fixed. By rotational invariance of the uniform prior on $S^{d-1}$, the integral of $\partial_A\bigl[(Av)^\top w \cdot p_v(D)\bigr]$ over $v$ vanishes (here $p_v(D)$ is the data density given $\theta_* = Rv$). Integrating over $D$ and the estimator kernel---which is never differentiated; differentiation under the integral sign is justified by $\norm{w} \le 1$, bounded Bernoulli derivatives, and the Gaussian envelope---and summing over all $\binom{d}{2}$ generators $A$ gives
+\[
+  0 = \sum_A \E\!\left[(A^2 v)^\top w + (Av)^\top w \cdot \partial_A \log p_v(D)\right].
+\]
+Direct entrywise evaluation gives $\sum_A A^2 = -(d - 1) I$ and $\sum_A (Av)(Av)^\top = I - vv^\top$. Since $\partial_A \log p_v(D) = \sum_{i=1}^n R(y_i - p_i) x_i^\top A v$ where $p_i = (1 + e^{-R x_i^\top v})^{-1}$, rearranging yields
+\[
+  (d - 1)\,\E[v^\top w] = \sum_{i=1}^n \E[Z_i],
+  \qquad
+  Z_i := R(y_i - p_i)\, x_i^\top (I - vv^\top) w.
+\]
+Hence $\sum_{i=1}^n \E[Z_i] \ge \frac{5}{16}(d - 1)$.
+
+For the nonprivate arm, write $\sum_i Z_i = \inner{S}{w}$ where $S = R \sum_{i=1}^n (y_i - p_i)(I - vv^\top) x_i$. Conditioned on $v$, the summands are independent and mean zero, with $\E[\norm{S}^2 \mid v] \le R^2 n \E[\norm{x_1}^2] = R^2 n d$. By Cauchy--Schwarz and $\norm{w} \le 1$, $\sum_i \E[Z_i] \le R\sqrt{nd}$, giving $n \ge \frac{25(d-1)^2}{256 R^2 d}$.
+
+For the private arm, $|Z_i| \le R\norm{x_i} =: L_i$ with $\E[L_i] \le R\sqrt{d}$. Under independent replacement of row $i$, $w'$ is independent of $(x_i, y_i)$ given $v$, so $\E[Z'_i] = 0$ and $\E[|Z'_i|] \le \sqrt{\E[(Z'_i)^2]} \le R\sqrt{\E[(x_i^\top (I - vv^\top) w')^2]} \le R$. Applying Lemma~\ref{lem:score} to each $i \in [n]$ gives
+\[
+  \frac{5}{16}(d - 1) \le \sum_{i=1}^n \E[Z_i] \le 2 n R (\eps + \delta\sqrt{d}),
+\]
+proving~\eqref{eq:logistic-lb}.
+
+Finally, to transfer to excess logistic loss $\mathcal{E}(\theta) = \mathcal{L}(\theta) - \mathcal{L}(\theta_*)$ when $\norm{\theta_*} \le 1$: for any unit direction $u$, consider the event $E = \{|x^\top \theta_*| \le 4,\; |x^\top u| \le 4\}$. By Cauchy--Schwarz, $\E[(x^\top u)^4] = 3$, and the Gaussian tail $\Prb(|x^\top u| > 4) \le 2 e^{-8}$,
+\[
+  \E[(x^\top u)^2 \Ind_E] \ge 1 - \sqrt{3}\left(\sqrt{2e^{-8}} + \sqrt{2e^{-8}}\right) = 1 - 2\sqrt{6 e^{-8}} > \frac{1}{2}.
+\]
+Along the ray $\theta_* + s u$ for $0 \le s \le 1/4$, on $E$ the logit stays in $[-5, 5]$, where $\psi'' \ge m_0 := e^{-5}/4$. Integrating twice gives $\mathcal{E}(\theta_* + s u) \ge \frac{m_0}{4} s^2$ for $s \le 1/4$, and convexity along rays yields $\mathcal{E}(\theta) \ge \frac{m_0}{4}\min(\norm{\theta - \theta_*}^2, 1/16)$ for all $\theta \in \R^d$. Hence small root excess loss implies small $\norm{\theta - \theta_*}$ up to a constant factor.
+\end{proof}
+
+\subsection{Why Covariance Preconditioning Cannot Achieve Near-Linear Samples}
+\label{sec:precond-lb}
+
+We now prove that the full-covariance preconditioning route is statistically obstructed---even if the preconditioner $T$ is allowed to be arbitrary non-symmetric, achieve only an arbitrary fixed final condition number $C \ge 1$, and leave the overall scale completely unknown.
+
+\begin{theorem}[Spiked Gaussian subspace overlap lower bounds]
+\label{thm:spiked-lb}
+Let $d \ge 2$, $1 \le r \le d/2$, $s > 1$, and $g = (s - 1)/\sqrt{s}$. Let $P$ be the orthogonal projector onto the span of $r$ i.i.d.\ $\Ndist(0, I_d)$ vectors (i.e., uniform on the Grassmannian $\mathrm{Gr}(r, d)$), and given $P$, draw $n$ i.i.d.\ samples $x_1, \dots, x_n \sim \Ndist(0, \Sigma_P)$ where $\Sigma_P = I + (s - 1) P$. Suppose an $(\eps,\delta)$-DP mechanism ($0 < \eps \le 1$) postprocessed to a rank-$r$ orthogonal projector $Q$ satisfies
+\begin{equation}
+\label{eq:overlap-success}
+  \Prb\!\left(\tr(PQ) \ge \frac{15}{16} r\right) \ge \frac{3}{4},
+\end{equation}
+where probability is over both $P$, the data, and the mechanism. Then
+\begin{equation}
+\label{eq:spiked-approx}
+  n \ge \max\!\left\{\frac{d}{25 g^2},\; \frac{d\sqrt{r}}{10 g(\eps + \delta\sqrt{d})}\right\}.
+\end{equation}
+Moreover, if the mechanism is pure $(\eps, 0)$-DP, then
+\begin{equation}
+\label{eq:spiked-pure}
+  n\eps \ge \frac{49 d r}{1024} + \log\frac{3}{4}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $a_P = \tr(PQ)$. Since $\tr(PQ) \ge 0$ always,~\eqref{eq:overlap-success} and $r/d \le 1/2$ yield
+\[
+  \E\!\left[a_P - \frac{r^2}{d}\right] \ge \frac{3}{4}\cdot\frac{15}{16} r - \frac{r}{2} = \frac{13}{64} r > \frac{r}{5}.
+\]
+
+\paragraph{Part 1: Approximate DP~\eqref{eq:spiked-approx}.}
+For each coordinate skew-symmetric generator $A = e_j e_k^\top - e_k e_j^\top$ ($j < k$), let $\partial_A$ differentiate along conjugation $P \mapsto e^{tA} P e^{-tA}$ at $t = 0$, holding data and $Q$ fixed, so $\partial_A P = [A, P] = AP - PA$. Direct entrywise computation gives $\sum_A A P A = P - \tr(P) I$ for any symmetric $P$, and expanding the double commutator $\sum_A [A, [A, P]] = \sum_A (A^2 P - 2 A P A + P A^2)$ using $\sum_A A^2 = -(d-1)I$ yields
+\[
+  \sum_A \partial_A^2 P = -2(d - 1) P - 2(P - rI) = -2d P + 2r I,
+\]
+and hence $\sum_A \partial_A^2 a_P = -2d(a_P - r^2/d)$.
+
+Applying rotational invariance of the Haar prior on $P$ to $\partial_A\bigl[(\partial_A a_P)\, p_P(D)\bigr]$ and summing over all $A$ gives
+\[
+  2d\,\E\!\left[a_P - \frac{r^2}{d}\right] = \sum_A \E\!\left[(\partial_A a_P)\, \partial_A \log p_P(D)\right].
+\]
+(Differentiation under the integral sign is justified because $Q$ is bounded and $\Sigma_P \preceq s I$ gives a uniform Gaussian envelope times a quadratic polynomial.) Since $\det(\Sigma_P) = s^r$ is constant and $\Sigma_P^{-1} = I - (1 - 1/s) P$, the per-row log-density derivative is $\partial_A \log p_P(x_i) = \frac{1}{2}(1 - 1/s)\, x_i^\top [A, P] x_i$.
+
+Because the skew generators $\{A\}$ form an orthonormal basis of $\mathfrak{so}(d)$ under the inner product $\frac{1}{2}\tr(A^\top B)$, and both factors $\partial_A a_P = \tr([A, P] Q)$ and $x_i^\top [A, P] x_i$ are linear in $A$, the sum over $A$ is invariant under any orthogonal change of basis. Choose an orthonormal basis adapted to $P = \operatorname{diag}(I_r, 0)$: write $x_i = (\sqrt{s}\, z_{1i}, z_{0i})$ where $z_{1i} \sim \Ndist(0, I_r)$ and $z_{0i} \sim \Ndist(0, I_{d-r})$ are independent, and let $Q_{01} \in \R^{(d-r) \times r}$ be the lower-left block of $Q$. Only cross-block rotations $A_{jk}$ ($j \in \text{low}, k \in \text{high}$) have nonzero commutator with $P$. Each such generator gives $\partial_{A_{jk}} a_P = 2(Q_{01})_{jk}$ and $\frac{1}{2}(1 - 1/s)\, x_i^\top [A_{jk}, P] x_i = \frac{s-1}{\sqrt{s}} z_{0i,j} z_{1i,k} = g\, z_{0i,j} z_{1i,k}$ (with matching signs). Canceling the factor of $2$ on both sides yields
+\[
+  d\,\E\!\left[a_P - \frac{r^2}{d}\right] = \sum_{i=1}^n \E[Z_i],
+  \qquad
+  Z_i := g\, z_{0i}^\top Q_{01} z_{1i}.
+\]
+Thus $\sum_{i=1}^n \E[Z_i] > dr/5$. Since $Q$ is a rank-$r$ orthogonal projector, $\Frob{Q_{01}}^2 \le \Frob{Q}^2 = r$. For the nonprivate arm, pairing $Q_{01}$ with the sum of independent mean-zero matrices $\sum_{i=1}^n z_{0i} z_{1i}^\top$ via Cauchy--Schwarz gives
+\[
+  \frac{dr}{5} < \sum_{i=1}^n \E[Z_i] \le g \sqrt{r}\,\sqrt{n r (d - r)} \le g r \sqrt{nd}
+  \implies n \ge \frac{d}{25 g^2}.
+\]
+For the private arm, $|Z_i| \le g\norm{z_{0i}}\norm{z_{1i}} =: L_i$ with $\E[L_i] \le g\sqrt{r(d-r)} \le g\sqrt{dr}$. Under independent replacement of row $i$, $Q'_{01}$ is independent of $(z_{0i}, z_{1i})$ given $P$, so $\E[Z'_i] = 0$ and $\E[(Z'_i)^2] = g^2 \E[\Frob{Q'_{01}}^2] \le g^2 r$, hence $\E[|Z'_i|] \le g\sqrt{r}$. Lemma~\ref{lem:score} gives
+\[
+  \frac{dr}{5} < \sum_{i=1}^n \E[Z_i] \le 2 n g \sqrt{r}(\eps + \delta\sqrt{d})
+  \implies n \ge \frac{d\sqrt{r}}{10 g(\eps + \delta\sqrt{d})},
+\]
+proving~\eqref{eq:spiked-approx}.
+
+\paragraph{Part 2: Pure DP~\eqref{eq:spiked-pure}.}
+Fix any deterministic rank-$r$ orthogonal projector $Q$ (independent of $P$) and set $X = a_P - r^2/d$. Applying rotational invariance of the Haar prior to $\partial_A(e^{tX}\partial_A X)$ for $t \ge 0$ and summing over all $A$ gives
+\[
+  0 = \sum_A \E\!\left[e^{tX}\!\left(t(\partial_A X)^2 + \partial_A^2 X\right)\right]
+  \implies 2d\,\E[X e^{tX}] = t\,\E\!\left[e^{tX} \sum_A (\partial_A X)^2\right].
+\]
+By the same cross-block calculation, $\sum_A (\partial_A X)^2 = 4\Frob{Q_{01}}^2 \le 4r$. Hence $\frac{d}{dt}\log \E[e^{tX}] = \frac{\E[X e^{tX}]}{\E[e^{tX}]} \le \frac{2rt}{d}$. Integrating from $0$ to $t$ yields $\E[e^{tX}] \le e^{rt^2/d}$. By Markov's inequality at $t = du/(2r)$, $\Prb_P(X \ge u) \le e^{-d u^2/(4r)}$ for all $u \ge 0$. For the overlap event $\tr(PQ) \ge \frac{15}{16} r$, since $r^2/d \le r/2$, we have $u \ge \frac{7}{16} r$, so for every fixed rank-$r$ projector $Q$,
+\[
+  \Prb_P\!\left(\tr(PQ) \ge \frac{15}{16} r\right) \le \exp\!\left(-\frac{49 d r}{1024}\right).
+\]
+Now fix any single dataset $D_0$. Every dataset $D$ is within Hamming distance $n$ of $D_0$, so iterated $(\eps, 0)$-DP gives $\Prb(\tr(P Q(D)) \ge \frac{15}{16} r \mid P, D) \le e^{n\eps} \Prb(\tr(P Q(D_0)) \ge \frac{15}{16} r \mid P)$. Integrating over $(P, D)$ and swapping the order of integration between $P$ and the independent law $Q(D_0)$ via Tonelli's theorem yields
+\[
+  \frac{3}{4} \le \Prb\!\left(\tr(P Q(D)) \ge \frac{15}{16} r\right) \le e^{n\eps} \exp\!\left(-\frac{49 d r}{1024}\right),
+\]
+which rearranges to~\eqref{eq:spiked-pure}.
+\end{proof}
+
+\begin{corollary}[Refutation of arbitrary fixed-factor preconditioners and relative covariance release]
+\label{cor:precond-lb}
+Take $r = \lfloor d/2 \rfloor$ in Theorem~\ref{thm:spiked-lb} (with deterministic tie-breaking and a fixed projector for invalid outputs).
+\begin{enumerate}
+  \item \textbf{Arbitrary non-symmetric preconditioner with unknown scale:} Suppose an $(\eps,\delta)$-DP mechanism outputs an invertible matrix $T \in \R^{d \times d}$ satisfying $\cond(T \Sigma_P T^\top) \le C$ (for a fixed $C \ge 1$) with probability at least $3/4$, even on the spiked family with input condition number only $s = 16C$. Then
+  \[
+    n \ge \max\!\left\{\frac{d}{25 g_C^2},\; \frac{d\sqrt{\lfloor d/2 \rfloor}}{10 g_C (\eps + \delta\sqrt{d})}\right\}
+    = \Omega\!\left(\frac{d^{3/2}}{\sqrt{C}\,(\eps + \delta\sqrt{d})}\right),
+    \qquad g_C = \frac{16C - 1}{4\sqrt{C}},
+  \]
+  and under pure $(\eps, 0)$-DP, $n\eps \ge \frac{49 d\lfloor d/2\rfloor}{1024} + \log(3/4) = \Omega(d^2)$ (independent of $C$!).
+  \item \textbf{Relative spectral covariance estimation:} Suppose an $(\eps,\delta)$-DP mechanism outputs $M \succ 0$ satisfying $(1 - \alpha)\Sigma_P \preceq M \preceq (1 + \alpha)\Sigma_P$ (or $\norm{M - \Sigma_P}_{\op} \le \alpha$) with probability at least $3/4$, for $0 < \alpha \le 1/16$. Then taking $s = 1 + 16\alpha$ yields $n = \Omega\!\left(\frac{d}{\alpha^2} + \frac{d^{3/2}}{\alpha(\eps + \delta\sqrt{d})}\right)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(1), if $\cond(T \Sigma_P T^\top) \le C$, then there exists an unknown scalar $\lambda > 0$ such that $\lambda I \preceq T \Sigma_P T^\top \preceq C\lambda I$. Setting $M = T^{-1} T^{-\top} \succ 0$ and $a = (C\lambda)^{-1} > 0$, conjugating by $T^{-1}$ and inverting yields
+\[
+  a \Sigma_P \preceq M \preceq a C \Sigma_P.
+\]
+Let $Q$ be a rank-$r$ orthogonal projector onto a top-$r$ eigenspace of $M$. On the $r$-dimensional range of $P$, every unit vector $v$ satisfies $v^\top M v \ge a\, v^\top \Sigma_P v = as$. By the Courant--Fischer min-max theorem, the $r$-th largest eigenvalue of $M$ is at least $as$, hence $M \succeq as Q$. Compressing $as Q \preceq M \preceq aC \Sigma_P$ to the orthogonal complement $I - P$ (where $(I - P)\Sigma_P(I - P) = I - P$) and canceling the unknown scalar $a > 0$ gives
+\[
+  (I - P) Q (I - P) \preceq \frac{C}{s}(I - P) = \frac{1}{16}(I - P).
+\]
+Because $(I - P) Q (I - P)$ has rank at most $\operatorname{rank}(Q) = r$, taking traces yields $\tr((I - P) Q) \le r/16$, and therefore $\tr(PQ) = r - \tr((I - P) Q) \ge \frac{15}{16} r$. Applying Theorem~\ref{thm:spiked-lb} proves~(1).
+
+For~(2), take $s = 1 + 16\alpha \le 2$. Then $\norm{M - \Sigma_P}_{\op} \le \alpha s \le 2\alpha$. Every top-$r$ unit eigenvector $u$ of $M$ has eigenvalue $\lambda \ge s - 2\alpha = 1 + 14\alpha$ by Weyl's inequality. Projecting $(M - \Sigma_P) u$ onto the range of $I - P$ yields
+\[
+  (\lambda - 1)\norm{(I - P) u} = \norm{(I - P)(M - \Sigma_P) u} \le 2\alpha
+  \implies \norm{(I - P) u}^2 \le \left(\frac{2\alpha}{14\alpha}\right)^2 = \frac{1}{49} < \frac{1}{16}.
+\]
+Summing over an orthonormal basis of the range of $Q$ gives $\tr((I - P) Q) \le r/49 < r/16$, so $\tr(PQ) \ge \frac{15}{16} r$. Since $g = (s-1)/\sqrt{s} \le 16\alpha$, Theorem~\ref{thm:spiked-lb} yields~(2).
+\end{proof}
+
+\subsection{Pure-DP Range and Scale Obstruction}
+\label{sec:range-lb}
+
+Finally, we record why our positive result necessarily uses approximate DP (or else must pay for the condition number/scale).
+
+\begin{proposition}[Pure-DP condition-number obstruction and approximate-DP floor]
+\label{prop:range}
+Let $d \ge 2$, $\kappa \ge 64$, and consider Gaussian logistic regression with unknown $\Sigma_v = I - (1 - 1/\kappa) vv^\top$ and $\theta_v = \sqrt{\kappa}\, v$ for $v \in S^{d-1}$ (note that $\cond(\Sigma_v) = \kappa$ and $x^\top \theta_v \sim \Ndist(0, 1)$, so all model regularity constants $K, \Gamma, B, \mu$ are fixed universal constants). Suppose an $(\eps,\delta)$-DP estimator $b$ satisfies $\Prb(\norm{b - \theta_v}_{\Sigma_v} \le 1/4) \ge 3/4$ for every $v \in S^{d-1}$. Then:
+\begin{enumerate}
+  \item Under pure $(\eps, 0)$-DP, $n\eps \ge (d - 1)\log(\sqrt{\kappa}/4) + \log(3/4)$.
+  \item Under uniform $(\eps, \delta)$-DP across all $\kappa \ge 64$, $n \ge \eps^{-1}\log\!\left(1 + \frac{3(e^\eps - 1)}{4\delta}\right)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If $\norm{b - \theta_v}_{\Sigma_v} \le 1/4$, then splitting along $v$ and $I - vv^\top$ gives $\kappa^{-1/2}|v^\top b - \sqrt{\kappa}| \le 1/4$ (so $v^\top b \ge \frac{3}{4}\sqrt{\kappa}$) and $\norm{(I - vv^\top) b} \le 1/4$. Hence $\sin\angle(b, v) \le \frac{1/4}{3\sqrt{\kappa}/4} = \frac{1}{3\sqrt{\kappa}}$, and since $v^\top b > 0$, the unit direction $b/\norm{b}$ lies within Euclidean distance $2\sin\angle(b, v) \le \frac{2}{3\sqrt{\kappa}}$ of $v$.
+
+Pack the radius-$1/2$ Euclidean ball in $\R^{d-1}$ with a maximal set of points separated by $2/\sqrt{\kappa}$; by maximality, balls of radius $2/\sqrt{\kappa}$ cover the radius-$1/2$ ball, giving at least $N \ge (\sqrt{\kappa}/4)^{d-1}$ points. Lifting each $u$ to $(u, \sqrt{1 - \norm{u}^2}) \in S^{d-1}$ cannot decrease pairwise distances, so the resulting $N$ success events $E_1, \dots, E_N$ are pairwise disjoint. Comparing each experiment to a single fixed dataset $D_0$ by $n$-step group privacy gives, for each $j \in [N]$,
+\[
+  \frac{3}{4} \le \Prb_j(E_j) \le e^{n\eps} \Prb_{D_0}(E_j) + \delta \frac{e^{n\eps} - 1}{e^\eps - 1}.
+\]
+Under pure DP ($\delta = 0$), summing over $j = 1, \dots, N$ and using $\sum_j \Prb_{D_0}(E_j) \le 1$ yields $\frac{3}{4} N \le e^{n\eps}$, proving~(1). Under approximate DP, averaging over $j = 1, \dots, N$ gives $\frac{3}{4} \le \frac{e^{n\eps}}{N} + \delta\frac{e^{n\eps} - 1}{e^\eps - 1}$; letting $\kappa \to \infty$ (hence $N \to \infty$) at fixed $n$ yields~(2). In $d = 1$, the same limiting argument applies to $x \sim \Ndist(0, 4^{-j})$, $\theta = 2^j$ with disjoint intervals $[\frac{3}{4}, \frac{5}{4}] 2^j$ (reflecting unknown \emph{scale} rather than condition number).
+\end{proof}
+
+\section{Machine-Checked Formalization in Lean~4}
+\label{sec:lean}
+
+To eliminate any possibility of overlooked edge cases, subtle sign errors, or hidden circularity in our main privacy, equivariance, and lower-bound arguments, we formalized the core mathematics of this paper in Lean~4 (version~4.37.0, commit \code{8ace68f13a4e}) inside the module \code{DPTheory.Papers.HG06\_NonlinearGLM} (\code{HG06\_NonlinearGLM.lean}, 9{,}196 lines).
+
+\paragraph{Kernel verification and axiom hygiene.}
+An independent compilation and environment sweep (without namespace filters or exemptions) verifies the following:
+\begin{itemize}
+  \item \textbf{Zero errors, zero warnings:} \code{lake env lean DPTheory/Papers/HG06\_NonlinearGLM.lean} exits with status~$0$, zero errors, and zero warnings.
+  \item \textbf{561 kernel-checked declarations:} The local environment contains exactly 561 unique declarations (444 theorems, 105 definitions, 4 inductives, 4 constructors, 4 recursors; 158 private-prefixed).
+  \item \textbf{Zero forbidden constructs or compiler helpers:} There are zero \code{sorryAx}, \code{unsafe}, \code{partial}, \code{opaque}, \code{implemented\_by}, \code{extern}, or local axiom declarations---including zero compiler-generated helpers.
+  \item \textbf{Standard axiom allowlist only:} Running \code{Lean.collectAxioms} on every single declaration confirms that all 561 declarations depend only on \{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\} (8 use no axioms, 44 use \code{propext} alone, 7 use \code{propext} and \code{Quot.sound}, and 502 use all three).
+\end{itemize}
+
+\paragraph{Headline kernel-verified theorems.}
+The Lean module proves the following components end-to-end against Mathlib's measure-theoretic probability infrastructure:
+{\emergencystretch=1.8em
+\begin{enumerate}
+  \item \textbf{Worst-case \code{ProbApproxDP} of the self-contained wrapped mechanism:} We prove that \code{RowReplaceAdj} coincides with \code{DPTheory.HammingAdj}, formalize greatest-feasible-subset peeling (\code{peelLoop\_eq\_greatestFeasible}), the exact shift identity (\code{thresh\_shift\_identity}), $|q - q'| \le 2$ (\code{filterScore\_neighbor\_diff\_le\_two}), nuclear-norm Gram stability (\code{weightedGram\_nuclearNorm\_le}), Rayleigh stability (\code{rayleighH\_neighbor\_diff\_le}), unconditional Banach-contraction existence of $b$, the self-bounding inequality (\code{self\_bounding\_gNorm\_sq}), convexity-ray trapping, and multi-dimensional Gaussian log-density-ratio concentration (\code{gaussianRelease\_epsDeltaClose}) together with the forced-zero TV transition ($\le \delta/32$). The self-contained wrapper \code{wrappedGLMMechanism} incorporates all three public checks~\eqref{eq:public-checks}, the zero-start fixed-iteration solver (\code{solverIter\_le\_inv\_n\_sq}), and exact \code{rayleighH}, discharging all approximation and budget obligations internally to establish both \code{wrappedGLMMechanism\_probApproxDP\_quarter} ($(\eps, \delta/4)$-DP) and \code{wrappedGLMMechanism\_probApproxDP} ($(\eps, \delta)$-DP) on all datasets in $(\R^d \times \R)^n$ given only \code{LinkSpec}, $\eps > 0$, and $\delta > 0$.
+  \item \textbf{Full pushforward affine equivariance:} Using orthogonal invariance of \code{stdGaussian} (\code{stdGaussian\_map\_orthogonal}), the theorem \code{wrappedGLMMechanism\_affine\_equivariant} proves exact equality of output measures on $\R^d \cup \{\botatom\}$ under $x_i \mapsto A x_i$ and $\theta \mapsto A^{-\top}\theta$ (preserving $\botatom$) for every invertible $A \in \mathrm{GL}(d, \R)$, including failed public checks and singular fallbacks.
+  \item \textbf{Deterministic-event accuracy and explicit sample calibration:} On the six-field deterministic event \code{GoodDesignEvent} (capturing~\eqref{eq:good-gram},~\eqref{eq:subset-bound}, maximum leverage, and the gradient-at-truth bound), \code{wrappedGLMMechanism\_end\_to\_end\_on\_good\_event} proves simultaneously global $(\eps, \delta/4)$-DP and conditional failure-or-error probability at most $\beta/4$ (including the unconditional chi-square tail $\Prb(\norm{Z} > 4\sqrt{V}) \le \beta/64$) at an explicit sample size \code{explicit\_sample\_size\_suffices} of order $O((d/\alpha^2 + d/(\alpha\eps)) L^2)$ for fixed $M$ without any free $L$ or uncontrolled $J(n)$.
+  \item \textbf{Non-circular preconditioning lower bounds (Eqs.~\eqref{eq:spiked-approx}--\eqref{eq:spiked-pure}):} We prove unconditionally the arbitrary non-symmetric preconditioner reduction $T \mapsto M = T^{-1}T^{-\top} \mapsto Q$ (\code{preconditioner\_to\_projector\_overlap}, \code{precondSuccess\_implies\_overlap}) and the uncentered measure-theoretic score inequality (\code{approxDP\_score\_bound\_uncentered}, Lemma~\ref{lem:score}). Quantifying over a normalized \code{ProbApproxDP} estimator at $s = 16C$, \code{preconditioner\_approxDP\_lower\_bound} derives \emph{both} arms of~\eqref{eq:spiked-approx}. For \code{ProbPureDP}, \code{preconditioner\_pureDP\_lower\_bound} applies $n$-step group privacy to one fixed dataset and uses Tonelli's theorem (\code{lintegral\_lintegral\_swap}) to insert the fixed-$Q$ overlap tail, proving~\eqref{eq:spiked-pure}.
+  \item \textbf{Non-vacuity witnesses and negative controls:} Compiled witnesses verify that the mechanism is non-vacuous and that the interfaces cannot be bypassed: \code{logistic\_link\_satisfies\_LinkSpec}, \code{large\_condition\_number\_outlier\_witness} ($\kappa = 10^6$ with an extreme outlier), \code{wrappedWitness} (explicit centered logistic dataset with global $(1, 1/8)$-DP and failure-or-error mass $\le 1/16$), \code{unnoised\_mle\_not\_probApproxDP}, \code{noGlobalPureGate} (confirming pure-DP failure across the $s=1 \to s=0$ boundary), and \code{preconditioner\_reduction\_witness} (explicit non-symmetric $T$).
+\end{enumerate}}
+
+\paragraph{Honest formalization boundary.}
+We emphasize that calling the \emph{entire} paper machine-verified would overstate the Lean artifact. Table~\ref{tab:lean-scope} explicitly separates what is unconditionally proved by the Lean kernel from the external distributional and finite-bit components that remain proved on paper only.
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paper Component} & \textbf{Kernel-Verified in Lean~4} & \textbf{Scoped as External / Paper-Only} \\
+\midrule
+Worst-case privacy (\S\ref{sec:privacy}) & Full unconditional proof of \code{ProbApproxDP} ($\delta/4$ and $\delta$) for \code{wrappedGLMMechanism} on all $(\R^d \times \R)^n$. & Exact-real arithmetic and continuous \code{gaussianReal}/Laplace gate; finite-bit discretization (\S\ref{sec:finite-bit}) is paper-only. \\
+Affine equivariance (Prop.~\ref{prop:equivariance}) & Exact pushforward measure equality on $\R^d \cup \{\botatom\}$ for all $A \in \mathrm{GL}(d,\R)$. & None (fully proved for the exact-real wrapped mechanism). \\
+Utility \& sample size (\S\ref{sec:accuracy}) & Deterministic-event accuracy, $\norm{Z}$ tail, and explicit sample size for fixed $M$ (e.g.\ logistic $M=1$) on \code{GoodDesignEvent}. & I.i.d.\ sub-Gaussian concentration ($\Prb[\text{\code{GoodDesignEvent}}] \ge 1 - 3\beta/4$), simultaneous $\sqrt{J(n)}$-scaling for unbounded $M$, and dataset-to-output measurability. \\
+Preconditioner LBs (\S\ref{sec:precond-lb}) & Non-symmetric $T \mapsto Q$ reduction, uncentered Eq.~\eqref{eq:score-ineq}, DP score integration, Tonelli group privacy, both arms of~\eqref{eq:spiked-approx} and~\eqref{eq:spiked-pure}. & DP-free orthogonal-Haar rotation Stein identity, replacement moment bounds, nonprivate Cauchy--Schwarz bound, fixed-$Q$ overlap tail (\code{SpikedGaussianScoreAssumptions}, \code{RandomProjectorOverlapTail}), and measurable tie-breaking selector. \\
+Other components & Solver contraction, $\norm{b}_G \le 2Mn^{3/2}$, non-vacuity witnesses \& negative controls. & Algorithmic PSD bisection runtime count, finite-bit Turing sampler (\S\ref{sec:finite-bit}), logistic LB (Thm.~\ref{thm:logistic-lb}), range LB (Prop.~\ref{prop:range}). \\
+\bottomrule
+\end{tabularx}
+\caption{Transparent scope boundary of the Lean~4 formalization \code{DPTheory.Papers.HG06\_NonlinearGLM} (561 kernel-checked declarations, 0 \code{sorry}s, standard axioms only).}
+\label{tab:lean-scope}
+\end{table}
+
+\section{Limitations and Open Problems}
+\label{sec:limitations}
+
+We highlight the boundaries of our theorem and the main open questions left for future work.
+
+\begin{itemize}
+  \item \textbf{Scope boundaries.} Our privacy theorem addresses central $(\eps,\delta)$-DP under fixed-size single-row replacement with fixed public parameters. Singular population support ($\operatorname{rank}(\Sigma) < d$, where the mechanism always outputs $\botatom$), add/remove adjacency, timing side channels, and adversarial sample corruptions are outside Theorem~\ref{thm:main}. Our utility guarantee is a high-probability prediction-norm bound (implying $O(\alpha^2)$ population excess risk on the same event), not an unconditional expected-risk bound.
+  \item \textbf{Link saturation and unrestricted links.} While the sample complexity is free of $\kappa(\Sigma)$ and $\norm{\theta_*}_2$, it depends polynomially on $1/\mu$. For saturating links such as logistic regression, the worst-case lower slope $\mu = e^{-(B+1)}/4$ decays exponentially in $B$ (and thus in $\Gamma = \norm{\theta_*}_\Sigma$). Unrestricted Poisson regression, which lacks a globally bounded upper link slope $L_\psi$, is not covered.
+  \item \textbf{Conservative constants.} Our explicit constants are chosen for a clean, self-contained proof rather than practicality: the second check in~\eqref{eq:public-checks} requires $n \ge V(32/(\mu r_0))^2$ (already $> 2 \times 10^{12}$ even at $d = 2, \mu = 0.1$), and the worst-case iteration count $T = \lceil 2n \log(4Mn^4) \rceil$ is correspondingly huge. Theorem~\ref{thm:main} is a theoretical polynomial-time feasibility theorem, not deployable software; tightening constants and replacing the fixed-step solver with an accelerated or Newton-like solver (while preserving the approximation contract $\norm{\bar{b} - b}_G \le n^{-2}$) is an important practical direction.
+  \item \textbf{Open problem: polynomial-time pure-DP nonlinear regression.} By Proposition~\ref{prop:range}, pure $(\eps, 0)$-DP requires an additive dependence on $\log \kappa$ (or range). While polynomial-time pure-DP mean estimation under bounded covariance is achievable via Sum-of-Squares exponential mechanisms~\cite{HKM22}, a central remaining open question is whether there exists a \emph{polynomial-time pure-DP} estimator for nonlinear GLMs (or general sub-Gaussian regression) in the bounded-range regime that achieves near-linear sample complexity $\Otilde(d/\alpha^2 + d/(\alpha\eps))$ plus the necessary logarithmic range/condition-number term, without suffering a $d^{3/2}$ covariance-preconditioning barrier or $d^2/\alpha^2$ Sum-of-Squares overhead~\cite{ABMT25}.
+  \item \textbf{Logarithmic factors, extreme confidence, and regularity dependence.} Optimizing the polylogarithmic factors in $d, 1/\alpha, 1/\eps, 1/\delta, 1/\beta$, characterizing the sharp dependence on link saturation ($\Gamma, B, \mu$), and understanding whether any computational--statistical separation (e.g., via SQ or SoS lower bounds) emerges under robustness or pure-DP constraints remain open.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{ABMT25}
+Prashanti Anderson, Ainesh Bakshi, Mahbod Majid, and Stefan Tiegel.
+\newblock Sample-Optimal Private Regression in Polynomial Time.
+\newblock \emph{arXiv preprint arXiv:2503.24321}, 2025.
+
+\bibitem{ADT25}
+Hilal Asi, John~C. Duchi, and Kunal Talwar.
+\newblock On Privately Estimating a Single Parameter.
+\newblock \emph{arXiv preprint arXiv:2503.17252}, 2025.
+
+\bibitem{BHHKLOPS24}
+Gavin Brown, Jonathan Hayase, Samuel~B. Hopkins, Weihao Kong, Xiyang Liu, Sewoong Oh, Juan~C. Perdomo, and Adam Smith.
+\newblock Insufficient Statistics Perturbation: Stable Estimators for Private Least Squares.
+\newblock \emph{arXiv preprint arXiv:2404.15409}, 2024.
+
+\bibitem{BHS23}
+Gavin Brown, Samuel~B. Hopkins, and Adam~D. Smith.
+\newblock Fast, Sample-Efficient, Affine-Invariant Private Mean and Covariance Estimation for Subgaussian Distributions.
+\newblock \emph{Proceedings of the 36th Annual Conference on Learning Theory (COLT 2023)}, arXiv:2301.12250v3, 2023.
+
+\bibitem{CWZ21}
+T.~Tony Cai, Yichen Wang, and Linjun Zhang.
+\newblock The Cost of Privacy in Generalized Linear Models: Algorithms and Minimax Lower Bounds.
+\newblock \emph{arXiv preprint arXiv:2011.03900}, 2020.
+
+\bibitem{CXZ24}
+T.~Tony Cai, Dong Xia, and Mengyue Zha.
+\newblock Optimal Differentially Private PCA and Estimation for Spiked Covariance Matrices.
+\newblock \emph{arXiv preprint arXiv:2401.03820}, 2024.
+
+\bibitem{CBZ26}
+Cao, Bi, and Zhang.
+\newblock Differentially Private Truncation of Unbounded Data via Public Second Moments.
+\newblock \emph{arXiv preprint arXiv:2602.22282}, 2026.
+
+\bibitem{CLRS25}
+Fan Chen, Jiachun Li, Alexander Rakhlin, and David Simchi-Levi.
+\newblock Beyond Covariance Matrix: The Statistical Complexity of Private Linear Regression.
+\newblock \emph{arXiv preprint arXiv:2502.13115v2}, 2025.
+
+\bibitem{DNM26}
+Tommaso d'Orsi, Gleb Novikov, and Walter McKelvie.
+\newblock Settling Pure Differentially Private Covariance Estimation.
+\newblock \emph{arXiv preprint arXiv:2612.11336}, 2026.
+
+\bibitem{DS26}
+Johanna D\"ungler and Amartya Sanyal.
+\newblock Optimal Rates for Adaptive Private $k$-PCA.
+\newblock \emph{arXiv preprint arXiv:2611.12419}, 2026.
+
+\bibitem{HKM22}
+Samuel~B. Hopkins, Gautam Kamath, and Mahbod Majid.
+\newblock Efficient Mean Estimation with Pure Differential Privacy via a Sum-of-Squares Exponential Mechanism.
+\newblock \emph{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022)}, arXiv:2111.12981, 2022.
+
+\bibitem{LKO22}
+Xiyang Liu, Weihao Kong, and Sewoong Oh.
+\newblock Differential Privacy and Robust Statistics in High Dimensions.
+\newblock \emph{Proceedings of the 35th Annual Conference on Learning Theory (COLT 2022)}, arXiv:2111.06578, 2022.
+
+\bibitem{MKFI22}
+Jason Milionis, Alkis Kalavasis, Dimitris Fotakis, and Stratis Ioannidis.
+\newblock Differentially Private Regression with Unbounded Covariates.
+\newblock \emph{Proceedings of the 25th International Conference on Artificial Intelligence and Statistics (AISTATS 2022)}, PMLR 151, arXiv:2202.11199, 2022.
+
+\bibitem{Nar23}
+Shyam Narayanan.
+\newblock Better and Simpler Lower Bounds for Differentially Private Statistical Estimation.
+\newblock \emph{arXiv preprint arXiv:2310.06289}, 2023.
+
+\bibitem{PH24}
+Victor~S. Portella and Nicholas~J.~A. Harvey.
+\newblock Lower Bounds for Private Estimation of Gaussian Covariance Matrices under All Reasonable Parameter Regimes.
+\newblock \emph{arXiv preprint arXiv:2404.17714}, 2024.
+
+\bibitem{RZW23}
+Rachel Redberg, Yuqing Zhu, and Yu-Xiang Wang.
+\newblock Generalized PTR: User-Friendly Recipes for Data-Adaptive Algorithms with Differential Privacy.
+\newblock \emph{arXiv preprint arXiv:2301.00301}, 2023.
+
+\bibitem{RAM26}
+Valentin Roth and Marco Avella~Medina.
+\newblock Simple Private Noisy SGD is Minimax-Optimal under Population Strong Convexity.
+\newblock \emph{arXiv preprint arXiv:2611.26515}, 2026.
+
+\bibitem{RGH26}
+Ittai Rubinstein, Chris Ge, and Samuel~B. Hopkins.
+\newblock Private Linear Regression via a Down-Sensitivity to Privacy Reduction.
+\newblock \emph{Proceedings of the 39th Annual Conference on Learning Theory (COLT 2026)}, PMLR 336, pp.~5662--5720, 2026.
+
+\bibitem{STW26}
+Tao Shen, Xin~T. Tong, and Wanjie Wang.
+\newblock A General Framework for Optimal Differentially Private Estimation.
+\newblock \emph{arXiv preprint arXiv:2605.03264v3}, 2026.
+
+\bibitem{STL26}
+Shenfeld, Tsfadia, and Ligett.
+\newblock Propose-Filter-Release: Scaling Noise to Typical Sensitivity via Private Filtering.
+\newblock \emph{arXiv preprint arXiv:2610.40654}, 2026.
+
+\end{thebibliography}
+
+\end{document}

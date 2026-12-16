@@ -94,7 +94,7 @@ The scratch directory was `/tmp/p07r2.gBXFcs`. The sweep output is in `sweep.log
 
 ```bash
 export PATH="$HOME/.elan/bin:$PATH"
-cd /home/mfine/.t3/scratch/2026-12-15-open-problems-in-differential-privacy-e97cb06b/lean-dp
+cd lean-dp
 lake env lean DPTheory/Papers/Paper07_StreamingPanDP.lean
 ```
 
