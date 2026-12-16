@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper09_MatrixFact.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper09_MatrixFact.lean` |
 | Module | `DPTheory.Papers.Paper09_MatrixFact` |
-| SHA-256 | `d5938302721a8908b3436eb4a7ca43b2df2b13e565ba7c017d175c4fba03433a` |
-| Line Count | 12,483 |
-| Total Local Kernel Declarations | 1,049 |
-| User-Visible Declarations | 233 (226 public, 7 private) |
+| SHA-256 | `0bce6eae10bc2d31a45d8281c165bea42cdaa95c39e452d3b286acad3234baeb` |
+| Line Count | 12,789 |
+| Total Local Kernel Declarations | 1,080 |
+| User-Visible Declarations | 242 (235 public, 7 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,11 +20,87 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 3 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Compiled Non-Vacuity Witnesses | 0 |
-| Negative-Control / Anti-Gaming Theorems | 2 |
-| Witness / Neg-Control Gate | **FLAG: MISSING WITNESSES** |
+| Headline Transitive Local Defs Included | 33 / 33 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 7 |
+| Negative-Control / Anti-Gaming Theorems | 4 |
+| Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (15)
+## 1. Key Definitions & Transitive Headline Dependencies (41)
+
+### `DPTheory.Paper09.frobNormSq` (`def`, L179)
+
+```lean
+def DPTheory.Paper09.frobNormSq :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → Matrix m n ℝ → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] A => ∑ i, ∑ j, A i j ^ 2
+```
+
+### `DPTheory.Paper09.frobNorm` (`def`, L184)
+
+```lean
+def DPTheory.Paper09.frobNorm :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → Matrix m n ℝ → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] A => √(DPTheory.Paper09.frobNormSq A)
+```
+
+### `DPTheory.Paper09.rowNormSq` (`def`, L189)
+
+```lean
+def DPTheory.Paper09.rowNormSq :
+{m : Type u_1} → {n : Type u_2} → [Fintype n] → Matrix m n ℝ → m → ℝ
+:=
+fun {m} {n} [Fintype n] A i => ∑ j, A i j ^ 2
+```
+
+### `DPTheory.Paper09.colNormSq` (`def`, L193)
+
+```lean
+def DPTheory.Paper09.colNormSq :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → Matrix m n ℝ → n → ℝ
+:=
+fun {m} {n} [Fintype m] A j => ∑ i, A i j ^ 2
+```
+
+### `DPTheory.Paper09.normTwoToInf` (`def`, L197)
+
+```lean
+def DPTheory.Paper09.normTwoToInf :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → Matrix m n ℝ → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] L =>
+  √(Finset.fold max 0 (fun i => DPTheory.Paper09.rowNormSq L i) Finset.univ)
+```
+
+### `DPTheory.Paper09.normOneToTwo` (`def`, L202)
+
+```lean
+def DPTheory.Paper09.normOneToTwo :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → Matrix m n ℝ → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] R =>
+  √(Finset.fold max 0 (fun j => DPTheory.Paper09.colNormSq R j) Finset.univ)
+```
+
+### `DPTheory.Paper09.rowL1Norm` (`def`, L207)
+
+```lean
+def DPTheory.Paper09.rowL1Norm :
+{m : Type u_1} → {n : Type u_2} → [Fintype n] → Matrix m n ℝ → m → ℝ
+:=
+fun {m} {n} [Fintype n] A i => ∑ j, |A i j|
+```
+
+### `DPTheory.Paper09.normInfToInf` (`def`, L211)
+
+```lean
+def DPTheory.Paper09.normInfToInf :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → Matrix m n ℝ → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] A =>
+  Finset.fold max 0 (fun i => DPTheory.Paper09.rowL1Norm A i) Finset.univ
+```
 
 ### `DPTheory.Paper09.OpNormLe` (`def`, L216)
 
@@ -35,6 +111,60 @@ def DPTheory.Paper09.OpNormLe :
 fun {m} {n} [Fintype m] [Fintype n] Z c =>
   0 ≤ c ∧
     ∀ (y : m → ℝ) (x : n → ℝ), |∑ i, ∑ j, y i * Z i j * x j| ≤ c * √(∑ i, y i ^ 2) * √(∑ j, x j ^ 2)
+```
+
+### `DPTheory.Paper09.costInf` (`def`, L223)
+
+```lean
+def DPTheory.Paper09.costInf :
+{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → Matrix (Fin m) (Fin T) ℝ → ℝ
+:=
+fun {T m} L R => DPTheory.Paper09.normTwoToInf L * DPTheory.Paper09.normOneToTwo R
+```
+
+### `DPTheory.Paper09.costFrob` (`def`, L228)
+
+```lean
+def DPTheory.Paper09.costFrob :
+{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → Matrix (Fin m) (Fin T) ℝ → ℝ
+:=
+fun {T m} L R => 1 / √↑T * DPTheory.Paper09.frobNorm L * DPTheory.Paper09.normOneToTwo R
+```
+
+### `DPTheory.Paper09.gamma2` (`def`, L234)
+
+```lean
+def DPTheory.Paper09.gamma2 :
+{T : ℕ} → Matrix (Fin T) (Fin T) ℝ → ℝ
+:=
+fun {T} A => sInf {c | ∃ m L R, L * R = A ∧ c = DPTheory.Paper09.costInf L R}
+```
+
+### `DPTheory.Paper09.gammaF` (`def`, L239)
+
+```lean
+def DPTheory.Paper09.gammaF :
+{T : ℕ} → Matrix (Fin T) (Fin T) ℝ → ℝ
+:=
+fun {T} A => sInf {c | ∃ m L R, L * R = A ∧ c = DPTheory.Paper09.costFrob L R}
+```
+
+### `DPTheory.Paper09.prefixSum` (`def`, L624)
+
+```lean
+def DPTheory.Paper09.prefixSum :
+(T : ℕ) → Matrix (Fin T) (Fin T) ℝ
+:=
+fun T i j => if ↑j ≤ ↑i then 1 else 0
+```
+
+### `DPTheory.Paper09.slidingWindow` (`def`, L628)
+
+```lean
+def DPTheory.Paper09.slidingWindow :
+(T : ℕ) → ℕ → Matrix (Fin T) (Fin T) ℝ
+:=
+fun T w i j => if ↑j ≤ ↑i ∧ ↑i - ↑j < w then 1 else 0
 ```
 
 ### `DPTheory.Paper09.interleavedPrefixSum` (`def`, L632)
@@ -107,12 +237,27 @@ fun {T m_out m_in} M C_out C_in =>
   Finset.univ.sup fun k => DPTheory.Paper09.hankelRank M C_out C_in k
 ```
 
+### `DPTheory.Paper09.stateRecursion` (`def`, L718)
+
+```lean
+def DPTheory.Paper09.stateRecursion :
+{T m_in : ℕ} →
+  (dim : Fin (T + 1) → ℕ) →
+    (C_in : Fin m_in → Fin T) →
+      ((t : Fin T) → Matrix (Fin (dim t.succ)) (Fin (dim t.castSucc)) ℝ) →
+        ((t : Fin T) → Matrix (Fin (dim t.succ)) { c // C_in c = t } ℝ) →
+          (Fin m_in → ℝ) → (k : ℕ) → (hk : k ≤ T) → Fin (dim ⟨k, ⋯⟩) → ℝ
+:=
+fun {T m_in} dim C_in F G u x x_1 =>
+  Nat.brecOn (motive := fun x => (x_2 : x ≤ T) → Fin (dim ⟨x, ⋯⟩) → ℝ) x
+    (DPTheory.Paper09.stateRecursion._f dim C_in F G u) x_1
+```
+
 ### `DPTheory.Paper09.CausalRealization` (`structure`, L819)
 
 ```lean
 structure DPTheory.Paper09.CausalRealization : {T m_out m_in : ℕ} →
-  Matrix (Fin m_out) (Fin m_in) ℝ → (Fin m_out → Fin T) → (Fin m_in → Fin T) → ℕ → Type
-  -- kernel-elaborated fields:
+  Matrix (Fin m_out) (Fin m_in) ℝ → (Fin m_out → Fin T) → (Fin m_in → Fin T) → ℕ → Type where
   .dim : {T m_out m_in : ℕ} →
   {M : Matrix (Fin m_out) (Fin m_in) ℝ} →
     {C_out : Fin m_out → Fin T} →
@@ -165,6 +310,86 @@ structure DPTheory.Paper09.CausalRealization : {T m_out m_in : ℕ} →
       ⟨r, ⋯⟩
 ```
 
+### `DPTheory.Paper09.minStateDim` (`def`, L837)
+
+```lean
+def DPTheory.Paper09.minStateDim :
+{T m_out m_in : ℕ} → Matrix (Fin m_out) (Fin m_in) ℝ → (Fin m_out → Fin T) → (Fin m_in → Fin T) → ℕ
+:=
+fun {T m_out m_in} M C_out C_in =>
+  sInf {s | Nonempty (DPTheory.Paper09.CausalRealization M C_out C_in s)}
+```
+
+### `DPTheory.Paper09.gamma2State` (`def`, L1486)
+
+```lean
+def DPTheory.Paper09.gamma2State :
+{T : ℕ} → ℕ → Matrix (Fin T) (Fin T) ℝ → ℝ
+:=
+fun {T} s A =>
+  sInf
+    {c |
+      ∃ m L R C_in,
+        L * R = A ∧
+          DPTheory.Paper09.IsCausal L id C_in ∧
+            DPTheory.Paper09.minStateDim L id C_in ≤ s ∧ c = DPTheory.Paper09.costInf L R}
+```
+
+### `DPTheory.Paper09.gammaFState` (`def`, L1493)
+
+```lean
+def DPTheory.Paper09.gammaFState :
+{T : ℕ} → ℕ → Matrix (Fin T) (Fin T) ℝ → ℝ
+:=
+fun {T} s A =>
+  sInf
+    {c |
+      ∃ m L R C_in,
+        L * R = A ∧
+          DPTheory.Paper09.IsCausal L id C_in ∧
+            DPTheory.Paper09.minStateDim L id C_in ≤ s ∧ c = DPTheory.Paper09.costFrob L R}
+```
+
+### `DPTheory.Paper09.singularValues` (`def`, L1597)
+
+```lean
+def DPTheory.Paper09.singularValues :
+{m : Type u_1} →
+  {n : Type u_2} →
+    [inst : Fintype m] → [Fintype n] → [DecidableEq m] → Matrix m n ℝ → Fin (Fintype.card m) → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] [DecidableEq m] M k => √(⋯.eigenvalues₀ k)
+```
+
+### `DPTheory.Paper09.tailSingularSum` (`def`, L1603)
+
+```lean
+def DPTheory.Paper09.tailSingularSum :
+{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → [DecidableEq m] → Matrix m n ℝ → ℕ → ℝ
+:=
+fun {m} {n} [Fintype m] [Fintype n] [DecidableEq m] M s =>
+  ∑ k, if s ≤ ↑k then DPTheory.Paper09.singularValues M k else 0
+```
+
+### `DPTheory.Paper09.centralBinomCoeff` (`def`, L3106)
+
+```lean
+def DPTheory.Paper09.centralBinomCoeff :
+ℕ → ℝ
+:=
+fun x => Nat.brecOn x DPTheory.Paper09.centralBinomCoeff._f
+```
+
+### `DPTheory.Paper09.interleavedSqrt` (`def`, L3339)
+
+```lean
+def DPTheory.Paper09.interleavedSqrt :
+(T : ℕ) → ℕ → Matrix (Fin T) (Fin T) ℝ
+:=
+fun T r i j =>
+  if ↑j ≤ ↑i ∧ (↑i - ↑j) % r = 0 then DPTheory.Paper09.centralBinomCoeff ((↑i - ↑j) / r) else 0
+```
+
 ### `DPTheory.Paper09.blockLowerTri` (`def`, L3835)
 
 ```lean
@@ -172,6 +397,27 @@ def DPTheory.Paper09.blockLowerTri :
 (B r : ℕ) → Matrix (Fin (2 * B * r)) (Fin (2 * B * r)) ℝ
 :=
 fun B r i j => if B * r ≤ ↑i ∧ ↑j < B * r ∧ (↑i - ↑j) % r = 0 then 1 else 0
+```
+
+### `DPTheory.Paper09.harmonicWeight` (`def`, L6038)
+
+```lean
+def DPTheory.Paper09.harmonicWeight :
+ℕ → (ℕ → ℝ) → ℝ
+:=
+fun T a => ∑ k, a ↑k / (↑↑k + 1)
+```
+
+### `DPTheory.Paper09.bltImpulse` (`def`, L7348)
+
+```lean
+def DPTheory.Paper09.bltImpulse :
+ℝ → {s : ℕ} → (Fin s → ℝ) → (Fin s → ℝ) → ℕ → ℝ
+:=
+fun c_inf {s} v lam x =>
+  match x with
+  | 0 => c_inf + ∑ j, v j
+  | k.succ => ∑ j, v j * lam j ^ (k + 1)
 ```
 
 ### `DPTheory.Paper09.blt_causalRealization` (`def`, L7361)
@@ -240,6 +486,24 @@ def DPTheory.Paper09.dpMFReleaseMech :
 :=
 fun {T m} L R v x =>
   MeasureTheory.Measure.map (fun x => L *ᵥ x) (DPTheory.Paper09.dpMFEncoderMech R v x)
+```
+
+### `DPTheory.Paper09.calibratedInfRMSE` (`def`, L11304)
+
+```lean
+def DPTheory.Paper09.calibratedInfRMSE :
+{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → ℝ≥0 → ℝ
+:=
+fun {T m} L v => √↑v * DPTheory.Paper09.normTwoToInf L
+```
+
+### `DPTheory.Paper09.calibratedFrobRMSE` (`def`, L11309)
+
+```lean
+def DPTheory.Paper09.calibratedFrobRMSE :
+{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → ℝ≥0 → ℝ
+:=
+fun {T m} L v => √↑v * (1 / √↑T * DPTheory.Paper09.frobNorm L)
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (24)
@@ -743,11 +1007,144 @@ theorem DPTheory.Paper09.theorem9_slidingWindow_blt :
                   DPTheory.Paper09.costInf L_T R_T ≤ 11 * H_w
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (0)
+## 3. Compiled Non-Vacuity Witnesses (7)
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT WITNESS-ADDITION PASS.**
+### `DPTheory.Paper09.witness_theorem1_minimal_realization` (`theorem`, L12377)
 
-## 4. Negative-Control / Anti-Gaming Theorems (2)
+```lean
+theorem DPTheory.Paper09.witness_theorem1_minimal_realization :
+DPTheory.Paper09.IsCausal (DPTheory.Paper09.prefixSum 4) id id ∧
+  DPTheory.Paper09.minStateDim (DPTheory.Paper09.prefixSum 4) id id =
+      DPTheory.Paper09.qrank (DPTheory.Paper09.prefixSum 4) id id ∧
+    DPTheory.Paper09.minStateDim (DPTheory.Paper09.prefixSum 4) id id = 1 ∧
+      DPTheory.Paper09.IsCausal (DPTheory.Paper09.slidingWindow 8 5) id id ∧
+        DPTheory.Paper09.minStateDim (DPTheory.Paper09.slidingWindow 8 5) id id =
+            DPTheory.Paper09.qrank (DPTheory.Paper09.slidingWindow 8 5) id id ∧
+          DPTheory.Paper09.minStateDim (DPTheory.Paper09.slidingWindow 8 5) id id = 4
+```
+
+### `DPTheory.Paper09.witness_theorem2_block_hankel` (`theorem`, L12397)
+
+```lean
+theorem DPTheory.Paper09.witness_theorem2_block_hankel :
+have A := DPTheory.Paper09.prefixSum 4;
+have I := fun b => if ↑b = 0 then {2} else {3};
+have J := {0, 1};
+have L := 1;
+have R := 1;
+have Δ := A - L * R;
+have I_all := Finset.univ.biUnion I;
+have tailSum := ∑ b, DPTheory.Paper09.tailSingularSum (A.submatrix Subtype.val Subtype.val) 0;
+DPTheory.Paper09.IsCausal L id id ∧
+  DPTheory.Paper09.minStateDim L id id = 0 ∧
+    min 1 1 * (tailSum / √(↑(#I_all) * ↑(#J))) ≤
+        1 * DPTheory.Paper09.costInf L R +
+          1 / √↑(#J) * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ∧
+      min 1 1 * (tailSum / √(4 * ↑(#J))) ≤
+        1 * DPTheory.Paper09.costFrob L R +
+          √(↑(#I_all) / (4 * ↑(#J))) *
+            DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val)
+```
+
+### `DPTheory.Paper09.witness_theorem3_separation` (`theorem`, L12448)
+
+```lean
+theorem DPTheory.Paper09.witness_theorem3_separation :
+have A := DPTheory.Paper09.interleavedPrefixSum 8 2;
+DPTheory.Paper09.gammaF A ≤ DPTheory.Paper09.gamma2 A ∧
+  DPTheory.Paper09.gamma2 A ≤ 1 + 1 / 2 * Real.log ↑((8 - 1) / 2 + 1) ∧
+    1 / (4 * √2) * √(8 / 1) ≤ DPTheory.Paper09.gamma2State 1 A ∧
+      1 / (8 * √2) * √(8 / 1) ≤ DPTheory.Paper09.gammaFState 1 A
+```
+
+### `DPTheory.Paper09.witness_theorem4_cm_and_prefixSum_blt` (`theorem`, L12462)
+
+```lean
+theorem DPTheory.Paper09.witness_theorem4_cm_and_prefixSum_blt :
+(DPTheory.Paper09.IsCompletelyMonotone 4 fun x => 1) ∧
+  ((∑ k, 1 / (↑↑k + 1)) / √(1 + Real.pi ^ 2) ≤
+        DPTheory.Paper09.costFrob (DPTheory.Paper09.prefixSum 4) 1 ∧
+      DPTheory.Paper09.costFrob (DPTheory.Paper09.prefixSum 4) 1 ≤
+        DPTheory.Paper09.costInf (DPTheory.Paper09.prefixSum 4) 1) ∧
+    (∃ v lam r,
+        have L_T := DPTheory.Paper09.lowerToeplitz 4 (DPTheory.Paper09.bltImpulse 0 v lam);
+        have R_T := DPTheory.Paper09.lowerToeplitz 4 r;
+        (∀ (j : Fin 4), 0 ≤ v j) ∧
+          (∀ (j : Fin 4), 0 < lam j ∧ lam j < 1 - 1 / 4) ∧
+            DPTheory.Paper09.IsCausal L_T id id ∧
+              DPTheory.Paper09.minStateDim L_T id id ≤ 4 ∧
+                DPTheory.Paper09.minStateDim R_T id id ≤ 5 ∧
+                  L_T * R_T = DPTheory.Paper09.prefixSum 4 ∧
+                    DPTheory.Paper09.costInf L_T R_T ≤ 11 * ∑ k, 1 / (↑↑k + 1) ∧
+                      DPTheory.Paper09.costInf L_T R_T ≤
+                        374 / 10 * DPTheory.Paper09.gammaF (DPTheory.Paper09.prefixSum 4)) ∧
+      ∃ c_inf v lam r,
+        have L_T := DPTheory.Paper09.lowerToeplitz 4 (DPTheory.Paper09.bltImpulse c_inf v lam);
+        have R_T := DPTheory.Paper09.lowerToeplitz 4 r;
+        0 ≤ c_inf ∧
+          DPTheory.Paper09.minStateDim L_T id id ≤ 2 ∧
+            (L_T * R_T = DPTheory.Paper09.lowerToeplitz 4 fun x => 1) ∧
+              DPTheory.Paper09.costInf L_T R_T ≤
+                70000 * DPTheory.Paper09.harmonicWeight 4 fun x => 1
+```
+
+### `DPTheory.Paper09.witness_theorem5_asymmetric_spectral_envelope` (`theorem`, L12509)
+
+```lean
+theorem DPTheory.Paper09.witness_theorem5_asymmetric_spectral_envelope :
+have a := fun k => (1 / 2) ^ k;
+have ℓ := fun k => if k = 0 then 1 else 0;
+∃ r,
+  have L_T := DPTheory.Paper09.lowerToeplitz 4 ℓ;
+  have R_T := DPTheory.Paper09.lowerToeplitz 4 r;
+  have A_T := DPTheory.Paper09.lowerToeplitz 4 a;
+  L_T * R_T = A_T ∧
+    (∃ L_inv, L_T * L_inv = 1 ∧ L_inv * L_T = 1 ∧ R_T = L_inv * A_T) ∧
+      DPTheory.Paper09.minStateDim R_T id id ≤
+          DPTheory.Paper09.minStateDim L_T id id + DPTheory.Paper09.minStateDim A_T id id ∧
+        DPTheory.Paper09.costInf L_T R_T ≤ 2
+```
+
+### `DPTheory.Paper09.witness_theorems6_7_9` (`theorem`, L12565)
+
+```lean
+theorem DPTheory.Paper09.witness_theorems6_7_9 :
+(DPTheory.Paper09.gamma2 (DPTheory.Paper09.blockLowerTri 2 2) = 1 ∧
+    DPTheory.Paper09.gammaF (DPTheory.Paper09.blockLowerTri 2 2) = 1 / √2) ∧
+  (DPTheory.Paper09.IsCausal (DPTheory.Paper09.prefixSum 4) id id ∧
+      DPTheory.Paper09.qrank (DPTheory.Paper09.prefixSum 4) id id ≤ 1 ∧
+        ¬DPTheory.Paper09.IsBandedLower 2 (DPTheory.Paper09.prefixSum 4)) ∧
+    ∃ v lam r,
+      have L_T := DPTheory.Paper09.lowerToeplitz 8 (DPTheory.Paper09.bltImpulse 0 v lam);
+      have R_T := DPTheory.Paper09.lowerToeplitz 8 r;
+      DPTheory.Paper09.minStateDim L_T id id ≤ 4 ∧
+        L_T * R_T = DPTheory.Paper09.slidingWindow 8 4 ∧
+          DPTheory.Paper09.costInf L_T R_T ≤ 11 * ∑ k, 1 / (↑↑k + 1)
+```
+
+### `DPTheory.Paper09.witness_dpMFReleaseMech_zcdp_mse_and_lower_bounds` (`theorem`, L12586)
+
+```lean
+theorem DPTheory.Paper09.witness_dpMFReleaseMech_zcdp_mse_and_lower_bounds :
+∀ (x : Fin 4 → ℝ),
+  DPTheory.ProbZCDP (DPTheory.Paper09.dpMFReleaseMech (DPTheory.Paper09.prefixSum 4) 1 1)
+      DPTheory.Paper09.SingleEntryAdj (1 / 2) ∧
+    ∫ (y : Fin 4 → ℝ),
+          ∑ i,
+            (y i - ((DPTheory.Paper09.prefixSum 4 * 1) *ᵥ x) i) ^
+              2 ∂DPTheory.Paper09.dpMFReleaseMech (DPTheory.Paper09.prefixSum 4) 1 1 x =
+        10 ∧
+      ((DPTheory.Paper09.harmonicWeight 4 fun x => 1) / √(2 * (1 / 2) * (1 + Real.pi ^ 2)) ≤
+            DPTheory.Paper09.calibratedFrobRMSE (DPTheory.Paper09.prefixSum 4) 1 ∧
+          (DPTheory.Paper09.harmonicWeight 4 fun x => 1) / √(2 * (1 / 2) * (1 + Real.pi ^ 2)) ≤
+            DPTheory.Paper09.calibratedInfRMSE (DPTheory.Paper09.prefixSum 4) 1) ∧
+        have Δ := DPTheory.Paper09.interleavedPrefixSum 4 2 - 1 * 1;
+        have bias := min (DPTheory.Paper09.normOneToTwo Δ) (DPTheory.Paper09.normInfToInf Δ);
+        min 1 (1 / √(2 * (1 / 2))) * max 0 (1 - 0 / 2) * √(↑(2 * (4 / (2 * 2)) * 2) / (2 * 2)) ≤
+          DPTheory.Paper09.calibratedInfRMSE 1 1 + bias
+```
+
+## 4. Negative-Control / Anti-Gaming Theorems (4)
 
 ### `DPTheory.Paper09.dpMFEncoderMech_zcdp_zero_var` (`theorem`, L12174)
 
@@ -766,23 +1163,28 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
     L * R = 0
 ```
 
-## 5. Index of Remaining Public Declarations (185)
+### `DPTheory.Paper09.zero_measure_not_probZCDP` (`theorem`, L12647)
+
+```lean
+theorem DPTheory.Paper09.zero_measure_not_probZCDP :
+∀ {α : Type u_1} {β : Type u_2} [Nonempty α] [inst : MeasurableSpace β] (Adj : α → α → Prop)
+  (ρ : ℝ), ¬DPTheory.ProbZCDP (fun x => 0) Adj ρ
+```
+
+### `DPTheory.Paper09.unnoised_prefixSum_fails_zcdp` (`theorem`, L12658)
+
+```lean
+theorem DPTheory.Paper09.unnoised_prefixSum_fails_zcdp :
+∀ (ρ : ℝ),
+  ¬DPTheory.ZCDP (DPTheory.Paper09.dpMFReleaseMech (DPTheory.Paper09.prefixSum 4) 1 0)
+      DPTheory.Paper09.SingleEntryAdj ρ
+```
+
+## 5. Index of Remaining Public Declarations (159)
 
 | Line | Kind | Declaration |
 |---:|---|---|
 | L174 | `def` | `DPTheory.Paper09.frobInner` |
-| L179 | `def` | `DPTheory.Paper09.frobNormSq` |
-| L184 | `def` | `DPTheory.Paper09.frobNorm` |
-| L189 | `def` | `DPTheory.Paper09.rowNormSq` |
-| L193 | `def` | `DPTheory.Paper09.colNormSq` |
-| L197 | `def` | `DPTheory.Paper09.normTwoToInf` |
-| L202 | `def` | `DPTheory.Paper09.normOneToTwo` |
-| L207 | `def` | `DPTheory.Paper09.rowL1Norm` |
-| L211 | `def` | `DPTheory.Paper09.normInfToInf` |
-| L223 | `def` | `DPTheory.Paper09.costInf` |
-| L228 | `def` | `DPTheory.Paper09.costFrob` |
-| L234 | `def` | `DPTheory.Paper09.gamma2` |
-| L239 | `def` | `DPTheory.Paper09.gammaF` |
 | L244 | `theorem` | `DPTheory.Paper09.fold_max_nonneg` |
 | L253 | `theorem` | `DPTheory.Paper09.le_fold_max` |
 | L264 | `theorem` | `DPTheory.Paper09.fold_max_le` |
@@ -824,19 +1226,15 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L512 | `theorem` | `DPTheory.Paper09.normInfToInf_le_two_mul_of_binary` |
 | L537 | `theorem` | `DPTheory.Paper09.abs_frobInner_mul_le_of_opNormLe` |
 | L589 | `theorem` | `DPTheory.Paper09.frobNorm_le_of_opNormLe` |
-| L624 | `def` | `DPTheory.Paper09.prefixSum` |
-| L628 | `def` | `DPTheory.Paper09.slidingWindow` |
 | L683 | `theorem` | `DPTheory.Paper09.hankelRank_le_qrank` |
 | L689 | `theorem` | `DPTheory.Paper09.qrank_le_iff` |
 | L695 | `theorem` | `DPTheory.Paper09.hankelRank_zero` |
 | L706 | `theorem` | `DPTheory.Paper09.hankelRank_last` |
-| L718 | `def` | `DPTheory.Paper09.stateRecursion` |
 | L732 | `def` | `DPTheory.Paper09.stateRecursionLin` |
 | L747 | `theorem` | `DPTheory.Paper09.stateRecursionLin_apply` |
 | L762 | `def` | `DPTheory.Paper09.statePropagateLin` |
 | L781 | `theorem` | `DPTheory.Paper09.sum_filter_eq_sum_subtype` |
 | L787 | `theorem` | `DPTheory.Paper09.stateRecursion_eq_propagate_of_future_zero` |
-| L837 | `def` | `DPTheory.Paper09.minStateDim` |
 | L924 | `theorem` | `DPTheory.Paper09.exists_fullColRank_factorization` |
 | L1182 | `theorem` | `DPTheory.Paper09.theorem1_minimal_realization` |
 | L1197 | `theorem` | `DPTheory.Paper09.matrix_rank_add_le` |
@@ -846,8 +1244,6 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L1315 | `theorem` | `DPTheory.Paper09.qrank_inv_eq` |
 | L1465 | `theorem` | `DPTheory.Paper09.mode1_minStateDim_le_add` |
 | L1477 | `theorem` | `DPTheory.Paper09.minStateDim_inv_eq` |
-| L1486 | `def` | `DPTheory.Paper09.gamma2State` |
-| L1493 | `def` | `DPTheory.Paper09.gammaFState` |
 | L1500 | `theorem` | `DPTheory.Paper09.isCausal_one` |
 | L1503 | `theorem` | `DPTheory.Paper09.qrank_one` |
 | L1516 | `theorem` | `DPTheory.Paper09.minStateDim_one` |
@@ -862,8 +1258,6 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L1577 | `theorem` | `DPTheory.Paper09.gamma2_le_gamma2State` |
 | L1581 | `theorem` | `DPTheory.Paper09.gammaF_le_gammaFState` |
 | L1585 | `theorem` | `DPTheory.Paper09.gammaFState_le_gamma2State` |
-| L1597 | `def` | `DPTheory.Paper09.singularValues` |
-| L1603 | `def` | `DPTheory.Paper09.tailSingularSum` |
 | L1608 | `def` | `DPTheory.Paper09.tailSingularSqSum` |
 | L1613 | `theorem` | `DPTheory.Paper09.singularValues_nonneg` |
 | L1618 | `theorem` | `DPTheory.Paper09.singularValues_antitone` |
@@ -875,14 +1269,12 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L2175 | `theorem` | `DPTheory.Paper09.per_block_tail_nuclear_bound` |
 | L2203 | `theorem` | `DPTheory.Paper09.block_hankel_master_bound` |
 | L2722 | `theorem` | `DPTheory.Paper09.tailSingularSum_of_mul_transpose_eq_smul_one` |
-| L3106 | `def` | `DPTheory.Paper09.centralBinomCoeff` |
 | L3111 | `theorem` | `DPTheory.Paper09.centralBinomCoeff_nonneg` |
 | L3118 | `theorem` | `DPTheory.Paper09.centralBinomCoeff_sq_le` |
 | L3150 | `theorem` | `DPTheory.Paper09.centralBinomCoeff_conv` |
 | L3253 | `theorem` | `DPTheory.Paper09.sum_centralBinomCoeff_sq_le_log` |
 | L3283 | `def` | `DPTheory.Paper09.prefixSumSqrt` |
 | L3288 | `theorem` | `DPTheory.Paper09.prefixSumSqrt_mul_self` |
-| L3339 | `def` | `DPTheory.Paper09.interleavedSqrt` |
 | L3345 | `theorem` | `DPTheory.Paper09.interleavedSqrt_mul_self` |
 | L4267 | `theorem` | `DPTheory.Paper09.lemma_C1_slidingWindow_cut_rank_one` |
 | L4280 | `theorem` | `DPTheory.Paper09.lemma_C1_slidingWindow_cut_rank` |
@@ -902,7 +1294,6 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L4971 | `theorem` | `DPTheory.Paper09.theorem7_partA_bandedL` |
 | L5162 | `theorem` | `DPTheory.Paper09.theorem7_partA_bandedR` |
 | L5355 | `theorem` | `DPTheory.Paper09.matrix_mul_eq_one_comm` |
-| L6038 | `def` | `DPTheory.Paper09.harmonicWeight` |
 | L6042 | `def` | `DPTheory.Paper09.hilbertWitness` |
 | L6047 | `theorem` | `DPTheory.Paper09.intervalIntegrable_finset_sum_complex` |
 | L6059 | `theorem` | `DPTheory.Paper09.intervalIntegral_finset_sum_complex` |
@@ -915,7 +1306,6 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L6971 | `theorem` | `DPTheory.Paper09.stieltjes_envelope_domination` |
 | L7076 | `theorem` | `DPTheory.Paper09.dyadic_pole_error_bound` |
 | L7174 | `theorem` | `DPTheory.Paper09.costInf_le_of_truncated_symbol_bounds` |
-| L7348 | `def` | `DPTheory.Paper09.bltImpulse` |
 | L7356 | `def` | `DPTheory.Paper09.bltSymbol` |
 | L7519 | `theorem` | `DPTheory.Paper09.blt_minStateDim_le` |
 | L7536 | `theorem` | `DPTheory.Paper09.bltSymbol_hasSum_and_summable` |
@@ -937,8 +1327,6 @@ theorem DPTheory.Paper09.dpMFReleaseMech_zcdp_zero_var :
 | L11271 | `theorem` | `DPTheory.Paper09.instIsProbabilityMeasureDpMFReleaseMech` |
 | L11278 | `theorem` | `DPTheory.Paper09.dpMFEncoderMech_eq_shift` |
 | L11290 | `theorem` | `DPTheory.Paper09.dpMFReleaseMech_eq_shift` |
-| L11304 | `def` | `DPTheory.Paper09.calibratedInfRMSE` |
-| L11309 | `def` | `DPTheory.Paper09.calibratedFrobRMSE` |
 | L11317 | `theorem` | `DPTheory.Paper09.dpMFReleaseMech_coord_variance` |
 | L11331 | `theorem` | `DPTheory.Paper09.dpMFReleaseMech_coord_mse` |
 | L11398 | `theorem` | `DPTheory.Paper09.dpMFReleaseMech_total_mse` |

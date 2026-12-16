@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper08_TurnstileCountDistinct.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper08_TurnstileCountDistinct.lean` |
 | Module | `DPTheory.Papers.Paper08_TurnstileCountDistinct` |
-| SHA-256 | `6ac7a6b913b276e584826e904657ddc6d5b9a740b1406f392b80933913c285eb` |
-| Line Count | 10,643 |
-| Total Local Kernel Declarations | 999 |
-| User-Visible Declarations | 351 (325 public, 26 private) |
+| SHA-256 | `93b57549325bd8e73cdd85460a643b80e5ba4b56d818918a765716d21f818d09` |
+| Line Count | 10,901 |
+| Total Local Kernel Declarations | 1,018 |
+| User-Visible Declarations | 359 (333 public, 26 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 1 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 2 |
-| Compiled Non-Vacuity Witnesses | 1 |
-| Negative-Control / Anti-Gaming Theorems | 3 |
+| Headline Transitive Local Defs Included | 80 / 80 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 7 |
+| Negative-Control / Anti-Gaming Theorems | 5 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (99)
 
 ### `DPTheory.Paper08.TurnstileEvent` (`inductive`, L120)
 
@@ -35,12 +36,79 @@ inductive DPTheory.Paper08.TurnstileEvent : Type u_1 → Type u_1
   | DPTheory.Paper08.TurnstileEvent.noop : {U : Type u_1} → DPTheory.Paper08.TurnstileEvent U
 ```
 
+### `DPTheory.Paper08.TurnstileStream` (`abbrev`, L127)
+
+```lean
+abbrev DPTheory.Paper08.TurnstileStream :
+Type u_1 → ℕ → Type u_1
+:=
+fun U T => Fin T → DPTheory.Paper08.TurnstileEvent U
+```
+
 ### `DPTheory.Paper08.PresenceMode` (`inductive`, L131)
 
 ```lean
 inductive DPTheory.Paper08.PresenceMode : Type
   | DPTheory.Paper08.PresenceMode.threshold : DPTheory.Paper08.PresenceMode
   | DPTheory.Paper08.PresenceMode.nonzero : DPTheory.Paper08.PresenceMode
+```
+
+### `DPTheory.Paper08.TurnstileEvent.item?` (`def`, L139)
+
+```lean
+def DPTheory.Paper08.TurnstileEvent.item? :
+{U : Type u_1} → DPTheory.Paper08.TurnstileEvent U → Option U
+:=
+fun {U} x =>
+  match x with
+  | DPTheory.Paper08.TurnstileEvent.insert u => some u
+  | DPTheory.Paper08.TurnstileEvent.delete u => some u
+  | DPTheory.Paper08.TurnstileEvent.noop => none
+```
+
+### `DPTheory.Paper08.deltaEvent` (`def`, L145)
+
+```lean
+def DPTheory.Paper08.deltaEvent :
+{U : Type u_1} → [DecidableEq U] → U → DPTheory.Paper08.TurnstileEvent U → ℤ
+:=
+fun {U} [DecidableEq U] u x =>
+  match x with
+  | DPTheory.Paper08.TurnstileEvent.insert v => if v = u then 1 else 0
+  | DPTheory.Paper08.TurnstileEvent.delete v => if v = u then -1 else 0
+  | DPTheory.Paper08.TurnstileEvent.noop => 0
+```
+
+### `DPTheory.Paper08.activityEvent` (`def`, L151)
+
+```lean
+def DPTheory.Paper08.activityEvent :
+{U : Type u_1} → [DecidableEq U] → U → DPTheory.Paper08.TurnstileEvent U → ℕ
+:=
+fun {U} [DecidableEq U] u x =>
+  match x with
+  | DPTheory.Paper08.TurnstileEvent.insert v => if v = u then 1 else 0
+  | DPTheory.Paper08.TurnstileEvent.delete v => if v = u then 1 else 0
+  | DPTheory.Paper08.TurnstileEvent.noop => 0
+```
+
+### `DPTheory.Paper08.mult` (`def`, L186)
+
+```lean
+def DPTheory.Paper08.mult :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.Paper08.TurnstileStream U T → ℕ → U → ℤ
+:=
+fun {U} [DecidableEq U] {T} x t u => ∑ s, if ↑s < t then DPTheory.Paper08.deltaEvent u (x s) else 0
+```
+
+### `DPTheory.Paper08.activity` (`def`, L191)
+
+```lean
+def DPTheory.Paper08.activity :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.Paper08.TurnstileStream U T → ℕ → U → ℕ
+:=
+fun {U} [DecidableEq U] {T} x t u =>
+  ∑ s, if ↑s < t then DPTheory.Paper08.activityEvent u (x s) else 0
 ```
 
 ### `DPTheory.Paper08.IsStrictTurnstile` (`def`, L263)
@@ -50,6 +118,50 @@ def DPTheory.Paper08.IsStrictTurnstile :
 {U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.Paper08.TurnstileStream U T → Prop
 :=
 fun {U} [DecidableEq U] {T} x => ∀ (t : ℕ) (u : U), 0 ≤ DPTheory.Paper08.mult x t u
+```
+
+### `DPTheory.Paper08.presenceBool` (`def`, L267)
+
+```lean
+def DPTheory.Paper08.presenceBool :
+DPTheory.Paper08.PresenceMode → ℤ → Bool
+:=
+fun mode c =>
+  match mode with
+  | DPTheory.Paper08.PresenceMode.threshold => decide (0 < c)
+  | DPTheory.Paper08.PresenceMode.nonzero => decide (c ≠ 0)
+```
+
+### `DPTheory.Paper08.presenceNat` (`def`, L273)
+
+```lean
+def DPTheory.Paper08.presenceNat :
+DPTheory.Paper08.PresenceMode → ℤ → ℕ
+:=
+fun mode c => if DPTheory.Paper08.presenceBool mode c = true then 1 else 0
+```
+
+### `DPTheory.Paper08.presenceInd` (`def`, L277)
+
+```lean
+def DPTheory.Paper08.presenceInd :
+DPTheory.Paper08.PresenceMode → ℤ → ℝ
+:=
+fun mode c => if DPTheory.Paper08.presenceBool mode c = true then 1 else 0
+```
+
+### `DPTheory.Paper08.activeItems` (`def`, L301)
+
+```lean
+def DPTheory.Paper08.activeItems :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.Paper08.TurnstileStream U T → Finset U
+:=
+fun {U} [DecidableEq U] {T} x =>
+  Finset.univ.biUnion fun s =>
+    match x s with
+    | DPTheory.Paper08.TurnstileEvent.insert u => {u}
+    | DPTheory.Paper08.TurnstileEvent.delete u => {u}
+    | DPTheory.Paper08.TurnstileEvent.noop => ∅
 ```
 
 ### `DPTheory.Paper08.distinctCount` (`def`, L404)
@@ -121,6 +233,18 @@ fun {U} {T} x y =>
         x t = y t ∨ (x t).item? = some uStar ∧ y t = DPTheory.Paper08.TurnstileEvent.noop
 ```
 
+### `DPTheory.Paper08.wipeItem` (`def`, L565)
+
+```lean
+def DPTheory.Paper08.wipeItem :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T : ℕ} → U → DPTheory.Paper08.TurnstileStream U T → DPTheory.Paper08.TurnstileStream U T
+:=
+fun {U} [DecidableEq U] {T} u x t =>
+  if (x t).item? = some u then DPTheory.Paper08.TurnstileEvent.noop else x t
+```
+
 ### `DPTheory.Paper08.ItemFullAddRemoveAdj` (`def`, L570)
 
 ```lean
@@ -144,6 +268,65 @@ fun {α} {ι} [Fintype ι] q v x =>
   MeasureTheory.Measure.pi fun i => DPTheory.gaussianMech (fun a => q a i) v x
 ```
 
+### `DPTheory.Paper08.DyadicNode` (`abbrev`, L1501)
+
+```lean
+abbrev DPTheory.Paper08.DyadicNode :
+ℕ → Type
+:=
+fun L => (lvl : Fin (L + 1)) × Fin (2 ^ ↑lvl)
+```
+
+### `DPTheory.Paper08.dyadicLeft` (`def`, L1505)
+
+```lean
+def DPTheory.Paper08.dyadicLeft :
+(L : ℕ) → DPTheory.Paper08.DyadicNode L → ℕ
+:=
+fun L node => ↑node.snd * 2 ^ (L - ↑node.fst)
+```
+
+### `DPTheory.Paper08.dyadicRight` (`def`, L1509)
+
+```lean
+def DPTheory.Paper08.dyadicRight :
+(L : ℕ) → DPTheory.Paper08.DyadicNode L → ℕ
+:=
+fun L node => (↑node.snd + 1) * 2 ^ (L - ↑node.fst)
+```
+
+### `DPTheory.Paper08.dyadicNodeSum` (`def`, L1513)
+
+```lean
+def DPTheory.Paper08.dyadicNodeSum :
+{N : ℕ} → (L : ℕ) → (Fin N → ℝ) → DPTheory.Paper08.DyadicNode L → ℝ
+:=
+fun {N} L Δ node =>
+  ∑ i,
+    if DPTheory.Paper08.dyadicLeft L node ≤ ↑i ∧ ↑i < DPTheory.Paper08.dyadicRight L node then Δ i
+    else 0
+```
+
+### `DPTheory.Paper08.dyadicPrefixNodesAux` (`def`, L1532)
+
+```lean
+def DPTheory.Paper08.dyadicPrefixNodesAux :
+(L k : ℕ) → k ≤ L → ℕ → Finset (DPTheory.Paper08.DyadicNode L)
+:=
+fun L x x_1 x_2 =>
+  Nat.brecOn (motive := fun x => x ≤ L → ℕ → Finset (DPTheory.Paper08.DyadicNode L)) x
+    (DPTheory.Paper08.dyadicPrefixNodesAux._f L) x_1 x_2
+```
+
+### `DPTheory.Paper08.dyadicPrefixNodes` (`def`, L1545)
+
+```lean
+def DPTheory.Paper08.dyadicPrefixNodes :
+(L : ℕ) → ℕ → Finset (DPTheory.Paper08.DyadicNode L)
+:=
+fun L t => DPTheory.Paper08.dyadicPrefixNodesAux L L ⋯ t
+```
+
 ### `DPTheory.Paper08.gaussianBinaryTreeRaw` (`def`, L1788)
 
 ```lean
@@ -154,6 +337,27 @@ def DPTheory.Paper08.gaussianBinaryTreeRaw :
 :=
 fun {α} {N} L Δ v x =>
   DPTheory.Paper08.gaussianVecMech (fun a node => DPTheory.Paper08.dyadicNodeSum L (Δ a) node) v x
+```
+
+### `DPTheory.Paper08.dyadicTreeToPrefixes` (`def`, L1799)
+
+```lean
+def DPTheory.Paper08.dyadicTreeToPrefixes :
+(N L : ℕ) → (DPTheory.Paper08.DyadicNode L → ℝ) → Fin N → ℝ
+:=
+fun N L ω t => ∑ node ∈ DPTheory.Paper08.dyadicPrefixNodes L (↑t + 1), ω node
+```
+
+### `DPTheory.Paper08.aboveThresholdRule` (`def`, L1903)
+
+```lean
+def DPTheory.Paper08.aboveThresholdRule :
+{T : ℕ} → (Fin T → ℤ) → ℤ → ℤ → (Fin T → ℤ) → Fin (T + 1)
+:=
+fun {T} q τ ρ ν =>
+  match List.find? (fun t => decide (τ + ρ ≤ q t + ν t)) (List.finRange T) with
+  | some t => t.castSucc
+  | none => Fin.last T
 ```
 
 ### `DPTheory.Paper08.discLapVecPMF` (`def`, L1977)
@@ -175,6 +379,20 @@ fun {α} {T} q τ ε hε x =>
   (DPTheory.discLapPMF (ε / 2) ⋯).bind fun ρ =>
     PMF.map (DPTheory.Paper08.aboveThresholdRule (q x) τ ρ)
       (DPTheory.Paper08.discLapVecPMF T (ε / 4) ⋯)
+```
+
+### `DPTheory.Paper08.thresholdArray` (`def`, L2277)
+
+```lean
+def DPTheory.Paper08.thresholdArray :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T : ℕ} → DPTheory.Paper08.PresenceMode → DPTheory.Paper08.TurnstileStream U T → ℕ → U → ℤ → ℝ
+:=
+fun {U} [DecidableEq U] {T} mode x t₁ u k =>
+  match mode with
+  | DPTheory.Paper08.PresenceMode.threshold => if k < DPTheory.Paper08.mult x t₁ u then 1 else 0
+  | DPTheory.Paper08.PresenceMode.nonzero => if DPTheory.Paper08.mult x t₁ u ≠ k then 1 else 0
 ```
 
 ### `DPTheory.Paper08.twoPhaseStream` (`def`, L2661)
@@ -200,6 +418,16 @@ def DPTheory.Paper08.PrivatePhaseAdj :
 :=
 fun {U} t₁ T₂ x y =>
   DPTheory.Paper08.EventAddRemoveAdj x y ∧ ∀ (s : Fin (t₁ + T₂)), t₁ ≤ ↑s → x s = y s
+```
+
+### `DPTheory.Paper08.twoPhaseHighSet` (`def`, L2734)
+
+```lean
+def DPTheory.Paper08.twoPhaseHighSet :
+{U : Type u_1} → [DecidableEq U] → {T₂ : ℕ} → DPTheory.Paper08.TurnstileStream U T₂ → ℕ → Finset U
+:=
+fun {U} [DecidableEq U] {T₂} pub w =>
+  {u ∈ DPTheory.Paper08.activeItems pub | w < DPTheory.Paper08.activity pub T₂ u}
 ```
 
 ### `DPTheory.Paper08.twoPhaseHighCount` (`def`, L2754)
@@ -233,6 +461,22 @@ fun {U} [DecidableEq U] {t₁ T₂} mode pub w priv t =>
     DPTheory.Paper08.twoPhaseHighCount mode pub w priv t
 ```
 
+### `DPTheory.Paper08.twoPhaseLowDelta` (`def`, L2791)
+
+```lean
+def DPTheory.Paper08.twoPhaseLowDelta :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {t₁ T₂ : ℕ} →
+      DPTheory.Paper08.PresenceMode →
+        DPTheory.Paper08.TurnstileStream U T₂ →
+          ℕ → DPTheory.Paper08.TurnstileStream U t₁ → Fin T₂ → ℝ
+:=
+fun {U} [DecidableEq U] {t₁ T₂} mode pub w priv j =>
+  DPTheory.Paper08.twoPhaseLowCount mode pub w priv (t₁ + ↑j + 1) -
+    DPTheory.Paper08.twoPhaseLowCount mode pub w priv (t₁ + ↑j)
+```
+
 ### `DPTheory.Paper08.twoPhaseLowQuery` (`def`, L2862)
 
 ```lean
@@ -253,6 +497,28 @@ fun {U} [DecidableEq U] {t₁ T₂} mode pub w L priv x =>
     DPTheory.Paper08.dyadicNodeSum L (DPTheory.Paper08.twoPhaseLowDelta mode pub w priv) node
 ```
 
+### `DPTheory.Paper08.twoPhaseHighQuerySet` (`def`, L3025)
+
+```lean
+def DPTheory.Paper08.twoPhaseHighQuerySet :
+{U : Type u_1} →
+  [DecidableEq U] → {T₂ : ℕ} → DPTheory.Paper08.TurnstileStream U T₂ → ℕ → Finset (U × ℤ)
+:=
+fun {U} [DecidableEq U] {T₂} pub w =>
+  (DPTheory.Paper08.twoPhaseHighSet pub w).biUnion fun u =>
+    Finset.image (fun j => (u, -DPTheory.Paper08.mult pub (↑j + 1) u)) Finset.univ
+```
+
+### `DPTheory.Paper08.TwoPhaseHighIdx` (`abbrev`, L3032)
+
+```lean
+abbrev DPTheory.Paper08.TwoPhaseHighIdx :
+{U : Type u_1} →
+  [DecidableEq U] → {T₂ : ℕ} → DPTheory.Paper08.TurnstileStream U T₂ → ℕ → Type (max 0 u_1)
+:=
+fun {U} [DecidableEq U] {T₂} pub w => ↥(DPTheory.Paper08.twoPhaseHighQuerySet pub w)
+```
+
 ### `DPTheory.Paper08.twoPhaseHighQuery` (`def`, L3037)
 
 ```lean
@@ -267,6 +533,68 @@ def DPTheory.Paper08.twoPhaseHighQuery :
 :=
 fun {U} [DecidableEq U] {t₁ T₂} mode pub w priv p =>
   DPTheory.Paper08.thresholdArray mode (DPTheory.Paper08.twoPhaseStream priv pub) t₁ (↑p).1 (↑p).2
+```
+
+### `DPTheory.Paper08.twoPhaseHighSlice` (`def`, L3061)
+
+```lean
+def DPTheory.Paper08.twoPhaseHighSlice :
+{U : Type u_1} →
+  [inst : DecidableEq U] →
+    {T₂ : ℕ} →
+      (pub : DPTheory.Paper08.TurnstileStream U T₂) →
+        (w : ℕ) → Fin T₂ → Finset (DPTheory.Paper08.TwoPhaseHighIdx pub w)
+:=
+fun {U} [DecidableEq U] {T₂} pub w j =>
+  Finset.image (fun u => ⟨(↑u, -DPTheory.Paper08.mult pub (↑j + 1) ↑u), ⋯⟩)
+    (DPTheory.Paper08.twoPhaseHighSet pub w).attach
+```
+
+### `DPTheory.Paper08.twoPhaseThreshold` (`def`, L3103)
+
+```lean
+def DPTheory.Paper08.twoPhaseThreshold :
+ℕ → ℕ
+:=
+fun T => ⌈√↑T / ↑(Nat.clog 2 T + 1)⌉₊
+```
+
+### `DPTheory.Paper08.twoPhaseVarLow` (`def`, L3107)
+
+```lean
+def DPTheory.Paper08.twoPhaseVarLow :
+ℕ → ℝ → ℝ → ℝ≥0
+:=
+fun T ε δ =>
+  (8 * (1 + 4 * ↑(DPTheory.Paper08.twoPhaseThreshold T) * ↑(Nat.clog 2 T + 1)) * Real.log (2 / δ) /
+      (ε / 2) ^ 2).toNNReal
+```
+
+### `DPTheory.Paper08.twoPhaseVarHigh` (`def`, L3113)
+
+```lean
+def DPTheory.Paper08.twoPhaseVarHigh :
+ℝ → ℝ → ℝ≥0
+:=
+fun ε δ => (8 * 2 * Real.log (2 / δ) / (ε / 2) ^ 2).toNNReal
+```
+
+### `DPTheory.Paper08.twoPhaseReconstruct` (`def`, L3118)
+
+```lean
+def DPTheory.Paper08.twoPhaseReconstruct :
+{U : Type u_1} →
+  [inst : DecidableEq U] →
+    {T₂ : ℕ} →
+      (pub : DPTheory.Paper08.TurnstileStream U T₂) →
+        (w L : ℕ) →
+          (Unit ⊕ DPTheory.Paper08.DyadicNode L → ℝ) ×
+              (DPTheory.Paper08.TwoPhaseHighIdx pub w → ℝ) →
+            Fin T₂ → ℝ
+:=
+fun {U} [DecidableEq U] {T₂} pub w L p j =>
+  p.1 (Sum.inl ()) + ∑ node ∈ DPTheory.Paper08.dyadicPrefixNodes L (↑j + 1), p.1 (Sum.inr node) +
+    ∑ q ∈ DPTheory.Paper08.twoPhaseHighSlice pub w j, p.2 q
 ```
 
 ### `DPTheory.Paper08.twoPhaseMech` (`def`, L3136)
@@ -329,6 +657,15 @@ def DPTheory.Paper08.ValidEventReplaceAdj :
 fun {U} [DecidableEq U] {T} strictOnly x y =>
   DPTheory.Paper08.EventReplaceAdj x y ∧
     DPTheory.Paper08.ValidStream strictOnly x ∧ DPTheory.Paper08.ValidStream strictOnly y
+```
+
+### `DPTheory.Paper08.prefixProj` (`def`, L3835)
+
+```lean
+def DPTheory.Paper08.prefixProj :
+{T : ℕ} → (k : ℕ) → k ≤ T → (Fin T → ℝ) → Fin k → ℝ
+:=
+fun {T} k hk f i => f ⟨↑i, ⋯⟩
 ```
 
 ### `DPTheory.Paper08.IsOnlineMech` (`def`, L3845)
@@ -458,6 +795,26 @@ fun strictOnly mode c' =>
                             DPTheory.Paper08.HasAddError M mode strictOnly (C * ↑T ^ (1 / 3 - c')) β
 ```
 
+### `DPTheory.Paper08.lazyATRule` (`def`, L3912)
+
+```lean
+def DPTheory.Paper08.lazyATRule :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T : ℕ} → DPTheory.Paper08.TurnstileStream U T → U → ℤ → ℤ → (Fin T → ℤ) → Fin (T + 1)
+:=
+fun {U} [DecidableEq U] {T} x u τ ρ ν =>
+  match
+    List.find?
+      (fun t =>
+        decide
+          (0 < DPTheory.Paper08.activity x (↑t + 1) u ∧
+            τ + ρ ≤ ↑(DPTheory.Paper08.activity x (↑t + 1) u) + ν t))
+      (List.finRange T) with
+  | some t => t.castSucc
+  | none => Fin.last T
+```
+
 ### `DPTheory.Paper08.lazyATPMF` (`def`, L4026)
 
 ```lean
@@ -480,6 +837,15 @@ def DPTheory.Paper08.atNoisePMF :
 fun T ε₁ hε₁ =>
   (DPTheory.discLapPMF (ε₁ / 2) ⋯).bind fun ρ =>
     PMF.map (fun ν => (ρ, ν)) (DPTheory.Paper08.discLapVecPMF T (ε₁ / 4) ⋯)
+```
+
+### `DPTheory.Paper08.ActVec` (`abbrev`, L4368)
+
+```lean
+abbrev DPTheory.Paper08.ActVec :
+Type u_1 → ℕ → Type (max 0 u_1)
+:=
+fun U T => { s // {u | s u ≠ Fin.last T}.Finite }
 ```
 
 ### `DPTheory.Paper08.extendActVec` (`def`, L4378)
@@ -508,6 +874,33 @@ fun {U} [DecidableEq U] {T} x τ ε₁ hε₁ =>
     if ∀ u ∉ A, ↑s u = Fin.last T then ∏ u ∈ A, (DPTheory.Paper08.lazyATPMF x u τ ε₁ hε₁) (↑s u)
     else 0;
   ⟨p, ⋯⟩
+```
+
+### `DPTheory.Paper08.actHeavySet` (`def`, L4870)
+
+```lean
+def DPTheory.Paper08.actHeavySet :
+{U : Type u_1} → {T : ℕ} → DPTheory.Paper08.ActVec U T → Finset U
+:=
+fun {U} {T} s => ⋯.toFinset
+```
+
+### `DPTheory.Paper08.coreLightInd` (`def`, L4932)
+
+```lean
+def DPTheory.Paper08.coreLightInd :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T : ℕ} →
+      DPTheory.Paper08.PresenceMode →
+        DPTheory.Paper08.TurnstileStream U T → DPTheory.Paper08.ActVec U T → ℕ → ℕ → U → ℝ
+:=
+fun {U} [DecidableEq U] {T} mode x s w t u =>
+  if
+      DPTheory.Paper08.presenceBool mode (DPTheory.Paper08.mult x t u) = true ∧
+        t ≤ ↑(↑s u) ∧ DPTheory.Paper08.activity x t u ≤ w then
+    1
+  else 0
 ```
 
 ### `DPTheory.Paper08.coreLightCount` (`def`, L4938)
@@ -539,6 +932,21 @@ fun {U} [DecidableEq U] {T} mode x s t =>
     if ↑(↑s u) < t then DPTheory.Paper08.presenceInd mode (DPTheory.Paper08.mult x t u) else 0
 ```
 
+### `DPTheory.Paper08.coreLightDelta` (`def`, L4994)
+
+```lean
+def DPTheory.Paper08.coreLightDelta :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T : ℕ} →
+      DPTheory.Paper08.PresenceMode →
+        DPTheory.Paper08.ActVec U T → ℕ → DPTheory.Paper08.TurnstileStream U T → Fin T → ℝ
+:=
+fun {U} [DecidableEq U] {T} mode s w x k =>
+  DPTheory.Paper08.coreLightCount mode x s w (↑k + 1) -
+    DPTheory.Paper08.coreLightCount mode x s w ↑k
+```
+
 ### `DPTheory.Paper08.actOrder` (`def`, L5248)
 
 ```lean
@@ -546,6 +954,64 @@ def DPTheory.Paper08.actOrder :
 {U : Type u_1} → [LinearOrder U] → {T : ℕ} → DPTheory.Paper08.ActVec U T → U → U → Prop
 :=
 fun {U} [LinearOrder U] {T} s u v => ↑(↑s u) < ↑(↑s v) ∨ ↑(↑s u) = ↑(↑s v) ∧ u ≤ v
+```
+
+### `DPTheory.Paper08.truncFin` (`def`, L5284)
+
+```lean
+def DPTheory.Paper08.truncFin :
+{T : ℕ} → ℕ → Fin (T + 1) → Fin (T + 1)
+:=
+fun {T} k a => if ↑a < k ∧ a ≠ Fin.last T then a else Fin.last T
+```
+
+### `DPTheory.Paper08.truncAct` (`def`, L5289)
+
+```lean
+def DPTheory.Paper08.truncAct :
+{U : Type u_1} → {T : ℕ} → ℕ → DPTheory.Paper08.ActVec U T → DPTheory.Paper08.ActVec U T
+:=
+fun {U} {T} k s => ⟨fun u => DPTheory.Paper08.truncFin k (↑s u), ⋯⟩
+```
+
+### `DPTheory.Paper08.slotList` (`def`, L5368)
+
+```lean
+def DPTheory.Paper08.slotList :
+{U : Type u_1} → [LinearOrder U] → {T : ℕ} → DPTheory.Paper08.ActVec U T → List U
+:=
+fun {U} [LinearOrder U] {T} s => (DPTheory.Paper08.actHeavySet s).sort (DPTheory.Paper08.actOrder s)
+```
+
+### `DPTheory.Paper08.slotOf?` (`def`, L5428)
+
+```lean
+def DPTheory.Paper08.slotOf? :
+{U : Type u_1} →
+  [LinearOrder U] → {T : ℕ} → DPTheory.Paper08.ActVec U T → (n' : ℕ) → U → Option (Fin n')
+:=
+fun {U} [LinearOrder U] {T} s n' u =>
+  if u ∈ DPTheory.Paper08.slotList s then
+    have idx := List.idxOf u (DPTheory.Paper08.slotList s);
+    if hlt : idx < n' then some ⟨idx, hlt⟩ else none
+  else none
+```
+
+### `DPTheory.Paper08.unaryBlock` (`def`, L5491)
+
+```lean
+def DPTheory.Paper08.unaryBlock :
+{n' : ℕ} → Fin n' → ℤ → ℕ → List (DPTheory.Paper08.TurnstileEvent (Fin n'))
+:=
+fun {n'} slot c w =>
+  if c.natAbs ≤ w then
+    if 0 ≤ c then
+      List.replicate c.natAbs (DPTheory.Paper08.TurnstileEvent.insert slot) ++
+        List.replicate (w - c.natAbs) DPTheory.Paper08.TurnstileEvent.noop
+    else
+      List.replicate c.natAbs (DPTheory.Paper08.TurnstileEvent.delete slot) ++
+        List.replicate (w - c.natAbs) DPTheory.Paper08.TurnstileEvent.noop
+  else List.replicate w DPTheory.Paper08.TurnstileEvent.noop
 ```
 
 ### `DPTheory.Paper08.ListAddRemoveAdj` (`def`, L5585)
@@ -567,6 +1033,56 @@ fun {α} l₁ l₂ =>
             l₂.getD j DPTheory.Paper08.TurnstileEvent.noop = DPTheory.Paper08.TurnstileEvent.noop))
 ```
 
+### `DPTheory.Paper08.handoffOp1` (`def`, L5737)
+
+```lean
+def DPTheory.Paper08.handoffOp1 :
+{U : Type u_1} →
+  [LinearOrder U] →
+    {T : ℕ} →
+      DPTheory.Paper08.ActVec U T →
+        ℕ →
+          (n' : ℕ) →
+            DPTheory.Paper08.TurnstileStream U T →
+              Fin T → List (DPTheory.Paper08.TurnstileEvent (Fin n'))
+:=
+fun {U} [LinearOrder U] {T} s w n' x k =>
+  List.flatMap
+    (fun u =>
+      match DPTheory.Paper08.slotOf? s n' u with
+      | some j => DPTheory.Paper08.unaryBlock j (DPTheory.Paper08.mult x (↑k + 1) u) w
+      | none => [])
+    (List.filter (fun u => decide (↑(↑s u) = ↑k)) (DPTheory.Paper08.slotList s))
+```
+
+### `DPTheory.Paper08.handoffOp2` (`def`, L5747)
+
+```lean
+def DPTheory.Paper08.handoffOp2 :
+{U : Type u_1} →
+  [LinearOrder U] →
+    {T : ℕ} →
+      DPTheory.Paper08.ActVec U T →
+        (n' : ℕ) →
+          DPTheory.Paper08.TurnstileStream U T → Fin T → DPTheory.Paper08.TurnstileEvent (Fin n')
+:=
+fun {U} [LinearOrder U] {T} s n' x k =>
+  match x k with
+  | DPTheory.Paper08.TurnstileEvent.insert u =>
+    if ↑(↑s u) < ↑k then
+      match DPTheory.Paper08.slotOf? s n' u with
+      | some j => DPTheory.Paper08.TurnstileEvent.insert j
+      | none => DPTheory.Paper08.TurnstileEvent.noop
+    else DPTheory.Paper08.TurnstileEvent.noop
+  | DPTheory.Paper08.TurnstileEvent.delete u =>
+    if ↑(↑s u) < ↑k then
+      match DPTheory.Paper08.slotOf? s n' u with
+      | some j => DPTheory.Paper08.TurnstileEvent.delete j
+      | none => DPTheory.Paper08.TurnstileEvent.noop
+    else DPTheory.Paper08.TurnstileEvent.noop
+  | DPTheory.Paper08.TurnstileEvent.noop => DPTheory.Paper08.TurnstileEvent.noop
+```
+
 ### `DPTheory.Paper08.handoffStepEvents` (`def`, L5767)
 
 ```lean
@@ -582,6 +1098,21 @@ def DPTheory.Paper08.handoffStepEvents :
 :=
 fun {U} [LinearOrder U] {T} s w n' x k =>
   DPTheory.Paper08.handoffOp1 s w n' x k ++ [DPTheory.Paper08.handoffOp2 s n' x k]
+```
+
+### `DPTheory.Paper08.handoffOp1Len` (`def`, L5773)
+
+```lean
+def DPTheory.Paper08.handoffOp1Len :
+{U : Type u_1} → [LinearOrder U] → {T : ℕ} → DPTheory.Paper08.ActVec U T → ℕ → ℕ → Fin T → ℕ
+:=
+fun {U} [LinearOrder U] {T} s w n' k =>
+  (List.map
+      (fun u =>
+        match DPTheory.Paper08.slotOf? s n' u with
+        | some val => w
+        | none => 0)
+      (List.filter (fun u => decide (↑(↑s u) = ↑k)) (DPTheory.Paper08.slotList s))).sum
 ```
 
 ### `DPTheory.Paper08.handoffPrefixEvents` (`def`, L5799)
@@ -614,6 +1145,17 @@ def DPTheory.Paper08.handoffEvents :
             DPTheory.Paper08.TurnstileStream U T → List (DPTheory.Paper08.TurnstileEvent (Fin n'))
 :=
 fun {U} [LinearOrder U] {T} s w n' x => DPTheory.Paper08.handoffPrefixEvents s w n' x T
+```
+
+### `DPTheory.Paper08.handoffQueryPos` (`def`, L5811)
+
+```lean
+def DPTheory.Paper08.handoffQueryPos :
+{U : Type u_1} → [LinearOrder U] → {T : ℕ} → DPTheory.Paper08.ActVec U T → ℕ → ℕ → Fin T → ℕ
+:=
+fun {U} [LinearOrder U] {T} s w n' k =>
+  (List.map (fun i => DPTheory.Paper08.handoffOp1Len s w n' i + 1)
+      (List.take (↑k + 1) (List.finRange T))).sum
 ```
 
 ### `DPTheory.Paper08.handoffStream` (`def`, L5853)
@@ -649,6 +1191,20 @@ fun {U} [DecidableEq U] {T} mode w vL x s =>
   MeasureTheory.Measure.map (DPTheory.Paper08.dyadicTreeToPrefixes T (Nat.clog 2 T))
     (DPTheory.Paper08.gaussianBinaryTreeRaw (Nat.clog 2 T)
       (DPTheory.Paper08.coreLightDelta mode s w) vL x)
+```
+
+### `DPTheory.Paper08.coreHeavyExtract` (`def`, L6950)
+
+```lean
+def DPTheory.Paper08.coreHeavyExtract :
+{U : Type u_1} →
+  [LinearOrder U] →
+    {T : ℕ} → DPTheory.Paper08.ActVec U T → ℕ → ℕ → (T' : ℕ) → (Fin T' → ℝ) → Fin T → ℝ
+:=
+fun {U} [LinearOrder U] {T} s w n' T' g k =>
+  if h : DPTheory.Paper08.handoffQueryPos s w n' k ≤ T' then
+    g ⟨DPTheory.Paper08.handoffQueryPos s w n' k - 1, ⋯⟩
+  else 0
 ```
 
 ### `DPTheory.Paper08.coreHeavyMech` (`def`, L6970)
@@ -720,6 +1276,15 @@ def DPTheory.Paper08.checkpointQueryInt :
 fun {U} [DecidableEq U] {T} mode B x k => ↑(DPTheory.Paper08.distinctCount mode x ((↑k + 1) * B))
 ```
 
+### `DPTheory.Paper08.checkpointHold` (`def`, L8421)
+
+```lean
+def DPTheory.Paper08.checkpointHold :
+(T B : ℕ) → (Fin (T / B) → ℝ) → Fin T → ℝ
+:=
+fun T B z t => if h : (↑t + 1) / B = 0 then 0 else z ⟨(↑t + 1) / B - 1, ⋯⟩
+```
+
 ### `DPTheory.Paper08.checkpointApproxMech` (`def`, L8510)
 
 ```lean
@@ -763,6 +1328,26 @@ fun {U} [DecidableEq U] {T} mode B scale hscale x =>
         x).toMeasure
 ```
 
+### `DPTheory.Paper08.discLapDeconv` (`def`, L9113)
+
+```lean
+def DPTheory.Paper08.discLapDeconv :
+ℝ → ℤ → ℝ
+:=
+fun q y =>
+  if y ≤ -1 then 0
+  else if y = 0 then -(q / (1 - q) ^ 2) else if y = 1 then 1 + q / (1 - q) ^ 2 else 1
+```
+
+### `DPTheory.Paper08.stepShift` (`def`, L9486)
+
+```lean
+def DPTheory.Paper08.stepShift :
+{T : ℕ} → Fin T → (Fin T → ℤ) → Fin T → ℤ
+:=
+fun {T} k z t => z t + if k ≤ t then 1 else 0
+```
+
 ### `DPTheory.Paper08.IsStepShiftPureDP` (`def`, L9497)
 
 ```lean
@@ -773,6 +1358,15 @@ fun {T} Z ε =>
   ∀ (k : Fin T) (z : Fin T → ℤ),
     Z z ≤ ENNReal.ofReal (Real.exp ε) * Z (DPTheory.Paper08.stepShift k z) ∧
       Z (DPTheory.Paper08.stepShift k z) ≤ ENNReal.ofReal (Real.exp ε) * Z z
+```
+
+### `DPTheory.Paper08.paritySign` (`def`, L9552)
+
+```lean
+def DPTheory.Paper08.paritySign :
+ℤ → ℝ
+:=
+fun z => if z % 2 = 0 then 1 else -1
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
@@ -1112,7 +1706,7 @@ theorem DPTheory.Paper08.theoremA1_checkpoint_pureDP_replace :
                     β
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (1)
+## 3. Compiled Non-Vacuity Witnesses (7)
 
 ### `DPTheory.Paper08.strictOnly_nonStrict_ignored_witness` (`theorem`, L10304)
 
@@ -1126,7 +1720,161 @@ theorem DPTheory.Paper08.strictOnly_nonStrict_ignored_witness :
           ∀ δ' < 1, ¬DPTheory.ProbApproxDP M DPTheory.Paper08.EventAddRemoveAdj ε δ'
 ```
 
-## 4. Negative-Control / Anti-Gaming Theorems (3)
+### `DPTheory.Paper08.witness_lemma2_threshold_sensitivity` (`theorem`, L10533)
+
+```lean
+theorem DPTheory.Paper08.witness_lemma2_threshold_sensitivity :
+have x := fun t =>
+  if ↑t = 0 then DPTheory.Paper08.TurnstileEvent.insert 0 else DPTheory.Paper08.TurnstileEvent.noop;
+have y := fun x => DPTheory.Paper08.TurnstileEvent.noop;
+have S := Finset.univ ×ˢ {0, 1};
+x ≠ y ∧
+  DPTheory.Paper08.EventAddRemoveAdj x y ∧
+    ∑ p ∈ S,
+          (DPTheory.Paper08.thresholdArray DPTheory.Paper08.PresenceMode.threshold x 2 p.1 p.2 -
+              DPTheory.Paper08.thresholdArray DPTheory.Paper08.PresenceMode.threshold y 2 p.1 p.2) ^
+            2 ≤
+        1 ∧
+      ∑ p ∈ S,
+          (DPTheory.Paper08.thresholdArray DPTheory.Paper08.PresenceMode.nonzero x 2 p.1 p.2 -
+              DPTheory.Paper08.thresholdArray DPTheory.Paper08.PresenceMode.nonzero y 2 p.1 p.2) ^
+            2 ≤
+        2
+```
+
+### `DPTheory.Paper08.witness_theorem1_twoPhase_barrier` (`theorem`, L10556)
+
+```lean
+theorem DPTheory.Paper08.witness_theorem1_twoPhase_barrier :
+have priv := fun t =>
+  if ↑t = 0 then DPTheory.Paper08.TurnstileEvent.insert 1
+  else DPTheory.Paper08.TurnstileEvent.insert 0;
+have pub := fun t =>
+  if ↑t = 0 then DPTheory.Paper08.TurnstileEvent.insert 0
+  else DPTheory.Paper08.TurnstileEvent.delete 0;
+DPTheory.Paper08.distinctCount DPTheory.Paper08.PresenceMode.threshold
+      (DPTheory.Paper08.twoPhaseStream priv pub) 3 =
+    2 ∧
+  DPTheory.ProbApproxDP
+      (DPTheory.Paper08.twoPhaseMech DPTheory.Paper08.PresenceMode.threshold pub (1 / 2) (1 / 4))
+      DPTheory.Paper08.EventAddRemoveAdj (1 / 2) (1 / 4) ∧
+    DPTheory.ProbApproxDP
+        (DPTheory.Paper08.twoPhaseMech DPTheory.Paper08.PresenceMode.threshold pub (1 / 2) (1 / 4))
+        DPTheory.Paper08.EventReplaceAdj (2 * (1 / 2)) ((1 + Real.exp (1 / 2)) * (1 / 4)) ∧
+      (DPTheory.Paper08.twoPhaseMech DPTheory.Paper08.PresenceMode.threshold pub (1 / 2) (1 / 4)
+            priv)
+          {f |
+            ∃ j,
+              128 * ↑(2 + 2) ^ (1 / 4) * √↑(Nat.clog 2 (2 + 2) + 1) *
+                    √(Real.log (2 / (1 / 4)) * Real.log (4 * ↑(2 + 2) / (1 / 2))) /
+                  (1 / 2) <
+                |f j -
+                    ↑(DPTheory.Paper08.distinctCount DPTheory.Paper08.PresenceMode.threshold
+                        (DPTheory.Paper08.twoPhaseStream priv pub) (2 + ↑j + 1))|} ≤
+        ENNReal.ofReal (1 / 2)
+```
+
+### `DPTheory.Paper08.witness_theorem2_core_equivalence` (`theorem`, L10593)
+
+```lean
+theorem DPTheory.Paper08.witness_theorem2_core_equivalence :
+((∃ c, DPTheory.Paper08.AdmitsPolySavings true DPTheory.Paper08.PresenceMode.threshold c) ↔
+    ∃ c', DPTheory.Paper08.CoreAdmitsPolySavings true DPTheory.Paper08.PresenceMode.threshold c') ∧
+  ((∃ c, DPTheory.Paper08.AdmitsPolySavings false DPTheory.Paper08.PresenceMode.nonzero c) ↔
+      ∃ c', DPTheory.Paper08.CoreAdmitsPolySavings false DPTheory.Paper08.PresenceMode.nonzero c') ∧
+    ((∃ c,
+          DPTheory.Paper08.AdmitsPolySavingsReplace true DPTheory.Paper08.PresenceMode.threshold
+            c) ↔
+        ∃ c',
+          DPTheory.Paper08.CoreAdmitsPolySavingsReplace true DPTheory.Paper08.PresenceMode.threshold
+            c') ∧
+      ¬DPTheory.Paper08.CoreAdmitsPolySavings true DPTheory.Paper08.PresenceMode.threshold 1
+```
+
+### `DPTheory.Paper08.witness_theoremA1_checkpoint` (`theorem`, L10609)
+
+```lean
+theorem DPTheory.Paper08.witness_theoremA1_checkpoint :
+DPTheory.Paper08.IsOnlineMech
+    (DPTheory.Paper08.checkpointApproxMech DPTheory.Paper08.PresenceMode.threshold 2 1) ∧
+  DPTheory.Paper08.IsOnlineMech
+      (DPTheory.Paper08.checkpointPureMech DPTheory.Paper08.PresenceMode.threshold 2 (1 / 4)
+        DPTheory.Paper08.witness_theoremA1_checkpoint._proof_1) ∧
+    (∃ M,
+        DPTheory.Paper08.IsOnlineMech M ∧
+          DPTheory.ProbApproxDP M DPTheory.Paper08.ItemAddRemoveAdj (1 / 2) (1 / 4) ∧
+            DPTheory.ProbApproxDP M DPTheory.Paper08.EventAddRemoveAdj (1 / 2) (1 / 4) ∧
+              DPTheory.Paper08.HasAddError M DPTheory.Paper08.PresenceMode.threshold false
+                (5 *
+                    (4 * Real.log (1 / (1 / 4)) * Real.log (2 * 4 / (1 / 2)) / (1 / 2) ^ 2) ^
+                      (1 / 3) +
+                  1)
+                (1 / 2)) ∧
+      (∃ M,
+          DPTheory.Paper08.IsOnlineMech M ∧
+            DPTheory.ProbPureDP M DPTheory.Paper08.ItemAddRemoveAdj (1 / 2) ∧
+              DPTheory.ProbPureDP M DPTheory.Paper08.EventAddRemoveAdj (1 / 2) ∧
+                DPTheory.Paper08.HasAddError M DPTheory.Paper08.PresenceMode.threshold false
+                  (2 * √(4 * Real.log (4 / (1 / 2)) / (1 / 2)) + 2) (1 / 2)) ∧
+        (∃ M,
+            DPTheory.Paper08.IsOnlineMech M ∧
+              DPTheory.ProbApproxDP M DPTheory.Paper08.EventReplaceAdj (2 * (1 / 2))
+                  ((1 + Real.exp (1 / 2)) * (1 / 4)) ∧
+                DPTheory.Paper08.HasAddError M DPTheory.Paper08.PresenceMode.threshold false
+                  (5 *
+                      (4 * Real.log (1 / (1 / 4)) * Real.log (2 * 4 / (1 / 2)) / (1 / 2) ^ 2) ^
+                        (1 / 3) +
+                    1)
+                  (1 / 2)) ∧
+          ∃ M,
+            DPTheory.Paper08.IsOnlineMech M ∧
+              DPTheory.ProbPureDP M DPTheory.Paper08.EventReplaceAdj (2 * (1 / 2)) ∧
+                DPTheory.Paper08.HasAddError M DPTheory.Paper08.PresenceMode.threshold false
+                  (2 * √(4 * Real.log (4 / (1 / 2)) / (1 / 2)) + 2) (1 / 2)
+```
+
+### `DPTheory.Paper08.witness_theoremD1_1_discLap_deconv` (`theorem`, L10653)
+
+```lean
+theorem DPTheory.Paper08.witness_theoremD1_1_discLap_deconv :
+have hα := ⋯;
+∫ (z : ℤ),
+      DPTheory.Paper08.discLapDeconv (1 / 2)
+        (0 + z) ∂(DPTheory.discLapPMF (Real.log 2) hα).toMeasure =
+    0 ∧
+  ∫ (z : ℤ),
+        DPTheory.Paper08.discLapDeconv (1 / 2)
+          (1 + z) ∂(DPTheory.discLapPMF (Real.log 2) hα).toMeasure =
+      1 ∧
+    Var[DPTheory.Paper08.discLapDeconv (1 / 2); (DPTheory.discLapPMF (Real.log 2) hα).toMeasure] =
+        3 ∧
+      3 / 8 / (1 - 1 / 2) ^ 3 ≤
+          Var[DPTheory.Paper08.discLapDeconv (1 / 2);
+            (DPTheory.discLapPMF (Real.log 2) hα).toMeasure] ∧
+        Var[DPTheory.Paper08.discLapDeconv (1 / 2);
+            (DPTheory.discLapPMF (Real.log 2) hα).toMeasure] ≤
+          1 / (1 - 1 / 2) ^ 3
+```
+
+### `DPTheory.Paper08.witness_theoremD1_2_and_corD2_parity` (`theorem`, L10677)
+
+```lean
+theorem DPTheory.Paper08.witness_theoremD1_2_and_corD2_parity :
+have hscale := DPTheory.Paper08.witness_theoremD1_2_and_corD2_parity._proof_1;
+have Z := DPTheory.Paper08.discLapVecPMF 4 (1 / 2 / ↑4) hscale;
+DPTheory.Paper08.IsStepShiftPureDP Z (1 / 2) ∧
+  (∃ t,
+      |∫ (z : Fin 4 → ℤ), DPTheory.Paper08.paritySign (z t) ∂Z.toMeasure| ≤
+          Real.sinh (1 / 2 / 2) / √4 * (2 / (1 + Real.exp (-(1 / 2)))) ^ (4 / 2) ∧
+        Real.sinh (1 / 2 / 2) / √4 * (2 / (1 + Real.exp (-(1 / 2)))) ^ (4 / 2) ≤
+          Real.sinh (1 / 2 / 2) * Real.exp (4 * (1 / 2) / 4) / √4) ∧
+    ∃ t,
+      |∫ (z : Fin 4 → ℤ), DPTheory.Paper08.paritySign (z t) ∂Z.toMeasure| ≤
+          Real.sinh (1 / 2) * Real.exp (1 / 2) * (1 / 2) ^ (3 / 2) ∧
+        Real.sinh (1 / 2) * Real.exp (1 / 2) * (1 / 2) ^ (3 / 2) < 0.86 * (1 / 2) ^ (3 / 2)
+```
+
+## 4. Negative-Control / Anti-Gaming Theorems (5)
 
 ### `DPTheory.Paper08.zero_measure_not_probPureDP` (`theorem`, L10293)
 
@@ -1151,7 +1899,28 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 ∃ M, ¬DPTheory.Paper08.IsOnlineMech M
 ```
 
-## 5. Index of Remaining Public Declarations (251)
+### `DPTheory.Paper08.zero_measure_not_probApproxDP` (`theorem`, L10702)
+
+```lean
+theorem DPTheory.Paper08.zero_measure_not_probApproxDP :
+∀ {α : Type u_1} {β : Type u_2} [Nonempty α] [inst : MeasurableSpace β] (Adj : α → α → Prop)
+  (ε δ : ℝ), ¬DPTheory.ProbApproxDP (fun x => 0) Adj ε δ
+```
+
+### `DPTheory.Paper08.unnoised_distinctCount_fails_dp` (`theorem`, L10712)
+
+```lean
+theorem DPTheory.Paper08.unnoised_distinctCount_fails_dp :
+∀ (mode : DPTheory.Paper08.PresenceMode),
+  have M := fun x =>
+    MeasureTheory.Measure.dirac fun t => ↑(DPTheory.Paper08.distinctCount mode x (↑t + 1));
+  DPTheory.Paper08.IsOnlineMech M ∧
+    DPTheory.Paper08.HasAddError M mode false 0 0 ∧
+      (∀ (ε : ℝ), ¬DPTheory.ProbPureDP M DPTheory.Paper08.EventAddRemoveAdj ε) ∧
+        ∀ (ε δ : ℝ), δ < 1 → ¬DPTheory.ProbApproxDP M DPTheory.Paper08.EventAddRemoveAdj ε δ
+```
+
+## 5. Index of Remaining Public Declarations (202)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -1159,33 +1928,23 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L125 | `def` | `DPTheory.Paper08.instDecidableEqTurnstileEvent.decEq` |
 | L125 | `def` | `DPTheory.Paper08.instReprTurnstileEvent` |
 | L125 | `def` | `DPTheory.Paper08.instReprTurnstileEvent.repr` |
-| L127 | `abbrev` | `DPTheory.Paper08.TurnstileStream` |
 | L137 | `def` | `DPTheory.Paper08.instDecidableEqPresenceMode` |
 | L137 | `def` | `DPTheory.Paper08.instReprPresenceMode` |
 | L137 | `def` | `DPTheory.Paper08.instReprPresenceMode.repr` |
-| L139 | `def` | `DPTheory.Paper08.TurnstileEvent.item?` |
-| L145 | `def` | `DPTheory.Paper08.deltaEvent` |
-| L151 | `def` | `DPTheory.Paper08.activityEvent` |
 | L157 | `theorem` | `DPTheory.Paper08.abs_deltaEvent_eq_activityEvent` |
 | L164 | `theorem` | `DPTheory.Paper08.deltaEvent_eq_zero_of_ne_item` |
 | L175 | `theorem` | `DPTheory.Paper08.activityEvent_eq_zero_of_ne_item` |
-| L186 | `def` | `DPTheory.Paper08.mult` |
-| L191 | `def` | `DPTheory.Paper08.activity` |
 | L195 | `theorem` | `DPTheory.Paper08.mult_zero` |
 | L200 | `theorem` | `DPTheory.Paper08.activity_zero` |
 | L205 | `theorem` | `DPTheory.Paper08.mult_succ` |
 | L222 | `theorem` | `DPTheory.Paper08.activity_succ` |
 | L240 | `theorem` | `DPTheory.Paper08.activity_mono` |
 | L250 | `theorem` | `DPTheory.Paper08.abs_mult_le_activity` |
-| L267 | `def` | `DPTheory.Paper08.presenceBool` |
-| L273 | `def` | `DPTheory.Paper08.presenceNat` |
-| L277 | `def` | `DPTheory.Paper08.presenceInd` |
 | L281 | `theorem` | `DPTheory.Paper08.presenceBool_zero` |
 | L285 | `theorem` | `DPTheory.Paper08.presenceNat_zero` |
 | L289 | `theorem` | `DPTheory.Paper08.presenceInd_zero` |
 | L293 | `theorem` | `DPTheory.Paper08.presenceInd_eq_cast_presenceNat` |
 | L298 | `theorem` | `DPTheory.Paper08.presenceNat_le_one` |
-| L301 | `def` | `DPTheory.Paper08.activeItems` |
 | L310 | `theorem` | `DPTheory.Paper08.mem_activeItems_iff` |
 | L337 | `theorem` | `DPTheory.Paper08.activeItems_card_le` |
 | L350 | `theorem` | `DPTheory.Paper08.mult_eq_zero_of_not_mem_activeItems` |
@@ -1199,7 +1958,6 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L497 | `def` | `DPTheory.Paper08.totalFlippancy` |
 | L503 | `theorem` | `DPTheory.Paper08.totalFlippancy_le` |
 | L509 | `theorem` | `DPTheory.Paper08.sum_abs_distinctCount_change_le_totalFlippancy` |
-| L565 | `def` | `DPTheory.Paper08.wipeItem` |
 | L577 | `theorem` | `DPTheory.Paper08.itemFullAddRemoveAdj_symm` |
 | L584 | `theorem` | `DPTheory.Paper08.itemFullAddRemoveAdj_implies_itemOneSidedAddRemoveAdj` |
 | L599 | `theorem` | `DPTheory.Paper08.itemOneSidedAddRemoveAdj_implies_itemAddRemoveAdj` |
@@ -1225,29 +1983,20 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L1380 | `theorem` | `DPTheory.Paper08.gaussianVecMech_zcdp` |
 | L1423 | `theorem` | `DPTheory.Paper08.hasSubgaussianMGF_gaussianVecMech_coord` |
 | L1456 | `theorem` | `DPTheory.Paper08.gaussianVecMech_subset_sum_tail` |
-| L1501 | `abbrev` | `DPTheory.Paper08.DyadicNode` |
-| L1505 | `def` | `DPTheory.Paper08.dyadicLeft` |
-| L1509 | `def` | `DPTheory.Paper08.dyadicRight` |
-| L1513 | `def` | `DPTheory.Paper08.dyadicNodeSum` |
 | L1517 | `theorem` | `DPTheory.Paper08.dyadicNode_unique_at_level` |
-| L1532 | `def` | `DPTheory.Paper08.dyadicPrefixNodesAux` |
-| L1545 | `def` | `DPTheory.Paper08.dyadicPrefixNodes` |
 | L1549 | `theorem` | `DPTheory.Paper08.dyadicPrefixNodesAux_card_le` |
 | L1561 | `theorem` | `DPTheory.Paper08.dyadicPrefixNodes_card_le` |
 | L1566 | `theorem` | `DPTheory.Paper08.dyadicPrefixNodesAux_indicator_sum` |
 | L1696 | `theorem` | `DPTheory.Paper08.sum_dyadicPrefixNodes_eq_prefixSum` |
 | L1713 | `theorem` | `DPTheory.Paper08.dyadicTree_l2_sq_le` |
 | L1794 | `theorem` | `DPTheory.Paper08.instIsProbabilityMeasureGaussianBinaryTreeRaw` |
-| L1799 | `def` | `DPTheory.Paper08.dyadicTreeToPrefixes` |
 | L1804 | `theorem` | `DPTheory.Paper08.measurable_dyadicTreeToPrefixes` |
 | L1810 | `theorem` | `DPTheory.Paper08.gaussianBinaryTreeRaw_accuracy` |
-| L1903 | `def` | `DPTheory.Paper08.aboveThresholdRule` |
 | L1911 | `theorem` | `DPTheory.Paper08.aboveThresholdRule_eq_castSucc_iff` |
 | L1961 | `theorem` | `DPTheory.Paper08.aboveThresholdRule_eq_last_iff` |
 | L1985 | `theorem` | `DPTheory.Paper08.discLapVecPMF_apply` |
 | L2020 | `theorem` | `DPTheory.Paper08.discLapPMF_shift_le` |
 | L2043 | `theorem` | `DPTheory.Paper08.aboveThresholdPMF_pureDP` |
-| L2277 | `def` | `DPTheory.Paper08.thresholdArray` |
 | L2287 | `theorem` | `DPTheory.Paper08.phase2_presence_eq_thresholdArray` |
 | L2431 | `theorem` | `DPTheory.Paper08.lemma2_threshold_sensitivity_addRemove` |
 | L2474 | `theorem` | `DPTheory.Paper08.lemma2_threshold_sensitivity_replace` |
@@ -1255,32 +2004,21 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L2674 | `theorem` | `DPTheory.Paper08.twoPhaseStream_privatePhaseAdj` |
 | L2697 | `theorem` | `DPTheory.Paper08.mult_twoPhaseStream_phase1` |
 | L2718 | `theorem` | `DPTheory.Paper08.mult_twoPhaseStream_phase2` |
-| L2734 | `def` | `DPTheory.Paper08.twoPhaseHighSet` |
 | L2740 | `theorem` | `DPTheory.Paper08.twoPhaseHighSet_card_mul_le` |
 | L2767 | `theorem` | `DPTheory.Paper08.twoPhase_count_decomp` |
 | L2775 | `theorem` | `DPTheory.Paper08.twoPhaseLowCount_eq_sum_sdiff` |
-| L2791 | `def` | `DPTheory.Paper08.twoPhaseLowDelta` |
 | L2798 | `theorem` | `DPTheory.Paper08.twoPhaseLowDelta_prefix_sum` |
 | L2829 | `theorem` | `DPTheory.Paper08.twoPhaseLowDelta_interval_sum` |
 | L2869 | `theorem` | `DPTheory.Paper08.twoPhaseLowQuery_l2_sq_le` |
-| L3025 | `def` | `DPTheory.Paper08.twoPhaseHighQuerySet` |
-| L3032 | `abbrev` | `DPTheory.Paper08.TwoPhaseHighIdx` |
 | L3043 | `theorem` | `DPTheory.Paper08.twoPhaseHighQuery_l2_sq_le` |
-| L3061 | `def` | `DPTheory.Paper08.twoPhaseHighSlice` |
 | L3070 | `theorem` | `DPTheory.Paper08.twoPhaseHighSlice_card` |
 | L3080 | `theorem` | `DPTheory.Paper08.sum_twoPhaseHighSlice_eq` |
-| L3103 | `def` | `DPTheory.Paper08.twoPhaseThreshold` |
-| L3107 | `def` | `DPTheory.Paper08.twoPhaseVarLow` |
-| L3113 | `def` | `DPTheory.Paper08.twoPhaseVarHigh` |
-| L3118 | `def` | `DPTheory.Paper08.twoPhaseReconstruct` |
 | L3126 | `theorem` | `DPTheory.Paper08.measurable_twoPhaseReconstruct` |
 | L3153 | `theorem` | `DPTheory.Paper08.instIsProbabilityMeasureTwoPhaseMech` |
 | L3177 | `theorem` | `DPTheory.Paper08.clog_add_one_le_four_sqrt` |
 | L3734 | `theorem` | `DPTheory.Paper08.validEventAddRemoveAdj_implies_validEventReplaceAdj` |
 | L3740 | `theorem` | `DPTheory.Paper08.validEventReplaceAdj_implies_adjChain_two` |
-| L3835 | `def` | `DPTheory.Paper08.prefixProj` |
 | L3839 | `theorem` | `DPTheory.Paper08.measurable_prefixProj` |
-| L3912 | `def` | `DPTheory.Paper08.lazyATRule` |
 | L3922 | `theorem` | `DPTheory.Paper08.lazyATRule_eq_last_of_not_mem` |
 | L3934 | `theorem` | `DPTheory.Paper08.lazyATRule_eq_castSucc_iff` |
 | L3988 | `theorem` | `DPTheory.Paper08.lazyATRule_eq_last_iff` |
@@ -1291,20 +2029,16 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L4179 | `theorem` | `DPTheory.Paper08.lazyATPMF_eq_map_atNoise` |
 | L4188 | `theorem` | `DPTheory.Paper08.aboveThresholdPMF_eq_map_atNoise` |
 | L4198 | `theorem` | `DPTheory.Paper08.atNoisePMF_bad_le` |
-| L4368 | `abbrev` | `DPTheory.Paper08.ActVec` |
 | L4372 | `def` | `DPTheory.Paper08.instMeasurableSpaceActVec` |
 | L4375 | `theorem` | `DPTheory.Paper08.instDiscreteMeasurableSpaceActVec` |
 | L4388 | `theorem` | `DPTheory.Paper08.extendActVec_injective` |
 | L4440 | `theorem` | `DPTheory.Paper08.lazyATVector_apply_superset` |
 | L4602 | `def` | `DPTheory.Paper08.goodActSet` |
 | L4613 | `theorem` | `DPTheory.Paper08.lazyATVector_bad_prob_le` |
-| L4870 | `def` | `DPTheory.Paper08.actHeavySet` |
 | L4874 | `theorem` | `DPTheory.Paper08.mem_actHeavySet` |
 | L4878 | `theorem` | `DPTheory.Paper08.goodActSet_neighbor_props` |
-| L4932 | `def` | `DPTheory.Paper08.coreLightInd` |
 | L4948 | `theorem` | `DPTheory.Paper08.coreLightCount_zero` |
 | L4954 | `theorem` | `DPTheory.Paper08.core_count_decomp_on_good` |
-| L4994 | `def` | `DPTheory.Paper08.coreLightDelta` |
 | L4999 | `theorem` | `DPTheory.Paper08.coreLightDelta_prefix_sum` |
 | L5025 | `theorem` | `DPTheory.Paper08.coreLightDelta_interval_sum` |
 | L5054 | `theorem` | `DPTheory.Paper08.coreLightTree_l2_sq_le` |
@@ -1312,24 +2046,19 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L5256 | `theorem` | `DPTheory.Paper08.instIsTransActOrder` |
 | L5265 | `theorem` | `DPTheory.Paper08.instAntisymmActOrder` |
 | L5274 | `theorem` | `DPTheory.Paper08.instTotalActOrder` |
-| L5284 | `def` | `DPTheory.Paper08.truncFin` |
-| L5289 | `def` | `DPTheory.Paper08.truncAct` |
 | L5296 | `theorem` | `DPTheory.Paper08.truncAct_apply_of_lt` |
 | L5301 | `theorem` | `DPTheory.Paper08.truncAct_apply_of_ge` |
 | L5307 | `theorem` | `DPTheory.Paper08.mem_actHeavySet_truncAct` |
-| L5368 | `def` | `DPTheory.Paper08.slotList` |
 | L5372 | `theorem` | `DPTheory.Paper08.mem_slotList` |
 | L5376 | `theorem` | `DPTheory.Paper08.slotList_length` |
 | L5380 | `theorem` | `DPTheory.Paper08.slotList_nodup` |
 | L5384 | `theorem` | `DPTheory.Paper08.slotList_pairwise` |
 | L5388 | `theorem` | `DPTheory.Paper08.slotList_eq_truncAct_append` |
-| L5428 | `def` | `DPTheory.Paper08.slotOf?` |
 | L5437 | `theorem` | `DPTheory.Paper08.slotOf?_eq_none_of_not_mem` |
 | L5443 | `theorem` | `DPTheory.Paper08.slotOf?_mem_of_eq_some` |
 | L5454 | `theorem` | `DPTheory.Paper08.slotOf?_inj` |
 | L5470 | `theorem` | `DPTheory.Paper08.slotOf?_eq_some_of_mem` |
 | L5479 | `theorem` | `DPTheory.Paper08.slotOf?_truncAct_eq` |
-| L5491 | `def` | `DPTheory.Paper08.unaryBlock` |
 | L5505 | `theorem` | `DPTheory.Paper08.unaryBlock_length` |
 | L5534 | `theorem` | `DPTheory.Paper08.unaryBlock_delta_sum` |
 | L5558 | `theorem` | `DPTheory.Paper08.unaryBlock_take_delta_nonneg` |
@@ -1339,12 +2068,8 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L5662 | `theorem` | `DPTheory.Paper08.listAddRemoveAdj_flatMap_one` |
 | L5684 | `theorem` | `DPTheory.Paper08.unaryBlock_adj` |
 | L5725 | `theorem` | `DPTheory.Paper08.listAddRemoveAdj_to_eventAddRemoveAdj` |
-| L5737 | `def` | `DPTheory.Paper08.handoffOp1` |
-| L5747 | `def` | `DPTheory.Paper08.handoffOp2` |
-| L5773 | `def` | `DPTheory.Paper08.handoffOp1Len` |
 | L5781 | `theorem` | `DPTheory.Paper08.handoffOp1_length` |
 | L5792 | `theorem` | `DPTheory.Paper08.handoffStepEvents_length` |
-| L5811 | `def` | `DPTheory.Paper08.handoffQueryPos` |
 | L5817 | `theorem` | `DPTheory.Paper08.handoffPrefixEvents_length` |
 | L5825 | `theorem` | `DPTheory.Paper08.handoffQueryPos_pos` |
 | L5836 | `theorem` | `DPTheory.Paper08.handoffQueryPos_mono` |
@@ -1363,7 +2088,6 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L6801 | `theorem` | `DPTheory.Paper08.lazyATRule_truncFin_eq` |
 | L6838 | `theorem` | `DPTheory.Paper08.lazyATPMF_map_truncFin_eq` |
 | L6847 | `theorem` | `DPTheory.Paper08.lazyATVector_map_truncAct_eq` |
-| L6950 | `def` | `DPTheory.Paper08.coreHeavyExtract` |
 | L6960 | `theorem` | `DPTheory.Paper08.measurable_coreHeavyExtract` |
 | L6989 | `theorem` | `DPTheory.Paper08.coreLightTreeMech_prefix_eq` |
 | L7088 | `theorem` | `DPTheory.Paper08.coreHeavyMech_prefix_eq` |
@@ -1374,14 +2098,12 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L8280 | `theorem` | `DPTheory.Paper08.admitsPolySavings_iff_replace` |
 | L8321 | `theorem` | `DPTheory.Paper08.coreAdmitsPolySavings_iff_replace` |
 | L8383 | `theorem` | `DPTheory.Paper08.distinctCount_diff_le_sub` |
-| L8421 | `def` | `DPTheory.Paper08.checkpointHold` |
 | L8429 | `theorem` | `DPTheory.Paper08.measurable_checkpointHold` |
 | L8437 | `theorem` | `DPTheory.Paper08.checkpointHold_error_le` |
 | L8485 | `theorem` | `DPTheory.Paper08.distinctCount_prefix_eq` |
 | L8515 | `theorem` | `DPTheory.Paper08.checkpointApproxMech_isOnline` |
 | L8608 | `theorem` | `DPTheory.Paper08.checkpointPureMech_isProbabilityMeasure` |
 | L8618 | `theorem` | `DPTheory.Paper08.checkpointPureMech_isOnline` |
-| L9113 | `def` | `DPTheory.Paper08.discLapDeconv` |
 | L9120 | `theorem` | `DPTheory.Paper08.discLapWeight_eq_q` |
 | L9132 | `theorem` | `DPTheory.Paper08.discLapWeight_three_point` |
 | L9176 | `theorem` | `DPTheory.Paper08.discLapDeconv_eq_diff_op` |
@@ -1390,10 +2112,8 @@ theorem DPTheory.Paper08.clairvoyantMech_not_online :
 | L9416 | `theorem` | `DPTheory.Paper08.theoremD1_1_discLap_deconv_variance_exact` |
 | L9428 | `theorem` | `DPTheory.Paper08.theoremD1_1_discLap_deconv_variance_theta` |
 | L9459 | `theorem` | `DPTheory.Paper08.theoremD1_1_discLap_deconv_variance_tendsto` |
-| L9486 | `def` | `DPTheory.Paper08.stepShift` |
 | L9490 | `def` | `DPTheory.Paper08.stepShiftEquiv` |
 | L9503 | `theorem` | `DPTheory.Paper08.isStepShiftPureDP_iff_pureDP` |
-| L9552 | `def` | `DPTheory.Paper08.paritySign` |
 | L9556 | `def` | `DPTheory.Paper08.boolSign` |
 | L9560 | `def` | `DPTheory.Paper08.toDiffBits` |
 | L9566 | `def` | `DPTheory.Paper08.flipBit` |

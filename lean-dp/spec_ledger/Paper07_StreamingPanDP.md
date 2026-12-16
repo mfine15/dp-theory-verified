@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper07_StreamingPanDP.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,21 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 2 |
+| Headline Transitive Local Defs Included | 90 / 90 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 4 |
 | Negative-Control / Anti-Gaming Theorems | 4 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (96)
+
+### `DPTheory.Papers.Paper07.EventStream` (`abbrev`, L172)
+
+```lean
+abbrev DPTheory.Papers.Paper07.EventStream :
+Type u_1 → Type u_1
+:=
+fun X => List X
+```
 
 ### `DPTheory.Papers.Paper07.EventSubstAdj` (`def`, L175)
 
@@ -56,6 +66,36 @@ def DPTheory.Papers.Paper07.EventAdj :
 :=
 fun {X} σ σ' =>
   DPTheory.Papers.Paper07.EventSubstAdj σ σ' ∨ DPTheory.Papers.Paper07.EventAddRemoveAdj σ σ'
+```
+
+### `DPTheory.Papers.Paper07.UserStream` (`abbrev`, L241)
+
+```lean
+abbrev DPTheory.Papers.Paper07.UserStream :
+Type u_1 → Type u_2 → Type (max u_2 u_1)
+:=
+fun U X => List (U × X)
+```
+
+### `DPTheory.Papers.Paper07.BoundedUserStream` (`abbrev`, L244)
+
+```lean
+abbrev DPTheory.Papers.Paper07.BoundedUserStream :
+Type u_1 → Type u_2 → ℕ → Type (max 0 u_1 u_2)
+:=
+fun U X T => { σ // List.length σ ≤ T }
+```
+
+### `DPTheory.Papers.Paper07.removeUser` (`def`, L247)
+
+```lean
+def DPTheory.Papers.Paper07.removeUser :
+{U : Type u_1} →
+  {X : Type u_2} →
+    [DecidableEq U] →
+      U → DPTheory.Papers.Paper07.UserStream U X → DPTheory.Papers.Paper07.UserStream U X
+:=
+fun {U} {X} [DecidableEq U] u σ => List.filter (fun p => decide (p.1 ≠ u)) σ
 ```
 
 ### `DPTheory.Papers.Paper07.UserAddRemoveAdj` (`def`, L255)
@@ -99,8 +139,7 @@ fun {U} {X} σ => (List.map Prod.fst σ).Nodup
 ### `DPTheory.Papers.Paper07.MultiPassStreamingAlg` (`structure`, L349)
 
 ```lean
-structure DPTheory.Papers.Paper07.MultiPassStreamingAlg : Type u_1 → (S : Type u_2) → Type u_3 → [Fintype S] → [Nonempty S] → ℕ → Type (max (max u_1 u_2) u_3)
-  -- kernel-elaborated fields:
+structure DPTheory.Papers.Paper07.MultiPassStreamingAlg : Type u_1 → (S : Type u_2) → Type u_3 → [Fintype S] → [Nonempty S] → ℕ → Type (max (max u_1 u_2) u_3) where
   .init : {α : Type u_1} →
   {S : Type u_2} →
     {Y : Type u_3} →
@@ -169,11 +208,23 @@ def DPTheory.Papers.Paper07.MultiPassStreamingAlg.eval :
 fun {α} {S} {Y} [Fintype S] [Nonempty S] {R} A σ => (A.runPasses R ⋯ σ).bind A.out
 ```
 
+### `DPTheory.Papers.Paper07.MultiPassStreamingAlg.spaceBits` (`def`, L394)
+
+```lean
+def DPTheory.Papers.Paper07.MultiPassStreamingAlg.spaceBits :
+{α : Type u_1} →
+  {S : Type u_2} →
+    {Y : Type u_3} →
+      [inst : Fintype S] →
+        [inst_1 : Nonempty S] → {R : ℕ} → DPTheory.Papers.Paper07.MultiPassStreamingAlg α S Y R → ℕ
+:=
+fun {α} {S} {Y} [Fintype S] [Nonempty S] {R} _A => Nat.clog 2 (Fintype.card S)
+```
+
 ### `DPTheory.Papers.Paper07.OnePassStreamingAlg` (`structure`, L402)
 
 ```lean
-structure DPTheory.Papers.Paper07.OnePassStreamingAlg : Type u_1 → Type u_2 → Type u_3 → Type (max (max u_1 u_2) u_3)
-  -- kernel-elaborated fields:
+structure DPTheory.Papers.Paper07.OnePassStreamingAlg : Type u_1 → Type u_2 → Type u_3 → Type (max (max u_1 u_2) u_3) where
   .init : {α : Type u_1} →
   {S : Type u_2} → {Y : Type u_3} → DPTheory.Papers.Paper07.OnePassStreamingAlg α S Y → PMF S
   .step : {α : Type u_1} →
@@ -277,6 +328,15 @@ fun {α} {S} {Y} [DecidableEq α] [MeasurableSpace S] [MeasurableSpace Y] A n ε
       DPTheory.HammingAdj ε δ
 ```
 
+### `DPTheory.Papers.Paper07.binarySum` (`def`, L703)
+
+```lean
+def DPTheory.Papers.Paper07.binarySum :
+{U : Type u_1} → DPTheory.Papers.Paper07.UserStream U Bool → ℕ
+:=
+fun {U} σ => List.countP (fun p => p.2) σ
+```
+
 ### `DPTheory.Papers.Paper07.AdditiveUtilityOnOnePerUser` (`def`, L721)
 
 ```lean
@@ -334,8 +394,7 @@ fun M L' A =>
 ### `DPTheory.Papers.Paper07.BlackboardProtocol` (`structure`, L782)
 
 ```lean
-structure DPTheory.Papers.Paper07.BlackboardProtocol : ℕ → ℕ → Type 1
-  -- kernel-elaborated fields:
+structure DPTheory.Papers.Paper07.BlackboardProtocol : ℕ → ℕ → Type 1 where
   .rounds : {M L' : ℕ} → DPTheory.Papers.Paper07.BlackboardProtocol M L' → ℕ
   .speaker : {M L' : ℕ} → (self : DPTheory.Papers.Paper07.BlackboardProtocol M L') → Fin self.rounds → Fin L'
   .Msg : {M L' : ℕ} → (self : DPTheory.Papers.Paper07.BlackboardProtocol M L') → Fin self.rounds → Type
@@ -401,6 +460,15 @@ def DPTheory.Papers.Paper07.BlackboardProtocol.eval :
 fun {M L'} P A => (P.runPrefix A P.rounds ⋯).bind fun tr => P.decide fun r => tr r
 ```
 
+### `DPTheory.Papers.Paper07.BlackboardProtocol.commBits` (`def`, L834)
+
+```lean
+def DPTheory.Papers.Paper07.BlackboardProtocol.commBits :
+{M L' : ℕ} → DPTheory.Papers.Paper07.BlackboardProtocol M L' → ℕ
+:=
+fun {M L'} P => ∑ r, Nat.clog 2 (Fintype.card (P.Msg r))
+```
+
 ### `DPTheory.Papers.Paper07.BlackboardProtocol.SolvesDISJ` (`def`, L838)
 
 ```lean
@@ -412,6 +480,64 @@ fun {M L'} P η =>
       DPTheory.Papers.Paper07.IsDisjNO M L' A → ((P.eval A).toMeasure {true}).toReal ≤ η) ∧
     ∀ (A : Fin L' → Finset (Fin M)),
       DPTheory.Papers.Paper07.IsDisjYES M L' A → ((P.eval A).toMeasure {false}).toReal ≤ η
+```
+
+### `DPTheory.Papers.Paper07.thm1_g` (`def`, L864)
+
+```lean
+def DPTheory.Papers.Paper07.thm1_g :
+ℝ → ℕ
+:=
+fun ε => ⌊Real.log (5 / 4) / ε⌋₊
+```
+
+### `DPTheory.Papers.Paper07.thm1_L'` (`def`, L866)
+
+```lean
+def DPTheory.Papers.Paper07.thm1_L' :
+ℝ → ℝ → ℕ
+:=
+fun ε Δ => ⌈(2 * Δ + 1) / ↑(DPTheory.Papers.Paper07.thm1_g ε)⌉₊
+```
+
+### `DPTheory.Papers.Paper07.thm1_M` (`def`, L867)
+
+```lean
+def DPTheory.Papers.Paper07.thm1_M :
+ℕ → ℝ → ℝ → ℕ
+:=
+fun T ε Δ => ⌊↑T / ↑(DPTheory.Papers.Paper07.thm1_g ε)⌋₊ - DPTheory.Papers.Paper07.thm1_L' ε Δ
+```
+
+### `DPTheory.Papers.Paper07.dupUserId` (`def`, L987)
+
+```lean
+def DPTheory.Papers.Paper07.dupUserId :
+{M g N : ℕ} → g * M ≤ N → Fin M → Fin g → Fin N
+:=
+fun {M g N} hN u r => ⟨↑u * g + ↑r, ⋯⟩
+```
+
+### `DPTheory.Papers.Paper07.finsetToList` (`def`, L1010)
+
+```lean
+def DPTheory.Papers.Paper07.finsetToList :
+{M : ℕ} → Finset (Fin M) → List (Fin M)
+:=
+fun {M} S => List.filter (fun u => decide (u ∈ S)) (List.finRange M)
+```
+
+### `DPTheory.Papers.Paper07.playerBlock` (`def`, L1031)
+
+```lean
+def DPTheory.Papers.Paper07.playerBlock :
+{M g N : ℕ} → g * M ≤ N → Finset (Fin M) → DPTheory.Papers.Paper07.UserStream (Fin N) Bool
+:=
+fun {M g N} hN S =>
+  List.flatMap
+    (fun u =>
+      List.map (fun r => (DPTheory.Papers.Paper07.dupUserId hN u r, true)) (List.finRange g))
+    (DPTheory.Papers.Paper07.finsetToList S)
 ```
 
 ### `DPTheory.Papers.Paper07.disjStream` (`def`, L1083)
@@ -525,6 +651,35 @@ fun {N B} hashDist C hC ε hε σ =>
   PMF.map (fun q => decide (q.1 < q.2)) (M₀.bind fun n₀ => PMF.map (fun n₁ => (n₀, n₁)) M₁)
 ```
 
+### `DPTheory.Papers.Paper07.GF2` (`abbrev`, L2306)
+
+```lean
+abbrev DPTheory.Papers.Paper07.GF2 :
+ℕ → Type
+:=
+fun r => GaloisField 2 r
+```
+
+### `DPTheory.Papers.Paper07.polyEval` (`def`, L2320)
+
+```lean
+def DPTheory.Papers.Paper07.polyEval :
+{r k : ℕ} →
+  (Fin k → DPTheory.Papers.Paper07.GF2 r) →
+    DPTheory.Papers.Paper07.GF2 r → DPTheory.Papers.Paper07.GF2 r
+:=
+fun {r k} a x => ∑ j, a j * x ^ ↑j
+```
+
+### `DPTheory.Papers.Paper07.gf2Embed` (`def`, L2418)
+
+```lean
+def DPTheory.Papers.Paper07.gf2Embed :
+{N r : ℕ} → 1 ≤ r → N ≤ 2 ^ r → Fin N → DPTheory.Papers.Paper07.GF2 r
+:=
+fun {N r} hr hN u => (Fintype.equivFinOfCardEq ⋯).symm ⟨↑u, ⋯⟩
+```
+
 ### `DPTheory.Papers.Paper07.uniformFintypePMF` (`def`, L2422)
 
 ```lean
@@ -532,6 +687,62 @@ def DPTheory.Papers.Paper07.uniformFintypePMF :
 (α : Type u_1) → [Fintype α] → [Nonempty α] → PMF α
 :=
 fun α [Fintype α] [Nonempty α] => ⟨fun x => (↑(Fintype.card α))⁻¹, ⋯⟩
+```
+
+### `DPTheory.Papers.Paper07.gf2Proj` (`def`, L2442)
+
+```lean
+def DPTheory.Papers.Paper07.gf2Proj :
+{r B : ℕ} → 1 ≤ r → 1 ≤ B → DPTheory.Papers.Paper07.GF2 r → Fin B
+:=
+fun {r B} hr hB x => ⟨↑((Fintype.equivFinOfCardEq ⋯) x) % B, ⋯⟩
+```
+
+### `DPTheory.Papers.Paper07.polyHashEval` (`def`, L2485)
+
+```lean
+def DPTheory.Papers.Paper07.polyHashEval :
+{N B r k : ℕ} → 1 ≤ r → N ≤ 2 ^ r → 1 ≤ B → (Fin k → DPTheory.Papers.Paper07.GF2 r) → Fin N → Fin B
+:=
+fun {N B r k} hr hN hB a u =>
+  DPTheory.Papers.Paper07.gf2Proj hr hB
+    (DPTheory.Papers.Paper07.polyEval a (DPTheory.Papers.Paper07.gf2Embed hr hN u))
+```
+
+### `DPTheory.Papers.Paper07.thm2_C` (`def`, L2756)
+
+```lean
+def DPTheory.Papers.Paper07.thm2_C :
+ℝ → ℝ → ℝ → ℕ
+:=
+fun ε β Δ => ⌊ε * Δ / Real.log (4 / β)⌋₊
+```
+
+### `DPTheory.Papers.Paper07.thm2_B` (`def`, L2760)
+
+```lean
+def DPTheory.Papers.Paper07.thm2_B :
+ℕ → ℝ → ℝ → ℝ → ℕ
+:=
+fun T ε β Δ => 2 ^ Nat.clog 2 ⌈3 * ↑T / ↑(DPTheory.Papers.Paper07.thm2_C ε β Δ)⌉₊
+```
+
+### `DPTheory.Papers.Paper07.thm2_k` (`def`, L2764)
+
+```lean
+def DPTheory.Papers.Paper07.thm2_k :
+ℕ → ℝ → ℕ
+:=
+fun T β => 2 * ⌈Real.log (16 * ↑T / β)⌉₊
+```
+
+### `DPTheory.Papers.Paper07.thm2_r` (`def`, L2768)
+
+```lean
+def DPTheory.Papers.Paper07.thm2_r :
+ℕ → ℕ → ℝ → ℝ → ℝ → ℕ
+:=
+fun N T ε β Δ => max 1 (max (Nat.clog 2 N) (Nat.clog 2 (DPTheory.Papers.Paper07.thm2_B T ε β Δ)))
 ```
 
 ### `DPTheory.Papers.Paper07.bucketCappingCase1Alg` (`def`, L2910)
@@ -619,6 +830,64 @@ fun {d} x =>
   | DPTheory.Papers.Paper07.BMState.ray c k => k + 1
 ```
 
+### `DPTheory.Papers.Paper07.BMState.cand` (`def`, L3658)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.cand :
+{d : ℕ} → DPTheory.Papers.Paper07.BMState d → Option (Fin d)
+:=
+fun {d} x =>
+  match x with
+  | DPTheory.Papers.Paper07.BMState.hub => none
+  | DPTheory.Papers.Paper07.BMState.ray c k => some c
+```
+
+### `DPTheory.Papers.Paper07.BMState.update` (`def`, L3744)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.update :
+{d : ℕ} → DPTheory.Papers.Paper07.BMState d → Fin d → DPTheory.Papers.Paper07.BMState d
+:=
+fun {d} s x =>
+  match s with
+  | DPTheory.Papers.Paper07.BMState.hub => DPTheory.Papers.Paper07.BMState.ray x 0
+  | DPTheory.Papers.Paper07.BMState.ray c k =>
+    if c = x then DPTheory.Papers.Paper07.BMState.ray c (k + 1)
+    else
+      match k with
+      | 0 => DPTheory.Papers.Paper07.BMState.hub
+      | k'.succ => DPTheory.Papers.Paper07.BMState.ray c k'
+```
+
+### `DPTheory.Papers.Paper07.BMState.runFrom` (`def`, L3818)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.runFrom :
+{d : ℕ} →
+  DPTheory.Papers.Paper07.BMState d →
+    DPTheory.Papers.Paper07.EventStream (Fin d) → DPTheory.Papers.Paper07.BMState d
+:=
+fun {d} s σ => List.foldl DPTheory.Papers.Paper07.BMState.update s σ
+```
+
+### `DPTheory.Papers.Paper07.BMState.run` (`def`, L3822)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.run :
+{d : ℕ} → DPTheory.Papers.Paper07.EventStream (Fin d) → DPTheory.Papers.Paper07.BMState d
+:=
+fun {d} σ => DPTheory.Papers.Paper07.BMState.hub.runFrom σ
+```
+
+### `DPTheory.Papers.Paper07.BMState.bmApproxThresh` (`def`, L4113)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.bmApproxThresh :
+ℝ → ℝ → ℕ
+:=
+fun ε δ => 2 + ⌈2 * Real.log (2 / δ) / ε⌉₊
+```
+
 ### `DPTheory.Papers.Paper07.BMState.bmApproxMech` (`def`, L4118)
 
 ```lean
@@ -631,6 +900,18 @@ fun {d} ε δ hε σ =>
   PMF.map (fun z => if ↑s.count + z ≥ τ then s.cand else none) (DPTheory.discLapPMF (ε / 2) ⋯)
 ```
 
+### `DPTheory.Papers.Paper07.BMState.bmScore` (`def`, L4339)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.bmScore :
+{d : ℕ} → DPTheory.Papers.Paper07.EventStream (Fin d) → Fin d → ℝ
+:=
+fun {d} σ i =>
+  if (DPTheory.Papers.Paper07.BMState.run σ).cand = some i then
+    ↑(DPTheory.Papers.Paper07.BMState.run σ).count
+  else 0
+```
+
 ### `DPTheory.Papers.Paper07.BMState.bmPureMech` (`def`, L4343)
 
 ```lean
@@ -638,6 +919,30 @@ def DPTheory.Papers.Paper07.BMState.bmPureMech :
 {d : ℕ} → [NeZero d] → ℝ → DPTheory.Papers.Paper07.EventStream (Fin d) → PMF (Fin d)
 :=
 fun {d} [NeZero d] ε σ => DPTheory.boltzmannPMF (ε / 2) DPTheory.Papers.Paper07.BMState.bmScore σ
+```
+
+### `DPTheory.Papers.Paper07.BMState.decodeFinite` (`def`, L4590)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.decodeFinite :
+{d T : ℕ} → Fin d × Fin (T + 1) → DPTheory.Papers.Paper07.BMState d
+:=
+fun {d T} st =>
+  match ↑st.2 with
+  | 0 => DPTheory.Papers.Paper07.BMState.hub
+  | k.succ => DPTheory.Papers.Paper07.BMState.ray st.1 k
+```
+
+### `DPTheory.Papers.Paper07.BMState.finiteUpdate` (`def`, L4606)
+
+```lean
+def DPTheory.Papers.Paper07.BMState.finiteUpdate :
+{d : ℕ} → (T : ℕ) → Fin d × Fin (T + 1) → Fin d → Fin d × Fin (T + 1)
+:=
+fun {d} T st x =>
+  match hv : ↑st.2 with
+  | 0 => if h0 : 1 ≤ T then (x, ⟨1, ⋯⟩) else (x, ⟨0, ⋯⟩)
+  | k.succ => if st.1 = x then (st.1, ⟨min T (k + 2), ⋯⟩) else (st.1, ⟨k, ⋯⟩)
 ```
 
 ### `DPTheory.Papers.Paper07.BMState.bmApproxStreamingAlg` (`def`, L4662)
@@ -679,6 +984,15 @@ fun {d} [NeZero d] T ε =>
         (DPTheory.Papers.Paper07.BMState.decodeFinite st) }
 ```
 
+### `DPTheory.Papers.Paper07.freqMoment` (`def`, L5385)
+
+```lean
+def DPTheory.Papers.Paper07.freqMoment :
+{d : ℕ} → ℝ → DPTheory.Papers.Paper07.EventStream (Fin d) → ℝ
+:=
+fun {d} p σ => ∑ u, if List.count u σ = 0 then 0 else ↑(List.count u σ) ^ p
+```
+
 ### `DPTheory.Papers.Paper07.iidPMF` (`def`, L6087)
 
 ```lean
@@ -687,6 +1001,15 @@ def DPTheory.Papers.Paper07.iidPMF :
 :=
 fun {α} x x_1 =>
   Nat.brecOn (motive := fun x => PMF α → PMF (Fin x → α)) x DPTheory.Papers.Paper07.iidPMF._f x_1
+```
+
+### `DPTheory.Papers.Paper07.vecMedian` (`def`, L6188)
+
+```lean
+def DPTheory.Papers.Paper07.vecMedian :
+{h : ℕ} → (Fin (2 * h + 1) → ℝ) → ℝ
+:=
+fun {h} v => ((List.ofFn v).mergeSort fun x1 x2 => decide (x1 ≤ x2)).getD h 0
 ```
 
 ### `DPTheory.Papers.Paper07.piPMF` (`def`, L6381)
@@ -700,11 +1023,95 @@ fun {α} x x_1 =>
     DPTheory.Papers.Paper07.piPMF._f x_1
 ```
 
+### `DPTheory.Papers.Paper07.lpNorm` (`def`, L7385)
+
+```lean
+def DPTheory.Papers.Paper07.lpNorm :
+{d : ℕ} → ℝ → DPTheory.Papers.Paper07.EventStream (Fin d) → ℝ
+:=
+fun {d} p σ => DPTheory.Papers.Paper07.freqMoment p σ ^ (1 / p)
+```
+
+### `DPTheory.Papers.Paper07.clipInt` (`def`, L7606)
+
+```lean
+def DPTheory.Papers.Paper07.clipInt :
+ℕ → ℤ → ℤ
+:=
+fun K z => max (-↑K) (min (↑K) z)
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_δ0` (`def`, L7631)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_δ0 :
+ℝ → ℝ
+:=
+fun δ => δ / 10
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_n1` (`def`, L7634)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_n1 :
+ℕ → ℕ
+:=
+fun n => n / 2
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_n2` (`def`, L7637)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_n2 :
+ℕ → ℕ
+:=
+fun n => n - n / 2
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_ell` (`def`, L7640)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_ell :
+ℕ → ℝ → ℝ → ℕ
+:=
+fun n δ β => Nat.clog 2 ⌈10 * (↑n + 1) ^ 2 / min δ β⌉₊
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_tau` (`def`, L7644)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_tau :
+ℝ → ℝ → ℕ
+:=
+fun ε δ => ⌈Real.log (2 / DPTheory.Papers.Paper07.twoPhase_δ0 δ) / ε⌉₊
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_K1` (`def`, L7648)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_K1 :
+ℕ → ℝ → ℝ → ℝ → ℕ
+:=
+fun n ε δ β =>
+  ⌈↑(DPTheory.Papers.Paper07.twoPhase_ell n δ β) / ε *
+      Real.log
+        (8 * ↑(DPTheory.Papers.Paper07.twoPhase_ell n δ β) /
+          DPTheory.Papers.Paper07.twoPhase_δ0 δ)⌉₊
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_K2` (`def`, L7652)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_K2 :
+ℝ → ℝ → ℕ
+:=
+fun ε δ => ⌈1 / ε * Real.log (8 / DPTheory.Papers.Paper07.twoPhase_δ0 δ)⌉₊
+```
+
 ### `DPTheory.Papers.Paper07.PairwiseCollisionHash` (`structure`, L7813)
 
 ```lean
-structure DPTheory.Papers.Paper07.PairwiseCollisionHash : ℕ → ℕ → Type 1
-  -- kernel-elaborated fields:
+structure DPTheory.Papers.Paper07.PairwiseCollisionHash : ℕ → ℕ → Type 1 where
   .Seed : {d ℓ : ℕ} → DPTheory.Papers.Paper07.PairwiseCollisionHash d ℓ → Type
   .fintypeSeed : {d ℓ : ℕ} → (self : DPTheory.Papers.Paper07.PairwiseCollisionHash d ℓ) → Fintype self.Seed
   .decEqSeed : {d ℓ : ℕ} → (self : DPTheory.Papers.Paper07.PairwiseCollisionHash d ℓ) → DecidableEq self.Seed
@@ -713,6 +1120,20 @@ structure DPTheory.Papers.Paper07.PairwiseCollisionHash : ℕ → ℕ → Type 1
   .seedPMF : {d ℓ : ℕ} → (self : DPTheory.Papers.Paper07.PairwiseCollisionHash d ℓ) → PMF self.Seed
   .collision_le : ∀ {d ℓ : ℕ} (self : DPTheory.Papers.Paper07.PairwiseCollisionHash d ℓ) (u v : Fin d),
   u ≠ v → (self.seedPMF.toMeasure {h | self.eval h u = self.eval h v}).toReal ≤ (2 ^ ℓ)⁻¹
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_step2` (`def`, L8052)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_step2 :
+{d ℓ : ℕ} →
+  (Fin d → Fin ℓ → Bool) → (Fin ℓ → Bool) → ℕ → ℤ × Option (Fin d) → Fin d → ℤ × Option (Fin d)
+:=
+fun {d ℓ} evalH b τ st x =>
+  if evalH x = b then
+    have C' := st.1 + 1;
+    (C', if ↑τ ≤ C' ∧ st.2 = none then some x else st.2)
+  else st
 ```
 
 ### `DPTheory.Papers.Paper07.TwoPhaseState` (`inductive`, L8670)
@@ -744,6 +1165,113 @@ def DPTheory.Papers.Paper07.twoPhaseAlg :
                     (DPTheory.Papers.Paper07.TwoPhaseState H.Seed d
                       (DPTheory.Papers.Paper07.twoPhase_ell n δ β))
                     (Option (Fin d))
+:=
+fun {d n} {ε δ β} hn hε0 hδ0 hδ1 hβ0 hβ1 H =>
+  let ℓ := DPTheory.Papers.Paper07.twoPhase_ell n δ β;
+  have n₁ := DPTheory.Papers.Paper07.twoPhase_n1 n;
+  have τ := DPTheory.Papers.Paper07.twoPhase_tau ε δ;
+  have K₁ := DPTheory.Papers.Paper07.twoPhase_K1 n ε δ β;
+  have K₂ := DPTheory.Papers.Paper07.twoPhase_K2 ε δ;
+  have hℓ := ⋯;
+  have hεℓ := ⋯;
+  have μ₁ := DPTheory.Papers.Paper07.iidPMF ℓ (DPTheory.discLapPMF (ε / ↑ℓ) hεℓ);
+  have μ₂ := DPTheory.discLapPMF ε hε0;
+  {
+    init :=
+      H.seedPMF.bind fun h =>
+        PMF.map
+          (fun Z₁ =>
+            DPTheory.Papers.Paper07.TwoPhaseState.phase1 h 0 fun j =>
+              DPTheory.Papers.Paper07.clipInt K₁ (Z₁ j))
+          μ₁,
+    step := fun st x =>
+      match st with
+      | DPTheory.Papers.Paper07.TwoPhaseState.phase1 h s A =>
+        have A' := fun j => A j + if H.eval h x j = true then 1 else 0;
+        if s + 1 < n₁ then PMF.pure (DPTheory.Papers.Paper07.TwoPhaseState.phase1 h (s + 1) A')
+        else
+          μ₁.bind fun Z₁' =>
+            have b := fun j =>
+              decide (↑n₁ ≤ 2 * (A' j + DPTheory.Papers.Paper07.clipInt K₁ (Z₁' j)));
+            PMF.map
+              (fun Z₂ =>
+                DPTheory.Papers.Paper07.TwoPhaseState.phase2 h (s + 1) b
+                  (DPTheory.Papers.Paper07.clipInt K₂ Z₂) none)
+              μ₂
+      | DPTheory.Papers.Paper07.TwoPhaseState.phase2 h s b C R =>
+        have res := DPTheory.Papers.Paper07.twoPhase_step2 (H.eval h) b τ (C, R) x;
+        PMF.pure (DPTheory.Papers.Paper07.TwoPhaseState.phase2 h (s + 1) b res.1 res.2),
+    out := fun st =>
+      match st with
+      | DPTheory.Papers.Paper07.TwoPhaseState.phase1 h step A => PMF.pure none
+      | DPTheory.Papers.Paper07.TwoPhaseState.phase2 h step b C R =>
+        PMF.map
+          (fun Zout =>
+            if R ≠ none ∧ 2 * ↑τ ≤ C + DPTheory.Papers.Paper07.clipInt K₂ Zout then R else none)
+          μ₂ }
+```
+
+### `DPTheory.Papers.Paper07.affineGF2Hash` (`def`, L10291)
+
+```lean
+def DPTheory.Papers.Paper07.affineGF2Hash :
+(d ℓ : ℕ) → 1 ≤ ℓ → DPTheory.Papers.Paper07.PairwiseCollisionHash d ℓ
+:=
+fun d ℓ hℓ =>
+  let r := max (Nat.clog 2 d) ℓ;
+  have hr := ⋯;
+  have hd := ⋯;
+  have hB := ⋯;
+  have hdvd := ⋯;
+  have hcardBits := ⋯;
+  let eBits := (Fintype.equivFinOfCardEq hcardBits).symm;
+  have this := ⋯;
+  { Seed := Fin 2 → DPTheory.Papers.Paper07.GF2 r, fintypeSeed := inferInstance,
+    decEqSeed := Classical.decEq (Fin 2 → DPTheory.Papers.Paper07.GF2 r),
+    eval := fun a u => eBits (DPTheory.Papers.Paper07.polyHashEval hr hd hB a u),
+    seedPMF := DPTheory.Papers.Paper07.uniformFintypePMF (Fin 2 → DPTheory.Papers.Paper07.GF2 r),
+    collision_le := ⋯ }
+```
+
+### `DPTheory.Papers.Paper07.TwoPhaseFiniteState` (`abbrev`, L10429)
+
+```lean
+abbrev DPTheory.Papers.Paper07.TwoPhaseFiniteState :
+Type → ℕ → ℕ → ℕ → ℕ → ℕ → Type
+:=
+fun Seed d n ℓ K₁ K₂ =>
+  Seed ×
+      Fin (DPTheory.Papers.Paper07.twoPhase_n1 n + 1) ×
+        (Fin ℓ → Fin (2 * K₁ + DPTheory.Papers.Paper07.twoPhase_n1 n + 1)) ⊕
+    Seed ×
+      Fin (DPTheory.Papers.Paper07.twoPhase_n2 n + 1) ×
+        (Fin ℓ → Bool) × Fin (2 * K₂ + DPTheory.Papers.Paper07.twoPhase_n2 n + 1) × Option (Fin d)
+```
+
+### `DPTheory.Papers.Paper07.TwoPhaseFiniteState.toState` (`def`, L10440)
+
+```lean
+def DPTheory.Papers.Paper07.TwoPhaseFiniteState.toState :
+{Seed : Type} →
+  {d n ℓ K₁ K₂ : ℕ} →
+    DPTheory.Papers.Paper07.TwoPhaseFiniteState Seed d n ℓ K₁ K₂ →
+      DPTheory.Papers.Paper07.TwoPhaseState Seed d ℓ
+:=
+fun {Seed} {d n ℓ K₁ K₂} x =>
+  match x with
+  | Sum.inl (h, s, A) => DPTheory.Papers.Paper07.TwoPhaseState.phase1 h ↑s fun j => ↑↑(A j) - ↑K₁
+  | Sum.inr (h, sOff, b, C, R) =>
+    DPTheory.Papers.Paper07.TwoPhaseState.phase2 h (DPTheory.Papers.Paper07.twoPhase_n1 n + ↑sOff) b
+      (↑↑C - ↑K₂) R
+```
+
+### `DPTheory.Papers.Paper07.twoPhase_minN` (`def`, L10645)
+
+```lean
+def DPTheory.Papers.Paper07.twoPhase_minN :
+ℝ → ℝ → ℝ → ℕ
+:=
+fun ε δ β => ⌈10000 * Real.log (20 / (ε * min δ β)) ^ 2 / ε⌉₊
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
@@ -1338,11 +1866,10 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
   ¬DPTheory.Papers.Paper07.PanPrivateFixed leak 1 0 0
 ```
 
-## 5. Index of Remaining Public Declarations (243)
+## 5. Index of Remaining Public Declarations (197)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L172 | `abbrev` | `DPTheory.Papers.Paper07.EventStream` |
 | L180 | `theorem` | `DPTheory.Papers.Paper07.eventSubstAdj_refl` |
 | L183 | `theorem` | `DPTheory.Papers.Paper07.eventSubstAdj_symm` |
 | L188 | `theorem` | `DPTheory.Papers.Paper07.eventSubstAdj_ofFn_of_hammingAdj` |
@@ -1350,9 +1877,6 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L222 | `theorem` | `DPTheory.Papers.Paper07.eventAddRemoveAdj_symm` |
 | L234 | `theorem` | `DPTheory.Papers.Paper07.eventAdj_refl` |
 | L237 | `theorem` | `DPTheory.Papers.Paper07.eventAdj_symm` |
-| L241 | `abbrev` | `DPTheory.Papers.Paper07.UserStream` |
-| L244 | `abbrev` | `DPTheory.Papers.Paper07.BoundedUserStream` |
-| L247 | `def` | `DPTheory.Papers.Paper07.removeUser` |
 | L251 | `theorem` | `DPTheory.Papers.Paper07.removeUser_length_le` |
 | L260 | `theorem` | `DPTheory.Papers.Paper07.userAddRemoveAdj_refl` |
 | L263 | `theorem` | `DPTheory.Papers.Paper07.userAddRemoveAdj_symm` |
@@ -1366,7 +1890,6 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L338 | `theorem` | `DPTheory.Papers.Paper07.onePerUser_filter` |
 | L343 | `theorem` | `DPTheory.Papers.Paper07.onePerUser_removeUser` |
 | L369 | `theorem` | `DPTheory.Papers.Paper07.MultiPassStreamingAlg.runPassFrom_append` |
-| L394 | `def` | `DPTheory.Papers.Paper07.MultiPassStreamingAlg.spaceBits` |
 | L418 | `theorem` | `DPTheory.Papers.Paper07.OnePassStreamingAlg.runFrom_append` |
 | L447 | `theorem` | `DPTheory.Papers.Paper07.OnePassStreamingAlg.intrusionJoint_map_fst` |
 | L466 | `theorem` | `DPTheory.Papers.Paper07.OnePassStreamingAlg.intrusionJoint_map_snd` |
@@ -1378,24 +1901,16 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L635 | `theorem` | `DPTheory.Papers.Paper07.sum_exp_le_mul_exp` |
 | L647 | `theorem` | `DPTheory.Papers.Paper07.two_sided_group_privacy_upper` |
 | L678 | `theorem` | `DPTheory.Papers.Paper07.two_sided_group_privacy_lower` |
-| L703 | `def` | `DPTheory.Papers.Paper07.binarySum` |
 | L707 | `theorem` | `DPTheory.Papers.Paper07.binarySum_eq_length_of_all_true` |
 | L715 | `theorem` | `DPTheory.Papers.Paper07.lp_norm_one_item_eq` |
 | L752 | `def` | `DPTheory.Papers.Paper07.disjWeight` |
 | L756 | `theorem` | `DPTheory.Papers.Paper07.disjWeight_le_of_NO` |
 | L765 | `theorem` | `DPTheory.Papers.Paper07.disjWeight_le_of_YES` |
-| L834 | `def` | `DPTheory.Papers.Paper07.BlackboardProtocol.commBits` |
 | L847 | `theorem` | `DPTheory.Papers.Paper07.log_five_fourths_bounds` |
-| L864 | `def` | `DPTheory.Papers.Paper07.thm1_g` |
-| L866 | `def` | `DPTheory.Papers.Paper07.thm1_L'` |
-| L867 | `def` | `DPTheory.Papers.Paper07.thm1_M` |
-| L987 | `def` | `DPTheory.Papers.Paper07.dupUserId` |
 | L996 | `theorem` | `DPTheory.Papers.Paper07.dupUserId_injective` |
-| L1010 | `def` | `DPTheory.Papers.Paper07.finsetToList` |
 | L1014 | `theorem` | `DPTheory.Papers.Paper07.mem_finsetToList` |
 | L1018 | `theorem` | `DPTheory.Papers.Paper07.nodup_finsetToList` |
 | L1021 | `theorem` | `DPTheory.Papers.Paper07.length_finsetToList` |
-| L1031 | `def` | `DPTheory.Papers.Paper07.playerBlock` |
 | L1036 | `theorem` | `DPTheory.Papers.Paper07.playerBlock_length` |
 | L1046 | `theorem` | `DPTheory.Papers.Paper07.playerBlock_all_true` |
 | L1053 | `theorem` | `DPTheory.Papers.Paper07.mem_playerBlock_fst_iff` |
@@ -1423,45 +1938,32 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L2163 | `theorem` | `DPTheory.Papers.Paper07.bucketCappingMech_fixedHash_tail` |
 | L2194 | `theorem` | `DPTheory.Papers.Paper07.userAddRemoveAdj_map_not` |
 | L2271 | `theorem` | `DPTheory.Papers.Paper07.twoArrayMedian_rank_error` |
-| L2306 | `abbrev` | `DPTheory.Papers.Paper07.GF2` |
 | L2309 | `def` | `DPTheory.Papers.Paper07.instFintypeGF2` |
 | L2314 | `theorem` | `DPTheory.Papers.Paper07.gf2_card` |
-| L2320 | `def` | `DPTheory.Papers.Paper07.polyEval` |
 | L2324 | `theorem` | `DPTheory.Papers.Paper07.polyEval_add` |
 | L2329 | `theorem` | `DPTheory.Papers.Paper07.polyEval_surjective` |
 | L2356 | `theorem` | `DPTheory.Papers.Paper07.card_filter_polyEval_eq` |
-| L2418 | `def` | `DPTheory.Papers.Paper07.gf2Embed` |
 | L2431 | `theorem` | `DPTheory.Papers.Paper07.uniformFintypePMF_apply` |
 | L2435 | `theorem` | `DPTheory.Papers.Paper07.gf2Embed_injective` |
-| L2442 | `def` | `DPTheory.Papers.Paper07.gf2Proj` |
 | L2447 | `theorem` | `DPTheory.Papers.Paper07.card_filter_gf2Proj_eq` |
-| L2485 | `def` | `DPTheory.Papers.Paper07.polyHashEval` |
 | L2490 | `theorem` | `DPTheory.Papers.Paper07.polyHash_seed_bits` |
 | L2496 | `theorem` | `DPTheory.Papers.Paper07.card_filter_polyHashEval_eq` |
 | L2570 | `theorem` | `DPTheory.Papers.Paper07.descFactorial_ge_sub_pow` |
 | L2579 | `theorem` | `DPTheory.Papers.Paper07.polyHash_bucket_overflow_card_le` |
 | L2699 | `theorem` | `DPTheory.Papers.Paper07.discLapPMF_real_tail_le` |
 | L2727 | `theorem` | `DPTheory.Papers.Paper07.countP_bucket_eq_card_filter_of_onePerUser` |
-| L2756 | `def` | `DPTheory.Papers.Paper07.thm2_C` |
-| L2760 | `def` | `DPTheory.Papers.Paper07.thm2_B` |
-| L2764 | `def` | `DPTheory.Papers.Paper07.thm2_k` |
-| L2768 | `def` | `DPTheory.Papers.Paper07.thm2_r` |
 | L2935 | `theorem` | `DPTheory.Papers.Paper07.bucketCappingCase1Alg_eval_eq` |
 | L2976 | `theorem` | `DPTheory.Papers.Paper07.bucketCappingCase2Alg_eval_eq` |
 | L3355 | `theorem` | `DPTheory.Papers.Paper07.parallelMedianAlg_eval_eq` |
 | L3647 | `def` | `DPTheory.Papers.Paper07.instDecidableEqBMState` |
 | L3647 | `def` | `DPTheory.Papers.Paper07.instDecidableEqBMState.decEq` |
-| L3658 | `def` | `DPTheory.Papers.Paper07.BMState.cand` |
 | L3663 | `def` | `DPTheory.Papers.Paper07.BMState.dStar` |
 | L3674 | `theorem` | `DPTheory.Papers.Paper07.BMState.dStar_self` |
 | L3680 | `theorem` | `DPTheory.Papers.Paper07.BMState.dStar_comm` |
 | L3692 | `theorem` | `DPTheory.Papers.Paper07.BMState.dStar_eq_zero` |
 | L3710 | `theorem` | `DPTheory.Papers.Paper07.BMState.dStar_triangle` |
-| L3744 | `def` | `DPTheory.Papers.Paper07.BMState.update` |
 | L3755 | `theorem` | `DPTheory.Papers.Paper07.BMState.dStar_update_self` |
 | L3766 | `theorem` | `DPTheory.Papers.Paper07.BMState.update_one_lipschitz` |
-| L3818 | `def` | `DPTheory.Papers.Paper07.BMState.runFrom` |
-| L3822 | `def` | `DPTheory.Papers.Paper07.BMState.run` |
 | L3826 | `theorem` | `DPTheory.Papers.Paper07.BMState.runFrom_append` |
 | L3830 | `theorem` | `DPTheory.Papers.Paper07.BMState.runFrom_one_lipschitz` |
 | L3838 | `theorem` | `DPTheory.Papers.Paper07.BMState.run_sensitivity_subst` |
@@ -1477,14 +1979,10 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L4009 | `theorem` | `DPTheory.Papers.Paper07.BMState.bm_space_bits` |
 | L4021 | `theorem` | `DPTheory.Papers.Paper07.BMState.discLapPMF_oneSided_tail_le` |
 | L4088 | `theorem` | `DPTheory.Papers.Paper07.BMState.discLapPMF_oneSided_neg_tail_le` |
-| L4113 | `def` | `DPTheory.Papers.Paper07.BMState.bmApproxThresh` |
 | L4290 | `theorem` | `DPTheory.Papers.Paper07.BMState.bmApproxMech_utility` |
-| L4339 | `def` | `DPTheory.Papers.Paper07.BMState.bmScore` |
 | L4489 | `theorem` | `DPTheory.Papers.Paper07.BMState.bmPureMech_utility` |
-| L4590 | `def` | `DPTheory.Papers.Paper07.BMState.decodeFinite` |
 | L4596 | `def` | `DPTheory.Papers.Paper07.BMState.encodeFinite` |
 | L4602 | `theorem` | `DPTheory.Papers.Paper07.BMState.decodeFinite_encodeFinite` |
-| L4606 | `def` | `DPTheory.Papers.Paper07.BMState.finiteUpdate` |
 | L4618 | `theorem` | `DPTheory.Papers.Paper07.BMState.decodeFinite_finiteUpdate` |
 | L4635 | `theorem` | `DPTheory.Papers.Paper07.BMState.finiteUpdate_val_le` |
 | L4648 | `theorem` | `DPTheory.Papers.Paper07.BMState.finiteRun_decode_eq` |
@@ -1507,7 +2005,6 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L4938 | `theorem` | `DPTheory.Papers.Paper07.rademacher_fourth_moment_le` |
 | L5110 | `theorem` | `DPTheory.Papers.Paper07.rademacher_paley_zygmund_card` |
 | L5174 | `theorem` | `DPTheory.Papers.Paper07.lemma_paley_zygmund_matrix` |
-| L5385 | `def` | `DPTheory.Papers.Paper07.freqMoment` |
 | L5390 | `def` | `DPTheory.Papers.Paper07.activeItem` |
 | L5399 | `def` | `DPTheory.Papers.Paper07.twinItem` |
 | L5408 | `theorem` | `DPTheory.Papers.Paper07.activeItem_ne_twinItem` |
@@ -1528,25 +2025,15 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L5963 | `theorem` | `DPTheory.Papers.Paper07.twinBlock_sym_diff` |
 | L5994 | `theorem` | `DPTheory.Papers.Paper07.dp_avg_coord_accuracy_le` |
 | L6092 | `theorem` | `DPTheory.Papers.Paper07.iidPMF_two_pow_moment` |
-| L6188 | `def` | `DPTheory.Papers.Paper07.vecMedian` |
 | L6192 | `theorem` | `DPTheory.Papers.Paper07.abs_vecMedian_sub_le` |
 | L6289 | `theorem` | `DPTheory.Papers.Paper07.median_amp_tail_le` |
 | L6386 | `theorem` | `DPTheory.Papers.Paper07.piPMF_map_eval` |
 | L6416 | `theorem` | `DPTheory.Papers.Paper07.piPMF_exists_bad_le` |
 | L6451 | `theorem` | `DPTheory.Papers.Paper07.log_two_and_sqrt_two_bounds` |
-| L7385 | `def` | `DPTheory.Papers.Paper07.lpNorm` |
 | L7389 | `theorem` | `DPTheory.Papers.Paper07.abs_rpow_sub_le_mvt` |
-| L7606 | `def` | `DPTheory.Papers.Paper07.clipInt` |
 | L7609 | `theorem` | `DPTheory.Papers.Paper07.clipInt_eq_of_abs_le` |
 | L7615 | `theorem` | `DPTheory.Papers.Paper07.clipInt_abs_le` |
 | L7627 | `theorem` | `DPTheory.Papers.Paper07.clipInt_mem` |
-| L7631 | `def` | `DPTheory.Papers.Paper07.twoPhase_δ0` |
-| L7634 | `def` | `DPTheory.Papers.Paper07.twoPhase_n1` |
-| L7637 | `def` | `DPTheory.Papers.Paper07.twoPhase_n2` |
-| L7640 | `def` | `DPTheory.Papers.Paper07.twoPhase_ell` |
-| L7644 | `def` | `DPTheory.Papers.Paper07.twoPhase_tau` |
-| L7648 | `def` | `DPTheory.Papers.Paper07.twoPhase_K1` |
-| L7652 | `def` | `DPTheory.Papers.Paper07.twoPhase_K2` |
 | L7656 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_ell_bounds` |
 | L7692 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_tau_bounds` |
 | L7724 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_K1_bounds` |
@@ -1554,7 +2041,6 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L7832 | `theorem` | `DPTheory.Papers.Paper07.union_toFinset_card_le_of_eventSubstAdj` |
 | L7869 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_privacy_collision_bound` |
 | L7961 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_utility_collision_bound` |
-| L8052 | `def` | `DPTheory.Papers.Paper07.twoPhase_step2` |
 | L8060 | `def` | `DPTheory.Papers.Paper07.twoPhase_run2` |
 | L8065 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_run2_append` |
 | L8071 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_run2_no_match` |
@@ -1576,12 +2062,8 @@ have leak := { init := PMF.pure false, step := fun x x_1 => PMF.pure x_1, out :=
 | L8675 | `def` | `DPTheory.Papers.Paper07.instDecidableEqTwoPhaseState.decEq` |
 | L8995 | `theorem` | `DPTheory.Papers.Paper07.twoPhaseAlg_panPrivate` |
 | L9790 | `theorem` | `DPTheory.Papers.Paper07.twoPhaseAlg_utility` |
-| L10291 | `def` | `DPTheory.Papers.Paper07.affineGF2Hash` |
 | L10423 | `theorem` | `DPTheory.Papers.Paper07.affineGF2Hash_seed_bits` |
-| L10429 | `abbrev` | `DPTheory.Papers.Paper07.TwoPhaseFiniteState` |
-| L10440 | `def` | `DPTheory.Papers.Paper07.TwoPhaseFiniteState.toState` |
 | L10447 | `theorem` | `DPTheory.Papers.Paper07.TwoPhaseFiniteState.toState_injective` |
 | L10496 | `theorem` | `DPTheory.Papers.Paper07.twoPhaseAlg_reachable_in_finiteState` |
 | L10592 | `theorem` | `DPTheory.Papers.Paper07.twoPhaseFiniteState_space_bits` |
-| L10645 | `def` | `DPTheory.Papers.Paper07.twoPhase_minN` |
 | L10652 | `theorem` | `DPTheory.Papers.Paper07.twoPhase_sufficient_n` |

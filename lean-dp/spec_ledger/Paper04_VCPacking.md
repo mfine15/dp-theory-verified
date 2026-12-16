@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper04_VCPacking.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper04_VCPacking.lean` |
 | Module | `DPTheory.Papers.Paper04_VCPacking` |
-| SHA-256 | `1d227d4fc9684551e510145f1c79aba427dbeee8b61dbf368c4f473e3a6e9356` |
-| Line Count | 4,009 |
-| Total Local Kernel Declarations | 283 |
-| User-Visible Declarations | 132 (130 public, 2 private) |
+| SHA-256 | `271d0f5091c71c9ef2e1fd5fa88a86a03b6f63992ddd4ba28104671f3d2d434e` |
+| Line Count | 4,308 |
+| Total Local Kernel Declarations | 297 |
+| User-Visible Declarations | 138 (136 public, 2 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Compiled Non-Vacuity Witnesses | 0 |
-| Negative-Control / Anti-Gaming Theorems | 1 |
-| Witness / Neg-Control Gate | **FLAG: MISSING WITNESSES** |
+| Headline Transitive Local Defs Included | 27 / 27 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 3 |
+| Negative-Control / Anti-Gaming Theorems | 4 |
+| Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (23)
+## 1. Key Definitions & Transitive Headline Dependencies (32)
 
 ### `DPTheory.Paper04.IsProbDist` (`def`, L85)
 
@@ -53,6 +54,15 @@ def DPTheory.Paper04.conceptErr :
 fun {X} [Fintype X] D c h => ∑ x, if h x ≠ c x then D x else 0
 ```
 
+### `DPTheory.Paper04.disagreementOverlap` (`def`, L108)
+
+```lean
+def DPTheory.Paper04.disagreementOverlap :
+{X : Type u_1} → [Fintype X] → (X → ℝ) → (X → Bool) → (X → ℝ) → (X → Bool) → ℝ
+:=
+fun {X} [Fintype X] D₁ c₁ D₂ c₂ => ∑ x, if c₁ x ≠ c₂ x then min (D₁ x) (D₂ x) else 0
+```
+
 ### `DPTheory.Paper04.AlphaConflict` (`def`, L113)
 
 ```lean
@@ -62,6 +72,33 @@ def DPTheory.Paper04.AlphaConflict :
 fun {X} [Fintype X] α D₁ c₁ D₂ c₂ =>
   ∀ (h : X → Bool),
     ¬(DPTheory.Paper04.conceptErr D₁ c₁ h ≤ α ∧ DPTheory.Paper04.conceptErr D₂ c₂ h ≤ α)
+```
+
+### `DPTheory.Paper04.accurateHypotheses` (`def`, L118)
+
+```lean
+def DPTheory.Paper04.accurateHypotheses :
+{X : Type u_1} → [Fintype X] → ℝ → (X → ℝ) → (X → Bool) → Set (X → Bool)
+:=
+fun {X} [Fintype X] α D c => {h | DPTheory.Paper04.conceptErr D c h ≤ α}
+```
+
+### `DPTheory.Paper04.conceptSupport` (`def`, L122)
+
+```lean
+def DPTheory.Paper04.conceptSupport :
+{X : Type u_1} → [Fintype X] → (X → Bool) → Finset X
+:=
+fun {X} [Fintype X] c => {x | c x = true}
+```
+
+### `DPTheory.Paper04.conceptFamily` (`def`, L126)
+
+```lean
+def DPTheory.Paper04.conceptFamily :
+{X : Type u_1} → [Fintype X] → [DecidableEq X] → Finset (X → Bool) → Finset (Finset X)
+:=
+fun {X} [Fintype X] [DecidableEq X] C => Finset.image DPTheory.Paper04.conceptSupport C
 ```
 
 ### `DPTheory.Paper04.classVCDim` (`def`, L130)
@@ -266,6 +303,33 @@ fun {X} [Fintype X] [DecidableEq X] n [MeasurableSpace (Fin n → X × Bool)]
                         c) ∂DPTheory.Paper04.labeledSampleMeasure n D c
 ```
 
+### `DPTheory.Paper04.treeNode` (`def`, L3310)
+
+```lean
+def DPTheory.Paper04.treeNode :
+(k : ℕ) → Fin k → ℕ → ℕ
+:=
+fun k ℓ p => p * 2 ^ (k - ↑ℓ) + 2 ^ (k - ↑ℓ - 1) - 1
+```
+
+### `DPTheory.Paper04.treePathNode` (`def`, L3351)
+
+```lean
+def DPTheory.Paper04.treePathNode :
+(k : ℕ) → Fin (2 ^ k) → Fin k → Fin (2 ^ k - 1)
+:=
+fun k t ℓ => ⟨DPTheory.Paper04.treeNode k ℓ (↑t / 2 ^ (k - ↑ℓ)), ⋯⟩
+```
+
+### `DPTheory.Paper04.treePath` (`def`, L3383)
+
+```lean
+def DPTheory.Paper04.treePath :
+(k : ℕ) → Fin (2 ^ k) → Finset (Fin (2 ^ k - 1))
+:=
+fun k t => Finset.image (DPTheory.Paper04.treePathNode k t) Finset.univ
+```
+
 ### `DPTheory.Paper04.treeDist` (`def`, L3392)
 
 ```lean
@@ -275,6 +339,15 @@ def DPTheory.Paper04.treeDist :
 fun k t u => if u ∈ DPTheory.Paper04.treePath k t then 1 / ↑k else 0
 ```
 
+### `DPTheory.Paper04.treeConcept` (`def`, L3403)
+
+```lean
+def DPTheory.Paper04.treeConcept :
+(k : ℕ) → Fin (2 ^ k) → Fin (2 ^ k - 1) → Bool
+:=
+fun k t u => decide (↑u < ↑t)
+```
+
 ### `DPTheory.Paper04.treeClass` (`def`, L3407)
 
 ```lean
@@ -282,6 +355,15 @@ def DPTheory.Paper04.treeClass :
 (k : ℕ) → Finset (Fin (2 ^ k - 1) → Bool)
 :=
 fun k => Finset.image (DPTheory.Paper04.treeConcept k) Finset.univ
+```
+
+### `DPTheory.Paper04.prodTreeConcept` (`def`, L3583)
+
+```lean
+def DPTheory.Paper04.prodTreeConcept :
+(k v : ℕ) → (Fin v → Fin (2 ^ k)) → Fin v × Fin (2 ^ k - 1) → Bool
+:=
+fun k v t p => DPTheory.Paper04.treeConcept k (t p.1) p.2
 ```
 
 ### `DPTheory.Paper04.prodTreeClass` (`def`, L3588)
@@ -861,11 +943,52 @@ theorem DPTheory.Paper04.theorem1b_general :
                             (DPTheory.Paper04.prodTreeConcept k v t₂)
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (0)
+## 3. Compiled Non-Vacuity Witnesses (3)
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT WITNESS-ADDITION PASS.**
+### `DPTheory.Paper04.witness_theorem1a_and_1b_vc_one` (`theorem`, L3937)
 
-## 4. Negative-Control / Anti-Gaming Theorems (1)
+```lean
+theorem DPTheory.Paper04.witness_theorem1a_and_1b_vc_one :
+DPTheory.Paper04.classVCDim (DPTheory.Paper04.treeClass 2) = 1 ∧
+  (∀ (t : Fin (2 ^ 2)),
+      DPTheory.Paper04.IsProbDist (DPTheory.Paper04.treeDist 2 t) ∧
+        DPTheory.Paper04.treeConcept 2 t ∈ DPTheory.Paper04.treeClass 2) ∧
+    (∀ (t₁ t₂ : Fin (2 ^ 2)),
+        t₁ ≠ t₂ →
+          1 / 2 ≤
+            DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.treeDist 2 t₁)
+              (DPTheory.Paper04.treeConcept 2 t₁) (DPTheory.Paper04.treeDist 2 t₂)
+              (DPTheory.Paper04.treeConcept 2 t₂)) ∧
+      4 ≤ Real.exp (17 * 1 / (1 / 2) * Real.log (Real.exp 1 / (1 / 2)))
+```
+
+### `DPTheory.Paper04.witness_theorem1b_general_and_ub_v2` (`theorem`, L3963)
+
+```lean
+theorem DPTheory.Paper04.witness_theorem1b_general_and_ub_v2 :
+DPTheory.Paper04.classVCDim (DPTheory.Paper04.prodTreeClass 3 2) = 2 ∧
+  ∃ W,
+    2 ^ (2 / (16 * (1 / 6))) ≤ ↑(#W) ∧
+      ↑(#W) ≤ Real.exp (17 * 2 / (1 / 6) * Real.log (Real.exp 1 / (1 / 6)))
+```
+
+### `DPTheory.Paper04.witness_corollary1_and_dp_pac_pureDP` (`theorem`, L3989)
+
+```lean
+theorem DPTheory.Paper04.witness_corollary1_and_dp_pac_pureDP :
+have c := fun b x => b;
+have C := Finset.image c Finset.univ;
+have A := fun S =>
+  ENNReal.ofReal (3 / 4) • MeasureTheory.Measure.dirac (c (S 0).2) +
+    ENNReal.ofReal (1 / 4) • MeasureTheory.Measure.dirac (c !(S 0).2);
+DPTheory.Paper04.classVCDim C = 1 ∧
+  DPTheory.Paper04.IsPureDPPACLearner 1 C (Real.log 3) (1 / 4) (1 / 4) A ∧
+    2 * (1 - 1 / 4) ≤ Real.exp (1 * Real.log 3) ∧
+      Real.log (2 * (1 - 1 / 4)) / Real.log 3 ≤ 1 ∧
+        2 ≤ Real.exp (17 * 1 / (1 / 4) * Real.log (Real.exp 1 / (1 / 4)))
+```
+
+## 4. Negative-Control / Anti-Gaming Theorems (4)
 
 ### `DPTheory.Paper04.fixed_dataset_not_pac_counterexample` (`theorem`, L2838)
 
@@ -889,15 +1012,48 @@ theorem DPTheory.Paper04.fixed_dataset_not_pac_counterexample :
                 ¬DPTheory.Paper04.IsPureDPPACLearner 1 C (Real.log 3) (1 / 4) (1 / 4) A
 ```
 
-## 5. Index of Remaining Public Declarations (86)
+### `DPTheory.Paper04.neg_ctrl_zero_measure_not_probDP_or_pac` (`theorem`, L4131)
+
+```lean
+theorem DPTheory.Paper04.neg_ctrl_zero_measure_not_probDP_or_pac :
+∀ (ε δ α β_err : ℝ) (C : Finset (Unit → Bool)),
+  have M0 := fun x => 0;
+  DPTheory.PureDP M0 DPTheory.HammingAdj ε ∧
+    DPTheory.ApproxDP M0 DPTheory.HammingAdj ε δ ∧
+      ¬DPTheory.ProbPureDP M0 DPTheory.HammingAdj ε ∧
+        ¬DPTheory.ProbApproxDP M0 DPTheory.HammingAdj ε δ ∧
+          ¬DPTheory.Paper04.IsPureDPPACLearner 1 C ε α β_err M0 ∧
+            ¬DPTheory.Paper04.IsApproxDPPACLearner 1 C ε δ α β_err M0
+```
+
+### `DPTheory.Paper04.neg_ctrl_deterministic_erm_not_dp` (`theorem`, L4155)
+
+```lean
+theorem DPTheory.Paper04.neg_ctrl_deterministic_erm_not_dp :
+have A_det := fun S => MeasureTheory.Measure.dirac fun x => (S 0).2;
+(∀ (ε : ℝ), ¬DPTheory.ProbPureDP A_det DPTheory.HammingAdj ε) ∧
+  ∀ (ε δ : ℝ), δ < 1 → ¬DPTheory.ProbApproxDP A_det DPTheory.HammingAdj ε δ
+```
+
+### `DPTheory.Paper04.neg_ctrl_vc_zero_no_two_packing` (`theorem`, L4191)
+
+```lean
+theorem DPTheory.Paper04.neg_ctrl_vc_zero_no_two_packing :
+∀ {γ : ℝ},
+  0 < γ →
+    have C := {fun x => false};
+    DPTheory.Paper04.classVCDim C = 0 ∧
+      ¬∃ D c,
+          (∀ (i : Fin 2), c i ∈ C) ∧
+            ∀ (i j : Fin 2),
+              i ≠ j → γ ≤ DPTheory.Paper04.disagreementOverlap (D i) (c i) (D j) (c j)
+```
+
+## 5. Index of Remaining Public Declarations (77)
 
 | Line | Kind | Declaration |
 |---:|---|---|
 | L93 | `theorem` | `DPTheory.Paper04.isProbDist_pmfToDist` |
-| L108 | `def` | `DPTheory.Paper04.disagreementOverlap` |
-| L118 | `def` | `DPTheory.Paper04.accurateHypotheses` |
-| L122 | `def` | `DPTheory.Paper04.conceptSupport` |
-| L126 | `def` | `DPTheory.Paper04.conceptFamily` |
 | L135 | `theorem` | `DPTheory.Paper04.mem_conceptSupport` |
 | L139 | `theorem` | `DPTheory.Paper04.conceptSupport_injective` |
 | L146 | `theorem` | `DPTheory.Paper04.shatters_conceptFamily_iff` |
@@ -962,19 +1118,14 @@ theorem DPTheory.Paper04.fixed_dataset_not_pac_counterexample :
 | L2777 | `theorem` | `DPTheory.Paper04.isProbabilityMeasure_labeledSampleMeasure` |
 | L2795 | `theorem` | `DPTheory.Paper04.lintegral_labeledSampleMeasure` |
 | L2973 | `theorem` | `DPTheory.Paper04.dp_pac_packing_lower_bound_pureDP` |
-| L3310 | `def` | `DPTheory.Paper04.treeNode` |
 | L3316 | `theorem` | `DPTheory.Paper04.treeNode_add_one` |
 | L3328 | `theorem` | `DPTheory.Paper04.treeNode_lt` |
-| L3351 | `def` | `DPTheory.Paper04.treePathNode` |
 | L3355 | `theorem` | `DPTheory.Paper04.treePathNode_injective` |
-| L3383 | `def` | `DPTheory.Paper04.treePath` |
 | L3387 | `theorem` | `DPTheory.Paper04.card_treePath` |
 | L3396 | `theorem` | `DPTheory.Paper04.isProbDist_treeDist` |
-| L3403 | `def` | `DPTheory.Paper04.treeConcept` |
 | L3411 | `theorem` | `DPTheory.Paper04.classVCDim_treeClass` |
 | L3454 | `theorem` | `DPTheory.Paper04.tree_lca_disagreement` |
 | L3529 | `theorem` | `DPTheory.Paper04.tree_disagreementOverlap_ge` |
-| L3583 | `def` | `DPTheory.Paper04.prodTreeConcept` |
 | L3598 | `theorem` | `DPTheory.Paper04.isProbDist_prodTreeDist` |
 | L3611 | `theorem` | `DPTheory.Paper04.classVCDim_prodTreeClass` |
 | L3665 | `theorem` | `DPTheory.Paper04.prodTree_disagreementOverlap_ge` |

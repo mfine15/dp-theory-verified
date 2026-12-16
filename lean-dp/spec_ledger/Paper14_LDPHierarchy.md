@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper14_LDPHierarchy.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper14_LDPHierarchy.lean` |
 | Module | `DPTheory.Papers.Paper14_LDPHierarchy` |
-| SHA-256 | `ed460d9f3a97d2552b27678b5464ca44f91590cf7478b3f6eebca6398900ed47` |
-| Line Count | 9,399 |
-| Total Local Kernel Declarations | 580 |
-| User-Visible Declarations | 188 (183 public, 5 private) |
+| SHA-256 | `fc7033b165798ec1c744294cc001bce0420597ed36a7302125fa1335f089d765` |
+| Line Count | 9,811 |
+| Total Local Kernel Declarations | 621 |
+| User-Visible Declarations | 201 (193 public, 8 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,11 +20,21 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 1 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Compiled Non-Vacuity Witnesses | 0 |
-| Negative-Control / Anti-Gaming Theorems | 0 |
-| Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
+| Headline Transitive Local Defs Included | 39 / 39 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 3 |
+| Negative-Control / Anti-Gaming Theorems | 3 |
+| Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (27)
+## 1. Key Definitions & Transitive Headline Dependencies (48)
+
+### `DPTheory.Paper14.pm1` (`def`, L861)
+
+```lean
+def DPTheory.Paper14.pm1 :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
+```
 
 ### `DPTheory.Paper14.StaircaseSample` (`abbrev`, L879)
 
@@ -33,6 +43,60 @@ abbrev DPTheory.Paper14.StaircaseSample :
 ℕ → Type
 :=
 fun d => (Fin d → Bool) × Bool
+```
+
+### `DPTheory.Paper14.unifSampleProb` (`def`, L882)
+
+```lean
+def DPTheory.Paper14.unifSampleProb :
+ℕ → ℝ
+:=
+fun d => 1 / 2 ^ (d + 1)
+```
+
+### `DPTheory.Paper14.unifExp` (`def`, L894)
+
+```lean
+def DPTheory.Paper14.unifExp :
+{d : ℕ} → (DPTheory.Paper14.StaircaseSample d → ℝ) → ℝ
+:=
+fun {d} g => ∑ xy, DPTheory.Paper14.unifSampleProb d * g xy
+```
+
+### `DPTheory.Paper14.unifXExp` (`def`, L898)
+
+```lean
+def DPTheory.Paper14.unifXExp :
+{d : ℕ} → ((Fin d → Bool) → ℝ) → ℝ
+:=
+fun {d} g => 1 / 2 ^ d * ∑ x, g x
+```
+
+### `DPTheory.Paper14.walshX` (`def`, L902)
+
+```lean
+def DPTheory.Paper14.walshX :
+{d : ℕ} → Finset (Fin d) → (Fin d → Bool) → ℝ
+:=
+fun {d} S x => ∏ a ∈ S, DPTheory.Paper14.pm1 (x a)
+```
+
+### `DPTheory.Paper14.yWalsh` (`def`, L906)
+
+```lean
+def DPTheory.Paper14.yWalsh :
+{d : ℕ} → Finset (Fin d) → DPTheory.Paper14.StaircaseSample d → ℝ
+:=
+fun {d} S xy => DPTheory.Paper14.pm1 xy.2 * DPTheory.Paper14.walshX S xy.1
+```
+
+### `DPTheory.Paper14.prefixSet` (`def`, L1109)
+
+```lean
+def DPTheory.Paper14.prefixSet :
+{d L : ℕ} → (Fin L ↪ Fin d) → ℕ → Finset (Fin d)
+:=
+fun {d L} j m => Finset.image ⇑j {a | ↑a < m}
 ```
 
 ### `DPTheory.Paper14.staircaseFn` (`def`, L1113)
@@ -75,6 +139,15 @@ def DPTheory.Paper14.truncProb :
 fun {d L} j m xy => DPTheory.Paper14.unifSampleProb d * DPTheory.Paper14.truncDensityRatio j m xy
 ```
 
+### `DPTheory.Paper14.ceilDiv` (`def`, L1340)
+
+```lean
+def DPTheory.Paper14.ceilDiv :
+ℕ → ℕ → ℕ
+:=
+fun L k => (L + k - 1) / k
+```
+
 ### `DPTheory.Paper14.progTrunc` (`def`, L1343)
 
 ```lean
@@ -82,6 +155,15 @@ def DPTheory.Paper14.progTrunc :
 ℕ → ℕ → ℕ → ℕ
 :=
 fun L k t => t * (DPTheory.Paper14.ceilDiv L k - 1)
+```
+
+### `DPTheory.Paper14.extSet` (`def`, L1383)
+
+```lean
+def DPTheory.Paper14.extSet :
+{d L m₀ : ℕ} → m₀ ≤ L → (Fin m₀ ↪ Fin d) → Finset (Fin L ↪ Fin d)
+:=
+fun {d L m₀} hm₀ pref => {j | ∀ (a : Fin m₀), j ⟨↑a, ⋯⟩ = pref a}
 ```
 
 ### `DPTheory.Paper14.channelMix` (`def`, L2002)
@@ -94,6 +176,24 @@ def DPTheory.Paper14.channelMix :
       [inst : MeasurableSpace 𝒵] → (𝒳 → ℝ) → (𝒳 → MeasureTheory.Measure 𝒵) → MeasureTheory.Measure 𝒵
 :=
 fun {𝒳} {𝒵} [Fintype 𝒳] [MeasurableSpace 𝒵] P Q => ∑ x, ENNReal.ofReal (P x) • Q x
+```
+
+### `DPTheory.Paper14.piKernel` (`def`, L3194)
+
+```lean
+def DPTheory.Paper14.piKernel :
+{α : Type u_1} →
+  {n : ℕ} →
+    {β : Fin n → Type u_2} →
+      [inst : MeasurableSpace α] →
+        [inst_1 : (i : Fin n) → MeasurableSpace (β i)] →
+          (K : (i : Fin n) → ProbabilityTheory.Kernel α (β i)) →
+            [∀ (i : Fin n), ProbabilityTheory.IsMarkovKernel (K i)] →
+              ProbabilityTheory.Kernel α ((i : Fin n) → β i)
+:=
+fun {α} {n} {β} [MeasurableSpace α] [(i : Fin n) → MeasurableSpace (β i)] K
+    [∀ (i : Fin n), ProbabilityTheory.IsMarkovKernel (K i)] =>
+  { toFun := fun a => MeasureTheory.Measure.pi fun i => (K i) a, measurable' := ⋯ }
 ```
 
 ### `DPTheory.Paper14.transcriptPrefix` (`def`, L3396)
@@ -112,8 +212,7 @@ structure DPTheory.Paper14.BlackboardProtocol : ℕ →
   ℕ →
     Type u_1 →
       (ℛ : Type u_2) →
-        (𝒵 : Type u_3) → [MeasurableSpace ℛ] → [MeasurableSpace 𝒵] → Type (max (max u_1 u_2) u_3)
-  -- kernel-elaborated fields:
+        (𝒵 : Type u_3) → [MeasurableSpace ℛ] → [MeasurableSpace 𝒵] → Type (max (max u_1 u_2) u_3) where
   .ρ : {n k : ℕ} →
   {𝒳 : Type u_1} →
     {ℛ : Type u_2} →
@@ -135,6 +234,40 @@ structure DPTheory.Paper14.BlackboardProtocol : ℕ →
   .hf_meas : ∀ {n k : ℕ} {𝒳 : Type u_1} {ℛ : Type u_2} {𝒵 : Type u_3} [inst : MeasurableSpace ℛ]
   [inst_1 : MeasurableSpace 𝒵] (self : DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵) (t : Fin k)
   (i : Fin n) (x : 𝒳), Measurable fun p => self.f t i x p.1 p.2
+```
+
+### `DPTheory.Paper14.BlackboardProtocol.execPrefix` (`def`, L3461)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.execPrefix :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+              (t : ℕ) → t ≤ k → (Fin n → 𝒳) → (Fin n → ℛ) → Fin t → Fin n → 𝒵
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] prot x x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x => x ≤ k → (Fin n → 𝒳) → (Fin n → ℛ) → Fin x → Fin n → 𝒵) x
+    (DPTheory.Paper14.BlackboardProtocol.execPrefix._f prot) x_1 x_2 x_3
+```
+
+### `DPTheory.Paper14.BlackboardProtocol.execFull` (`def`, L3469)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.execFull :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+              (Fin n → 𝒳) → (Fin n → ℛ) → Fin k → Fin n → 𝒵
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] prot x r => prot.execPrefix k ⋯ x r
 ```
 
 ### `DPTheory.Paper14.BlackboardProtocol.compat` (`def`, L3488)
@@ -306,11 +439,145 @@ fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] [Fint
     (prot.prefixMeasure t ht)
 ```
 
+### `DPTheory.Paper14.BlackboardProtocol.cStepRaw` (`def`, L3693)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.cStepRaw :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            [Fintype 𝒳] →
+              [DecidableEq 𝒳] →
+                DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+                  (𝒳 → ℝ) → (t : ℕ) → t < k → Fin n → (Fin t → Fin n → 𝒵) × 𝒵 → 𝒳 → ℝ
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] [Fintype 𝒳] [DecidableEq 𝒳] prot P₀ t
+    ht i p xi =>
+  ((prot.jointStepXMeasure P₀ t ht i xi).rnDeriv (prot.jointStepMeasure P₀ t ht i) p).toReal / P₀ xi
+```
+
+### `DPTheory.Paper14.BlackboardProtocol.cStep` (`def`, L3709)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.cStep :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            [Fintype 𝒳] →
+              [DecidableEq 𝒳] →
+                DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+                  (𝒳 → ℝ) → ℝ → (t : ℕ) → t < k → Fin n → (Fin t → Fin n → 𝒵) × 𝒵 → 𝒳 → ℝ
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] [Fintype 𝒳] [DecidableEq 𝒳] prot P₀ ε
+    t ht i p xi =>
+  if
+      (∀ (x : 𝒳),
+          Real.exp (-ε) ≤ prot.cStepRaw P₀ t ht i p x ∧ prot.cStepRaw P₀ t ht i p x ≤ Real.exp ε) ∧
+        ∑ x, P₀ x * prot.cStepRaw P₀ t ht i p x = 1 then
+    prot.cStepRaw P₀ t ht i p xi
+  else 1
+```
+
+### `DPTheory.Paper14.BlackboardProtocol.p0StepKernel` (`def`, L3766)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.p0StepKernel :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            [inst_2 : Fintype 𝒳] →
+              [StandardBorelSpace 𝒵] →
+                [Nonempty 𝒵] →
+                  DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+                    (P₀ : 𝒳 → ℝ) →
+                      (∀ (x : 𝒳), 0 ≤ P₀ x) →
+                        ∑ x, P₀ x = 1 →
+                          (t : ℕ) → t < k → Fin n → ProbabilityTheory.Kernel (Fin t → Fin n → 𝒵) 𝒵
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] [Fintype 𝒳] [StandardBorelSpace 𝒵]
+    [Nonempty 𝒵] prot P₀ hP₀_nn hP₀_sum t ht i =>
+  (prot.jointStepMeasure P₀ t ht i).condKernel
+```
+
+### `DPTheory.Paper14.BlackboardProtocol.bbUserKernel` (`def`, L3797)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.bbUserKernel :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            [inst_2 : Fintype 𝒳] →
+              [DecidableEq 𝒳] →
+                [StandardBorelSpace 𝒵] →
+                  [Nonempty 𝒵] →
+                    DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+                      (P₀ : 𝒳 → ℝ) →
+                        (∀ (x : 𝒳), 0 ≤ P₀ x) →
+                          ∑ x, P₀ x = 1 →
+                            ℝ →
+                              (𝒳 → ℝ) →
+                                (t : ℕ) →
+                                  t < k → Fin n → ProbabilityTheory.Kernel (Fin t → Fin n → 𝒵) 𝒵
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] [Fintype 𝒳] [DecidableEq 𝒳]
+    [StandardBorelSpace 𝒵] [Nonempty 𝒵] prot P₀ hP₀_nn hP₀_sum ε P t ht i =>
+  let p0 := prot.p0StepKernel P₀ hP₀_nn hP₀_sum t ht i;
+  have γ := fun z zi' => ∑ xi, P xi * prot.cStep P₀ ε t ht i (z, zi') xi;
+  have α := fun z => ∫ (zi' : 𝒵), γ z zi' ∂p0 z;
+  p0.withDensity fun z zi' => ENNReal.ofReal (γ z zi' / α z)
+```
+
+### `DPTheory.Paper14.BlackboardProtocol.bbRoundKernel` (`def`, L3862)
+
+```lean
+def DPTheory.Paper14.BlackboardProtocol.bbRoundKernel :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {ℛ : Type u_2} →
+      {𝒵 : Type u_3} →
+        [inst : MeasurableSpace ℛ] →
+          [inst_1 : MeasurableSpace 𝒵] →
+            [inst_2 : Fintype 𝒳] →
+              [DecidableEq 𝒳] →
+                [StandardBorelSpace 𝒵] →
+                  [Nonempty 𝒵] →
+                    DPTheory.Paper14.BlackboardProtocol n k 𝒳 ℛ 𝒵 →
+                      (P₀ : 𝒳 → ℝ) →
+                        (∀ (x : 𝒳), 0 ≤ P₀ x) →
+                          ∑ x, P₀ x = 1 →
+                            {ε : ℝ} →
+                              0 ≤ ε →
+                                (P_seq : ℕ → 𝒳 → ℝ) →
+                                  (∀ (t : ℕ) (x : 𝒳), 0 ≤ P_seq t x) →
+                                    (∀ (t : ℕ), ∑ x, P_seq t x = 1) →
+                                      (t : ℕ) →
+                                        ProbabilityTheory.Kernel (Fin t → Fin n → 𝒵) (Fin n → 𝒵)
+:=
+fun {n k} {𝒳} {ℛ} {𝒵} [MeasurableSpace ℛ] [MeasurableSpace 𝒵] [Fintype 𝒳] [DecidableEq 𝒳]
+    [StandardBorelSpace 𝒵] [Nonempty 𝒵] prot P₀ hP₀_nn hP₀_sum {ε} hε P_seq hP_nn hP_sum t =>
+  if ht : t < k then
+    DPTheory.Paper14.piKernel fun i => prot.bbUserKernel P₀ hP₀_nn hP₀_sum ε (P_seq t) t ht i
+  else
+    ProbabilityTheory.Kernel.const (Fin t → Fin n → 𝒵)
+      (MeasureTheory.Measure.pi fun x => MeasureTheory.Measure.dirac (Classical.arbitrary 𝒵))
+```
+
 ### `DPTheory.Paper14.SeqLDPProtocol` (`structure`, L5953)
 
 ```lean
-structure DPTheory.Paper14.SeqLDPProtocol : ℕ → ℕ → Type u_1 → (𝒵 : Type u_2) → [MeasurableSpace 𝒵] → Type (max u_1 u_2)
-  -- kernel-elaborated fields:
+structure DPTheory.Paper14.SeqLDPProtocol : ℕ → ℕ → Type u_1 → (𝒵 : Type u_2) → [MeasurableSpace 𝒵] → Type (max u_1 u_2) where
   .bot : {n k : ℕ} →
   {𝒳 : Type u_1} →
     {𝒵 : Type u_2} → [inst : MeasurableSpace 𝒵] → DPTheory.Paper14.SeqLDPProtocol n k 𝒳 𝒵 → 𝒵
@@ -367,6 +634,30 @@ def DPTheory.Paper14.SeqLDPProtocol.IsApproxLDP :
 fun {n k} {𝒳} {𝒵} [MeasurableSpace 𝒵] prot ε δ =>
   ∀ (t : Fin k) (i : Fin n) (h : Fin ↑t → Fin n → 𝒵),
     DPTheory.ApproxDP (prot.Q t i h) (fun x x_1 => True) ε δ
+```
+
+### `DPTheory.Paper14.SeqLDPProtocol.roundKernelData` (`def`, L6038)
+
+```lean
+def DPTheory.Paper14.SeqLDPProtocol.roundKernelData :
+{n k : ℕ} →
+  {𝒳 : Type u_1} →
+    {𝒵 : Type u_2} →
+      [inst : MeasurableSpace 𝒵] →
+        DPTheory.Paper14.SeqLDPProtocol n k 𝒳 𝒵 →
+          (t : ℕ) → (Fin n → 𝒳) → ProbabilityTheory.Kernel (Fin t → Fin n → 𝒵) (Fin n → 𝒵)
+:=
+fun {n k} {𝒳} {𝒵} [MeasurableSpace 𝒵] prot t x =>
+  if ht : t < k then
+    DPTheory.Paper14.piKernel fun i =>
+      {
+        toFun := fun h =>
+          if i ∈ prot.batch ⟨t, ht⟩ h then prot.Q ⟨t, ht⟩ i h (x i)
+          else MeasureTheory.Measure.dirac prot.bot,
+        measurable' := ⋯ }
+  else
+    ProbabilityTheory.Kernel.const (Fin t → Fin n → 𝒵)
+      (MeasureTheory.Measure.pi fun x => MeasureTheory.Measure.dirac prot.bot)
 ```
 
 ### `DPTheory.Paper14.SeqLDPProtocol.roundKernelDist` (`def`, L6066)
@@ -448,8 +739,7 @@ fun {n k} {𝒳} {𝒵} [Fintype 𝒳] [MeasurableSpace 𝒵] prot P => prot.tra
 ### `DPTheory.Paper14.TruncatedFamily` (`structure`, L7244)
 
 ```lean
-structure DPTheory.Paper14.TruncatedFamily : ℕ → ℕ → ℕ → (𝒳 : Type u_1) → [Fintype 𝒳] → Type u_1
-  -- kernel-elaborated fields:
+structure DPTheory.Paper14.TruncatedFamily : ℕ → ℕ → ℕ → (𝒳 : Type u_1) → [Fintype 𝒳] → Type u_1 where
   .P₀ : {d L k : ℕ} → {𝒳 : Type u_1} → [inst : Fintype 𝒳] → DPTheory.Paper14.TruncatedFamily d L k 𝒳 → 𝒳 → ℝ
   .hP₀_pos : ∀ {d L k : ℕ} {𝒳 : Type u_1} [inst : Fintype 𝒳] (self : DPTheory.Paper14.TruncatedFamily d L k 𝒳)
   (x : 𝒳), 0 < self.P₀ x
@@ -505,6 +795,41 @@ fun {d L k} hL hd hk1 hkL =>
         (8 * ↑L ^ 2 *
           ↑((d - DPTheory.Paper14.progTrunc L k (k - 1)).choose (DPTheory.Paper14.ceilDiv L k))),
     hκ_nn := ⋯, hspec := ⋯ }
+```
+
+### `DPTheory.Paper14.rrCoin` (`def`, L9298)
+
+```lean
+def DPTheory.Paper14.rrCoin :
+MeasureTheory.Measure Bool
+:=
+ENNReal.ofReal (3 / 4) • MeasureTheory.Measure.dirac true +
+  ENNReal.ofReal (1 / 4) • MeasureTheory.Measure.dirac false
+```
+
+### `DPTheory.Paper14.rrBlackboardProt` (`def`, L9320)
+
+```lean
+def DPTheory.Paper14.rrBlackboardProt :
+DPTheory.Paper14.BlackboardProtocol 2 1 (DPTheory.Paper14.StaircaseSample 8) Bool Bool
+:=
+{ ρ := fun x => DPTheory.Paper14.rrCoin, hρ_prob := ⋯,
+  f := fun x x_1 xy r x_2 => if r = true then xy.2 else !xy.2,
+  hf_meas := DPTheory.Paper14.rrBlackboardProt._proof_1 }
+```
+
+### `DPTheory.Paper14.rrSeqProt` (`def`, L9426)
+
+```lean
+def DPTheory.Paper14.rrSeqProt :
+DPTheory.Paper14.SeqLDPProtocol 2 2 (DPTheory.Paper14.StaircaseSample 8) Bool
+:=
+{ bot := false, batch := fun t x => {t}, hbatch_meas := ⋯,
+  hdisj := DPTheory.Paper14.rrSeqProt._proof_3,
+  Q := fun x x_1 x_2 xy =>
+    ENNReal.ofReal (3 / 4) • MeasureTheory.Measure.dirac xy.2 +
+      ENNReal.ofReal (1 / 4) • MeasureTheory.Measure.dirac !xy.2,
+  hQ_meas := DPTheory.Paper14.rrSeqProt._proof_4, hQ_prob := ⋯ }
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
@@ -1246,15 +1571,94 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
                                 ↑n
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (0)
+## 3. Compiled Non-Vacuity Witnesses (3)
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT WITNESS-ADDITION PASS.**
+### `DPTheory.Paper14.witness_blackboard_pure_ldp_concrete` (`theorem`, L9476)
 
-## 4. Negative-Control / Anti-Gaming Theorems (0)
+```lean
+theorem DPTheory.Paper14.witness_blackboard_pure_ldp_concrete :
+have L := 2;
+DPTheory.Paper14.rrBlackboardProt.IsPureLDP (Real.log 3) ∧
+  ∀ (est : (Fin 1 → Fin 2 → Bool) → (Fin 8 → Bool) → ℝ),
+    ¬∀ (j : Fin L ↪ Fin 8),
+        2 / 3 ≤
+          ((DPTheory.Paper14.rrBlackboardProt.transcriptLaw (DPTheory.Paper14.truncProb j L))
+              {z | DPTheory.Paper14.excessSqRisk (est z) j < 1 / (8 * ↑L ^ 2)}).toReal
+```
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT NEGATIVE-CONTROL PASS.**
+### `DPTheory.Paper14.witness_sequential_pure_and_approx_ldp_concrete` (`theorem`, L9503)
 
-## 5. Index of Remaining Public Declarations (136)
+```lean
+theorem DPTheory.Paper14.witness_sequential_pure_and_approx_ldp_concrete :
+DPTheory.Paper14.rrSeqProt.IsPureLDP (Real.log 3) ∧
+  DPTheory.Paper14.rrSeqProt.IsApproxLDP (Real.log 3) (1 / 200) ∧
+    ∀ (est : (Fin 2 → Fin 2 → Bool) → (Fin 8 → Bool) → ℝ),
+      ¬∀ (j : Fin 2 ↪ Fin 8),
+          2 / 3 ≤
+            ((DPTheory.Paper14.rrSeqProt.transcriptLaw (DPTheory.Paper14.truncProb j 2))
+                {z | DPTheory.Paper14.excessSqRisk (est z) j < 1 / (8 * 2 ^ 2)}).toReal
+```
+
+### `DPTheory.Paper14.witness_bhatia_davis_bregman_and_clip_concrete` (`theorem`, L9540)
+
+```lean
+theorem DPTheory.Paper14.witness_bhatia_davis_bregman_and_clip_concrete :
+have P₀ := fun x => 1 / 2;
+have r_bd := fun b => if b = true then 3 else 1 / 3;
+have Q := fun x =>
+  ENNReal.ofReal (3 / 4) • MeasureTheory.Measure.dirac x +
+    ENNReal.ofReal (1 / 4) • MeasureTheory.Measure.dirac !x;
+(∑ x, P₀ x * (r_bd x - ∑ y, P₀ y * r_bd y) ^ 2) / ∑ y, P₀ y * r_bd y ≤
+    4 * Real.sinh (Real.log 3 / 2) ^ 2 ∧
+  ∃ r_clip,
+    (∀ (x z : Bool), Real.exp (-Real.log 3) ≤ r_clip x z ∧ r_clip x z ≤ Real.exp (Real.log 3)) ∧
+      DPTheory.PureDP
+          (fun x =>
+            (DPTheory.Paper14.channelMix P₀ Q).withDensity fun z => ENNReal.ofReal (r_clip x z))
+          (fun x x_1 => True) (2 * Real.log 3) ∧
+        ∀ (x : Bool),
+          DPTheory.tvProb (Q x)
+              ((DPTheory.Paper14.channelMix P₀ Q).withDensity fun z =>
+                ENNReal.ofReal (r_clip x z)) ≤
+            1 / 200
+```
+
+## 4. Negative-Control / Anti-Gaming Theorems (3)
+
+### `DPTheory.Paper14.neg_ctrl_zero_measure_not_probLDP` (`theorem`, L9597)
+
+```lean
+theorem DPTheory.Paper14.neg_ctrl_zero_measure_not_probLDP :
+∀ (ε δ : ℝ),
+  have Q0 := fun x => 0;
+  DPTheory.PureDP Q0 (fun x x_1 => True) ε ∧
+    DPTheory.ApproxDP Q0 (fun x x_1 => True) ε δ ∧
+      ¬DPTheory.ProbPureDP Q0 (fun x x_1 => True) ε ∧
+        ¬DPTheory.ProbApproxDP Q0 (fun x x_1 => True) ε δ ∧
+          ¬MeasureTheory.IsProbabilityMeasure (Q0 false)
+```
+
+### `DPTheory.Paper14.neg_ctrl_deterministic_seq_not_ldp` (`theorem`, L9617)
+
+```lean
+theorem DPTheory.Paper14.neg_ctrl_deterministic_seq_not_ldp :
+have detSeq :=
+  { bot := false, batch := fun x x_1 => {0}, hbatch_meas := ⋯, hdisj := ⋯,
+    Q := fun x x_1 x_2 xy => MeasureTheory.Measure.dirac xy.2, hQ_meas := ⋯, hQ_prob := ⋯ };
+(∀ (ε : ℝ), ¬detSeq.IsPureLDP ε) ∧ ∀ (ε δ : ℝ), δ < 1 → ¬detSeq.IsApproxLDP ε δ
+```
+
+### `DPTheory.Paper14.neg_ctrl_deterministic_blackboard_not_pureLDP` (`theorem`, L9654)
+
+```lean
+theorem DPTheory.Paper14.neg_ctrl_deterministic_blackboard_not_pureLDP :
+have detBB :=
+  { ρ := fun x => MeasureTheory.Measure.dirac (), hρ_prob := ⋯, f := fun x x_1 xy x_2 x_3 => xy.2,
+    hf_meas := ⋯ };
+∀ (ε : ℝ), ¬detBB.IsPureLDP ε
+```
+
+## 5. Index of Remaining Public Declarations (119)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -1272,19 +1676,13 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L390 | `theorem` | `DPTheory.Paper14.conditional_bregman_kl_identity` |
 | L575 | `theorem` | `DPTheory.Paper14.conditional_bregman_kl_elimination` |
 | L656 | `theorem` | `DPTheory.Paper14.conditional_bregman_kl_elimination_ennreal` |
-| L861 | `def` | `DPTheory.Paper14.pm1` |
 | L864 | `theorem` | `DPTheory.Paper14.pm1_sq` |
 | L867 | `theorem` | `DPTheory.Paper14.pm1_mul_self` |
 | L870 | `theorem` | `DPTheory.Paper14.pm1_not` |
 | L873 | `theorem` | `DPTheory.Paper14.abs_pm1` |
 | L876 | `theorem` | `DPTheory.Paper14.sum_pm1_bool` |
-| L882 | `def` | `DPTheory.Paper14.unifSampleProb` |
 | L885 | `theorem` | `DPTheory.Paper14.unifSampleProb_pos` |
 | L888 | `theorem` | `DPTheory.Paper14.sum_unifSampleProb` |
-| L894 | `def` | `DPTheory.Paper14.unifExp` |
-| L898 | `def` | `DPTheory.Paper14.unifXExp` |
-| L902 | `def` | `DPTheory.Paper14.walshX` |
-| L906 | `def` | `DPTheory.Paper14.yWalsh` |
 | L910 | `theorem` | `DPTheory.Paper14.abs_walshX` |
 | L915 | `theorem` | `DPTheory.Paper14.abs_yWalsh` |
 | L919 | `theorem` | `DPTheory.Paper14.walshX_mul` |
@@ -1293,7 +1691,6 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L996 | `theorem` | `DPTheory.Paper14.unifExp_yWalsh_mul` |
 | L1024 | `def` | `DPTheory.Paper14.yFourier` |
 | L1028 | `theorem` | `DPTheory.Paper14.bessel_yWalsh` |
-| L1109 | `def` | `DPTheory.Paper14.prefixSet` |
 | L1134 | `theorem` | `DPTheory.Paper14.truncDensityRatio_zero` |
 | L1138 | `theorem` | `DPTheory.Paper14.truncDensityRatio_full` |
 | L1146 | `theorem` | `DPTheory.Paper14.truncDensityRatio_bounds` |
@@ -1301,13 +1698,11 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L1199 | `theorem` | `DPTheory.Paper14.truncDensityRatio_prefix_congr` |
 | L1213 | `theorem` | `DPTheory.Paper14.truncDensityRatio_sub_eq` |
 | L1237 | `theorem` | `DPTheory.Paper14.staircase_packing_last_coord` |
-| L1340 | `def` | `DPTheory.Paper14.ceilDiv` |
 | L1346 | `theorem` | `DPTheory.Paper14.ceilDiv_pos` |
 | L1350 | `theorem` | `DPTheory.Paper14.ceilDiv_le` |
 | L1360 | `theorem` | `DPTheory.Paper14.progTrunc_last_lt` |
 | L1369 | `theorem` | `DPTheory.Paper14.progTrunc_step` |
 | L1376 | `theorem` | `DPTheory.Paper14.progTrunc_eq_zero_of_eq` |
-| L1383 | `def` | `DPTheory.Paper14.extSet` |
 | L1387 | `def` | `DPTheory.Paper14.suffixSet` |
 | L1466 | `theorem` | `DPTheory.Paper14.avg_extSet_suffixSet` |
 | L1643 | `theorem` | `DPTheory.Paper14.inv_choose_sum_le_three_halves` |
@@ -1324,7 +1719,6 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L3131 | `theorem` | `DPTheory.Paper14.tvProb_map_measurableEquiv` |
 | L3146 | `theorem` | `DPTheory.Paper14.adaptivePi_congr` |
 | L3157 | `theorem` | `DPTheory.Paper14.measurable_measure_pi` |
-| L3194 | `def` | `DPTheory.Paper14.piKernel` |
 | L3202 | `theorem` | `DPTheory.Paper14.instIsMarkovKernelPiKernel` |
 | L3208 | `theorem` | `DPTheory.Paper14.piKernel_apply` |
 | L3214 | `theorem` | `DPTheory.Paper14.measurable_klDiv_kernel` |
@@ -1334,8 +1728,6 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L3361 | `theorem` | `DPTheory.Paper14.tvProb_adaptivePi_le_bound` |
 | L3400 | `theorem` | `DPTheory.Paper14.measurable_transcriptPrefix` |
 | L3404 | `theorem` | `DPTheory.Paper14.lintegral_pi_prod_fin` |
-| L3461 | `def` | `DPTheory.Paper14.BlackboardProtocol.execPrefix` |
-| L3469 | `def` | `DPTheory.Paper14.BlackboardProtocol.execFull` |
 | L3474 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.transcriptPrefix_execPrefix` |
 | L3493 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.execPrefix_eq_iff` |
 | L3550 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.execPrefix_measurable` |
@@ -1349,26 +1741,20 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L3636 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.isProbabilityMeasure_jointStepMeasure` |
 | L3654 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.jointStepMeasure_fst` |
 | L3687 | `def` | `DPTheory.Paper14.BlackboardProtocol.aPostRaw` |
-| L3693 | `def` | `DPTheory.Paper14.BlackboardProtocol.cStepRaw` |
 | L3699 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.cStepRaw_measurable` |
 | L3704 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.aPostRaw_measurable` |
-| L3709 | `def` | `DPTheory.Paper14.BlackboardProtocol.cStep` |
 | L3720 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.cStep_measurable` |
 | L3742 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.cStep_bounds` |
 | L3751 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.cStep_mean_one` |
-| L3766 | `def` | `DPTheory.Paper14.BlackboardProtocol.p0StepKernel` |
 | L3775 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.instIsMarkovKernelP0StepKernel` |
 | L3785 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.compProd_prefixLaw_p0StepKernel` |
-| L3797 | `def` | `DPTheory.Paper14.BlackboardProtocol.bbUserKernel` |
 | L3809 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.bbUserKernel_apply` |
 | L3829 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.isMarkovKernel_bbUserKernel` |
-| L3862 | `def` | `DPTheory.Paper14.BlackboardProtocol.bbRoundKernel` |
 | L3876 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.isMarkovKernel_bbRoundKernel` |
 | L3888 | `theorem` | `DPTheory.Paper14.BlackboardProtocol.transcriptLaw_eq_adaptivePi` |
 | L5988 | `theorem` | `DPTheory.Paper14.SeqLDPProtocol.sum_batch_card_le` |
 | L5999 | `theorem` | `DPTheory.Paper14.SeqLDPProtocol.measurableSet_batch_eq` |
 | L6023 | `theorem` | `DPTheory.Paper14.SeqLDPProtocol.measurable_batch_card` |
-| L6038 | `def` | `DPTheory.Paper14.SeqLDPProtocol.roundKernelData` |
 | L6055 | `theorem` | `DPTheory.Paper14.SeqLDPProtocol.instIsMarkovKernelRoundKernelData` |
 | L6091 | `theorem` | `DPTheory.Paper14.SeqLDPProtocol.instIsMarkovKernelRoundKernelDist` |
 | L6106 | `theorem` | `DPTheory.Paper14.SeqLDPProtocol.roundKernelDist_apply` |
@@ -1394,3 +1780,4 @@ theorem DPTheory.Paper14.staircase_sequential_approx_ldp_lower_bound_public_and_
 | L7977 | `theorem` | `DPTheory.Paper14.pureLDP_local_density` |
 | L8151 | `theorem` | `DPTheory.Paper14.seqLDP_hybrid_prefix_dep` |
 | L8171 | `theorem` | `DPTheory.Paper14.seqLDP_kl_fin_and_eq` |
+| L9302 | `theorem` | `DPTheory.Paper14.isProbabilityMeasure_rrCoin` |

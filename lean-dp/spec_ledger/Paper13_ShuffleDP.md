@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper13_ShuffleDP.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 35 / 35 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 9 |
 | Negative-Control / Anti-Gaming Theorems | 4 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (44)
+## 1. Key Definitions & Transitive Headline Dependencies (62)
 
 ### `DPTheory.Paper13.pmfPi` (`def`, L153)
 
@@ -71,6 +72,24 @@ def DPTheory.Paper13.jointPMF :
 fun {α} {β} pW K => pW.bind fun w => PMF.map (fun y => (w, y)) (K w)
 ```
 
+### `DPTheory.Paper13.BoundedMultiset` (`abbrev`, L541)
+
+```lean
+abbrev DPTheory.Paper13.BoundedMultiset :
+Type u_1 → ℕ → Type (max 0 u_1)
+:=
+fun M k => { s // s.card ≤ k }
+```
+
+### `DPTheory.Paper13.padToSym` (`def`, L544)
+
+```lean
+def DPTheory.Paper13.padToSym :
+{M : Type u_1} → {k : ℕ} → DPTheory.Paper13.BoundedMultiset M k → Sym (Option M) k
+:=
+fun {M} {k} s => ⟨Multiset.map some ↑s + Multiset.replicate (k - (↑s).card) none, ⋯⟩
+```
+
 ### `DPTheory.Paper13.shuffleHist` (`def`, L614)
 
 ```lean
@@ -97,8 +116,7 @@ fun {M} {n k} Y => ⟨∑ i, ↑(Y i), ⋯⟩
 structure DPTheory.Paper13.ShuffleProtocol : Type u_1 →
   (W : Type u_2) →
     (M : Type u_3) →
-      [Fintype W] → [Fintype M] → [DecidableEq M] → ℕ → ℕ → Type (max (max u_1 u_2) u_3)
-  -- kernel-elaborated fields:
+      [Fintype W] → [Fintype M] → [DecidableEq M] → ℕ → ℕ → Type (max (max u_1 u_2) u_3) where
   .publicCoin : {X : Type u_1} →
   {W : Type u_2} →
     {M : Type u_3} →
@@ -223,6 +241,18 @@ fun {X} {W} {M} [Fintype W] [Fintype M] [DecidableEq M] {n k} [DecidableEq X] P 
   DPTheory.ProbApproxDP (fun D => (P.shuffleViewPMF D).toMeasure) DPTheory.HammingAdj ε δ
 ```
 
+### `DPTheory.Paper13.repTuple` (`def`, L976)
+
+```lean
+def DPTheory.Paper13.repTuple :
+{α : Type u_1} → {m : ℕ} → Sym α m → Fin m → α
+:=
+fun {α} {m} H =>
+  let l := (↑H).toList;
+  have hl := ⋯;
+  fun idx => l.get (Fin.cast ⋯ idx)
+```
+
 ### `DPTheory.Paper13.subMultisetPMF` (`def`, L999)
 
 ```lean
@@ -232,6 +262,24 @@ def DPTheory.Paper13.subMultisetPMF :
 fun {α} [DecidableEq α] {n k} hn H =>
   PMF.map (fun I => ⟨Multiset.map (DPTheory.Paper13.repTuple H) (↑I).val, ⋯⟩)
     (DPTheory.Paper13.uniformFintypePMF { I // #I = k })
+```
+
+### `DPTheory.Paper13.clippedSubDensity` (`def`, L1334)
+
+```lean
+def DPTheory.Paper13.clippedSubDensity :
+{Y : Type u_1} → (Y → ℝ) → (Y → ℝ) → ℝ → Y → ℝ
+:=
+fun {Y} p q Γ y => min (p y) (Γ * q y)
+```
+
+### `DPTheory.Paper13.clippedExcess` (`def`, L1338)
+
+```lean
+def DPTheory.Paper13.clippedExcess :
+{Y : Type u_1} → [Fintype Y] → (Y → ℝ) → (Y → ℝ) → ℝ → ℝ
+:=
+fun {Y} [Fintype Y] p q Γ => ∑ y, max (p y - Γ * q y) 0
 ```
 
 ### `DPTheory.Paper13.redistributedDensity` (`def`, L1342)
@@ -244,6 +292,24 @@ fun {Y} [Fintype Y] p q Γ y =>
   DPTheory.Paper13.clippedSubDensity p q Γ y + DPTheory.Paper13.clippedExcess p q Γ * q y
 ```
 
+### `DPTheory.Paper13.flipCoord` (`def`, L1782)
+
+```lean
+def DPTheory.Paper13.flipCoord :
+{d : ℕ} → (Fin d → Bool) → Fin d → Fin d → Bool
+:=
+fun {d} θ j => Function.update θ j !θ j
+```
+
+### `DPTheory.Paper13.biasedBit` (`def`, L1794)
+
+```lean
+def DPTheory.Paper13.biasedBit :
+ℝ → Bool → Bool → ℝ
+:=
+fun γ θj z => 1 / 2 + γ * DPTheory.signBool θj * DPTheory.signBool z
+```
+
 ### `DPTheory.Paper13.biasedProd` (`def`, L1816)
 
 ```lean
@@ -253,6 +319,24 @@ def DPTheory.Paper13.biasedProd :
 fun {d} γ θ z => ∏ j, DPTheory.Paper13.biasedBit γ (θ j) (z j)
 ```
 
+### `DPTheory.Paper13.embedHypercube` (`def`, L2170)
+
+```lean
+def DPTheory.Paper13.embedHypercube :
+(d : ℕ) → (Fin d → Bool) → Fin d → ℝ
+:=
+fun d z j => DPTheory.signBool (z j) / √↑d
+```
+
+### `DPTheory.Paper13.popMean` (`def`, L2185)
+
+```lean
+def DPTheory.Paper13.popMean :
+(d : ℕ) → ℝ → (Fin d → Bool) → Fin d → ℝ
+:=
+fun d γ θ j => 2 * γ * DPTheory.signBool (θ j) / √↑d
+```
+
 ### `DPTheory.Paper13.sqL2Dist` (`def`, L2198)
 
 ```lean
@@ -260,6 +344,15 @@ def DPTheory.Paper13.sqL2Dist :
 (d : ℕ) → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
 :=
 fun d u v => ∑ j, (u j - v j) ^ 2
+```
+
+### `DPTheory.Paper13.empMean` (`def`, L2202)
+
+```lean
+def DPTheory.Paper13.empMean :
+(d n : ℕ) → (Fin n → Fin d → Bool) → Fin d → ℝ
+:=
+fun d n D j => 1 / ↑n * ∑ i, DPTheory.Paper13.embedHypercube d (D i) j
 ```
 
 ### `DPTheory.Paper13.estMSEAt` (`def`, L2206)
@@ -348,6 +441,42 @@ fun {W} {M} [Fintype W] [Fintype M] [DecidableEq M] {n k d} P γ θ wy =>
       ∑ z,
         DPTheory.Paper13.biasedProd γ θ z *
           DPTheory.Paper13.pmfReal (P.paddedRandomizer i wy.1 z) (wy.2 i)
+```
+
+### `DPTheory.Paper13.selBit` (`def`, L4722)
+
+```lean
+def DPTheory.Paper13.selBit :
+ℝ → {D : ℕ} → Fin D → Fin D → Bool → ℝ
+:=
+fun α {D} j r b => if r = j then 1 / 2 + α * DPTheory.signBool b else 1 / 2
+```
+
+### `DPTheory.Paper13.selProd` (`def`, L4727)
+
+```lean
+def DPTheory.Paper13.selProd :
+(D : ℕ) → ℝ → Fin D → (Fin D → Bool) → ℝ
+:=
+fun D α j z => ∏ r, DPTheory.Paper13.selBit α j r (z r)
+```
+
+### `DPTheory.Paper13.empAttrMean` (`def`, L5385)
+
+```lean
+def DPTheory.Paper13.empAttrMean :
+{n D : ℕ} → (Fin n → Fin D → Bool) → Fin D → ℝ
+:=
+fun {n D} Dset j => 1 / ↑n * ∑ i, if Dset i j = true then 1 else 0
+```
+
+### `DPTheory.Paper13.parityBit` (`def`, L5851)
+
+```lean
+def DPTheory.Paper13.parityBit :
+{d : ℕ} → (Fin d → Bool) → (Fin d → Bool) → Bool
+:=
+fun {d} a s => decide (#{j | (a j && s j) = true} % 2 = 1)
 ```
 
 ### `DPTheory.Paper13.paritySampleDist` (`def`, L6016)
@@ -467,6 +596,15 @@ fun {ΩA} {β} [MeasurableSpace ΩA] [Fintype β] [MeasurableSpace β] [Discrete
   ⟨fun b => μA (f ⁻¹' {b}), ⋯⟩
 ```
 
+### `DPTheory.Paper13.ikosShares` (`def`, L7173)
+
+```lean
+def DPTheory.Paper13.ikosShares :
+(k : ℕ) → 1 ≤ k → (p : ℕ) → ZMod p → (Fin (k - 1) → ZMod p) → Fin k → ZMod p
+:=
+fun k _hk p y r j => if h : ↑j < k - 1 then r ⟨↑j, h⟩ else y - ∑ t, r t
+```
+
 ### `DPTheory.Paper13.ikosShareTuplePMF` (`def`, L7241)
 
 ```lean
@@ -476,6 +614,15 @@ def DPTheory.Paper13.ikosShareTuplePMF :
 fun k hk p [NeZero p] y =>
   PMF.map (DPTheory.Paper13.ikosShares k hk p y)
     (DPTheory.Paper13.uniformFintypePMF (Fin (k - 1) → ZMod p))
+```
+
+### `DPTheory.Paper13.tupleToBoundedMultiset` (`def`, L7274)
+
+```lean
+def DPTheory.Paper13.tupleToBoundedMultiset :
+{M : Type u_1} → {k : ℕ} → (Fin k → M) → DPTheory.Paper13.BoundedMultiset M k
+:=
+fun {M} {k} z => ⟨↑(List.ofFn z), ⋯⟩
 ```
 
 ### `DPTheory.Paper13.ikosUserRand` (`def`, L7278)
@@ -531,6 +678,16 @@ fun m =>
     randomizer := fun i x x_1 =>
       if ↑i < m then PMF.pure ⟨{x_1}, ⋯⟩
       else PMF.map (fun d => ⟨{x_1, d}, ⋯⟩) (DPTheory.Paper13.uniformFintypePMF Bool) }
+```
+
+### `DPTheory.Paper13.permuteShares` (`def`, L9047)
+
+```lean
+def DPTheory.Paper13.permuteShares :
+{n k : ℕ} → {α : Type u_1} → Equiv.Perm (Fin (n * k)) → (Fin n → Fin k → α) → Fin (n * k) → α
+:=
+fun {n k} {α} σ z idx =>
+  z (finProdFinEquiv.symm ((Equiv.symm σ) idx)).1 (finProdFinEquiv.symm ((Equiv.symm σ) idx)).2
 ```
 
 ### `DPTheory.Paper13.ikosPermutedTuplePMF` (`def`, L9052)
@@ -591,6 +748,15 @@ def DPTheory.Paper13.noiselessVecShuffleProtocol :
 (d n : ℕ) → DPTheory.Paper13.ShuffleProtocol (Fin d → Bool) Unit (Fin d → Bool) n 1
 :=
 fun d n => { publicCoin := PMF.pure (), randomizer := fun x x_1 x_2 => PMF.pure ⟨{x_2}, ⋯⟩ }
+```
+
+### `DPTheory.Paper13.exactEmpMeanDecoder` (`def`, L11626)
+
+```lean
+def DPTheory.Paper13.exactEmpMeanDecoder :
+(d n : ℕ) → Unit → DPTheory.Paper13.BoundedMultiset (Fin d → Bool) (n * 1) → Unit → Fin d → ℝ
+:=
+fun d n x h x_1 j => 1 / ↑n * (Multiset.map (fun z => DPTheory.Paper13.embedHypercube d z j) ↑h).sum
 ```
 
 ### `DPTheory.Paper13.qaryRRPMF` (`def`, L11755)
@@ -1360,7 +1526,7 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
           0 < min (1 / 160) (↑d / (400 * ↑n * L))
 ```
 
-## 5. Index of Remaining Public Declarations (172)
+## 5. Index of Remaining Public Declarations (154)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -1385,8 +1551,6 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L505 | `theorem` | `DPTheory.Paper13.tvFin_triangle` |
 | L514 | `theorem` | `DPTheory.Paper13.tvFin_comm` |
 | L520 | `theorem` | `DPTheory.Paper13.multiset_card_filterMap_le` |
-| L541 | `abbrev` | `DPTheory.Paper13.BoundedMultiset` |
-| L544 | `def` | `DPTheory.Paper13.padToSym` |
 | L551 | `def` | `DPTheory.Paper13.unpadFromSym` |
 | L558 | `theorem` | `DPTheory.Paper13.unpadFromSym_padToSym` |
 | L577 | `theorem` | `DPTheory.Paper13.padToSym_unpadFromSym` |
@@ -1400,14 +1564,11 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L880 | `theorem` | `DPTheory.Paper13.log_gamma_add_one_lt_L` |
 | L914 | `theorem` | `DPTheory.Paper13.log_gamma_add_one_lt_two_L` |
 | L929 | `theorem` | `DPTheory.Paper13.exists_powersetCard_submultiset` |
-| L976 | `def` | `DPTheory.Paper13.repTuple` |
 | L982 | `theorem` | `DPTheory.Paper13.ofList_ofFn_repTuple` |
 | L991 | `theorem` | `DPTheory.Paper13.nonempty_finset_card_eq` |
 | L1007 | `theorem` | `DPTheory.Paper13.card_finset_card_eq` |
 | L1021 | `theorem` | `DPTheory.Paper13.indicator_exists_sub_le_choose_mul_subMultisetPMF` |
 | L1070 | `theorem` | `DPTheory.Paper13.lemma1_public_coin_domination` |
-| L1334 | `def` | `DPTheory.Paper13.clippedSubDensity` |
-| L1338 | `def` | `DPTheory.Paper13.clippedExcess` |
 | L1347 | `theorem` | `DPTheory.Paper13.clippedExcess_eq_one_sub_sum_min` |
 | L1363 | `theorem` | `DPTheory.Paper13.lemma2_q_redistribution_clipping` |
 | L1525 | `def` | `DPTheory.Paper13.coordMarg` |
@@ -1415,9 +1576,7 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L1545 | `theorem` | `DPTheory.Paper13.klDivFin_prod_eq_sum` |
 | L1635 | `theorem` | `DPTheory.Paper13.klDivFin_superadd_pair` |
 | L1708 | `theorem` | `DPTheory.Paper13.klDivFin_superadd_prod` |
-| L1782 | `def` | `DPTheory.Paper13.flipCoord` |
 | L1786 | `theorem` | `DPTheory.Paper13.flipCoord_involutive` |
-| L1794 | `def` | `DPTheory.Paper13.biasedBit` |
 | L1798 | `theorem` | `DPTheory.Paper13.biasedBit_pos` |
 | L1804 | `theorem` | `DPTheory.Paper13.biasedBit_nonneg` |
 | L1810 | `theorem` | `DPTheory.Paper13.biasedBit_sum_one` |
@@ -1426,11 +1585,8 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L1828 | `theorem` | `DPTheory.Paper13.biasedProd_sum_one` |
 | L1834 | `theorem` | `DPTheory.Paper13.tvFin_bool_eq_abs` |
 | L1843 | `theorem` | `DPTheory.Paper13.lemma3_biased_level1` |
-| L2170 | `def` | `DPTheory.Paper13.embedHypercube` |
 | L2174 | `theorem` | `DPTheory.Paper13.embedHypercube_norm_sq` |
-| L2185 | `def` | `DPTheory.Paper13.popMean` |
 | L2189 | `theorem` | `DPTheory.Paper13.popMean_eq_expectation` |
-| L2202 | `def` | `DPTheory.Paper13.empMean` |
 | L2237 | `theorem` | `DPTheory.Paper13.paddedTranscriptLaw_nonneg` |
 | L2245 | `theorem` | `DPTheory.Paper13.paddedTranscriptLaw_sum_one` |
 | L2266 | `theorem` | `DPTheory.Paper13.assouad_popMSE_avg_ge` |
@@ -1459,8 +1615,6 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L4706 | `theorem` | `DPTheory.Paper13.unifCube_eq_prod` |
 | L4711 | `theorem` | `DPTheory.Paper13.unifCube_sum_one` |
 | L4718 | `def` | `DPTheory.Paper13.fourierLevel1` |
-| L4722 | `def` | `DPTheory.Paper13.selBit` |
-| L4727 | `def` | `DPTheory.Paper13.selProd` |
 | L4730 | `theorem` | `DPTheory.Paper13.selBit_nonneg` |
 | L4737 | `theorem` | `DPTheory.Paper13.selBit_sum_one` |
 | L4743 | `theorem` | `DPTheory.Paper13.selProd_nonneg` |
@@ -1469,10 +1623,8 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L4767 | `theorem` | `DPTheory.Paper13.prop_1_unbiased_level1` |
 | L4851 | `theorem` | `DPTheory.Paper13.prop_1_selection_chi2` |
 | L4942 | `theorem` | `DPTheory.Paper13.selection_ident_prob_le` |
-| L5385 | `def` | `DPTheory.Paper13.empAttrMean` |
 | L5764 | `theorem` | `DPTheory.Paper13.rem_2_selection_boundary_ties` |
 | L5824 | `theorem` | `DPTheory.Paper13.cor_4_selection_emp_at_D_eq_n_sq` |
-| L5851 | `def` | `DPTheory.Paper13.parityBit` |
 | L5855 | `def` | `DPTheory.Paper13.walshChar` |
 | L5859 | `theorem` | `DPTheory.Paper13.walshChar_eq_if_parityBit` |
 | L5876 | `theorem` | `DPTheory.Paper13.walshChar_orthog` |
@@ -1493,12 +1645,10 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L6931 | `theorem` | `DPTheory.Paper13.sum_pmfReal_pmfPiFintype_eval` |
 | L6956 | `theorem` | `DPTheory.Paper13.exists_finite_seed_realizing_kernel` |
 | L6996 | `theorem` | `DPTheory.Paper13.pmfReal_pushforwardPMF` |
-| L7173 | `def` | `DPTheory.Paper13.ikosShares` |
 | L7179 | `theorem` | `DPTheory.Paper13.ikosShares_sum` |
 | L7207 | `theorem` | `DPTheory.Paper13.ikosShares_injective` |
 | L7214 | `theorem` | `DPTheory.Paper13.exists_ikosShares_of_sum_eq` |
 | L7246 | `theorem` | `DPTheory.Paper13.pmfReal_ikosShareTuplePMF` |
-| L7274 | `def` | `DPTheory.Paper13.tupleToBoundedMultiset` |
 | L7293 | `theorem` | `DPTheory.Paper13.ikos_p_bounds` |
 | L7314 | `theorem` | `DPTheory.Paper13.twenty_e_div_57_lt_exp_neg` |
 | L7323 | `theorem` | `DPTheory.Paper13.ikos_subset_sum_zero_prob_le` |
@@ -1518,7 +1668,6 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L8857 | `def` | `DPTheory.Paper13.zmodFourier` |
 | L8861 | `theorem` | `DPTheory.Paper13.parseval_zmod` |
 | L8938 | `theorem` | `DPTheory.Paper13.zmodFourier_ikosShareTuplePMF` |
-| L9047 | `def` | `DPTheory.Paper13.permuteShares` |
 | L9065 | `def` | `DPTheory.Paper13.instDecidableIsBlockConst` |
 | L9069 | `theorem` | `DPTheory.Paper13.ikos_tv_sq_le_fourier_sum` |
 | L9376 | `theorem` | `DPTheory.Paper13.card_functions_with_fiber_sizes` |
@@ -1534,5 +1683,4 @@ theorem DPTheory.Paper13.negcontrol_delta_one_violates_emp_mse_bound :
 | L10439 | `theorem` | `DPTheory.Paper13.M_ge_n_pow_sub_one` |
 | L10460 | `theorem` | `DPTheory.Paper13.card_posComp_le` |
 | L10606 | `theorem` | `DPTheory.Paper13.ikos_analytic_tv_bound` |
-| L11626 | `def` | `DPTheory.Paper13.exactEmpMeanDecoder` |
 | L11895 | `theorem` | `DPTheory.Paper13.qaryRR_truthful_hist_prob_ge` |

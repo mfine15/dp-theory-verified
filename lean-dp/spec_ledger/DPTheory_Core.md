@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `DPTheory` Core
 
-> Auto-generated directly from compiled Lean 4.37.0 `.olean` kernel environments via `scripts/dump_spec_env.lean` (`Lean.importModules` + `Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from compiled Lean 4.37.0 `.olean` kernel environments via `scripts/dump_spec_env.lean` (`Lean.importModules` + `Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure (no definition cap).
 
 ## Module `DPTheory.Defs` (`DPTheory/Defs.lean`)
 
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 11 / 11 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
 | Negative-Control / Anti-Gaming Theorems | 0 |
 | Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
 
-### Key Definitions (23)
+### Key Definitions & Transitive Headline Dependencies (23)
 
 ### `DPTheory.HammingDist` (`def`, L57)
 
@@ -541,11 +542,12 @@ theorem DPTheory.renyiDiv_of_ac :
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 1 / 1 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
 | Negative-Control / Anti-Gaming Theorems | 0 |
 | Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
 
-### Key Definitions (1)
+### Key Definitions & Transitive Headline Dependencies (1)
 
 ### `DPTheory.adaptivePi` (`def`, L697)
 
@@ -867,11 +869,12 @@ theorem DPTheory.ApproxDP.parallel_pi :
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 15 / 15 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
 | Negative-Control / Anti-Gaming Theorems | 5 |
 | Witness / Neg-Control Gate | **FLAG: MISSING WITNESSES** |
 
-### Key Definitions (11)
+### Key Definitions & Transitive Headline Dependencies (15)
 
 ### `DPTheory.rrBoolPMF` (`def`, L119)
 
@@ -881,6 +884,15 @@ def DPTheory.rrBoolPMF :
 :=
 fun ε x =>
   PMF.ofFintype (fun b => ENNReal.ofReal ((if b = x then Real.exp ε else 1) / (Real.exp ε + 1))) ⋯
+```
+
+### `DPTheory.signBool` (`def`, L166)
+
+```lean
+def DPTheory.signBool :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
 ```
 
 ### `DPTheory.rrBoolEstimator` (`def`, L169)
@@ -912,6 +924,15 @@ def DPTheory.rrFinEstimator :
 fun k ε z y => (((Real.exp ε + ↑k - 1) * if y = z then 1 else 0) - 1) / (Real.exp ε - 1)
 ```
 
+### `DPTheory.expPartition` (`def`, L405)
+
+```lean
+def DPTheory.expPartition :
+{α : Type u_1} → {Ω : Type u_2} → [Fintype Ω] → ℝ → (α → Ω → ℝ) → α → ℝ
+:=
+fun {α} {Ω} [Fintype Ω] c u x => ∑ ω, Real.exp (c * u x ω)
+```
+
 ### `DPTheory.boltzmannPMF` (`def`, L412)
 
 ```lean
@@ -940,6 +961,15 @@ def DPTheory.expMechMonotonePMF :
 fun {α} {Ω} [Fintype Ω] [Nonempty Ω] u Δ ε x => DPTheory.boltzmannPMF (ε / Δ) u x
 ```
 
+### `DPTheory.optScore` (`def`, L540)
+
+```lean
+def DPTheory.optScore :
+{α : Type u_1} → {Ω : Type u_2} → [Fintype Ω] → [Nonempty Ω] → (α → Ω → ℝ) → α → ℝ
+:=
+fun {α} {Ω} [Fintype Ω] [Nonempty Ω] u x => Finset.univ.sup' ⋯ (u x)
+```
+
 ### `DPTheory.weightedPMF` (`def`, L629)
 
 ```lean
@@ -947,6 +977,15 @@ def DPTheory.weightedPMF :
 {Ω : Type u_2} → [inst : Fintype Ω] → (w : Ω → ℝ) → (∀ (ω : Ω), 0 ≤ w ω) → 0 < ∑ ω, w ω → PMF Ω
 :=
 fun {Ω} [Fintype Ω] w hw hZ => PMF.ofFintype (fun ω => ENNReal.ofReal (w ω / ∑ ω', w ω')) ⋯
+```
+
+### `DPTheory.discLapWeight` (`def`, L695)
+
+```lean
+def DPTheory.discLapWeight :
+ℝ → ℤ → ℝ
+:=
+fun α k => (1 - Real.exp (-α)) / (1 + Real.exp (-α)) * Real.exp (-α * |↑k|)
 ```
 
 ### `DPTheory.discLapPMF` (`def`, L758)
@@ -1273,11 +1312,12 @@ theorem DPTheory.bool_id_not_rdp :
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 2 / 2 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
 | Negative-Control / Anti-Gaming Theorems | 0 |
 | Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
 
-### Key Definitions (9)
+### Key Definitions & Transitive Headline Dependencies (10)
 
 ### `DPTheory.tvProb` (`def`, L236)
 
@@ -1316,6 +1356,15 @@ def DPTheory.chiSqFin :
 {Ω : Type u_1} → [Fintype Ω] → (Ω → ℝ) → (Ω → ℝ) → ℝ
 :=
 fun {Ω} [Fintype Ω] p q => ∑ ω, (p ω - q ω) ^ 2 / q ω
+```
+
+### `DPTheory.hellingerSqFin` (`def`, L1227)
+
+```lean
+def DPTheory.hellingerSqFin :
+{Ω : Type u_1} → [Fintype Ω] → (Ω → ℝ) → (Ω → ℝ) → ℝ
+:=
+fun {Ω} [Fintype Ω] p q => 1 / 2 * ∑ ω, (√(p ω) - √(q ω)) ^ 2
 ```
 
 ### `DPTheory.tvFin` (`def`, L1231)

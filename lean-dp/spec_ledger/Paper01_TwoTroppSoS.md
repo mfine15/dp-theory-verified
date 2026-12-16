@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper01_TwoTroppSoS.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper01_TwoTroppSoS.lean` |
 | Module | `DPTheory.Papers.Paper01_TwoTroppSoS` |
-| SHA-256 | `c9d8f47f6bde9da48747a0224c0052c9ef3e6b06f44f2ad8a44ef8fd02f3f8e6` |
-| Line Count | 11,917 |
-| Total Local Kernel Declarations | 919 |
-| User-Visible Declarations | 321 (321 public, 0 private) |
+| SHA-256 | `551800cea1cb5aa0902b58a2473010a302c98a910b75050b95b8c264e05e84ef` |
+| Line Count | 12,159 |
+| Total Local Kernel Declarations | 933 |
+| User-Visible Declarations | 328 (328 public, 0 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Compiled Non-Vacuity Witnesses | 0 |
-| Negative-Control / Anti-Gaming Theorems | 0 |
-| Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
+| Headline Transitive Local Defs Included | 66 / 66 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 4 |
+| Negative-Control / Anti-Gaming Theorems | 3 |
+| Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (29)
+## 1. Key Definitions & Transitive Headline Dependencies (68)
 
 ### `DPTheory.Paper01.ScopeSet` (`abbrev`, L134)
 
@@ -35,6 +36,15 @@ abbrev DPTheory.Paper01.ScopeSet :
 fun d k => { U // 1 ≤ #U ∧ #U ≤ k }
 ```
 
+### `DPTheory.Paper01.MomentIdx` (`abbrev`, L137)
+
+```lean
+abbrev DPTheory.Paper01.MomentIdx :
+ℕ → ℕ → Type
+:=
+fun d ℓ => { S // #S ≤ ℓ }
+```
+
 ### `DPTheory.Paper01.HalfScope` (`abbrev`, L140)
 
 ```lean
@@ -42,6 +52,15 @@ abbrev DPTheory.Paper01.HalfScope :
 ℕ → ℕ → Type
 :=
 fun d r => DPTheory.Paper01.MomentIdx d r
+```
+
+### `DPTheory.Paper01.hCard` (`def`, L143)
+
+```lean
+def DPTheory.Paper01.hCard :
+ℕ → ℕ → ℕ
+:=
+fun d r => Fintype.card (DPTheory.Paper01.HalfScope d r)
 ```
 
 ### `DPTheory.Paper01.IsProbDist` (`def`, L146)
@@ -95,8 +114,7 @@ fun {ι} {ι₁} {ι₂} [Fintype ι] [Fintype ι₁] [Fintype ι₂] [Decidable
 ### `DPTheory.Paper01.GrothendieckBound` (`structure`, L178)
 
 ```lean
-structure DPTheory.Paper01.GrothendieckBound : Prop
-  -- kernel-elaborated fields:
+structure DPTheory.Paper01.GrothendieckBound : Prop where
   .exists_const : DPTheory.Paper01.GrothendieckBound →
   ∃ K_G,
     0 ≤ K_G ∧
@@ -114,8 +132,7 @@ structure DPTheory.Paper01.GrothendieckBound : Prop
 ### `DPTheory.Paper01.TroppMGS` (`structure`, L194)
 
 ```lean
-structure DPTheory.Paper01.TroppMGS : Prop
-  -- kernel-elaborated fields:
+structure DPTheory.Paper01.TroppMGS : Prop where
   .bound : DPTheory.Paper01.TroppMGS →
   ∀ {ι ι₁ ι₂ : Type} [inst : Fintype ι] [inst_1 : Fintype ι₁] [inst_2 : Fintype ι₂]
     [inst_3 : DecidableEq ι₁] [inst_4 : DecidableEq ι₂],
@@ -129,8 +146,7 @@ structure DPTheory.Paper01.TroppMGS : Prop
 ### `DPTheory.Paper01.BorellTIS` (`structure`, L207)
 
 ```lean
-structure DPTheory.Paper01.BorellTIS : Prop
-  -- kernel-elaborated fields:
+structure DPTheory.Paper01.BorellTIS : Prop where
   .tail : DPTheory.Paper01.BorellTIS →
   ∀ {ι : Type} [inst : Fintype ι] (F : (ι → ℝ) → ℝ) {L s : ℝ},
     0 < L →
@@ -139,6 +155,15 @@ structure DPTheory.Paper01.BorellTIS : Prop
           (DPTheory.Paper01.stdGaussianMeasure ι).real
               {g | F g - ∫ (g' : ι → ℝ), F g' ∂DPTheory.Paper01.stdGaussianMeasure ι ≥ s} ≤
             Real.exp (-s ^ 2 / (2 * L ^ 2))
+```
+
+### `DPTheory.Paper01.EncTriple` (`abbrev`, L934)
+
+```lean
+abbrev DPTheory.Paper01.EncTriple :
+ℕ → ℕ → Type
+:=
+fun d r => Fin d × DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r
 ```
 
 ### `DPTheory.Paper01.encodeScope` (`def`, L937)
@@ -153,6 +178,87 @@ fun d r U =>
   have b := ⟨(List.take r L).toFinset, ⋯⟩;
   have c := ⟨(List.drop r L).toFinset, ⋯⟩;
   (a, b, c)
+```
+
+### `DPTheory.Paper01.extWeight` (`def`, L1040)
+
+```lean
+def DPTheory.Paper01.extWeight :
+{d r : ℕ} → (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → DPTheory.Paper01.EncTriple d r → ℝ
+:=
+fun {d r} W e => if h : ∃ U, DPTheory.Paper01.encodeScope d r U = e then W h.choose else 0
+```
+
+### `DPTheory.Paper01.peelThreshold` (`def`, L1082)
+
+```lean
+def DPTheory.Paper01.peelThreshold :
+ℕ → ℕ → ℝ
+:=
+fun d r => 1 / (↑(DPTheory.Paper01.hCard d r) * √↑d)
+```
+
+### `DPTheory.Paper01.regFloor` (`def`, L1086)
+
+```lean
+def DPTheory.Paper01.regFloor :
+ℕ → ℕ → ℝ
+:=
+fun d r => ↑d / ↑(DPTheory.Paper01.hCard d r) ^ 2
+```
+
+### `DPTheory.Paper01.margAB` (`def`, L1102)
+
+```lean
+def DPTheory.Paper01.margAB :
+{d r : ℕ} → (DPTheory.Paper01.EncTriple d r → ℝ) → Fin d → DPTheory.Paper01.HalfScope d r → ℝ
+:=
+fun {d r} W_E a b => ∑ c, W_E (a, b, c)
+```
+
+### `DPTheory.Paper01.margAC` (`def`, L1106)
+
+```lean
+def DPTheory.Paper01.margAC :
+{d r : ℕ} → (DPTheory.Paper01.EncTriple d r → ℝ) → Fin d → DPTheory.Paper01.HalfScope d r → ℝ
+:=
+fun {d r} W_E a c => ∑ b, W_E (a, b, c)
+```
+
+### `DPTheory.Paper01.heavyAB` (`def`, L1109)
+
+```lean
+def DPTheory.Paper01.heavyAB :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → Finset (Fin d × DPTheory.Paper01.HalfScope d r)
+:=
+fun {d r} W =>
+  {p |
+    DPTheory.Paper01.peelThreshold d r <
+      DPTheory.Paper01.margAB (DPTheory.Paper01.extWeight W) p.1 p.2}
+```
+
+### `DPTheory.Paper01.heavyAC` (`def`, L1115)
+
+```lean
+def DPTheory.Paper01.heavyAC :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → Finset (Fin d × DPTheory.Paper01.HalfScope d r)
+:=
+fun {d r} W =>
+  {p |
+    DPTheory.Paper01.peelThreshold d r <
+      DPTheory.Paper01.margAC (DPTheory.Paper01.extWeight W) p.1 p.2}
+```
+
+### `DPTheory.Paper01.remSet` (`def`, L1208)
+
+```lean
+def DPTheory.Paper01.remSet :
+{d r : ℕ} → (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → Finset (DPTheory.Paper01.EncTriple d r)
+:=
+fun {d r} W =>
+  {e | (e.1, e.2.1) ∉ DPTheory.Paper01.heavyAB W ∧ (e.1, e.2.2) ∉ DPTheory.Paper01.heavyAC W}
 ```
 
 ### `DPTheory.Paper01.sosSupOn` (`def`, L1212)
@@ -175,6 +281,178 @@ fun {d r} S W g =>
               else 0}
 ```
 
+### `DPTheory.Paper01.regWeight` (`def`, L1945)
+
+```lean
+def DPTheory.Paper01.regWeight :
+{d r : ℕ} → (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → DPTheory.Paper01.EncTriple d r → ℝ
+:=
+fun {d r} W e => if e ∈ DPTheory.Paper01.remSet W then DPTheory.Paper01.extWeight W e else 0
+```
+
+### `DPTheory.Paper01.sliceWeight` (`def`, L2000)
+
+```lean
+def DPTheory.Paper01.sliceWeight :
+{d r : ℕ} → (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → Fin d → ℝ
+:=
+fun {d r} W a => ∑ b, ∑ c, DPTheory.Paper01.regWeight W (a, b, c)
+```
+
+### `DPTheory.Paper01.shiftedAlpha` (`def`, L2004)
+
+```lean
+def DPTheory.Paper01.shiftedAlpha :
+{d r : ℕ} → (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → Fin d → ℝ
+:=
+fun {d r} W a => DPTheory.Paper01.sliceWeight W a + 1 / ↑d
+```
+
+### `DPTheory.Paper01.varProxyV1` (`def`, L2447)
+
+```lean
+def DPTheory.Paper01.varProxyV1 :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r → ℝ
+:=
+fun {d r} W p =>
+  ∑ a,
+    DPTheory.Paper01.margAB (DPTheory.Paper01.regWeight W) a p.1 *
+        DPTheory.Paper01.margAB (DPTheory.Paper01.regWeight W) a p.2 /
+      DPTheory.Paper01.shiftedAlpha W a ^ 2
+```
+
+### `DPTheory.Paper01.varProxyV2` (`def`, L2454)
+
+```lean
+def DPTheory.Paper01.varProxyV2 :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r → ℝ
+:=
+fun {d r} W q =>
+  ∑ a,
+    DPTheory.Paper01.margAC (DPTheory.Paper01.regWeight W) a q.1 *
+        DPTheory.Paper01.margAC (DPTheory.Paper01.regWeight W) a q.2 /
+      DPTheory.Paper01.shiftedAlpha W a ^ 2
+```
+
+### `DPTheory.Paper01.precondU` (`def`, L2459)
+
+```lean
+def DPTheory.Paper01.precondU :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r → ℝ
+:=
+fun {d r} W p => DPTheory.Paper01.varProxyV1 W p + DPTheory.Paper01.regFloor d r
+```
+
+### `DPTheory.Paper01.precondV` (`def`, L2463)
+
+```lean
+def DPTheory.Paper01.precondV :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r → ℝ
+:=
+fun {d r} W q => DPTheory.Paper01.varProxyV2 W q + DPTheory.Paper01.regFloor d r
+```
+
+### `DPTheory.Paper01.Mij` (`def`, L3072)
+
+```lean
+def DPTheory.Paper01.Mij :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.EncTriple d r →
+      DPTheory.Paper01.EncTriple d r →
+        Matrix (DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+          (DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r) ℝ
+:=
+fun {d r} W i j p q =>
+  if i.1 = j.1 ∧ p = (i.2.1, j.2.1) ∧ q = (i.2.2, j.2.2) then
+    √(DPTheory.Paper01.regWeight W i * DPTheory.Paper01.regWeight W j) /
+      (DPTheory.Paper01.shiftedAlpha W i.1 *
+        √(DPTheory.Paper01.precondU W p * DPTheory.Paper01.precondV W q))
+  else 0
+```
+
+### `DPTheory.Paper01.RmatJ` (`def`, L3551)
+
+```lean
+def DPTheory.Paper01.RmatJ :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.EncTriple d r →
+      Matrix (DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+        (DPTheory.Paper01.EncTriple d r ×
+          DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+        ℝ
+:=
+fun {d r} W j p x =>
+  match x with
+  | (i, q) => DPTheory.Paper01.Mij W i j p q
+```
+
+### `DPTheory.Paper01.CmatJ` (`def`, L3556)
+
+```lean
+def DPTheory.Paper01.CmatJ :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    DPTheory.Paper01.EncTriple d r →
+      Matrix
+        (DPTheory.Paper01.EncTriple d r ×
+          DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+        (DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r) ℝ
+:=
+fun {d r} W j x q =>
+  match x with
+  | (i, p) => DPTheory.Paper01.Mij W i j p q
+```
+
+### `DPTheory.Paper01.Mcol` (`def`, L3588)
+
+```lean
+def DPTheory.Paper01.Mcol :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    Matrix
+      (DPTheory.Paper01.EncTriple d r ×
+        DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+      (DPTheory.Paper01.EncTriple d r ×
+        DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+      ℝ
+:=
+fun {d r} W x x_1 =>
+  match x with
+  | (i, p) =>
+    match x_1 with
+    | (j, q) => DPTheory.Paper01.Mij W i j p q
+```
+
+### `DPTheory.Paper01.Mrow` (`def`, L3594)
+
+```lean
+def DPTheory.Paper01.Mrow :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    Matrix
+      (DPTheory.Paper01.EncTriple d r ×
+        DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+      (DPTheory.Paper01.EncTriple d r ×
+        DPTheory.Paper01.HalfScope d r × DPTheory.Paper01.HalfScope d r)
+      ℝ
+:=
+fun {d r} W x x_1 =>
+  match x with
+  | (j, p) =>
+    match x_1 with
+    | (i, q) => DPTheory.Paper01.Mij W i j p q
+```
+
 ### `DPTheory.Paper01.sosWidth` (`def`, L4837)
 
 ```lean
@@ -184,6 +462,15 @@ def DPTheory.Paper01.sosWidth :
 :=
 fun {d r} W g =>
   sSup {v | ∃ Y, DPTheory.Paper01.InKSoS d (2 * r + 1) (2 * r) Y ∧ v = ∑ U, √(W U) * g U * Y U}
+```
+
+### `DPTheory.Paper01.rademacherSign` (`def`, L5033)
+
+```lean
+def DPTheory.Paper01.rademacherSign :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
 ```
 
 ### `DPTheory.Paper01.rademacherPMF` (`def`, L5045)
@@ -252,6 +539,24 @@ def DPTheory.Paper01.scopeWeight :
 fun {d r m} e U => ↑(#{j | e j = U}) / ↑m
 ```
 
+### `DPTheory.Paper01.rowSign` (`def`, L7550)
+
+```lean
+def DPTheory.Paper01.rowSign :
+{d : ℕ} → (Fin d → Bool) → Fin d → ℝ
+:=
+fun {d} x i => if x i = true then 1 else -1
+```
+
+### `DPTheory.Paper01.empiricalParity` (`def`, L7554)
+
+```lean
+def DPTheory.Paper01.empiricalParity :
+{n d k : ℕ} → (Fin n → Fin d → Bool) → DPTheory.Paper01.ScopeSet d k → ℝ
+:=
+fun {n d k} D U => 1 / ↑n * ∑ t, ∏ i ∈ ↑U, DPTheory.Paper01.rowSign (D t) i
+```
+
 ### `DPTheory.Paper01.marginalQuery` (`def`, L7628)
 
 ```lean
@@ -259,6 +564,19 @@ def DPTheory.Paper01.marginalQuery :
 {n d : ℕ} → (Fin n → Fin d → Bool) → Finset (Fin d) → (Fin d → Bool) → ℝ
 :=
 fun {n d} D S b => 1 / ↑n * ∑ t, if ∀ j ∈ S, D t j = b j then 1 else 0
+```
+
+### `DPTheory.Paper01.fourierMarginal` (`def`, L7633)
+
+```lean
+def DPTheory.Paper01.fourierMarginal :
+{d k : ℕ} → (DPTheory.Paper01.ScopeSet d k → ℝ) → (S : Finset (Fin d)) → #S ≤ k → (Fin d → Bool) → ℝ
+:=
+fun {d k} T S _hS b =>
+  1 / 2 ^ #S *
+    (1 +
+      ∑ U ∈ S.powerset.erase ∅,
+        if hU : 1 ≤ #U ∧ #U ≤ k then (∏ j ∈ U, DPTheory.Paper01.rowSign b j) * T ⟨U, hU⟩ else 0)
 ```
 
 ### `DPTheory.Paper01.rampLoss` (`def`, L7762)
@@ -279,6 +597,15 @@ def DPTheory.Paper01.IsMedian :
 fun {T} x v => T ≤ 2 * #{t | x t ≤ v} ∧ T ≤ 2 * #{t | v ≤ x t}
 ```
 
+### `DPTheory.Paper01.orderStat` (`def`, L8242)
+
+```lean
+def DPTheory.Paper01.orderStat :
+{T : ℕ} → (k : ℕ) → 1 ≤ k → k ≤ T → (Fin T → ℝ) → ℝ
+:=
+fun {T} k hk1 hkT x => (Finset.powersetCard k Finset.univ).attach.inf' ⋯ fun S => (↑S).sup' ⋯ x
+```
+
 ### `DPTheory.Paper01.coordMedian` (`def`, L8318)
 
 ```lean
@@ -288,6 +615,18 @@ def DPTheory.Paper01.coordMedian :
 fun {T} hT x =>
   (DPTheory.Paper01.orderStat ((T + 1) / 2) ⋯ ⋯ x + DPTheory.Paper01.orderStat (T / 2 + 1) ⋯ ⋯ x) /
     2
+```
+
+### `DPTheory.Paper01.projObj` (`def`, L8595)
+
+```lean
+def DPTheory.Paper01.projObj :
+{d r : ℕ} →
+  (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+    (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) →
+      (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → ℝ
+:=
+fun {d r} W_hat T_tilde Y => ∑ U, if W_hat U > 0 then W_hat U * (Y U - T_tilde U) ^ 2 else 0
 ```
 
 ### `DPTheory.Paper01.inKSoSDenseSeq` (`def`, L8625)
@@ -310,6 +649,87 @@ def DPTheory.Paper01.sosProj :
         (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ) → DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ
 :=
 fun {d r S} α hα u T_tilde => ↑(DPTheory.Paper01.inKSoSDenseSeq d r (Nat.find ⋯))
+```
+
+### `DPTheory.Paper01.boostW` (`def`, L8737)
+
+```lean
+def DPTheory.Paper01.boostW :
+ℕ → ℕ → ℝ
+:=
+fun d r =>
+  14 * ↑d ^ (1 / 4) *
+    √(↑(DPTheory.Paper01.hCard d r) * Real.log (2 * ↑(DPTheory.Paper01.hCard d r)))
+```
+
+### `DPTheory.Paper01.boostT` (`def`, L8741)
+
+```lean
+def DPTheory.Paper01.boostT :
+ℕ → ℕ → ℕ
+:=
+fun d r => ⌈11 * Real.log ↑(Fintype.card (DPTheory.Paper01.ScopeSet d (2 * r + 1)))⌉₊
+```
+
+### `DPTheory.Paper01.boostS` (`def`, L8745)
+
+```lean
+def DPTheory.Paper01.boostS :
+ℕ → ℕ → ℝ → ℝ → ℕ
+:=
+fun d r α β =>
+  ⌈5 * 10 ^ 5 *
+      (DPTheory.Paper01.boostW d r ^ 2 / α ^ 2 +
+        Real.log (4 * ↑(DPTheory.Paper01.boostT d r) / (β / 2)))⌉₊
+```
+
+### `DPTheory.Paper01.boostNPriv` (`def`, L8749)
+
+```lean
+def DPTheory.Paper01.boostNPriv :
+ℕ → ℕ → ℝ → ℝ → ℝ → ℝ → ℝ
+:=
+fun d r ε δ α β =>
+  32 * √↑(DPTheory.Paper01.boostS d r α β) * ↑(DPTheory.Paper01.boostT d r) ^ (3 / 2) *
+      √(Real.log (1 / (δ / 2))) /
+    (ε * α)
+```
+
+### `DPTheory.Paper01.boostSigma0` (`def`, L8754)
+
+```lean
+def DPTheory.Paper01.boostSigma0 :
+ℕ → ℕ → ℕ → ℝ → ℝ → ℝ
+:=
+fun d r n ε δ => 8 * √(↑(DPTheory.Paper01.boostT d r) * Real.log (1 / (δ / 2))) / (ε * ↑n)
+```
+
+### `DPTheory.Paper01.RoundOut` (`abbrev`, L8874)
+
+```lean
+abbrev DPTheory.Paper01.RoundOut :
+ℕ → ℕ → ℕ → Type
+:=
+fun d r S =>
+  (Fin S → DPTheory.Paper01.ScopeSet d (2 * r + 1)) × (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ)
+```
+
+### `DPTheory.Paper01.roundScore` (`def`, L8878)
+
+```lean
+def DPTheory.Paper01.roundScore :
+{n d r S : ℕ} →
+  ℕ →
+    (α : ℝ) →
+      0 < α →
+        {t : ℕ} →
+          (Fin t → DPTheory.Paper01.RoundOut d r S) →
+            (Fin n → Fin d → Bool) → DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ
+:=
+fun {n d r S} T α hα {t} hist D U =>
+  ∑ s with ↑s < T,
+    DPTheory.Paper01.rampLoss α (DPTheory.Paper01.sosProj α hα (hist s).1 (hist s).2 U)
+      (DPTheory.Paper01.empiricalParity D U)
 ```
 
 ### `DPTheory.Paper01.roundQueryPMF` (`def`, L8886)
@@ -349,6 +769,44 @@ fun {n d r S} σ₀ D u =>
     else ProbabilityTheory.gaussianReal 0 1
 ```
 
+### `DPTheory.Paper01.weightedGaussKernel` (`def`, L8919)
+
+```lean
+def DPTheory.Paper01.weightedGaussKernel :
+{n d r S : ℕ} →
+  ℝ →
+    (Fin n → Fin d → Bool) →
+      ProbabilityTheory.Kernel (Fin S → DPTheory.Paper01.ScopeSet d (2 * r + 1))
+        (DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ)
+:=
+fun {n d r S} σ₀ D => { toFun := DPTheory.Paper01.weightedGaussMeasure σ₀ D, measurable' := ⋯ }
+```
+
+### `DPTheory.Paper01.boostRoundKernel` (`def`, L8999)
+
+```lean
+def DPTheory.Paper01.boostRoundKernel :
+{n d r S : ℕ} →
+  2 ≤ d →
+    1 ≤ r →
+      ℕ →
+        (α : ℝ) →
+          0 < α →
+            ℝ →
+              (t : ℕ) →
+                (Fin n → Fin d → Bool) →
+                  ProbabilityTheory.Kernel (Fin t → DPTheory.Paper01.RoundOut d r S)
+                    (DPTheory.Paper01.RoundOut d r S)
+:=
+fun {n d r S} hd hr T α hα σ₀ t D =>
+  {
+    toFun := fun hist =>
+      (MeasureTheory.Measure.pi fun x =>
+          (DPTheory.Paper01.roundQueryPMF hd hr T α hα hist D).toMeasure) ⊗ₘ
+        DPTheory.Paper01.weightedGaussKernel σ₀ D,
+    measurable' := ⋯ }
+```
+
 ### `DPTheory.Paper01.boostingTranscript` (`def`, L9077)
 
 ```lean
@@ -371,6 +829,21 @@ fun d r n hd hr ε δ α β hα0 D =>
       DPTheory.Paper01.boostRoundKernel hd hr (DPTheory.Paper01.boostT d r) α hα0
         (DPTheory.Paper01.boostSigma0 d r n ε δ) t E)
     (DPTheory.Paper01.boostT d r) D
+```
+
+### `DPTheory.Paper01.boostingPostprocess` (`def`, L9189)
+
+```lean
+def DPTheory.Paper01.boostingPostprocess :
+{d r S : ℕ} →
+  (T : ℕ) →
+    1 ≤ T →
+      (α : ℝ) →
+        0 < α →
+          (Fin T → DPTheory.Paper01.RoundOut d r S) → DPTheory.Paper01.ScopeSet d (2 * r + 1) → ℝ
+:=
+fun {d r S} T hT α hα tr U =>
+  DPTheory.Paper01.coordMedian hT fun t => DPTheory.Paper01.sosProj α hα (tr t).1 (tr t).2 U
 ```
 
 ### `DPTheory.Paper01.boostingMech` (`def`, L9205)
@@ -905,20 +1378,101 @@ DPTheory.Paper01.GrothendieckBound →
           Filter.Tendsto (fun d => ↑(n d) / ↑d) Filter.atTop (nhds 0)
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (0)
+## 3. Compiled Non-Vacuity Witnesses (4)
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT WITNESS-ADDITION PASS.**
+### `DPTheory.Paper01.witness_theorem1_k3_d2` (`theorem`, L11837)
 
-## 4. Negative-Control / Anti-Gaming Theorems (0)
+```lean
+theorem DPTheory.Paper01.witness_theorem1_k3_d2 :
+DPTheory.Paper01.GrothendieckBound →
+  DPTheory.Paper01.TroppMGS →
+    have W := fun x => (↑(Fintype.card (DPTheory.Paper01.ScopeSet 2 3)))⁻¹;
+    have D₀ := fun x x_1 => true;
+    DPTheory.Paper01.IsProbDist W ∧
+      DPTheory.Paper01.InKSoS 2 3 2 (DPTheory.Paper01.empiricalParity D₀) ∧
+        ∫ (g : DPTheory.Paper01.ScopeSet 2 3 → ℝ),
+            DPTheory.Paper01.sosWidth W
+              g ∂DPTheory.Paper01.stdGaussianMeasure (DPTheory.Paper01.ScopeSet 2 3) ≤
+          20 * 2 ^ (3 / 4) * √(Real.log (2 * 2))
+```
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT NEGATIVE-CONTROL PASS.**
+### `DPTheory.Paper01.witness_corollary1_k3_concrete` (`theorem`, L11861)
 
-## 5. Index of Remaining Public Declarations (272)
+```lean
+theorem DPTheory.Paper01.witness_corollary1_k3_concrete :
+DPTheory.Paper01.GrothendieckBound →
+  DPTheory.Paper01.TroppMGS →
+    have e := fun x => ⟨{0, 1}, ⋯⟩;
+    (∀ (ξ : Fin 25000 → Bool), DPTheory.Paper01.xorVal e ξ ≤ DPTheory.Paper01.xorAlg e ξ) ∧
+      1 - 1 / 2 ≤
+        (DPTheory.Paper01.rademacherMeasure 25000).real
+          {ξ | DPTheory.Paper01.xorAlg e ξ ≤ 1 / 2 + 1 / 2}
+```
+
+### `DPTheory.Paper01.witness_boostingMech_probApproxDP_unconditional` (`theorem`, L11901)
+
+```lean
+theorem DPTheory.Paper01.witness_boostingMech_probApproxDP_unconditional :
+DPTheory.ProbApproxDP (DPTheory.Paper01.boostingMech 2 1 1 ⋯ ⋯ 1 (1 / 4) 1 (1 / 4) ⋯)
+  DPTheory.HammingAdj 1 (1 / 4)
+```
+
+### `DPTheory.Paper01.witness_theorem2_vadhan_7_9_concrete` (`theorem`, L11918)
+
+```lean
+theorem DPTheory.Paper01.witness_theorem2_vadhan_7_9_concrete :
+DPTheory.Paper01.GrothendieckBound →
+  DPTheory.Paper01.TroppMGS →
+    DPTheory.Paper01.BorellTIS →
+      have n := 10 ^ 12;
+      DPTheory.ProbApproxDP (DPTheory.Paper01.boostingMech 2 1 n ⋯ ⋯ 1 (1 / 4) 1 (1 / 4) ⋯)
+          DPTheory.HammingAdj 1 (1 / 4) ∧
+        ∀ (D : Fin n → Fin 2 → Bool),
+          1 - 1 / 4 ≤
+            (DPTheory.Paper01.boostingMech 2 1 n ⋯ ⋯ 1 (1 / 4) 1 (1 / 4) ⋯ D).real
+              {Tbar |
+                (∀ (U : DPTheory.Paper01.ScopeSet 2 3),
+                    |Tbar U - DPTheory.Paper01.empiricalParity D U| ≤ 1) ∧
+                  ∀ (S_q : Finset (Fin 2)) (hS_q : #S_q ≤ 3) (b : Fin 2 → Bool),
+                    |DPTheory.Paper01.fourierMarginal Tbar S_q hS_q b -
+                          DPTheory.Paper01.marginalQuery D S_q b| ≤
+                      1}
+```
+
+## 4. Negative-Control / Anti-Gaming Theorems (3)
+
+### `DPTheory.Paper01.neg_ctrl_zero_measure_not_probApproxDP_or_probZCDP` (`theorem`, L11998)
+
+```lean
+theorem DPTheory.Paper01.neg_ctrl_zero_measure_not_probApproxDP_or_probZCDP :
+∀ (ε δ ρ : ℝ),
+  have M0 := fun x => 0;
+  DPTheory.ApproxDP M0 DPTheory.HammingAdj ε δ ∧
+    ¬DPTheory.ProbApproxDP M0 DPTheory.HammingAdj ε δ ∧ ¬DPTheory.ProbZCDP M0 DPTheory.HammingAdj ρ
+```
+
+### `DPTheory.Paper01.neg_ctrl_deterministic_empiricalParity_not_approxDP` (`theorem`, L12015)
+
+```lean
+theorem DPTheory.Paper01.neg_ctrl_deterministic_empiricalParity_not_approxDP :
+have M_det := fun D => MeasureTheory.Measure.dirac (DPTheory.Paper01.empiricalParity D);
+∀ (ε δ : ℝ),
+  δ < 1 →
+    ¬DPTheory.ApproxDP M_det DPTheory.HammingAdj ε δ ∧
+      ¬DPTheory.ProbApproxDP M_det DPTheory.HammingAdj ε δ
+```
+
+### `DPTheory.Paper01.neg_ctrl_outOfBounds_not_inKSoS` (`theorem`, L12056)
+
+```lean
+theorem DPTheory.Paper01.neg_ctrl_outOfBounds_not_inKSoS :
+¬DPTheory.Paper01.InKSoS 2 3 2 fun x => 2
+```
+
+## 5. Index of Remaining Public Declarations (233)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L137 | `abbrev` | `DPTheory.Paper01.MomentIdx` |
-| L143 | `def` | `DPTheory.Paper01.hCard` |
 | L165 | `theorem` | `DPTheory.Paper01.instIsProbabilityMeasureStdGaussian` |
 | L225 | `theorem` | `DPTheory.Paper01.hCard_eq_sum_choose` |
 | L247 | `theorem` | `DPTheory.Paper01.hCard_one` |
@@ -949,28 +1503,19 @@ DPTheory.Paper01.GrothendieckBound →
 | L715 | `theorem` | `DPTheory.Paper01.continuous_finset_sup'` |
 | L738 | `theorem` | `DPTheory.Paper01.gaussian_max_bound` |
 | L888 | `theorem` | `DPTheory.Paper01.map_precomp_stdGaussian` |
-| L934 | `abbrev` | `DPTheory.Paper01.EncTriple` |
 | L956 | `theorem` | `DPTheory.Paper01.encodeScope_props` |
 | L1004 | `theorem` | `DPTheory.Paper01.encodeScope_injective` |
 | L1012 | `theorem` | `DPTheory.Paper01.encodeScope_symmDiff` |
-| L1040 | `def` | `DPTheory.Paper01.extWeight` |
 | L1045 | `theorem` | `DPTheory.Paper01.extWeight_encodeScope` |
 | L1054 | `theorem` | `DPTheory.Paper01.extWeight_of_not_mem_range` |
 | L1060 | `theorem` | `DPTheory.Paper01.extWeight_nonneg` |
 | L1068 | `theorem` | `DPTheory.Paper01.sum_extWeight_eq_one` |
-| L1082 | `def` | `DPTheory.Paper01.peelThreshold` |
-| L1086 | `def` | `DPTheory.Paper01.regFloor` |
 | L1090 | `theorem` | `DPTheory.Paper01.peelThreshold_pos` |
 | L1096 | `theorem` | `DPTheory.Paper01.regFloor_pos` |
-| L1102 | `def` | `DPTheory.Paper01.margAB` |
-| L1106 | `def` | `DPTheory.Paper01.margAC` |
-| L1109 | `def` | `DPTheory.Paper01.heavyAB` |
-| L1115 | `def` | `DPTheory.Paper01.heavyAC` |
 | L1120 | `theorem` | `DPTheory.Paper01.card_heavyAB_lt` |
 | L1159 | `theorem` | `DPTheory.Paper01.card_heavyAC_lt` |
 | L1199 | `def` | `DPTheory.Paper01.peelSetAB` |
 | L1204 | `def` | `DPTheory.Paper01.peelSetAC` |
-| L1208 | `def` | `DPTheory.Paper01.remSet` |
 | L1220 | `theorem` | `DPTheory.Paper01.sosSupOn_nonempty` |
 | L1226 | `theorem` | `DPTheory.Paper01.sosSupOn_bddAbove` |
 | L1245 | `theorem` | `DPTheory.Paper01.sosSupOn_nonneg` |
@@ -982,11 +1527,8 @@ DPTheory.Paper01.GrothendieckBound →
 | L1379 | `theorem` | `DPTheory.Paper01.two_mul_KG_sqrt_log_two_lt_three` |
 | L1394 | `theorem` | `DPTheory.Paper01.peelAB_expectation_bound` |
 | L1672 | `theorem` | `DPTheory.Paper01.peelAC_expectation_bound` |
-| L1945 | `def` | `DPTheory.Paper01.regWeight` |
 | L1950 | `theorem` | `DPTheory.Paper01.regWeight_nonneg` |
 | L1958 | `theorem` | `DPTheory.Paper01.regWeight_regularity` |
-| L2000 | `def` | `DPTheory.Paper01.sliceWeight` |
-| L2004 | `def` | `DPTheory.Paper01.shiftedAlpha` |
 | L2007 | `theorem` | `DPTheory.Paper01.sliceWeight_nonneg` |
 | L2011 | `theorem` | `DPTheory.Paper01.sum_sliceWeight_le_one` |
 | L2016 | `theorem` | `DPTheory.Paper01.shiftedAlpha_bounds` |
@@ -996,10 +1538,6 @@ DPTheory.Paper01.GrothendieckBound →
 | L2102 | `def` | `DPTheory.Paper01.symmDiffHalf` |
 | L2115 | `theorem` | `DPTheory.Paper01.weighted_sos_cauchy_schwarz` |
 | L2392 | `theorem` | `DPTheory.Paper01.mean_contribution_eq_and_le` |
-| L2447 | `def` | `DPTheory.Paper01.varProxyV1` |
-| L2454 | `def` | `DPTheory.Paper01.varProxyV2` |
-| L2459 | `def` | `DPTheory.Paper01.precondU` |
-| L2463 | `def` | `DPTheory.Paper01.precondV` |
 | L2467 | `theorem` | `DPTheory.Paper01.varProxyV1_nonneg` |
 | L2474 | `theorem` | `DPTheory.Paper01.varProxyV2_nonneg` |
 | L2481 | `theorem` | `DPTheory.Paper01.precondU_ge_regFloor` |
@@ -1026,7 +1564,6 @@ DPTheory.Paper01.GrothendieckBound →
 | L3021 | `theorem` | `DPTheory.Paper01.measurePreserving_rot45Vec_stdGaussian` |
 | L3044 | `theorem` | `DPTheory.Paper01.integrable_sum_finset_vec` |
 | L3057 | `theorem` | `DPTheory.Paper01.integral_sum_finset_vec` |
-| L3072 | `def` | `DPTheory.Paper01.Mij` |
 | L3084 | `theorem` | `DPTheory.Paper01.Xmat_eq_sum_Mij` |
 | L3143 | `theorem` | `DPTheory.Paper01.Xmat_rotation_decoupling` |
 | L3184 | `theorem` | `DPTheory.Paper01.integrable_Xmat_diag` |
@@ -1040,14 +1577,10 @@ DPTheory.Paper01.GrothendieckBound →
 | L3412 | `theorem` | `DPTheory.Paper01.l2_opNorm_fromBlocks_diag` |
 | L3527 | `theorem` | `DPTheory.Paper01.l2_opNorm_diagonal_le` |
 | L3545 | `def` | `DPTheory.Paper01.Hmat` |
-| L3551 | `def` | `DPTheory.Paper01.RmatJ` |
-| L3556 | `def` | `DPTheory.Paper01.CmatJ` |
 | L3561 | `def` | `DPTheory.Paper01.Rmat` |
 | L3566 | `def` | `DPTheory.Paper01.Cmat` |
 | L3571 | `def` | `DPTheory.Paper01.YmatJ` |
 | L3580 | `def` | `DPTheory.Paper01.Ymat` |
-| L3588 | `def` | `DPTheory.Paper01.Mcol` |
-| L3594 | `def` | `DPTheory.Paper01.Mrow` |
 | L3600 | `theorem` | `DPTheory.Paper01.Xmat_eq_sum_Hmat` |
 | L3610 | `theorem` | `DPTheory.Paper01.sum_Hmat_mul_transpose` |
 | L3616 | `theorem` | `DPTheory.Paper01.sum_Hmat_transpose_mul` |
@@ -1068,7 +1601,6 @@ DPTheory.Paper01.GrothendieckBound →
 | L4725 | `theorem` | `DPTheory.Paper01.sq_integral_le_integral_sq` |
 | L4750 | `theorem` | `DPTheory.Paper01.step4_remSet_expectation_bound` |
 | L4845 | `theorem` | `DPTheory.Paper01.sosWidth_comp_encode` |
-| L5033 | `def` | `DPTheory.Paper01.rademacherSign` |
 | L5036 | `theorem` | `DPTheory.Paper01.rademacherSign_abs` |
 | L5039 | `theorem` | `DPTheory.Paper01.rademacherSign_sq` |
 | L5042 | `theorem` | `DPTheory.Paper01.rademacherSign_not` |
@@ -1109,11 +1641,8 @@ DPTheory.Paper01.GrothendieckBound →
 | L7451 | `def` | `DPTheory.Paper01.measurableEquivFinSnoc` |
 | L7466 | `theorem` | `DPTheory.Paper01.zcdp_pi_comp` |
 | L7526 | `theorem` | `DPTheory.Paper01.zcdp_adaptive_pi` |
-| L7550 | `def` | `DPTheory.Paper01.rowSign` |
-| L7554 | `def` | `DPTheory.Paper01.empiricalParity` |
 | L7560 | `theorem` | `DPTheory.Paper01.inKSoS_empiricalParity` |
 | L7579 | `theorem` | `DPTheory.Paper01.empiricalParity_hamming_sens` |
-| L7633 | `def` | `DPTheory.Paper01.fourierMarginal` |
 | L7642 | `theorem` | `DPTheory.Paper01.marginalQuery_eq_fourier` |
 | L7697 | `theorem` | `DPTheory.Paper01.marginalQuery_error_of_parity_error` |
 | L7766 | `theorem` | `DPTheory.Paper01.rampLoss_bounds` |
@@ -1125,7 +1654,6 @@ DPTheory.Paper01.GrothendieckBound →
 | L8147 | `theorem` | `DPTheory.Paper01.empirical_ramp_loss_le_eighth` |
 | L8198 | `theorem` | `DPTheory.Paper01.IsMedian.abs_sub_le` |
 | L8221 | `theorem` | `DPTheory.Paper01.continuous_finset_inf'` |
-| L8242 | `def` | `DPTheory.Paper01.orderStat` |
 | L8250 | `theorem` | `DPTheory.Paper01.continuous_orderStat` |
 | L8256 | `theorem` | `DPTheory.Paper01.orderStat_mono` |
 | L8270 | `theorem` | `DPTheory.Paper01.orderStat_le_count` |
@@ -1134,7 +1662,6 @@ DPTheory.Paper01.GrothendieckBound →
 | L8328 | `theorem` | `DPTheory.Paper01.coordMedian_isMedian` |
 | L8543 | `theorem` | `DPTheory.Paper01.card_scopeSet_ge_two` |
 | L8560 | `theorem` | `DPTheory.Paper01.card_scopeSet_le_pow` |
-| L8595 | `def` | `DPTheory.Paper01.projObj` |
 | L8599 | `theorem` | `DPTheory.Paper01.projObj_nonneg` |
 | L8607 | `theorem` | `DPTheory.Paper01.continuous_projObj_left` |
 | L8616 | `theorem` | `DPTheory.Paper01.continuous_projObj_right` |
@@ -1144,26 +1671,16 @@ DPTheory.Paper01.GrothendieckBound →
 | L8667 | `theorem` | `DPTheory.Paper01.sosProj_approx_opt` |
 | L8695 | `theorem` | `DPTheory.Paper01.measurable_sosProj_snd` |
 | L8721 | `theorem` | `DPTheory.Paper01.measurable_sosProj` |
-| L8737 | `def` | `DPTheory.Paper01.boostW` |
-| L8741 | `def` | `DPTheory.Paper01.boostT` |
-| L8745 | `def` | `DPTheory.Paper01.boostS` |
-| L8749 | `def` | `DPTheory.Paper01.boostNPriv` |
-| L8754 | `def` | `DPTheory.Paper01.boostSigma0` |
 | L8758 | `theorem` | `DPTheory.Paper01.boostW_gt_38` |
 | L8798 | `theorem` | `DPTheory.Paper01.boostT_ge_one` |
 | L8807 | `theorem` | `DPTheory.Paper01.boostT_le_bound` |
 | L8841 | `theorem` | `DPTheory.Paper01.boostS_bounds` |
-| L8874 | `abbrev` | `DPTheory.Paper01.RoundOut` |
-| L8878 | `def` | `DPTheory.Paper01.roundScore` |
 | L8908 | `theorem` | `DPTheory.Paper01.instIsProbabilityMeasureWeightedGauss` |
-| L8919 | `def` | `DPTheory.Paper01.weightedGaussKernel` |
 | L8925 | `theorem` | `DPTheory.Paper01.instIsMarkovKernelWeightedGauss` |
 | L8930 | `theorem` | `DPTheory.Paper01.weightedGaussMeasure_zcdp` |
-| L8999 | `def` | `DPTheory.Paper01.boostRoundKernel` |
 | L9067 | `theorem` | `DPTheory.Paper01.instIsMarkovKernelBoostRound` |
 | L9088 | `theorem` | `DPTheory.Paper01.instIsProbabilityMeasureBoostingTranscript` |
 | L9094 | `theorem` | `DPTheory.Paper01.boostingTranscript_zcdp` |
-| L9189 | `def` | `DPTheory.Paper01.boostingPostprocess` |
 | L9195 | `theorem` | `DPTheory.Paper01.measurable_boostingPostprocess` |
 | L9220 | `theorem` | `DPTheory.Paper01.instIsProbabilityMeasureBoostingMech` |
 | L9279 | `theorem` | `DPTheory.Paper01.sosWidth_lipschitz_l2` |

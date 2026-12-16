@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper06_Halfspaces.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,111 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 96 / 96 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 5 |
 | Negative-Control / Anti-Gaming Theorems | 5 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (100)
+
+### `DPTheory.Paper06.dot` (`def`, L82)
+
+```lean
+def DPTheory.Paper06.dot :
+{D : ℕ} → (Fin D → ℝ) → (Fin D → ℝ) → ℝ
+:=
+fun {D} u v => ∑ j, u j * v j
+```
+
+### `DPTheory.Paper06.normSq` (`def`, L86)
+
+```lean
+def DPTheory.Paper06.normSq :
+{D : ℕ} → (Fin D → ℝ) → ℝ
+:=
+fun {D} u => ∑ j, u j ^ 2
+```
+
+### `DPTheory.Paper06.l2Norm` (`def`, L90)
+
+```lean
+def DPTheory.Paper06.l2Norm :
+{D : ℕ} → (Fin D → ℝ) → ℝ
+:=
+fun {D} u => √(DPTheory.Paper06.normSq u)
+```
+
+### `DPTheory.Paper06.unitBall` (`def`, L102)
+
+```lean
+def DPTheory.Paper06.unitBall :
+(D : ℕ) → Set (Fin D → ℝ)
+:=
+fun D => {v | DPTheory.Paper06.l2Norm v ≤ 1}
+```
+
+### `DPTheory.Paper06.unitSphere` (`def`, L106)
+
+```lean
+def DPTheory.Paper06.unitSphere :
+(D : ℕ) → Set (Fin D → ℝ)
+:=
+fun D => {v | DPTheory.Paper06.l2Norm v = 1}
+```
+
+### `DPTheory.Paper06.clip` (`def`, L110)
+
+```lean
+def DPTheory.Paper06.clip :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun a b z => min b (max a z)
+```
+
+### `DPTheory.Paper06.projBall` (`def`, L286)
+
+```lean
+def DPTheory.Paper06.projBall :
+{D : ℕ} → (Fin D → ℝ) → Fin D → ℝ
+:=
+fun {D} w => if DPTheory.Paper06.l2Norm w ≤ 1 then w else (DPTheory.Paper06.l2Norm w)⁻¹ • w
+```
+
+### `DPTheory.Paper06.normalizeVec` (`def`, L348)
+
+```lean
+def DPTheory.Paper06.normalizeVec :
+{D : ℕ} → (Fin D → ℝ) → Fin D → ℝ
+:=
+fun {D} v => if DPTheory.Paper06.l2Norm v = 0 then 0 else (DPTheory.Paper06.l2Norm v)⁻¹ • v
+```
+
+### `DPTheory.Paper06.qGamma` (`def`, L370)
+
+```lean
+def DPTheory.Paper06.qGamma :
+ℝ → ℝ → ℝ
+:=
+fun γ t => DPTheory.Paper06.clip 0 1 ((γ - t) / γ)
+```
+
+### `DPTheory.Paper06.psiGamma` (`def`, L374)
+
+```lean
+def DPTheory.Paper06.psiGamma :
+ℝ → ℝ → ℝ
+:=
+fun γ t => if t ≤ 0 then γ / 2 - t else if t < γ then (γ - t) ^ 2 / (2 * γ) else 0
+```
+
+### `DPTheory.Paper06.hGamma` (`def`, L380)
+
+```lean
+def DPTheory.Paper06.hGamma :
+ℝ → ℝ → ℝ
+:=
+fun γ t => DPTheory.Paper06.qGamma γ t ^ 2
+```
 
 ### `DPTheory.Paper06.empErr` (`def`, L657)
 
@@ -33,6 +133,72 @@ def DPTheory.Paper06.empErr :
 {D n : ℕ} → (Fin n → Fin D → ℝ) → (Fin D → ℝ) → ℝ
 :=
 fun {D n} S w => (∑ i, if DPTheory.Paper06.dot w (S i) ≤ 0 then 1 else 0) / ↑n
+```
+
+### `DPTheory.Paper06.empPsi` (`def`, L661)
+
+```lean
+def DPTheory.Paper06.empPsi :
+{D n : ℕ} → ℝ → (Fin n → Fin D → ℝ) → (Fin D → ℝ) → ℝ
+:=
+fun {D n} γ S u => (∑ i, DPTheory.Paper06.psiGamma γ (DPTheory.Paper06.dot u (S i))) / ↑n
+```
+
+### `DPTheory.Paper06.empH` (`def`, L665)
+
+```lean
+def DPTheory.Paper06.empH :
+{D n : ℕ} → ℝ → (Fin n → Fin D → ℝ) → (Fin D → ℝ) → ℝ
+:=
+fun {D n} γ S u => (∑ i, DPTheory.Paper06.hGamma γ (DPTheory.Paper06.dot u (S i))) / ↑n
+```
+
+### `DPTheory.Paper06.gradEmpPsi` (`def`, L669)
+
+```lean
+def DPTheory.Paper06.gradEmpPsi :
+{D n : ℕ} → ℝ → (Fin n → Fin D → ℝ) → (Fin D → ℝ) → Fin D → ℝ
+:=
+fun {D n} γ S u => -(1 / ↑n) • ∑ i, DPTheory.Paper06.qGamma γ (DPTheory.Paper06.dot u (S i)) • S i
+```
+
+### `DPTheory.Paper06.feasibleCone` (`def`, L674)
+
+```lean
+def DPTheory.Paper06.feasibleCone :
+{D n : ℕ} → (Fin n → Fin D → ℝ) → Set (Fin D → ℝ)
+:=
+fun {D n} S => {w | ∀ (i : Fin n), 0 < DPTheory.Paper06.dot w (S i)}
+```
+
+### `DPTheory.Paper06.toEuclid` (`def`, L756)
+
+```lean
+def DPTheory.Paper06.toEuclid :
+{D : ℕ} → (Fin D → ℝ) → EuclideanSpace ℝ (Fin D)
+:=
+fun {D} v => (EuclideanSpace.equiv (Fin D) ℝ).symm v
+```
+
+### `DPTheory.Paper06.rhoBudget` (`def`, L1259)
+
+```lean
+def DPTheory.Paper06.rhoBudget :
+ℝ → ℝ → ℝ
+:=
+fun ε δ => (√(Real.log (1 / δ) + ε) - √(Real.log (1 / δ))) ^ 2
+```
+
+### `DPTheory.Paper06.gaussianRealKernel` (`def`, L1585)
+
+```lean
+def DPTheory.Paper06.gaussianRealKernel :
+{β : Type u_1} →
+  [inst : MeasurableSpace β] →
+    (q : β → ℝ) → Measurable q → (v : ℝ≥0) → v ≠ 0 → ProbabilityTheory.Kernel β ℝ
+:=
+fun {β} [MeasurableSpace β] q hq v hv =>
+  { toFun := fun b => ProbabilityTheory.gaussianReal (q b) v, measurable' := ⋯ }
 ```
 
 ### `DPTheory.Paper06.gaussianVecMeasure` (`def`, L1659)
@@ -44,17 +210,136 @@ def DPTheory.Paper06.gaussianVecMeasure :
 fun {m} μ v => MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (μ j) v
 ```
 
+### `DPTheory.Paper06.gaussianVecKernel` (`def`, L1770)
+
+```lean
+def DPTheory.Paper06.gaussianVecKernel :
+{β : Type u_1} →
+  [inst : MeasurableSpace β] →
+    {m : ℕ} →
+      (q : β → Fin m → ℝ) →
+        Measurable q → (v : ℝ≥0) → v ≠ 0 → ProbabilityTheory.Kernel β (Fin m → ℝ)
+:=
+fun {β} [MeasurableSpace β] {m} q hq v hv =>
+  { toFun := fun b => DPTheory.Paper06.gaussianVecMeasure (q b) v, measurable' := ⋯ }
+```
+
+### `DPTheory.Paper06.precondDataset` (`def`, L2004)
+
+```lean
+def DPTheory.Paper06.precondDataset :
+{D n : ℕ} → Matrix (Fin D) (Fin D) ℝ → (Fin n → Fin D → ℝ) → Fin n → Fin D → ℝ
+:=
+fun {D n} B S i => DPTheory.Paper06.normalizeVec (Bᵀ *ᵥ S i)
+```
+
+### `DPTheory.Paper06.localDualWeight` (`def`, L2100)
+
+```lean
+def DPTheory.Paper06.localDualWeight :
+{D K : ℕ} → ℝ → (Fin K → Fin D → ℝ) → (Fin D → ℝ) → ℝ
+:=
+fun {D K} γ xs a_tilde =>
+  if K = 0 then 0
+  else
+    2 / (↑K * (↑K + 1)) *
+      ∑ k, (↑↑k + 1) * DPTheory.Paper06.qGamma γ (DPTheory.Paper06.dot (xs k) a_tilde)
+```
+
+### `DPTheory.Paper06.empDualMass` (`def`, L2142)
+
+```lean
+def DPTheory.Paper06.empDualMass :
+{D n K : ℕ} → ℝ → (Fin K → Fin D → ℝ) → (Fin n → Fin D → ℝ) → ℝ
+:=
+fun {D n K} γ xs S_tilde => (∑ i, DPTheory.Paper06.localDualWeight γ xs (S_tilde i)) / ↑n
+```
+
+### `DPTheory.Paper06.empSecondMomentMat` (`def`, L2170)
+
+```lean
+def DPTheory.Paper06.empSecondMomentMat :
+{D n K : ℕ} → ℝ → (Fin K → Fin D → ℝ) → (Fin n → Fin D → ℝ) → Matrix (Fin D) (Fin D) ℝ
+:=
+fun {D n K} γ xs S_tilde a b =>
+  (∑ i, DPTheory.Paper06.localDualWeight γ xs (S_tilde i) * S_tilde i a * S_tilde i b) / ↑n
+```
+
+### `DPTheory.Paper06.flattenMat` (`def`, L2176)
+
+```lean
+def DPTheory.Paper06.flattenMat :
+{D : ℕ} → Matrix (Fin D) (Fin D) ℝ → Fin (D * D) → ℝ
+:=
+fun {D} A idx => A (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2
+```
+
 ### `DPTheory.Paper06.Alg1PrivacySpec` (`structure`, L2243)
 
 ```lean
-structure DPTheory.Paper06.Alg1PrivacySpec : ℕ → ℕ → ℕ → ℕ → Type
-  -- kernel-elaborated fields:
+structure DPTheory.Paper06.Alg1PrivacySpec : ℕ → ℕ → ℕ → ℕ → Type where
   .γ : {D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ
   .ρ_round : {D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ
   .hn : ∀ {D n K R : ℕ} (self : DPTheory.Paper06.Alg1PrivacySpec D n K R), 0 < n
   .hK : ∀ {D n K R : ℕ} (self : DPTheory.Paper06.Alg1PrivacySpec D n K R), 0 < K
   .hR : ∀ {D n K R : ℕ} (self : DPTheory.Paper06.Alg1PrivacySpec D n K R), 0 < R
   .hρ_pos : ∀ {D n K R : ℕ} (self : DPTheory.Paper06.Alg1PrivacySpec D n K R), 0 < self.ρ_round
+```
+
+### `DPTheory.Paper06.Alg1PrivacySpec.varG` (`def`, L2253)
+
+```lean
+def DPTheory.Paper06.Alg1PrivacySpec.varG :
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+:=
+fun {D n K R} sp => Nonneg.mk (2 * ↑K / (↑n ^ 2 * (3 / 8 * sp.ρ_round))) ⋯
+```
+
+### `DPTheory.Paper06.Alg1PrivacySpec.varL` (`def`, L2260)
+
+```lean
+def DPTheory.Paper06.Alg1PrivacySpec.varL :
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+:=
+fun {D n K R} sp => Nonneg.mk (1 / (2 * ↑n ^ 2 * (1 / 8 * sp.ρ_round))) ⋯
+```
+
+### `DPTheory.Paper06.Alg1PrivacySpec.varZ` (`def`, L2265)
+
+```lean
+def DPTheory.Paper06.Alg1PrivacySpec.varZ :
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+:=
+fun {D n K R} sp => Nonneg.mk (1 / (2 * ↑n ^ 2 * (1 / 8 * sp.ρ_round))) ⋯
+```
+
+### `DPTheory.Paper06.Alg1PrivacySpec.varM` (`def`, L2270)
+
+```lean
+def DPTheory.Paper06.Alg1PrivacySpec.varM :
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+:=
+fun {D n K R} sp => Nonneg.mk (2 / (↑n ^ 2 * (3 / 8 * sp.ρ_round))) ⋯
+```
+
+### `DPTheory.Paper06.RoundTranscript` (`abbrev`, L2316)
+
+```lean
+abbrev DPTheory.Paper06.RoundTranscript :
+ℕ → ℕ → Type
+:=
+fun D K => (((Fin K → Fin D → ℝ) × ℝ) × ℝ) × (Fin (D * D) → ℝ)
+```
+
+### `DPTheory.Paper06.lcState` (`def`, L2378)
+
+```lean
+def DPTheory.Paper06.lcState :
+{D : ℕ} → ℝ → (k : ℕ) → (Fin k → Fin D → ℝ) → (Fin D → ℝ) × (Fin D → ℝ)
+:=
+fun {D} γ x x_1 =>
+  Nat.brecOn (motive := fun x => (Fin x → Fin D → ℝ) → (Fin D → ℝ) × (Fin D → ℝ)) x
+    (DPTheory.Paper06.lcState._f γ) x_1
 ```
 
 ### `DPTheory.Paper06.lcQueryPoint` (`def`, L2392)
@@ -67,6 +352,15 @@ fun {D} γ k gs =>
   have st := DPTheory.Paper06.lcState γ k gs;
   have τk := 2 / (↑k + 2);
   τk • st.2 + (1 - τk) • st.1
+```
+
+### `DPTheory.Paper06.lcAllQueryPoints` (`def`, L2446)
+
+```lean
+def DPTheory.Paper06.lcAllQueryPoints :
+{D K : ℕ} → ℝ → (Fin K → Fin D → ℝ) → Fin K → Fin D → ℝ
+:=
+fun {D K} γ gs k => DPTheory.Paper06.lcQueryPoint γ ↑k fun j => gs ⟨↑j, ⋯⟩
 ```
 
 ### `DPTheory.Paper06.alg1Access1Measure` (`def`, L2461)
@@ -142,11 +436,46 @@ fun {D n K R} sp B S =>
       ⋯ sp.varM ⋯
 ```
 
+### `DPTheory.Paper06.tauLC` (`def`, L2765)
+
+```lean
+def DPTheory.Paper06.tauLC :
+ℕ → ℝ
+:=
+fun k => 2 / (↑k + 2)
+```
+
+### `DPTheory.Paper06.alphaLC` (`def`, L2768)
+
+```lean
+def DPTheory.Paper06.alphaLC :
+ℝ → ℕ → ℝ
+:=
+fun γ k => (↑k + 1) * γ / 4
+```
+
+### `DPTheory.Paper06.bigALC` (`def`, L2771)
+
+```lean
+def DPTheory.Paper06.bigALC :
+ℝ → ℕ → ℝ
+:=
+fun γ k => (↑k + 1) * (↑k + 2) * γ / 8
+```
+
+### `DPTheory.Paper06.bigALCPrev` (`def`, L2774)
+
+```lean
+def DPTheory.Paper06.bigALCPrev :
+ℝ → ℕ → ℝ
+:=
+fun γ k => ↑k * (↑k + 1) * γ / 8
+```
+
 ### `DPTheory.Paper06.LCTrajectory` (`structure`, L2843)
 
 ```lean
-structure DPTheory.Paper06.LCTrajectory : ℕ → ℕ → ℕ → Type
-  -- kernel-elaborated fields:
+structure DPTheory.Paper06.LCTrajectory : ℕ → ℕ → ℕ → Type where
   .γ : {D n K : ℕ} → DPTheory.Paper06.LCTrajectory D n K → ℝ
   .hγ : ∀ {D n K : ℕ} (self : DPTheory.Paper06.LCTrajectory D n K), 0 < self.γ
   .hn : ∀ {D n K : ℕ} (self : DPTheory.Paper06.LCTrajectory D n K), 0 < n
@@ -177,6 +506,32 @@ structure DPTheory.Paper06.LCTrajectory : ℕ → ℕ → ℕ → Type
           (DPTheory.Paper06.gradEmpPsi self.γ self.S_tilde (self.x k) + self.ξ k))
 ```
 
+### `DPTheory.Paper06.rAGD` (`def`, L2875)
+
+```lean
+def DPTheory.Paper06.rAGD :
+{D n K : ℕ} → DPTheory.Paper06.LCTrajectory D n K → ℝ
+:=
+fun {D n K} tr =>
+  have A_last := ↑K * (↑K + 1) * tr.γ / 8;
+  4 / (tr.γ * ↑K * (↑K + 1)) +
+        tr.γ / (2 * A_last) *
+          ∑ k, DPTheory.Paper06.bigALC tr.γ ↑k * DPTheory.Paper06.normSq (tr.ξ k) +
+      DPTheory.Paper06.l2Norm ((1 / A_last) • ∑ k, DPTheory.Paper06.alphaLC tr.γ ↑k • tr.ξ k) +
+    |1 / A_last *
+        ∑ k, DPTheory.Paper06.alphaLC tr.γ ↑k * DPTheory.Paper06.dot (tr.ξ k) (tr.z k.castSucc)|
+```
+
+### `DPTheory.Paper06.empDualVec` (`def`, L2883)
+
+```lean
+def DPTheory.Paper06.empDualVec :
+{D n K : ℕ} → ℝ → (Fin K → Fin D → ℝ) → (Fin n → Fin D → ℝ) → Fin D → ℝ
+:=
+fun {D n K} γ xs S_tilde =>
+  (1 / ↑n) • ∑ i, DPTheory.Paper06.localDualWeight γ xs (S_tilde i) • S_tilde i
+```
+
 ### `DPTheory.Paper06.MatLe` (`def`, L3383)
 
 ```lean
@@ -193,6 +548,53 @@ def DPTheory.Paper06.OpNormLe :
 {D : ℕ} → Matrix (Fin D) (Fin D) ℝ → ℝ → Prop
 :=
 fun {D} A c => ∀ (v : Fin D → ℝ), DPTheory.Paper06.l2Norm (A *ᵥ v) ≤ c * DPTheory.Paper06.l2Norm v
+```
+
+### `DPTheory.Paper06.specMap` (`def`, L3411)
+
+```lean
+def DPTheory.Paper06.specMap :
+{D : ℕ} → {A : Matrix (Fin D) (Fin D) ℝ} → A.IsHermitian → (ℝ → ℝ) → Matrix (Fin D) (Fin D) ℝ
+:=
+fun {D} {A} hA f =>
+  (↑hA.eigenvectorUnitary * Matrix.diagonal fun i => f (hA.eigenvalues i)) *
+    star ↑hA.eigenvectorUnitary
+```
+
+### `DPTheory.Paper06.unflattenMat` (`def`, L4365)
+
+```lean
+def DPTheory.Paper06.unflattenMat :
+{D : ℕ} → (Fin (D * D) → ℝ) → Matrix (Fin D) (Fin D) ℝ
+:=
+fun {D} w a b => w (finProdFinEquiv (a, b))
+```
+
+### `DPTheory.Paper06.symmetrizeMat` (`def`, L4382)
+
+```lean
+def DPTheory.Paper06.symmetrizeMat :
+{D : ℕ} → Matrix (Fin D) (Fin D) ℝ → Matrix (Fin D) (Fin D) ℝ
+:=
+fun {D} A => (1 / 2) • (A + Aᵀ)
+```
+
+### `DPTheory.Paper06.rescalingFn` (`def`, L4425)
+
+```lean
+def DPTheory.Paper06.rescalingFn :
+ℝ → ℝ
+:=
+fun t => (√(1 + 3 * DPTheory.Paper06.clip 0 2 t))⁻¹
+```
+
+### `DPTheory.Paper06.symRescalingMat` (`def`, L4604)
+
+```lean
+def DPTheory.Paper06.symRescalingMat :
+{D : ℕ} → Matrix (Fin D) (Fin D) ℝ → Matrix (Fin D) (Fin D) ℝ
+:=
+fun {D} W => DPTheory.Paper06.specMap ⋯ DPTheory.Paper06.rescalingFn
 ```
 
 ### `DPTheory.Paper06.Alg1Output` (`abbrev`, L4687)
@@ -461,6 +863,15 @@ fun {D n K R} sp α_emp τ_shift r S =>
   (DPTheory.Paper06.alg1AdaptiveOutputKernel sp α_emp τ_shift r) S
 ```
 
+### `DPTheory.Paper06.roundCount` (`def`, L5496)
+
+```lean
+def DPTheory.Paper06.roundCount :
+ℕ → ℝ → ℕ
+:=
+fun D ρ₀ => ⌈↑D * Real.log (1 / ρ₀) / Real.log 1.35⌉₊
+```
+
 ### `DPTheory.Paper06.alg1InnerSteps` (`def`, L6039)
 
 ```lean
@@ -506,6 +917,17 @@ fun {D n} hD hn {α ε δ ρ₀} hα0 hε hδ0 hδ1 hρ0 hρ1 =>
   { γ := 1 / (8 * ↑D),
     ρ_round := DPTheory.Paper06.rhoBudget ε δ / ↑(DPTheory.Paper06.roundCount D ρ₀), hn := hn,
     hK := ⋯, hR := ⋯, hρ_pos := ⋯ }
+```
+
+### `DPTheory.Paper06.trPrefix` (`def`, L6101)
+
+```lean
+def DPTheory.Paper06.trPrefix :
+{D K R : ℕ} →
+  (Fin R → DPTheory.Paper06.RoundTranscript D K) →
+    (m : ℕ) → m ≤ R → Fin m → DPTheory.Paper06.RoundTranscript D K
+:=
+fun {D K R} tr m hm j => tr ⟨↑j, ⋯⟩
 ```
 
 ### `DPTheory.Paper06.alg1StateAt` (`def`, L6106)
@@ -724,6 +1146,42 @@ fun {D n} S α =>
     | Sum.inr w => w = 0 ∨ α / 4 ≤ DPTheory.Paper06.empErr S w}
 ```
 
+### `DPTheory.Paper06.LabeledEx` (`abbrev`, L6777)
+
+```lean
+abbrev DPTheory.Paper06.LabeledEx :
+ℕ → Type
+:=
+fun d => (Fin d → ℝ) × Bool
+```
+
+### `DPTheory.Paper06.signBool` (`def`, L6780)
+
+```lean
+def DPTheory.Paper06.signBool :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
+```
+
+### `DPTheory.Paper06.liftLabeled` (`def`, L6783)
+
+```lean
+def DPTheory.Paper06.liftLabeled :
+{d : ℕ} → DPTheory.Paper06.LabeledEx d → Fin (d + 1) → ℝ
+:=
+fun {d} ex => Fin.snoc (DPTheory.Paper06.signBool ex.2 • ex.1) (DPTheory.Paper06.signBool ex.2)
+```
+
+### `DPTheory.Paper06.liftSample` (`def`, L6828)
+
+```lean
+def DPTheory.Paper06.liftSample :
+{d n : ℕ} → (Fin n → DPTheory.Paper06.LabeledEx d) → Fin n → Fin (d + 1) → ℝ
+:=
+fun {d n} Z i => DPTheory.Paper06.liftLabeled (Z i)
+```
+
 ### `DPTheory.Paper06.misclassSet` (`def`, L6864)
 
 ```lean
@@ -782,6 +1240,24 @@ fun {d n K R} 𝒟 sp α_emp τ_shift =>
   DPTheory.Paper06.iidSampleLaw 𝒟 n ⊗ₘ
     (DPTheory.Paper06.alg1AdaptiveOutputKernel sp α_emp τ_shift R).comap DPTheory.Paper06.liftSample
       ⋯
+```
+
+### `DPTheory.Paper06.gridRoundness` (`def`, L6962)
+
+```lean
+def DPTheory.Paper06.gridRoundness :
+ℕ → ℝ → ℝ
+:=
+fun d U => 1 / (2 * U * ↑(d + 1) * (U * √↑(d + 1)) ^ (d + 1))
+```
+
+### `DPTheory.Paper06.vcSampleThreshold` (`def`, L7099)
+
+```lean
+def DPTheory.Paper06.vcSampleThreshold :
+ℝ → ℕ → ℝ → ℝ → ℝ
+:=
+fun C_VC d α β => C_VC * (↑(d + 1) * Real.log (1 / α) + Real.log (1 / β)) / α
 ```
 
 ### `DPTheory.Paper06.HalfspaceRelativeVCBound` (`def`, L7104)
@@ -1678,18 +2154,12 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
                 ¬μ {_ω | DPTheory.Paper06.outputPopErr 𝒟 (Sum.inl ()) > α} ≤ ENNReal.ofReal β
 ```
 
-## 5. Index of Remaining Public Declarations (311)
+## 5. Index of Remaining Public Declarations (261)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L82 | `def` | `DPTheory.Paper06.dot` |
-| L86 | `def` | `DPTheory.Paper06.normSq` |
-| L90 | `def` | `DPTheory.Paper06.l2Norm` |
 | L94 | `def` | `DPTheory.Paper06.frobNormSq` |
 | L98 | `def` | `DPTheory.Paper06.frobNorm` |
-| L102 | `def` | `DPTheory.Paper06.unitBall` |
-| L106 | `def` | `DPTheory.Paper06.unitSphere` |
-| L110 | `def` | `DPTheory.Paper06.clip` |
 | L114 | `theorem` | `DPTheory.Paper06.clip_ge_left` |
 | L117 | `theorem` | `DPTheory.Paper06.clip_le_right` |
 | L120 | `theorem` | `DPTheory.Paper06.clip_eq_self` |
@@ -1726,16 +2196,11 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L263 | `theorem` | `DPTheory.Paper06.l2Norm_add_le` |
 | L272 | `theorem` | `DPTheory.Paper06.l2Norm_sub_le` |
 | L277 | `theorem` | `DPTheory.Paper06.l2Norm_sum_le` |
-| L286 | `def` | `DPTheory.Paper06.projBall` |
 | L290 | `theorem` | `DPTheory.Paper06.projBall_mem` |
 | L297 | `theorem` | `DPTheory.Paper06.projBall_optimality` |
 | L320 | `theorem` | `DPTheory.Paper06.projBall_prox_max` |
-| L348 | `def` | `DPTheory.Paper06.normalizeVec` |
 | L352 | `theorem` | `DPTheory.Paper06.l2Norm_normalizeVec_le_one` |
 | L360 | `theorem` | `DPTheory.Paper06.l2Norm_normalizeVec_eq_one` |
-| L370 | `def` | `DPTheory.Paper06.qGamma` |
-| L374 | `def` | `DPTheory.Paper06.psiGamma` |
-| L380 | `def` | `DPTheory.Paper06.hGamma` |
 | L384 | `theorem` | `DPTheory.Paper06.qGamma_nonneg` |
 | L387 | `theorem` | `DPTheory.Paper06.qGamma_le_one` |
 | L390 | `theorem` | `DPTheory.Paper06.qGamma_of_nonpos` |
@@ -1754,14 +2219,9 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L495 | `theorem` | `DPTheory.Paper06.psiGamma_convex_and_smooth` |
 | L607 | `theorem` | `DPTheory.Paper06.psiGamma_lipschitz` |
 | L629 | `theorem` | `DPTheory.Paper06.qGamma_lipschitz` |
-| L661 | `def` | `DPTheory.Paper06.empPsi` |
-| L665 | `def` | `DPTheory.Paper06.empH` |
-| L669 | `def` | `DPTheory.Paper06.gradEmpPsi` |
-| L674 | `def` | `DPTheory.Paper06.feasibleCone` |
 | L678 | `theorem` | `DPTheory.Paper06.halting_sandwich` |
 | L691 | `theorem` | `DPTheory.Paper06.empH_zero` |
 | L701 | `theorem` | `DPTheory.Paper06.empPsi_convex_and_smooth` |
-| L756 | `def` | `DPTheory.Paper06.toEuclid` |
 | L760 | `theorem` | `DPTheory.Paper06.norm_toEuclid` |
 | L766 | `theorem` | `DPTheory.Paper06.dist_toEuclid` |
 | L771 | `theorem` | `DPTheory.Paper06.lemma1_roundness_ball_inscribed` |
@@ -1775,7 +2235,6 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L1117 | `theorem` | `DPTheory.Paper06.renyiDiv_prod_le_add` |
 | L1133 | `theorem` | `DPTheory.Paper06.renyiDiv_pi_le_sum` |
 | L1163 | `theorem` | `DPTheory.Paper06.probZCDP_toProbApproxDP` |
-| L1259 | `def` | `DPTheory.Paper06.rhoBudget` |
 | L1264 | `theorem` | `DPTheory.Paper06.rhoBudget_props` |
 | L1305 | `theorem` | `DPTheory.Paper06.rhoBudget_ge_standard` |
 | L1327 | `theorem` | `DPTheory.Paper06.probZCDP_toProbApproxDP_calibrated` |
@@ -1787,43 +2246,31 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L1550 | `theorem` | `DPTheory.Paper06.measurable_gaussianPDF_comp` |
 | L1559 | `theorem` | `DPTheory.Paper06.measurable_gaussianPDF_uncurry` |
 | L1565 | `theorem` | `DPTheory.Paper06.measurable_gaussianReal_comp` |
-| L1585 | `def` | `DPTheory.Paper06.gaussianRealKernel` |
 | L1591 | `theorem` | `DPTheory.Paper06.instIsMarkovKernelGaussianReal` |
 | L1596 | `theorem` | `DPTheory.Paper06.lintegral_gaussianPDF_ratio_rpow` |
 | L1645 | `theorem` | `DPTheory.Paper06.gaussianReal_eq_withDensity_ratio` |
 | L1663 | `theorem` | `DPTheory.Paper06.instIsProbabilityMeasureGaussianVecMeasure` |
 | L1667 | `theorem` | `DPTheory.Paper06.gaussianVecMeasure_eq_withDensity_volume` |
 | L1740 | `theorem` | `DPTheory.Paper06.measurable_gaussianVecMeasure_comp` |
-| L1770 | `def` | `DPTheory.Paper06.gaussianVecKernel` |
 | L1776 | `theorem` | `DPTheory.Paper06.instIsMarkovKernelGaussianVec` |
 | L1781 | `theorem` | `DPTheory.Paper06.gaussianVecMeasure_eq_withDensity_ratio` |
 | L1806 | `theorem` | `DPTheory.Paper06.lintegral_gaussianVecRatio_rpow` |
 | L1950 | `theorem` | `DPTheory.Paper06.probZCDP_map_equiv` |
-| L2004 | `def` | `DPTheory.Paper06.precondDataset` |
 | L2011 | `theorem` | `DPTheory.Paper06.precondDataset_norm_le_one` |
 | L2016 | `theorem` | `DPTheory.Paper06.hammingAdj_exists_diff` |
 | L2038 | `theorem` | `DPTheory.Paper06.access1_grad_sensitivity` |
 | L2077 | `theorem` | `DPTheory.Paper06.access2_empH_sensitivity` |
-| L2100 | `def` | `DPTheory.Paper06.localDualWeight` |
 | L2107 | `theorem` | `DPTheory.Paper06.sum_fin_succ_eq` |
 | L2119 | `theorem` | `DPTheory.Paper06.localDualWeight_nonneg` |
 | L2127 | `theorem` | `DPTheory.Paper06.localDualWeight_le_one` |
-| L2142 | `def` | `DPTheory.Paper06.empDualMass` |
 | L2147 | `theorem` | `DPTheory.Paper06.access3_dualMass_sensitivity` |
-| L2170 | `def` | `DPTheory.Paper06.empSecondMomentMat` |
-| L2176 | `def` | `DPTheory.Paper06.flattenMat` |
 | L2180 | `theorem` | `DPTheory.Paper06.normSq_flattenMat` |
 | L2186 | `theorem` | `DPTheory.Paper06.frobNormSq_outer` |
 | L2192 | `theorem` | `DPTheory.Paper06.access4_secondMoment_sensitivity` |
-| L2253 | `def` | `DPTheory.Paper06.Alg1PrivacySpec.varG` |
-| L2260 | `def` | `DPTheory.Paper06.Alg1PrivacySpec.varL` |
-| L2265 | `def` | `DPTheory.Paper06.Alg1PrivacySpec.varZ` |
-| L2270 | `def` | `DPTheory.Paper06.Alg1PrivacySpec.varM` |
 | L2275 | `theorem` | `DPTheory.Paper06.Alg1PrivacySpec.varG_ne_zero` |
 | L2286 | `theorem` | `DPTheory.Paper06.Alg1PrivacySpec.varL_ne_zero` |
 | L2296 | `theorem` | `DPTheory.Paper06.Alg1PrivacySpec.varZ_ne_zero` |
 | L2306 | `theorem` | `DPTheory.Paper06.Alg1PrivacySpec.varM_ne_zero` |
-| L2316 | `abbrev` | `DPTheory.Paper06.RoundTranscript` |
 | L2321 | `theorem` | `DPTheory.Paper06.measurable_qGamma` |
 | L2326 | `theorem` | `DPTheory.Paper06.measurable_hGamma` |
 | L2330 | `theorem` | `DPTheory.Paper06.measurable_dot_left` |
@@ -1832,22 +2279,16 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L2353 | `theorem` | `DPTheory.Paper06.measurable_localDualWeight` |
 | L2363 | `theorem` | `DPTheory.Paper06.measurable_empDualMass` |
 | L2369 | `theorem` | `DPTheory.Paper06.measurable_empSecondMomentFlat` |
-| L2378 | `def` | `DPTheory.Paper06.lcState` |
 | L2397 | `theorem` | `DPTheory.Paper06.measurable_l2Norm` |
 | L2401 | `theorem` | `DPTheory.Paper06.measurable_projBall` |
 | L2411 | `theorem` | `DPTheory.Paper06.measurable_const_smul_vec` |
 | L2418 | `theorem` | `DPTheory.Paper06.measurable_lcState` |
 | L2440 | `theorem` | `DPTheory.Paper06.measurable_lcQueryPoint` |
-| L2446 | `def` | `DPTheory.Paper06.lcAllQueryPoints` |
 | L2452 | `theorem` | `DPTheory.Paper06.measurable_lcAllQueryPoints` |
 | L2502 | `theorem` | `DPTheory.Paper06.alg1Access1Measure_probZCDP` |
 | L2533 | `theorem` | `DPTheory.Paper06.alg1Access2Measure_probZCDP` |
 | L2552 | `theorem` | `DPTheory.Paper06.alg1Access3Measure_probZCDP` |
 | L2572 | `theorem` | `DPTheory.Paper06.alg1RoundMeasure_probZCDP` |
-| L2765 | `def` | `DPTheory.Paper06.tauLC` |
-| L2768 | `def` | `DPTheory.Paper06.alphaLC` |
-| L2771 | `def` | `DPTheory.Paper06.bigALC` |
-| L2774 | `def` | `DPTheory.Paper06.bigALCPrev` |
 | L2777 | `theorem` | `DPTheory.Paper06.bigALCPrev_zero` |
 | L2780 | `theorem` | `DPTheory.Paper06.bigALCPrev_succ` |
 | L2785 | `theorem` | `DPTheory.Paper06.tauLC_pos` |
@@ -1861,8 +2302,6 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L2833 | `theorem` | `DPTheory.Paper06.sum_alphaLC` |
 | L2863 | `theorem` | `DPTheory.Paper06.LCTrajectory.y_mem_ball` |
 | L2869 | `theorem` | `DPTheory.Paper06.LCTrajectory.z_mem_ball` |
-| L2875 | `def` | `DPTheory.Paper06.rAGD` |
-| L2883 | `def` | `DPTheory.Paper06.empDualVec` |
 | L2888 | `theorem` | `DPTheory.Paper06.lemma2_accelerated_primal_dual` |
 | L3326 | `def` | `DPTheory.Paper06.lcWeight` |
 | L3330 | `theorem` | `DPTheory.Paper06.sum_sq_fin_succ` |
@@ -1870,7 +2309,6 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L3391 | `theorem` | `DPTheory.Paper06.dot_mulVec_eq_star_dotProduct` |
 | L3394 | `theorem` | `DPTheory.Paper06.dot_mulVec_transpose` |
 | L3401 | `theorem` | `DPTheory.Paper06.opNormLe_abs_quad` |
-| L3411 | `def` | `DPTheory.Paper06.specMap` |
 | L3419 | `theorem` | `DPTheory.Paper06.specMap_isHermitian` |
 | L3430 | `theorem` | `DPTheory.Paper06.specMap_mul` |
 | L3448 | `theorem` | `DPTheory.Paper06.specMap_one` |
@@ -1886,21 +2324,17 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L3703 | `theorem` | `DPTheory.Paper06.volume_growth_constant_bounds` |
 | L3731 | `theorem` | `DPTheory.Paper06.smul_mat_mulVec` |
 | L3736 | `theorem` | `DPTheory.Paper06.smul_one_mulVec` |
-| L4365 | `def` | `DPTheory.Paper06.unflattenMat` |
 | L4369 | `theorem` | `DPTheory.Paper06.flattenMat_unflattenMat` |
 | L4376 | `theorem` | `DPTheory.Paper06.unflattenMat_flattenMat` |
-| L4382 | `def` | `DPTheory.Paper06.symmetrizeMat` |
 | L4386 | `theorem` | `DPTheory.Paper06.symmetrizeMat_isHermitian` |
 | L4394 | `theorem` | `DPTheory.Paper06.symmetrizeMat_eq_self_of_isHermitian` |
 | L4402 | `theorem` | `DPTheory.Paper06.frobNormSq_transpose` |
 | L4408 | `theorem` | `DPTheory.Paper06.frobNormSq_symmetrizeMat_le` |
-| L4425 | `def` | `DPTheory.Paper06.rescalingFn` |
 | L4429 | `theorem` | `DPTheory.Paper06.rescalingFn_lipschitz` |
 | L4482 | `theorem` | `DPTheory.Paper06.frobNormSq_orthogonal_left` |
 | L4500 | `theorem` | `DPTheory.Paper06.frobNormSq_orthogonal_right` |
 | L4513 | `theorem` | `DPTheory.Paper06.frobNormSq_specMap_sub_le` |
 | L4583 | `theorem` | `DPTheory.Paper06.specMap_congr_of_lipschitz` |
-| L4604 | `def` | `DPTheory.Paper06.symRescalingMat` |
 | L4609 | `theorem` | `DPTheory.Paper06.symRescalingMat_eq_specMap` |
 | L4615 | `def` | `DPTheory.Paper06.symRescalingFlat` |
 | L4619 | `theorem` | `DPTheory.Paper06.continuous_symRescalingFlat` |
@@ -1932,27 +2366,21 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L5230 | `theorem` | `DPTheory.Paper06.instIsMarkovKernelAlg1Output` |
 | L5241 | `theorem` | `DPTheory.Paper06.alg1AdaptiveOutput_eq_map` |
 | L5429 | `theorem` | `DPTheory.Paper06.alg1AdaptiveTranscript_probZCDP` |
-| L5496 | `def` | `DPTheory.Paper06.roundCount` |
 | L5500 | `theorem` | `DPTheory.Paper06.roundCount_props` |
 | L5610 | `theorem` | `DPTheory.Paper06.table2_constant_1300_continuous` |
 | L5851 | `theorem` | `DPTheory.Paper06.table2_constant_1300_discrete` |
 | L6044 | `theorem` | `DPTheory.Paper06.alg1InnerSteps_pos` |
 | L6061 | `theorem` | `DPTheory.Paper06.alg1SampleThreshold_implies_S0` |
-| L6101 | `def` | `DPTheory.Paper06.trPrefix` |
 | L6116 | `theorem` | `DPTheory.Paper06.alg1StateAt_succ` |
 | L6159 | `theorem` | `DPTheory.Paper06.alg1RoundNoiseMatE_isHermitian` |
 | L6164 | `theorem` | `DPTheory.Paper06.empSecondMomentMat_isHermitian` |
 | L6173 | `theorem` | `DPTheory.Paper06.symmetrizeMat_roundW0_eq` |
 | L6403 | `theorem` | `DPTheory.Paper06.measurable_empErr_vec` |
 | L6410 | `theorem` | `DPTheory.Paper06.measurableSet_alg1FailureSet` |
-| L6777 | `abbrev` | `DPTheory.Paper06.LabeledEx` |
-| L6780 | `def` | `DPTheory.Paper06.signBool` |
-| L6783 | `def` | `DPTheory.Paper06.liftLabeled` |
 | L6787 | `theorem` | `DPTheory.Paper06.measurable_signBool` |
 | L6789 | `theorem` | `DPTheory.Paper06.measurable_liftLabeled` |
 | L6797 | `theorem` | `DPTheory.Paper06.liftLabeled_ne_zero` |
 | L6804 | `theorem` | `DPTheory.Paper06.l2Norm_liftLabeled_le` |
-| L6828 | `def` | `DPTheory.Paper06.liftSample` |
 | L6832 | `theorem` | `DPTheory.Paper06.measurable_liftSample` |
 | L6837 | `theorem` | `DPTheory.Paper06.hammingAdj_liftSample` |
 | L6847 | `theorem` | `DPTheory.Paper06.probZCDP_comp_liftSample` |
@@ -1966,14 +2394,12 @@ theorem DPTheory.Paper06.never_halting_fails_prob_utility :
 | L6934 | `theorem` | `DPTheory.Paper06.measurableSet_outputPopErr_gt` |
 | L6944 | `theorem` | `DPTheory.Paper06.instIsProbabilityMeasureIidSample` |
 | L6956 | `theorem` | `DPTheory.Paper06.instIsProbabilityMeasureAlg1PACJoint` |
-| L6962 | `def` | `DPTheory.Paper06.gridRoundness` |
 | L6967 | `theorem` | `DPTheory.Paper06.gridRoundness_pos` |
 | L6972 | `theorem` | `DPTheory.Paper06.gridRoundness_lt_one` |
 | L6984 | `theorem` | `DPTheory.Paper06.pac_union_bound_transfer` |
 | L7034 | `theorem` | `DPTheory.Paper06.measurableEmbedding_sum_inl` |
 | L7042 | `theorem` | `DPTheory.Paper06.measurableEmbedding_sum_inr` |
 | L7050 | `theorem` | `DPTheory.Paper06.measurableSet_jointFailure` |
-| L7099 | `def` | `DPTheory.Paper06.vcSampleThreshold` |
 | L7385 | `theorem` | `DPTheory.Paper06.sq_le_two_pow_two_mul_sub_one` |
 | L7401 | `theorem` | `DPTheory.Paper06.lemma4_part1_unconditional_conditioning` |
 | L7480 | `theorem` | `DPTheory.Paper06.lemma4_perturbed_bounds_and_halting_sandwich` |

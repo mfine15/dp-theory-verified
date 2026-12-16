@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper05_ProperPureDP.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper05_ProperPureDP.lean` |
 | Module | `DPTheory.Papers.Paper05_ProperPureDP` |
-| SHA-256 | `7dacb6d1f410fa2d29cb7b5e7b7cc6ebb5b87183c70ff2a6a6d223becc1d600b` |
-| Line Count | 3,512 |
-| Total Local Kernel Declarations | 229 |
-| User-Visible Declarations | 107 (99 public, 8 private) |
+| SHA-256 | `cf608af1f735583e9a33d4691575bd285ecd8475e35ac2c7590ff4f8d6669f2b` |
+| Line Count | 3,673 |
+| Total Local Kernel Declarations | 238 |
+| User-Visible Declarations | 113 (105 public, 8 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,17 +20,17 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Compiled Non-Vacuity Witnesses | 0 |
-| Negative-Control / Anti-Gaming Theorems | 0 |
-| Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
+| Headline Transitive Local Defs Included | 15 / 15 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 3 |
+| Negative-Control / Anti-Gaming Theorems | 3 |
+| Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (15)
+## 1. Key Definitions & Transitive Headline Dependencies (18)
 
 ### `DPTheory.Paper05.FinDist` (`structure`, L95)
 
 ```lean
-structure DPTheory.Paper05.FinDist : Type u_1 → Type u_1
-  -- kernel-elaborated fields:
+structure DPTheory.Paper05.FinDist : Type u_1 → Type u_1 where
   .supp : {X : Type u_1} → DPTheory.Paper05.FinDist X → Finset X
   .weight : {X : Type u_1} → DPTheory.Paper05.FinDist X → X → ℝ
   .weight_nonneg : ∀ {X : Type u_1} (self : DPTheory.Paper05.FinDist X) (x : X), 0 ≤ self.weight x
@@ -125,6 +125,15 @@ def DPTheory.Paper05.DualShatters :
 fun {X} C m => ∃ c, (∀ (i : Fin m), c i ∈ C) ∧ ∀ (z : Fin m → Bool), ∃ x, ∀ (i : Fin m), c i x = z i
 ```
 
+### `DPTheory.Paper05.binEntNat` (`def`, L1166)
+
+```lean
+def DPTheory.Paper05.binEntNat :
+ℝ → ℝ
+:=
+fun α => -(α * Real.log α + (1 - α) * Real.log (1 - α))
+```
+
 ### `DPTheory.Paper05.PrimalShatters` (`def`, L1255)
 
 ```lean
@@ -171,6 +180,24 @@ def DPTheory.Paper05.expMechHypPMF :
 :=
 fun {X} {Ω} [Fintype Ω] [Nonempty Ω] {n} hyps ε S =>
   DPTheory.expMechPMF (DPTheory.Paper05.negEmpErrScore hyps) 1 ε S
+```
+
+### `DPTheory.Paper05.pointConcept` (`def`, L2974)
+
+```lean
+def DPTheory.Paper05.pointConcept :
+{X : Type u_1} → [DecidableEq X] → X → X → Bool
+:=
+fun {X} [DecidableEq X] a x => decide (x = a)
+```
+
+### `DPTheory.Paper05.POINT` (`def`, L2978)
+
+```lean
+def DPTheory.Paper05.POINT :
+(X : Type u_1) → [DecidableEq X] → Set (X → Bool)
+:=
+fun X [DecidableEq X] => Set.range DPTheory.Paper05.pointConcept
 ```
 
 ### `DPTheory.Paper05.unifFin` (`def`, L3065)
@@ -535,15 +562,87 @@ theorem DPTheory.Paper05.point_nat_separation :
               ¬∃ n A, DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT ℕ) n ε α β A
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (0)
+## 3. Compiled Non-Vacuity Witnesses (3)
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT WITNESS-ADDITION PASS.**
+### `DPTheory.Paper05.witness_universal_double_log_floor_pureDP_concrete` (`theorem`, L3458)
 
-## 4. Negative-Control / Anti-Gaming Theorems (0)
+```lean
+theorem DPTheory.Paper05.witness_universal_double_log_floor_pureDP_concrete :
+have C := Finset.univ;
+have n := ⌈Real.log (↑(#C) / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))⌉₊;
+#C = 4 ∧
+  ∃ A,
+    DPTheory.Paper05.IsProperPureDPPACLearner (↑C) n 1 (1 / 4) (1 / 4) A ∧
+      have L := Real.log (Real.log 4);
+      have C_α :=
+        Real.log (1 / ((1 - 2 * (1 / 4)) ^ 2 * (Real.log 2 - DPTheory.Paper05.binEntNat (1 / 4))));
+      L - 2 * Real.log (L + (Real.log (2 * L + 4 * Real.log 2 + 2) + Real.log 2 + 2) / 2) - C_α ≤
+        ↑n * 1 + Real.log (1 / (1 - 1 / 4))
+```
 
-**NONE FOUND IN KERNEL ENVIRONMENT — FLAGGED FOR SPECAUDIT NEGATIVE-CONTROL PASS.**
+### `DPTheory.Paper05.witness_point4_proper_upper_and_lower` (`theorem`, L3483)
 
-## 5. Index of Remaining Public Declarations (64)
+```lean
+theorem DPTheory.Paper05.witness_point4_proper_upper_and_lower :
+have Cfin := Finset.image DPTheory.Paper05.pointConcept Finset.univ;
+have n := ⌈Real.log (↑(#Cfin) / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))⌉₊;
+∃ A,
+  DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT (Fin 4)) n 1 (1 / 4) (1 / 4) A ∧
+    4 * (1 - 1 / 4) ≤ Real.exp (↑n * 1) ∧ Real.log 4 - Real.log (1 / (1 - 1 / 4)) ≤ ↑n * 1
+```
+
+### `DPTheory.Paper05.witness_point_nat_separation_and_dichotomy_concrete` (`theorem`, L3514)
+
+```lean
+theorem DPTheory.Paper05.witness_point_nat_separation_and_dichotomy_concrete :
+(∃ n A,
+    DPTheory.Paper05.IsPureDPPACLearner (DPTheory.Paper05.POINT ℕ) Set.univ n 1 (1 / 4) (1 / 4) A) ∧
+  (¬∃ n A,
+        DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT ℕ) n 1 (1 / 4) (1 / 4)
+          A) ∧
+    ∃ n A,
+      DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT (Fin 2)) n 1 (1 / 4) (1 / 4)
+        A
+```
+
+## 4. Negative-Control / Anti-Gaming Theorems (3)
+
+### `DPTheory.Paper05.neg_ctrl_zero_measure_not_learner_or_cover` (`theorem`, L3533)
+
+```lean
+theorem DPTheory.Paper05.neg_ctrl_zero_measure_not_learner_or_cover :
+∀ (ε α β δ : ℝ),
+  have M0 := fun x => 0;
+  DPTheory.PureDP M0 DPTheory.HammingAdj ε ∧
+    ¬DPTheory.ProbPureDP M0 DPTheory.HammingAdj ε ∧
+      ¬DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT (Fin 2)) 1 ε α β M0 ∧
+        ¬DPTheory.Paper05.IsFracCover (DPTheory.Paper05.POINT (Fin 2))
+            (DPTheory.Paper05.POINT (Fin 2)) α δ 0
+```
+
+### `DPTheory.Paper05.neg_ctrl_deterministic_point_learner_not_pureDP` (`theorem`, L3552)
+
+```lean
+theorem DPTheory.Paper05.neg_ctrl_deterministic_point_learner_not_pureDP :
+have A_det := fun S => MeasureTheory.Measure.dirac ⟨DPTheory.Paper05.pointConcept (S 0).1, ⋯⟩;
+(∀ (ε : ℝ), ¬DPTheory.PureDP A_det DPTheory.HammingAdj ε) ∧
+  ∀ (ε α β : ℝ),
+    ¬DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT (Fin 2)) 1 ε α β A_det
+```
+
+### `DPTheory.Paper05.neg_ctrl_dirac_not_fracCover_point2` (`theorem`, L3587)
+
+```lean
+theorem DPTheory.Paper05.neg_ctrl_dirac_not_fracCover_point2 :
+∀ {δ : ℝ},
+  0 < δ →
+    have μ := MeasureTheory.Measure.dirac ⟨DPTheory.Paper05.pointConcept 0, ⋯⟩;
+    MeasureTheory.IsProbabilityMeasure μ ∧
+      ¬DPTheory.Paper05.IsFracCover (DPTheory.Paper05.POINT (Fin 2))
+          (DPTheory.Paper05.POINT (Fin 2)) (1 / 4) δ μ
+```
+
+## 5. Index of Remaining Public Declarations (61)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -586,7 +685,6 @@ theorem DPTheory.Paper05.point_nat_separation :
 | L700 | `theorem` | `DPTheory.Paper05.sharp_dual_vc_bound_lt_quarter` |
 | L794 | `theorem` | `DPTheory.Paper05.measurableSet_sep` |
 | L830 | `theorem` | `DPTheory.Paper05.sum_choose_le_exp_pow` |
-| L1166 | `def` | `DPTheory.Paper05.binEntNat` |
 | L1170 | `theorem` | `DPTheory.Paper05.log_two_sub_binEntNat_pos` |
 | L1199 | `theorem` | `DPTheory.Paper05.sum_choose_le_exp_binEntNat` |
 | L1259 | `theorem` | `DPTheory.Paper05.primal_vc_bound` |
@@ -604,8 +702,6 @@ theorem DPTheory.Paper05.point_nat_separation :
 | L2370 | `theorem` | `DPTheory.Paper05.measurable_empErrCount` |
 | L2389 | `theorem` | `DPTheory.Paper05.measurable_empErr` |
 | L2394 | `theorem` | `DPTheory.Paper05.sampleMeasure_chebyshev_empErr` |
-| L2974 | `def` | `DPTheory.Paper05.pointConcept` |
-| L2978 | `def` | `DPTheory.Paper05.POINT` |
 | L2982 | `theorem` | `DPTheory.Paper05.pointConcept_injective` |
 | L3061 | `def` | `DPTheory.Paper05.hashHyp` |
 | L3069 | `theorem` | `DPTheory.Paper05.instIsProbabilityMeasureUnifFin` |

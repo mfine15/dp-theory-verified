@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper15_SparsePCA.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,48 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 1 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 80 / 80 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 21 |
 | Negative-Control / Anti-Gaming Theorems | 6 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (92)
+
+### `DPTheory.Paper15.dot` (`def`, L298)
+
+```lean
+def DPTheory.Paper15.dot :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
+:=
+fun {d} u v => ∑ j, u j * v j
+```
+
+### `DPTheory.Paper15.normSq` (`def`, L302)
+
+```lean
+def DPTheory.Paper15.normSq :
+{d : ℕ} → (Fin d → ℝ) → ℝ
+:=
+fun {d} u => ∑ j, u j ^ 2
+```
+
+### `DPTheory.Paper15.l2Norm` (`def`, L306)
+
+```lean
+def DPTheory.Paper15.l2Norm :
+{d : ℕ} → (Fin d → ℝ) → ℝ
+:=
+fun {d} u => √(DPTheory.Paper15.normSq u)
+```
+
+### `DPTheory.Paper15.supportCard` (`def`, L314)
+
+```lean
+def DPTheory.Paper15.supportCard :
+{d : ℕ} → (Fin d → ℝ) → ℕ
+:=
+fun {d} u => #{j | u j ≠ 0}
+```
 
 ### `DPTheory.Paper15.IsUnitVec` (`def`, L319)
 
@@ -42,6 +79,51 @@ def DPTheory.Paper15.IsSparseUnit :
 {d : ℕ} → ℕ → (Fin d → ℝ) → Prop
 :=
 fun {d} s v => DPTheory.Paper15.IsUnitVec v ∧ DPTheory.Paper15.supportCard v ≤ s
+```
+
+### `DPTheory.Paper15.outerProd` (`def`, L450)
+
+```lean
+def DPTheory.Paper15.outerProd :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → ℝ) → Fin d → Fin d → ℝ
+:=
+fun {d} u v j k => u j * v k
+```
+
+### `DPTheory.Paper15.matTrace` (`def`, L454)
+
+```lean
+def DPTheory.Paper15.matTrace :
+{d : ℕ} → (Fin d → Fin d → ℝ) → ℝ
+:=
+fun {d} M => ∑ j, M j j
+```
+
+### `DPTheory.Paper15.frobInner` (`def`, L457)
+
+```lean
+def DPTheory.Paper15.frobInner :
+{d : ℕ} → (Fin d → Fin d → ℝ) → (Fin d → Fin d → ℝ) → ℝ
+:=
+fun {d} A M => ∑ j, ∑ k, A j k * M j k
+```
+
+### `DPTheory.Paper15.matL1Norm` (`def`, L466)
+
+```lean
+def DPTheory.Paper15.matL1Norm :
+{d : ℕ} → (Fin d → Fin d → ℝ) → ℝ
+:=
+fun {d} M => ∑ j, ∑ k, |M j k|
+```
+
+### `DPTheory.Paper15.quadForm` (`def`, L469)
+
+```lean
+def DPTheory.Paper15.quadForm :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → Fin d → ℝ) → ℝ
+:=
+fun {d} x M => DPTheory.Paper15.frobInner (DPTheory.Paper15.outerProd x x) M
 ```
 
 ### `DPTheory.Paper15.IsSymmMat` (`def`, L472)
@@ -74,6 +156,52 @@ fun d s M =>
       DPTheory.Paper15.matTrace M = 1 ∧ DPTheory.Paper15.matL1Norm M ≤ ↑s
 ```
 
+### `DPTheory.Paper15.sinSqAngle` (`def`, L560)
+
+```lean
+def DPTheory.Paper15.sinSqAngle :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
+:=
+fun {d} u v => 1 - DPTheory.Paper15.dot u v ^ 2
+```
+
+### `DPTheory.Paper15.sinAngle` (`def`, L564)
+
+```lean
+def DPTheory.Paper15.sinAngle :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
+:=
+fun {d} u v => √(DPTheory.Paper15.sinSqAngle u v)
+```
+
+### `DPTheory.Paper15.clipScalar` (`def`, L668)
+
+```lean
+def DPTheory.Paper15.clipScalar :
+ℝ → ℝ → ℝ
+:=
+fun B z => max (-B) (min z B)
+```
+
+### `DPTheory.Paper15.clipL2` (`def`, L684)
+
+```lean
+def DPTheory.Paper15.clipL2 :
+{d : ℕ} → ℝ → (Fin d → ℝ) → Fin d → ℝ
+:=
+fun {d} R x =>
+  if DPTheory.Paper15.l2Norm x = 0 then 0 else min 1 (R / DPTheory.Paper15.l2Norm x) • x
+```
+
+### `DPTheory.Paper15.laplacePDFReal` (`def`, L763)
+
+```lean
+def DPTheory.Paper15.laplacePDFReal :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun μ b x => (2 * b)⁻¹ * rexp (-|x - μ| / b)
+```
+
 ### `DPTheory.Paper15.laplaceMeasure` (`def`, L848)
 
 ```lean
@@ -90,6 +218,24 @@ def DPTheory.Paper15.laplaceMech :
 {α : Type u_1} → (α → ℝ) → ℝ → α → MeasureTheory.Measure ℝ
 :=
 fun {α} q b x => DPTheory.Paper15.laplaceMeasure (q x) b
+```
+
+### `DPTheory.Paper15.l2LaplaceWeight` (`def`, L1029)
+
+```lean
+def DPTheory.Paper15.l2LaplaceWeight :
+{k : ℕ} → (Fin k → ℝ) → ℝ → (Fin k → ℝ) → ℝ
+:=
+fun {k} μ b z => rexp (-DPTheory.Paper15.l2Norm (z - μ) / b)
+```
+
+### `DPTheory.Paper15.l2LaplaceNormConst` (`def`, L1047)
+
+```lean
+def DPTheory.Paper15.l2LaplaceNormConst :
+ℕ → ℝ → ℝ
+:=
+fun k b => ∫ (z : Fin k → ℝ), DPTheory.Paper15.l2LaplaceWeight 0 b z
 ```
 
 ### `DPTheory.Paper15.l2BallLaplaceMeasure` (`def`, L1157)
@@ -133,6 +279,15 @@ fun {α} {β} P x x_1 =>
   Nat.brecOn (motive := fun x => α → PMF (Fin x → β)) x (DPTheory.Paper15.adaptivePMFPi._f P) x_1
 ```
 
+### `DPTheory.Paper15.truncB` (`def`, L3009)
+
+```lean
+def DPTheory.Paper15.truncB :
+ℝ → ℝ
+:=
+fun θ => 2 * (1 + θ) * Real.log (16 * (1 + θ) / θ)
+```
+
 ### `DPTheory.Paper15.truncObj` (`def`, L3371)
 
 ```lean
@@ -141,6 +296,17 @@ def DPTheory.Paper15.truncObj :
 :=
 fun {d n} B R0 X M =>
   (↑n)⁻¹ * ∑ i, min (DPTheory.Paper15.quadForm (DPTheory.Paper15.clipL2 R0 (X i)) M) B
+```
+
+### `DPTheory.Paper15.DetectSet` (`def`, L3485)
+
+```lean
+def DPTheory.Paper15.DetectSet :
+(d : ℕ) → ℕ → Set (Fin d → Fin d → ℝ)
+:=
+fun d s =>
+  if s = 1 then {M | ∃ j, M = DPTheory.Paper15.outerProd (Pi.single j 1) (Pi.single j 1)}
+  else {M | DPTheory.Paper15.InKs d s M}
 ```
 
 ### `DPTheory.Paper15.truncDetectStat` (`def`, L3519)
@@ -191,6 +357,25 @@ def DPTheory.Paper15.IsTopK :
 fun {d} S k f => #S = k ∧ ∀ j ∈ S, ∀ j' ∉ S, f j' ≤ f j
 ```
 
+### `DPTheory.Paper15.powerIterate` (`def`, L4337)
+
+```lean
+def DPTheory.Paper15.powerIterate :
+{d m : ℕ} → ℝ → (Fin d → ℝ) → (Fin m → Fin d → ℝ) → Fin d → ℝ
+:=
+fun {d m} B w D j =>
+  (↑m)⁻¹ * ∑ i, DPTheory.Paper15.clipScalar B (D i j * DPTheory.Paper15.dot (D i) w) - w j
+```
+
+### `DPTheory.Paper15.expPartitionSubset` (`def`, L4414)
+
+```lean
+def DPTheory.Paper15.expPartitionSubset :
+{α : Type u_1} → {Ω : Type u_2} → [DecidableEq Ω] → Finset Ω → ℝ → (α → Ω → ℝ) → α → ℝ
+:=
+fun {α} {Ω} [DecidableEq Ω] S c u x => ∑ ω ∈ S, rexp (c * u x ω)
+```
+
 ### `DPTheory.Paper15.expMechSubsetPMF` (`def`, L4424)
 
 ```lean
@@ -207,6 +392,15 @@ fun {α} {Ω} [Fintype Ω] [DecidableEq Ω] S hS u Δ ε x =>
           (rexp (ε / (2 * Δ) * u x ω) / DPTheory.Paper15.expPartitionSubset S (ε / (2 * Δ)) u x)
       else 0)
     ⋯
+```
+
+### `DPTheory.Paper15.remainingIndices` (`def`, L4526)
+
+```lean
+def DPTheory.Paper15.remainingIndices :
+{d j : ℕ} → (Fin j → Fin d) → Finset (Fin d)
+:=
+fun {d j} h => Finset.univ \ Finset.image h Finset.univ
 ```
 
 ### `DPTheory.Paper15.peelStepPMF` (`def`, L4542)
@@ -252,6 +446,25 @@ fun {d k} S a sel =>
     (∀ i ∈ S, a < u i) ∧
       (∀ (r₁ r₂ : Fin k), r₁ < r₂ → u (sel r₁) < u (sel r₂)) ∧
         ∀ (r : Fin k), ∀ i ∈ S, i ∉ Finset.image sel Finset.univ → u (sel r) < u i}
+```
+
+### `DPTheory.Paper15.embedSelected` (`def`, L6086)
+
+```lean
+def DPTheory.Paper15.embedSelected :
+{d k : ℕ} → (Fin k → Fin d) → (Fin k → ℝ) → Fin d → ℝ
+:=
+fun {d k} sel z j => ∑ r, if sel r = j then z r else 0
+```
+
+### `DPTheory.Paper15.normalizeOrE0` (`def`, L6102)
+
+```lean
+def DPTheory.Paper15.normalizeOrE0 :
+{d : ℕ} → [NeZero d] → (Fin d → ℝ) → Fin d → ℝ
+:=
+fun {d} [NeZero d] u =>
+  if DPTheory.Paper15.l2Norm u = 0 then Pi.single 0 1 else (DPTheory.Paper15.l2Norm u)⁻¹ • u
 ```
 
 ### `DPTheory.Paper15.extractLastVec` (`def`, L6129)
@@ -328,6 +541,15 @@ fun {d m} [NeZero d] k B ε D w =>
   MeasureTheory.Measure.map
     (fun p => DPTheory.Paper15.normalizeOrE0 (DPTheory.Paper15.embedSelected p.1 p.2))
     (peelPMF.toMeasure ⊗ₘ ProbabilityTheory.Kernel.ofFunOfCountable lapStage)
+```
+
+### `DPTheory.Paper15.gsppmScheduleK` (`def`, L6392)
+
+```lean
+def DPTheory.Paper15.gsppmScheduleK :
+ℕ → ℕ → ℕ → ℕ
+:=
+fun s T r => if r = 0 then 1 else if r ≤ T then min s (8 * 4 ^ (r - 1)) else s
 ```
 
 ### `DPTheory.Paper15.gsppmStageKernel` (`def`, L6410)
@@ -437,6 +659,20 @@ fun {n d} [NeZero d] s T hs1 hsd sz hsz slot B hB {ε} hε X =>
       (T + 2) X)
 ```
 
+### `DPTheory.Paper15.densePowerIterate` (`def`, L6550)
+
+```lean
+def DPTheory.Paper15.densePowerIterate :
+{d m : ℕ} → ℝ → ℝ → (Fin d → ℝ) → (Fin m → Fin d → ℝ) → Fin d → ℝ
+:=
+fun {d m} Rrow Bsc w D j =>
+  (↑m)⁻¹ *
+      ∑ i,
+        DPTheory.Paper15.clipScalar Bsc (DPTheory.Paper15.dot (D i) w) *
+          DPTheory.Paper15.clipL2 Rrow (D i) j -
+    w j
+```
+
 ### `DPTheory.Paper15.denseWarmStartStepMeasure` (`def`, L6623)
 
 ```lean
@@ -450,6 +686,15 @@ fun {d m} [NeZero d] Rrow Bsc ε δ D w =>
   have v := Nonneg.mk (σ ^ 2) ⋯;
   MeasureTheory.Measure.map DPTheory.Paper15.normalizeOrE0
     (DPTheory.Paper15.gaussianVecMech (DPTheory.Paper15.densePowerIterate Rrow Bsc w) v D)
+```
+
+### `DPTheory.Paper15.hybridSelScore` (`def`, L6674)
+
+```lean
+def DPTheory.Paper15.hybridSelScore :
+{d m : ℕ} → ℝ → (Fin 2 → Fin d → ℝ) → (Fin m → Fin d → ℝ) → Fin 2 → ℝ
+:=
+fun {d m} Bsel cand D r => (↑m)⁻¹ * ∑ i, min (DPTheory.Paper15.dot (cand r) (D i) ^ 2) Bsel
 ```
 
 ### `DPTheory.Paper15.hybridSelMeasure` (`def`, L6712)
@@ -582,6 +827,37 @@ fun {n d} [NeZero d] s T R hs1 hsd hR sz slot B Rrow Bsc Bsel ε δ μ_init X =>
     μ_init
 ```
 
+### `DPTheory.Paper15.gsppmFloorBatchSizes` (`def`, L9627)
+
+```lean
+def DPTheory.Paper15.gsppmFloorBatchSizes :
+ℕ → ℕ → ℕ → ℕ
+:=
+fun n T r =>
+  if r = 0 then n / 4
+  else if r ≤ T then ⌊↑n / 2 * (3 / 8 * 4⁻¹ ^ (r - 1) + 1 / (2 * ↑T))⌋₊ else n / 4
+```
+
+### `DPTheory.Paper15.majorityBallSelectAux` (`def`, L10372)
+
+```lean
+def DPTheory.Paper15.majorityBallSelectAux :
+{d M : ℕ} → [NeZero d] → ℝ → (k : ℕ) → k ≤ M → (Fin M → Fin d → ℝ) → Fin d → ℝ
+:=
+fun {d M} [NeZero d] α x x_1 x_2 =>
+  Nat.brecOn (motive := fun x => x ≤ M → (Fin M → Fin d → ℝ) → Fin d → ℝ) x
+    (DPTheory.Paper15.majorityBallSelectAux._f α) x_1 x_2
+```
+
+### `DPTheory.Paper15.majorityBallSelect` (`def`, L10383)
+
+```lean
+def DPTheory.Paper15.majorityBallSelect :
+{d M : ℕ} → [NeZero d] → ℝ → (Fin M → Fin d → ℝ) → Fin d → ℝ
+:=
+fun {d M} [NeZero d] α vhat => DPTheory.Paper15.majorityBallSelectAux α M ⋯ vhat
+```
+
 ### `DPTheory.Paper15.boostedMajorityEstimator` (`def`, L10480)
 
 ```lean
@@ -598,6 +874,35 @@ fun {n d M} [NeZero d] m slot base α X =>
     (MeasureTheory.Measure.pi fun r => base fun i => X (slot (r, i)))
 ```
 
+### `DPTheory.Paper15.riemannianSpike` (`def`, L10932)
+
+```lean
+def DPTheory.Paper15.riemannianSpike :
+{d s : ℕ} → s ≤ d → (Fin (s - 1) → ℝ) → Fin d → ℝ
+:=
+fun {d s} _hs_le u j =>
+  if _h0 : ↑j = 0 then √(1 - DPTheory.Paper15.normSq u)
+  else if _hlt : ↑j < s then u ⟨↑j - 1, ⋯⟩ else 0
+```
+
+### `DPTheory.Paper15.cosineSqPrior` (`def`, L11226)
+
+```lean
+def DPTheory.Paper15.cosineSqPrior :
+ℝ → ℝ → ℝ
+:=
+fun γ t => 1 / γ * Real.cos (π * t / (2 * γ)) ^ 2
+```
+
+### `DPTheory.Paper15.cosineSqPriorDeriv` (`def`, L11230)
+
+```lean
+def DPTheory.Paper15.cosineSqPriorDeriv :
+ℝ → ℝ → ℝ
+:=
+fun γ t => -(π / γ ^ 2) * Real.cos (π * t / (2 * γ)) * Real.sin (π * t / (2 * γ))
+```
+
 ### `DPTheory.Paper15.riemannianTangentVec` (`def`, L11356)
 
 ```lean
@@ -607,6 +912,29 @@ def DPTheory.Paper15.riemannianTangentVec :
 fun {d s} _hs_le u uhat j =>
   if _h0 : ↑j = 0 then -DPTheory.Paper15.dot u (uhat - u) / √(1 - DPTheory.Paper15.normSq u)
   else if hlt : ↑j < s then (uhat - u) ⟨↑j - 1, ⋯⟩ else 0
+```
+
+### `DPTheory.Paper15.riemannianUHat` (`def`, L12025)
+
+```lean
+def DPTheory.Paper15.riemannianUHat :
+{d s : ℕ} → 2 ≤ s → s ≤ d → (Fin d → ℝ) → Fin (s - 1) → ℝ
+:=
+fun {d s} hs2 hsd vhat =>
+  have sgn := if 0 ≤ vhat ⟨0, ⋯⟩ then 1 else -1;
+  DPTheory.Paper15.clipL2 (1 / 2) fun k => sgn * vhat ⟨↑k + 1, ⋯⟩
+```
+
+### `DPTheory.Paper15.scoreAttackVal` (`def`, L12087)
+
+```lean
+def DPTheory.Paper15.scoreAttackVal :
+{d s : ℕ} → 2 ≤ s → s ≤ d → ℝ → (Fin (s - 1) → ℝ) → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
+:=
+fun {d s} hs2 hsd θ u x vhat =>
+  θ / (1 + θ) * DPTheory.Paper15.dot x (DPTheory.Paper15.riemannianSpike hsd u) *
+    DPTheory.Paper15.dot x
+      (DPTheory.Paper15.riemannianTangentVec hsd u (DPTheory.Paper15.riemannianUHat hs2 hsd vhat))
 ```
 
 ### `DPTheory.Paper15.cosineSqPrior1D` (`def`, L12135)
@@ -704,6 +1032,59 @@ fun {n d N} [NeZero N] net B θ ε X =>
     (DPTheory.Paper15.laplaceMech (DPTheory.Paper15.quarterNetDetectStat net B) (B / (↑n * ε)) X)
 ```
 
+### `DPTheory.Paper15.tournamentStat` (`def`, L14930)
+
+```lean
+def DPTheory.Paper15.tournamentStat :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
+:=
+fun {d} u w x =>
+  (DPTheory.Paper15.dot u x ^ 2 - DPTheory.Paper15.dot w x ^ 2) /
+    (2 * DPTheory.Paper15.sinAngle u w)
+```
+
+### `DPTheory.Paper15.tournamentPairAvg` (`def`, L15089)
+
+```lean
+def DPTheory.Paper15.tournamentPairAvg :
+{n d : ℕ} → ℝ → (Fin d → ℝ) → (Fin d → ℝ) → (Fin n → Fin d → ℝ) → ℝ
+:=
+fun {n d} B u w X =>
+  1 / ↑n * ∑ i, DPTheory.Paper15.clipScalar B (DPTheory.Paper15.tournamentStat u w (X i))
+```
+
+### `DPTheory.Paper15.tournamentScore` (`def`, L15094)
+
+```lean
+def DPTheory.Paper15.tournamentScore :
+{n d N : ℕ} →
+  ℝ →
+    (Fin N → Fin d → ℝ) →
+      (elig : Fin N → Finset (Fin N)) →
+        (∀ (a : Fin N), (elig a).Nonempty) → (Fin n → Fin d → ℝ) → Fin N → ℝ
+:=
+fun {n d N} B net elig helig X a =>
+  (elig a).inf' ⋯ fun b => DPTheory.Paper15.tournamentPairAvg B (net a) (net b) X
+```
+
+### `DPTheory.Paper15.risingFact` (`def`, L15601)
+
+```lean
+def DPTheory.Paper15.risingFact :
+ℝ → ℕ → ℝ
+:=
+fun a m => ∏ i ∈ Finset.range m, (a + ↑i)
+```
+
+### `DPTheory.Paper15.rademacherSign` (`def`, L16356)
+
+```lean
+def DPTheory.Paper15.rademacherSign :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
+```
+
 ### `DPTheory.Paper15.sparseRademacherVec` (`def`, L16593)
 
 ```lean
@@ -711,6 +1092,24 @@ def DPTheory.Paper15.sparseRademacherVec :
 {d : ℕ} → ℕ → Finset (Fin d) → (Fin d → Bool) → Fin d → ℝ
 :=
 fun {d} s S τ j => if j ∈ S then DPTheory.Paper15.rademacherSign (τ j) / √↑s else 0
+```
+
+### `DPTheory.Paper15.sparseRademacherOverlapMoment` (`def`, L16597)
+
+```lean
+def DPTheory.Paper15.sparseRademacherOverlapMoment :
+ℕ → ℕ → ℕ → ℝ
+:=
+fun d s m =>
+  have Supp := Finset.powersetCard s Finset.univ;
+  (↑(d.choose s) ^ 2)⁻¹ * (2 ^ d)⁻¹ * (2 ^ d)⁻¹ *
+    ∑ S ∈ Supp,
+      ∑ S' ∈ Supp,
+        ∑ τ,
+          ∑ τ',
+            DPTheory.Paper15.dot (DPTheory.Paper15.sparseRademacherVec s S τ)
+                (DPTheory.Paper15.sparseRademacherVec s S' τ') ^
+              (2 * m)
 ```
 
 ### `DPTheory.Paper15.sparseRademacherMixtureMeasure` (`def`, L16780)
@@ -746,6 +1145,24 @@ def DPTheory.Paper15.lowDegProj :
 :=
 fun {Ω} {ι} [MeasurableSpace Ω] [Fintype ι] deg D φ P₁ ω =>
   ∑ α with deg α ≤ D, (∫ (ω' : Ω), φ α ω' ∂P₁) * φ α ω
+```
+
+### `DPTheory.Paper15.basisE0` (`def`, L17407)
+
+```lean
+def DPTheory.Paper15.basisE0 :
+Fin 2 → ℝ
+:=
+fun j => if ↑j = 0 then 1 else 0
+```
+
+### `DPTheory.Paper15.basisE1` (`def`, L17410)
+
+```lean
+def DPTheory.Paper15.basisE1 :
+Fin 2 → ℝ
+:=
+fun j => if ↑j = 1 then 1 else 0
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (24)
@@ -2236,15 +2653,11 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
         DPTheory.HammingAdj ε
 ```
 
-## 5. Index of Remaining Public Declarations (319)
+## 5. Index of Remaining Public Declarations (277)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L298 | `def` | `DPTheory.Paper15.dot` |
-| L302 | `def` | `DPTheory.Paper15.normSq` |
-| L306 | `def` | `DPTheory.Paper15.l2Norm` |
 | L310 | `def` | `DPTheory.Paper15.l1Norm` |
-| L314 | `def` | `DPTheory.Paper15.supportCard` |
 | L327 | `theorem` | `DPTheory.Paper15.dot_comm` |
 | L331 | `theorem` | `DPTheory.Paper15.dot_self` |
 | L335 | `theorem` | `DPTheory.Paper15.normSq_nonneg` |
@@ -2265,13 +2678,8 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L405 | `theorem` | `DPTheory.Paper15.l2Norm_add_le` |
 | L413 | `theorem` | `DPTheory.Paper15.l2Norm_sub_le` |
 | L420 | `theorem` | `DPTheory.Paper15.l1Norm_le_sqrt_mul_l2Norm` |
-| L450 | `def` | `DPTheory.Paper15.outerProd` |
-| L454 | `def` | `DPTheory.Paper15.matTrace` |
-| L457 | `def` | `DPTheory.Paper15.frobInner` |
 | L460 | `def` | `DPTheory.Paper15.frobNormSq` |
 | L463 | `def` | `DPTheory.Paper15.frobNorm` |
-| L466 | `def` | `DPTheory.Paper15.matL1Norm` |
-| L469 | `def` | `DPTheory.Paper15.quadForm` |
 | L482 | `theorem` | `DPTheory.Paper15.quadForm_outerProd` |
 | L490 | `theorem` | `DPTheory.Paper15.frobNormSq_nonneg` |
 | L493 | `theorem` | `DPTheory.Paper15.frobNorm_nonneg` |
@@ -2279,8 +2687,6 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L499 | `theorem` | `DPTheory.Paper15.abs_frobInner_le_frobNorm_mul` |
 | L517 | `theorem` | `DPTheory.Paper15.frobNorm_add_le` |
 | L535 | `theorem` | `DPTheory.Paper15.outerProd_mem_Ks` |
-| L560 | `def` | `DPTheory.Paper15.sinSqAngle` |
-| L564 | `def` | `DPTheory.Paper15.sinAngle` |
 | L568 | `theorem` | `DPTheory.Paper15.sinSqAngle_nonneg` |
 | L575 | `theorem` | `DPTheory.Paper15.sinSqAngle_comm` |
 | L578 | `theorem` | `DPTheory.Paper15.sinAngle_comm` |
@@ -2291,14 +2697,11 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L617 | `theorem` | `DPTheory.Paper15.sinAngle_triangle` |
 | L639 | `theorem` | `DPTheory.Paper15.normSq_sub_eq_radial_add_sinSqAngle` |
 | L655 | `theorem` | `DPTheory.Paper15.sinAngle_normalize_le_l2Norm_sub` |
-| L668 | `def` | `DPTheory.Paper15.clipScalar` |
 | L672 | `theorem` | `DPTheory.Paper15.abs_clipScalar_le` |
 | L679 | `theorem` | `DPTheory.Paper15.clipScalar_eq_self` |
-| L684 | `def` | `DPTheory.Paper15.clipL2` |
 | L688 | `theorem` | `DPTheory.Paper15.l2Norm_clipL2_le` |
 | L703 | `theorem` | `DPTheory.Paper15.clipL2_eq_self` |
 | L718 | `theorem` | `DPTheory.Paper15.quadForm_clipL2_le` |
-| L763 | `def` | `DPTheory.Paper15.laplacePDFReal` |
 | L767 | `theorem` | `DPTheory.Paper15.laplacePDFReal_pos` |
 | L771 | `theorem` | `DPTheory.Paper15.measurable_laplacePDFReal` |
 | L776 | `theorem` | `DPTheory.Paper15.integral_Ioi_exp_neg_mul` |
@@ -2309,11 +2712,9 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L977 | `theorem` | `DPTheory.Paper15.laplaceMeasure_eq_map_add` |
 | L996 | `theorem` | `DPTheory.Paper15.laplaceMeasure_translated_abs_tail_eq` |
 | L1008 | `theorem` | `DPTheory.Paper15.measurable_laplaceMech` |
-| L1029 | `def` | `DPTheory.Paper15.l2LaplaceWeight` |
 | L1033 | `theorem` | `DPTheory.Paper15.measurable_l2Norm` |
 | L1038 | `theorem` | `DPTheory.Paper15.measurable_l2LaplaceWeight` |
 | L1043 | `theorem` | `DPTheory.Paper15.l2LaplaceWeight_pos` |
-| L1047 | `def` | `DPTheory.Paper15.l2LaplaceNormConst` |
 | L1052 | `theorem` | `DPTheory.Paper15.integrable_l2LaplaceWeight` |
 | L1118 | `theorem` | `DPTheory.Paper15.l2LaplaceNormConst_pos` |
 | L1162 | `theorem` | `DPTheory.Paper15.isProbabilityMeasure_l2BallLaplaceMeasure` |
@@ -2352,14 +2753,12 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L2752 | `theorem` | `DPTheory.Paper15.integral_Ioi_sq_mul_stdGaussPDF` |
 | L2781 | `theorem` | `DPTheory.Paper15.mills_ratio_lower_bound` |
 | L2844 | `theorem` | `DPTheory.Paper15.lemma_3_1_gauss_trunc` |
-| L3009 | `def` | `DPTheory.Paper15.truncB` |
 | L3013 | `theorem` | `DPTheory.Paper15.truncB_bounds` |
 | L3090 | `theorem` | `DPTheory.Paper15.truncB_H1_bias_lt` |
 | L3173 | `theorem` | `DPTheory.Paper15.psd_entry_sq_le_diag_mul` |
 | L3235 | `theorem` | `DPTheory.Paper15.inKs_outer_radius` |
 | L3277 | `theorem` | `DPTheory.Paper15.inKs_inner_ball` |
 | L3376 | `theorem` | `DPTheory.Paper15.truncObj_concave_and_lipschitz` |
-| L3485 | `def` | `DPTheory.Paper15.DetectSet` |
 | L3490 | `theorem` | `DPTheory.Paper15.detectSet_nonempty` |
 | L3511 | `theorem` | `DPTheory.Paper15.detectSet_isPSD` |
 | L3523 | `theorem` | `DPTheory.Paper15.truncDetectStat_sensitivity` |
@@ -2373,16 +2772,13 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L4126 | `theorem` | `DPTheory.Paper15.lemma_4_1_minkowski_tail` |
 | L4182 | `theorem` | `DPTheory.Paper15.lemma_4_1_minkowski_swapping` |
 | L4316 | `theorem` | `DPTheory.Paper15.gsppm_batch_weights_sum_lt_one` |
-| L4337 | `def` | `DPTheory.Paper15.powerIterate` |
 | L4341 | `theorem` | `DPTheory.Paper15.gsppm_powerIterate_sensitivity` |
 | L4386 | `theorem` | `DPTheory.Paper15.gsppm_zcdp_budget_lt_eps` |
-| L4414 | `def` | `DPTheory.Paper15.expPartitionSubset` |
 | L4419 | `theorem` | `DPTheory.Paper15.expPartitionSubset_pos` |
 | L4450 | `theorem` | `DPTheory.Paper15.expMechSubsetPMF_apply_mem` |
 | L4456 | `theorem` | `DPTheory.Paper15.expMechSubsetPMF_apply_notMem` |
 | L4461 | `theorem` | `DPTheory.Paper15.expMechSubsetPMF_mem_support_iff` |
 | L4473 | `theorem` | `DPTheory.Paper15.expMechSubsetPMF_probPureDP` |
-| L4526 | `def` | `DPTheory.Paper15.remainingIndices` |
 | L4530 | `theorem` | `DPTheory.Paper15.remainingIndices_nonempty` |
 | L4558 | `theorem` | `DPTheory.Paper15.peelNoReplPMF_support_injective` |
 | L4602 | `theorem` | `DPTheory.Paper15.peelNoReplPMF_support_card_eq` |
@@ -2411,9 +2807,7 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L5782 | `theorem` | `DPTheory.Paper15.open_window_exact_thresholds` |
 | L5844 | `theorem` | `DPTheory.Paper15.open_window_sum_ratio_peak` |
 | L5967 | `theorem` | `DPTheory.Paper15.disjoint_batch_hamming_split` |
-| L6086 | `def` | `DPTheory.Paper15.embedSelected` |
 | L6092 | `theorem` | `DPTheory.Paper15.measurable_embedSelected` |
-| L6102 | `def` | `DPTheory.Paper15.normalizeOrE0` |
 | L6107 | `theorem` | `DPTheory.Paper15.normalizeOrE0_isUnitVec` |
 | L6120 | `theorem` | `DPTheory.Paper15.measurable_normalizeOrE0` |
 | L6135 | `theorem` | `DPTheory.Paper15.measurable_extractLastVec` |
@@ -2428,14 +2822,11 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L6297 | `theorem` | `DPTheory.Paper15.measurable_gsppmApproxStepMeasure` |
 | L6343 | `theorem` | `DPTheory.Paper15.isProbabilityMeasure_gsppmPureStepMeasure` |
 | L6358 | `theorem` | `DPTheory.Paper15.measurable_gsppmPureStepMeasure` |
-| L6392 | `def` | `DPTheory.Paper15.gsppmScheduleK` |
 | L6400 | `theorem` | `DPTheory.Paper15.gsppmScheduleK_bounds` |
 | L6424 | `theorem` | `DPTheory.Paper15.instIsMarkovKernelGsppmStage` |
 | L6496 | `theorem` | `DPTheory.Paper15.instIsMarkovKernelPureGsppmStage` |
-| L6550 | `def` | `DPTheory.Paper15.densePowerIterate` |
 | L6556 | `theorem` | `DPTheory.Paper15.densePowerIterate_sensitivity` |
 | L6632 | `theorem` | `DPTheory.Paper15.denseWarmStartStep_probApproxDP` |
-| L6674 | `def` | `DPTheory.Paper15.hybridSelScore` |
 | L6680 | `theorem` | `DPTheory.Paper15.hybridSelScore_sensitivity` |
 | L6717 | `theorem` | `DPTheory.Paper15.hybridSelMeasure_probPureDP` |
 | L6729 | `theorem` | `DPTheory.Paper15.measurable_denseWarmStartStepMeasure` |
@@ -2462,31 +2853,23 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L8655 | `theorem` | `DPTheory.Paper15.measurable_gsppmInitMeasure_data` |
 | L8685 | `theorem` | `DPTheory.Paper15.measurable_gsppmApproxStepMeasure_joint` |
 | L9518 | `theorem` | `DPTheory.Paper15.gsppm_rate_budget_from_sample_bound` |
-| L9627 | `def` | `DPTheory.Paper15.gsppmFloorBatchSizes` |
 | L9635 | `theorem` | `DPTheory.Paper15.gsppm_floor_batch_partition_valid` |
 | L10209 | `theorem` | `DPTheory.Paper15.measurable_gsppmEstimator` |
 | L10314 | `theorem` | `DPTheory.Paper15.gsppmEstimator_ae_isUnitVec` |
-| L10372 | `def` | `DPTheory.Paper15.majorityBallSelectAux` |
-| L10383 | `def` | `DPTheory.Paper15.majorityBallSelect` |
 | L10390 | `theorem` | `DPTheory.Paper15.majorityBallSelectAux_spec` |
 | L10429 | `theorem` | `DPTheory.Paper15.measurable_majorityBallSelect` |
 | L10489 | `theorem` | `DPTheory.Paper15.rem_risk_conversion_boosted_10_alpha_sq` |
-| L10932 | `def` | `DPTheory.Paper15.riemannianSpike` |
 | L10941 | `theorem` | `DPTheory.Paper15.riemannianSpike_mem_sparseUnit` |
 | L11014 | `theorem` | `DPTheory.Paper15.clipL2_dist_le_of_mem` |
 | L11065 | `theorem` | `DPTheory.Paper15.riemannian_proj_sinAngle_bound` |
-| L11226 | `def` | `DPTheory.Paper15.cosineSqPrior` |
-| L11230 | `def` | `DPTheory.Paper15.cosineSqPriorDeriv` |
 | L11235 | `theorem` | `DPTheory.Paper15.cosineSqPrior_boundary_zero` |
 | L11243 | `theorem` | `DPTheory.Paper15.hasDerivAt_cosineSqPrior` |
 | L11258 | `theorem` | `DPTheory.Paper15.cosineSqPrior_integral_eq_one` |
 | L11288 | `theorem` | `DPTheory.Paper15.cosineSqPrior_fisher_info` |
 | L11363 | `theorem` | `DPTheory.Paper15.riemannianTangentVec_ortho_and_normSq` |
 | L11475 | `theorem` | `DPTheory.Paper15.approxDP_clipped_expectation_bound` |
-| L12025 | `def` | `DPTheory.Paper15.riemannianUHat` |
 | L12032 | `theorem` | `DPTheory.Paper15.measurable_riemannianUHat` |
 | L12049 | `theorem` | `DPTheory.Paper15.riemannianUHat_dist_le` |
-| L12087 | `def` | `DPTheory.Paper15.scoreAttackVal` |
 | L12094 | `theorem` | `DPTheory.Paper15.measurable_scoreAttackVal_joint` |
 | L12139 | `theorem` | `DPTheory.Paper15.isProbabilityMeasure_cosineSqPrior1D` |
 | L12171 | `theorem` | `DPTheory.Paper15.cosineSqPriorPi_ae_l2Norm_le` |
@@ -2509,15 +2892,11 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L14631 | `theorem` | `DPTheory.Paper15.bool_klDiv_bind_le_coupling_pureDP` |
 | L14922 | `def` | `DPTheory.Paper15.tournamentOrthoA` |
 | L14926 | `def` | `DPTheory.Paper15.tournamentOrthoB` |
-| L14930 | `def` | `DPTheory.Paper15.tournamentStat` |
 | L14934 | `theorem` | `DPTheory.Paper15.tournament_ortho_decomp` |
 | L15023 | `theorem` | `DPTheory.Paper15.tournament_eligible_nonempty` |
-| L15089 | `def` | `DPTheory.Paper15.tournamentPairAvg` |
-| L15094 | `def` | `DPTheory.Paper15.tournamentScore` |
 | L15101 | `theorem` | `DPTheory.Paper15.tournamentScore_sensitivity` |
 | L15299 | `theorem` | `DPTheory.Paper15.thm_3b_tournament_clipping_bias_integral` |
 | L15321 | `theorem` | `DPTheory.Paper15.thm_3b_tournament_utility_prob_bound` |
-| L15601 | `def` | `DPTheory.Paper15.risingFact` |
 | L15605 | `def` | `DPTheory.Paper15.fallingFact` |
 | L15609 | `theorem` | `DPTheory.Paper15.hypergeom_falling_factorial_le_poisson` |
 | L15650 | `theorem` | `DPTheory.Paper15.stirling_binomial_moment_bound` |
@@ -2542,11 +2921,9 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L16158 | `theorem` | `DPTheory.Paper15.fallingFact_eq_descFactorial` |
 | L16164 | `theorem` | `DPTheory.Paper15.hypergeom_overlap_fallingFact_moment` |
 | L16306 | `theorem` | `DPTheory.Paper15.hypergeom_overlap_moment_le` |
-| L16356 | `def` | `DPTheory.Paper15.rademacherSign` |
 | L16359 | `def` | `DPTheory.Paper15.oddDoubleFact` |
 | L16362 | `theorem` | `DPTheory.Paper15.oddDoubleFact_le_pow` |
 | L16369 | `theorem` | `DPTheory.Paper15.rademacher_subset_even_moment_le` |
-| L16597 | `def` | `DPTheory.Paper15.sparseRademacherOverlapMoment` |
 | L16605 | `theorem` | `DPTheory.Paper15.sparseRademacherOverlapMoment_le` |
 | L16701 | `theorem` | `DPTheory.Paper15.thm_3c_low_degree_connected_test` |
 | L16755 | `theorem` | `DPTheory.Paper15.thm_3c_low_degree_asymptotic_vanishing` |
@@ -2555,7 +2932,5 @@ theorem DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp :
 | L16920 | `theorem` | `DPTheory.Paper15.thm_3c_low_degree_polynomial_test_bound` |
 | L17283 | `theorem` | `DPTheory.Paper15.thm_3c_low_degree_polynomial_test_vanishing` |
 | L17342 | `theorem` | `DPTheory.Paper15.thm_3c_low_degree_mvPolynomial_bound` |
-| L17407 | `def` | `DPTheory.Paper15.basisE0` |
-| L17410 | `def` | `DPTheory.Paper15.basisE1` |
 | L17413 | `theorem` | `DPTheory.Paper15.basisE0_isSparseUnit` |
 | L17426 | `theorem` | `DPTheory.Paper15.basisE1_isUnit` |

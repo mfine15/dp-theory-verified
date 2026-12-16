@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `HG05_TurnstileQuarterPower.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 1 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 2 |
+| Headline Transitive Local Defs Included | 91 / 91 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 3 |
 | Negative-Control / Anti-Gaming Theorems | 3 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (41)
+## 1. Key Definitions & Transitive Headline Dependencies (97)
 
 ### `DPTheory.HG05.TurnstileEvent` (`inductive`, L86)
 
@@ -50,6 +51,19 @@ fun U T => Fin T → DPTheory.HG05.TurnstileEvent U
 inductive DPTheory.HG05.PresenceMode : Type
   | DPTheory.HG05.PresenceMode.threshold : DPTheory.HG05.PresenceMode
   | DPTheory.HG05.PresenceMode.nonzero : DPTheory.HG05.PresenceMode
+```
+
+### `DPTheory.HG05.TurnstileEvent.item?` (`def`, L104)
+
+```lean
+def DPTheory.HG05.TurnstileEvent.item? :
+{U : Type u_1} → DPTheory.HG05.TurnstileEvent U → Option U
+:=
+fun {U} x =>
+  match x with
+  | DPTheory.HG05.TurnstileEvent.insert u => some u
+  | DPTheory.HG05.TurnstileEvent.delete u => some u
+  | DPTheory.HG05.TurnstileEvent.noop => none
 ```
 
 ### `DPTheory.HG05.deltaEvent` (`def`, L110)
@@ -93,6 +107,28 @@ def DPTheory.HG05.prefixCount :
 {U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.HG05.TurnstileStream U T → ℕ → U → ℤ
 :=
 fun {U} [DecidableEq U] {T} x t u => ∑ s, if ↑s < t then DPTheory.HG05.deltaEvent u (x s) else 0
+```
+
+### `DPTheory.HG05.prefixActivity` (`def`, L171)
+
+```lean
+def DPTheory.HG05.prefixActivity :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.HG05.TurnstileStream U T → ℕ → U → ℕ
+:=
+fun {U} [DecidableEq U] {T} x t u => ∑ s, if ↑s < t ∧ (x s).item? = some u then 1 else 0
+```
+
+### `DPTheory.HG05.activeUniverse` (`def`, L267)
+
+```lean
+def DPTheory.HG05.activeUniverse :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → DPTheory.HG05.TurnstileStream U T → Finset U
+:=
+fun {U} [DecidableEq U] {T} x =>
+  Finset.univ.biUnion fun s =>
+    match (x s).item? with
+    | some u => {u}
+    | none => ∅
 ```
 
 ### `DPTheory.HG05.distinctCountInt` (`def`, L331)
@@ -197,6 +233,15 @@ fun {n T} z₁ z₂ =>
   z₁ = z₂ ∨ ∃ tStar, (∀ (t : Fin T), t ≠ tStar → z₁ t = z₂ t) ∧ #{i | z₁ tStar i ≠ z₂ tStar i} ≤ 2
 ```
 
+### `DPTheory.HG05.prefixProj` (`def`, L493)
+
+```lean
+def DPTheory.HG05.prefixProj :
+{T : ℕ} → (k : ℕ) → k ≤ T → (Fin T → ℝ) → Fin k → ℝ
+:=
+fun {T} k hk f i => f ⟨↑i, ⋯⟩
+```
+
 ### `DPTheory.HG05.IsOnline` (`def`, L503)
 
 ```lean
@@ -208,6 +253,137 @@ fun {X} {T} M =>
     (∀ (s : Fin T), ↑s < k → x s = y s) →
       MeasureTheory.Measure.map (DPTheory.HG05.prefixProj k hk) (M x) =
         MeasureTheory.Measure.map (DPTheory.HG05.prefixProj k hk) (M y)
+```
+
+### `DPTheory.HG05.HilbVec` (`abbrev`, L517)
+
+```lean
+abbrev DPTheory.HG05.HilbVec :
+ℕ → Type
+:=
+fun H => Fin H → ZMod (2 ^ H) → ℝ
+```
+
+### `DPTheory.HG05.ip` (`def`, L521)
+
+```lean
+def DPTheory.HG05.ip :
+(H : ℕ) → DPTheory.HG05.HilbVec H → DPTheory.HG05.HilbVec H → ℝ
+:=
+fun H x y => ∑ k, (∑ s, x k s * y k s) / (↑H * 2 ^ ↑k)
+```
+
+### `DPTheory.HG05.normSq` (`def`, L525)
+
+```lean
+def DPTheory.HG05.normSq :
+(H : ℕ) → DPTheory.HG05.HilbVec H → ℝ
+:=
+fun H x => DPTheory.HG05.ip H x x
+```
+
+### `DPTheory.HG05.hNorm` (`def`, L529)
+
+```lean
+def DPTheory.HG05.hNorm :
+(H : ℕ) → DPTheory.HG05.HilbVec H → ℝ
+:=
+fun H x => √(DPTheory.HG05.normSq H x)
+```
+
+### `DPTheory.HG05.projBall` (`def`, L656)
+
+```lean
+def DPTheory.HG05.projBall :
+(H : ℕ) → DPTheory.HG05.HilbVec H → DPTheory.HG05.HilbVec H
+:=
+fun H x => if DPTheory.HG05.normSq H x ≤ 1 then x else (1 / DPTheory.HG05.hNorm H x) • x
+```
+
+### `DPTheory.HG05.inCyclicInterval` (`def`, L753)
+
+```lean
+def DPTheory.HG05.inCyclicInterval :
+(H : ℕ) → Fin H → ZMod (2 ^ H) → ZMod (2 ^ H) → Bool
+:=
+fun H k s x => decide ((x - s).val < 2 ^ ↑k)
+```
+
+### `DPTheory.HG05.embedVec` (`def`, L757)
+
+```lean
+def DPTheory.HG05.embedVec :
+(H : ℕ) → ℤ → DPTheory.HG05.HilbVec H
+:=
+fun H c k s => if DPTheory.HG05.inCyclicInterval H k s ↑c = true then 1 else 0
+```
+
+### `DPTheory.HG05.shiftOp` (`def`, L761)
+
+```lean
+def DPTheory.HG05.shiftOp :
+(H : ℕ) → ℤ → DPTheory.HG05.HilbVec H → DPTheory.HG05.HilbVec H
+:=
+fun H z x k s => x k (s - ↑z)
+```
+
+### `DPTheory.HG05.targetLen` (`def`, L851)
+
+```lean
+def DPTheory.HG05.targetLen :
+ℕ → ℕ → DPTheory.HG05.PresenceMode → ℕ
+:=
+fun T H mode =>
+  match mode with
+  | DPTheory.HG05.PresenceMode.threshold => T
+  | DPTheory.HG05.PresenceMode.nonzero => 2 ^ H - 1
+```
+
+### `DPTheory.HG05.inTarget` (`def`, L859)
+
+```lean
+def DPTheory.HG05.inTarget :
+ℕ → (H : ℕ) → DPTheory.HG05.PresenceMode → ZMod (2 ^ H) → Bool
+:=
+fun T H mode x => decide ((x - 1).val < DPTheory.HG05.targetLen T H mode)
+```
+
+### `DPTheory.HG05.intervalInTarget` (`def`, L955)
+
+```lean
+def DPTheory.HG05.intervalInTarget :
+ℕ → (H : ℕ) → DPTheory.HG05.PresenceMode → ℕ → ZMod (2 ^ H) → Bool
+:=
+fun T H mode len s => decide (∀ (a : Fin len), DPTheory.HG05.inTarget T H mode (s + ↑↑a) = true)
+```
+
+### `DPTheory.HG05.cellStart` (`def`, L959)
+
+```lean
+def DPTheory.HG05.cellStart :
+(H : ℕ) → ℕ → ZMod (2 ^ H) → ZMod (2 ^ H) → ZMod (2 ^ H)
+:=
+fun H k o x => o + ↑((x - o).val / 2 ^ k * 2 ^ k)
+```
+
+### `DPTheory.HG05.isSelectedCell` (`def`, L964)
+
+```lean
+def DPTheory.HG05.isSelectedCell :
+ℕ → (H : ℕ) → DPTheory.HG05.PresenceMode → ZMod (2 ^ H) → Fin H → ZMod (2 ^ H) → Bool
+:=
+fun T H mode o k s =>
+  decide (2 ^ ↑k ∣ (s - o).val) && DPTheory.HG05.intervalInTarget T H mode (2 ^ ↑k) s &&
+    !DPTheory.HG05.intervalInTarget T H mode (2 ^ (↑k + 1)) (DPTheory.HG05.cellStart H (↑k + 1) o s)
+```
+
+### `DPTheory.HG05.selProb` (`def`, L1473)
+
+```lean
+def DPTheory.HG05.selProb :
+ℕ → (H : ℕ) → DPTheory.HG05.PresenceMode → Fin H → ZMod (2 ^ H) → ℝ
+:=
+fun T H mode k s => ↑(#{o | DPTheory.HG05.isSelectedCell T H mode o k s = true}) / 2 ^ H
 ```
 
 ### `DPTheory.HG05.readoutVec` (`def`, L1528)
@@ -228,6 +404,15 @@ def DPTheory.HG05.PMFRatioBounded :
 fun {Ω} P Q lam =>
   ∀ (x : Ω),
     ENNReal.ofReal (Real.exp (-lam)) * Q x ≤ P x ∧ P x ≤ ENNReal.ofReal (Real.exp lam) * Q x
+```
+
+### `DPTheory.HG05.censorInt` (`def`, L1819)
+
+```lean
+def DPTheory.HG05.censorInt :
+ℝ → ℤ → Option ℤ
+:=
+fun τ y => if |↑y| < τ then none else some y
 ```
 
 ### `DPTheory.HG05.censoredDiscLapPMF` (`def`, L1823)
@@ -275,6 +460,43 @@ def DPTheory.HG05.adaptivePMF :
 fun step x => Nat.brecOn x (DPTheory.HG05.adaptivePMF._f step)
 ```
 
+### `DPTheory.HG05.totalCharge` (`def`, L2499)
+
+```lean
+def DPTheory.HG05.totalCharge :
+((k : ℕ) → (Fin k → Option ℤ) → Bool) → (m : ℕ) → (Fin m → Option ℤ) → ℕ
+:=
+fun mark m ω =>
+  ∑ k, if (mark (↑k) (DPTheory.HG05.transcriptPrefix ↑k ⋯ ω) && !(ω k).isNone) = true then 1 else 0
+```
+
+### `DPTheory.HG05.treeDepth` (`def`, L2794)
+
+```lean
+def DPTheory.HG05.treeDepth :
+ℕ → ℕ
+:=
+fun T => Nat.clog 2 T + 1
+```
+
+### `DPTheory.HG05.embedDim` (`def`, L2797)
+
+```lean
+def DPTheory.HG05.embedDim :
+ℕ → ℕ
+:=
+fun T => Nat.clog 2 (2 * T + 1)
+```
+
+### `DPTheory.HG05.embedB` (`def`, L2800)
+
+```lean
+def DPTheory.HG05.embedB :
+ℕ → ℕ
+:=
+fun T => 2 * DPTheory.HG05.embedDim T
+```
+
 ### `DPTheory.HG05.blockLen` (`def`, L2826)
 
 ```lean
@@ -284,11 +506,37 @@ def DPTheory.HG05.blockLen :
 fun D idx => 2 ^ (D - 1 - ↑idx)
 ```
 
+### `DPTheory.HG05.blockStart` (`def`, L2844)
+
+```lean
+def DPTheory.HG05.blockStart :
+(D : ℕ) → Fin D → ℕ → ℕ
+:=
+fun D idx t => t / DPTheory.HG05.blockLen D idx * DPTheory.HG05.blockLen D idx
+```
+
+### `DPTheory.HG05.parentBlockStart` (`def`, L2888)
+
+```lean
+def DPTheory.HG05.parentBlockStart :
+(D : ℕ) → Fin D → ℕ → ℕ
+:=
+fun D idx t => if h : 0 < ↑idx then DPTheory.HG05.blockStart D ⟨↑idx - 1, ⋯⟩ t else 0
+```
+
+### `DPTheory.HG05.levelOfSubstep` (`def`, L2970)
+
+```lean
+def DPTheory.HG05.levelOfSubstep :
+(D : ℕ) → 1 ≤ D → ℕ → Fin D
+:=
+fun D hD r => if h : r < D then ⟨D - 1 - r, ⋯⟩ else ⟨0, ⋯⟩
+```
+
 ### `DPTheory.HG05.LearnerState` (`structure`, L2978)
 
 ```lean
-structure DPTheory.HG05.LearnerState : ℕ → ℕ → ℕ → Type
-  -- kernel-elaborated fields:
+structure DPTheory.HG05.LearnerState : ℕ → ℕ → ℕ → Type where
   .counts : {H n D : ℕ} → DPTheory.HG05.LearnerState H n D → Fin n → ℤ
   .pred : {H n D : ℕ} → DPTheory.HG05.LearnerState H n D → Fin D → Fin n → DPTheory.HG05.HilbVec H
   .counter : {H n D : ℕ} → DPTheory.HG05.LearnerState H n D → Fin D → ℕ
@@ -303,6 +551,22 @@ def DPTheory.HG05.initLearnerState :
 fun H n D => { counts := fun x => 0, pred := fun x x_1 => 0, counter := fun x => 0 }
 ```
 
+### `DPTheory.HG05.advanceTimeState` (`def`, L2990)
+
+```lean
+def DPTheory.HG05.advanceTimeState :
+{T H n D : ℕ} →
+  DPTheory.HG05.FixedStream n T →
+    Fin T → DPTheory.HG05.LearnerState H n D → DPTheory.HG05.LearnerState H n D
+:=
+fun {T H n D} z t st =>
+  { counts := fun i => st.counts i + z t i,
+    pred := fun idx i =>
+      DPTheory.HG05.shiftOp H (z t i)
+        (if ↑t % DPTheory.HG05.blockLen D idx = 0 then 0 else st.pred idx i),
+    counter := fun idx => if ↑t % DPTheory.HG05.blockLen D idx = 0 then 0 else st.counter idx }
+```
+
 ### `DPTheory.HG05.parentVec` (`def`, L2999)
 
 ```lean
@@ -311,6 +575,72 @@ def DPTheory.HG05.parentVec :
 :=
 fun {H n D} st idx i =>
   if h : 0 < ↑idx then st.pred ⟨↑idx - 1, ⋯⟩ i else DPTheory.HG05.embedVec H (st.counts i)
+```
+
+### `DPTheory.HG05.levelDiscrepancy` (`def`, L3003)
+
+```lean
+def DPTheory.HG05.levelDiscrepancy :
+{H n D : ℕ} → DPTheory.HG05.HilbVec H → DPTheory.HG05.LearnerState H n D → Fin D → ℝ
+:=
+fun {H n D} v st idx => ∑ i, DPTheory.HG05.ip H v (DPTheory.HG05.parentVec st idx i - st.pred idx i)
+```
+
+### `DPTheory.HG05.applyEmission` (`def`, L3008)
+
+```lean
+def DPTheory.HG05.applyEmission :
+{H n D : ℕ} →
+  DPTheory.HG05.HilbVec H →
+    ℝ → Fin D → Option ℤ → DPTheory.HG05.LearnerState H n D → DPTheory.HG05.LearnerState H n D
+:=
+fun {H n D} v η idx o st =>
+  match o with
+  | none => st
+  | some y =>
+    have sgn := if 0 ≤ y then 1 else -1;
+    { counts := st.counts,
+      pred := fun idx' i =>
+        if ↑idx ≤ ↑idx' then DPTheory.HG05.projBall H (st.pred idx' i + (sgn * η) • v)
+        else st.pred idx' i,
+      counter := fun idx' => if idx' = idx then st.counter idx' + 1 else st.counter idx' }
+```
+
+### `DPTheory.HG05.replayStateAfter` (`def`, L3024)
+
+```lean
+def DPTheory.HG05.replayStateAfter :
+{T H n D : ℕ} →
+  1 ≤ D →
+    DPTheory.HG05.FixedStream n T →
+      DPTheory.HG05.HilbVec H → ℝ → (k : ℕ) → (Fin k → Option ℤ) → DPTheory.HG05.LearnerState H n D
+:=
+fun {T H n D} hD z v η x x_1 =>
+  Nat.brecOn (motive := fun x => (Fin x → Option ℤ) → DPTheory.HG05.LearnerState H n D) x
+    (DPTheory.HG05.replayStateAfter._f hD z v η) x_1
+```
+
+### `DPTheory.HG05.stateBeforeStep` (`def`, L3037)
+
+```lean
+def DPTheory.HG05.stateBeforeStep :
+{T H n D : ℕ} →
+  1 ≤ D →
+    DPTheory.HG05.FixedStream n T →
+      DPTheory.HG05.HilbVec H → ℝ → (k : ℕ) → (Fin k → Option ℤ) → DPTheory.HG05.LearnerState H n D
+:=
+fun {T H n D} hD z v η k hist =>
+  have stPrev := DPTheory.HG05.replayStateAfter hD z v η k hist;
+  if h : k % D = 0 ∧ k / D < T then DPTheory.HG05.advanceTimeState z ⟨k / D, ⋯⟩ stPrev else stPrev
+```
+
+### `DPTheory.HG05.levelPotential` (`def`, L3497)
+
+```lean
+def DPTheory.HG05.levelPotential :
+{H n D : ℕ} → DPTheory.HG05.LearnerState H n D → Fin D → ℝ
+:=
+fun {H n D} st idx => ∑ i, DPTheory.HG05.normSq H (DPTheory.HG05.parentVec st idx i - st.pred idx i)
 ```
 
 ### `DPTheory.HG05.isGoodEmission` (`def`, L3505)
@@ -323,6 +653,18 @@ fun d A h x =>
   match x with
   | none => |d| ≤ A + 2 * (h + 1)
   | some y => |↑y - d| ≤ h + 1 ∧ A + h + 1 ≤ |↑y|
+```
+
+### `DPTheory.HG05.emissionVal` (`def`, L3554)
+
+```lean
+def DPTheory.HG05.emissionVal :
+Option ℤ → ℝ
+:=
+fun x =>
+  match x with
+  | none => 0
+  | some y => ↑y
 ```
 
 ### `DPTheory.HG05.learnerStepPMF` (`def`, L4027)
@@ -359,6 +701,24 @@ fun {T H n D} hD v η M α hα τ z =>
   DPTheory.HG05.adaptivePMF (DPTheory.HG05.learnerStepPMF hD v η M α hα τ z) (T * D)
 ```
 
+### `DPTheory.HG05.clipReal` (`def`, L4044)
+
+```lean
+def DPTheory.HG05.clipReal :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun lo hi x => max lo (min hi x)
+```
+
+### `DPTheory.HG05.fixedDecodeOutput` (`def`, L4066)
+
+```lean
+def DPTheory.HG05.fixedDecodeOutput :
+(T : ℕ) → ℕ → (D : ℕ) → (Fin (T * D) → Option ℤ) → Fin T → ℝ
+:=
+fun T n D ω t => DPTheory.HG05.clipReal 0 (↑n) (∑ r, DPTheory.HG05.emissionVal (ω ⟨↑t * D + ↑r, ⋯⟩))
+```
+
 ### `DPTheory.HG05.fixedLearnerMech` (`def`, L4076)
 
 ```lean
@@ -389,6 +749,58 @@ fun {U} [DecidableEq U] {T} w mode x t =>
     else 0
 ```
 
+### `DPTheory.HG05.isCrossingTime` (`def`, L4507)
+
+```lean
+def DPTheory.HG05.isCrossingTime :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → ℕ → DPTheory.HG05.TurnstileStream U T → Fin T → Bool
+:=
+fun {U} [DecidableEq U] {T} w x s =>
+  match (x s).item? with
+  | none => false
+  | some u => decide (DPTheory.HG05.prefixActivity x (↑s + 1) u = w)
+```
+
+### `DPTheory.HG05.slotIndexOfTime` (`def`, L4610)
+
+```lean
+def DPTheory.HG05.slotIndexOfTime :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → ℕ → DPTheory.HG05.TurnstileStream U T → Fin T → ℕ
+:=
+fun {U} [DecidableEq U] {T} w x s => #{r | ↑r < ↑s ∧ DPTheory.HG05.isCrossingTime w x r = true}
+```
+
+### `DPTheory.HG05.itemSlot?` (`def`, L4650)
+
+```lean
+def DPTheory.HG05.itemSlot? :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T : ℕ} → (w : ℕ) → 1 ≤ w → DPTheory.HG05.TurnstileStream U T → U → Option (Fin (T / w))
+:=
+fun {U} [DecidableEq U] {T} w hw x u =>
+  if h : ∃ s, (x s).item? = some u ∧ DPTheory.HG05.prefixActivity x (↑s + 1) u = w then
+    let s := Classical.choose h;
+    have hs := ⋯;
+    some ⟨DPTheory.HG05.slotIndexOfTime w x s, ⋯⟩
+  else none
+```
+
+### `DPTheory.HG05.namedJump` (`def`, L4777)
+
+```lean
+def DPTheory.HG05.namedJump :
+{U : Type u_1} → [DecidableEq U] → {T : ℕ} → ℕ → DPTheory.HG05.TurnstileStream U T → U → Fin T → ℤ
+:=
+fun {U} [DecidableEq U] {T} w x u s =>
+  if (x s).item? = some u then
+    if DPTheory.HG05.prefixActivity x (↑s + 1) u < w then 0
+    else
+      if DPTheory.HG05.prefixActivity x (↑s + 1) u = w then DPTheory.HG05.prefixCount x (↑s + 1) u
+      else DPTheory.HG05.deltaEvent u (x s)
+  else 0
+```
+
 ### `DPTheory.HG05.heavyStream` (`def`, L4842)
 
 ```lean
@@ -405,6 +817,114 @@ fun {U} [DecidableEq U] {T} w hw x t i =>
     if DPTheory.HG05.itemSlot? w hw x u = some i then DPTheory.HG05.namedJump w x u t else 0
 ```
 
+### `DPTheory.HG05.lightNodeVal` (`def`, L5047)
+
+```lean
+def DPTheory.HG05.lightNodeVal :
+{U : Type u_1} →
+  [DecidableEq U] →
+    {T D : ℕ} →
+      ℕ → DPTheory.HG05.PresenceMode → DPTheory.HG05.TurnstileStream U T → Fin T → Fin D → ℤ
+:=
+fun {U} [DecidableEq U] {T D} w mode x t k =>
+  if 2 ^ ↑k ∣ ↑t + 1 then
+    DPTheory.HG05.lightCountInt w mode x (↑t + 1) -
+      DPTheory.HG05.lightCountInt w mode x (↑t + 1 - 2 ^ ↑k)
+  else 0
+```
+
+### `DPTheory.HG05.dyadicDecompAux` (`def`, L5081)
+
+```lean
+def DPTheory.HG05.dyadicDecompAux :
+ℕ → ℕ → ℕ → List (ℕ × ℕ)
+:=
+fun target x x_1 =>
+  Nat.brecOn (motive := fun x => ℕ → List (ℕ × ℕ)) x (DPTheory.HG05.dyadicDecompAux._f target) x_1
+```
+
+### `DPTheory.HG05.lightPrefixNodes` (`def`, L5133)
+
+```lean
+def DPTheory.HG05.lightPrefixNodes :
+{T D : ℕ} → 1 ≤ D → T ≤ 2 ^ (D - 1) → Fin T → List (Fin T × Fin D)
+:=
+fun {T D} hD hTD t =>
+  List.pmap (fun p hp => (⟨p.1 - 1, ⋯⟩, ⟨p.2, ⋯⟩)) (DPTheory.HG05.dyadicDecompAux (↑t + 1) D 0) ⋯
+```
+
+### `DPTheory.HG05.calA` (`def`, L6241)
+
+```lean
+def DPTheory.HG05.calA :
+ℝ → ℝ → ℝ
+:=
+fun ε δ => 2 * Real.log (1 / δ) / ε
+```
+
+### `DPTheory.HG05.calLam` (`def`, L6245)
+
+```lean
+def DPTheory.HG05.calLam :
+ℝ → ℝ → ℕ → ℝ
+:=
+fun ε δ K => min (1 / (16 * DPTheory.HG05.calA ε δ)) √(ε / (128 * DPTheory.HG05.calA ε δ * ↑K))
+```
+
+### `DPTheory.HG05.calL` (`def`, L6249)
+
+```lean
+def DPTheory.HG05.calL :
+ℕ → ℝ → ℝ
+:=
+fun T β => Real.log (2 * ↑T * ↑(DPTheory.HG05.treeDepth T) / β)
+```
+
+### `DPTheory.HG05.calH` (`def`, L6253)
+
+```lean
+def DPTheory.HG05.calH :
+ℕ → ℝ → ℝ → ℝ
+:=
+fun T lam β => 8 * ↑(DPTheory.HG05.embedB T) * DPTheory.HG05.calL T β / lam + 1
+```
+
+### `DPTheory.HG05.calH0` (`def`, L6257)
+
+```lean
+def DPTheory.HG05.calH0 :
+ℕ → ℝ → ℝ → ℝ
+:=
+fun T lam β => 4 * DPTheory.HG05.calL T β / lam + 1
+```
+
+### `DPTheory.HG05.fixedM` (`def`, L6261)
+
+```lean
+def DPTheory.HG05.fixedM :
+ℕ → ℝ → ℕ
+:=
+fun n ε => ⌈↑n * ε⌉₊ + 1
+```
+
+### `DPTheory.HG05.fixedA` (`def`, L6265)
+
+```lean
+def DPTheory.HG05.fixedA :
+ℕ → ℕ → ℝ → ℝ
+:=
+fun T n ε => ↑(DPTheory.HG05.embedB T) * √(↑n / ε)
+```
+
+### `DPTheory.HG05.fixedK` (`def`, L6273)
+
+```lean
+def DPTheory.HG05.fixedK :
+ℕ → ℕ → ℝ → ℕ
+:=
+fun T n ε => 2 * DPTheory.HG05.fixedM n ε * DPTheory.HG05.treeDepth T
+```
+
 ### `DPTheory.HG05.fixedErrorBound` (`def`, L6277)
 
 ```lean
@@ -415,6 +935,43 @@ fun T n ε δ β =>
   ↑(DPTheory.HG05.treeDepth T) *
     (DPTheory.HG05.fixedA T n ε +
       2 * (DPTheory.HG05.calH T (DPTheory.HG05.calLam ε δ (DPTheory.HG05.fixedK T n ε)) β + 1))
+```
+
+### `DPTheory.HG05.arbW` (`def`, L6282)
+
+```lean
+def DPTheory.HG05.arbW :
+ℕ → ℝ → ℕ
+:=
+fun T ε => ⌈√(↑T * ε)⌉₊
+```
+
+### `DPTheory.HG05.arbN` (`def`, L6286)
+
+```lean
+def DPTheory.HG05.arbN :
+ℕ → ℝ → ℕ
+:=
+fun T ε => T / DPTheory.HG05.arbW T ε
+```
+
+### `DPTheory.HG05.arbM` (`def`, L6290)
+
+```lean
+def DPTheory.HG05.arbM :
+ℕ → ℝ → ℕ
+:=
+fun T ε => DPTheory.HG05.fixedM (DPTheory.HG05.arbN T ε) ε
+```
+
+### `DPTheory.HG05.arbK` (`def`, L6294)
+
+```lean
+def DPTheory.HG05.arbK :
+ℕ → ℝ → ℕ
+:=
+fun T ε =>
+  DPTheory.HG05.treeDepth T * (8 * DPTheory.HG05.arbM T ε + 2 * (DPTheory.HG05.arbW T ε + 1))
 ```
 
 ### `DPTheory.HG05.arbErrorBound` (`def`, L6298)
@@ -453,6 +1010,15 @@ fun {U} [DecidableEq U] {T D} hD w mode α0 hα0 x k _hist =>
       DPTheory.HG05.someDiscLapPMF α0 hα0 (DPTheory.HG05.lightNodeVal w mode x t j)
     else PMF.pure none
   else PMF.pure none
+```
+
+### `DPTheory.HG05.dropPrefix` (`def`, L6710)
+
+```lean
+def DPTheory.HG05.dropPrefix :
+{Ω : Type u_1} → (m k : ℕ) → m ≤ k → (Fin k → Ω) → Fin (k - m) → Ω
+:=
+fun {Ω} m k h hist i => hist ⟨m + ↑i, ⋯⟩
 ```
 
 ### `DPTheory.HG05.combinedStepPMF` (`def`, L6714)
@@ -509,6 +1075,20 @@ def DPTheory.HG05.arbTranscriptPMF :
 fun {U} [DecidableEq U] {T H D} hD w hw mode v η M α0 hα0 α hα τ x =>
   DPTheory.HG05.adaptivePMF (DPTheory.HG05.combinedStepPMF hD w hw mode v η M α0 hα0 α hα τ x)
     (T * D + T * D)
+```
+
+### `DPTheory.HG05.arbDecodeOutput` (`def`, L6847)
+
+```lean
+def DPTheory.HG05.arbDecodeOutput :
+{T D : ℕ} → 1 ≤ D → T ≤ 2 ^ (D - 1) → (Fin (T * D + T * D) → Option ℤ) → Fin T → ℝ
+:=
+fun {T D} hD hTD ω t =>
+  have lightEst :=
+    (List.map (fun p => DPTheory.HG05.emissionVal (ω ⟨↑p.1 * D + ↑p.2, ⋯⟩))
+        (DPTheory.HG05.lightPrefixNodes hD hTD t)).sum;
+  have heavyEst := ∑ r, DPTheory.HG05.emissionVal (ω ⟨T * D + (↑t * D + ↑r), ⋯⟩);
+  DPTheory.HG05.clipReal 0 (↑T) (lightEst + heavyEst)
 ```
 
 ### `DPTheory.HG05.arbMech` (`def`, L6864)
@@ -1096,7 +1676,7 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
       DPTheory.HG05.distinctCount DPTheory.HG05.PresenceMode.threshold x 2
 ```
 
-## 5. Index of Remaining Public Declarations (249)
+## 5. Index of Remaining Public Declarations (193)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -1107,7 +1687,6 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L102 | `def` | `DPTheory.HG05.instDecidableEqPresenceMode` |
 | L102 | `def` | `DPTheory.HG05.instReprPresenceMode` |
 | L102 | `def` | `DPTheory.HG05.instReprPresenceMode.repr` |
-| L104 | `def` | `DPTheory.HG05.TurnstileEvent.item?` |
 | L116 | `theorem` | `DPTheory.HG05.deltaEvent_eq_zero_of_item_ne` |
 | L127 | `theorem` | `DPTheory.HG05.abs_deltaEvent_le_one` |
 | L144 | `theorem` | `DPTheory.HG05.presenceInt_zero` |
@@ -1116,7 +1695,6 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L155 | `theorem` | `DPTheory.HG05.presenceInt_le_one` |
 | L158 | `theorem` | `DPTheory.HG05.presence_nonneg` |
 | L162 | `theorem` | `DPTheory.HG05.presence_le_one` |
-| L171 | `def` | `DPTheory.HG05.prefixActivity` |
 | L176 | `theorem` | `DPTheory.HG05.prefixCount_zero` |
 | L181 | `theorem` | `DPTheory.HG05.prefixActivity_zero` |
 | L186 | `theorem` | `DPTheory.HG05.prefixCount_succ` |
@@ -1125,7 +1703,6 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L240 | `theorem` | `DPTheory.HG05.abs_prefixCount_le_activity` |
 | L253 | `theorem` | `DPTheory.HG05.prefixActivity_le_min` |
 | L262 | `theorem` | `DPTheory.HG05.abs_prefixCount_le_T` |
-| L267 | `def` | `DPTheory.HG05.activeUniverse` |
 | L275 | `theorem` | `DPTheory.HG05.mem_activeUniverse_iff` |
 | L290 | `theorem` | `DPTheory.HG05.prefixCount_eq_zero_of_not_mem_activeUniverse` |
 | L301 | `theorem` | `DPTheory.HG05.prefixActivity_eq_zero_of_not_mem_activeUniverse` |
@@ -1138,12 +1715,7 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L443 | `theorem` | `DPTheory.HG05.fixedPrefixCount_zero` |
 | L448 | `theorem` | `DPTheory.HG05.fixedPrefixCount_succ` |
 | L483 | `theorem` | `DPTheory.HG05.fixedSlotReplaceAdj_symm` |
-| L493 | `def` | `DPTheory.HG05.prefixProj` |
 | L497 | `theorem` | `DPTheory.HG05.measurable_prefixProj` |
-| L517 | `abbrev` | `DPTheory.HG05.HilbVec` |
-| L521 | `def` | `DPTheory.HG05.ip` |
-| L525 | `def` | `DPTheory.HG05.normSq` |
-| L529 | `def` | `DPTheory.HG05.hNorm` |
 | L533 | `theorem` | `DPTheory.HG05.ip_comm` |
 | L539 | `theorem` | `DPTheory.HG05.ip_zero_left` |
 | L542 | `theorem` | `DPTheory.HG05.ip_zero_right` |
@@ -1164,16 +1736,12 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L615 | `theorem` | `DPTheory.HG05.hNorm_sq` |
 | L618 | `theorem` | `DPTheory.HG05.ip_sq_le_normSq_mul` |
 | L648 | `theorem` | `DPTheory.HG05.abs_ip_le_hNorm_mul` |
-| L656 | `def` | `DPTheory.HG05.projBall` |
 | L660 | `theorem` | `DPTheory.HG05.normSq_projBall_le_one` |
 | L669 | `theorem` | `DPTheory.HG05.projBall_eq_self_of_normSq_le_one` |
 | L673 | `theorem` | `DPTheory.HG05.projBall_variational` |
 | L706 | `theorem` | `DPTheory.HG05.projBall_nonexpansive` |
 | L733 | `theorem` | `DPTheory.HG05.projBall_step_nonexpansive` |
 | L740 | `theorem` | `DPTheory.HG05.projBall_progress_le` |
-| L753 | `def` | `DPTheory.HG05.inCyclicInterval` |
-| L757 | `def` | `DPTheory.HG05.embedVec` |
-| L761 | `def` | `DPTheory.HG05.shiftOp` |
 | L765 | `theorem` | `DPTheory.HG05.shiftOp_zero` |
 | L769 | `theorem` | `DPTheory.HG05.shiftOp_zero_vec` |
 | L773 | `theorem` | `DPTheory.HG05.shiftOp_sub` |
@@ -1181,20 +1749,14 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L786 | `theorem` | `DPTheory.HG05.ip_shiftOp` |
 | L794 | `theorem` | `DPTheory.HG05.normSq_shiftOp` |
 | L799 | `theorem` | `DPTheory.HG05.normSq_embedVec` |
-| L851 | `def` | `DPTheory.HG05.targetLen` |
-| L859 | `def` | `DPTheory.HG05.inTarget` |
 | L872 | `theorem` | `DPTheory.HG05.inTarget_zero_false` |
 | L881 | `theorem` | `DPTheory.HG05.inTarget_eq_presence` |
-| L955 | `def` | `DPTheory.HG05.intervalInTarget` |
-| L959 | `def` | `DPTheory.HG05.cellStart` |
-| L964 | `def` | `DPTheory.HG05.isSelectedCell` |
 | L972 | `theorem` | `DPTheory.HG05.cellStart_eq_self_of_dvd` |
 | L979 | `theorem` | `DPTheory.HG05.mem_cyclicInterval_iff_cellStart` |
 | L1027 | `theorem` | `DPTheory.HG05.cellStart_parent_eq` |
 | L1045 | `theorem` | `DPTheory.HG05.sum_isSelectedCell_covering` |
 | L1164 | `theorem` | `DPTheory.HG05.card_aligned_origins` |
 | L1211 | `theorem` | `DPTheory.HG05.card_selected_cells_le_two` |
-| L1473 | `def` | `DPTheory.HG05.selProb` |
 | L1478 | `theorem` | `DPTheory.HG05.selProb_nonneg` |
 | L1482 | `theorem` | `DPTheory.HG05.selProb_le_inv_pow` |
 | L1502 | `theorem` | `DPTheory.HG05.sum_selProb_le_two` |
@@ -1212,7 +1774,6 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L1756 | `theorem` | `DPTheory.HG05.abs_floor_sub_floor_le` |
 | L1783 | `theorem` | `DPTheory.HG05.pmfRatioBounded_refl` |
 | L1795 | `theorem` | `DPTheory.HG05.pmfRatioBounded_symm` |
-| L1819 | `def` | `DPTheory.HG05.censorInt` |
 | L1831 | `theorem` | `DPTheory.HG05.discLapPMF_shift_ratio_le` |
 | L1869 | `theorem` | `DPTheory.HG05.discLap_map_ratioBounded` |
 | L1915 | `theorem` | `DPTheory.HG05.censoredDiscLapPMF_ratioBounded` |
@@ -1229,12 +1790,8 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L2366 | `theorem` | `DPTheory.HG05.adaptivePMF_map_prefix` |
 | L2391 | `theorem` | `DPTheory.HG05.adaptivePMF_prefix_eq` |
 | L2407 | `theorem` | `DPTheory.HG05.adaptivePMF_union_bound` |
-| L2499 | `def` | `DPTheory.HG05.totalCharge` |
 | L2504 | `theorem` | `DPTheory.HG05.totalCharge_snoc` |
 | L2524 | `theorem` | `DPTheory.HG05.adaptivePMF_support_iff` |
-| L2794 | `def` | `DPTheory.HG05.treeDepth` |
-| L2797 | `def` | `DPTheory.HG05.embedDim` |
-| L2800 | `def` | `DPTheory.HG05.embedB` |
 | L2803 | `theorem` | `DPTheory.HG05.one_le_treeDepth` |
 | L2806 | `theorem` | `DPTheory.HG05.le_pow_treeDepth_sub_one` |
 | L2810 | `theorem` | `DPTheory.HG05.two_mul_add_one_le_pow_embedDim` |
@@ -1243,23 +1800,15 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L2830 | `theorem` | `DPTheory.HG05.blockLen_pos` |
 | L2833 | `theorem` | `DPTheory.HG05.blockLen_last` |
 | L2838 | `theorem` | `DPTheory.HG05.blockLen_parent` |
-| L2844 | `def` | `DPTheory.HG05.blockStart` |
 | L2848 | `theorem` | `DPTheory.HG05.blockStart_le` |
 | L2851 | `theorem` | `DPTheory.HG05.lt_blockStart_add` |
 | L2860 | `theorem` | `DPTheory.HG05.blockStart_eq_self_iff` |
 | L2867 | `theorem` | `DPTheory.HG05.blockStart_pred_eq_of_mod_ne_zero` |
 | L2881 | `theorem` | `DPTheory.HG05.mod_child_eq_zero_of_mod_parent_eq_zero` |
-| L2888 | `def` | `DPTheory.HG05.parentBlockStart` |
 | L2892 | `theorem` | `DPTheory.HG05.parentBlockStart_le_blockStart` |
 | L2910 | `theorem` | `DPTheory.HG05.parentBlockStart_le` |
 | L2914 | `theorem` | `DPTheory.HG05.child_block_index_mem_of_parentBlock_contains` |
-| L2970 | `def` | `DPTheory.HG05.levelOfSubstep` |
 | L2974 | `theorem` | `DPTheory.HG05.levelOfSubstep_val` |
-| L2990 | `def` | `DPTheory.HG05.advanceTimeState` |
-| L3003 | `def` | `DPTheory.HG05.levelDiscrepancy` |
-| L3008 | `def` | `DPTheory.HG05.applyEmission` |
-| L3024 | `def` | `DPTheory.HG05.replayStateAfter` |
-| L3037 | `def` | `DPTheory.HG05.stateBeforeStep` |
 | L3046 | `theorem` | `DPTheory.HG05.replayStateAfter_succ` |
 | L3055 | `theorem` | `DPTheory.HG05.normSq_advanceTimeState_le_one` |
 | L3064 | `theorem` | `DPTheory.HG05.normSq_applyEmission_le_one` |
@@ -1272,15 +1821,11 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L3202 | `theorem` | `DPTheory.HG05.stateBeforeStep_counts` |
 | L3261 | `theorem` | `DPTheory.HG05.levelDiscrepancy_slot_perm` |
 | L3341 | `theorem` | `DPTheory.HG05.stateBeforeStep_slot_locality` |
-| L3497 | `def` | `DPTheory.HG05.levelPotential` |
 | L3501 | `theorem` | `DPTheory.HG05.levelPotential_nonneg` |
 | L3511 | `theorem` | `DPTheory.HG05.isGoodEmission_of_noise_le` |
 | L3535 | `theorem` | `DPTheory.HG05.goodEmission_some_progress` |
-| L3554 | `def` | `DPTheory.HG05.emissionVal` |
 | L3559 | `theorem` | `DPTheory.HG05.abs_emissionVal_sub_le_of_good` |
-| L4044 | `def` | `DPTheory.HG05.clipReal` |
 | L4047 | `theorem` | `DPTheory.HG05.abs_clipReal_sub_le` |
-| L4066 | `def` | `DPTheory.HG05.fixedDecodeOutput` |
 | L4072 | `theorem` | `DPTheory.HG05.measurable_fixedDecodeOutput` |
 | L4082 | `theorem` | `DPTheory.HG05.fixedLearnerMech_isProbabilityMeasure` |
 | L4091 | `theorem` | `DPTheory.HG05.fixedLearnerMech_isOnline` |
@@ -1288,49 +1833,30 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L4459 | `theorem` | `DPTheory.HG05.censoredDiscLapPMF_bad_le` |
 | L4491 | `theorem` | `DPTheory.HG05.lightCountInt_zero` |
 | L4497 | `theorem` | `DPTheory.HG05.lightCountInt_eq_sum_superset` |
-| L4507 | `def` | `DPTheory.HG05.isCrossingTime` |
 | L4514 | `theorem` | `DPTheory.HG05.crossingTime_unique_for_item` |
 | L4536 | `theorem` | `DPTheory.HG05.exists_crossingTime_of_le_activity` |
 | L4556 | `theorem` | `DPTheory.HG05.card_crossingTimes_le` |
-| L4610 | `def` | `DPTheory.HG05.slotIndexOfTime` |
 | L4616 | `theorem` | `DPTheory.HG05.slotIndexOfTime_lt` |
 | L4631 | `theorem` | `DPTheory.HG05.slotIndexOfTime_strictMono` |
-| L4650 | `def` | `DPTheory.HG05.itemSlot?` |
 | L4663 | `theorem` | `DPTheory.HG05.itemSlot?_eq_some_of_crossing` |
 | L4675 | `theorem` | `DPTheory.HG05.itemSlot?_eq_none_iff` |
 | L4694 | `theorem` | `DPTheory.HG05.itemSlot?_isSome_iff` |
 | L4708 | `theorem` | `DPTheory.HG05.itemSlot?_injective` |
 | L4738 | `theorem` | `DPTheory.HG05.itemSlot?_causal` |
-| L4777 | `def` | `DPTheory.HG05.namedJump` |
 | L4788 | `theorem` | `DPTheory.HG05.sum_namedJump_eq` |
 | L4850 | `theorem` | `DPTheory.HG05.heavyStream_causal` |
 | L4884 | `theorem` | `DPTheory.HG05.fixedPrefixCount_heavyStream_of_slot` |
 | L4906 | `theorem` | `DPTheory.HG05.fixedPrefixCount_heavyStream_unused` |
 | L4918 | `theorem` | `DPTheory.HG05.heavyStream_bounded` |
 | L4933 | `theorem` | `DPTheory.HG05.light_add_heavy_eq_distinctCount` |
-| L5047 | `def` | `DPTheory.HG05.lightNodeVal` |
 | L5055 | `theorem` | `DPTheory.HG05.lightNodeVal_causal` |
-| L5081 | `def` | `DPTheory.HG05.dyadicDecompAux` |
-| L5133 | `def` | `DPTheory.HG05.lightPrefixNodes` |
 | L5148 | `theorem` | `DPTheory.HG05.lightPrefixNodes_length_le` |
 | L5157 | `theorem` | `DPTheory.HG05.lightPrefixNodes_mem_spec` |
 | L5171 | `theorem` | `DPTheory.HG05.lightPrefixNodes_sum_eq` |
 | L5195 | `theorem` | `DPTheory.HG05.abs_lightNodeVal_sub_le_four` |
 | L5272 | `theorem` | `DPTheory.HG05.card_diff_lightNodes_le` |
 | L5497 | `theorem` | `DPTheory.HG05.card_diff_namedJump_single_le_two` |
-| L6241 | `def` | `DPTheory.HG05.calA` |
-| L6245 | `def` | `DPTheory.HG05.calLam` |
-| L6249 | `def` | `DPTheory.HG05.calL` |
-| L6253 | `def` | `DPTheory.HG05.calH` |
-| L6257 | `def` | `DPTheory.HG05.calH0` |
-| L6261 | `def` | `DPTheory.HG05.fixedM` |
-| L6265 | `def` | `DPTheory.HG05.fixedA` |
 | L6269 | `def` | `DPTheory.HG05.fixedEta` |
-| L6273 | `def` | `DPTheory.HG05.fixedK` |
-| L6282 | `def` | `DPTheory.HG05.arbW` |
-| L6286 | `def` | `DPTheory.HG05.arbN` |
-| L6290 | `def` | `DPTheory.HG05.arbM` |
-| L6294 | `def` | `DPTheory.HG05.arbK` |
 | L6309 | `theorem` | `DPTheory.HG05.half_lt_log_inv_delta` |
 | L6316 | `theorem` | `DPTheory.HG05.one_le_calA` |
 | L6323 | `theorem` | `DPTheory.HG05.calLam_pos` |
@@ -1342,10 +1868,8 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L6397 | `theorem` | `DPTheory.HG05.one_le_arbN` |
 | L6402 | `theorem` | `DPTheory.HG05.one_le_fixedK` |
 | L6408 | `theorem` | `DPTheory.HG05.one_le_arbK` |
-| L6710 | `def` | `DPTheory.HG05.dropPrefix` |
 | L6733 | `def` | `DPTheory.HG05.concatFin` |
 | L6737 | `theorem` | `DPTheory.HG05.adaptivePMF_concat_prod` |
-| L6847 | `def` | `DPTheory.HG05.arbDecodeOutput` |
 | L6860 | `theorem` | `DPTheory.HG05.measurable_arbDecodeOutput` |
 | L6872 | `theorem` | `DPTheory.HG05.arbMech_isProbabilityMeasure` |
 | L6883 | `theorem` | `DPTheory.HG05.arbMech_isOnline` |

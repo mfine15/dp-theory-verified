@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper10_NonSmoothSCO.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 1 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 26 / 26 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 9 |
 | Negative-Control / Anti-Gaming Theorems | 6 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (15)
+## 1. Key Definitions & Transitive Headline Dependencies (33)
 
 ### `DPTheory.Paper10.bernoulliBool` (`def`, L1611)
 
@@ -116,6 +117,34 @@ fun {E} [NormedAddCommGroup E] [InnerProductSpace ℝ E] f η x y =>
   DPTheory.Paper10.IsSubgradient f y ((1 / η) • (x - y))
 ```
 
+### `DPTheory.Paper10.projIcc` (`def`, L1987)
+
+```lean
+def DPTheory.Paper10.projIcc :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun a b x => max a (min b x)
+```
+
+### `DPTheory.Paper10.sgd1dIter` (`def`, L2152)
+
+```lean
+def DPTheory.Paper10.sgd1dIter :
+{Z : Type u_1} → ℝ → ℝ → ℝ → (Z → ℝ → ℝ) → ℝ → {m : ℕ} → (Fin m → Z) → ℕ → ℝ
+:=
+fun {Z} a b η g x₀ {m} S x => Nat.brecOn x (DPTheory.Paper10.sgd1dIter._f a b η g x₀ S)
+```
+
+### `DPTheory.Paper10.sgd1dAvg` (`def`, L2162)
+
+```lean
+def DPTheory.Paper10.sgd1dAvg :
+{Z : Type u_1} → ℝ → ℝ → ℝ → (Z → ℝ → ℝ) → ℝ → {m : ℕ} → (Fin m → Z) → ℝ
+:=
+fun {Z} a b η g x₀ {m} S =>
+  if m = 0 then x₀ else 1 / ↑m * ∑ t, DPTheory.Paper10.sgd1dIter a b η g x₀ S (↑t + 1)
+```
+
 ### `DPTheory.Paper10.sgd1dPreAvg` (`def`, L2170)
 
 ```lean
@@ -124,6 +153,45 @@ def DPTheory.Paper10.sgd1dPreAvg :
 :=
 fun {Z} a b η g x₀ {m} S =>
   if m = 0 then x₀ else 1 / ↑m * ∑ t, DPTheory.Paper10.sgd1dIter a b η g x₀ S ↑t
+```
+
+### `DPTheory.Paper10.projGaussianKernel` (`def`, L2722)
+
+```lean
+def DPTheory.Paper10.projGaussianKernel :
+ℝ →
+  ℝ →
+    ℝ≥0 →
+      {γ : Type u_1} →
+        [inst : MeasurableSpace γ] → (q : γ → ℝ) → Measurable q → ProbabilityTheory.Kernel γ ℝ
+:=
+fun a b v {γ} [MeasurableSpace γ] q hq =>
+  {
+    toFun := fun h =>
+      MeasureTheory.Measure.map (DPTheory.Paper10.projIcc a b)
+        (ProbabilityTheory.gaussianReal (q h) v),
+    measurable' := ⋯ }
+```
+
+### `DPTheory.Paper10.dyadicSliceIdx` (`def`, L2801)
+
+```lean
+def DPTheory.Paper10.dyadicSliceIdx :
+{n k : ℕ} → 1 ≤ n → (j : Fin k) → Fin (n / 2 ^ (↑j + 1)) → Fin n
+:=
+fun {n k} hn j t => ⟨∑ i ∈ Finset.range ↑j, n / 2 ^ (i + 1) + ↑t, ⋯⟩
+```
+
+### `DPTheory.Paper10.prevIterate` (`def`, L2833)
+
+```lean
+def DPTheory.Paper10.prevIterate :
+ℝ → ℝ → ℝ → (j : ℕ) → (Fin j → ℝ) → ℝ
+:=
+fun a b x₀ x x_1 =>
+  match x, x_1 with
+  | 0, x => DPTheory.Paper10.projIcc a b x₀
+  | j'.succ, h => DPTheory.Paper10.projIcc a b (h ⟨j', ⋯⟩)
 ```
 
 ### `DPTheory.Paper10.phasedSGD1dPhaseKernel` (`def`, L2849)
@@ -180,6 +248,42 @@ fun {Z} {n} hn k a b η L ε δ x₀ g hg S =>
   DPTheory.adaptivePi κ k S
 ```
 
+### `DPTheory.Paper10.Vec2` (`abbrev`, L3454)
+
+```lean
+abbrev DPTheory.Paper10.Vec2 :
+Type
+:=
+EuclideanSpace ℝ (Fin 2)
+```
+
+### `DPTheory.Paper10.mkVec2` (`def`, L3457)
+
+```lean
+def DPTheory.Paper10.mkVec2 :
+ℝ → ℝ → DPTheory.Paper10.Vec2
+:=
+fun x y => (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
+```
+
+### `DPTheory.Paper10.e1` (`def`, L3467)
+
+```lean
+def DPTheory.Paper10.e1 :
+DPTheory.Paper10.Vec2
+:=
+DPTheory.Paper10.mkVec2 1 0
+```
+
+### `DPTheory.Paper10.projBall2` (`def`, L3492)
+
+```lean
+def DPTheory.Paper10.projBall2 :
+ℝ → DPTheory.Paper10.Vec2 → DPTheory.Paper10.Vec2
+:=
+fun r w => if ‖w‖ ≤ r then w else (r / ‖w‖) • w
+```
+
 ### `DPTheory.Paper10.linLossNeg` (`def`, L3499)
 
 ```lean
@@ -207,6 +311,80 @@ def DPTheory.Paper10.hingeLoss :
 fun L u w => L * |inner ℝ u w|
 ```
 
+### `DPTheory.Paper10.orthDir` (`def`, L3607)
+
+```lean
+def DPTheory.Paper10.orthDir :
+DPTheory.Paper10.Vec2 → DPTheory.Paper10.Vec2
+:=
+fun v =>
+  if 0 ≤ v.ofLp 1 then DPTheory.Paper10.mkVec2 (-v.ofLp 1 / ‖v‖) (v.ofLp 0 / ‖v‖)
+  else DPTheory.Paper10.mkVec2 (v.ofLp 1 / ‖v‖) (-v.ofLp 0 / ‖v‖)
+```
+
+### `DPTheory.Paper10.hingeDir` (`def`, L3629)
+
+```lean
+def DPTheory.Paper10.hingeDir :
+ℝ → DPTheory.Paper10.Vec2 → DPTheory.Paper10.Vec2
+:=
+fun τ v => (1 / √(1 + τ ^ 2)) • (DPTheory.Paper10.orthDir v + (τ / ‖v‖) • v)
+```
+
+### `DPTheory.Paper10.zigzagPair` (`def`, L3653)
+
+```lean
+def DPTheory.Paper10.zigzagPair :
+ℝ → ℝ → ℝ → ℕ → DPTheory.Paper10.Vec2 × DPTheory.Paper10.Vec2
+:=
+fun L η τ x => Nat.brecOn x (DPTheory.Paper10.zigzagPair._f L η τ)
+```
+
+### `DPTheory.Paper10.zigzagDiff` (`def`, L3665)
+
+```lean
+def DPTheory.Paper10.zigzagDiff :
+ℝ → ℝ → ℝ → ℕ → DPTheory.Paper10.Vec2
+:=
+fun L η τ t => (DPTheory.Paper10.zigzagPair L η τ t).1 - (DPTheory.Paper10.zigzagPair L η τ t).2
+```
+
+### `DPTheory.Paper10.zigzagDir` (`def`, L3669)
+
+```lean
+def DPTheory.Paper10.zigzagDir :
+ℝ → ℝ → ℝ → ℕ → DPTheory.Paper10.Vec2
+:=
+fun L η τ t => DPTheory.Paper10.hingeDir τ (DPTheory.Paper10.zigzagDiff L η τ t)
+```
+
+### `DPTheory.Paper10.sgd2dIter` (`def`, L4433)
+
+```lean
+def DPTheory.Paper10.sgd2dIter :
+{Z : Type u_1} →
+  ℝ →
+    ℝ →
+      (Z → DPTheory.Paper10.Vec2 → DPTheory.Paper10.Vec2) →
+        DPTheory.Paper10.Vec2 → {T : ℕ} → (Fin T → Z) → ℕ → DPTheory.Paper10.Vec2
+:=
+fun {Z} r η g x₀ {T} S x => Nat.brecOn x (DPTheory.Paper10.sgd2dIter._f r η g x₀ S)
+```
+
+### `DPTheory.Paper10.sgd2dAvg` (`def`, L4443)
+
+```lean
+def DPTheory.Paper10.sgd2dAvg :
+{Z : Type u_1} →
+  ℝ →
+    ℝ →
+      (Z → DPTheory.Paper10.Vec2 → DPTheory.Paper10.Vec2) →
+        DPTheory.Paper10.Vec2 → {T : ℕ} → (Fin T → Z) → DPTheory.Paper10.Vec2
+:=
+fun {Z} r η g x₀ {T} S =>
+  if T = 0 then x₀ else (1 / ↑T) • ∑ t, DPTheory.Paper10.sgd2dIter r η g x₀ S (↑t + 1)
+```
+
 ### `DPTheory.Paper10.huberReg` (`def`, L6022)
 
 ```lean
@@ -215,6 +393,15 @@ def DPTheory.Paper10.huberReg :
 :=
 fun {E} [NormedAddCommGroup E] lam R₁ x₀ w =>
   if ‖w - x₀‖ ≤ R₁ then lam / 2 * ‖w - x₀‖ ^ 2 else lam * R₁ * ‖w - x₀‖ - lam / 2 * R₁ ^ 2
+```
+
+### `DPTheory.Paper10.restartRadius` (`def`, L6129)
+
+```lean
+def DPTheory.Paper10.restartRadius :
+ℝ → ℝ → ℝ → ℝ → ℕ → ℝ
+:=
+fun L lam κ R₁ x => Nat.brecOn x (DPTheory.Paper10.restartRadius._f L lam κ R₁)
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
@@ -972,7 +1159,7 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
   0 < L → 0 < lam → 10370 < κ → 5185 * L ^ 2 / (lam * κ ^ 2) < 1 / κ * (L ^ 2 / (2 * lam))
 ```
 
-## 5. Index of Remaining Public Declarations (130)
+## 5. Index of Remaining Public Declarations (112)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -999,15 +1186,12 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L1855 | `theorem` | `DPTheory.Paper10.prox_nonexpansive` |
 | L1867 | `theorem` | `DPTheory.Paper10.prox_step_stability` |
 | L1884 | `theorem` | `DPTheory.Paper10.strongly_convex_erm_stability` |
-| L1987 | `def` | `DPTheory.Paper10.projIcc` |
 | L1990 | `theorem` | `DPTheory.Paper10.projIcc_mem` |
 | L1993 | `theorem` | `DPTheory.Paper10.projIcc_eq_self` |
 | L1997 | `theorem` | `DPTheory.Paper10.projIcc_nonexpansive` |
 | L2030 | `theorem` | `DPTheory.Paper10.measurable_projIcc` |
 | L2033 | `theorem` | `DPTheory.Paper10.one_step_stability_1d` |
 | L2139 | `theorem` | `DPTheory.Paper10.one_step_stability_1d_of_global_lipschitz` |
-| L2152 | `def` | `DPTheory.Paper10.sgd1dIter` |
-| L2162 | `def` | `DPTheory.Paper10.sgd1dAvg` |
 | L2178 | `theorem` | `DPTheory.Paper10.sgd1dIter_mem` |
 | L2188 | `theorem` | `DPTheory.Paper10.sgd1dPreAvg_mem` |
 | L2243 | `theorem` | `DPTheory.Paper10.sgd1d_sensitivity` |
@@ -1019,15 +1203,12 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L2553 | `theorem` | `DPTheory.Paper10.epsDeltaClose_compProd_left` |
 | L2565 | `theorem` | `DPTheory.Paper10.epsDeltaClose_map` |
 | L2700 | `theorem` | `DPTheory.Paper10.measurable_gaussianReal_mean` |
-| L2722 | `def` | `DPTheory.Paper10.projGaussianKernel` |
 | L2736 | `theorem` | `DPTheory.Paper10.instIsMarkovKernelProjGaussianKernel` |
 | L2741 | `theorem` | `DPTheory.Paper10.measurable_sgd1dIter` |
 | L2753 | `theorem` | `DPTheory.Paper10.measurable_sgd1dPreAvg` |
 | L2762 | `theorem` | `DPTheory.Paper10.dyadicSliceOffset_add_lt` |
-| L2801 | `def` | `DPTheory.Paper10.dyadicSliceIdx` |
 | L2804 | `theorem` | `DPTheory.Paper10.dyadicSliceIdx_injective` |
 | L2812 | `theorem` | `DPTheory.Paper10.dyadicSliceIdx_disjoint` |
-| L2833 | `def` | `DPTheory.Paper10.prevIterate` |
 | L2839 | `theorem` | `DPTheory.Paper10.prevIterate_mem` |
 | L2844 | `theorem` | `DPTheory.Paper10.measurable_prevIterate` |
 | L2863 | `theorem` | `DPTheory.Paper10.instIsMarkovKernelPhasedSGD1dPhaseKernel` |
@@ -1036,17 +1217,13 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L3098 | `theorem` | `DPTheory.Paper10.online_subgrad_regret_1d_postupdate` |
 | L3154 | `theorem` | `DPTheory.Paper10.phasedSGD1d_query_count_lt_n` |
 | L3189 | `theorem` | `DPTheory.Paper10.phasedSGD1d_telescoping_risk` |
-| L3454 | `abbrev` | `DPTheory.Paper10.Vec2` |
-| L3457 | `def` | `DPTheory.Paper10.mkVec2` |
 | L3461 | `theorem` | `DPTheory.Paper10.mkVec2_zero` |
 | L3464 | `theorem` | `DPTheory.Paper10.mkVec2_one` |
-| L3467 | `def` | `DPTheory.Paper10.e1` |
 | L3470 | `theorem` | `DPTheory.Paper10.norm_sq_vec2` |
 | L3474 | `theorem` | `DPTheory.Paper10.inner_vec2` |
 | L3478 | `theorem` | `DPTheory.Paper10.vec2_ext` |
 | L3484 | `theorem` | `DPTheory.Paper10.norm_e1` |
 | L3488 | `theorem` | `DPTheory.Paper10.norm_ge_coord0` |
-| L3492 | `def` | `DPTheory.Paper10.projBall2` |
 | L3496 | `theorem` | `DPTheory.Paper10.projBall2_eq_self` |
 | L3508 | `theorem` | `DPTheory.Paper10.linLossNeg_convex` |
 | L3513 | `theorem` | `DPTheory.Paper10.linLossPos_convex` |
@@ -1058,15 +1235,10 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L3574 | `theorem` | `DPTheory.Paper10.hingeLoss_lipschitz` |
 | L3587 | `theorem` | `DPTheory.Paper10.hingeLoss_subgradient_pos` |
 | L3597 | `theorem` | `DPTheory.Paper10.hingeLoss_subgradient_neg` |
-| L3607 | `def` | `DPTheory.Paper10.orthDir` |
 | L3612 | `theorem` | `DPTheory.Paper10.orthDir_norm` |
 | L3622 | `theorem` | `DPTheory.Paper10.orthDir_inner_self` |
-| L3629 | `def` | `DPTheory.Paper10.hingeDir` |
 | L3633 | `theorem` | `DPTheory.Paper10.hingeDir_norm` |
 | L3645 | `theorem` | `DPTheory.Paper10.hingeDir_inner_self` |
-| L3653 | `def` | `DPTheory.Paper10.zigzagPair` |
-| L3665 | `def` | `DPTheory.Paper10.zigzagDiff` |
-| L3669 | `def` | `DPTheory.Paper10.zigzagDir` |
 | L3673 | `theorem` | `DPTheory.Paper10.zigzagPair_symm` |
 | L3687 | `theorem` | `DPTheory.Paper10.zigzagPair_eq_half_diff` |
 | L3699 | `theorem` | `DPTheory.Paper10.zigzagDiff_one` |
@@ -1077,8 +1249,6 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L3784 | `theorem` | `DPTheory.Paper10.arctan_two_mul_le` |
 | L3818 | `theorem` | `DPTheory.Paper10.zigzag_angle_reflection` |
 | L4397 | `theorem` | `DPTheory.Paper10.d2_zigzag_avg_asymptotic` |
-| L4433 | `def` | `DPTheory.Paper10.sgd2dIter` |
-| L4443 | `def` | `DPTheory.Paper10.sgd2dAvg` |
 | L4448 | `theorem` | `DPTheory.Paper10.linLossNeg_hasFDerivAt` |
 | L4457 | `theorem` | `DPTheory.Paper10.linLossPos_hasFDerivAt` |
 | L4466 | `theorem` | `DPTheory.Paper10.subgradient_unique_of_hasFDerivAt` |
@@ -1100,7 +1270,6 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L5949 | `theorem` | `DPTheory.Paper10.resque_presampling_sum_bound` |
 | L5989 | `theorem` | `DPTheory.Paper10.reg_erm_ball_containment` |
 | L6028 | `theorem` | `DPTheory.Paper10.huberReg_properties` |
-| L6129 | `def` | `DPTheory.Paper10.restartRadius` |
 | L6136 | `theorem` | `DPTheory.Paper10.restart_radius_schedule_bound` |
 | L6201 | `theorem` | `DPTheory.Paper10.cluster_center_selection_pigeonhole` |
 | L6245 | `theorem` | `DPTheory.Paper10.boosted_restart_expected_excess_risk` |

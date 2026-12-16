@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper17_SyntheticInference.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,49 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 52 / 52 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 14 |
 | Negative-Control / Anti-Gaming Theorems | 11 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (86)
+
+### `DPTheory.Paper17.stdNormalCDF` (`def`, L210)
+
+```lean
+def DPTheory.Paper17.stdNormalCDF :
+ℝ → ℝ
+:=
+fun x => ((ProbabilityTheory.gaussianReal 0 1) (Set.Iic x)).toReal
+```
+
+### `DPTheory.Paper17.stdNormalQuantile` (`def`, L355)
+
+```lean
+def DPTheory.Paper17.stdNormalQuantile :
+ℝ → ℝ
+:=
+fun p => Function.invFun DPTheory.Paper17.stdNormalCDF p
+```
+
+### `DPTheory.Paper17.nnSq` (`def`, L385)
+
+```lean
+def DPTheory.Paper17.nnSq :
+ℝ → ℝ≥0
+:=
+fun σ => Nonneg.mk (σ ^ 2) ⋯
+```
+
+### `DPTheory.Paper17.gaussianTradeoff` (`def`, L447)
+
+```lean
+def DPTheory.Paper17.gaussianTradeoff :
+ℝ → ℝ → ℝ
+:=
+fun μ =>
+  DPTheory.tradeoffFn (ProbabilityTheory.gaussianReal μ 1) (ProbabilityTheory.gaussianReal 0 1)
+```
 
 ### `DPTheory.Paper17.pureDPToGDP` (`def`, L755)
 
@@ -33,6 +71,60 @@ def DPTheory.Paper17.pureDPToGDP :
 ℝ → ℝ
 :=
 fun ε₀ => 2 * DPTheory.Paper17.stdNormalQuantile (Real.exp ε₀ / (1 + Real.exp ε₀))
+```
+
+### `DPTheory.Paper17.l2NormSq` (`def`, L1123)
+
+```lean
+def DPTheory.Paper17.l2NormSq :
+{m : ℕ} → (Fin m → ℝ) → ℝ
+:=
+fun {m} v => ∑ j, v j ^ 2
+```
+
+### `DPTheory.Paper17.l2Norm` (`def`, L1127)
+
+```lean
+def DPTheory.Paper17.l2Norm :
+{m : ℕ} → (Fin m → ℝ) → ℝ
+:=
+fun {m} v => √(DPTheory.Paper17.l2NormSq v)
+```
+
+### `DPTheory.Paper17.dotProd` (`def`, L1131)
+
+```lean
+def DPTheory.Paper17.dotProd :
+{m : ℕ} → (Fin m → ℝ) → (Fin m → ℝ) → ℝ
+:=
+fun {m} u v => ∑ j, u j * v j
+```
+
+### `DPTheory.Paper17.clipL2` (`def`, L1218)
+
+```lean
+def DPTheory.Paper17.clipL2 :
+{m : ℕ} → ℝ → (Fin m → ℝ) → Fin m → ℝ
+:=
+fun {m} c v j => if DPTheory.Paper17.l2Norm v ≤ c then v j else c / DPTheory.Paper17.l2Norm v * v j
+```
+
+### `DPTheory.Paper17.matApply` (`def`, L1382)
+
+```lean
+def DPTheory.Paper17.matApply :
+{K m : ℕ} → (Fin K → Fin K → ℝ) → (Fin K → Fin m → ℝ) → Fin K → Fin m → ℝ
+:=
+fun {K m} C Δ i r => ∑ j, C i j * Δ j r
+```
+
+### `DPTheory.Paper17.colNormSq` (`def`, L1386)
+
+```lean
+def DPTheory.Paper17.colNormSq :
+{K : ℕ} → (Fin K → Fin K → ℝ) → Fin K → ℝ
+:=
+fun {K} C j => ∑ i, C i j ^ 2
 ```
 
 ### `DPTheory.Paper17.IsBBandedLowerTri` (`def`, L1390)
@@ -63,6 +155,15 @@ def DPTheory.Paper17.gaussianVecMeasure :
 fun {m} μ v => MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (μ j) v
 ```
 
+### `DPTheory.Paper17.prefixHist` (`def`, L1775)
+
+```lean
+def DPTheory.Paper17.prefixHist :
+{K : ℕ} → (k : Fin K) → (Fin K → ℝ) → Fin ↑k → ℝ
+:=
+fun {K} k y j => y ⟨↑j, ⋯⟩
+```
+
 ### `DPTheory.Paper17.adaptiveGaussKernel` (`def`, L1783)
 
 ```lean
@@ -74,6 +175,79 @@ fun {α} σ x x_1 x_2 =>
   Nat.brecOn (motive := fun x =>
     ((k : Fin x) → α → (Fin ↑k → ℝ) → ℝ) → α → MeasureTheory.Measure (Fin x → ℝ)) x
     (DPTheory.Paper17.adaptiveGaussKernel._f σ) x_1 x_2
+```
+
+### `DPTheory.Paper17.adaptiveQuadVar` (`def`, L1875)
+
+```lean
+def DPTheory.Paper17.adaptiveQuadVar :
+{α : Type u_1} → ℝ → (K : ℕ) → ((k : Fin K) → α → (Fin ↑k → ℝ) → ℝ) → α → α → (Fin K → ℝ) → ℝ
+:=
+fun {α} σ K q x y traj =>
+  ∑ k,
+    ((q k x (DPTheory.Paper17.prefixHist k traj) - q k y (DPTheory.Paper17.prefixHist k traj)) /
+        σ) ^
+      2
+```
+
+### `DPTheory.Paper17.ensembleMean` (`def`, L3020)
+
+```lean
+def DPTheory.Paper17.ensembleMean :
+{B p : ℕ} → (Fin B → Fin p → ℝ) → Fin p → ℝ
+:=
+fun {B p} θhat i => (∑ b, θhat b i) / ↑B
+```
+
+### `DPTheory.Paper17.sBet` (`def`, L3024)
+
+```lean
+def DPTheory.Paper17.sBet :
+{B p : ℕ} → (Fin B → Fin p → ℝ) → Fin p → Fin p → ℝ
+:=
+fun {B p} θhat i j =>
+  (∑ b,
+      (θhat b i - DPTheory.Paper17.ensembleMean θhat i) *
+        (θhat b j - DPTheory.Paper17.ensembleMean θhat j)) /
+    (↑B - 1)
+```
+
+### `DPTheory.Paper17.quadForm` (`def`, L3030)
+
+```lean
+def DPTheory.Paper17.quadForm :
+{p : ℕ} → (Fin p → Fin p → ℝ) → (Fin p → ℝ) → ℝ
+:=
+fun {p} M c => ∑ i, ∑ j, c i * M i j * c j
+```
+
+### `DPTheory.Paper17.studentPivot` (`def`, L3034)
+
+```lean
+def DPTheory.Paper17.studentPivot :
+{B p : ℕ} → (Fin B → Fin p → ℝ) → (Fin p → ℝ) → (Fin p → ℝ) → ℝ
+:=
+fun {B p} θhat θ₀ c =>
+  DPTheory.Paper17.dotProd c (DPTheory.Paper17.ensembleMean θhat - θ₀) /
+    √((1 + 1 / ↑B) * DPTheory.Paper17.quadForm (DPTheory.Paper17.sBet θhat) c)
+```
+
+### `DPTheory.Paper17.sampleMean` (`def`, L3039)
+
+```lean
+def DPTheory.Paper17.sampleMean :
+{B : ℕ} → (Fin B → ℝ) → ℝ
+:=
+fun {B} g => (∑ b, g b) / ↑B
+```
+
+### `DPTheory.Paper17.sampleVar` (`def`, L3043)
+
+```lean
+def DPTheory.Paper17.sampleVar :
+{B : ℕ} → (Fin B → ℝ) → ℝ
+:=
+fun {B} g => (∑ b, (g b - DPTheory.Paper17.sampleMean g) ^ 2) / (↑B - 1)
 ```
 
 ### `DPTheory.Paper17.iidStdNormal` (`def`, L3227)
@@ -125,6 +299,15 @@ fun B ξ =>
     ((ProbabilityTheory.gaussianReal 0 1).prod (DPTheory.Paper17.sampleVarLaw B))
 ```
 
+### `DPTheory.Paper17.pivotScale` (`def`, L3451)
+
+```lean
+def DPTheory.Paper17.pivotScale :
+ℕ → ℝ → ℝ
+:=
+fun B γ => √((γ + 1 / ↑B) / (1 + 1 / ↑B))
+```
+
 ### `DPTheory.Paper17.mech3LimitPivot` (`def`, L4194)
 
 ```lean
@@ -134,6 +317,26 @@ def DPTheory.Paper17.mech3LimitPivot :
 fun {B} p =>
   have y := fun b => (p.1 + p.2 b) ^ 2;
   DPTheory.Paper17.sampleMean y / √((1 + 1 / ↑B) * DPTheory.Paper17.sampleVar y)
+```
+
+### `DPTheory.Paper17.lsObjective` (`def`, L4544)
+
+```lean
+def DPTheory.Paper17.lsObjective :
+{p r : ℕ} →
+  Matrix (Fin r) (Fin r) ℝ →
+    Matrix (Fin p) (Fin r) ℝ → Matrix (Fin p) (Fin p) ℝ → Matrix (Fin p) (Fin r) ℝ → ℝ
+:=
+fun {p r} G C M A => M.trace - 2 * (A * C.transpose).trace + (A * G * A.transpose).trace
+```
+
+### `DPTheory.Paper17.cosinePriorDensity` (`def`, L5712)
+
+```lean
+def DPTheory.Paper17.cosinePriorDensity :
+ℝ → ℝ → ℝ
+:=
+fun a u => if u ∈ Set.Icc (-a) a then 1 / a * Real.cos (Real.pi * u / (2 * a)) ^ 2 else 0
 ```
 
 ### `DPTheory.Paper17.meanVec` (`def`, L5861)
@@ -186,6 +389,15 @@ def DPTheory.Paper17.staticReweightMeasure :
 fun {M d} z w => ∑ j, ENNReal.ofReal (w j) • MeasureTheory.Measure.dirac (z j)
 ```
 
+### `DPTheory.Paper17.clippedMean` (`def`, L6892)
+
+```lean
+def DPTheory.Paper17.clippedMean :
+{n d : ℕ} → ℝ → (Fin n → Fin d → ℝ) → Fin d → ℝ
+:=
+fun {n d} C D j => (∑ i, DPTheory.Paper17.clipL2 C (D i) j) / ↑n
+```
+
 ### `DPTheory.Paper17.privateMeanMech` (`def`, L6896)
 
 ```lean
@@ -204,6 +416,61 @@ def DPTheory.Paper17.transportedCloud :
 {M d : ℕ} → (Fin M → Fin d → ℝ) → (Fin d → ℝ) → MeasureTheory.Measure (Fin d → ℝ)
 :=
 fun {M d} z μhat => DPTheory.Paper17.staticReweightMeasure (fun j => z j + μhat) fun x => 1 / ↑M
+```
+
+### `DPTheory.Paper17.flatRound` (`def`, L7915)
+
+```lean
+def DPTheory.Paper17.flatRound :
+{K m : ℕ} → 0 < m → Fin (K * m) → Fin K
+:=
+fun {K m} _hm idx => ⟨↑idx / m, ⋯⟩
+```
+
+### `DPTheory.Paper17.flatCoord` (`def`, L7919)
+
+```lean
+def DPTheory.Paper17.flatCoord :
+{K m : ℕ} → 0 < m → Fin (K * m) → Fin m
+:=
+fun {K m} hm idx => ⟨↑idx % m, ⋯⟩
+```
+
+### `DPTheory.Paper17.roundHist` (`def`, L7922)
+
+```lean
+def DPTheory.Paper17.roundHist :
+{K m : ℕ} →
+  (hm : 0 < m) →
+    {idx : Fin (K * m)} →
+      (j : Fin K) → ↑j ≤ ↑(DPTheory.Paper17.flatRound hm idx) → (Fin ↑idx → ℝ) → Fin (↑j * m) → ℝ
+:=
+fun {K m} hm {idx} j hj h t => h ⟨↑t, ⋯⟩
+```
+
+### `DPTheory.Paper17.fullRoundHist` (`def`, L7930)
+
+```lean
+def DPTheory.Paper17.fullRoundHist :
+{K m : ℕ} → (j : Fin K) → (Fin (K * m) → ℝ) → Fin (↑j * m) → ℝ
+:=
+fun {K m} j traj t => traj ⟨↑t, ⋯⟩
+```
+
+### `DPTheory.Paper17.clippedRecordContrib` (`def`, L7939)
+
+```lean
+def DPTheory.Paper17.clippedRecordContrib :
+{X : Type u_1} →
+  {K m : ℕ} →
+    ((k : Fin K) → X → (Fin (↑k * m) → ℝ) → Fin m → ℝ) →
+      ((k : Fin K) → X → (Fin (↑k * m) → ℝ) → Fin m → ℝ) →
+        ((k : Fin K) → X → (Fin (↑k * m) → ℝ) → ℝ) →
+          ((k : Fin K) → X → (Fin (↑k * m) → ℝ) → Bool) →
+            (k : Fin K) → X → (Fin (↑k * m) → ℝ) → Fin m → ℝ
+:=
+fun {X} {K m} φ pred c part k x h =>
+  if part k x h = true then DPTheory.Paper17.clipL2 (c k x h) (φ k x h - pred k x h) else 0
 ```
 
 ### `DPTheory.Paper17.firewallFlatQuery` (`def`, L7959)
@@ -250,6 +517,15 @@ MeasureTheory.Measure ℝ
 ℙ.restrict (Set.Icc 0 1)
 ```
 
+### `DPTheory.Paper17.canonicalInv` (`def`, L8297)
+
+```lean
+def DPTheory.Paper17.canonicalInv :
+(ℝ → ℝ) → ℝ → ℝ
+:=
+fun f u => if u ∈ Set.Icc 0 1 then sInf {t | t ∈ Set.Icc 0 1 ∧ f t ≤ u} else 0
+```
+
 ### `DPTheory.Paper17.canonicalQ` (`def`, L8302)
 
 ```lean
@@ -257,6 +533,26 @@ def DPTheory.Paper17.canonicalQ :
 (ℝ → ℝ) → MeasureTheory.Measure ℝ
 :=
 fun f => MeasureTheory.Measure.map (DPTheory.Paper17.canonicalInv f) DPTheory.Paper17.canonicalP
+```
+
+### `DPTheory.Paper17.tensorTradeoff` (`def`, L8932)
+
+```lean
+def DPTheory.Paper17.tensorTradeoff :
+(ℝ → ℝ) → (ℝ → ℝ) → ℝ → ℝ
+:=
+fun f₁ f₂ =>
+  DPTheory.tradeoffFn (DPTheory.Paper17.canonicalP.prod DPTheory.Paper17.canonicalP)
+    ((DPTheory.Paper17.canonicalQ f₁).prod (DPTheory.Paper17.canonicalQ f₂))
+```
+
+### `DPTheory.Paper17.tensorList` (`def`, L9578)
+
+```lean
+def DPTheory.Paper17.tensorList :
+List (ℝ → ℝ) → ℝ → ℝ
+:=
+fun x => List.brecOn (motive := fun x => ℝ → ℝ) x DPTheory.Paper17.tensorList._f
 ```
 
 ### `DPTheory.Paper17.poissonSubsampleMix` (`def`, L9584)
@@ -353,6 +649,15 @@ fun {Y} {X_syn} [MeasurableSpace Y] [MeasurableSpace X_syn] B n_pub sampleTable 
   MeasureTheory.Measure.pi fun x => sampleTable y
 ```
 
+### `DPTheory.Paper17.matVec` (`def`, L10356)
+
+```lean
+def DPTheory.Paper17.matVec :
+{p q : ℕ} → Matrix (Fin p) (Fin q) ℝ → (Fin q → ℝ) → Fin p → ℝ
+:=
+fun {p q} A v => A.mulVec v
+```
+
 ### `DPTheory.Paper17.rademacherMeasure` (`def`, L10532)
 
 ```lean
@@ -370,6 +675,27 @@ def DPTheory.Paper17.fairSignLaw :
 MeasureTheory.Measure (ℝ × ℝ)
 :=
 DPTheory.Paper17.rademacherMeasure.prod DPTheory.Paper17.rademacherMeasure
+```
+
+### `DPTheory.Paper17.hotellingT2` (`def`, L10716)
+
+```lean
+def DPTheory.Paper17.hotellingT2 :
+{B p : ℕ} → (Fin B → Fin p → ℝ) → (Fin p → ℝ) → ℝ
+:=
+fun {B p} θhat θ₀ =>
+  (1 + 1 / ↑B)⁻¹ *
+    DPTheory.Paper17.dotProd (DPTheory.Paper17.ensembleMean θhat - θ₀)
+      ((Matrix.of (DPTheory.Paper17.sBet θhat))⁻¹.mulVec (DPTheory.Paper17.ensembleMean θhat - θ₀))
+```
+
+### `DPTheory.Paper17.hotellingF` (`def`, L10722)
+
+```lean
+def DPTheory.Paper17.hotellingF :
+{B p : ℕ} → (Fin B → Fin p → ℝ) → (Fin p → ℝ) → ℝ
+:=
+fun {B p} θhat θ₀ => (↑B - ↑p) / (↑p * (↑B - 1)) * DPTheory.Paper17.hotellingT2 θhat θ₀
 ```
 
 ### `DPTheory.Paper17.hotellingFLaw` (`def`, L10830)
@@ -561,6 +887,42 @@ fun {α} {Ω} [MeasurableSpace Ω] x x_1 x_2 =>
     ((k : Fin x) → α → (Fin ↑k → Ω) → MeasureTheory.Measure Ω) →
       α → MeasureTheory.Measure (Fin x → Ω))
     x DPTheory.Paper17.adaptiveTranscript._f x_1 x_2
+```
+
+### `DPTheory.Paper17.poissonSubsampleRaw` (`def`, L17505)
+
+```lean
+def DPTheory.Paper17.poissonSubsampleRaw :
+ℝ → (ℝ → ℝ) → ℝ → ℝ
+:=
+fun q f t => q * f t + (1 - q) * (1 - t)
+```
+
+### `DPTheory.Paper17.poissonSubsampleRawInv` (`def`, L17509)
+
+```lean
+def DPTheory.Paper17.poissonSubsampleRawInv :
+ℝ → (ℝ → ℝ) → ℝ → ℝ
+:=
+fun q f t => sInf {u | u ∈ Set.Icc 0 1 ∧ DPTheory.Paper17.poissonSubsampleRaw q f u ≤ t}
+```
+
+### `DPTheory.Paper17.poissonSubsampleCurve` (`def`, L17513)
+
+```lean
+def DPTheory.Paper17.poissonSubsampleCurve :
+ℝ → (ℝ → ℝ) → ℝ → ℝ
+:=
+fun q f t =>
+  sSup
+    {y |
+      ∃ a b,
+        a ≤ 0 ∧
+          (∀ u ∈ Set.Icc 0 1,
+              a * u + b ≤
+                min (DPTheory.Paper17.poissonSubsampleRaw q f u)
+                  (DPTheory.Paper17.poissonSubsampleRawInv q f u)) ∧
+            y = a * t + b}
 ```
 
 ### `DPTheory.Paper17.alternatingTranscript` (`def`, L17873)
@@ -2152,7 +2514,7 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
     ∀ (μ : ℝ), ¬DPTheory.ProbFDP M_card DPTheory.AddRemoveAdj (DPTheory.Paper17.gaussianTradeoff μ)
 ```
 
-## 5. Index of Remaining Public Declarations (359)
+## 5. Index of Remaining Public Declarations (323)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -2163,7 +2525,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L198 | `theorem` | `DPTheory.Paper17.stdNormalPDF_continuous` |
 | L204 | `theorem` | `DPTheory.Paper17.stdNormalPDF_integrable` |
 | L207 | `theorem` | `DPTheory.Paper17.integral_stdNormalPDF` |
-| L210 | `def` | `DPTheory.Paper17.stdNormalCDF` |
 | L214 | `theorem` | `DPTheory.Paper17.stdNormalCDF_eq_setIntegral` |
 | L226 | `theorem` | `DPTheory.Paper17.stdNormalCDF_sub_eq_intervalIntegral` |
 | L241 | `theorem` | `DPTheory.Paper17.stdNormalCDF_nonneg` |
@@ -2178,20 +2539,17 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L305 | `theorem` | `DPTheory.Paper17.stdNormalCDF_tendsto_atTop` |
 | L327 | `theorem` | `DPTheory.Paper17.stdNormalCDF_tendsto_atBot` |
 | L334 | `theorem` | `DPTheory.Paper17.stdNormalCDF_surjOn_Ioo` |
-| L355 | `def` | `DPTheory.Paper17.stdNormalQuantile` |
 | L359 | `theorem` | `DPTheory.Paper17.stdNormalCDF_stdNormalQuantile` |
 | L364 | `theorem` | `DPTheory.Paper17.stdNormalQuantile_stdNormalCDF` |
 | L368 | `theorem` | `DPTheory.Paper17.stdNormalQuantile_symm` |
 | L374 | `theorem` | `DPTheory.Paper17.stdNormalQuantile_half` |
 | L377 | `theorem` | `DPTheory.Paper17.stdNormalQuantile_strictMonoOn` |
-| L385 | `def` | `DPTheory.Paper17.nnSq` |
 | L388 | `theorem` | `DPTheory.Paper17.coe_nnSq` |
 | L390 | `theorem` | `DPTheory.Paper17.nnSq_ne_zero` |
 | L395 | `theorem` | `DPTheory.Paper17.gaussianReal_map_affine` |
 | L403 | `theorem` | `DPTheory.Paper17.gaussianReal_Iic_eq_stdNormalCDF` |
 | L425 | `theorem` | `DPTheory.Paper17.tradeoffSet_nonempty'` |
 | L433 | `theorem` | `DPTheory.Paper17.tradeoffSet_bddBelow'` |
-| L447 | `def` | `DPTheory.Paper17.gaussianTradeoff` |
 | L452 | `theorem` | `DPTheory.Paper17.isValidTradeoff_gaussianTradeoff` |
 | L455 | `theorem` | `DPTheory.Paper17.tradeoffFn_eq_of_gaussian_llr` |
 | L606 | `theorem` | `DPTheory.Paper17.gaussianTradeoff_eq_cdf` |
@@ -2207,9 +2565,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L892 | `theorem` | `DPTheory.Paper17.pureDPToGDP_le` |
 | L994 | `theorem` | `DPTheory.Paper17.gaussianTradeoff_le_epsDeltaSymTradeoff_iff` |
 | L1095 | `theorem` | `DPTheory.Paper17.ProbPureDP.toProbFDP_gaussian` |
-| L1123 | `def` | `DPTheory.Paper17.l2NormSq` |
-| L1127 | `def` | `DPTheory.Paper17.l2Norm` |
-| L1131 | `def` | `DPTheory.Paper17.dotProd` |
 | L1135 | `theorem` | `DPTheory.Paper17.l2NormSq_nonneg` |
 | L1138 | `theorem` | `DPTheory.Paper17.l2Norm_nonneg` |
 | L1141 | `theorem` | `DPTheory.Paper17.l2Norm_sq` |
@@ -2226,7 +2581,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L1187 | `theorem` | `DPTheory.Paper17.abs_dotProd_le` |
 | L1194 | `theorem` | `DPTheory.Paper17.l2Norm_add_le` |
 | L1211 | `theorem` | `DPTheory.Paper17.l2Norm_sub_le` |
-| L1218 | `def` | `DPTheory.Paper17.clipL2` |
 | L1222 | `theorem` | `DPTheory.Paper17.l2Norm_clipL2_le` |
 | L1233 | `theorem` | `DPTheory.Paper17.constant_centering_addRemove_at_most_2x` |
 | L1246 | `theorem` | `DPTheory.Paper17.constant_centering_replace_zero_gain` |
@@ -2236,8 +2590,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L1266 | `theorem` | `DPTheory.Paper17.filter_budget_telescoping` |
 | L1325 | `theorem` | `DPTheory.Paper17.pathwise_sensitivity_addRemove` |
 | L1345 | `theorem` | `DPTheory.Paper17.pathwise_sensitivity_replace` |
-| L1382 | `def` | `DPTheory.Paper17.matApply` |
-| L1386 | `def` | `DPTheory.Paper17.colNormSq` |
 | L1400 | `theorem` | `DPTheory.Paper17.bandMF_norm_sq_eq` |
 | L1442 | `theorem` | `DPTheory.Paper17.bandMF_restrictedStrategyNorm_le` |
 | L1453 | `theorem` | `DPTheory.Paper17.bandMF_norm_attained` |
@@ -2248,12 +2600,10 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L1596 | `theorem` | `DPTheory.Paper17.gaussianVecMeasure_ac_and_rnDeriv` |
 | L1665 | `theorem` | `DPTheory.Paper17.tradeoffFn_gaussianVecMeasure_eq` |
 | L1757 | `theorem` | `DPTheory.Paper17.gaussianVecMech_probFDP` |
-| L1775 | `def` | `DPTheory.Paper17.prefixHist` |
 | L1779 | `theorem` | `DPTheory.Paper17.measurable_prefixHist` |
 | L1794 | `theorem` | `DPTheory.Paper17.measurable_adaptiveGaussStep` |
 | L1845 | `theorem` | `DPTheory.Paper17.isProbabilityMeasure_adaptiveGaussKernel` |
 | L1867 | `def` | `DPTheory.Paper17.adaptiveMartingale` |
-| L1875 | `def` | `DPTheory.Paper17.adaptiveQuadVar` |
 | L1879 | `theorem` | `DPTheory.Paper17.adaptiveQuadVar_nonneg` |
 | L1884 | `theorem` | `DPTheory.Paper17.prefixHist_finSnoc_castSucc` |
 | L1889 | `theorem` | `DPTheory.Paper17.prefixHist_finSnoc_last` |
@@ -2264,12 +2614,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L2749 | `theorem` | `DPTheory.Paper17.ProbFDP.postprocess_map` |
 | L2757 | `theorem` | `DPTheory.Paper17.ProbFDP.postprocess_bind` |
 | L2767 | `theorem` | `DPTheory.Paper17.poisson_subsample_tradeoff_ge` |
-| L3020 | `def` | `DPTheory.Paper17.ensembleMean` |
-| L3024 | `def` | `DPTheory.Paper17.sBet` |
-| L3030 | `def` | `DPTheory.Paper17.quadForm` |
-| L3034 | `def` | `DPTheory.Paper17.studentPivot` |
-| L3039 | `def` | `DPTheory.Paper17.sampleMean` |
-| L3043 | `def` | `DPTheory.Paper17.sampleVar` |
 | L3047 | `theorem` | `DPTheory.Paper17.sampleVar_nonneg` |
 | L3054 | `theorem` | `DPTheory.Paper17.quadForm_sBet_eq_sampleVar` |
 | L3092 | `theorem` | `DPTheory.Paper17.sBet_shift_invariant` |
@@ -2284,7 +2628,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L3440 | `theorem` | `DPTheory.Paper17.nonCentralTMeasure_zero` |
 | L3444 | `theorem` | `DPTheory.Paper17.instIsProbabilityMeasureStudentT` |
 | L3447 | `theorem` | `DPTheory.Paper17.instIsProbabilityMeasureNonCentralT` |
-| L3451 | `def` | `DPTheory.Paper17.pivotScale` |
 | L3455 | `theorem` | `DPTheory.Paper17.pivotScale_pos` |
 | L3460 | `theorem` | `DPTheory.Paper17.pivotScale_one` |
 | L3465 | `theorem` | `DPTheory.Paper17.pivotScale_lt_one` |
@@ -2309,7 +2652,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L4428 | `theorem` | `DPTheory.Paper17.integral_pow_four_stdNormal` |
 | L4476 | `theorem` | `DPTheory.Paper17.theorem2_part_e_mechanism4_undercoverage` |
 | L4490 | `theorem` | `DPTheory.Paper17.theorem2_part_e_heteroskedastic_OLS` |
-| L4544 | `def` | `DPTheory.Paper17.lsObjective` |
 | L4550 | `theorem` | `DPTheory.Paper17.prop1_part1_schur_minimizer` |
 | L4610 | `theorem` | `DPTheory.Paper17.prop1_part1_consistency` |
 | L4670 | `theorem` | `DPTheory.Paper17.prop1_part2_collapsed_Z_plus_U` |
@@ -2333,7 +2675,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L5388 | `theorem` | `DPTheory.Paper17.integral_sqrt_le_sqrt_integral` |
 | L5409 | `theorem` | `DPTheory.Paper17.sq_integral_le_integral_sq` |
 | L5698 | `theorem` | `DPTheory.Paper17.classical_van_trees_of_cs` |
-| L5712 | `def` | `DPTheory.Paper17.cosinePriorDensity` |
 | L5717 | `def` | `DPTheory.Paper17.cosinePriorScore` |
 | L5721 | `theorem` | `DPTheory.Paper17.cosinePriorDensity_nonneg` |
 | L5727 | `theorem` | `DPTheory.Paper17.cosinePriorDensity_endpoints` |
@@ -2355,22 +2696,15 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L6494 | `theorem` | `DPTheory.Paper17.staticReweightMeasure_coord_integrable` |
 | L6687 | `theorem` | `DPTheory.Paper17.gronwall_ode_transport_bound` |
 | L6868 | `theorem` | `DPTheory.Paper17.flow_matching_pythagorean` |
-| L6892 | `def` | `DPTheory.Paper17.clippedMean` |
 | L6902 | `theorem` | `DPTheory.Paper17.privateMeanMech_probFDP` |
 | L6975 | `theorem` | `DPTheory.Paper17.theorem3_part3_particles_ipm_upper` |
 | L7132 | `theorem` | `DPTheory.Paper17.remark4_discrete_W1_ball_lower_bound` |
 | L7299 | `theorem` | `DPTheory.Paper17.example1_d100_separation` |
 | L7865 | `theorem` | `DPTheory.Paper17.bandMF_replace_norm_sq_le` |
-| L7915 | `def` | `DPTheory.Paper17.flatRound` |
-| L7919 | `def` | `DPTheory.Paper17.flatCoord` |
-| L7922 | `def` | `DPTheory.Paper17.roundHist` |
-| L7930 | `def` | `DPTheory.Paper17.fullRoundHist` |
 | L7934 | `theorem` | `DPTheory.Paper17.roundHist_prefixHist` |
-| L7939 | `def` | `DPTheory.Paper17.clippedRecordContrib` |
 | L7948 | `theorem` | `DPTheory.Paper17.l2Norm_clippedRecordContrib_le` |
 | L7979 | `theorem` | `DPTheory.Paper17.sum_fin_mul_eq_double_sum` |
 | L8292 | `theorem` | `DPTheory.Paper17.instIsProbabilityMeasureCanonicalP` |
-| L8297 | `def` | `DPTheory.Paper17.canonicalInv` |
 | L8306 | `theorem` | `DPTheory.Paper17.canonicalInv_mem_Icc` |
 | L8314 | `theorem` | `DPTheory.Paper17.lt_canonicalInv_iff` |
 | L8354 | `theorem` | `DPTheory.Paper17.measurable_canonicalInv` |
@@ -2381,12 +2715,10 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L8477 | `theorem` | `DPTheory.Paper17.canonicalQ_Ici_of_pos` |
 | L8488 | `theorem` | `DPTheory.Paper17.canonicalQ_Icc_zero` |
 | L8499 | `theorem` | `DPTheory.Paper17.tradeoffFn_canonicalPair_eq` |
-| L8932 | `def` | `DPTheory.Paper17.tensorTradeoff` |
 | L8939 | `theorem` | `DPTheory.Paper17.isValidTradeoff_tensorTradeoff` |
 | L8947 | `theorem` | `DPTheory.Paper17.measurable_map_prodMk` |
 | L9023 | `theorem` | `DPTheory.Paper17.tradeoffFn_compProd_ge_tensor` |
 | L9549 | `theorem` | `DPTheory.Paper17.ProbFDP.adaptive_compProd` |
-| L9578 | `def` | `DPTheory.Paper17.tensorList` |
 | L9592 | `theorem` | `DPTheory.Paper17.poisson_subsample_both_orientations` |
 | L9712 | `theorem` | `DPTheory.Paper17.instIsProbabilityMeasureUniformFintype` |
 | L9957 | `theorem` | `DPTheory.Paper17.isProbabilityMeasure_bernoulliBoolMeasure` |
@@ -2395,15 +2727,12 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L10047 | `theorem` | `DPTheory.Paper17.bernoulliSplitMultiset_cons` |
 | L10057 | `theorem` | `DPTheory.Paper17.isProbabilityMeasure_bernoulliSplitMultiset` |
 | L10064 | `theorem` | `DPTheory.Paper17.bernoulliSplitMultiset_duplicate_card_one` |
-| L10356 | `def` | `DPTheory.Paper17.matVec` |
 | L10360 | `theorem` | `DPTheory.Paper17.mEstimator_studentized_linearization` |
 | L10409 | `theorem` | `DPTheory.Paper17.orthogonal_score_decomposition_and_cov_splitting` |
 | L10536 | `theorem` | `DPTheory.Paper17.instIsProbabilityMeasureRademacher` |
 | L10546 | `theorem` | `DPTheory.Paper17.instIsProbabilityMeasureFairSignLaw` |
 | L10549 | `theorem` | `DPTheory.Paper17.fairSign_Z_plus_U_exact_moments` |
 | L10630 | `theorem` | `DPTheory.Paper17.studentPivot_gaussian_limit_eq` |
-| L10716 | `def` | `DPTheory.Paper17.hotellingT2` |
-| L10722 | `def` | `DPTheory.Paper17.hotellingF` |
 | L10727 | `theorem` | `DPTheory.Paper17.hotellingF_affine_invariance` |
 | L10900 | `theorem` | `DPTheory.Paper17.lsObjectiveQ_eq_trace_expand` |
 | L10986 | `theorem` | `DPTheory.Paper17.rhoUnrep_eq_schur` |
@@ -2477,9 +2806,6 @@ M_card 0 = MeasureTheory.Measure.dirac 0 ∧
 | L17209 | `theorem` | `DPTheory.Paper17.tradeoffFn_map_ge` |
 | L17238 | `theorem` | `DPTheory.Paper17.isProbabilityMeasure_adaptiveTranscript` |
 | L17264 | `theorem` | `DPTheory.Paper17.ProbFDP.adaptive_compProd_list` |
-| L17505 | `def` | `DPTheory.Paper17.poissonSubsampleRaw` |
-| L17509 | `def` | `DPTheory.Paper17.poissonSubsampleRawInv` |
-| L17513 | `def` | `DPTheory.Paper17.poissonSubsampleCurve` |
 | L17521 | `theorem` | `DPTheory.Paper17.poissonSubsampleRaw_props` |
 | L17539 | `theorem` | `DPTheory.Paper17.poissonSubsampleRawInv_props` |
 | L17581 | `theorem` | `DPTheory.Paper17.poissonSubsampleCurve_properties` |

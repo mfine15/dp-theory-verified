@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper02_TwoPartyCDP.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,102 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 5 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 78 / 78 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 3 |
 | Negative-Control / Anti-Gaming Theorems | 1 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (96)
+
+### `DPTheory.Papers.Paper02.SignVec` (`abbrev`, L43)
+
+```lean
+abbrev DPTheory.Papers.Paper02.SignVec :
+ℕ → Type
+:=
+fun n => Fin n → Bool
+```
+
+### `DPTheory.Papers.Paper02.Mask` (`abbrev`, L46)
+
+```lean
+abbrev DPTheory.Papers.Paper02.Mask :
+ℕ → Type
+:=
+fun n => Fin n → Bool
+```
+
+### `DPTheory.Papers.Paper02.signInt` (`def`, L49)
+
+```lean
+def DPTheory.Papers.Paper02.signInt :
+Bool → ℤ
+:=
+fun b => if b = true then 1 else -1
+```
+
+### `DPTheory.Papers.Paper02.signReal` (`def`, L52)
+
+```lean
+def DPTheory.Papers.Paper02.signReal :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
+```
+
+### `DPTheory.Papers.Paper02.boolToReal` (`def`, L55)
+
+```lean
+def DPTheory.Papers.Paper02.boolToReal :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else 0
+```
+
+### `DPTheory.Papers.Paper02.flipCoord` (`def`, L72)
+
+```lean
+def DPTheory.Papers.Paper02.flipCoord :
+{n : ℕ} → DPTheory.Papers.Paper02.SignVec n → Fin n → DPTheory.Papers.Paper02.SignVec n
+:=
+fun {n} z i => Function.update z i !z i
+```
+
+### `DPTheory.Papers.Paper02.setCoord` (`def`, L76)
+
+```lean
+def DPTheory.Papers.Paper02.setCoord :
+{n : ℕ} → DPTheory.Papers.Paper02.SignVec n → Fin n → Bool → DPTheory.Papers.Paper02.SignVec n
+:=
+fun {n} z i b => Function.update z i b
+```
+
+### `DPTheory.Papers.Paper02.maskWeight` (`def`, L117)
+
+```lean
+def DPTheory.Papers.Paper02.maskWeight :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → ℕ
+:=
+fun {n} r => #{j | r j = true}
+```
+
+### `DPTheory.Papers.Paper02.innerProdInt` (`def`, L121)
+
+```lean
+def DPTheory.Papers.Paper02.innerProdInt :
+{n : ℕ} → DPTheory.Papers.Paper02.SignVec n → DPTheory.Papers.Paper02.SignVec n → ℤ
+:=
+fun {n} x y => ∑ j, DPTheory.Papers.Paper02.signInt (x j) * DPTheory.Papers.Paper02.signInt (y j)
+```
+
+### `DPTheory.Papers.Paper02.maskedInnerProdInt` (`def`, L125)
+
+```lean
+def DPTheory.Papers.Paper02.maskedInnerProdInt :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → (Fin n → ℤ) → DPTheory.Papers.Paper02.SignVec n → ℤ
+:=
+fun {n} r w z => ∑ j, if r j = true then w j * DPTheory.Papers.Paper02.signInt (z j) else 0
+```
 
 ### `DPTheory.Papers.Paper02.RespectsMask` (`def`, L129)
 
@@ -38,6 +129,15 @@ def DPTheory.Papers.Paper02.RespectsMask :
 fun {n} {W} {Ω} F =>
   ∀ (r : DPTheory.Papers.Paper02.Mask n) (z z' : DPTheory.Papers.Paper02.SignVec n) (w : W) (ω : Ω),
     (∀ (j : Fin n), r j = true → z j = z' j) → F r z w ω = F r z' w ω
+```
+
+### `DPTheory.Papers.Paper02.cubeAvg` (`def`, L135)
+
+```lean
+def DPTheory.Papers.Paper02.cubeAvg :
+{A : Type u_1} → [Fintype A] → (A → ℝ) → ℝ
+:=
+fun {A} [Fintype A] f => (∑ a, f a) / ↑(Fintype.card A)
 ```
 
 ### `DPTheory.Papers.Paper02.pmfExp` (`def`, L389)
@@ -86,6 +186,77 @@ fun {α} [Fintype α] μ f =>
   DPTheory.Papers.Paper02.pmfAvg μ fun a => (f a - DPTheory.Papers.Paper02.pmfAvg μ f) ^ 2
 ```
 
+### `DPTheory.Papers.Paper02.dyadicGrid` (`def`, L789)
+
+```lean
+def DPTheory.Papers.Paper02.dyadicGrid :
+ℕ → ℕ
+:=
+fun s => 2 ^ Nat.clog 2 s
+```
+
+### `DPTheory.Papers.Paper02.dyadicWeightInt` (`def`, L826)
+
+```lean
+def DPTheory.Papers.Paper02.dyadicWeightInt :
+(s : ℕ) → Fin s → ℕ
+:=
+fun s ℓ => if ↑ℓ < DPTheory.Papers.Paper02.dyadicGrid s - s then 2 else 1
+```
+
+### `DPTheory.Papers.Paper02.randThreshDecideInt` (`def`, L1006)
+
+```lean
+def DPTheory.Papers.Paper02.randThreshDecideInt :
+ℕ → ℕ → ℕ → ℕ → Option Bool
+:=
+fun numT numF numS j =>
+  have dT := (↑numT - ↑numS).natAbs;
+  have dF := (↑numF - ↑numS).natAbs;
+  if 2 * dT < 2 * j + 1 ∧ 2 * j + 1 < 2 * dF then some true
+  else if 2 * dF < 2 * j + 1 ∧ 2 * j + 1 < 2 * dT then some false else none
+```
+
+### `DPTheory.Papers.Paper02.bitsToFinEquiv` (`def`, L1060)
+
+```lean
+def DPTheory.Papers.Paper02.bitsToFinEquiv :
+(k : ℕ) → (Fin k → Bool) ≃ Fin (2 ^ k)
+:=
+fun x => Nat.brecOn x DPTheory.Papers.Paper02.bitsToFinEquiv._f
+```
+
+### `DPTheory.Papers.Paper02.gridBitsEquiv` (`def`, L1112)
+
+```lean
+def DPTheory.Papers.Paper02.gridBitsEquiv :
+(s : ℕ) → (Fin (Nat.clog 2 s) → Bool) ≃ Fin (DPTheory.Papers.Paper02.dyadicGrid s)
+:=
+fun s => DPTheory.Papers.Paper02.bitsToFinEquiv (Nat.clog 2 s)
+```
+
+### `DPTheory.Papers.Paper02.CondMask` (`abbrev`, L1119)
+
+```lean
+abbrev DPTheory.Papers.Paper02.CondMask :
+{n : ℕ} → Fin n → Bool → Type
+:=
+fun {n} i bit => { r // r i = bit }
+```
+
+### `DPTheory.Papers.Paper02.condMaskBitsEquiv` (`def`, L1126)
+
+```lean
+def DPTheory.Papers.Paper02.condMaskBitsEquiv :
+{n : ℕ} → (i : Fin n) → (bit : Bool) → (Fin (n - 1) → Bool) ≃ DPTheory.Papers.Paper02.CondMask i bit
+:=
+fun {n} i bit =>
+  match n, i with
+  | n'.succ, i =>
+    { toFun := fun bits => ⟨i.insertNth bit bits, ⋯⟩, invFun := fun r j => ↑r (i.succAbove j),
+      left_inv := ⋯, right_inv := ⋯ }
+```
+
 ### `DPTheory.Papers.Paper02.alg1FairCoinCount` (`def`, L1140)
 
 ```lean
@@ -106,6 +277,56 @@ def DPTheory.Papers.Paper02.alg1FairCoinsEquiv :
         (Fin s → DPTheory.Papers.Paper02.CondMask i true) ×
           (Fin s → DPTheory.Papers.Paper02.CondMask i false) ×
             Fin (DPTheory.Papers.Paper02.dyadicGrid s)
+:=
+fun {n s} i =>
+  have eSplit :=
+    (finCongr ⋯).trans
+      (finSumFinEquiv.symm.trans
+        ((finSumFinEquiv.symm.trans
+              ((finSumFinEquiv.symm.trans
+                    (finProdFinEquiv.symm.sumCongr finProdFinEquiv.symm)).sumCongr
+                finProdFinEquiv.symm)).sumCongr
+          (Equiv.refl (Fin (Nat.clog 2 s)))));
+  have eFn :=
+    (eSplit.arrowCongr (Equiv.refl Bool)).trans
+      ((Equiv.sumArrowEquivProdArrow
+            ((Fin s × Fin (n - 1) ⊕ Fin s × Fin (n - 1)) ⊕ Fin s × Fin (n - 1)) (Fin (Nat.clog 2 s))
+            Bool).trans
+        (((Equiv.sumArrowEquivProdArrow (Fin s × Fin (n - 1) ⊕ Fin s × Fin (n - 1))
+                  (Fin s × Fin (n - 1)) Bool).trans
+              ((((Equiv.sumArrowEquivProdArrow (Fin s × Fin (n - 1)) (Fin s × Fin (n - 1))
+                            Bool).trans
+                        ((Equiv.curry (Fin s) (Fin (n - 1)) Bool).prodCongr
+                          (Equiv.curry (Fin s) (Fin (n - 1)) Bool))).prodCongr
+                    (Equiv.curry (Fin s) (Fin (n - 1)) Bool)).trans
+                (Equiv.prodAssoc (Fin s → Fin (n - 1) → Bool) (Fin s → Fin (n - 1) → Bool)
+                  (Fin s → Fin (n - 1) → Bool)))).prodCongr
+          (Equiv.refl (Fin (Nat.clog 2 s) → Bool))));
+  eFn.trans
+    ((Equiv.prodAssoc (Fin s → Fin (n - 1) → Bool)
+          ((Fin s → Fin (n - 1) → Bool) × (Fin s → Fin (n - 1) → Bool))
+          (Fin (Nat.clog 2 s) → Bool)).trans
+      (((Equiv.refl (Fin s)).arrowCongr
+            (DPTheory.Papers.Paper02.condMaskBitsEquiv i true)).prodCongr
+        ((Equiv.prodAssoc (Fin s → Fin (n - 1) → Bool) (Fin s → Fin (n - 1) → Bool)
+              (Fin (Nat.clog 2 s) → Bool)).trans
+          (((Equiv.refl (Fin s)).arrowCongr
+                (DPTheory.Papers.Paper02.condMaskBitsEquiv i true)).prodCongr
+            (((Equiv.refl (Fin s)).arrowCongr
+                  (DPTheory.Papers.Paper02.condMaskBitsEquiv i false)).prodCongr
+              (DPTheory.Papers.Paper02.gridBitsEquiv s))))))
+```
+
+### `DPTheory.Papers.Paper02.maskSplitEquiv` (`def`, L1189)
+
+```lean
+def DPTheory.Papers.Paper02.maskSplitEquiv :
+{n : ℕ} →
+  (i : Fin n) → DPTheory.Papers.Paper02.Mask n ≃ Bool × DPTheory.Papers.Paper02.CondMask i true
+:=
+fun {n} i =>
+  { toFun := fun r => (r i, ⟨Function.update r i true, ⋯⟩),
+    invFun := fun p => Function.update (↑p.2) i p.1, left_inv := ⋯, right_inv := ⋯ }
 ```
 
 ### `DPTheory.Papers.Paper02.condMaskFlipEquiv` (`def`, L1207)
@@ -120,6 +341,33 @@ fun {n} i =>
     invFun := fun r => ⟨Function.update (↑r) i true, ⋯⟩, left_inv := ⋯, right_inv := ⋯ }
 ```
 
+### `DPTheory.Papers.Paper02.condMean` (`def`, L1222)
+
+```lean
+def DPTheory.Papers.Paper02.condMean :
+{n : ℕ} → (DPTheory.Papers.Paper02.Mask n → ℝ) → Fin n → Bool → ℝ
+:=
+fun {n} g i bit => DPTheory.Papers.Paper02.cubeAvg fun r => g ↑r
+```
+
+### `DPTheory.Papers.Paper02.OracleTree` (`def`, L1366)
+
+```lean
+def DPTheory.Papers.Paper02.OracleTree :
+Type u → Type u → Type u → ℕ → Type u
+:=
+fun Q A R x => Nat.brecOn x (DPTheory.Papers.Paper02.OracleTree._f Q A R)
+```
+
+### `DPTheory.Papers.Paper02.OracleTree.ret` (`def`, L1376)
+
+```lean
+def DPTheory.Papers.Paper02.OracleTree.ret :
+{Q A R : Type u} → R → DPTheory.Papers.Paper02.OracleTree Q A R 0
+:=
+fun {Q A R} val => val
+```
+
 ### `DPTheory.Papers.Paper02.OracleTree.query` (`def`, L1379)
 
 ```lean
@@ -131,6 +379,15 @@ def DPTheory.Papers.Paper02.OracleTree.query :
         DPTheory.Papers.Paper02.OracleTree Q A R (k + 1)
 :=
 fun {Q A R} {k} q cont => (q, cont)
+```
+
+### `DPTheory.Papers.Paper02.finAppend` (`def`, L1383)
+
+```lean
+def DPTheory.Papers.Paper02.finAppend :
+{m k : ℕ} → {α : Type u_1} → (Fin m → α) → (Fin k → α) → Fin (k + m) → α
+:=
+fun {m k} {α} f g idx => if h : ↑idx < m then f ⟨↑idx, h⟩ else g ⟨↑idx - m, ⋯⟩
 ```
 
 ### `DPTheory.Papers.Paper02.OracleTree.queryBatch` (`def`, L1408)
@@ -150,6 +407,21 @@ fun {Q A R} x x_1 x_2 x_3 =>
         ((Fin x → A) → DPTheory.Papers.Paper02.OracleTree Q A R x_4) →
           DPTheory.Papers.Paper02.OracleTree Q A R (x_4 + x))
     x DPTheory.Papers.Paper02.OracleTree.queryBatch._f x_1 x_2 x_3
+```
+
+### `DPTheory.Papers.Paper02.OracleTree.runWithTrace` (`def`, L1418)
+
+```lean
+def DPTheory.Papers.Paper02.OracleTree.runWithTrace :
+{Q A R : Type u} →
+  {Ω : Type u_1} →
+    {k : ℕ} →
+      DPTheory.Papers.Paper02.OracleTree Q A R k → (Q → Ω → A) → (Fin k → Ω) → R × List (Q × A)
+:=
+fun {Q A R} {Ω} x x_1 x_2 x_3 =>
+  Nat.brecOn (motive := fun x =>
+    DPTheory.Papers.Paper02.OracleTree Q A R x → (Q → Ω → A) → (Fin x → Ω) → R × List (Q × A)) x
+    DPTheory.Papers.Paper02.OracleTree.runWithTrace._f x_1 x_2 x_3
 ```
 
 ### `DPTheory.Papers.Paper02.RespectsMaskKernel` (`def`, L1546)
@@ -229,6 +501,15 @@ def DPTheory.Papers.Paper02.condDriftK :
 :=
 fun {n} {W} F i z w =>
   |DPTheory.Papers.Paper02.muBitK F i z w (z i) - DPTheory.Papers.Paper02.muStarK F i z w|
+```
+
+### `DPTheory.Papers.Paper02.empMuNum` (`def`, L1629)
+
+```lean
+def DPTheory.Papers.Paper02.empMuNum :
+(s : ℕ) → (Fin s → Bool) → ℕ
+:=
+fun s ans => ∑ ℓ, if ans ℓ = true then DPTheory.Papers.Paper02.dyadicWeightInt s ℓ else 0
 ```
 
 ### `DPTheory.Papers.Paper02.alg1OracleTree` (`def`, L1652)
@@ -387,6 +668,15 @@ fun {n} {W} {Ω} [Fintype Ω] [Nonempty Ω] F r z w =>
   PMF.map (F r z w) (DPTheory.Papers.Paper02.uniformFintypePMF Ω)
 ```
 
+### `DPTheory.Papers.Paper02.taylorExpSum` (`def`, L2925)
+
+```lean
+def DPTheory.Papers.Paper02.taylorExpSum :
+ℕ → ℝ → ℝ
+:=
+fun N x => ∑ j ∈ Finset.range (N + 1), x ^ j / ↑j.factorial
+```
+
 ### `DPTheory.Papers.Paper02.quarterRootL` (`def`, L3074)
 
 ```lean
@@ -445,6 +735,17 @@ fun n ε hε y =>
   MeasureTheory.Measure.pi fun j => DPTheory.Papers.Paper02.coordDiscLapMech ε hε (y j)
 ```
 
+### `DPTheory.Papers.Paper02.fejerDistinguisher` (`def`, L4362)
+
+```lean
+def DPTheory.Papers.Paper02.fejerDistinguisher :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → DPTheory.Papers.Paper02.SignVec n → (Fin n → ℤ) → Bool
+:=
+fun {n} r z w =>
+  decide
+    (↑(DPTheory.Papers.Paper02.maskWeight r) - 1 ≤ DPTheory.Papers.Paper02.maskedInnerProdInt r w z)
+```
+
 ### `DPTheory.Papers.Paper02.vecDiscLapPMF` (`def`, L4819)
 
 ```lean
@@ -476,6 +777,24 @@ def DPTheory.Papers.Paper02.fejerDistinguisherKernel :
   DPTheory.Papers.Paper02.Mask n → DPTheory.Papers.Paper02.SignVec n → (Fin n → ℤ) → PMF Bool
 :=
 fun {n} r z w => PMF.pure (DPTheory.Papers.Paper02.fejerDistinguisher r z w)
+```
+
+### `DPTheory.Papers.Paper02.barrierDeltaAcc` (`def`, L5113)
+
+```lean
+def DPTheory.Papers.Paper02.barrierDeltaAcc :
+ℝ → ℝ
+:=
+fun η => min (1 / 1000) (η / 4)
+```
+
+### `DPTheory.Papers.Paper02.barrierNoiseScale` (`def`, L5116)
+
+```lean
+def DPTheory.Papers.Paper02.barrierNoiseScale :
+ℝ → ℝ → ℝ
+:=
+fun η ℓ => ↑⌊ℓ⌋₊ / Real.log (1 / DPTheory.Papers.Paper02.barrierDeltaAcc η)
 ```
 
 ### `DPTheory.Papers.Paper02.innerProdDiscLapMech` (`def`, L5147)
@@ -553,6 +872,73 @@ fun n ε hε ℓ' hℓ' x y =>
     (DPTheory.Papers.Paper02.cPrivAsymNoiseMeasure n ε hε ℓ' hℓ')
 ```
 
+### `DPTheory.Papers.Paper02.fixedSumSet` (`def`, L5855)
+
+```lean
+def DPTheory.Papers.Paper02.fixedSumSet :
+(m : ℕ) → ℤ → Finset (DPTheory.Papers.Paper02.SignVec m)
+:=
+fun m W => {v | ∑ i, DPTheory.Papers.Paper02.signInt (v i) = W}
+```
+
+### `DPTheory.Papers.Paper02.hiddenSet` (`def`, L6283)
+
+```lean
+def DPTheory.Papers.Paper02.hiddenSet :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → Finset (Fin n)
+:=
+fun {n} r => {j | r j = false}
+```
+
+### `DPTheory.Papers.Paper02.hiddenCount` (`def`, L6287)
+
+```lean
+def DPTheory.Papers.Paper02.hiddenCount :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → ℕ
+:=
+fun {n} r => #(DPTheory.Papers.Paper02.hiddenSet r)
+```
+
+### `DPTheory.Papers.Paper02.RevealedView` (`abbrev`, L6295)
+
+```lean
+abbrev DPTheory.Papers.Paper02.RevealedView :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → Type
+:=
+fun {n} r => { j // r j = true } → Bool
+```
+
+### `DPTheory.Papers.Paper02.HiddenView` (`abbrev`, L6298)
+
+```lean
+abbrev DPTheory.Papers.Paper02.HiddenView :
+{n : ℕ} → DPTheory.Papers.Paper02.Mask n → Type
+:=
+fun {n} r => { j // r j = false } → Bool
+```
+
+### `DPTheory.Papers.Paper02.revealedView` (`def`, L6301)
+
+```lean
+def DPTheory.Papers.Paper02.revealedView :
+{n : ℕ} →
+  (r : DPTheory.Papers.Paper02.Mask n) →
+    DPTheory.Papers.Paper02.SignVec n → DPTheory.Papers.Paper02.RevealedView r
+:=
+fun {n} r x j => x ↑j
+```
+
+### `DPTheory.Papers.Paper02.hiddenView` (`def`, L6305)
+
+```lean
+def DPTheory.Papers.Paper02.hiddenView :
+{n : ℕ} →
+  (r : DPTheory.Papers.Paper02.Mask n) →
+    DPTheory.Papers.Paper02.SignVec n → DPTheory.Papers.Paper02.HiddenView r
+:=
+fun {n} r y j => y ↑j
+```
+
 ### `DPTheory.Papers.Paper02.pertCount` (`def`, L6309)
 
 ```lean
@@ -564,11 +950,34 @@ def DPTheory.Papers.Paper02.pertCount :
 fun {n} r y yHat => #{j | yHat j ≠ y ↑j}
 ```
 
+### `DPTheory.Papers.Paper02.aliceOutput` (`def`, L6326)
+
+```lean
+def DPTheory.Papers.Paper02.aliceOutput :
+{n : ℕ} →
+  (r : DPTheory.Papers.Paper02.Mask n) →
+    DPTheory.Papers.Paper02.SignVec n → DPTheory.Papers.Paper02.HiddenView r → ℤ
+:=
+fun {n} r x yHat =>
+  ∑ j, DPTheory.Papers.Paper02.signInt (x ↑j) * DPTheory.Papers.Paper02.signInt (yHat j)
+```
+
+### `DPTheory.Papers.Paper02.revealedInnerProd` (`def`, L6330)
+
+```lean
+def DPTheory.Papers.Paper02.revealedInnerProd :
+{n : ℕ} →
+  (r : DPTheory.Papers.Paper02.Mask n) →
+    DPTheory.Papers.Paper02.RevealedView r → DPTheory.Papers.Paper02.SignVec n → ℤ
+:=
+fun {n} r xR y =>
+  ∑ j, DPTheory.Papers.Paper02.signInt (xR j) * DPTheory.Papers.Paper02.signInt (y ↑j)
+```
+
 ### `DPTheory.Papers.Paper02.PerturbedRevealProtocol` (`structure`, L6334)
 
 ```lean
-structure DPTheory.Papers.Paper02.PerturbedRevealProtocol : ℕ → Type
-  -- kernel-elaborated fields:
+structure DPTheory.Papers.Paper02.PerturbedRevealProtocol : ℕ → Type where
   .maskPMF : {n : ℕ} → DPTheory.Papers.Paper02.PerturbedRevealProtocol n → PMF (DPTheory.Papers.Paper02.Mask n)
   .honestOut : {n : ℕ} →
   DPTheory.Papers.Paper02.PerturbedRevealProtocol n →
@@ -617,6 +1026,25 @@ def DPTheory.Papers.Paper02.bobProtocolOut :
 fun {n} Γ b y z r xR => if b = true then none else some (Γ.honestOut y z r xR)
 ```
 
+### `DPTheory.Papers.Paper02.barrierTau` (`def`, L6364)
+
+```lean
+def DPTheory.Papers.Paper02.barrierTau :
+ℝ → ℝ → ℕ → ℝ
+:=
+fun ε η m => 8 / √η * √↑m / ε
+```
+
+### `DPTheory.Papers.Paper02.barrierAliceTestStat` (`def`, L6379)
+
+```lean
+def DPTheory.Papers.Paper02.barrierAliceTestStat :
+{n : ℕ} →
+  (Fin n → ℤ) → (r : DPTheory.Papers.Paper02.Mask n) → DPTheory.Papers.Paper02.HiddenView r → ℤ
+:=
+fun {n} u1 r yHat => ∑ j, u1 ↑j * DPTheory.Papers.Paper02.signInt (yHat j)
+```
+
 ### `DPTheory.Papers.Paper02.barrierAliceDetector` (`def`, L6385)
 
 ```lean
@@ -632,6 +1060,79 @@ fun {n} ε η u1 r yHat =>
     (↑(DPTheory.Papers.Paper02.barrierAliceTestStat u1 r yHat) <
       ↑(DPTheory.Papers.Paper02.hiddenCount r) -
         DPTheory.Papers.Paper02.barrierTau ε η (DPTheory.Papers.Paper02.hiddenCount r))
+```
+
+### `DPTheory.Papers.Paper02.barrierBobPredictor` (`def`, L6392)
+
+```lean
+def DPTheory.Papers.Paper02.barrierBobPredictor :
+{n : ℕ} →
+  DPTheory.Papers.Paper02.SignVec n →
+    ℤ →
+      (r : DPTheory.Papers.Paper02.Mask n) →
+        DPTheory.Papers.Paper02.RevealedView r → DPTheory.Papers.Paper02.HiddenView r → ℝ
+:=
+fun {n} y z r xR yHat =>
+  if DPTheory.Papers.Paper02.hiddenCount r = 0 then 0
+  else
+    (1 -
+        2 * ↑(DPTheory.Papers.Paper02.pertCount r y yHat) /
+          ↑(DPTheory.Papers.Paper02.hiddenCount r)) *
+      ↑(z - DPTheory.Papers.Paper02.revealedInnerProd r xR y)
+```
+
+### `DPTheory.Papers.Paper02.probHonest` (`def`, L6402)
+
+```lean
+def DPTheory.Papers.Paper02.probHonest :
+{n : ℕ} →
+  DPTheory.Papers.Paper02.PerturbedRevealProtocol n →
+    (ε : ℝ) →
+      0 < ε →
+        (ℓ' : ℝ) →
+          0 < ℓ' →
+            (DPTheory.Papers.Paper02.SignVec n →
+                DPTheory.Papers.Paper02.SignVec n →
+                  (r : DPTheory.Papers.Paper02.Mask n) →
+                    (Fin n → ℤ) → ℤ → DPTheory.Papers.Paper02.HiddenView r → ℝ) →
+              ℝ
+:=
+fun {n} Γ ε hε ℓ' hℓ' f =>
+  DPTheory.Papers.Paper02.cubeAvg fun x =>
+    DPTheory.Papers.Paper02.cubeAvg fun y =>
+      DPTheory.Papers.Paper02.pmfAvg Γ.maskPMF fun r =>
+        ∫ (p : (Fin n → ℤ) × ℤ),
+          f x y r p.1 p.2
+            (DPTheory.Papers.Paper02.hiddenView r
+              y) ∂DPTheory.Papers.Paper02.cPrivAsymNoiseMeasure n ε hε ℓ' hℓ'
+```
+
+### `DPTheory.Papers.Paper02.probErasure` (`def`, L6414)
+
+```lean
+def DPTheory.Papers.Paper02.probErasure :
+{n : ℕ} →
+  DPTheory.Papers.Paper02.PerturbedRevealProtocol n →
+    (ε : ℝ) →
+      0 < ε →
+        (ℓ' : ℝ) →
+          0 < ℓ' →
+            (DPTheory.Papers.Paper02.SignVec n →
+                DPTheory.Papers.Paper02.SignVec n →
+                  (r : DPTheory.Papers.Paper02.Mask n) →
+                    (Fin n → ℤ) → ℤ → DPTheory.Papers.Paper02.HiddenView r → ℝ) →
+              ℝ
+:=
+fun {n} Γ ε hε ℓ' hℓ' f =>
+  DPTheory.Papers.Paper02.cubeAvg fun x =>
+    DPTheory.Papers.Paper02.cubeAvg fun y =>
+      DPTheory.Papers.Paper02.pmfAvg Γ.maskPMF fun r =>
+        ∫ (p : (Fin n → ℤ) × ℤ),
+          DPTheory.Papers.Paper02.pmfAvg
+            (Γ.erasureReply y (DPTheory.Papers.Paper02.innerProdInt x y + p.2) r
+              (DPTheory.Papers.Paper02.revealedView r x))
+            fun yHat =>
+            f x y r p.1 p.2 yHat ∂DPTheory.Papers.Paper02.cPrivAsymNoiseMeasure n ε hε ℓ' hℓ'
 ```
 
 ### `DPTheory.Papers.Paper02.protocolBeta` (`def`, L6429)
@@ -707,6 +1208,35 @@ fun {n} Γ ε ℓ ℓ' hε hℓ' =>
           1000 * ℓ then
       1
     else 0
+```
+
+### `DPTheory.Papers.Paper02.extendHidden` (`def`, L6558)
+
+```lean
+def DPTheory.Papers.Paper02.extendHidden :
+{n : ℕ} → (r : DPTheory.Papers.Paper02.Mask n) → DPTheory.Papers.Paper02.HiddenView r → Fin n → Bool
+:=
+fun {n} r yHat j => if h : r j = false then yHat ⟨j, h⟩ else true
+```
+
+### `DPTheory.Papers.Paper02.xnorBool` (`def`, L6856)
+
+```lean
+def DPTheory.Papers.Paper02.xnorBool :
+Bool → Bool → Bool
+:=
+fun a b => a == b
+```
+
+### `DPTheory.Papers.Paper02.hiddenIdxEquiv` (`def`, L6865)
+
+```lean
+def DPTheory.Papers.Paper02.hiddenIdxEquiv :
+{n : ℕ} →
+  (r : DPTheory.Papers.Paper02.Mask n) →
+    Fin (DPTheory.Papers.Paper02.hiddenCount r) ≃ { j // r j = false }
+:=
+fun {n} r => (DPTheory.Papers.Paper02.hiddenSet r).equivFin.symm.trans (Equiv.subtypeEquivRight ⋯)
 ```
 
 ### `DPTheory.Papers.Paper02.signVecMaskProdEquiv` (`def`, L6871)
@@ -1240,15 +1770,10 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
     #S = 2 ∧ (∑ i ∈ S, DPTheory.Papers.Paper02.signInt (v i)) ^ 2 = 4
 ```
 
-## 5. Index of Remaining Public Declarations (281)
+## 5. Index of Remaining Public Declarations (235)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L43 | `abbrev` | `DPTheory.Papers.Paper02.SignVec` |
-| L46 | `abbrev` | `DPTheory.Papers.Paper02.Mask` |
-| L49 | `def` | `DPTheory.Papers.Paper02.signInt` |
-| L52 | `def` | `DPTheory.Papers.Paper02.signReal` |
-| L55 | `def` | `DPTheory.Papers.Paper02.boolToReal` |
 | L58 | `theorem` | `DPTheory.Papers.Paper02.signInt_true` |
 | L59 | `theorem` | `DPTheory.Papers.Paper02.signInt_false` |
 | L60 | `theorem` | `DPTheory.Papers.Paper02.signInt_not` |
@@ -1259,8 +1784,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L66 | `theorem` | `DPTheory.Papers.Paper02.signReal_not` |
 | L67 | `theorem` | `DPTheory.Papers.Paper02.signReal_sq` |
 | L69 | `theorem` | `DPTheory.Papers.Paper02.boolToReal_mem_Icc` |
-| L72 | `def` | `DPTheory.Papers.Paper02.flipCoord` |
-| L76 | `def` | `DPTheory.Papers.Paper02.setCoord` |
 | L80 | `theorem` | `DPTheory.Papers.Paper02.flipCoord_apply_self` |
 | L84 | `theorem` | `DPTheory.Papers.Paper02.flipCoord_apply_ne` |
 | L88 | `theorem` | `DPTheory.Papers.Paper02.flipCoord_involutive` |
@@ -1268,10 +1791,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L103 | `theorem` | `DPTheory.Papers.Paper02.setCoord_not` |
 | L106 | `theorem` | `DPTheory.Papers.Paper02.setCoord_eq_of_ne` |
 | L113 | `theorem` | `DPTheory.Papers.Paper02.hammingAdj_flipCoord` |
-| L117 | `def` | `DPTheory.Papers.Paper02.maskWeight` |
-| L121 | `def` | `DPTheory.Papers.Paper02.innerProdInt` |
-| L125 | `def` | `DPTheory.Papers.Paper02.maskedInnerProdInt` |
-| L135 | `def` | `DPTheory.Papers.Paper02.cubeAvg` |
 | L141 | `def` | `DPTheory.Papers.Paper02.cubeVar` |
 | L145 | `theorem` | `DPTheory.Papers.Paper02.cubeAvg_const` |
 | L151 | `theorem` | `DPTheory.Papers.Paper02.cubeAvg_add` |
@@ -1330,12 +1849,10 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L691 | `theorem` | `DPTheory.Papers.Paper02.pmfAvg_iid_weightedSum` |
 | L698 | `theorem` | `DPTheory.Papers.Paper02.pmfVar_iid_weightedSum` |
 | L736 | `theorem` | `DPTheory.Papers.Paper02.pmfAvg_weightedSum_sub_sq` |
-| L789 | `def` | `DPTheory.Papers.Paper02.dyadicGrid` |
 | L792 | `theorem` | `DPTheory.Papers.Paper02.dyadicGrid_pos` |
 | L795 | `theorem` | `DPTheory.Papers.Paper02.le_dyadicGrid` |
 | L798 | `theorem` | `DPTheory.Papers.Paper02.dyadicGrid_lt_two_mul` |
 | L811 | `theorem` | `DPTheory.Papers.Paper02.card_fin_filter_lt` |
-| L826 | `def` | `DPTheory.Papers.Paper02.dyadicWeightInt` |
 | L830 | `def` | `DPTheory.Papers.Paper02.dyadicWeight` |
 | L834 | `theorem` | `DPTheory.Papers.Paper02.sum_dyadicWeightInt` |
 | L848 | `theorem` | `DPTheory.Papers.Paper02.sum_dyadicWeight` |
@@ -1347,15 +1864,8 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L968 | `def` | `DPTheory.Papers.Paper02.randThreshDecide` |
 | L975 | `theorem` | `DPTheory.Papers.Paper02.randThreshDecide_eq_some_iff` |
 | L993 | `theorem` | `DPTheory.Papers.Paper02.randThreshDecide_prob_exact` |
-| L1006 | `def` | `DPTheory.Papers.Paper02.randThreshDecideInt` |
 | L1016 | `theorem` | `DPTheory.Papers.Paper02.randThreshDecideInt_eq_real` |
-| L1060 | `def` | `DPTheory.Papers.Paper02.bitsToFinEquiv` |
-| L1112 | `def` | `DPTheory.Papers.Paper02.gridBitsEquiv` |
-| L1119 | `abbrev` | `DPTheory.Papers.Paper02.CondMask` |
 | L1122 | `theorem` | `DPTheory.Papers.Paper02.instNonemptyCondMask` |
-| L1126 | `def` | `DPTheory.Papers.Paper02.condMaskBitsEquiv` |
-| L1189 | `def` | `DPTheory.Papers.Paper02.maskSplitEquiv` |
-| L1222 | `def` | `DPTheory.Papers.Paper02.condMean` |
 | L1226 | `def` | `DPTheory.Papers.Paper02.deg1Fourier` |
 | L1230 | `theorem` | `DPTheory.Papers.Paper02.cubeAvg_mask_split` |
 | L1251 | `theorem` | `DPTheory.Papers.Paper02.deg1Fourier_eq_half_diff` |
@@ -1363,13 +1873,9 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L1283 | `theorem` | `DPTheory.Papers.Paper02.cubeAvg_signReal_mul_ne` |
 | L1290 | `theorem` | `DPTheory.Papers.Paper02.boolean_cube_bessel_deg1` |
 | L1341 | `theorem` | `DPTheory.Papers.Paper02.boolean_cube_drift_sq_avg_le` |
-| L1366 | `def` | `DPTheory.Papers.Paper02.OracleTree` |
-| L1376 | `def` | `DPTheory.Papers.Paper02.OracleTree.ret` |
-| L1383 | `def` | `DPTheory.Papers.Paper02.finAppend` |
 | L1389 | `theorem` | `DPTheory.Papers.Paper02.finAppend_zero_left` |
 | L1394 | `theorem` | `DPTheory.Papers.Paper02.finAppend_succ_zero` |
 | L1398 | `theorem` | `DPTheory.Papers.Paper02.finAppend_succ_succ` |
-| L1418 | `def` | `DPTheory.Papers.Paper02.OracleTree.runWithTrace` |
 | L1429 | `def` | `DPTheory.Papers.Paper02.OracleTree.evalAnswers` |
 | L1438 | `theorem` | `DPTheory.Papers.Paper02.OracleTree.runWithTrace_length` |
 | L1449 | `theorem` | `DPTheory.Papers.Paper02.OracleTree.runWithTrace_getElem_snd` |
@@ -1383,7 +1889,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L1603 | `theorem` | `DPTheory.Papers.Paper02.muStarK_mem_Icc` |
 | L1613 | `theorem` | `DPTheory.Papers.Paper02.signalGapK_le_one` |
 | L1621 | `theorem` | `DPTheory.Papers.Paper02.condDriftK_le_one` |
-| L1629 | `def` | `DPTheory.Papers.Paper02.empMuNum` |
 | L1633 | `def` | `DPTheory.Papers.Paper02.empMuReal` |
 | L1637 | `theorem` | `DPTheory.Papers.Paper02.empMuNum_le_dyadicGrid` |
 | L1645 | `theorem` | `DPTheory.Papers.Paper02.empMuReal_eq_div` |
@@ -1412,7 +1917,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L2813 | `theorem` | `DPTheory.Papers.Paper02.dp_coordinate_prediction_bound` |
 | L2862 | `theorem` | `DPTheory.Papers.Paper02.dp_coordinate_prediction_bound_randomized` |
 | L2883 | `theorem` | `DPTheory.Papers.Paper02.erasure_capacity_from_quarter_root_error` |
-| L2925 | `def` | `DPTheory.Papers.Paper02.taylorExpSum` |
 | L2929 | `theorem` | `DPTheory.Papers.Paper02.taylorExpSum_error_bound` |
 | L3086 | `theorem` | `DPTheory.Papers.Paper02.quarterRootE_bounds` |
 | L3109 | `theorem` | `DPTheory.Papers.Paper02.erasure_capacity_integer_params_construct` |
@@ -1449,7 +1953,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L4082 | `theorem` | `DPTheory.Papers.Paper02.discLapNoise_sum_charFn` |
 | L4140 | `theorem` | `DPTheory.Papers.Paper02.discLap_sum_fejer_identity` |
 | L4221 | `theorem` | `DPTheory.Papers.Paper02.fejer_discLap_integral_lower_bound` |
-| L4362 | `def` | `DPTheory.Papers.Paper02.fejerDistinguisher` |
 | L4367 | `theorem` | `DPTheory.Papers.Paper02.fejerDistinguisher_respectsMask` |
 | L4380 | `theorem` | `DPTheory.Papers.Paper02.discLapNoise_sum_subset_dist` |
 | L4827 | `theorem` | `DPTheory.Papers.Paper02.vecDiscLapPMF_toMeasure` |
@@ -1459,8 +1962,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L4909 | `theorem` | `DPTheory.Papers.Paper02.integral_finset_sum_real` |
 | L4926 | `theorem` | `DPTheory.Papers.Paper02.pmfExp_fejerWitnessJointPMF` |
 | L5074 | `theorem` | `DPTheory.Papers.Paper02.discLapPMF_variance_lt_contLap` |
-| L5113 | `def` | `DPTheory.Papers.Paper02.barrierDeltaAcc` |
-| L5116 | `def` | `DPTheory.Papers.Paper02.barrierNoiseScale` |
 | L5120 | `theorem` | `DPTheory.Papers.Paper02.barrierDeltaAcc_pos` |
 | L5123 | `theorem` | `DPTheory.Papers.Paper02.barrierDeltaAcc_le_mill` |
 | L5126 | `theorem` | `DPTheory.Papers.Paper02.barrierDeltaAcc_le_quarter` |
@@ -1485,7 +1986,6 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L5588 | `theorem` | `DPTheory.Papers.Paper02.discLapNoise_sum_integrable` |
 | L5635 | `theorem` | `DPTheory.Papers.Paper02.discLapNoise_sum_moments` |
 | L5724 | `theorem` | `DPTheory.Papers.Paper02.discLapNoise_sum_one_sided_chebyshev` |
-| L5855 | `def` | `DPTheory.Papers.Paper02.fixedSumSet` |
 | L5859 | `def` | `DPTheory.Papers.Paper02.fixedSumAvg` |
 | L5866 | `theorem` | `DPTheory.Papers.Paper02.fixedSumAvg_perm` |
 | L5885 | `theorem` | `DPTheory.Papers.Paper02.fixedSum_coord_mean` |
@@ -1493,33 +1993,17 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 | L6005 | `theorem` | `DPTheory.Papers.Paper02.fixedSum_subset_variance_eq` |
 | L6076 | `theorem` | `DPTheory.Papers.Paper02.fixedSum_subset_variance_le` |
 | L6242 | `theorem` | `DPTheory.Papers.Paper02.barrier_bob_error_decomp` |
-| L6283 | `def` | `DPTheory.Papers.Paper02.hiddenSet` |
-| L6287 | `def` | `DPTheory.Papers.Paper02.hiddenCount` |
 | L6291 | `theorem` | `DPTheory.Papers.Paper02.hiddenCount_le` |
-| L6295 | `abbrev` | `DPTheory.Papers.Paper02.RevealedView` |
-| L6298 | `abbrev` | `DPTheory.Papers.Paper02.HiddenView` |
-| L6301 | `def` | `DPTheory.Papers.Paper02.revealedView` |
-| L6305 | `def` | `DPTheory.Papers.Paper02.hiddenView` |
 | L6313 | `theorem` | `DPTheory.Papers.Paper02.pertCount_le_hiddenCount` |
 | L6321 | `theorem` | `DPTheory.Papers.Paper02.pertCount_hiddenView_self` |
-| L6326 | `def` | `DPTheory.Papers.Paper02.aliceOutput` |
-| L6330 | `def` | `DPTheory.Papers.Paper02.revealedInnerProd` |
-| L6364 | `def` | `DPTheory.Papers.Paper02.barrierTau` |
 | L6369 | `theorem` | `DPTheory.Papers.Paper02.barrierTau_zero` |
 | L6372 | `theorem` | `DPTheory.Papers.Paper02.barrierTau_mono` |
-| L6379 | `def` | `DPTheory.Papers.Paper02.barrierAliceTestStat` |
-| L6392 | `def` | `DPTheory.Papers.Paper02.barrierBobPredictor` |
-| L6402 | `def` | `DPTheory.Papers.Paper02.probHonest` |
-| L6414 | `def` | `DPTheory.Papers.Paper02.probErasure` |
 | L6465 | `theorem` | `DPTheory.Papers.Paper02.probErasure_le` |
 | L6496 | `theorem` | `DPTheory.Papers.Paper02.probErasure_const` |
 | L6504 | `theorem` | `DPTheory.Papers.Paper02.probErasure_sub` |
 | L6538 | `theorem` | `DPTheory.Papers.Paper02.protocolBeta_mem_Icc` |
-| L6558 | `def` | `DPTheory.Papers.Paper02.extendHidden` |
-| L6856 | `def` | `DPTheory.Papers.Paper02.xnorBool` |
 | L6859 | `theorem` | `DPTheory.Papers.Paper02.xnorBool_invol` |
 | L6862 | `theorem` | `DPTheory.Papers.Paper02.signInt_xnorBool` |
-| L6865 | `def` | `DPTheory.Papers.Paper02.hiddenIdxEquiv` |
 | L6898 | `def` | `DPTheory.Papers.Paper02.pertFinset` |
 | L6903 | `theorem` | `DPTheory.Papers.Paper02.pertFinset_card` |
 | L6915 | `theorem` | `DPTheory.Papers.Paper02.signVecMaskProdEquiv_symm_revealed` |

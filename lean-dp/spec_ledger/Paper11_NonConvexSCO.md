@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper11_NonConvexSCO.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 48 / 48 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 5 |
 | Negative-Control / Anti-Gaming Theorems | 5 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (63)
 
 ### `DPTheory.Paper11.gaussianVecMech` (`def`, L537)
 
@@ -35,14 +36,22 @@ def DPTheory.Paper11.gaussianVecMech :
 fun {α} {d} q v x => MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (q x i) v
 ```
 
+### `DPTheory.Paper11.Vec` (`abbrev`, L1162)
+
+```lean
+abbrev DPTheory.Paper11.Vec :
+ℕ → Type
+:=
+fun d => EuclideanSpace ℝ (Fin d)
+```
+
 ### `DPTheory.Paper11.IndividualSmoothLip` (`structure`, L1165)
 
 ```lean
 structure DPTheory.Paper11.IndividualSmoothLip : {d : ℕ} →
   {Z : Type u_1} →
     (DPTheory.Paper11.Vec d → Z → ℝ) →
-      (DPTheory.Paper11.Vec d → Z → DPTheory.Paper11.Vec d) → ℝ → ℝ → Prop
-  -- kernel-elaborated fields:
+      (DPTheory.Paper11.Vec d → Z → DPTheory.Paper11.Vec d) → ℝ → ℝ → Prop where
   .grad_norm_le : ∀ {d : ℕ} {Z : Type u_1} {f : DPTheory.Paper11.Vec d → Z → ℝ}
   {g : DPTheory.Paper11.Vec d → Z → DPTheory.Paper11.Vec d} {L β : ℝ},
   DPTheory.Paper11.IndividualSmoothLip f g L β → ∀ (z : Z) (w : DPTheory.Paper11.Vec d), ‖g w z‖ ≤ L
@@ -69,6 +78,18 @@ def DPTheory.Paper11.empRisk :
   {Z : Type u_1} → (DPTheory.Paper11.Vec d → Z → ℝ) → (Fin n → Z) → DPTheory.Paper11.Vec d → ℝ
 :=
 fun {d n} {Z} f S w => 1 / ↑n * ∑ i, f w (S i)
+```
+
+### `DPTheory.Paper11.empGrad` (`def`, L1179)
+
+```lean
+def DPTheory.Paper11.empGrad :
+{d n : ℕ} →
+  {Z : Type u_1} →
+    (DPTheory.Paper11.Vec d → Z → DPTheory.Paper11.Vec d) →
+      (Fin n → Z) → DPTheory.Paper11.Vec d → DPTheory.Paper11.Vec d
+:=
+fun {d n} {Z} g S w => (1 / ↑n) • ∑ i, g w (S i)
 ```
 
 ### `DPTheory.Paper11.popRisk` (`def`, L1184)
@@ -174,6 +195,41 @@ def DPTheory.Paper11.stdGaussianVec :
 fun d => MeasureTheory.Measure.pi fun x => ProbabilityTheory.gaussianReal 0 1
 ```
 
+### `DPTheory.Paper11.affineGaussianKernel` (`def`, L4038)
+
+```lean
+def DPTheory.Paper11.affineGaussianKernel :
+{H : Type u_1} →
+  [inst : MeasurableSpace H] →
+    {d : ℕ} →
+      (μ : H → Fin d → ℝ) →
+        (σ : H → ℝ) → Measurable μ → Measurable σ → ProbabilityTheory.Kernel H (Fin d → ℝ)
+:=
+fun {H} [MeasurableSpace H] {d} μ σ hμ hσ =>
+  {
+    toFun := fun h =>
+      MeasureTheory.Measure.map (fun z i => μ h i + σ h * z i) (DPTheory.Paper11.stdGaussianVec d),
+    measurable' := ⋯ }
+```
+
+### `DPTheory.Paper11.vecToFin` (`abbrev`, L4073)
+
+```lean
+abbrev DPTheory.Paper11.vecToFin :
+{d : ℕ} → DPTheory.Paper11.Vec d → Fin d → ℝ
+:=
+fun {d} v i => v.ofLp i
+```
+
+### `DPTheory.Paper11.finToVec` (`abbrev`, L4076)
+
+```lean
+abbrev DPTheory.Paper11.finToVec :
+{d : ℕ} → (Fin d → ℝ) → DPTheory.Paper11.Vec d
+:=
+fun {d} v => (WithLp.equiv 2 (Fin d → ℝ)).symm v
+```
+
 ### `DPTheory.Paper11.spiderRho` (`def`, L4264)
 
 ```lean
@@ -192,6 +248,15 @@ def DPTheory.Paper11.spiderM :
 fun L β Δ => β * Δ / L ^ 2
 ```
 
+### `DPTheory.Paper11.spiderX` (`def`, L4267)
+
+```lean
+def DPTheory.Paper11.spiderX :
+ℕ → ℕ → ℝ
+:=
+fun d n => √↑d / ↑n
+```
+
 ### `DPTheory.Paper11.spiderSqrtRhoPrime` (`def`, L4269)
 
 ```lean
@@ -203,6 +268,33 @@ fun throttled d n L β Δ ε δ =>
   have m := DPTheory.Paper11.spiderM L β Δ;
   have x := DPTheory.Paper11.spiderX d n;
   if throttled = true then min (√ρ) (max (m ^ (1 / 5) * x ^ (2 / 5)) (x ^ (1 / 2))) else √ρ
+```
+
+### `DPTheory.Paper11.spiderU` (`def`, L4279)
+
+```lean
+def DPTheory.Paper11.spiderU :
+ℝ → ℝ → ℝ
+:=
+fun x sqrtRho' => x / sqrtRho'
+```
+
+### `DPTheory.Paper11.spiderK` (`def`, L4280)
+
+```lean
+def DPTheory.Paper11.spiderK :
+ℝ → ℝ → ℕ
+:=
+fun m u => max 1 ⌈(m / u) ^ (2 / 3)⌉₊
+```
+
+### `DPTheory.Paper11.spiderQ` (`def`, L4281)
+
+```lean
+def DPTheory.Paper11.spiderQ :
+ℝ → ℕ → ℕ
+:=
+fun u K => ⌈1 / (u * √↑K)⌉₊
 ```
 
 ### `DPTheory.Paper11.spiderEta` (`def`, L4282)
@@ -774,6 +866,17 @@ fun L η₀ w =>
   if |w| ≤ Rq then η₀ / 2 * w ^ 2 else L / 2 * (|w| - Rq / 2)
 ```
 
+### `DPTheory.Paper11.huberWeakQuadDeriv` (`def`, L14361)
+
+```lean
+def DPTheory.Paper11.huberWeakQuadDeriv :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun L η₀ w =>
+  have Rq := L / (2 * η₀);
+  if w < -Rq then -(L / 2) else if Rq < w then L / 2 else η₀ * w
+```
+
 ### `DPTheory.Paper11.objPertCosLoss` (`def`, L14366)
 
 ```lean
@@ -783,6 +886,40 @@ def DPTheory.Paper11.objPertCosLoss :
 fun L β η₀ w =>
   have s := L / (2 * β);
   DPTheory.Paper11.huberWeakQuad L η₀ w + β * s ^ 2 / 2 * Real.cos (w / s)
+```
+
+### `DPTheory.Paper11.objPertEmpObj` (`def`, L14934)
+
+```lean
+def DPTheory.Paper11.objPertEmpObj :
+{n : ℕ} → ℝ → ℝ → ℝ → (Fin n → Bool) → ℝ → ℝ
+:=
+fun {n} L β η₀ S w =>
+  1 / ↑n *
+    ∑ i,
+      if S i = true then DPTheory.Paper11.objPertCosLoss L β η₀ w
+      else DPTheory.Paper11.huberWeakQuad L η₀ w
+```
+
+### `DPTheory.Paper11.objPertMinVal` (`def`, L14938)
+
+```lean
+def DPTheory.Paper11.objPertMinVal :
+(ℝ → ℝ) → ℝ → ℝ
+:=
+fun F b => sInf {y | ∀ (x : ℝ), F y + b * y ≤ F x + b * x}
+```
+
+### `DPTheory.Paper11.objPertSelect` (`def`, L14950)
+
+```lean
+def DPTheory.Paper11.objPertSelect :
+{n : ℕ} → ℝ → ℝ → ℝ → (Fin n → Bool) → ℝ → ℝ ⊕ Unit
+:=
+fun {n} L β η₀ S b =>
+  if |b| < L / 2 then
+    Sum.inl (DPTheory.Paper11.objPertMinVal (DPTheory.Paper11.objPertEmpObj L β η₀ S) b)
+  else Sum.inr ()
 ```
 
 ### `DPTheory.Paper11.objPertMech` (`def`, L14953)
@@ -2047,7 +2184,7 @@ theorem DPTheory.Paper11.negcontrol_objpert_support_separation :
                 ε δ
 ```
 
-## 5. Index of Remaining Public Declarations (197)
+## 5. Index of Remaining Public Declarations (184)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -2068,8 +2205,6 @@ theorem DPTheory.Paper11.negcontrol_objpert_support_separation :
 | L896 | `theorem` | `DPTheory.Paper11.klDiv_le_of_forall_renyiDiv_le` |
 | L1074 | `theorem` | `DPTheory.Paper11.klDiv_le_of_probZCDP` |
 | L1082 | `theorem` | `DPTheory.Paper11.donsker_varadhan_ineq` |
-| L1162 | `abbrev` | `DPTheory.Paper11.Vec` |
-| L1179 | `def` | `DPTheory.Paper11.empGrad` |
 | L1199 | `theorem` | `DPTheory.Paper11.instIsProbabilityMeasureSampleLaw` |
 | L1209 | `theorem` | `DPTheory.Paper11.instIsProbabilityMeasureJointSampleOutputLaw` |
 | L1222 | `theorem` | `DPTheory.Paper11.instIsProbabilityMeasureOutputMarginalLaw` |
@@ -2112,10 +2247,7 @@ theorem DPTheory.Paper11.negcontrol_objpert_support_separation :
 | L3869 | `theorem` | `DPTheory.Paper11.appendixA1_learning_model` |
 | L4012 | `theorem` | `DPTheory.Paper11.instIsProbabilityMeasureStdGaussianVec` |
 | L4016 | `theorem` | `DPTheory.Paper11.stdGaussianVec_map_affine` |
-| L4038 | `def` | `DPTheory.Paper11.affineGaussianKernel` |
 | L4062 | `theorem` | `DPTheory.Paper11.instIsMarkovKernelAffineGaussianKernel` |
-| L4073 | `abbrev` | `DPTheory.Paper11.vecToFin` |
-| L4076 | `abbrev` | `DPTheory.Paper11.finToVec` |
 | L4079 | `theorem` | `DPTheory.Paper11.finToVec_norm_sq` |
 | L4085 | `theorem` | `DPTheory.Paper11.vec_norm_sq_eq_sum` |
 | L4093 | `theorem` | `DPTheory.Paper11.stdGaussianVec_coord_integrable` |
@@ -2127,10 +2259,6 @@ theorem DPTheory.Paper11.negcontrol_objpert_support_separation :
 | L4143 | `theorem` | `DPTheory.Paper11.stdGaussianVec_norm_integrable` |
 | L4152 | `theorem` | `DPTheory.Paper11.stdGaussianVec_norm_le_sqrt_d` |
 | L4178 | `theorem` | `DPTheory.Paper11.affineGaussian_second_moment` |
-| L4267 | `def` | `DPTheory.Paper11.spiderX` |
-| L4279 | `def` | `DPTheory.Paper11.spiderU` |
-| L4280 | `def` | `DPTheory.Paper11.spiderK` |
-| L4281 | `def` | `DPTheory.Paper11.spiderQ` |
 | L4294 | `theorem` | `DPTheory.Paper11.spiderIterate_measurable` |
 | L4333 | `theorem` | `DPTheory.Paper11.spiderRoundSigma_measurable` |
 | L4376 | `theorem` | `DPTheory.Paper11.spiderRoundMean_measurable` |
@@ -2232,15 +2360,11 @@ theorem DPTheory.Paper11.negcontrol_objpert_support_separation :
 | L14129 | `theorem` | `DPTheory.Paper11.prop3_inner_gaussian_bound` |
 | L14165 | `theorem` | `DPTheory.Paper11.prop3_compProd_step_bound` |
 | L14201 | `theorem` | `DPTheory.Paper11.prop3_one_step_denoising_utility` |
-| L14361 | `def` | `DPTheory.Paper11.huberWeakQuadDeriv` |
 | L14372 | `theorem` | `DPTheory.Paper11.prop4_objpert_loss_regularity` |
 | L14448 | `theorem` | `DPTheory.Paper11.prop4_objpert_step1_trough_elimination` |
 | L14678 | `theorem` | `DPTheory.Paper11.huberWeakQuad_hasDerivAt` |
 | L14817 | `theorem` | `DPTheory.Paper11.objPertCosLoss_hasDerivAt` |
 | L14835 | `theorem` | `DPTheory.Paper11.prop4_objpert_1d_smoothLip` |
-| L14934 | `def` | `DPTheory.Paper11.objPertEmpObj` |
-| L14938 | `def` | `DPTheory.Paper11.objPertMinVal` |
-| L14950 | `def` | `DPTheory.Paper11.objPertSelect` |
 | L14958 | `theorem` | `DPTheory.Paper11.objPertSelect_properties` |
 | L15115 | `theorem` | `DPTheory.Paper11.prop4_gaussian_period_sum_bound` |
 | L15316 | `theorem` | `DPTheory.Paper11.prop4_objpert_ae_minimizer_spec` |

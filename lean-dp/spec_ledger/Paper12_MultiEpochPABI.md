@@ -1,6 +1,6 @@
 # Kernel SpecAudit Ledger: `Paper12_MultiEpochPABI.lean`
 
-> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing.
+> Auto-generated directly from Lean 4.37.0 kernel `ConstantInfo` via `scripts/dump_spec_env.lean` (`Lean.PrettyPrinter.ppExpr`). Zero source comments, zero docstrings, zero prose paraphrasing. Section 1 includes full transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap).
 
 ## 0. Kernel Integrity & Axiom Metrics
 
@@ -20,11 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
+| Headline Transitive Local Defs Included | 27 / 27 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 7 |
 | Negative-Control / Anti-Gaming Theorems | 5 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Domain / Privacy / Mechanism Definitions (50)
+## 1. Key Definitions & Transitive Headline Dependencies (102)
 
 ### `DPTheory.Paper12.renyiIntegral` (`def`, L290)
 
@@ -174,6 +175,25 @@ fun d proj σ_tilde =>
                           z₀ σ_tilde s
 ```
 
+### `DPTheory.Paper12.cyclicSensitivity` (`def`, L2534)
+
+```lean
+def DPTheory.Paper12.cyclicSensitivity :
+(E n : ℕ) → ℕ → ℝ → Fin (E * n) → ℝ
+:=
+fun E n k s t => if ↑t % n = k - 1 then s else 0
+```
+
+### `DPTheory.Paper12.cyclicPayoffSchedule` (`def`, L2539)
+
+```lean
+def DPTheory.Paper12.cyclicPayoffSchedule :
+(E n : ℕ) → ℕ → ℝ → Fin (E * n) → ℝ
+:=
+fun E n k s t =>
+  if ↑t < k - 1 then 0 else if ↑t < (E - 1) * n + (k - 1) then s / ↑n else s / ↑(n - k + 1)
+```
+
 ### `DPTheory.Paper12.bindChain` (`def`, L2920)
 
 ```lean
@@ -196,6 +216,15 @@ def DPTheory.Paper12.linearSGDStepKernel :
 fun η σ drift w => ProbabilityTheory.gaussianReal (w + drift) (NNReal.mk ((η * σ) ^ 2) ⋯)
 ```
 
+### `DPTheory.Paper12.linearSGDVariance` (`def`, L2990)
+
+```lean
+def DPTheory.Paper12.linearSGDVariance :
+ℕ → ℕ → ℝ → ℝ → ℝ≥0
+:=
+fun E n η σ => NNReal.mk (↑E * ↑n * (η * σ) ^ 2) ⋯
+```
+
 ### `DPTheory.Paper12.linearSGDChain` (`def`, L3010)
 
 ```lean
@@ -208,6 +237,33 @@ fun {E n} v w₀ η L σ sgn =>
       DPTheory.Paper12.linearSGDStepKernel η σ
         (if h : t / n < E then if t % n = ↑(v ⟨t / n, h⟩) then -(sgn * η * L) else 0 else 0))
     (E * n) (MeasureTheory.Measure.dirac w₀)
+```
+
+### `DPTheory.Paper12.thetaParam` (`def`, L3461)
+
+```lean
+def DPTheory.Paper12.thetaParam :
+ℝ → ℝ → ℝ → ℝ → ℕ → ℝ
+:=
+fun R L η σ n => R * L / (η * ↑n * σ ^ 2)
+```
+
+### `DPTheory.Paper12.muEffSq` (`def`, L3465)
+
+```lean
+def DPTheory.Paper12.muEffSq :
+ℝ → ℝ → ℕ → ℕ → ℕ → ℕ → ℝ
+:=
+fun L σ T M n r => if min T M ≥ r then 4 * L ^ 2 / σ ^ 2 * (min ↑T ↑M / ↑n ^ 2 + 1 / ↑r) else 0
+```
+
+### `DPTheory.Paper12.suffixCyclicSensitivity` (`def`, L3548)
+
+```lean
+def DPTheory.Paper12.suffixCyclicSensitivity :
+ℕ → ℕ → ℕ → (m : ℕ) → ℝ → Fin m → ℝ
+:=
+fun E n k m s t => if (E * n - m + ↑t) % n = k - 1 then s else 0
 ```
 
 ### `DPTheory.Paper12.gibbs1DDensity` (`def`, L3990)
@@ -230,6 +286,24 @@ fun R lam =>
     ENNReal.ofReal (DPTheory.Paper12.gibbs1DDensity R lam w)
 ```
 
+### `DPTheory.Paper12.alignedBlockSensitivity` (`def`, L5359)
+
+```lean
+def DPTheory.Paper12.alignedBlockSensitivity :
+(B n : ℕ) → ℝ → Fin (B * n) → ℝ
+:=
+fun B n s t => if ↑t % n = 0 then s else 0
+```
+
+### `DPTheory.Paper12.prefixAlignedSensitivity` (`def`, L5478)
+
+```lean
+def DPTheory.Paper12.prefixAlignedSensitivity :
+(e₀ n k : ℕ) → ℝ → Fin (e₀ * n + (k - 1)) → ℝ
+:=
+fun e₀ n k s t => if k - 1 ≤ ↑t ∧ (↑t - (k - 1)) % n = 0 then s else 0
+```
+
 ### `DPTheory.Paper12.prefixAlignedPayoff` (`def`, L5484)
 
 ```lean
@@ -246,6 +320,62 @@ def DPTheory.Paper12.shuffledSensitivity :
 {B n : ℕ} → (Fin B → Fin n) → ℝ → Fin (B * n) → ℝ
 :=
 fun {B n} v s t => if h : ↑t / n < B then if ↑t % n = ↑(v ⟨↑t / n, h⟩) then s else 0 else 0
+```
+
+### `DPTheory.Paper12.doubleWell` (`def`, L7949)
+
+```lean
+def DPTheory.Paper12.doubleWell :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun β a w =>
+  if |w| ≤ a then β * a ^ 2 / π ^ 2 * (1 + Real.cos (π * w / a)) else β / 2 * (|w| - a) ^ 2
+```
+
+### `DPTheory.Paper12.doubleWellDeriv` (`def`, L7959)
+
+```lean
+def DPTheory.Paper12.doubleWellDeriv :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun β a w =>
+  if |w| ≤ a then -(β * a / π) * Real.sin (π * w / a) else β * (w - if 0 ≤ w then a else -a)
+```
+
+### `DPTheory.Paper12.doubleWellDeriv2` (`def`, L7966)
+
+```lean
+def DPTheory.Paper12.doubleWellDeriv2 :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun β a w => if |w| ≤ a then -β * Real.cos (π * w / a) else β
+```
+
+### `DPTheory.Paper12.doubleWellGradMap` (`def`, L8273)
+
+```lean
+def DPTheory.Paper12.doubleWellGradMap :
+ℝ → ℝ → ℝ → ℝ → ℝ
+:=
+fun β a η w => w - η * DPTheory.Paper12.doubleWellDeriv β a w
+```
+
+### `DPTheory.Paper12.stdNormalCDF` (`def`, L8429)
+
+```lean
+def DPTheory.Paper12.stdNormalCDF :
+ℝ → ℝ
+:=
+fun z => ((ProbabilityTheory.gaussianReal 0 1) (Set.Iic z)).toReal
+```
+
+### `DPTheory.Paper12.erfReal` (`def`, L8433)
+
+```lean
+def DPTheory.Paper12.erfReal :
+ℝ → ℝ
+:=
+fun z => 2 * DPTheory.Paper12.stdNormalCDF (√2 * z) - 1
 ```
 
 ### `DPTheory.Paper12.dwStepKernel` (`def`, L8612)
@@ -331,6 +461,139 @@ def DPTheory.Paper12.quinticSmootherClamped :
 fun u => if u ≤ 0 then 0 else if u ≤ 1 then DPTheory.Paper12.quinticSmoother u else 1
 ```
 
+### `DPTheory.Paper12.quinticSmootherClampedDeriv` (`def`, L9668)
+
+```lean
+def DPTheory.Paper12.quinticSmootherClampedDeriv :
+ℝ → ℝ
+:=
+fun u => if u ≤ 0 then 0 else if u ≤ 1 then DPTheory.Paper12.quinticSmootherDeriv u else 0
+```
+
+### `DPTheory.Paper12.quinticSmootherClampedDeriv2` (`def`, L9672)
+
+```lean
+def DPTheory.Paper12.quinticSmootherClampedDeriv2 :
+ℝ → ℝ
+:=
+fun u => if u ≤ 0 then 0 else if u ≤ 1 then DPTheory.Paper12.quinticSmootherDeriv2 u else 0
+```
+
+### `DPTheory.Paper12.quinticSmootherIntegral` (`def`, L9676)
+
+```lean
+def DPTheory.Paper12.quinticSmootherIntegral :
+ℝ → ℝ
+:=
+fun u => if u ≤ 0 then 0 else if u ≤ 1 then 5 / 2 * u ^ 4 - 3 * u ^ 5 + u ^ 6 else u - 1 / 2
+```
+
+### `DPTheory.Paper12.clockPotentialDeriv` (`def`, L9683)
+
+```lean
+def DPTheory.Paper12.clockPotentialDeriv :
+ℕ → ℝ → ℝ → ℝ → ℝ → ℝ
+:=
+fun K β D_c v_clk c =>
+  have cmin := -0.5 * D_c;
+  have cmax := (↑K + 0.5) * D_c;
+  if c < cmin then -v_clk - β * D_c * DPTheory.Paper12.quinticSmootherIntegral ((cmin - c) / D_c)
+  else
+    if c ≤ cmax then -v_clk
+    else -v_clk + β * D_c * DPTheory.Paper12.quinticSmootherIntegral ((c - cmax) / D_c)
+```
+
+### `DPTheory.Paper12.clockWindow` (`def`, L9692)
+
+```lean
+def DPTheory.Paper12.clockWindow :
+ℝ → ℕ → ℝ → ℝ
+:=
+fun D_c j c =>
+  1 - DPTheory.Paper12.quinticSmootherClamped ((|c - ↑j * D_c| - 0.30 * D_c) / (0.15 * D_c))
+```
+
+### `DPTheory.Paper12.clockWindowDeriv` (`def`, L9696)
+
+```lean
+def DPTheory.Paper12.clockWindowDeriv :
+ℝ → ℕ → ℝ → ℝ
+:=
+fun D_c j c =>
+  have sgn := if ↑j * D_c ≤ c then 1 else -1;
+  -(sgn / (0.15 * D_c)) *
+    DPTheory.Paper12.quinticSmootherClampedDeriv ((|c - ↑j * D_c| - 0.30 * D_c) / (0.15 * D_c))
+```
+
+### `DPTheory.Paper12.clockWindowDeriv2` (`def`, L9702)
+
+```lean
+def DPTheory.Paper12.clockWindowDeriv2 :
+ℝ → ℕ → ℝ → ℝ
+:=
+fun D_c j c =>
+  -(1 / (0.15 * D_c) ^ 2) *
+    DPTheory.Paper12.quinticSmootherClampedDeriv2 ((|c - ↑j * D_c| - 0.30 * D_c) / (0.15 * D_c))
+```
+
+### `DPTheory.Paper12.clockResetDeltaVDeriv` (`def`, L9707)
+
+```lean
+def DPTheory.Paper12.clockResetDeltaVDeriv :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun β r_w y =>
+  if |y| ≤ 2 * r_w then 2 * β * y - DPTheory.Paper12.doubleWellDeriv β r_w y
+  else
+    if |y| ≤ 5 * r_w then
+      have t := (|y| - 2 * r_w) / (3 * r_w);
+      (if 0 ≤ y then 1 else -1) * β * r_w * (3 + 3 * t - 15 * t ^ 2 + 9 * t ^ 3)
+    else 0
+```
+
+### `DPTheory.Paper12.clockTiltTauDeriv` (`def`, L9718)
+
+```lean
+def DPTheory.Paper12.clockTiltTauDeriv :
+ℝ → ℝ → ℝ
+:=
+fun r_w y =>
+  if |y| ≤ 2 * r_w then 1
+  else
+    if |y| ≤ 4 * r_w then 1 - DPTheory.Paper12.quinticSmoother ((|y| - 2 * r_w) / (2 * r_w)) else 0
+```
+
+### `DPTheory.Paper12.clockTiltTau` (`def`, L9726)
+
+```lean
+def DPTheory.Paper12.clockTiltTau :
+ℝ → ℝ → ℝ
+:=
+fun r_w y =>
+  if |y| ≤ 2 * r_w then y
+  else
+    if |y| ≤ 4 * r_w then
+      have u := (|y| - 2 * r_w) / (2 * r_w);
+      (if 0 ≤ y then 1 else -1) *
+        (2 * r_w + 2 * r_w * (u - DPTheory.Paper12.quinticSmootherIntegral u))
+    else (if 0 ≤ y then 1 else -1) * (3 * r_w)
+```
+
+### `DPTheory.Paper12.clockResetDeltaV` (`def`, L9736)
+
+```lean
+def DPTheory.Paper12.clockResetDeltaV :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun β r_w y =>
+  if |y| ≤ 2 * r_w then β * y ^ 2 - DPTheory.Paper12.doubleWell β r_w y
+  else
+    if |y| ≤ 5 * r_w then
+      have t := (|y| - 2 * r_w) / (3 * r_w);
+      7 / 2 * β * r_w ^ 2 + 3 * β * r_w ^ 2 * (3 * t + 3 / 2 * t ^ 2 - 5 * t ^ 3 + 9 / 4 * t ^ 4)
+    else 35 / 4 * β * r_w ^ 2
+```
+
 ### `DPTheory.Paper12.clockLockedGradBase` (`def`, L9745)
 
 ```lean
@@ -372,6 +635,135 @@ fun K β r_w D_c v_clk =>
   have B_clk :=
     β / 2 * M_c ^ 2 + (|v_clk| + β * M_c) * M_c + (|v_clk| + β * (↑K + 1) * D_c) ^ 2 / (2 * β);
   B_clk + ↑K * (β * r_w ^ 2 / 2) + 4.17 * β * r_w * (M_c + 5 * r_w)
+```
+
+### `DPTheory.Paper12.quinticSmootherDoubleIntegral` (`def`, L10720)
+
+```lean
+def DPTheory.Paper12.quinticSmootherDoubleIntegral :
+ℝ → ℝ
+:=
+fun u =>
+  if u ≤ 0 then 0
+  else
+    if u ≤ 1 then 1 / 2 * u ^ 5 - 1 / 2 * u ^ 6 + 1 / 7 * u ^ 7
+    else 1 / 2 * u ^ 2 - 1 / 2 * u + 1 / 7
+```
+
+### `DPTheory.Paper12.clockPotential` (`def`, L10727)
+
+```lean
+def DPTheory.Paper12.clockPotential :
+ℕ → ℝ → ℝ → ℝ → ℝ → ℝ
+:=
+fun K β D_c v_clk c =>
+  have cmin := -0.5 * D_c;
+  have cmax := (↑K + 0.5) * D_c;
+  if c < cmin then
+    -v_clk * c + β * D_c ^ 2 * DPTheory.Paper12.quinticSmootherDoubleIntegral ((cmin - c) / D_c)
+  else
+    if c ≤ cmax then -v_clk * c
+    else
+      -v_clk * c + β * D_c ^ 2 * DPTheory.Paper12.quinticSmootherDoubleIntegral ((c - cmax) / D_c)
+```
+
+### `DPTheory.Paper12.clockPotentialDeriv2` (`def`, L10736)
+
+```lean
+def DPTheory.Paper12.clockPotentialDeriv2 :
+ℕ → ℝ → ℝ → ℝ → ℝ
+:=
+fun K β D_c c =>
+  have cmin := -0.5 * D_c;
+  have cmax := (↑K + 0.5) * D_c;
+  if c < cmin then β * DPTheory.Paper12.quinticSmootherClamped ((cmin - c) / D_c)
+  else if c ≤ cmax then 0 else β * DPTheory.Paper12.quinticSmootherClamped ((c - cmax) / D_c)
+```
+
+### `DPTheory.Paper12.clockResetDeltaVDeriv2` (`def`, L10744)
+
+```lean
+def DPTheory.Paper12.clockResetDeltaVDeriv2 :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun β r_w y =>
+  if |y| ≤ 2 * r_w then 2 * β - DPTheory.Paper12.doubleWellDeriv2 β r_w y
+  else
+    if |y| ≤ 5 * r_w then
+      have t := (|y| - 2 * r_w) / (3 * r_w);
+      β * (1 - 10 * t + 9 * t ^ 2)
+    else 0
+```
+
+### `DPTheory.Paper12.clockTiltTauDeriv2` (`def`, L10753)
+
+```lean
+def DPTheory.Paper12.clockTiltTauDeriv2 :
+ℝ → ℝ → ℝ
+:=
+fun r_w y =>
+  if |y| ≤ 2 * r_w then 0
+  else
+    if |y| ≤ 4 * r_w then
+      (-if 0 ≤ y then 1 else -1) / (2 * r_w) *
+        DPTheory.Paper12.quinticSmootherDeriv ((|y| - 2 * r_w) / (2 * r_w))
+    else 0
+```
+
+### `DPTheory.Paper12.ClockDomain` (`abbrev`, L11722)
+
+```lean
+abbrev DPTheory.Paper12.ClockDomain :
+ℕ → Type
+:=
+fun K => WithLp 2 (ℝ × EuclideanSpace ℝ (Fin K))
+```
+
+### `DPTheory.Paper12.clkProjC` (`def`, L11725)
+
+```lean
+def DPTheory.Paper12.clkProjC :
+(K : ℕ) → DPTheory.Paper12.ClockDomain K →L[ℝ] ℝ
+:=
+fun K =>
+  ContinuousLinearMap.fst ℝ ℝ (EuclideanSpace ℝ (Fin K)) ∘SL
+    LinearMap.toContinuousLinearMap ↑(WithLp.linearEquiv 2 ℝ (ℝ × EuclideanSpace ℝ (Fin K)))
+```
+
+### `DPTheory.Paper12.clkProjY` (`def`, L11729)
+
+```lean
+def DPTheory.Paper12.clkProjY :
+(K : ℕ) → Fin K → DPTheory.Paper12.ClockDomain K →L[ℝ] ℝ
+:=
+fun K j =>
+  EuclideanSpace.proj j ∘SL
+    ContinuousLinearMap.snd ℝ ℝ (EuclideanSpace ℝ (Fin K)) ∘SL
+      LinearMap.toContinuousLinearMap ↑(WithLp.linearEquiv 2 ℝ (ℝ × EuclideanSpace ℝ (Fin K)))
+```
+
+### `DPTheory.Paper12.clkInjC` (`def`, L11734)
+
+```lean
+def DPTheory.Paper12.clkInjC :
+(K : ℕ) → ℝ →L[ℝ] DPTheory.Paper12.ClockDomain K
+:=
+fun K =>
+  LinearMap.toContinuousLinearMap ↑(WithLp.linearEquiv 2 ℝ (ℝ × EuclideanSpace ℝ (Fin K))).symm ∘SL
+    ContinuousLinearMap.inl ℝ ℝ (EuclideanSpace ℝ (Fin K))
+```
+
+### `DPTheory.Paper12.clkInjY` (`def`, L11738)
+
+```lean
+def DPTheory.Paper12.clkInjY :
+(K : ℕ) → Fin K → ℝ →L[ℝ] DPTheory.Paper12.ClockDomain K
+:=
+fun K j =>
+  LinearMap.toContinuousLinearMap ↑(WithLp.linearEquiv 2 ℝ (ℝ × EuclideanSpace ℝ (Fin K))).symm ∘SL
+    ContinuousLinearMap.inr ℝ ℝ (EuclideanSpace ℝ (Fin K)) ∘SL
+      LinearMap.toContinuousLinearMap ↑(WithLp.linearEquiv 2 ℝ (Fin K → ℝ)).symm ∘SL
+        ContinuousLinearMap.single ℝ (fun x => ℝ) j
 ```
 
 ### `DPTheory.Paper12.clockLockedBasePotential` (`def`, L11792)
@@ -479,6 +871,24 @@ fun {K} β r_w D_c L sgn w =>
           DPTheory.Paper12.clkInjY K j ∘SL DPTheory.Paper12.clkProjY K j)
 ```
 
+### `DPTheory.Paper12.bitWeight` (`def`, L12426)
+
+```lean
+def DPTheory.Paper12.bitWeight :
+ℝ → Bool → ℝ
+:=
+fun p b => if b = true then p else 1 - p
+```
+
+### `DPTheory.Paper12.bernVecWeight` (`def`, L12430)
+
+```lean
+def DPTheory.Paper12.bernVecWeight :
+{E : ℕ} → ℝ → (Fin E → Bool) → ℝ
+:=
+fun {E} p b => ∏ j, DPTheory.Paper12.bitWeight p (b j)
+```
+
 ### `DPTheory.Paper12.bernVecMeasure` (`def`, L12444)
 
 ```lean
@@ -497,6 +907,15 @@ def DPTheory.Paper12.clockLockedUniformDelta0 :
 fun K Δ₀ => 1 / 40 * min 1 (Δ₀ / (4 * √3)) / (1 + rexp (Δ₀ * √↑K / (4 * √3)))
 ```
 
+### `DPTheory.Paper12.heteroBernVecWeight` (`def`, L13055)
+
+```lean
+def DPTheory.Paper12.heteroBernVecWeight :
+{E : ℕ} → (Fin E → ℝ) → (Fin E → Bool) → ℝ
+:=
+fun {E} p b => ∏ j, DPTheory.Paper12.bitWeight (p j) (b j)
+```
+
 ### `DPTheory.Paper12.heteroBernVecMeasure` (`def`, L13071)
 
 ```lean
@@ -507,6 +926,24 @@ fun {E} p =>
   ∑ b, ENNReal.ofReal (DPTheory.Paper12.heteroBernVecWeight p b) • MeasureTheory.Measure.dirac b
 ```
 
+### `DPTheory.Paper12.bscBitWeight` (`def`, L13089)
+
+```lean
+def DPTheory.Paper12.bscBitWeight :
+ℝ → Bool → Bool → ℝ
+:=
+fun q b b' => if b' = b then 1 - q else q
+```
+
+### `DPTheory.Paper12.bscProdWeight` (`def`, L13092)
+
+```lean
+def DPTheory.Paper12.bscProdWeight :
+{E : ℕ} → (Fin E → ℝ) → (Fin E → Bool) → (Fin E → Bool) → ℝ
+:=
+fun {E} q b b' => ∏ j, DPTheory.Paper12.bscBitWeight (q j) (b j) (b' j)
+```
+
 ### `DPTheory.Paper12.bscProdKernel` (`def`, L13096)
 
 ```lean
@@ -515,6 +952,107 @@ def DPTheory.Paper12.bscProdKernel :
 :=
 fun {E} q b =>
   ∑ b', ENNReal.ofReal (DPTheory.Paper12.bscProdWeight q b b') • MeasureTheory.Measure.dirac b'
+```
+
+### `DPTheory.Paper12.entropicNeckH` (`def`, L13535)
+
+```lean
+def DPTheory.Paper12.entropicNeckH :
+ℝ → ℝ → ℝ
+:=
+fun s x => rexp (-x ^ 2 / (2 * s ^ 2))
+```
+
+### `DPTheory.Paper12.entropicNeckPsi` (`def`, L13539)
+
+```lean
+def DPTheory.Paper12.entropicNeckPsi :
+ℝ → ℝ → ℝ
+:=
+fun ρ u => ρ ^ 2 * u / (ρ ^ 2 + u)
+```
+
+### `DPTheory.Paper12.entropicNeckF0` (`def`, L13543)
+
+```lean
+def DPTheory.Paper12.entropicNeckF0 :
+{m : ℕ} → ℝ → ℝ → EuclideanSpace ℝ (Fin m) → ℝ
+:=
+fun {m} s x y =>
+  1 / 2 * ‖y‖ ^ 2 + 1 / 2000 * x ^ 2 +
+    3 / 2 * DPTheory.Paper12.entropicNeckH s x * DPTheory.Paper12.entropicNeckPsi (s / 4) (‖y‖ ^ 2)
+```
+
+### `DPTheory.Paper12.entropicNeckF1` (`def`, L13549)
+
+```lean
+def DPTheory.Paper12.entropicNeckF1 :
+{m : ℕ} → ℝ → ℝ → ℝ → EuclideanSpace ℝ (Fin m) → ℝ
+:=
+fun {m} s sgn x y =>
+  1 / 8 * (1 + sgn * Real.tanh (x / s)) * DPTheory.Paper12.entropicNeckPsi (s / 4) (‖y‖ ^ 2)
+```
+
+### `DPTheory.Paper12.entropicNeckF0GradX` (`def`, L13554)
+
+```lean
+def DPTheory.Paper12.entropicNeckF0GradX :
+{m : ℕ} → ℝ → ℝ → EuclideanSpace ℝ (Fin m) → ℝ
+:=
+fun {m} s x y =>
+  1 / 1000 * x -
+    3 / 2 * (x / s ^ 2) * DPTheory.Paper12.entropicNeckH s x *
+      DPTheory.Paper12.entropicNeckPsi (s / 4) (‖y‖ ^ 2)
+```
+
+### `DPTheory.Paper12.entropicNeckF0GradY` (`def`, L13558)
+
+```lean
+def DPTheory.Paper12.entropicNeckF0GradY :
+{m : ℕ} → ℝ → ℝ → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin m)
+:=
+fun {m} s x y =>
+  have ρ := s / 4;
+  (1 + 3 * DPTheory.Paper12.entropicNeckH s x * (ρ ^ 2 / (ρ ^ 2 + ‖y‖ ^ 2)) ^ 2) • y
+```
+
+### `DPTheory.Paper12.EntropicDomain` (`abbrev`, L14203)
+
+```lean
+abbrev DPTheory.Paper12.EntropicDomain :
+ℕ → Type
+:=
+fun m => WithLp 2 (ℝ × EuclideanSpace ℝ (Fin m))
+```
+
+### `DPTheory.Paper12.entropicF0L2` (`def`, L14206)
+
+```lean
+def DPTheory.Paper12.entropicF0L2 :
+{m : ℕ} → ℝ → DPTheory.Paper12.EntropicDomain m → ℝ
+:=
+fun {m} s p => DPTheory.Paper12.entropicNeckF0 s p.ofLp.1 p.ofLp.2
+```
+
+### `DPTheory.Paper12.entropicF0GradL2` (`def`, L14210)
+
+```lean
+def DPTheory.Paper12.entropicF0GradL2 :
+{m : ℕ} → ℝ → DPTheory.Paper12.EntropicDomain m → DPTheory.Paper12.EntropicDomain m
+:=
+fun {m} s p =>
+  WithLp.toLp 2
+    (DPTheory.Paper12.entropicNeckF0GradX s p.ofLp.1 p.ofLp.2,
+      DPTheory.Paper12.entropicNeckF0GradY s p.ofLp.1 p.ofLp.2)
+```
+
+### `DPTheory.Paper12.entropicF1L2` (`def`, L14215)
+
+```lean
+def DPTheory.Paper12.entropicF1L2 :
+{m : ℕ} → ℝ → ℝ → DPTheory.Paper12.EntropicDomain m → ℝ
+:=
+fun {m} s sgn p => DPTheory.Paper12.entropicNeckF1 s sgn p.ofLp.1 p.ofLp.2
 ```
 
 ### `DPTheory.Paper12.entropicBaseVol` (`def`, L16293)
@@ -633,6 +1171,32 @@ fun m =>
     (DPTheory.Paper12.unitIntervalMeasure.prod
       (MeasureTheory.Measure.map (⇑(MeasurableEquiv.toLp 2 (Fin m → ℝ)))
         (MeasureTheory.Measure.pi fun x => DPTheory.Paper12.unitIntervalMeasure)))
+```
+
+### `DPTheory.Paper12.smoothOddClip` (`def`, L17512)
+
+```lean
+def DPTheory.Paper12.smoothOddClip :
+ℝ → ℝ
+:=
+fun u =>
+  if u ≤ -1 then -1
+  else
+    if u ≤ -(99 / 100) then -1 + 10000 / 199 * (1 + u) ^ 2
+    else if u ≤ 99 / 100 then 200 / 199 * u else if u ≤ 1 then 1 - 10000 / 199 * (1 - u) ^ 2 else 1
+```
+
+### `DPTheory.Paper12.smoothOddClipDeriv` (`def`, L17522)
+
+```lean
+def DPTheory.Paper12.smoothOddClipDeriv :
+ℝ → ℝ
+:=
+fun u =>
+  if u ≤ -1 then 0
+  else
+    if u ≤ -(99 / 100) then 20000 / 199 * (1 + u)
+    else if u ≤ 99 / 100 then 200 / 199 else if u ≤ 1 then 20000 / 199 * (1 - u) else 0
 ```
 
 ### `DPTheory.Paper12.symmBoolMeasure` (`def`, L18780)
@@ -1917,7 +2481,7 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
             M * (67500 / 128 * (↑d - 1) / ↑n ^ 2) < 2 / 1000000 * ((↑d - 1) / ↑n) ^ 2
 ```
 
-## 5. Index of Remaining Public Declarations (316)
+## 5. Index of Remaining Public Declarations (264)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -1957,8 +2521,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L2190 | `theorem` | `DPTheory.Paper12.oneStepNoisyProjKernel_measurable` |
 | L2235 | `theorem` | `DPTheory.Paper12.noisyProjChain_1d_linear_pabiChainBound` |
 | L2498 | `theorem` | `DPTheory.Paper12.gradStep_oneLipschitz_1d` |
-| L2534 | `def` | `DPTheory.Paper12.cyclicSensitivity` |
-| L2539 | `def` | `DPTheory.Paper12.cyclicPayoffSchedule` |
 | L2549 | `theorem` | `DPTheory.Paper12.cyclic_visit_count` |
 | L2599 | `theorem` | `DPTheory.Paper12.card_fin_Ico` |
 | L2615 | `theorem` | `DPTheory.Paper12.cyclicPayoffSchedule_admissible` |
@@ -1967,7 +2529,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L2942 | `theorem` | `DPTheory.Paper12.linearSGDStepKernel_measurable` |
 | L2947 | `theorem` | `DPTheory.Paper12.gaussianReal_bind_linearSGDStepKernel` |
 | L2967 | `theorem` | `DPTheory.Paper12.linearSGDChain_eq_gaussianReal` |
-| L2990 | `def` | `DPTheory.Paper12.linearSGDVariance` |
 | L2999 | `theorem` | `DPTheory.Paper12.linearSGDVariance_ne_zero` |
 | L3018 | `theorem` | `DPTheory.Paper12.linearSGDChain_shuffled_eq_gaussianReal` |
 | L3267 | `def` | `DPTheory.Paper12.uniformPayoffSchedule` |
@@ -1976,11 +2537,8 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L3305 | `theorem` | `DPTheory.Paper12.dobrushin_one_block` |
 | L3334 | `theorem` | `DPTheory.Paper12.tvProb_bind_le_dobrushin` |
 | L3430 | `theorem` | `DPTheory.Paper12.dobrushin_k_blocks` |
-| L3461 | `def` | `DPTheory.Paper12.thetaParam` |
-| L3465 | `def` | `DPTheory.Paper12.muEffSq` |
 | L3471 | `theorem` | `DPTheory.Paper12.muEffSq_nonneg` |
 | L3475 | `theorem` | `DPTheory.Paper12.muEffSq_le_theta_sq` |
-| L3548 | `def` | `DPTheory.Paper12.suffixCyclicSensitivity` |
 | L3553 | `def` | `DPTheory.Paper12.suffixPayoffSchedule` |
 | L3571 | `theorem` | `DPTheory.Paper12.suffixPayoffSchedule_admissible_and_cost` |
 | L4010 | `theorem` | `DPTheory.Paper12.gibbs1DDensity_pos` |
@@ -1996,10 +2554,8 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L4362 | `theorem` | `DPTheory.Paper12.first_order_tv_cancellation_renyiDiv` |
 | L4745 | `theorem` | `DPTheory.Paper12.first_order_tv_cancellation_q4` |
 | L5336 | `theorem` | `DPTheory.Paper12.bind_ac_of_forall_ac` |
-| L5359 | `def` | `DPTheory.Paper12.alignedBlockSensitivity` |
 | L5365 | `def` | `DPTheory.Paper12.alignedBlockPayoff` |
 | L5369 | `theorem` | `DPTheory.Paper12.alignedBlock_pabi_tv_le` |
-| L5478 | `def` | `DPTheory.Paper12.prefixAlignedSensitivity` |
 | L5488 | `theorem` | `DPTheory.Paper12.prefixAligned_pabi_tv_le` |
 | L5619 | `theorem` | `DPTheory.Paper12.suffixPayoffSchedule_exact_aligned_cost` |
 | L5657 | `theorem` | `DPTheory.Paper12.aligned_checkpoint_tv_bound` |
@@ -2017,20 +2573,14 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L6774 | `theorem` | `DPTheory.Paper12.bind_finAvgMeasure` |
 | L6795 | `theorem` | `DPTheory.Paper12.perm_finAvg_visit_offset_eq` |
 | L6857 | `theorem` | `DPTheory.Paper12.shuffled_prefix_tv_bound` |
-| L7949 | `def` | `DPTheory.Paper12.doubleWell` |
-| L7959 | `def` | `DPTheory.Paper12.doubleWellDeriv` |
-| L7966 | `def` | `DPTheory.Paper12.doubleWellDeriv2` |
 | L7983 | `theorem` | `DPTheory.Paper12.doubleWell_hasDerivAt` |
 | L8105 | `theorem` | `DPTheory.Paper12.doubleWell_hasDerivAt_deriv` |
 | L8199 | `theorem` | `DPTheory.Paper12.doubleWell_smooth` |
 | L8210 | `theorem` | `DPTheory.Paper12.doubleWell_dissipative` |
-| L8273 | `def` | `DPTheory.Paper12.doubleWellGradMap` |
 | L8277 | `theorem` | `DPTheory.Paper12.doubleWellGradMap_properties` |
 | L8336 | `theorem` | `DPTheory.Paper12.doubleWell_gamma_lower_bound` |
 | L8387 | `theorem` | `DPTheory.Paper12.doubleWellDeriv2_continuous` |
 | L8417 | `theorem` | `DPTheory.Paper12.doubleWellDeriv_lipschitz` |
-| L8429 | `def` | `DPTheory.Paper12.stdNormalCDF` |
-| L8433 | `def` | `DPTheory.Paper12.erfReal` |
 | L8437 | `theorem` | `DPTheory.Paper12.stdNormalCDF_nonneg` |
 | L8440 | `theorem` | `DPTheory.Paper12.stdNormalCDF_le_one` |
 | L8445 | `theorem` | `DPTheory.Paper12.stdNormalCDF_mono` |
@@ -2062,28 +2612,12 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L9579 | `theorem` | `DPTheory.Paper12.clockLocked_gershgorin_3beta` |
 | L9604 | `theorem` | `DPTheory.Paper12.clockLocked_one_step_reset` |
 | L9617 | `theorem` | `DPTheory.Paper12.exp_two_mul_le_ratio` |
-| L9668 | `def` | `DPTheory.Paper12.quinticSmootherClampedDeriv` |
-| L9672 | `def` | `DPTheory.Paper12.quinticSmootherClampedDeriv2` |
-| L9676 | `def` | `DPTheory.Paper12.quinticSmootherIntegral` |
-| L9683 | `def` | `DPTheory.Paper12.clockPotentialDeriv` |
-| L9692 | `def` | `DPTheory.Paper12.clockWindow` |
-| L9696 | `def` | `DPTheory.Paper12.clockWindowDeriv` |
-| L9702 | `def` | `DPTheory.Paper12.clockWindowDeriv2` |
-| L9707 | `def` | `DPTheory.Paper12.clockResetDeltaVDeriv` |
-| L9718 | `def` | `DPTheory.Paper12.clockTiltTauDeriv` |
-| L9726 | `def` | `DPTheory.Paper12.clockTiltTau` |
-| L9736 | `def` | `DPTheory.Paper12.clockResetDeltaV` |
 | L9761 | `theorem` | `DPTheory.Paper12.clockWindow_properties` |
 | L9850 | `theorem` | `DPTheory.Paper12.clockResetDeltaV_and_tau_bounds` |
 | L10030 | `theorem` | `DPTheory.Paper12.clockLocked_allPairs_sensitivity` |
 | L10271 | `theorem` | `DPTheory.Paper12.clockLockedDissipativityB_le` |
 | L10316 | `theorem` | `DPTheory.Paper12.clockLocked_global_dissipative_explicit` |
 | L10599 | `theorem` | `DPTheory.Paper12.clockLocked_global_dissipative` |
-| L10720 | `def` | `DPTheory.Paper12.quinticSmootherDoubleIntegral` |
-| L10727 | `def` | `DPTheory.Paper12.clockPotential` |
-| L10736 | `def` | `DPTheory.Paper12.clockPotentialDeriv2` |
-| L10744 | `def` | `DPTheory.Paper12.clockResetDeltaVDeriv2` |
-| L10753 | `def` | `DPTheory.Paper12.clockTiltTauDeriv2` |
 | L10761 | `theorem` | `DPTheory.Paper12.quinticSmootherClamped_hasDerivAt` |
 | L10784 | `theorem` | `DPTheory.Paper12.quinticSmootherClampedDeriv_hasDerivAt` |
 | L10807 | `theorem` | `DPTheory.Paper12.quinticSmootherClampedDeriv2_continuous` |
@@ -2101,11 +2635,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L11500 | `theorem` | `DPTheory.Paper12.clockTiltTau_hasDerivAt` |
 | L11600 | `theorem` | `DPTheory.Paper12.clockTiltTauDeriv_hasDerivAt` |
 | L11672 | `theorem` | `DPTheory.Paper12.clockTiltTauDeriv2_continuous` |
-| L11722 | `abbrev` | `DPTheory.Paper12.ClockDomain` |
-| L11725 | `def` | `DPTheory.Paper12.clkProjC` |
-| L11729 | `def` | `DPTheory.Paper12.clkProjY` |
-| L11734 | `def` | `DPTheory.Paper12.clkInjC` |
-| L11738 | `def` | `DPTheory.Paper12.clkInjY` |
 | L11744 | `theorem` | `DPTheory.Paper12.clkDomain_inner` |
 | L11750 | `theorem` | `DPTheory.Paper12.clkDomain_norm_sq` |
 | L11754 | `theorem` | `DPTheory.Paper12.clkDomain_decomp` |
@@ -2123,8 +2652,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L12261 | `theorem` | `DPTheory.Paper12.clockLockedHessZ1L2_opNorm_le` |
 | L12405 | `theorem` | `DPTheory.Paper12.clockLockedGradZ1L2_lipschitz` |
 | L12422 | `def` | `DPTheory.Paper12.radSum` |
-| L12426 | `def` | `DPTheory.Paper12.bitWeight` |
-| L12430 | `def` | `DPTheory.Paper12.bernVecWeight` |
 | L12434 | `theorem` | `DPTheory.Paper12.bernVecWeight_nonneg` |
 | L12438 | `theorem` | `DPTheory.Paper12.sum_bernVecWeight` |
 | L12448 | `theorem` | `DPTheory.Paper12.bernVecMeasure_isProbabilityMeasure` |
@@ -2139,13 +2666,10 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L12944 | `theorem` | `DPTheory.Paper12.clockLocked_dp_lower_bound_from_bits` |
 | L12984 | `theorem` | `DPTheory.Paper12.epsDeltaClose_bind` |
 | L13046 | `theorem` | `DPTheory.Paper12.tvProb_bind_le` |
-| L13055 | `def` | `DPTheory.Paper12.heteroBernVecWeight` |
 | L13059 | `theorem` | `DPTheory.Paper12.heteroBernVecWeight_nonneg` |
 | L13064 | `theorem` | `DPTheory.Paper12.sum_heteroBernVecWeight` |
 | L13075 | `theorem` | `DPTheory.Paper12.heteroBernVecMeasure_const` |
 | L13078 | `theorem` | `DPTheory.Paper12.heteroBernVecMeasure_isProbabilityMeasure` |
-| L13089 | `def` | `DPTheory.Paper12.bscBitWeight` |
-| L13092 | `def` | `DPTheory.Paper12.bscProdWeight` |
 | L13101 | `theorem` | `DPTheory.Paper12.bscProdKernel_isProbabilityMeasure` |
 | L13118 | `theorem` | `DPTheory.Paper12.heteroBernVecMeasure_bind_bscProdKernel_eq` |
 | L13179 | `theorem` | `DPTheory.Paper12.exists_bscProdKernel_degrade` |
@@ -2154,12 +2678,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L13303 | `theorem` | `DPTheory.Paper12.clockLocked_dp_lower_bound_from_doubleWell_bits` |
 | L13360 | `theorem` | `DPTheory.Paper12.clockLocked_dp_lower_bound_from_auxDoubleWell_bits` |
 | L13412 | `theorem` | `DPTheory.Paper12.pl_1d_growth_ineq` |
-| L13535 | `def` | `DPTheory.Paper12.entropicNeckH` |
-| L13539 | `def` | `DPTheory.Paper12.entropicNeckPsi` |
-| L13543 | `def` | `DPTheory.Paper12.entropicNeckF0` |
-| L13549 | `def` | `DPTheory.Paper12.entropicNeckF1` |
-| L13554 | `def` | `DPTheory.Paper12.entropicNeckF0GradX` |
-| L13558 | `def` | `DPTheory.Paper12.entropicNeckF0GradY` |
 | L13564 | `def` | `DPTheory.Paper12.entropicNeckF1GradX` |
 | L13568 | `def` | `DPTheory.Paper12.entropicNeckF1GradY` |
 | L13574 | `theorem` | `DPTheory.Paper12.mul_exp_neg_le_exp_neg_one` |
@@ -2171,10 +2689,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L13808 | `theorem` | `DPTheory.Paper12.entropicNeck_perturbed_PL` |
 | L13934 | `theorem` | `DPTheory.Paper12.entropicNeck_smooth_and_dissipative` |
 | L14097 | `theorem` | `DPTheory.Paper12.entropicNeck_f1_lipschitz` |
-| L14203 | `abbrev` | `DPTheory.Paper12.EntropicDomain` |
-| L14206 | `def` | `DPTheory.Paper12.entropicF0L2` |
-| L14210 | `def` | `DPTheory.Paper12.entropicF0GradL2` |
-| L14215 | `def` | `DPTheory.Paper12.entropicF1L2` |
 | L14219 | `def` | `DPTheory.Paper12.entropicF1GradL2` |
 | L14224 | `theorem` | `DPTheory.Paper12.entropicDomain_inner` |
 | L14231 | `theorem` | `DPTheory.Paper12.entropicDomain_norm_sq` |
@@ -2226,8 +2740,6 @@ theorem DPTheory.Paper12.negcontrol_entropic_neck_exceeds_strongly_convex_by_fac
 | L16595 | `theorem` | `DPTheory.Paper12.uniformCubeMeasure_isProbabilityMeasure` |
 | L17063 | `theorem` | `DPTheory.Paper12.uniformCubeMeasure_satisfiesPoincare` |
 | L17292 | `theorem` | `DPTheory.Paper12.entropicNeckGibbs0_neck_mass_le` |
-| L17512 | `def` | `DPTheory.Paper12.smoothOddClip` |
-| L17522 | `def` | `DPTheory.Paper12.smoothOddClipDeriv` |
 | L17765 | `theorem` | `DPTheory.Paper12.entropicNeckGibbs0_poincare_lower_bound` |
 | L17928 | `theorem` | `DPTheory.Paper12.entropicNeckGibbsPert_neck_avoidance` |
 | L18222 | `theorem` | `DPTheory.Paper12.entropicNeckGibbsPert_odds_unconditional` |

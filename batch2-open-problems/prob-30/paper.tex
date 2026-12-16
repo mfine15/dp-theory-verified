@@ -1,0 +1,1411 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Boxed algorithm environment (self-contained, no extra packages needed)
+\newcounter{algcounter}[section]
+\renewcommand{\thealgcounter}{\thesection.\arabic{algcounter}}
+\crefname{algcounter}{Algorithm}{Algorithms}
+\Crefname{algcounter}{Algorithm}{Algorithms}
+\newsavebox{\algboxsave}
+
+\newenvironment{algbox}[2]{%
+  \refstepcounter{algcounter}%
+  \begin{figure}[htbp]
+  \centering
+  \begin{lrbox}{\algboxsave}%
+    \begin{minipage}{0.95\linewidth}
+      \vspace{4pt}
+      \noindent\textbf{Algorithm~\thealgcounter:} #1\label{#2}\par\vspace{3pt}
+      \hrule
+      \vspace{5pt}
+      \small
+}{%
+      \vspace{4pt}
+    \end{minipage}%
+  \end{lrbox}%
+  \fbox{\usebox{\algboxsave}}
+  \end{figure}
+}
+
+% Standard notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\del}{\delta}
+\newcommand{\norm}[1]{\left\|#1\right\|_2}
+\newcommand{\opnorm}[1]{\left\|#1\right\|_{\mathrm{op}}}
+\newcommand{\ip}[2]{\left\langle #1,\, #2 \right\rangle}
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
+\newcommand{\Law}{\mathrm{Law}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Bern}{\mathrm{Bernoulli}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Adv}{\mathrm{Adv}}
+\newcommand{\indist}[2]{\approx_{#1,#2}}
+\newcommand{\Otilde}{\tilde{O}}
+\newcommand{\Omegatilde}{\tilde{\Omega}}
+\newcommand{\Thetatilde}{\tilde{\Theta}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\interior}{int}
+
+\title{\textbf{Resource-Constrained Adaptive Machine Unlearning vs.\ Differential Privacy in Convex and Non-Convex Stochastic Optimization}}
+\author{}
+\date{\vspace{-2.8em}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In $d$-dimensional stochastic convex optimization (SCO) over $n$ samples, the differential-privacy (DP) composition reduction of Gupta et al.\ (NeurIPS 2021) achieves adaptive $(\eps,\del)$-certified unlearning over $m$ deletions at excess population risk $\Otilde(\frac{1}{\sqrt{n}} + \frac{\sqrt{md}}{\eps n})$. Without time or storage constraints, however, deterministic retraining (e.g., one deterministic pass of projected SGD in canonical record-ID order) is already $(0,0)$-exact, state-level, and fully adaptive, achieving $O(1/\sqrt{n-m})$ oblivious risk and $O(\sqrt{(m+1)/n})$ data-aware risk in $O(n)$ gradient calls and $O(nd)$ storage. The non-trivial question is therefore \emph{resource-constrained}: (1) when can adaptive unlearning run in strictly sublinear time $o(n)$ while bypassing $\frac{\sqrt{md}}{\eps n}$; (2) what storage is required once $S_0$ is discarded after training; and (3) under what stronger privacy/certification requirements does $\Omega(\frac{\sqrt{md}}{\eps n})$ become unavoidable?
+
+We partially resolve these questions across general convex, strongly convex, and smooth non-convex SCO, while explicitly mapping the open gaps:
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=3pt]
+  \item \textbf{Sublinear-Time $(0,0)$-Exact Adaptive Unlearning (DISA).} Deterministic index sharding with cold-started deterministic shard solvers yields $(0,0)$-exact, conditional state-level adaptive unlearning in $O(nd)$ storage and $O(n/K)$ (general convex, one-pass shard projected SGD) or $\Otilde(\frac{n}{K}\sqrt{\kappa})$ (strongly convex) update time---unconditionally for deletions, and under balanced shard load for insertions. This achieves $O(\sqrt{K/n})$ oblivious and $O(\sqrt{(K+m)/n})$ data-aware general convex risk, and for smooth strongly convex Hessian-Lipschitz SCO at $K = \lfloor\sqrt{n}\rfloor$, $\Otilde(\sqrt{n})$ time and $O(\frac{\log(ed)}{n} + \frac{m^2}{n^2})$ risk---partially answering the sublinear-time open question of Regehr, Kamath, and Lowy (2026) when $m \ll \sqrt{n}$.
+  \item \textbf{Data-Free Storage Lower Bound.} If $S_0$ is discarded after training and only a $B$-bit state $M_0$ is retained, then for $n \ge 10^6$, $250\sqrt{n} \le m \le n/4$, $\eps \ge 0$, $\del \in [0, 1/4]$, and even $d \ge \max(128\ln n,\, 40 e^\eps)$, \emph{any} marginal oblivious $(\eps,\del)$-certified unlearning system achieving excess risk $\alpha \le \frac{m}{4000n}$ on $C^2$, $O(1)$-Lipschitz, $O(1)$-smooth, $O(1)$-Hessian-Lipschitz convex SCO requires $B = \Omega(e^{-\eps} d / \alpha)$ bits (e.g., $\Omega(e^{-\eps} d\sqrt{n})$ bits at $\alpha = 1/\sqrt{n}$, $m = 4000\sqrt{n}$), separating learning ($O(d\log n)$ bits) from data-free certified unlearning.
+  \item \textbf{Joint-Transcript DP + Conditional Unlearning Lower Bound and Tree Escape.} Any system simultaneously satisfying joint-transcript $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP (against index-only adaptive adversaries) and conditional $(\eps_u, \del_u)$-unlearning for $\eps_u \lesssim \eps_{\mathrm{DP}}/\sqrt{m\log(1/\del')}$ suffers excess risk $\Omega(\frac{1}{\sqrt{n}} + \min(1, \frac{\sqrt{md}}{\tilde{\eps} n}))$ in general convex SCO, and $\Omega(\min(\frac{1}{\sqrt{n}}, \frac{1}{\gamma n}) + \min(\gamma, \frac{md}{\gamma \tilde{\eps}^2 n^2}))$ in $\gamma$-strongly convex SCO, tight up to $\sqrt{\log(1/\del_{\mathrm{DP}})}$. Crucially, $\sqrt{m}$ arises specifically from conditioning on past outputs: under marginal oblivious unlearning (and full-sequence matched retraining under correlated tree noise), a padded binary-tree mechanism achieves joint DP and $(0,0)$-exact unlearning at risk $\Otilde(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\log m}{\eps_{\mathrm{DP}} n})$.
+\end{enumerate}
+We also establish population-risk lower bounds for marginal oblivious zero-update unlearning via exact i.i.d.\ bootstrap resampling, analyze data-free adaptive Newton updates (showing their $O(d^2)$ space saving holds in strongly convex SCO but not in general convex SCO at constant $\eps$), and extend our exact sublinear-time upper bounds and joint-DP lower bounds to first-order stationarity in smooth non-convex SCO.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Machine unlearning requires a learning system, trained on an initial dataset $S_0$ of $n$ samples, to efficiently update its internal state and published model in response to a sequence of $m$ data deletion (or insertion) requests so that the resulting state or output is statistically indistinguishable from retraining from scratch on the surviving dataset $S_t$~\cite{bourtoule2021sisa,guo2020certified,neel2021descent,sekhari2021remember}. When deletion requests are chosen \emph{adaptively}---depending on previously published models $\theta_0, \dots, \theta_{t-1}$ and potentially on the dataset $S_0$ itself---randomized unlearning schemes with secret internal state (such as randomized SISA) can leak their internal partition and fail catastrophically~\cite{gupta2021adaptive}.
+
+To handle adaptive deletion sequences in general, Gupta et al.~\cite{gupta2021adaptive} gave a black-box reduction from adaptive unlearning to differential privacy (DP) via max-information and DP composition. Instantiated in $d$-dimensional stochastic convex optimization (SCO) over $n$ samples with $m$ adaptive deletions, standard DP composition yields excess population risk
+\[
+  \Otilde\!\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{md}}{\eps n}\right) \quad \text{(general convex)}, \qquad
+  \Otilde\!\left(\frac{1}{\gamma n} + \frac{md}{\gamma \eps^2 n^2}\right) \quad \text{($\gamma$-strongly convex)}.
+\]
+Yet, as Gupta et al.~\cite[Section~1.2]{gupta2021adaptive} themselves observed, \emph{without} time or storage constraints, the $\frac{\sqrt{md}}{\eps n}$ DP-composition penalty is trivially avoidable: any purely deterministic retraining algorithm---for instance, running one deterministic pass of projected stochastic gradient descent (SGD) over $S_t$ sorted in canonical record-ID order---satisfies $(0,0)$-exact, state-level, fully adaptive certified unlearning in $O(nd)$ storage and $O(n)$ gradient calls, achieving $O(LD/\sqrt{n-m})$ oblivious excess risk and $O(LD\sqrt{(m+1)/n})$ data-aware adaptive excess risk (\cref{prop:retraining}).
+
+Accordingly, the mathematically non-trivial problem is \emph{resource-constrained}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Sublinear update time:} Can adaptive certified unlearning achieve strictly sublinear update time $o(n)$ per request while avoiding the $\frac{\sqrt{md}}{\eps n}$ DP-composition penalty?
+  \item \emph{Data-free storage:} When the raw dataset $S_0$ is discarded after initial training and only a $B$-bit state $M_0$ is retained, what storage $B$ is fundamentally necessary as a function of dimension $d$, target excess risk $\alpha$, and privacy parameter $\eps$?
+  \item \emph{Joint privacy and certification:} Under what stronger privacy or certification requirements does the $\Omega\big(\frac{\sqrt{md}}{\eps n}\big)$ barrier genuinely become unavoidable, and when can correlated noise bypass it?
+\end{enumerate}
+
+\subsection{Summary of Contributions}
+\label{sec:contributions}
+
+We make three primary technical contributions, together with complementary results for zero-update unlearning, data-free second-order updates, and smooth non-convex SCO.
+
+\paragraph{1. Sublinear-Time $(0,0)$-Exact Adaptive Unlearning via DISA (\cref{thm:disa}).}
+Building directly on SISA~\cite{bourtoule2021sisa}, divide-and-conquer averaged ERM~\cite{zhang2013communication}, and the sharded averaging scheme of Neel, Roth, and Sharifi-Malvajerdi~\cite[Section~4]{neel2021descent}, we introduce \emph{Deterministic Index-Sharded Averaging} (DISA). DISA assigns externally indexed records $(i, z_i)$ deterministically to shard $k(i) = ((i-1) \bmod K) + 1$, runs a cold-started deterministic solver on the single affected shard (one deterministic pass of projected SGD in general convex SCO; cold-started deterministic Accelerated PGD with geometric restarts in strongly convex SCO), and aggregates shard models in canonical shard order to avoid IEEE-754 floating-point drift. DISA is $(0,0)$-exact, conditional state-level (``perfect''), and fully adaptive in $O(nd)$ storage, with strictly sublinear update time---unconditionally for deletion-only sequences, and for mixed insertion/deletion sequences under the balanced shard-load condition that each shard receives $O(n/K)$ insertions (e.g., sequentially assigned external IDs):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{General convex SCO:} Exactly $|B_{k^*}(S_t)| = O(n/K)$ gradient evaluations per update, oblivious risk $O\big(LD\sqrt{K/n} + \beta D^2 K/n\big)$ (strictly beating $\frac{\sqrt{md}}{\eps n}$ in $o(n)$ time across the entire regime $1 \ll K \ll \frac{md}{\eps^2 n}$ whenever $md \gg \eps^2 n$), and data-aware fully adaptive risk $O\big(LD\sqrt{(K+m)/n} + \beta D^2 K/n\big)$ (eliminating all dimension dependence, and beating $\frac{\sqrt{md}}{\eps n}$ when $d \gg \eps^2 n$ and $K \lesssim m$).
+  \item \emph{Smooth strongly convex Hessian-Lipschitz SCO:} $\Otilde(\frac{n}{K}\sqrt{\kappa})$ gradient evaluations per update and oblivious risk $O\big(\frac{\beta L^2}{\gamma^2 n} + \frac{\beta^3 L^2 K^2 \log(ed)}{\gamma^4 n^2} + \frac{\beta M^2 L^4 K^2}{\gamma^6 n^2}\big)$, plus $O\big(\frac{\beta(L^2/\gamma^2 + D^2) m^2}{n^2}\big)$ under data-aware adaptive updates. Choosing $K = \lfloor \sqrt{n} \rfloor$ gives $\Otilde(\sqrt{n})$ update time and $O\big(\frac{\log(ed)}{n} + \frac{m^2}{n^2}\big)$ excess risk (for unit loss constants), partially answering the open question of Regehr, Kamath, and Lowy~\cite{regehr2026nearoptimal} on whether the $1/n$ strongly convex rate can be attained without a full pass over the data (for Hessian-Lipschitz losses, up to the $\log(ed)$ factor, when $m \ll \sqrt{n}$).
+\end{itemize}
+
+\paragraph{2. Data-Free Storage Lower Bound for Smooth Convex SCO (\cref{thm:storage-lb}).}
+When $S_0$ is discarded after training and the unlearner retains only a $B$-bit state $M_0$, we prove that for $n \ge 10^6$, $250\sqrt{n} \le m \le n/4$, $\eps \ge 0$, $\del \in [0,1/4]$, and even $d \ge \max(128\ln n,\, 40 e^\eps)$, \emph{any} marginal oblivious $(\eps,\del)$-certified unlearning system (\cref{def:marginal}, part~\ref{def:marginal-obl}, even against an oblivious pure-deletion adversary) achieving excess population risk $\alpha \le \frac{m}{4000n}$ (for every set of surviving record IDs of size $n' \in [n-m,n]$) on $C^2$, $1$-Lipschitz, $1$-smooth, $14$-Hessian-Lipschitz convex SCO must satisfy
+\[
+  B \;\ge\; \frac{e^{-\eps} d}{40}\left\lfloor \frac{1}{3840 \alpha}\right\rfloor \;=\; \Omega\!\left(e^{-\eps}\frac{d}{\alpha}\right) \text{ bits.}
+\]
+At $\alpha = 1/\sqrt{n}$ and $m = 4000\sqrt{n}$ (requiring $n \ge 2.56 \times 10^8$ so $m \le n/4$), this forces $B = \Omega(e^{-\eps} d\sqrt{n})$ bits. This cleanly separates \emph{learning} (where any learner, private or non-private, stores only $O(d\log n)$ bits for the model) from \emph{data-free certified unlearning} in smooth convex SCO, complementing the realizability-testing space lower bounds of Cherapanamjeri et al.~\cite{cherapanamjeri2025space} and the forget-only memorization bounds of Radi\'c, Singhal, and Sanyal~\cite{radic2026forget}.
+
+\paragraph{3. Joint-Transcript DP + Conditional Unlearning Lower Bound and Binary-Tree Escape (\cref{thm:joint-dp-lb,prop:tree-escape}).}
+When an unlearning system must simultaneously satisfy \emph{joint-transcript} $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP across $(\theta_0, \dots, \theta_m)$ against index-only adaptive adversaries (\cref{def:joint-dp}) and \emph{conditional} (history-conditioned) $(\eps_u, \del_u)$-certified unlearning with $\eps_u \lesssim \frac{\eps_{\mathrm{DP}}}{\sqrt{m\log(1/\del')}}$ (including exact conditional unlearning $\eps_u = 0$), we prove tight-up-to-logs lower bounds via Kairouz--Oh--Viswanath~\cite[Theorem~2.5]{kairouz2015composition} Hellinger affinity, Hellinger tensorization, and subsampled uniform-prior fingerprinting:
+\begin{align*}
+  \Omega\!\left(\frac{1}{\sqrt{n}} + \min\!\left(1,\, \frac{\sqrt{md}}{\tilde{\eps} n}\right)\right) &\quad \text{(general convex SCO)}, \\
+  \Omega\!\left(\min\!\left(\frac{1}{\sqrt{n}},\, \frac{1}{\gamma n}\right) + \min\!\left(\gamma,\, \frac{md}{\gamma \tilde{\eps}^2 n^2}\right)\right) &\quad \text{($\gamma$-strongly convex SCO)}.
+\end{align*}
+We also expose an essential boundary of this lower bound (\cref{prop:tree-escape}): the $\sqrt{m}$ factor arises specifically from \emph{conditioning on past outputs} (which enforces fresh independent noise per round). Under marginal oblivious unlearning---and indeed at the intermediate full-sequence level comparing the entire released transcript against matched retraining under the same correlated tree noise rule---a padded binary-tree mechanism achieves joint $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP and $(0,0)$-exact unlearning on the same linear loss at excess risk $\Otilde\big(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\log m}{\eps_{\mathrm{DP}} n}\big)$, paralleling the correlated random-walk findings of Kuang and Xia~\cite{kuang2026minimax}.
+
+\paragraph{Additional Results and Honest Scope.}
+We also prove population-risk lower bounds for marginal oblivious zero-update (stateless) unlearning via an exact i.i.d.\ bootstrap resampling reduction (\cref{thm:zero-update-lb}); recap and extend data-free adaptive Newton unlearning (\cref{thm:newton}, explicitly showing that its $O(d^2)$ storage saving over $O(nd)$ holds in strongly convex SCO when $d \ll n$ but not in general convex SCO at constant $\eps$); and extend our exact sublinear-time upper bounds and joint-DP lower bounds to first-order stationarity (FOSP) in smooth non-convex SCO via Deterministic Max-Shard Selection with Pinelis-boosted SPIDER (\cref{thm:nc-upper,thm:nc-lb}).
+
+We emphasize what remains open (\cref{sec:open}): we prove no lower bound on unlearning \emph{time} (see Van Waerebeke et al.~\cite{vanwaerebeke2025when} for minimax time bounds in strongly convex forget-free regimes); no storage upper bound currently matches \cref{thm:storage-lb}'s $\Omega(e^{-\eps} d/\alpha)$ bits; and the gap between $O(\sqrt{(m+1)/n})$ and $\Omega(1/\sqrt{n} + m/n)$ in data-aware general convex SCO remains open.
+
+\Cref{tab:summary} summarizes all upper and lower bounds proved or contextualized in this paper.
+
+\begin{table}[tbp]
+\centering
+\caption{Summary of adaptive unlearning rates, resources, and guarantees across convex, strongly convex, and smooth non-convex SCO. For readability, loss constants $L = D = \beta = \gamma = M = 1$, horizon $m \le n/2$, $\eps \in (0,1]$, and $\Otilde/\Omegatilde$ suppress $\mathrm{polylog}(n,d,1/\del)$ factors. Full parameter dependencies appear in \cref{sec:full-storage,sec:newton,sec:storage-lb,sec:joint-dp,sec:nonconvex}.}
+\label{tab:summary}
+\vspace{4pt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash}p{2.70cm}
+  >{\raggedright\arraybackslash}p{2.05cm}
+  >{\centering\arraybackslash}p{1.18cm}
+  >{\raggedright\arraybackslash}p{2.07cm}
+  >{\raggedright\arraybackslash}p{2.75cm}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Method / Bound} & \textbf{Guarantee} & \textbf{Storage} & \textbf{Update Time} & \textbf{Oblivious Risk / FOSP} & \textbf{Data-Aware / vs.\ DP} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{General Convex SCO}} \\
+DP Comp.\ Baseline~\cite{gupta2021adaptive} & Joint DP + Cond.\ (Def.~\ref{def:joint-dp}) & $O(nd)$ & $\Otilde(n)$ & $\Thetatilde\!\big(\frac{1}{\sqrt{n}} + \frac{\sqrt{md}}{\eps n}\big)$ & $\ge \Omega(\frac{1}{\sqrt{n}} + \frac{m}{n})$ (tight UB open) \\
+1-Pass Det.\ SGD (Prop.~\ref{prop:retraining}) & $(0,0)$-Exact Cond.\ State & $O(nd)$ & $O(n)$ & $O(1/\sqrt{n})$ & $O(\sqrt{(m+1)/n})$; beats DP if $d \gg \eps^2 n$ \\
+APCO (Thm.~\ref{thm:apco}; cf.~\cite{neel2021descent}) & Cond.\ State $(\eps,\del)$ & $O(nd)$ & $\Otilde(n^{5/4})$ / $\Otilde(n^{5/4} m^{-1/4})$ & $O(1/\sqrt{n})$ & $O(\sqrt{(m+1)/n})$ (dom.\ by 1-pass SGD) \\
+\textbf{DISA (Thm.~\ref{thm:disa})}, $K$ shards & \textbf{$(0,0)$-Exact Cond.\ State} & $O(nd)$ & \textbf{$O(n/K)$}$^\dagger$ & \textbf{$O(\sqrt{K/n})$} & \textbf{$O(\sqrt{(K+m)/n})$}; beats DP if $1 \ll K \ll \frac{md}{\eps^2 n}$ (obl.) \\
+Data-Free Newton (Thm.~\ref{thm:newton}) & Cond.\ Output $(\eps,\del)$ & $O(d^2)$ & $O(d^\omega)$ ($O(d^2)$ GLM) & $\Otilde\!\big(\frac{1}{\sqrt{n}} + (\frac{m^4 d}{\eps^2 n^4})^{1/7}\big)$ & $\Otilde\!\big(\sqrt{\frac{m+1}{n}} + (\frac{m^4 d}{\eps^2 n^4})^{1/7}\big)$; no space saving at $\eps{=}\Theta(1)$ \\
+\textbf{Storage LB (Thm.~\ref{thm:storage-lb})} & Marg.\ Obl.\ (Def.~\ref{def:marginal}-obl) & $B$ bits & Any & \textbf{$\Omega\!\big(\min(\frac{m}{n}, \frac{e^{-\eps} d}{B})\big)$} & Forces $B = \Omega(e^{-\eps} d/\alpha)$ bits \\
+\textbf{Joint-DP+Cond.\ LB} (Thm.~\ref{thm:joint-dp-lb}) & Joint DP + Cond.\ (Def.~\ref{def:joint-dp}) & Any & Any & \textbf{$\Omega\!\big(\frac{1}{\sqrt{n}} + \min(1, \frac{\sqrt{md}}{\eps_{\mathrm{DP}} n})\big)$} & Tight up to logs (Def.~\ref{def:joint-dp}); bypassed under Def.~\ref{def:marginal}-obl (Prop.~\ref{prop:tree-escape}) \\
+Zero-Update LB (Thm.~\ref{thm:zero-update-lb}) & Marg.\ Obl.\ (Def.~\ref{def:marginal}-obl) & $O(d)$ & $O(1)$ & $\Omega\!\big(\frac{1}{\sqrt{n}} + \min(1, \frac{m\sqrt{d}}{\eps n})\big)$ & Worse than $\frac{\sqrt{md}}{\eps n}$ by $\sqrt{m}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Strongly Convex SCO ($\gamma = 1$, Hessian-Lipschitz where noted)}} \\
+Retrain / APCO~\cite{regehr2026nearoptimal}, Thm.~\ref{thm:apco} & $(0,0)$ / Cond.\ State $(\eps,\del)$ & $O(nd)$ & $\Otilde(n)$ & $O(1/n)$ & $O(\frac{1}{n} + \frac{m^2}{n^2})$; beats DP if $md \gg \eps^2 n$, $m \ll d/\eps^2$ \\
+\textbf{DISA (Thm.~\ref{thm:disa})}, $K{=}\lfloor\sqrt{n}\rfloor$ & \textbf{$(0,0)$-Exact Cond.\ State} & $O(nd)$ & \textbf{$\Otilde(\sqrt{n})$}$^\dagger$ & \textbf{$O(\log(ed)/n)$} & \textbf{$O(\frac{\log(ed)}{n} + \frac{m^2}{n^2})$}; beats DP if $md \gg \eps^2 n \log(ed)$ \\
+Data-Free Newton~\cite{regehr2026nearoptimal}, Thm.~\ref{thm:newton} & Cond.\ Output $(\eps,\del)$ & \textbf{$O(d^2)$}$^\ddagger$ & $O(d^\omega)$ ($O(d^2)$ GLM) & $\Otilde\!\big(\frac{1}{n} + \frac{m^4 d}{\eps^2 n^4}\big)$ & $\Otilde\!\big(\frac{1}{n} + \frac{m^2}{n^2} + \frac{m^4 d}{\eps^2 n^4}\big)$; beats DP if $m \ll n^{2/3}$, $md \gg \eps^2 n$ \\
+\textbf{Joint-DP+Cond.\ LB (Thm.~\ref{thm:joint-dp-lb})} & Joint DP + Cond.\ (Def.~\ref{def:joint-dp}) & Any & Any & \textbf{$\Omega\!\big(\frac{1}{n} + \min(1, \frac{md}{\eps_{\mathrm{DP}}^2 n^2})\big)$} & Tight up to logs under Def.~\ref{def:joint-dp} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Smooth Non-Convex SCO (First-Order Stationarity $\E[\|\nabla F(\theta)\|_2]$)}} \\
+\textbf{Max-Shard SPIDER (Thm.~\ref{thm:nc-upper})} & \textbf{$(0,0)$-Exact Cond.\ State} & $O(nd)$ & $\Otilde(\frac{n}{K})$ / $\Otilde(\frac{n}{K}(1{+}\frac{m}{K}))^\dagger$ & \textbf{$O((K/n)^{1/3})$} & \textbf{$\Otilde(((K+m)/n)^{1/3})$} ($o(n)$ time for $m \ll K^2$) \\
+\textbf{Joint-DP+Cond.\ LB (Thm.~\ref{thm:nc-lb})} & Joint DP + Cond.\ (Def.~\ref{def:joint-dp}) & Any & Any & $\Omega\!\big(\frac{1}{\sqrt{n}} + \min(1,\frac{\sqrt{md}}{\eps_{\mathrm{DP}} n})\big)$ & Extends~\cite{arora2023faster} ($m{=}1$); non-convex UB~\cite{arora2023faster} not matching \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\scriptsize $^\dagger$Unconditional for deletion-only sequences; requires balanced shard load ($O(n/K)$ insertions per shard or sequential external IDs) when insertions are present.\quad $^\ddagger$Saves storage relative to $O(nd)$ whenever $d \ll n$.}
+\end{tabularx}
+\end{table}
+
+\subsection{Related Work}
+\label{sec:related}
+
+We situate our contributions carefully against the unlearning and private optimization literature.
+
+\paragraph{Sharded, Gradient-Based, and Second-Order Unlearning.}
+Exact sharded unlearning was introduced in SISA~\cite{bourtoule2021sisa}, whose randomized sharding was shown to break under adaptive deletions by Gupta et al.~\cite{gupta2021adaptive}. Divide-and-conquer averaged ERM for smooth strongly convex Hessian-Lipschitz SCO was analyzed by Zhang, Duchi, and Wainwright~\cite{zhang2013communication}, who proved the $O(1/n + K^2 \log(ed)/n^2)$ excess-risk rate; Neel, Roth, and Sharifi-Malvajerdi~\cite[Section~4]{neel2021descent} applied this sharded averaging scheme with $K \le \sqrt{n}$ to unlearning alongside their warm-started Descent-to-Delete algorithms (Algorithms~1--3 of~\cite{neel2021descent}, which explicitly note adaptive robustness in the remark following Definition~2.8 and define ``perfect'' unlearning for state-level secrecy). Second-order Newton unlearning was initiated for convex ERM by Guo et al.~\cite{guo2020certified} and extended to strongly convex population risk and data-free $O(d^2)$ storage by Sekhari et al.~\cite{sekhari2021remember}; Gupta et al.~\cite[Section~1.2]{gupta2021adaptive} noted that both deterministic methods and fresh-noise perturbation methods (including~\cite{guo2020certified,sekhari2021remember}) are already adaptively robust. Suriyakumar and Wilson~\cite{suriyakumar2022algorithms} studied online adaptive deletion requests for composite and non-smooth objectives. Recently, Regehr, Kamath, and Lowy~\cite{regehr2026nearoptimal} established tight utility bounds for smooth strongly convex unlearning under full storage and unbounded time, proving the data-aware retraining rate $O(1/n + m^2/n^2)$ (their Theorem~5) and the refined data-free Newton rate (their Theorem~8), while explicitly leaving sublinear-time and storage-constrained rates open. Additional recent work studies certified minimax unlearning~\cite{liu2023certified}, Hessian-free online certified unlearning~\cite{qiao2025hessianfree}, online learning and unlearning~\cite{hu2025online}, variance-reduced unlearning using forget-set gradients~\cite{vanwaerebeke2026variance}, retain sensitivity~\cite{heinzler2026retain}, optimization complexity of second-order unlearning~\cite{doikov2026optimization}, and error accumulation in sequential second-order unlearning~\cite{shang2026error}.
+
+\paragraph{Connections to Differential Privacy, Adaptive Query Release, and Correlated Noise.}
+Algorithmic-stability and coupling-based unlearning~\cite{ullah2021machine} and reductions from adaptive query release~\cite{ullah2023adaptive} inherit DP-like $\sqrt{d}/n$ dimension dependence. Huang and Canonne~\cite{huang2023tight} gave tight bounds for zero-update (DP-only) unlearning. Chourasia and Shah~\cite{chourasia2023forget} argued that cached intermediate models leak deleted records and introduced retroactive deletion privacy, motivating our joint-transcript DP plus conditional unlearning formalization (\cref{def:joint-dp}); Cohen et al.~\cite{cohen2026protecting} similarly examine privacy leakage of undeleted points under exact retraining. Independently and concurrently with our binary-tree analysis (\cref{prop:tree-escape}), Kuang and Xia~\cite{kuang2026minimax} studied continual adaptive unlearning under full-sequence matched-retraining certification and proved that correlated random-walk Gaussian noise avoids the $\Theta(m)$ variance factor incurred by fresh independent noise, paralleling our distinction between conditional and correlated/marginal certification.
+
+\paragraph{Time and Storage Complexity Lower Bounds.}
+Ghazi et al.~\cite{ghazi2023ticketed} studied space-efficient PAC unlearning using client-side tickets. Allouah, Kazdan, Guerraoui, and Koyejo~\cite{allouah2025utility} analyzed utility, time, and space trade-offs under in- versus out-of-distribution forget sets with amortized robust noisy GD. Van Waerebeke, Lorenzi, Neglia, and Scaman~\cite{vanwaerebeke2025when} established minimax upper and lower bounds on unlearning computation time for strongly convex losses when the unlearner cannot access the forget set (complementary to our work, where the deleted record is supplied to $\cU$ and we prove storage and joint-DP lower bounds rather than time lower bounds). Closest to \cref{thm:storage-lb} are Cherapanamjeri et al.~\cite{cherapanamjeri2025space}, who proved unlearning space lower bounds for realizability testing (including $\Omega(n)$ bits at constant VC dimension and eluder-dimension bounds), and Radi\'c, Singhal, and Sanyal~\cite{radic2026forget}, who lower-bounded the mutual information $I(M; S)$ for forget-only unlearning by summing mutual information across deletion requests. Neither constructs a $C^2$ smooth Hessian-Lipschitz convex SCO excess-risk instance yielding $B = \Omega(e^{-\eps} d/\alpha)$ bits.
+
+\paragraph{Non-Convex Unlearning and Private Stationarity.}
+In non-convex SCO, Arora et al.~\cite{arora2023faster} proved the optimal single-shot DP convex stationarity rate $\Theta(1/\sqrt{n} + \min(1, \sqrt{d}/(\eps n)))$ and non-convex FOSP upper bounds, later improved by Lowy, Ullman, and Wright~\cite{lowy2024how}; Arjevani et al.~\cite{arjevani2023lower} established the $n^{-1/3}$ stochastic first-order oracle lower bound. Recent certified non-convex unlearning methods such as Langevin Unlearning~\cite{chien2024langevin} and Rewind-to-Delete~\cite{mu2025rewind} either incur DP-like dimension-dependent noise or require LSI/PL conditions, whereas \cref{thm:nc-upper} achieves dimension-free $(0,0)$-exact FOSP unlearning via deterministic max-shard selection and Pinelis-boosted SPIDER~\cite{fang2018spider,pinelis1994optimum}.
+
+%======================================================================
+\section{Technical Overview}
+\label{sec:overview}
+%======================================================================
+
+We briefly outline the key ideas behind our main upper and lower bounds.
+
+\paragraph{Deterministic Index-Sharded Averaging (DISA).}
+Randomized SISA fails under adaptive deletions because the shard assignment is hidden randomness correlated with published outputs~\cite{gupta2021adaptive}. Assigning externally indexed records deterministically via $k(i) = ((i-1)\bmod K)+1$ eliminates all partition secrecy; however, achieving true $(0,0)$-exact state-level unlearning in floating-point arithmetic also requires (i) external record IDs (avoiding any server-side monotonic counter that would leak past insertions), (ii) cold-started deterministic shard solvers, and (iii) canonical-order (or fixed-topology binary tree) summation instead of incremental floating-point updates. In general convex SCO, running a regularized ERM solver per shard via deterministic Accelerated PGD would incur shard condition number $\sqrt{n/K}$ and cost $(n/K)^{5/4}$ gradients per update, which is not $O(n/K)$. Instead, we run \emph{one deterministic pass of projected SGD} over the affected shard in canonical ID order, using exactly $|B_{k^*}(S_t)| = O(n/K)$ gradients with zero solver approximation error and no random seed. To analyze data-aware adaptive updates, we partition $[K]$ into \emph{good shards} (suffering at most half their records modified, analyzed via non-expansiveness of smooth projected SGD~\cite{hardt2016train}) and \emph{depleted shards} (at most $O(Km/n)$ of them, each contributing at most $LD$). In strongly convex SCO, deterministic Accelerated PGD with geometric restarts solves each shard to tolerance $\tau_{\mathrm{shard}} = L/(\gamma n)$ in $\Otilde(\frac{n}{K}\sqrt{\kappa})$ gradient calls, and the Zhang--Duchi--Wainwright expansion~\cite{zhang2013communication} yields the $O(\frac{\beta L^2}{\gamma^2 n} + \frac{\beta^3 L^2 K^2 \log(ed)}{\gamma^4 n^2} + \frac{\beta M^2 L^4 K^2}{\gamma^6 n^2})$ rate, where the $\log(ed)$ factor (rather than $\log d$) is necessary even at $d=1$ and $M=0$.
+
+\paragraph{Data-Free Storage Lower Bound via $C^2$ $\phi$-Gated Multi-Block SCO.}
+To force $B = \Omega(e^{-\eps} d/\alpha)$ bits of storage in smooth $C^2$ convex SCO, we pack $T = \lfloor \frac{1}{3840\alpha} \rfloor$ independent secret vectors $w_1, \dots, w_T \in \{\pm 1\}^{d/2}$ into a single distribution $\cD_0(w_{1:T})$ over three record types: payloads $(\mathrm{pay}, r, w_r/\sqrt{k})$ and opposing linear selectors $(\mathrm{sel}\pm, r)$ aligned with nearly orthogonal unit directions $u_1, \dots, u_T$. Before any deletions, the positive and negative selectors cancel identically, so no single block $r$ is activated. Deleting all $(\mathrm{sel}+, r^*)$ records (at most $m$ records with high probability when $T \ge 2n/(3m)$) leaves an uncancelled $-\ip{u_{r^*}}{\theta_1}$ linear pull that forces $\theta_1 \approx u_{r^*}$ and opens a smooth piecewise-quartic convex gate $\phi(\ip{u_{r^*}}{\theta_1} - \frac{1}{2} - \frac{1}{4}\ip{v_{r^*}}{\theta_2})$, while keeping all other gates $r \neq r^*$ identically zero. Achieving excess risk $\le \alpha$ after unlearning thus forces $\theta_2$ to correlate with $v_{r^*}$, recovering $\Omega(e^{-\eps} d)$ bits of mutual information about $w_{r^*}$. Because the deletion set $U_r$ depends on the initial sample $S_0$ (specifically, on the vector $Y$ of all record types excluding the secret payloads $w_{1:T}$), one cannot naively claim $I(M_0; w_r) = I(M_0, U_r; w_r)$; instead, conditioning on $Y$ (which is independent of $w_{1:T}$ and determines every $U_r$) yields the exact chain
+\[
+  B \;\ge\; H(M_0 \mid Y) \;\ge\; I(M_0; w_{1:T} \mid Y) \;\ge\; \sum_{r=1}^T I(M_0, Y; w_r) \;\ge\; \sum_{r=1}^T I(\hat{\theta}_2^{(r)}; w_r) \;\ge\; \Omega(e^{-\eps} T d).
+\]
+
+\paragraph{Joint-Transcript DP + Conditional Unlearning vs.\ Binary-Tree Escape.}
+Under \cref{def:joint-dp}, conditional $(\eps_u, \del_u)$-unlearning lets us replace the joint released transcript $(\theta_1, \dots, \theta_m)$ by the independent product distribution $\cA(S_1) \times \cdots \times \cA(S_m)$ via adaptive composition~\cite{dwork2010boosting} and exact triangle composition, yielding $(\tilde{\eps}, \tilde{\del})$-DP for the product distribution across neighboring initial datasets $S_0 \sim S_0'$. By Kairouz, Oh, and Viswanath~\cite[Theorem~2.5]{kairouz2015composition} and exact tensorization of Hellinger affinity, the sum of squared Hellinger distances across all $m$ rounds satisfies $\sum_{t=1}^m H^2(\cA(S_t), \cA(S_t')) \le \tilde{\eps}^2/4$ pointwise. Pairing this with a subsampled uniform-prior fingerprinting identity and an \emph{unconditional} independent swap $z_i' \sim \cD_p$ (so that $S_t^{(i)} \perp (B_i, X_i) \mid p$ and $S_t^{(i)} \stackrel{d}{=} S_t$ identically, avoiding any conditional correlation bias) yields the master inequality $\frac{d}{3} \le \frac{\eta n \tilde{\eps}}{\sqrt{m}}\sqrt{4\alpha^2 d + 16 d^2 \tilde{\del}}$, from which both general convex and $\gamma$-strongly convex (at $\eta = \gamma$) lower bounds follow. Conversely, relaxing conditional unlearning to marginal oblivious (or matched-tree full-sequence) unlearning breaks the product-distribution reduction: a padded binary tree over the deletion stream shares noise across rounds, keeping per-round variance $O(\log^2(m)/\eps_{\mathrm{DP}}^2)$ instead of $\Omega(m/\eps_{\mathrm{DP}}^2)$.
+
+\paragraph{Zero-Update Resampling and Non-Convex Max-Shard Boosting.}
+For marginal oblivious zero-update unlearning (\cref{thm:zero-update-lb}), $m$-record deletions imply $m$-adjacent DP; to obtain genuine \emph{population-risk} (rather than empirical-risk) lower bounds for all $m \ge 1$, we draw a super-sample $T$ of size $N = \lceil 512 n/m \rceil$ and feed $\cA$ an exact i.i.d.\ bootstrap sample $S_0 \sim \Unif(T)^n$, coupling neighboring $T \sim T^{(i)}$ via shared bootstrap indices and controlling the random multiplicity $K_i \sim \Bin(n, 1/N)$ via group privacy and geometric-series summation. Finally, in smooth non-convex SCO (\cref{thm:nc-upper}), naive shard averaging fails on non-convex landscapes; selecting the largest deterministic shard $k^*(S)$ bounds its adaptive deletions by $\lceil m/K \rceil$ via pigeonhole, and running $R = \Thetatilde(1 + m/K)$ independent SPIDER trials validated on the remaining half via Pinelis's dimension-free Hilbert-space inequality~\cite{pinelis1994optimum} yields a high-probability uniform guarantee over all $\sum_{j=0}^{\lceil m/K \rceil}\binom{\lceil n/K \rceil}{j}$ possible shard deletion patterns.
+
+%======================================================================
+\section{Preliminaries and Hierarchy of Definitions}
+\label{sec:prelims}
+%======================================================================
+
+Let $\cZ$ be a data universe, $\Theta \subseteq \R^d$ a closed convex domain of $\ell_2$-diameter $D$ (or $\Theta = \R^d$ where explicitly noted), and $f : \Theta \times \cZ \to \R$ a loss function. For an unknown distribution $\cD$ on $\cZ$, define the population risk $F(\theta) := \E_{z \sim \cD}[f(\theta; z)]$ and $F^* := \inf_{\theta \in \Theta} F(\theta)$. For a finite dataset $S$, let $\hat{F}_S(\theta) := \frac{1}{|S|}\sum_{(i,z) \in S} f(\theta; z)$ denote the empirical risk. We denote the Euclidean ball of radius $r$ in $\R^d$ by $B_2^d(r)$ and the Euclidean projection onto a closed convex set $C$ by $\Pi_C$.
+
+We consider three standard SCO loss classes:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{General Convex SCO ($\cF_{\mathrm{conv}}(L, \beta, D)$):} $f(\cdot; z)$ is convex, $L$-Lipschitz, and $\beta$-smooth on $\Theta$ for every $z \in \cZ$.
+  \item \textbf{Strongly Convex SCO ($\cF_{\mathrm{sc}}(L, \beta, \gamma, M, D)$):} On a bounded closed convex domain $\Theta$ of diameter $D$, $f(\cdot; z)$ is $\gamma$-strongly convex, $L$-Lipschitz, $\beta$-smooth (condition number $\kappa := \beta/\gamma$), and (where specified) $M$-Hessian-Lipschitz, meaning $\opnorm{\nabla^2 f(\theta; z) - \nabla^2 f(\theta'; z)} \le M\norm{\theta - \theta'}$ for all $\theta, \theta' \in \Theta$. (Since no function on all of $\R^d$ is simultaneously $L$-Lipschitz and $\gamma$-strongly convex, all strongly convex results operate on a bounded convex domain $\Theta$, with interior minimizers assumed whenever first-order optimality $\nabla F = 0$ is invoked.)
+  \item \textbf{Smooth Non-Convex SCO ($\cF_{\mathrm{nc}}(L, \beta, \Delta)$):} $f(\cdot; z)$ is $L$-Lipschitz and $\beta$-smooth on $\R^d$ with $F(0) - F^* \le \Delta$; utility is measured by expected or high-probability first-order stationarity $\norm{\nabla F(\theta)}$.
+\end{enumerate}
+
+\subsection{Interactive Unlearning Systems, External Record IDs, and Storage Regimes}
+\label{sec:systems}
+
+A dataset $S$ is a finite set of \emph{externally indexed records} $(i, z_i) \in \N \times \cZ$ with distinct record IDs $i$ supplied by the environment: initial records carry IDs $1, \dots, n$, and each insertion request supplies a fresh ID $i_t$. Using externally supplied IDs ensures that no server-side monotonic ``next-ID'' counter is required inside the internal state $M_t$ (such a counter would expose that a later-deleted record had once been inserted, violating state-level exactness).
+
+An \emph{unlearning system} $(\cA, \cU)$ consists of a training algorithm $\cA$ mapping an initial dataset $S_0$ of size $n$ to an internal state and published model $(M_0, \theta_0) \sim \cA(S_0)$, together with an update algorithm $\cU$ mapping $(M_{t-1}, u_t)$ to $(M_t, \theta_t) \sim \cU(M_{t-1}, u_t)$, where $u_t \in \{\mathrm{del}(i_t, z_{i_t}),\, \mathrm{ins}(i_t, z_{i_t})\}$ transforms $S_{t-1}$ into $S_t = S_{t-1} \circ u_t$. We write $\theta_{\cA}(S)$ for the model component of $\cA(S)$.
+
+\paragraph{Pre-specified hyperparameters.}
+In every algorithm below, all algorithmic hyperparameters ($\tau, \sigma, \lambda, \Lambda, K$) and the target horizon $m$ (where used for data-aware regularization or Newton noise calibration) are \emph{fixed constants chosen before training} from $(n, m, \eps, \del)$ and never recomputed from $|S_t|$, ensuring that $\cA(S_t)$ and $\cU(M_{t-1}, u_t)$ always share identical regularization and noise scales.
+
+We distinguish three \emph{storage regimes}:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Full Storage ($\Theta(nd)$ words):} $M_t$ retains the surviving dataset $S_t$ and auxiliary optimization state.
+  \item \textbf{Data-Free / $B$-Bit Bounded Storage ($|M_t| \le B$ bits):} $S_0$ is discarded immediately after $\cA(S_0)$ produces $(M_0, \theta_0)$ with $|M_0| \le B$; thereafter $\cU(M_{t-1}, u_t)$ receives only $(M_{t-1}, u_t)$ and has no other access to $S_t$.
+  \item \textbf{Zero-Update / Stateless ($O(d)$ words, $O(1)$ time):} $M_t = \theta_t$ and $\cU(\theta_{t-1}, u_t) = \theta_{t-1}$.
+\end{itemize}
+
+\subsection{Adaptive Adversaries: Privacy vs.\ Statistical Contamination}
+\label{sec:adversaries}
+
+In an $m$-round adaptive interaction starting from $S_0$ of size $n$ ($m \le n/2$), round $0$ draws $(M_0, \theta_0) \sim \cA(S_0)$, and in each round $t \in [m]$ an adversary $\Adv$ issues $u_t$ updating $S_{t-1} \to S_t$ and the system outputs $(M_t, \theta_t) \sim \cU(M_{t-1}, u_t)$. Let $\tau_{<t} := (S_0, u_{1:t}, \theta_{0:t-1})$ denote the full history prior to releasing $\theta_t$.
+
+For \emph{certified unlearning guarantees}, $\Adv$ is worst-case, data-aware adaptive (unless explicitly restricted to oblivious sequences in lower bounds): $u_t = \Adv(S_0, u_{<t}, \theta_{<t})$ may depend arbitrarily on both $S_0$ and all past models $\theta_{0:t-1}$.
+
+For \emph{excess population risk} when $S_0 \sim \cD^n$, we distinguish three adversary strengths:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Oblivious adversary:} The deleted index set $I \subset [n]$ ($|I| \le m$) is fixed independently of $S_0$ and $\theta_{<t}$ (and any inserted points are drawn i.i.d.\ from $\cD$), so $S_m \sim \cD^{|S_m|}$.
+  \item \textbf{Model-only adaptive adversary:} $\Adv$ observes $\theta_{0:t-1}$ (not raw values of $S_0$) and chooses which index $i_t \in [n]$ to delete. If an algorithm is \emph{permutation-invariant} (treating $S_0$ as an unordered multiset), then $\theta_{0:t-1}$ reveals no information about the index permutation, so index-only model-adaptive deletions are distributionally identical to oblivious deletions. Crucially, index-sharded schemes such as Max-Shard Selection (\cref{thm:nc-upper}) are \emph{not} permutation-invariant, so model-only adaptive adversaries are not automatically equivalent to oblivious adversaries for them.
+  \item \textbf{Data-aware fully adaptive adversary:} $\Adv$ observes both $S_0$ and $\theta_{0:t-1}$ and chooses any $m$ records of $S_0$ to delete or arbitrary records in $\cZ$ to insert. Even for exact retraining in $d=1$ without privacy, deleting the $m$ most extreme samples forces $\Omega(m/n)$ excess population risk via subtractive contamination.
+\end{enumerate}
+
+\subsection{Hierarchy of Certified Unlearning and Privacy Definitions}
+\label{sec:defs}
+
+For probability distributions $P, Q$ on a measurable space, write $P \indist{\eps}{\del} Q$ if for every measurable event $E$,
+\[
+  P(E) \le e^\eps Q(E) + \del \qquad \text{and} \qquad Q(E) \le e^\eps P(E) + \del.
+\]
+
+Separating marginal oblivious, marginal adaptive, and conditional unlearning is essential. Conditioning on $\tau_{<t}$ (which includes $\theta_{t-1}$) forces $\theta_t$ to be approximately independent of $\theta_{t-1}$. Even without conditioning on $\theta_{t-1}$, a joint marginal law $\Law((u_{1:t}, \theta_t)) \indist{\eps}{\del} \Law((u_{1:t}, \theta_{\cA}(S_t)))$ quantified over adaptive adversaries rules out every non-degenerate zero-update learner: for $\cA(S) = \mathcal{N}(\mathrm{mean}(S), \sigma^2)$, an adaptive adversary deleting record~$1$ if $\theta_0$ exceeds its median and record~$2$ otherwise assigns probability $0$ to the event ``record~$1$ was deleted and $\theta_1$ lies below the median'' under zero updates, versus $\approx 1/4$ under fresh retraining, forcing $\del \gtrsim 1/4$ regardless of $\sigma$. We therefore distinguish four levels explicitly.
+
+\begin{definition}[Marginal $(\eps,\del)$-Certified Unlearning: Oblivious vs.\ Adaptive]
+\label{def:marginal}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \label{def:marginal-obl}\textbf{Marginal Oblivious (Def.~\ref{def:marginal}-obl; cf.~\cite{huang2023tight}):} For every initial dataset $S_0$, every fixed (oblivious) update sequence $u_{1:m}$, and every $t \in [m]$,
+  \[
+    \Law(\theta_t) \;\indist{\eps}{\del}\; \Law\big(\theta_{\cA}(S_t)\big).
+  \]
+  Under Def.~\ref{def:marginal}-obl, $m$-adjacent $(\eps,\del)$-DP implies zero-update unlearning for $m$ oblivious deletions, and correlated tree mechanisms (\cref{prop:tree-escape}) are permitted.
+  \item \label{def:marginal-adp}\textbf{Marginal Adaptive (Def.~\ref{def:marginal}-adp):} For every $S_0$, every data-aware adaptive adversary $\Adv$, and every $t \in [m]$,
+  \[
+    \Law\big((u_{1:t}, \theta_t)\big) \;\indist{\eps}{\del}\; \Law\big((u_{1:t}, \theta_{\cA}(S_t))\big),
+  \]
+  where on the right-hand side $\theta_{\cA}(S_t)$ is drawn freshly from $\cA(S_t)$ given $u_{1:t}$. (Note that~\cite[Definition~2.3]{gupta2021adaptive} conditions on $u_{1:t}$ with a one-sided bound and a failure probability $\gamma$, so its parameters do not transfer one-for-one; as shown above, zero-update unlearning fails Def.~\ref{def:marginal}-adp, which is why~\cite{gupta2021adaptive} invoke max-information rather than plain DP for adaptive zero-update arguments.)
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Conditional Output-Level Adaptive $(\eps,\del)$-Certified Unlearning]
+\label{def:cond-output}
+For every $S_0$, every data-aware adaptive adversary $\Adv$, every $t \in [m]$, and every realization of the full history $\tau_{<t} = (S_0, u_{1:t}, \theta_{0:t-1})$,
+\[
+  \Law\big(\theta_t \mid \tau_{<t}\big) \;\indist{\eps}{\del}\; \Law\big(\theta_{\cA}(S_t)\big).
+\]
+\end{definition}
+\Cref{def:cond-output} strictly implies \cref{def:marginal}\ref{def:marginal-adp} and \ref{def:marginal-obl} by the law of total probability; it is satisfied by deterministic and fresh-noise mechanisms, but not by zero-update or correlated-noise mechanisms.
+
+\begin{definition}[Conditional State-Level (``Perfect'') Adaptive $(\eps,\del)$-Certified Unlearning]
+\label{def:cond-state}
+For every $S_0$, every data-aware adaptive adversary $\Adv$, every $t \in [m]$, and every history $\tau_{<t}$,
+\[
+  \Law\big((M_t, \theta_t) \mid \tau_{<t}\big) \;\indist{\eps}{\del}\; \Law\big(\cA(S_t)\big).
+\]
+\end{definition}
+(In~\cite{neel2021descent}, ``strong/weak'' refers to how unlearning runtime scales with sequence length, whereas state-level indistinguishability is called ``perfect'' unlearning; we use \emph{output-level} and \emph{state-level} throughout for clarity.)
+
+\begin{definition}[Joint-Transcript DP + Conditional Unlearning]
+\label{def:joint-dp}
+An unlearning system $(\cA, \cU)$ satisfies \emph{joint-transcript $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP with conditional $(\eps_u, \del_u)$-certified unlearning} (motivated by~\cite{chourasia2023forget,gupta2021adaptive}) if:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $(\cA, \cU)$ satisfies \cref{def:cond-output} with parameters $(\eps_u, \del_u)$ against every data-aware adaptive adversary; and
+  \item for any two neighboring initial datasets $S_0 \sim S_0'$ (differing in one record) and any \emph{index-only adaptive adversary} $\Adv_{\mathrm{DP}}$ that selects each update index $i_t$ from past published outputs $\theta_{0:t-1}$ and past indices only (without reading the raw values of $S_0$; in particular, any oblivious update sequence), the full published transcript satisfies
+  \[
+    \Law\big((\theta_0, \theta_1, \dots, \theta_m) \mid S_0\big) \;\indist{\eps_{\mathrm{DP}}}{\del_{\mathrm{DP}}}\; \Law\big((\theta_0, \theta_1, \dots, \theta_m) \mid S_0'\big).
+  \]
+\end{enumerate}
+\end{definition}
+Restricting $\Adv_{\mathrm{DP}}$ in the DP clause to index selection from past outputs ensures that coupled transcripts on neighboring $S_0 \sim S_0'$ delete identical indices, keeping $S_t$ and $S_t'$ $1$-adjacent at every round $t$ so that the standard DP-composition baseline belongs to this class; permitting $\Adv_{\mathrm{DP}}$ to inspect raw values of $S_0$ would let it convert a single differing record into $2m$ differing surviving records.
+
+\paragraph{Definition map across results.}
+\cref{prop:retraining}, \cref{thm:apco} (APCO), \cref{thm:disa} (DISA), and \cref{thm:nc-upper} (Max-Shard SPIDER) satisfy \cref{def:cond-state} (hence also \cref{def:cond-output,def:marginal}). \Cref{thm:newton} (Adaptive Newton) satisfies \cref{def:cond-output}. \Cref{thm:storage-lb} (Storage Lower Bound) and \cref{thm:zero-update-lb} (Zero-Update Lower Bound) hold under \cref{def:marginal}\ref{def:marginal-obl}. \Cref{thm:joint-dp-lb,thm:nc-lb} use \cref{def:joint-dp}, while \cref{prop:tree-escape} shows the $\sqrt{m}$ factor vanishes upon relaxing \cref{def:cond-output} to \cref{def:marginal}\ref{def:marginal-obl} (or full-sequence matched retraining under correlated tree noise).
+
+%======================================================================
+\section{Full-Storage Adaptive Unlearning in Convex and Strongly Convex SCO}
+\label{sec:full-storage}
+%======================================================================
+
+\subsection{Retraining Baseline: One-Pass Deterministic Projected SGD}
+\label{sec:retraining}
+
+To keep all sublinear-time comparisons honest, we first record the exact deterministic retraining baseline.
+
+\begin{proposition}[One-Pass Deterministic Projected SGD Baseline]
+\label{prop:retraining}
+Let $f \in \cF_{\mathrm{conv}}(L, \beta, D)$ on a closed convex domain $\Theta$ of diameter $D$. Fix $\theta_{\mathrm{ref}} \in \Theta$ and step size $\eta \le 2/\beta$ in advance, and for any dataset $S$ sorted in canonical record-ID order $(i_1, z_{(1)}), \dots, (i_{|S|}, z_{(|S|)})$ define
+\[
+  \theta^{(0)} := \theta_{\mathrm{ref}}, \qquad
+  \theta^{(j)} := \Pi_\Theta\!\left(\theta^{(j-1)} - \eta \nabla f(\theta^{(j-1)}; z_{(j)})\right), \qquad
+  \bar{\theta}(S) := \frac{1}{|S|}\sum_{j=1}^{|S|} \theta^{(j-1)}.
+\]
+Retraining from scratch via $\bar{\theta}(S_t)$ at every update is $(0,0)$-exact, satisfies \cref{def:cond-state} (conditional state-level adaptive unlearning), uses $O(nd)$ storage and $|S_t| = O(n)$ gradient calls per update, and for $m \le n/2$ achieves:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Oblivious adversary} ($\eta = \min(\frac{2}{\beta}, \frac{D}{L\sqrt{n}})$):
+  $\E[F(\bar{\theta}(S_m)) - F^*] = O\big(\frac{LD}{\sqrt{n-m}} + \frac{\beta D^2}{n-m}\big)$.
+  \item \textbf{Data-aware fully adaptive adversary} ($m$ deletions/insertions, $\eta = \min(\frac{2}{\beta}, \frac{D}{L\sqrt{(m+1)n}})$):
+  $\E[F(\bar{\theta}(S_m)) - F^*] = O\big(LD\sqrt{\frac{m+1}{n}} + \frac{\beta D^2}{n}\big)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\bar{\theta}(S_t)$ is a pure deterministic function of $S_t$, exactness and \cref{def:cond-state} hold immediately~\cite[Section~1.2]{gupta2021adaptive}. For an oblivious adversary, $S_m \sim \cD^{n'}$ with $n' = |S_m| \ge n - m$, so standard online-to-batch conversion for projected SGD gives
+\[
+  \E\big[F(\bar{\theta}(S_m)) - F^*\big] \;\le\; \frac{D^2}{2\eta n'} + \frac{\eta L^2}{2} \;=\; O\!\left(\frac{LD}{\sqrt{n-m}} + \frac{\beta D^2}{n-m}\right).
+\]
+For a data-aware adaptive adversary, let $S_m$ differ from $S_0$ by $m_{\mathrm{del}}$ deletions and $m_{\mathrm{ins}}$ insertions ($m_{\mathrm{del}} + m_{\mathrm{ins}} = m \le n/2$, so $n' = |S_m| \ge n - m \ge n/2$ and $n/n' \le 2$). Let $\theta^{(0)}, \dots, \theta^{(n-1)}$ be the iterates on $S_0$ and $\tilde{\theta}^{(0)}, \dots, \tilde{\theta}^{(n'-1)}$ the iterates on $S_m$. Because $f(\cdot; z)$ is convex and $\beta$-smooth and $\eta \le 2/\beta$, each gradient map $\theta \mapsto \Pi_\Theta(\theta - \eta \nabla f(\theta; z))$ is non-expansive~\cite{hardt2016train}, and each single step moves $\theta$ by at most $\eta L$. Matching every surviving record $j \in S_0 \cap S_m$ at its respective positions $p(j)$ in $S_0$ and $q(j)$ in $S_m$, each of the $m$ edits adds at most $\eta L$ to the iterate separation while every shared record preserves the separation; thus $\norm{\tilde{\theta}^{(q(j)-1)} - \theta^{(p(j)-1)}} \le m\eta L$ deterministically. By convexity and $L$-Lipschitzness of $F$, bounding the $m_{\mathrm{ins}}$ inserted positions by $LD$ each and dropping non-negative excess-risk terms at deleted positions in $S_0$,
+\begin{align*}
+  F(\bar{\theta}(S_m)) - F^*
+  &\le \frac{1}{n'}\sum_{j \in S_0 \cap S_m}\!\Big(F(\theta^{(p(j)-1)}) - F^* + m\eta L^2\Big) + \frac{m_{\mathrm{ins}} LD}{n'} \\
+  &\le \frac{n}{n'}\cdot\frac{1}{n}\sum_{p=1}^n \big(F(\theta^{(p-1)}) - F^*\big) + m\eta L^2 + \frac{m_{\mathrm{ins}} LD}{n'}.
+\end{align*}
+Using $n/n' \le 2$ and taking expectations via online-to-batch conversion on $S_0 \sim \cD^n$ gives
+\[
+  \E\big[F(\bar{\theta}(S_m)) - F^*\big]
+  \;\le\; 2\!\left(\frac{D^2}{2\eta n} + \frac{\eta L^2}{2}\right) + m\eta L^2 + \frac{2mLD}{n}
+  \;=\; \frac{D^2}{\eta n} + (m+1)\eta L^2 + \frac{2mLD}{n}.
+\]
+Substituting $\eta = \min\big(\frac{2}{\beta}, \frac{D}{L\sqrt{(m+1)n}}\big)$ and noting $\frac{mLD}{n} \le LD\sqrt{\frac{m}{n}}$ yields $O\big(LD\sqrt{\frac{m+1}{n}} + \frac{\beta D^2}{n}\big)$.
+\end{proof}
+
+Similarly, in smooth $\gamma$-strongly convex SCO, exact regularized ERM retraining achieves $O\big(\frac{L^2}{\gamma n} + \frac{\kappa L^2 m^2}{\gamma n^2}\big)$ under $m$ data-aware deletions~\cite[Theorem~5]{regehr2026nearoptimal}.
+
+\subsection{Warm-Started Baseline: Accelerated Descent-to-Delete (APCO)}
+\label{sec:apco}
+
+For completeness, we state an accelerated variant of Descent-to-Delete~\cite[Algorithms~1--3]{neel2021descent} combining warm-started deterministic Accelerated PGD with fresh post-deletion Gaussian perturbation~\cite[Section~1.2]{gupta2021adaptive}. In general convex SCO, APCO is dominated by one-pass deterministic retraining (\cref{prop:retraining}); we include it primarily because its deterministic ERM stability bound~\eqref{eq:erm-stability} is reused in \cref{thm:disa,thm:newton}.
+
+\begin{algbox}{Accelerated Descent-to-Delete (APCO)}{alg:apco}
+\textbf{Fixed parameters:} horizon $m \le n/2$, $(\eps,\del) \in (0,1]\times(0,1/2)$, regularizer $\lambda \ge 0$ (set $\lambda = 0$ if already $\gamma$-strongly convex; else set $\gamma := \lambda$), $\beta_{\mathrm{eff}} := \beta + \lambda$, and
+\[
+  \tau := \frac{\eps L}{2 \beta_{\mathrm{eff}} n \sqrt{2 d \ln(1.25/\del)}}, \qquad
+  \sigma := \frac{2\tau\sqrt{2\ln(1.25/\del)}}{\eps} = \frac{L}{\beta_{\mathrm{eff}} n \sqrt{d}}.
+\]
+Let $\hat{F}_S^{\lambda}(\theta) := \frac{1}{|S|}\sum_{(i,z)\in S} f(\theta; z) + \frac{\lambda}{2}\norm{\theta}^2$ and $\theta^*(S) := \argmin_{\theta\in\Theta} \hat{F}_S^{\lambda}(\theta)$.\\[4pt]
+\textbf{Training $\cA_{\mathrm{APCO}}(S_0)$:} Starting from fixed $\theta_{\mathrm{ref}} \in \Theta$, run deterministic Accelerated PGD with geometric restarts~\cite{nesterov2004introductory} on $\hat{F}_{S_0}^{\lambda}$ until $\norm{\tilde{\theta}_0 - \theta^*(S_0)} \le \tau$. Draw $\xi_0 \sim \mathcal{N}(0, \sigma^2 I_d)$, set $\theta_0 := \Pi_\Theta(\tilde{\theta}_0 + \xi_0)$, and store $M_0 := (S_0, \theta_0)$.\\[3pt]
+\textbf{Update $\cU_{\mathrm{APCO}}((S_{t-1}, \theta_{t-1}), u_t)$:} Form $S_t := S_{t-1} \circ u_t$. Starting from $\theta_{t-1} \in \Theta$, run $I = O(\sqrt{\beta_{\mathrm{eff}}/\gamma}\log(D/\tau))$ deterministic Accelerated PGD steps with restarts on $\hat{F}_{S_t}^{\lambda}$ until $\norm{\tilde{\theta}_t - \theta^*(S_t)} \le \tau$. Draw fresh $\xi_t \sim \mathcal{N}(0, \sigma^2 I_d)$, publish $\theta_t := \Pi_\Theta(\tilde{\theta}_t + \xi_t)$, and set $M_t := (S_t, \theta_t)$.
+\end{algbox}
+
+\begin{theorem}[Accelerated Descent-to-Delete / APCO---Warm-Started Baseline]
+\label{thm:apco}
+Let $\Theta \subseteq \R^d$ be closed and convex with diameter $D$, $m \le n/2$, $\eps \in (0,1]$, and $\del \in (0,1/2)$. Then \cref{alg:apco} uses $O(nd)$ storage and $\Otilde(n\sqrt{\beta_{\mathrm{eff}}/\gamma})$ gradient calls per update (which is $\Otilde(n\sqrt{\kappa})$ in $\gamma$-strongly convex SCO, and $\Otilde(n^{5/4})$ oblivious or $\Otilde(n^{5/4}(m+1)^{-1/4})$ data-aware in general convex SCO for unit $L, D, \beta$), satisfies \cref{def:cond-state} (conditional state-level adaptive $(\eps,\del)$-certified unlearning) for arbitrarily long adaptive update sequences with zero $m$-round composition loss, and achieves expected excess population risk:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{$\gamma$-Strongly Convex SCO} ($f \in \cF_{\mathrm{sc}}(L,\beta,\gamma,D)$, matching~\cite[Theorem~5]{regehr2026nearoptimal}):
+  $O\big(\frac{L^2}{\gamma(n-m)}\big)$ against oblivious or model-only adaptive adversaries, and $O\big(\frac{L^2}{\gamma n} + \frac{\beta L^2 m^2}{\gamma^2 n^2}\big)$ against data-aware fully adaptive adversaries making $m$ deletions/insertions.
+  \item \textbf{General Convex SCO} ($f \in \cF_{\mathrm{conv}}(L,\beta,D)$):
+  $O\big(\frac{LD}{\sqrt{n-m}}\big)$ against oblivious or model-only adaptive adversaries ($\lambda = \frac{L}{D\sqrt{n}}$), and $O\big(LD\sqrt{\frac{m+1}{n}}\big)$ against data-aware fully adaptive adversaries ($\lambda = \frac{L}{D}\sqrt{\frac{m+1}{n}}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Conditional state-level unlearning.} Fix any $S_0$, adaptive adversary $\Adv$, round $t$, and history $\tau_{<t}$. Conditioned on $\tau_{<t}$, both $S_t$ and $\theta_{t-1} \in \Theta$ are fixed with $\norm{\theta_{t-1} - \theta^*(S_t)} \le D$. Deterministic Accelerated PGD with geometric restarts contracts the distance to $\theta^*(S_t)$ by $1/2$ every $\lceil 2\sqrt{2\beta_{\mathrm{eff}}/\gamma} \rceil$ iterations~\cite{nesterov2004introductory}, so $\norm{\tilde{\theta}_t - \theta^*(S_t)} \le \tau$ and $\norm{\tilde{\theta}_{\cA}(S_t) - \theta^*(S_t)} \le \tau$ deterministically, hence $\norm{\tilde{\theta}_t - \tilde{\theta}_{\cA}(S_t)} \le 2\tau$. Because $\xi_t \sim \mathcal{N}(0, \sigma^2 I_d)$ is drawn freshly independent of $\tau_{<t}$ with fixed $\sigma = \frac{2\tau\sqrt{2\ln(1.25/\del)}}{\eps}$, the Gaussian mechanism~\cite[Theorem~A.1]{dwork2014algorithmic} (see also~\cite{balle2018improving} for exact analytical calibration) implies $\tilde{\theta}_t + \xi_t \mid \tau_{<t} \indist{\eps}{\del} \tilde{\theta}_{\cA}(S_t) + \xi$. Identical post-processing $(S_t, \Pi_\Theta(\cdot))$ yields $(M_t, \theta_t) \mid \tau_{<t} \indist{\eps}{\del} \cA_{\mathrm{APCO}}(S_t)$.
+
+\emph{Optimization and perturbation error.} Since $\eps \le 1$ and $2\sqrt{2\ln(1.25/\del)} > 2$, we have $\tau \le \sigma \le \sigma\sqrt{d} = \frac{L}{\beta_{\mathrm{eff}} n}$. By non-expansiveness of $\Pi_\Theta$ (since $\theta^*(S_t) \in \Theta$), $\E[\norm{\theta_t - \theta^*(S_t)}] \le \tau + \sigma\sqrt{d} \le \frac{2L}{\beta_{\mathrm{eff}} n}$ and $\E[\norm{\theta_t - \theta^*(S_t)}^2] \le 2\tau^2 + 2\sigma^2 d \le \frac{4L^2}{\beta_{\mathrm{eff}}^2 n^2}$. In general convex SCO, $L$-Lipschitzness gives $\E[F(\theta_t) - F(\theta^*(S_t))] \le \frac{2L^2}{\beta_{\mathrm{eff}} n} \le \frac{2L^2}{\lambda n}$. In $\gamma$-strongly convex $\beta$-smooth SCO, self-bounding ($\norm{\nabla F(\theta)}^2 \le 2\beta(F(\theta) - F^*)$) and Young's inequality give
+\begin{align*}
+  F(\theta_t) - F(\theta^*(S_t))
+  &\le \norm{\nabla F(\theta^*(S_t))}\norm{\theta_t - \theta^*(S_t)} + \frac{\beta}{2}\norm{\theta_t - \theta^*(S_t)}^2 \\
+  &\le \frac{1}{2}\big(F(\theta^*(S_t)) - F^*\big) + \frac{3\beta}{2}\norm{\theta_t - \theta^*(S_t)}^2,
+\end{align*}
+whose last term has expectation at most $\frac{6L^2}{\beta n^2} \le \frac{6L^2}{\gamma n^2}$. In both cases, optimization and perturbation error are dominated by the statistical risk of $\theta^*(S_t)$.
+
+\emph{Excess risk of $\theta^*(S_m)$.} Because APCO is permutation-invariant, oblivious and model-only adaptive adversaries yield $S_m \sim \cD^{n'}$ ($n' \ge n - m$), and uniform stability of $\gamma$-strongly convex ERM~\cite{shalevshwartz2009stochastic} gives $\E[F(\theta^*(S_m)) - F^*] \le \frac{2L^2}{\gamma n'} + \frac{\lambda D^2}{2}$.
+
+For a data-aware adaptive adversary, let $S_m$ differ from $S_0$ by $m_{\mathrm{del}}$ deletions $U^-$ and $m_{\mathrm{ins}}$ insertions $U^+$ ($m_{\mathrm{del}} + m_{\mathrm{ins}} = m \le n/2$, $n' = |S_m| \ge n/2$). By $\gamma$-strong convexity of $\hat{F}_{S_m}^{\lambda}$ and optimality of $\theta^*(S_0)$ for $\hat{F}_{S_0}^{\lambda}$,
+\[
+  \frac{\gamma}{2}\norm{\theta^*(S_m) - \theta^*(S_0)}^2
+  \;\le\; \big(\hat{F}_{S_m}^{\lambda}(\theta^*(S_0)) - \hat{F}_{S_0}^{\lambda}(\theta^*(S_0))\big)
+       - \big(\hat{F}_{S_m}^{\lambda}(\theta^*(S_m)) - \hat{F}_{S_0}^{\lambda}(\theta^*(S_m))\big).
+\]
+For any $\theta_1, \theta_2 \in \Theta$, grouping terms over $S_0 \cap S_m$, $U^-$, and $U^+$ yields
+\begin{align*}
+  \big|(\hat{F}_{S_m}^{\lambda}(\theta_1) - \hat{F}_{S_0}^{\lambda}(\theta_1)) - (\hat{F}_{S_m}^{\lambda}(\theta_2) - \hat{F}_{S_0}^{\lambda}(\theta_2))\big|
+  &\le \left(\left|\frac{1}{n'} - \frac{1}{n}\right|(n - m_{\mathrm{del}}) + \frac{m_{\mathrm{del}}}{n} + \frac{m_{\mathrm{ins}}}{n'}\right) L\norm{\theta_1 - \theta_2} \\
+  &\le \frac{4mL}{n}\norm{\theta_1 - \theta_2}.
+\end{align*}
+Therefore, deterministically for every adaptive adversary,
+\begin{equation}
+\label{eq:erm-stability}
+  \norm{\theta^*(S_m) - \theta^*(S_0)} \;\le\; \frac{8mL}{\gamma n}.
+\end{equation}
+In general convex SCO, $L$-Lipschitzness gives $\E[F(\theta^*(S_m)) - F^*] \le \frac{2L^2}{\lambda n} + \frac{8mL^2}{\lambda n} + \frac{\lambda D^2}{2}$, which equals $O\big(LD\sqrt{(m+1)/n}\big)$ at $\lambda = \frac{L}{D}\sqrt{\frac{4+16m}{n}}$. In $\gamma$-strongly convex $\beta$-smooth SCO, applying self-bounding and Young's inequality at $\theta^*(S_0)$ yields
+\[
+  F(\theta^*(S_m)) - F(\theta^*(S_0))
+  \;\le\; \frac{1}{2}\big(F(\theta^*(S_0)) - F^*\big) + \frac{3\beta}{2}\norm{\theta^*(S_m) - \theta^*(S_0)}^2.
+\]
+Taking expectations and substituting~\eqref{eq:erm-stability} yields $O\big(\frac{L^2}{\gamma n} + \frac{\beta L^2 m^2}{\gamma^2 n^2}\big)$.
+\end{proof}
+
+\subsection{Core Upper Bound: Deterministic Index-Sharded Averaging (DISA)}
+\label{sec:disa}
+
+SISA~\cite{bourtoule2021sisa} failed against adaptive deletions in~\cite{gupta2021adaptive} because its shard partition was secret internal randomness, allowing an adversary to infer shard memberships from $\theta_{0:t-1}$ and concentrate deletions on a single shard. Neel et al.~\cite[Section~4]{neel2021descent} employed sharded Zhang--Duchi--Wainwright~\cite{zhang2013communication} averaging with $K \le \sqrt{n}$ for strongly convex unlearning. Combining these ingredients with deterministic index sharding, cold-started deterministic shard solving, and canonical summation produces \emph{Deterministic Index-Sharded Averaging} (DISA, \cref{alg:disa}).
+
+\begin{algbox}{Deterministic Index-Sharded Averaging (DISA)}{alg:disa}
+\textbf{Fixed parameters:} shard count $K \in [1, n/2]$, horizon $m \le n/2$, reference point $\theta_{\mathrm{ref}} \in \Theta$, step size $\eta \le 2/\beta$ (general convex) or shard tolerance $\tau_{\mathrm{shard}} := \frac{L}{\gamma n}$ (strongly convex).\\[3pt]
+\textbf{Shard assignment:} Map each externally indexed record $(i, z_i)$ deterministically to shard $k(i) := ((i-1)\bmod K) + 1 \in [K]$, letting $B_k(S) := \{(i, z_i) \in S : k(i) = k\}$ ordered canonically by record ID $i$.\\[3pt]
+\textbf{Deterministic shard solver $\mathrm{Solve}(B_k)$:} If $B_k = \emptyset$, return $\theta_{\mathrm{ref}}$. Otherwise:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \emph{General convex SCO:} Run one deterministic pass of projected SGD over $B_k$ in canonical ID order starting from $\theta_{\mathrm{ref}}$ with step size $\eta$, and return the iterate average $\tilde{\theta}_k(B_k) := \frac{1}{|B_k|}\sum_{j=1}^{|B_k|} \theta_k^{(j-1)}$.
+  \item \emph{$\gamma$-Strongly convex SCO:} Cold-start deterministic Accelerated PGD with geometric restarts from $\theta_{\mathrm{ref}}$ on the ID-sorted shard $B_k$ for $I = O(\sqrt{\kappa}\log(\gamma D n / L))$ passes until $\norm{\tilde{\theta}_k(B_k) - \hat{\theta}_k(B_k)} \le \tau_{\mathrm{shard}}$, where $\hat{\theta}_k(B_k) := \argmin_{\theta\in\Theta} \hat{F}_{B_k}(\theta)$.
+\end{itemize}
+\textbf{Training $\cA_{\mathrm{DISA}}(S_0)$:} Compute $\tilde{\theta}_k := \mathrm{Solve}(B_k(S_0))$ for all $k \in [K]$. Compute $\theta_0 := \frac{1}{K}\sum_{k=1}^K \tilde{\theta}_k$ in canonical shard order $k = 1, \dots, K$ (or via a fixed-topology binary summation tree). Store $M_0 := (S_0, \{\tilde{\theta}_k\}_{k=1}^K)$.\\[3pt]
+\textbf{Update $\cU_{\mathrm{DISA}}(M_{t-1}, u_t)$:} For update $u_t$ on record ID $i_t$, let $k^* := k(i_t)$, update only shard $B_{k^*}(S_t)$, cold-start-recompute $\tilde{\theta}_{k^*} := \mathrm{Solve}(B_{k^*}(S_t))$, and recompute $\theta_t := \frac{1}{K}\sum_{k=1}^K \tilde{\theta}_k$ in canonical shard order (or via the same fixed binary summation tree; never via incremental floating-point subtraction).
+\end{algbox}
+
+\begin{theorem}[DISA: Strictly Sublinear-Time $(0,0)$-Exact Adaptive Unlearning]
+\label{thm:disa}
+For any fixed $K \in [1, n/2]$ and pre-specified horizon $m \le n/2$, $(\cA_{\mathrm{DISA}}, \cU_{\mathrm{DISA}})$ (\cref{alg:disa}) satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Exactness:} $(0,0)$-exact, conditional state-level (``perfect''), fully adaptive certified unlearning (\cref{def:cond-state}) for arbitrarily long adaptive sequences of insertions and deletions, bit-for-bit identical in IEEE-754 arithmetic under canonical summation, cold-started deterministic shard solving, and external record IDs.
+  \item \textbf{Storage and sublinear update time:} $O(nd)$ storage. Assuming either a deletion-only sequence, or (when insertions are present) the \emph{balanced shard-load condition} that every shard receives at most $O(n/K)$ insertions (for example, whenever inserted record IDs are assigned sequentially outside the adversary's control), each update uses strictly sublinear gradient calls:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{General convex SCO:} exactly $|B_{k^*}(S_t)| = O(n/K)$ gradient evaluations per update;
+    \item \emph{$\gamma$-Strongly convex SCO:} $\Otilde(\frac{n}{K}\sqrt{\kappa})$ gradient evaluations per update;
+  \end{itemize}
+  plus $O(d\log K)$ arithmetic for fixed-tree summation (or $O(Kd)$ for direct canonical summation).
+  \item \textbf{Excess population risk after $m$ updates:}
+  \begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+    \item \emph{General convex SCO (oblivious, balanced surviving shard sizes $|B_k(S_m)| = \Omega(n/K)$, $\eta = \min(\frac{2}{\beta}, \frac{D}{L}\sqrt{\frac{K}{n}})$):}
+    \[
+      \E\big[F(\cA_{\mathrm{DISA}}(S_m)) - F^*\big] \;=\; O\!\left(LD\sqrt{\frac{K}{n}} + \frac{\beta D^2 K}{n}\right).
+    \]
+    Whenever $md \gg \eps^2 n$, every $1 \ll K \ll \frac{md}{\eps^2 n}$ (with $\beta D^2 K / n$ dominated) achieves strictly sublinear time $o(n)$ and strictly beats $\frac{\sqrt{md}}{\eps n}$ with zero dimension dependence.
+    \item \emph{General convex SCO (data-aware fully adaptive, $m$ deletions/insertions):} With step size $\eta = \min\big(\frac{2}{\beta},\, \frac{D}{L}\sqrt{\frac{K}{n(1 + m/K)}}\big)$,
+    \[
+      \E\big[F(\cA_{\mathrm{DISA}}(S_m)) - F^*\big] \;=\; O\!\left(LD\sqrt{\frac{K+m}{n}} + \frac{\beta D^2 K}{n}\right).
+    \]
+    Setting $K \lesssim m$ achieves strictly sublinear time $O(n/K)$ (under the shard-load condition for insertions) and matches the $O(LD\sqrt{(m+1)/n})$ retraining rate (beating $\frac{\sqrt{md}}{\eps n}$ whenever $d \gg \eps^2 n$).
+    \item \emph{Smooth strongly convex Hessian-Lipschitz SCO ($f \in \cF_{\mathrm{sc}}(L,\beta,\gamma,M,D)$, interior minimizer $\theta^* \in \interior(\Theta)$, $\tau_{\mathrm{shard}} = \frac{L}{\gamma n}$):}
+    Against an oblivious adversary with balanced shard sizes $|B_k(S_m)| = \Omega(n/K)$,
+    \[
+      \E\big[F(\cA_{\mathrm{DISA}}(S_m)) - F^*\big] \;=\; O\!\left(\frac{\beta L^2}{\gamma^2 n} + \frac{\beta^3 L^2 K^2 \log(ed)}{\gamma^4 n^2} + \frac{\beta M^2 L^4 K^2}{\gamma^6 n^2}\right).
+    \]
+    Against a data-aware fully adaptive adversary making $m$ deletions/insertions,
+    \begin{align*}
+      \E\big[F(\cA_{\mathrm{DISA}}(S_m)) - F^*\big]
+      &= O\!\left(\frac{\beta L^2}{\gamma^2 n} + \frac{\beta^3 L^2 K^2 \log(ed)}{\gamma^4 n^2} + \frac{\beta M^2 L^4 K^2}{\gamma^6 n^2}\right) \\
+      &\quad + O\!\left(\frac{\beta(L^2/\gamma^2 + D^2) m^2}{n^2}\right).
+    \end{align*}
+    Setting $K = \lfloor \sqrt{n} \rfloor$ yields $\Otilde(\sqrt{n})$ unlearning time and $O(\frac{\log(ed)}{n} + \frac{m^2}{n^2})$ excess risk (for unit $L,\beta,\gamma,M,D$); setting $K = \lfloor \sqrt{n/\log(ed)} \rfloor$ removes $\log(ed)$ from the risk at $\Otilde(\sqrt{n\log(ed)})$ update time.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Partial Answer to Regehr, Kamath, and Lowy~\cite{regehr2026nearoptimal}]
+Regehr, Kamath, and Lowy~\cite{regehr2026nearoptimal} ask whether the optimal $1/n$ strongly convex rate can be achieved without a full pass over the data. For Hessian-Lipschitz losses in the regime $m \ll \sqrt{n}$ (where $(m/n)^2 \ll 1/n$), strongly convex DISA with $K = \lfloor \sqrt{n} \rfloor$ achieves $\Otilde(\sqrt{n})$ update time while preserving the $1/n$ statistical rate up to the Zhang--Duchi--Wainwright $\log(ed)$ factor. It strictly beats adaptive DP's $\frac{1}{n} + \frac{md}{\eps^2 n^2}$ whenever $md \gg \eps^2 n \log(ed)$ (and also $m \ll d/\eps^2$ in the data-aware case). The gain over full retraining lies in unlearning time ($\sqrt{n}$ versus $n$), not in the statistical rate.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:disa}]
+\emph{1. Bit-for-bit exact state-level unlearning.}
+Because record IDs are externally supplied, $k(i) = ((i-1)\bmod K) + 1$ is deterministic, each shard solver is cold-started deterministically on the ID-sorted shard $B_k(S_t)$ with zero randomness, and the average is recomputed in canonical shard order (or via a fixed-topology binary summation tree), both the entire state $(S_t, \{\tilde{\theta}_k(B_k(S_t))\}_{k=1}^K)$ and the published model $\theta_t$ after any adaptive update are bit-for-bit identical to $\cA_{\mathrm{DISA}}(S_t)$.
+
+\emph{2. Unlearning time.}
+Every shard starts with size at most $\lceil n/K \rceil$. Under deletion-only sequences, $|B_{k^*}(S_t)| \le \lceil n/K \rceil = O(n/K)$ unconditionally. When insertions are present, the balanced shard-load condition guarantees $|B_{k^*}(S_t)| = O(n/K)$ (without this condition, an adversary supplying all inserted IDs congruent to $1 \bmod K$ could overload shard~$1$ to size $\Theta(n/K + m)$). In general convex SCO, one deterministic pass of projected SGD evaluates exactly $|B_{k^*}(S_t)| = O(n/K)$ gradients. In $\gamma$-strongly convex SCO, deterministic Accelerated PGD with geometric restarts reaches $\norm{\tilde{\theta}_{k^*} - \hat{\theta}_{k^*}} \le \tau_{\mathrm{shard}} = \frac{L}{\gamma n}$ in $O(\sqrt{\kappa}\log(\gamma D n/L))$ passes over $B_{k^*}(S_t)$, i.e., $\Otilde(\frac{n}{K}\sqrt{\kappa})$ gradient evaluations.
+
+\emph{3. General convex excess risk.}
+For an oblivious adversary, Jensen's inequality gives $F(\bar{\theta}) - F^* \le \frac{1}{K}\sum_{k=1}^K (F(\tilde{\theta}_k) - F^*)$. Each shard holds $N_k = \Omega(n/K)$ i.i.d.\ samples from $\cD$, so online-to-batch conversion for one-pass projected SGD ($\eta \le 2/\beta$) gives $\E[F(\tilde{\theta}_k) - F^*] \le \frac{D^2}{2\eta N_k} + \frac{\eta L^2}{2} = O(LD\sqrt{K/n} + \beta D^2 K/n)$ at $\eta = \min(\frac{2}{\beta}, \frac{D}{L}\sqrt{\frac{K}{n}})$.
+
+For a data-aware adaptive adversary, let shard $k$ experience $m_k$ deletions/insertions ($\sum_{k=1}^K m_k = m$) and have initial size $N_k \in \{\lfloor n/K \rfloor, \lceil n/K \rceil\}$. Partition $[K]$ into good shards $\cG := \{k \in [K] : m_k \le N_k/2\}$ and depleted shards $\cB := [K] \setminus \cG$. Since $|\cB| \cdot \frac{\lfloor n/K \rfloor}{2} < \sum_{k \in \cB} m_k \le m$, we have $|\cB| = O(Km/n)$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item Each depleted shard $k \in \cB$ has excess risk at most $LD$, so $\cB$ contributes at most $\frac{|\cB|}{K} LD = O(mLD/n)$.
+  \item Each good shard $k \in \cG$ has surviving size $N_k' \ge N_k - m_k \ge N_k/2 = \Omega(n/K)$. Applying the non-expansive one-pass projected SGD bound from \cref{prop:retraining} directly on shard $k$ yields
+  \begin{align*}
+    \E\big[F(\tilde{\theta}_k(B_k(S_m))) - F^*\big]
+    &\le \frac{D^2}{\eta N_k} + (m_k + 1)\eta L^2 + \frac{2m_k LD}{N_k} \\
+    &= O\!\left(\frac{D^2 K}{\eta n} + (m_k + 1)\eta L^2 + \frac{K m_k LD}{n}\right).
+  \end{align*}
+\end{itemize}
+Averaging over $k \in [K]$ by Jensen's inequality and using $\sum_{k \in \cG} m_k \le m$ gives
+\[
+  \E\big[F(\bar{\theta}_m) - F^*\big] \;=\; O\!\left(\frac{D^2 K}{\eta n} + \left(1 + \frac{m}{K}\right)\eta L^2 + \frac{mLD}{n}\right).
+\]
+Choosing $\eta = \min\big(\frac{2}{\beta},\, \frac{D}{L}\sqrt{\frac{K}{n(1 + m/K)}}\big)$ and noting $\frac{mLD}{n} \le LD\sqrt{\frac{m}{n}}$ gives $O\big(LD\sqrt{\frac{K+m}{n}} + \frac{\beta D^2 K}{n}\big)$.
+
+\emph{4. Strongly convex excess risk (including solver error).}
+Let $\bar{\theta}^{\mathrm{exact}}_t := \frac{1}{K}\sum_{k=1}^K \hat{\theta}_k(B_k(S_t))$ be the average of exact shard ERMs and $\bar{\theta}_t := \frac{1}{K}\sum_{k=1}^K \tilde{\theta}_k(B_k(S_t))$ the output of DISA. Since $\norm{\tilde{\theta}_k - \hat{\theta}_k} \le \tau_{\mathrm{shard}} = \frac{L}{\gamma n}$ on every non-empty shard, $\norm{\bar{\theta}_t - \bar{\theta}^{\mathrm{exact}}_t} \le \frac{L}{\gamma n}$ deterministically. By $\beta$-smoothness and $\nabla F(\theta^*) = 0$,
+\[
+  F(\bar{\theta}_t) - F^*
+  \;\le\; \frac{\beta}{2}\norm{\bar{\theta}_t - \theta^*}^2
+  \;\le\; \beta\norm{\bar{\theta}^{\mathrm{exact}}_t - \theta^*}^2 + \beta\norm{\bar{\theta}_t - \bar{\theta}^{\mathrm{exact}}_t}^2
+  \;\le\; \beta\norm{\bar{\theta}^{\mathrm{exact}}_t - \theta^*}^2 + \frac{\beta L^2}{\gamma^2 n^2},
+\]
+so the solver error is dominated by the $\frac{\beta L^2}{\gamma^2 n}$ statistical term.
+
+In the oblivious case, on each independent shard $k$ of size $N = \Theta(n/K)$, Zhang, Duchi, and Wainwright~\cite[Theorem~1]{zhang2013communication} expand $\hat{\theta}_k - \theta^* = -H_*^{-1}\nabla \hat{F}_{B_k}(\theta^*) + r_k$, where $H_* := \nabla^2 F(\theta^*) \succeq \gamma I_d$ and the second-order plus Hessian-concentration remainder satisfies
+\[
+  \E\big[\norm{r_k}^2\big] \;=\; O\!\left(\frac{\beta^2 L^2 \log(ed)}{\gamma^4 N^2} + \frac{M^2 L^4}{\gamma^6 N^2}\right).
+\]
+(The $\frac{\beta^2 L^2 \log(ed)}{\gamma^4 N^2}$ term is necessary even at $d = 1$ and $M = 0$, e.g.\ for random quadratics $f(\theta; (a,b)) = \frac{a}{2}(\theta - b)^2$, because the empirical Hessian $\hat{H}_k$ deviates from $H_*$ by $O(\beta\sqrt{\log(ed)/N})$, creating an $O(\beta^2 L^2 \log(ed)/(\gamma^4 N^2))$ bias in $\hat{H}_k^{-1}\nabla \hat{F}_{B_k}(\theta^*)$.) Averaging over $K$ independent shards reduces the linear variance term to $\E\big[\norm{\frac{1}{K}\sum_{k=1}^K H_*^{-1}\nabla \hat{F}_{B_k}(\theta^*)}^2\big] = O\big(\frac{L^2}{\gamma^2 KN}\big) = O\big(\frac{L^2}{\gamma^2 n}\big)$, while the remainder contributes $O\big(\frac{\beta^2 L^2 K^2 \log(ed)}{\gamma^4 n^2} + \frac{M^2 L^4 K^2}{\gamma^6 n^2}\big)$. Multiplying by $\beta$ yields the oblivious bound.
+
+In the data-aware adaptive case, partition $[K] = \cG \cup \cB$ as above ($|\cB| = O(Km/n)$). For every $k \in \cG$, inequality~\eqref{eq:erm-stability} applied to shard $k$ gives $\norm{\hat{\theta}_k(B_k(S_m)) - \hat{\theta}_k(B_k(S_0))} \le \frac{8 m_k L}{\gamma N_k} = O\big(\frac{K m_k L}{\gamma n}\big)$; for every $k \in \cB$, $\norm{\hat{\theta}_k(B_k(S_m)) - \hat{\theta}_k(B_k(S_0))} \le D$. By the triangle inequality,
+\[
+  \norm{\bar{\theta}^{\mathrm{exact}}_m - \bar{\theta}^{\mathrm{exact}}_0}
+  \;\le\; \frac{1}{K}\sum_{k \in \cG} O\!\left(\frac{K m_k L}{\gamma n}\right) + \frac{|\cB|}{K} D
+  \;=\; O\!\left(\frac{m L}{\gamma n} + \frac{m D}{n}\right).
+\]
+Combining with $\E[\norm{\bar{\theta}^{\mathrm{exact}}_0 - \theta^*}^2]$ and $\tau_{\mathrm{shard}}^2 = \frac{L^2}{\gamma^2 n^2}$ via
+\[
+  \norm{\bar{\theta}_m - \theta^*}^2 \;\le\; 3\!\left(\norm{\bar{\theta}^{\mathrm{exact}}_0 - \theta^*}^2 + \norm{\bar{\theta}^{\mathrm{exact}}_m - \bar{\theta}^{\mathrm{exact}}_0}^2 + \tau_{\mathrm{shard}}^2\right)
+\]
+yields the claimed bound.
+\end{proof}
+
+%======================================================================
+\section{Data-Free ($O(d^2)$ Storage) Adaptive Newton Unlearning}
+\label{sec:newton}
+%======================================================================
+
+For strongly convex SCO, the data-free Newton step was introduced by Sekhari et al.~\cite{sekhari2021remember}, noted to be adaptively robust via fresh post-deletion noise by Gupta et al.~\cite[Section~1.2]{gupta2021adaptive}, and analyzed with sharp smoothness dependence by Regehr, Kamath, and Lowy~\cite[Theorem~8]{regehr2026nearoptimal}. Below we recap this method for sequential adaptive insertions and deletions (\cref{alg:newton}), enforce consistent domain and projection hypotheses across strongly convex and general convex settings, and prove an explicit caveat showing that the $O(d^2)$ storage saving over $O(nd)$ holds only in strongly convex SCO at constant $\eps$.
+
+\begin{algbox}{Data-Free Adaptive Newton Unlearning}{alg:newton}
+\textbf{Fixed parameters:} horizon $m \le n/2$, $(\eps,\del) \in (0,1]\times(0,1/2)$, regularizer $\Lambda \ge 0$, effective curvature $\Lambda_{\mathrm{eff}} > 0$ (specified in Settings~A and~B of \cref{thm:newton}), and
+\[
+  \Delta_{\mathrm{Newt}} := \frac{(n+m) M L^2 m^2}{2 \Lambda_{\mathrm{eff}}^3}, \qquad
+  \sigma := \frac{\Delta_{\mathrm{Newt}}\sqrt{2\ln(1.25/\del)}}{\eps}.
+\]
+Let $\Phi_S(\theta) := \sum_{(i,z)\in S} f(\theta; z) + \frac{\Lambda}{2}\norm{\theta}^2$ and $\theta^*(S) := \argmin_{\theta\in\Theta} \Phi_S(\theta)$.\\[4pt]
+\textbf{Training $\cA_{\mathrm{ANewt}}(S_0)$:} Deterministically compute $\hat{\theta}_0 := \theta^*(S_0)$ and $H_0 := \nabla^2 \Phi_{S_0}(\hat{\theta}_0)$. \emph{Discard $S_0$.} Store $M_0 := (\hat{\theta}_0, g_0 = 0, H_0)$ ($O(d^2)$ words). Sample $\xi_0 \sim \mathcal{N}(0, \sigma^2 I_d)$ and publish $\theta_0 := \Pi_\Theta(\hat{\theta}_0 + \xi_0)$.\\[3pt]
+\textbf{Update $\cU_{\mathrm{ANewt}}(M_{t-1}, u_t)$ ($t = 1, \dots, m$):} Let $s_t := +1$ for insertion and $s_t := -1$ for deletion of record $(i_t, z_t)$. Update in $O(d^2)$ storage:
+\[
+  g_t := g_{t-1} + s_t \nabla f(\hat{\theta}_0; z_t), \qquad
+  H_t := H_{t-1} + s_t \nabla^2 f(\hat{\theta}_0; z_t), \qquad
+  \tilde{\theta}_t := \hat{\theta}_0 - H_t^{-1} g_t.
+\]
+Sample fresh $\xi_t \sim \mathcal{N}(0, \sigma^2 I_d)$, publish $\theta_t := \Pi_\Theta(\tilde{\theta}_t + \xi_t)$, and store $M_t := (\hat{\theta}_0, g_t, H_t)$.
+\end{algbox}
+
+\begin{theorem}[Data-Free Adaptive Newton Unlearning---Strongly Convex Recap of~\cite{regehr2026nearoptimal} and General Convex Extension]
+\label{thm:newton}
+Fix a pre-specified update horizon $m \le n/2$ and $(\eps,\del) \in (0,1]\times(0,1/2)$. Consider two consistent settings:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Setting~A ($\gamma$-Strongly Convex):} $\Theta \subseteq \R^d$ is a closed convex bounded domain of diameter $D$ on which every $f(\cdot; z)$ is $\gamma$-strongly convex, $L$-Lipschitz, $\beta$-smooth, and $M$-Hessian-Lipschitz, and all empirical minimizers $\theta^*(S_t)$ (within $m$ updates of $S_0$) as well as the population minimizer $\theta^*$ lie in $\interior(\Theta)$. Set $\Lambda := 0$ and $\Lambda_{\mathrm{eff}} := (n-m)\gamma$.
+  \item \textbf{Setting~B (General Convex):} $\Theta = \R^d$ with $\norm{\theta^*} \le D$, and every $f(\cdot; z)$ is convex, $L$-Lipschitz, $\beta$-smooth, and $M$-Hessian-Lipschitz on $\R^d$ (e.g., logistic regression). Fix $\Lambda := n\lambda > 0$ in advance and set $\gamma := 0$, $\Lambda_{\mathrm{eff}} := \Lambda$.
+\end{itemize}
+Then \cref{alg:newton} satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Privacy and efficiency:} $(\cA_{\mathrm{ANewt}}, \cU_{\mathrm{ANewt}})$ uses $O(d^2)$ storage (zero raw data), $O(d^\omega)$ arithmetic per update ($O(d^2)$ for generalized linear models via Sherman--Morrison rank-$1$ updates of $H_t^{-1}$), and satisfies \cref{def:cond-output} (conditional output-level adaptive $(\eps,\del)$-certified unlearning) for $m$ adaptive insertions and deletions with zero $m$-round composition loss.
+  \item \textbf{$\gamma$-Strongly convex excess risk (Setting~A; cf.~\cite[Theorem~8]{regehr2026nearoptimal}):}
+  \begin{align*}
+    \text{Oblivious:} \qquad &\E\big[F(\theta_m) - F^*\big] = \Otilde\!\left(\frac{\beta L^2}{\gamma^2 n} + \frac{\beta M^2 L^4 m^4 d}{\gamma^6 \eps^2 n^4}\right), \\
+    \text{Data-aware adaptive:} \qquad &\E\big[F(\theta_m) - F^*\big] = \Otilde\!\left(\frac{\beta L^2}{\gamma^2 n} + \frac{\beta L^2 m^2}{\gamma^2 n^2} + \frac{\beta M^2 L^4 m^4 d}{\gamma^6 \eps^2 n^4}\right).
+  \end{align*}
+  When $d \ll n$ (so $O(d^2) \ll O(nd)$ genuinely saves storage), this matches or beats adaptive DP's $\frac{1}{\gamma n} + \frac{md}{\gamma \eps^2 n^2}$ whenever $m \ll n^{2/3}$, strictly beating it in the oblivious case when $m \ll n^{2/3}$ and $md \gg \eps^2 n$ (and in the data-aware case when additionally $m \ll d/\eps^2$), and strictly beating single-shot DP's $\frac{1}{\gamma n} + \frac{d}{\gamma \eps^2 n^2}$ when $m \ll n^{1/2}$ and $d \gg \eps^2 n$.
+  \item \textbf{General convex excess risk (Setting~B):}
+  \begin{align*}
+    \text{Oblivious:} \qquad &\E\big[F(\theta_m) - F^*\big] = \Otilde\!\left(\frac{LD}{\sqrt{n}} + \left(\frac{\beta M^2 L^4 D^{12} m^4 d}{\eps^2 n^4}\right)^{\!1/7}\right), \\
+    \text{Data-aware adaptive:} \qquad &\E\big[F(\theta_m) - F^*\big] = \Otilde\!\left(LD\sqrt{\frac{m+1}{n}} + \left(\frac{\beta M^2 L^4 D^{12} m^4 d}{\eps^2 n^4}\right)^{\!1/7}\right).
+  \end{align*}
+  \emph{Storage caveat:} For unit constants, $(m^4 d / (\eps^2 n^4))^{1/7} \ll \sqrt{md}/(\eps n)$ requires $d \gg \eps^2 n^{6/5} m^{1/5}$. At constant $\eps$, this forces $d \gg n$, so the $O(d^2)$ Hessian uses more memory than storing the raw $O(nd)$ dataset (achieving $d < n$ requires $\eps < (nm)^{-1/10}$). Thus the $O(d^2)$ storage saving over raw data holds in Setting~A, not in Setting~B at constant $\eps$.
+  \item \textbf{Hybrid periodic reset (full storage):} Resetting $(\hat{\theta}_0, H_0)$ via exact retraining every $B \le m$ updates replaces $m$ by $B$ in the residual and noise terms. Because forming $H_0 = \nabla^2 \Phi_{S_0}(\hat{\theta}_0)$ at each reset costs $O(n)$ oracle calls and $O(nd^2)$ arithmetic operations, the amortized cost per update is $\Otilde(n/B)$ oracle calls and $\Otilde(nd^2/B + d^\omega)$ arithmetic.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{1. Uniform deterministic Newton residual.}
+Fix any $S_0$, adaptive adversary $\Adv$, and round $t \in [m]$ with $S_t$ differing from $S_0$ by $t$ updates. Since $\theta^*(S_0), \theta^*(S_t) \in \interior(\Theta)$, first-order optimality gives $\nabla \Phi_{S_0}(\hat{\theta}_0) = 0$ and $\nabla \Phi_{S_t}(\theta^*(S_t)) = 0$. Therefore $g_t = \nabla \Phi_{S_t}(\hat{\theta}_0)$ and $H_t = \nabla^2 \Phi_{S_t}(\hat{\theta}_0) \succeq \Lambda_{\mathrm{eff}} I_d$. Setting $\Delta_t := \theta^*(S_t) - \hat{\theta}_0$, $\Lambda_{\mathrm{eff}}$-strong convexity of $\Phi_{S_t}$ gives $\Lambda_{\mathrm{eff}}\norm{\Delta_t} \le \norm{g_t} \le tL$, hence $\norm{\Delta_t} \le \frac{tL}{\Lambda_{\mathrm{eff}}}$. By convexity of $\Theta$, the segment $\{\hat{\theta}_0 + s\Delta_t : s \in [0,1]\}$ lies in $\Theta$, so the integral form of Taylor's theorem yields
+\[
+  0 \;=\; \nabla \Phi_{S_t}(\theta^*(S_t)) \;=\; g_t + \left(\int_0^1 \nabla^2 \Phi_{S_t}(\hat{\theta}_0 + s\Delta_t)\,ds\right)\Delta_t.
+\]
+Multiplying on the left by $H_t^{-1}$ and substituting $\tilde{\theta}_t - \hat{\theta}_0 = -H_t^{-1} g_t$, we obtain
+\begin{align}
+  \norm{\tilde{\theta}_t - \theta^*(S_t)}
+  &= \norm{H_t^{-1}\left(\int_0^1 \big(\nabla^2 \Phi_{S_t}(\hat{\theta}_0 + s\Delta_t) - H_t\big)\,ds\right)\Delta_t} \nonumber \\
+  &\le \frac{1}{\Lambda_{\mathrm{eff}}} \cdot \frac{|S_t| M}{2} \norm{\Delta_t}^2
+  \;\le\; \frac{(n+m) M L^2 t^2}{2\Lambda_{\mathrm{eff}}^3} \;\le\; \Delta_{\mathrm{Newt}}. \label{eq:newton-res}
+\end{align}
+Because~\eqref{eq:newton-res} holds deterministically for every history $\tau_{<t}$, $\xi_t \sim \mathcal{N}(0, \sigma^2 I_d)$ is drawn freshly with fixed $\sigma$, and $\Pi_\Theta$ is identical deterministic post-processing, the Gaussian mechanism yields $\theta_t \mid \tau_{<t} \indist{\eps}{\del} \theta_{\cA_{\mathrm{ANewt}}}(S_t)$.
+
+\emph{2. Excess population risk.}
+In Setting~A ($\gamma$-strongly convex with projection $\Pi_\Theta$), since $\theta^* \in \interior(\Theta)$, $\nabla F(\theta^*) = 0$, and $\Pi_\Theta$ is non-expansive ($\Pi_\Theta(\theta^*) = \theta^*$),
+\[
+  F(\theta_m) - F^* \;\le\; \frac{\beta}{2}\norm{\Pi_\Theta(\tilde{\theta}_m + \xi_m) - \theta^*}^2 \;\le\; \frac{\beta}{2}\norm{\tilde{\theta}_m + \xi_m - \theta^*}^2.
+\]
+Taking expectations (with $\E[\xi_m] = 0$ independent of $\tilde{\theta}_m$) gives
+\[
+  \E\big[F(\theta_m) - F^*\big] \;\le\; \beta\,\E\big[\norm{\theta^*(S_m) - \theta^*}^2\big] + \beta \Delta_{\mathrm{Newt}}^2 + \frac{\beta d \sigma^2}{2}.
+\]
+In the oblivious case, $\E[\norm{\theta^*(S_m) - \theta^*}^2] \le \frac{2}{\gamma}\E[F(\theta^*(S_m)) - F^*] = O\big(\frac{L^2}{\gamma^2 n}\big)$; in the data-aware case, \eqref{eq:erm-stability} adds $O\big(\frac{m^2 L^2}{\gamma^2 n^2}\big)$. Substituting $\Delta_{\mathrm{Newt}} = O\big(\frac{M L^2 m^2}{\gamma^3 n^2}\big)$ gives $\beta d \sigma^2 = \Otilde\big(\frac{\beta M^2 L^4 m^4 d}{\gamma^6 \eps^2 n^4}\big)$.
+
+In Setting~B (general convex on $\R^d$, $\Pi_\Theta = \mathrm{id}$), $\beta$-smoothness of $F$ gives $\E[F(\tilde{\theta}_m + \xi_m) - F(\tilde{\theta}_m) \mid \tilde{\theta}_m] \le \frac{\beta d \sigma^2}{2}$, while self-bounding ($\norm{\nabla F(\theta)}^2 \le 2\beta(F(\theta) - F^*)$) and Young's inequality yield $F(\tilde{\theta}_m) - F(\theta^*(S_m)) \le \frac{1}{2}(F(\theta^*(S_m)) - F^*) + \frac{3\beta}{2}\Delta_{\mathrm{Newt}}^2$. Hence $\E[F(\theta_m) - F^*] \le \frac{3}{2}\E[F(\theta^*(S_m)) - F^*] + O(\beta d \sigma^2)$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Oblivious:} $\E[F(\theta^*(S_m)) - F^*] = O\big(\frac{L^2}{\lambda n} + \lambda D^2\big)$ and $\beta d \sigma^2 = \Otilde\big(\frac{\beta M^2 L^4 m^4 d}{\lambda^6 \eps^2 n^4}\big)$. Balancing via $\lambda = \max\big(\frac{L}{D\sqrt{n}},\, (\frac{\beta M^2 L^4 m^4 d}{D^2 \eps^2 n^4})^{1/7}\big)$ yields $\Otilde\big(\frac{LD}{\sqrt{n}} + (\frac{\beta M^2 L^4 D^{12} m^4 d}{\eps^2 n^4})^{1/7}\big)$.
+  \item \emph{Data-aware adaptive:} Replacing $\frac{L^2}{\lambda n}$ by $\frac{(m+1)L^2}{\lambda n}$ via~\eqref{eq:erm-stability} and choosing
+  \[
+    \lambda \;=\; \max\!\left(\frac{L}{D}\sqrt{\frac{m+1}{n}},\; \left(\frac{\beta M^2 L^4 m^4 d}{D^2 \eps^2 n^4}\right)^{\!1/7}\right)
+  \]
+  yields
+  \[
+    \E\big[F(\theta_m) - F^*\big] \;=\; \Otilde\!\left(LD\sqrt{\frac{m+1}{n}} + \left(\frac{\beta M^2 L^4 D^{12} m^4 d}{\eps^2 n^4}\right)^{\!1/7}\right). \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+%======================================================================
+\section{Data-Free Storage Lower Bound for Smooth Convex SCO}
+\label{sec:storage-lb}
+%======================================================================
+
+We now prove that in smooth, $C^2$, Hessian-Lipschitz convex SCO, no data-free certified unlearning algorithm with small storage can match the statistical rate.
+
+Cherapanamjeri et al.~\cite{cherapanamjeri2025space} established unlearning space lower bounds for realizability testing (including $\Omega(n)$ bits at constant VC dimension and eluder-dimension lower bounds), and Radi\'c, Singhal, and Sanyal~\cite{radic2026forget} lower-bounded $I(M; S)$ by summing mutual information across deletion requests (the same high-level information-summation strategy used in Step~4 below). Neither establishes a storage lower bound in terms of excess population risk $\alpha$ for $d$-dimensional smooth, $C^2$, Hessian-Lipschitz convex SCO; \cref{thm:storage-lb} provides an explicit construction achieving $B = \Omega(e^{-\eps} d/\alpha)$ bits in that setting.
+
+\begin{theorem}[Storage Lower Bound for Data-Free Certified Unlearning in Smooth Convex SCO]
+\label{thm:storage-lb}
+Let $n \ge 10^6$, $250\sqrt{n} \le m \le n/4$ (the effective range forced by $\alpha \le \frac{m}{4000n}$ together with the $\Omega(1/\sqrt{n})$ minimax statistical lower bound and $m \le n/4$), $\eps \ge 0$, $\del \in [0, 1/4]$, and $d \ge \max(128\ln n,\, 40 e^\eps)$ with $d$ even. Suppose $(\cA, \cU)$ is \emph{any} marginal oblivious $(\eps,\del)$-certified unlearning system (\cref{def:marginal}\ref{def:marginal-obl}, even against an oblivious, pure-deletion adversary) for $C^2$, $1$-Lipschitz, $1$-smooth, $14$-Hessian-Lipschitz convex SCO on $\Theta = B_2^{d/2}(1) \times B_2^{d/2}(1)$ such that:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every sample size $n' \in [n-m, n]$, every set of $n'$ surviving record IDs, and every distribution $\cD'$, the base learner achieves expected excess population risk $\E_{S' \sim (\cD')^{n'}}[F_{\cD'}(\theta_{\cA}(S')) - F^*_{\cD'}] \le \alpha$, where $\alpha \le \frac{m}{4000n}$; and
+  \item After training on $S_0$, $\cA(S_0)$ outputs an internal state $M_0 \in \{0,1\}^B$ of at most $B$ bits, and $\cU(M_0, U)$ has no other access to $S_0 \setminus U$.
+\end{enumerate}
+Then the storage $B$ must satisfy
+\[
+  B \;\ge\; \frac{e^{-\eps} d}{40}\left\lfloor \frac{1}{3840\alpha}\right\rfloor \;=\; \Omega\!\left(e^{-\eps}\frac{d}{\alpha}\right) \text{ bits.}
+\]
+Equivalently, any data-free marginal oblivious $(\eps,\del)$-unlearning algorithm with $B$-bit storage must suffer excess population risk
+\[
+  \alpha \;=\; \Omega\!\left(\min\!\left(\frac{m}{n},\; \frac{e^{-\eps} d}{B}\right)\right).
+\]
+\end{theorem}
+
+\begin{remark}[Learning vs.\ Data-Free Unlearning Separation]
+Any learner (private or non-private) that only outputs a model in $\Theta \subset \R^d$ requires only $O(d\log n)$ bits of storage. By contrast, handling $m = 4000\sqrt{n}$ future deletions without retaining $S_0$ at excess risk $\alpha = 1/\sqrt{n}$ requires $B = \Omega(e^{-\eps} d\sqrt{n})$ bits (requiring $n \ge (4\cdot 4000)^2 = 2.56 \times 10^8$ so that $m \le n/4$), strictly ruling out $O(d\log n)$---and whenever $d \ll \sqrt{n}$, even $O(d^2 \log n)$---storage. This is a separation between \emph{learning} and \emph{data-free unlearning} (not a direct comparison with single-shot DP, which does not perform $m$ deletions).
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:storage-lb}]
+\emph{Step 1 ($C^2$ convex $\phi$-gated multi-block instance).}
+Let $k := d/2$ and $T := \lfloor \frac{1}{3840\alpha} \rfloor$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Lower bound on $T$:} Since $\alpha \le \frac{m}{4000n}$ and $\frac{n}{m} \ge 4$, we have $\frac{1}{3840\alpha} \ge \frac{25}{24}\frac{n}{m}$, so
+  \[
+    T \;>\; \frac{25}{24}\frac{n}{m} - 1 \;=\; \frac{2}{3}\frac{n}{m} + \frac{3}{8}\frac{n}{m} - 1 \;\ge\; \frac{2}{3}\frac{n}{m} + \frac{1}{2} \;>\; \frac{2n}{3m}.
+  \]
+  \item \emph{Upper bound on $T$:} By the standard $\Omega(1/\sqrt{n})$ minimax statistical lower bound for $1$-Lipschitz convex SCO on $B_2^k(1)$ (via the $1$-dimensional linear loss $f(\theta; z) = -\theta_1 z$ with $z \in \{\pm 1\}$), any base learner $\cA$ on $n$ samples must satisfy $\alpha \ge \frac{1}{16\sqrt{n}}$ for $n \ge 4$, hence $T \le \frac{1}{3840\alpha} \le \frac{\sqrt{n}}{240} \le n$. (Together with $\alpha \le \frac{m}{4000n}$ and $m \le n/4$, this forces $m \ge 250\sqrt{n}$ and $n \ge 10^6$.)
+\end{itemize}
+
+Draw $u_1, \dots, u_T \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\{\pm 1/\sqrt{k}\}^k)$. For any distinct $a \neq b$, Hoeffding's inequality gives $\Prob[|\ip{u_a}{u_b}| > 1/4] \le 2 e^{-k/32} = 2 e^{-d/64}$. By a union bound over all $\binom{T}{2} < T^2/2$ pairs, since $d \ge 128\ln n \ge 128\ln T$, there exists a fixed family of unit vectors $u_1, \dots, u_T \in S^{k-1}$ satisfying $|\ip{u_a}{u_b}| \le 1/4$ for all $a \neq b$.
+
+Define the piecewise-quartic gate $\phi : \R \to \R_{\ge 0}$ by
+\[
+  \phi(t) \;:=\; \begin{cases}
+    0, & t \le 0, \\
+    16 t^3 - 32 t^4, & 0 < t < \frac{1}{4}, \\
+    t - \frac{1}{8}, & t \ge \frac{1}{4}.
+  \end{cases}
+\]
+Direct differentiation confirms $\phi \in C^2(\R)$ with $\phi'(t) = 48t^2 - 128t^3 \in [0,1]$ on $[0, 1/4]$, $\phi''(t) = 96t(1-4t) \in [0,6]$ (so $\phi$ is convex and $6$-smooth), and $|\phi'''(t)| \le 96$ on $(0,1/4)$ ($96$-Hessian-Lipschitz).
+
+For $\theta = (\theta_1, \theta_2) \in \Theta = B_2^k(1) \times B_2^k(1)$, define three record types in $\cZ$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Payload} $(\mathrm{pay}, r, v)$ for $r \in [T]$, $v \in \{\pm 1/\sqrt{k}\}^k$:
+  \[
+    f\big((\theta_1, \theta_2);\, (\mathrm{pay}, r, v)\big) \;:=\; \frac{1}{8}\,\phi\!\left(\ip{u_r}{\theta_1} - \frac{1}{2} - \frac{1}{4}\ip{v}{\theta_2}\right).
+  \]
+  \item \emph{Positive and negative selectors} $(\mathrm{sel}+, r)$ and $(\mathrm{sel}-, r)$ for $r \in [T]$:
+  \[
+    f\big((\theta_1, \theta_2);\, (\mathrm{sel}\pm, r)\big) \;:=\; \pm \ip{u_r}{\theta_1}.
+  \]
+\end{itemize}
+Since the linear functional $(\theta_1, \theta_2) \mapsto \ip{u_r}{\theta_1} - \frac{1}{4}\ip{v}{\theta_2}$ has Euclidean norm $\sqrt{1 + 1/16} = \sqrt{17}/4$, every $f(\cdot; z)$ is $C^2$, convex, $1$-Lipschitz, $1$-smooth (since $\frac{1}{8}\cdot 6 \cdot \frac{17}{16} < 0.8$), and $14$-Hessian-Lipschitz (since $\frac{1}{8}\cdot 96 \cdot (17/16)^{3/2} < 13.2$).
+
+\emph{Step 2 (Symmetric prior $S_0$ and conditional distribution $\cD'_{r^*}$).}
+Draw $T$ independent uniform secret vectors $w_1, \dots, w_T \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\{\pm 1\}^k)$, and set $v_r := w_r / \sqrt{k}$. Define $\cD_0(w_{1:T})$ to pick $r \sim \Unif([T])$ and output $(\mathrm{pay}, r, v_r)$, $(\mathrm{sel}+, r)$, or $(\mathrm{sel}-, r)$ each with probability $1/3$. Draw $S_0 \sim (\cD_0(w_{1:T}))^n$.
+
+Let $Y := ((r_1, \mathrm{type}_1), \dots, (r_n, \mathrm{type}_n))$ denote the vector of record types of all $n$ records in $S_0$ (omitting all secret vectors $v_{r_i}$). Observe that $Y$ is completely independent of $w_{1:T}$, and for every $r^* \in [T]$, the deletion set $U_{r^*} := \{(i, z_i) \in S_0 : z_i = (\mathrm{sel}+, r^*)\}$ is a deterministic function of $Y$.
+
+Let $N_{r^*}^+ := |U_{r^*}| \sim \Bin(n, \frac{1}{3T})$. Since $T \ge \frac{2n}{3m}$, $\E[N_{r^*}^+] = \frac{n}{3T} \le \frac{m}{2}$, so by the multiplicative Chernoff bound (using $m \ge 250\sqrt{n} \ge 30$), $\Prob[N_{r^*}^+ > m] \le \exp(-m/6) \le e^{-5} < 0.01$. Conditioned on $N_{r^*}^+ = \ell$ and the surviving record IDs, the remaining $n - \ell$ samples $S_0 \setminus U_{r^*}$ are exact i.i.d.\ draws from $\cD'_{r^*} := \cD_0(\cdot \mid z \neq (\mathrm{sel}+, r^*))$.
+
+\emph{Step 3 (Exact excess-risk gap on $\cD'_{r^*}$).}
+Under $\cD'_{r^*}$, all selector pairs for $r \neq r^*$ cancel identically:
+\[
+  F_{\cD'_{r^*}}(\theta_1, \theta_2) \;=\; \frac{1}{3T - 1}\!\left(-\ip{u_{r^*}}{\theta_1} + \frac{1}{8}\sum_{r=1}^T \phi\!\left(\ip{u_r}{\theta_1} - \frac{1}{2} - \frac{1}{4}\ip{v_r}{\theta_2}\right)\right).
+\]
+At $(\theta_1^*, \theta_2^*) = (u_{r^*}, v_{r^*})$: for every $r \neq r^*$, $\ip{u_r}{u_{r^*}} - \frac{1}{2} - \frac{1}{4}\ip{v_r}{v_{r^*}} \le \frac{1}{4} - \frac{1}{2} + \frac{1}{4} = 0$, so $\phi = 0$; for $r = r^*$, the argument equals $1 - \frac{1}{2} - \frac{1}{4} = \frac{1}{4}$, where $\phi(\frac{1}{4}) = \frac{1}{8}$. Hence
+\[
+  F^*_{\cD'_{r^*}} \;\le\; \frac{-1 + 1/64}{3T - 1} \;=\; \frac{-63/64}{3T - 1}.
+\]
+Now consider any $(\theta_1, \theta_2) \in \Theta$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item If $\ip{u_{r^*}}{\theta_1} \le \frac{15}{16}$, then since $\phi \ge 0$,
+  \[
+    F_{\cD'_{r^*}}(\theta_1, \theta_2) - F^*_{\cD'_{r^*}} \;\ge\; \frac{1/16 - 1/64}{3T - 1} \;=\; \frac{3}{64(3T - 1)} \;>\; \frac{1}{384 T}.
+  \]
+  \item If $\ip{u_{r^*}}{\theta_1} > \frac{15}{16}$ and $\ip{v_{r^*}}{\theta_2} \le \frac{1}{2}$, then the $r^*$-th argument exceeds $\frac{15}{16} - \frac{1}{2} - \frac{1}{8} = \frac{5}{16} > \frac{1}{4}$, so $\phi(t) = t - \frac{1}{8} > \frac{3}{16}$. Using $-\ip{u_{r^*}}{\theta_1} \ge -1$ gives
+  \[
+    F_{\cD'_{r^*}}(\theta_1, \theta_2) - F^*_{\cD'_{r^*}} \;>\; \frac{-1 + \frac{1}{8}\cdot\frac{3}{16} + \frac{63}{64}}{3T - 1} \;=\; \frac{1}{128(3T - 1)} \;>\; \frac{1}{384 T}.
+  \]
+\end{itemize}
+Therefore any $\theta = (\theta_1, \theta_2)$ with excess risk at most $\frac{1}{384 T}$ on $\cD'_{r^*}$ must satisfy $\ip{v_{r^*}}{\theta_2} > \frac{1}{2}$.
+
+\emph{Step 4 (Unlearning transfer and conditioned mutual information lower bound).}
+Conditioned on $N_{r^*}^+ = \ell \le m$ and the surviving record ID set, Markov's inequality applied to $\cA(S_0 \setminus U_{r^*})$ gives
+\[
+  \Prob\!\left[\ip{v_{r^*}}{\theta_{2,\cA}(S_0 \setminus U_{r^*})} > \frac{1}{2} \;\middle|\; N_{r^*}^+ = \ell\right] \;\ge\; 1 - 384 T \alpha \;\ge\; 0.9.
+\]
+By marginal oblivious $(\eps,\del)$-certified unlearning (\cref{def:marginal}\ref{def:marginal-obl}, applied for each fixed $S_0$ and fixed deletion set $U_{r^*}$ of size $\ell \le m$), letting $\hat{\theta}_2^{(r^*)} := \cU(M_0, U_{r^*})_2$,
+\[
+  \Prob\!\left[\ip{v_{r^*}}{\hat{\theta}_2^{(r^*)}} > \frac{1}{2} \;\middle|\; N_{r^*}^+ = \ell\right] \;\ge\; e^{-\eps}(0.9 - \del).
+\]
+Integrating over $N_{r^*}^+$ (using $\Prob[N_{r^*}^+ \le m] \ge 0.99$ and $\del \le 1/4$) gives $p := \Prob[\ip{v_{r^*}}{\hat{\theta}_2^{(r^*)}} > 1/2] \ge 0.99 \cdot 0.65\, e^{-\eps} > 0.64\, e^{-\eps}$.
+
+For any fixed $\hat{\theta}_2 \in B_2^k(1)$ and $w \sim \Unif(\{\pm 1\}^k)$, Hoeffding's inequality gives $\Prob_w[\ip{\hat{\theta}_2}{w/\sqrt{k}} > 1/2] \le e^{-k/8} = e^{-d/16}$, so every $\hat{\theta}_2$ covers at most $2^k e^{-d/16}$ vectors $w \in \{\pm 1\}^k$. Letting $E_r := \ind{\ip{v_r}{\hat{\theta}_2^{(r)}} > 1/2}$, Fano-style entropy splitting yields
+\[
+  H(w_r \mid \hat{\theta}_2^{(r)}) \;\le\; H(E_r) + p\log_2(2^k e^{-d/16}) + (1-p)k \;\le\; 1 + k - \frac{p\,d}{16\ln 2},
+\]
+and consequently, using $d \ge 40 e^\eps$,
+\[
+  I(\hat{\theta}_2^{(r)}; w_r) \;=\; k - H(w_r \mid \hat{\theta}_2^{(r)}) \;\ge\; \frac{p\,d}{16\ln 2} - 1 \;\ge\; \frac{e^{-\eps} d}{20} - 1 \;\ge\; \frac{e^{-\eps} d}{40}.
+\]
+Finally, condition on the record-type vector $Y$. Because $w_1, \dots, w_T$ are mutually independent and independent of $Y$, and each $U_r$ is a deterministic function of $Y$ (so $\hat{\theta}_2^{(r)} = \cU(M_0, U_r)_2$ is a post-processing of $(M_0, Y)$ with independent internal randomness), the chain rule and data processing inequality yield
+\begin{align*}
+  B \;\ge\; H(M_0) \;\ge\; H(M_0 \mid Y) \;\ge\; I(M_0; w_{1:T} \mid Y)
+  &= \sum_{r=1}^T I(M_0; w_r \mid Y, w_{<r}) \\
+  &\ge \sum_{r=1}^T I(M_0; w_r \mid Y)
+  \;=\; \sum_{r=1}^T I(M_0, Y; w_r) \\
+  &\ge \sum_{r=1}^T I(\hat{\theta}_2^{(r)}; w_r)
+  \;\ge\; \frac{e^{-\eps} T d}{40}. \qedhere
+\end{align*}
+\end{proof}
+
+%======================================================================
+\section{Joint-Transcript DP, Conditional Unlearning, the Binary-Tree Escape, and Zero-Update Unlearning}
+\label{sec:joint-dp}
+%======================================================================
+
+\subsection{Lower Bound under Joint-Transcript DP and Conditional Unlearning}
+\label{sec:joint-dp-lb}
+
+\begin{theorem}[Tight-Up-to-Logs Lower Bound for Joint-DP + Conditional Unlearning]
+\label{thm:joint-dp-lb}
+Let $n \ge 4$, $1 \le m \le n/2$, $d \ge 100$, $\eps_{\mathrm{DP}} \in (0, 1]$, and $\eps_u, \del_{\mathrm{DP}}, \del_u \ge 0$. Suppose $(\cA, \cU)$ simultaneously satisfies \cref{def:joint-dp}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Joint-transcript $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP over $m$ deletions (against index-only adaptive adversaries); and
+  \item Conditional output-level $(\eps_u, \del_u)$-certified unlearning (\cref{def:cond-output}) at every round $t \in [m]$.
+\end{enumerate}
+For any $\del' \in (0,1)$ (or $\del' = 0$ if $\eps_u = \del_u = 0$), let $\eps_c := \sqrt{2m\ln(1/\del')}\eps_u + m\eps_u(e^{\eps_u} - 1)$ and $\del_c := m\del_u + \del'$, and define the exact triangle-composition parameters
+\[
+  \tilde{\eps} := \eps_{\mathrm{DP}} + 2\eps_c, \qquad
+  \tilde{\del} := e^{\eps_c}\del_{\mathrm{DP}} + \big(1 + e^{\eps_c + \eps_{\mathrm{DP}}}\big)\del_c.
+\]
+Assume $\tilde{\eps} \le 1$. Then even against an oblivious deletion sequence $(z_1, \dots, z_m)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{General Convex SCO} ($1$-Lipschitz linear loss $f(\theta; z) = -\ip{\theta}{z}$ on $B_2^d(1)$), assuming $\tilde{\del} \le \min\big(\frac{\tilde{\eps}^2}{16},\, \frac{1}{10^4 d}\big)$:
+  \[
+    \max_{t \in [m]} \E\big[F(\theta_{\cA}(S_t)) - F^*\big] \;=\; \Omega\!\left(\frac{1}{\sqrt{n}} + \min\!\left(1,\; \frac{\sqrt{md}}{\tilde{\eps}\, n}\right)\right).
+  \]
+  \item \textbf{$\gamma$-Strongly Convex SCO} ($\gamma \in (0,1]$, $2$-Lipschitz, $\gamma$-smooth loss $f(\theta; z) = \frac{\gamma}{2}\norm{\theta}^2 - \ip{\theta}{z}$ on $B_2^d(1)$), assuming $\tilde{\del} \le \min\big(\frac{\tilde{\eps}^2}{16},\, \frac{1}{10^4 d},\, \frac{m}{300\tilde{\eps}^2 n^2}\big)$:
+  \[
+    \max_{t \in [m]} \E\big[F(\theta_{\cA}(S_t)) - F^*\big] \;=\; \Omega\!\left(\min\!\left(\frac{1}{\sqrt{n}},\, \frac{1}{\gamma n}\right) + \min\!\left(\gamma,\; \frac{md}{\gamma \tilde{\eps}^2 n^2}\right)\right).
+  \]
+\end{enumerate}
+In particular, whenever $\eps_u \lesssim \frac{\eps_{\mathrm{DP}}}{\sqrt{m\log(nd/\eps_{\mathrm{DP}})}}$ (including exact conditional unlearning $\eps_u = 0$), this lower bound is tight up to logarithmic factors (specifically $\sqrt{\log(1/\del_{\mathrm{DP}})}$ in the DP-composition upper bound $\Otilde(1/\sqrt{n} + \sqrt{md}/(\eps_{\mathrm{DP}} n))$).
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Reduction to product-distribution DP via adaptive and exact triangle composition).}
+For $S_0 = (z_1, \dots, z_n)$ and $S_t := (z_{t+1}, \dots, z_n)$ ($t \in [m]$), define $P^{\mathrm{joint}}(S_0) := \Law(\theta_1, \dots, \theta_m \mid S_0)$ and $P^{\mathrm{prod}}(S_0) := \theta_{\cA}(S_1) \times \cdots \times \theta_{\cA}(S_m)$. By conditional $(\eps_u, \del_u)$-unlearning at each step and adaptive composition~\cite{dwork2010boosting}, $P^{\mathrm{joint}}(S_0) \indist{\eps_c}{\del_c} P^{\mathrm{prod}}(S_0)$. For any neighboring $S_0 \sim S_0'$ and any measurable event $E$, chaining $P^{\mathrm{prod}}(S_0) \indist{\eps_c}{\del_c} P^{\mathrm{joint}}(S_0) \indist{\eps_{\mathrm{DP}}}{\del_{\mathrm{DP}}} P^{\mathrm{joint}}(S_0') \indist{\eps_c}{\del_c} P^{\mathrm{prod}}(S_0')$ yields
+\[
+  P^{\mathrm{prod}}(S_0)(E)
+  \;\le\; e^{\eps_c}\!\Big(e^{\eps_{\mathrm{DP}}}\!\big(e^{\eps_c} P^{\mathrm{prod}}(S_0')(E) + \del_c\big) + \del_{\mathrm{DP}}\Big) + \del_c
+  \;=\; e^{\tilde{\eps}} P^{\mathrm{prod}}(S_0')(E) + \tilde{\del},
+\]
+and symmetrically for $P^{\mathrm{prod}}(S_0')(E)$, giving
+\begin{equation}
+\label{eq:prod-dp}
+  P^{\mathrm{prod}}(S_0) \;\indist{\tilde{\eps}}{\tilde{\del}}\; P^{\mathrm{prod}}(S_0').
+\end{equation}
+
+\emph{Step 2 (Exact KOV Hellinger affinity bound and tensorization).}
+Let $P \indist{\tilde{\eps}}{\tilde{\del}} Q$. By Kairouz, Oh, and Viswanath~\cite[Theorem~2.5]{kairouz2015composition} (Blackwell's post-processing characterization), $(P, Q)$ is a post-processing of the canonical $4$-point pair
+\[
+  P_{\mathrm{can}} = \left(\tilde{\del},\, (1-\tilde{\del})\frac{e^{\tilde{\eps}}}{e^{\tilde{\eps}}+1},\, (1-\tilde{\del})\frac{1}{e^{\tilde{\eps}}+1},\, 0\right), \quad
+  Q_{\mathrm{can}} = \left(0,\, (1-\tilde{\del})\frac{1}{e^{\tilde{\eps}}+1},\, (1-\tilde{\del})\frac{e^{\tilde{\eps}}}{e^{\tilde{\eps}}+1},\, \tilde{\del}\right).
+\]
+Because the Hellinger affinity $\rho(P, Q) := \int \sqrt{dP\,dQ} = 1 - H^2(P, Q)$ is non-decreasing under post-processing,
+\[
+  1 - H^2(P, Q) \;\ge\; \rho(P_{\mathrm{can}}, Q_{\mathrm{can}}) \;=\; \frac{1 - \tilde{\del}}{\cosh(\tilde{\eps}/2)}.
+\]
+Applying this to $P = \bigotimes_{t=1}^m P_t$ and $Q = \bigotimes_{t=1}^m Q_t$ with $P_t := \Law(\theta_{\cA}(S_t))$ and $Q_t := \Law(\theta_{\cA}(S_t'))$, and using exact tensorization $1 - H^2(\bigotimes_t P_t, \bigotimes_t Q_t) = \prod_{t=1}^m (1 - H^2(P_t, Q_t))$ together with $\tilde{\del} \le \tilde{\eps}^2/16 \le 1/16$,
+\begin{equation}
+\label{eq:hellinger-sum}
+  \sum_{t=1}^m H^2(P_t, Q_t)
+  \;\le\; \sum_{t=1}^m -\ln(1 - H^2(P_t, Q_t))
+  \;\le\; \ln\cosh(\tilde{\eps}/2) + \ln\frac{1}{1-\tilde{\del}}
+  \;\le\; \frac{\tilde{\eps}^2}{8} + 2\tilde{\del}
+  \;\le\; \frac{\tilde{\eps}^2}{4}.
+\end{equation}
+
+\emph{Step 3 (Subsampled uniform-prior fingerprinting identity).}
+Let $\eta \in (0,1]$ and draw $p \sim \Unif([-1,1]^d)$. Define $\cD_p$ by drawing $B \sim \Bern(\eta)$, setting $z = 0^d$ if $B = 0$, and setting $z = X/\sqrt{d}$ if $B = 1$, where $X \in \{\pm 1\}^d$ has independent coordinates with $\E[X_j \mid p_j] = p_j$. Draw $S_0 = (z_1, \dots, z_n) \stackrel{\mathrm{i.i.d.}}{\sim} \cD_p^n$. At every $t \in [m]$, $S_t \sim \cD_p^{n-t}$ is exact i.i.d.
+
+Let $M_t(S_t) \in [-1,1]^d$ be any estimator derived from $\theta_t \sim \theta_{\cA}(S_t)$, let
+\[
+  \alpha^2 \;:=\; \frac{1}{md}\sum_{t=1}^m \E\big[\norm{M_t(S_t) - p}^2\big],
+\]
+and suppose $\alpha^2 \le 1/12$. Set $Z_{i,t} := \ip{M_t(S_t) - p}{X_i - p}$. Conditioned on $B_{1:n}$, integrating by parts over $p_j \in [-1,1]$ yields
+\[
+  \sum_{i > t:\, B_i = 1} \E\big[(M_{t,j}(S_t) - p_j)(X_{i,j} - p_j) \mid B_{1:n}\big] \;=\; 2\,\E\big[p_j M_{t,j}(S_t) \mid B_{1:n}\big].
+\]
+Summing over $j \in [d]$ and averaging over $t \in [m]$ (using $\E[p_j^2] = 1/3$ and Cauchy--Schwarz) gives
+\begin{equation}
+\label{eq:fingerprint}
+  \frac{1}{m}\sum_{t=1}^m \sum_{i > t} \E\big[B_i Z_{i,t}\big]
+  \;=\; \frac{2}{m}\sum_{t=1}^m \E\big[\ip{p}{M_t(S_t)}\big]
+  \;\ge\; 2\!\left(\frac{d}{3} - \sqrt{\frac{d}{3}}\sqrt{\alpha^2 d}\right)
+  \;\ge\; \frac{d}{3}.
+\end{equation}
+
+\emph{Step 4 (Unconditional-swap upper bound via Hellinger and marginal DP).}
+Fix any $i \in [n]$, draw an unconditional independent copy $z'_i \sim \cD_p$ (independent of $S_0$ given $p$), and form the neighboring dataset $S_0^{(i)} := (z_1, \dots, z_{i-1}, z'_i, z_{i+1}, \dots, z_n)$. Given $p$, $S_t^{(i)}$ is completely independent of $(B_i, X_i)$ and satisfies $S_t^{(i)} \stackrel{d}{=} S_t \sim \cD_p^{n-t}$ unconditionally.
+
+Let $P_t = \Law(\theta_{\cA}(S_t))$, $Q_t = \Law(\theta_{\cA}(S_t^{(i)}))$, and $Y_{i,t}(w) := B_i \ip{M(w) - p}{X_i - p}$ (noting $|Y_{i,t}| \le 4d B_i$, so $Y_{i,t}^2 \le 16 d^2 B_i$ and $Y_{i,t} = B_i Y_{i,t}$). For $t \ge i$, $S_t = S_t^{(i)}$ so $\E_{P_t}[Y_{i,t}] - \E_{Q_t}[Y_{i,t}] = 0$; for $t < i$, $\E[\E_{Q_t}[Y_{i,t}]] = 0$ because $(B_i, X_i) \perp S_t^{(i)} \mid p$ and $\E[X_i - p \mid p, B_i] = 0$.
+
+For every realization of $(S_0, z'_i, p)$, Cauchy--Schwarz gives
+\[
+  \big|\E_{P_t}[Y_{i,t}] - \E_{Q_t}[Y_{i,t}]\big|
+  \;\le\; 2 B_i H(P_t, Q_t) \sqrt{\E_{P_t}[Y_{i,t}^2] + \E_{Q_t}[Y_{i,t}^2]}.
+\]
+Post-processing~\eqref{eq:prod-dp} onto coordinate $t$ yields $P_t \indist{\tilde{\eps}}{\tilde{\del}} Q_t$, so $\E_{P_t}[Y_{i,t}^2] \le e^{\tilde{\eps}}\E_{Q_t}[Y_{i,t}^2] + 16 d^2 \tilde{\del}\, B_i$. Averaging over $t \in [m]$ and applying Cauchy--Schwarz across $(t, S_0, z'_i, p)$,
+\[
+  \frac{1}{m}\sum_{t < i} \E\big[B_i Z_{i,t}\big]
+  \;\le\; 2\sqrt{\frac{1}{m}\sum_{t=1}^m \E\big[B_i H^2(P_t, Q_t)\big]}
+         \cdot \sqrt{\frac{1}{m}\sum_{t=1}^m \Big((e^{\tilde{\eps}}+1)\E\big[\E_{Q_t}[Y_{i,t}^2]\big] + 16 d^2 \tilde{\del}\,\E[B_i]\Big)}.
+\]
+Evaluating each factor cleanly:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Because~\eqref{eq:hellinger-sum} holds pointwise for every $(S_0, z'_i)$, multiplying by $B_i \ge 0$ and taking expectations gives $\frac{1}{m}\sum_{t=1}^m \E[B_i H^2(P_t, Q_t)] \le \E[B_i]\frac{\tilde{\eps}^2}{4m} = \frac{\eta \tilde{\eps}^2}{4m}$.
+  \item Because $(B_i, X_i)$ is independent of $(S_t^{(i)}, w \sim Q_t)$ given $p$, and $(p, S_t^{(i)}) \stackrel{d}{=} (p, S_t)$,
+  \begin{align*}
+    \E\big[\E_{Q_t}[Y_{i,t}^2]\big]
+    &= \E_{p, S_t^{(i)}, w \sim Q_t}\!\left[\E[B_i]\sum_{j=1}^d (M_j(w) - p_j)^2\,\E\big[(X_{i,j} - p_j)^2 \mid p\big]\right] \\
+    &\le \eta\,\E\big[\norm{M_t(S_t) - p}^2\big],
+  \end{align*}
+  since $\E[(X_{i,j} - p_j)^2 \mid p] = 1 - p_j^2 \le 1$.
+\end{enumerate}
+Multiplying the two square roots (using $e^{\tilde{\eps}} + 1 \le 4$ for $\tilde{\eps} \le 1$), summing over $i = 1, \dots, n$, and combining with~\eqref{eq:fingerprint} yields the master inequality
+\begin{equation}
+\label{eq:master-fp}
+  \frac{d}{3} \;\le\; \frac{\eta n \tilde{\eps}}{\sqrt{m}}\sqrt{4\alpha^2 d + 16 d^2 \tilde{\del}}.
+\end{equation}
+
+\medskip\noindent\emph{Step 5 (Extracting general convex and $\gamma$-strongly convex rates).}\nopagebreak
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+  \item \emph{General convex ($f(\theta; z) = -\ip{\theta}{z}$ on $B_2^d(1)$):} Set $M_t := \Pi_{[-1,1]^d}(\sqrt{d/3}\,\theta_t)$. Here $\mu = \eta p/\sqrt{d}$ and $F(\theta_t) - F^* = \frac{\eta}{\sqrt{d}}(\norm{p} - \ip{\theta_t}{p})$. By non-expansiveness of $\Pi_{[-1,1]^d}$ and $\norm{\theta_t} \le 1$,
+  \begin{align}
+    \frac{1}{d}\norm{M_t - p}^2
+    \;\le\; \frac{1}{d}\norm{\sqrt{d/3}\,\theta_t - p}^2
+    &\le \frac{1}{3} + \frac{\norm{p}^2}{d} - \frac{2\norm{p}}{\sqrt{3d}} + \frac{2}{\sqrt{3}\,\eta}\big(F(\theta_t) - F^*\big) \nonumber \\
+    &= \left(\frac{\norm{p}}{\sqrt{d}} - \frac{1}{\sqrt{3}}\right)^2 + \frac{2}{\sqrt{3}\,\eta}\big(F(\theta_t) - F^*\big). \label{eq:linear-proj}
+  \end{align}
+  For every $d \ge 2$ (and in particular $d \ge 100$), $\Delta_d := \E[(\norm{p}/\sqrt{d} - 1/\sqrt{3})^2] \le \Delta_2 = \frac{2}{3} - \frac{2}{\sqrt{6}}\cdot\frac{\sqrt{2} + \ln(1+\sqrt{2})}{3} < 0.042$. Thus if $\max_{t\in[m]} \E[F(\theta_t) - F^*] \le 0.035\,\eta$, then $\alpha^2 \le 0.042 + \frac{2}{\sqrt{3}}(0.035) < \frac{1}{12}$. With $16 d^2 \tilde{\del} \le d/3$, inequality~\eqref{eq:master-fp} gives $\frac{d}{3} \le \frac{\eta n \tilde{\eps}}{\sqrt{m}}\sqrt{\frac{d}{3} + \frac{d}{3}} < \frac{\eta n \tilde{\eps}\sqrt{d}}{\sqrt{m}}$, forcing $\eta > \frac{\sqrt{md}}{3\tilde{\eps} n}$. Setting $\eta := \min\big(1,\, \frac{\sqrt{md}}{6\tilde{\eps} n}\big)$ therefore forces $\max_{t\in[m]}\E[F(\theta_{\cA}(S_t)) - F^*] = \Omega(\eta) = \Omega\big(\min(1, \frac{\sqrt{md}}{\tilde{\eps} n})\big)$. Adding the standard $\Omega(1/\sqrt{n})$ Le Cam lower bound proves item~1.
+
+  \item \emph{$\gamma$-Strongly convex ($f(\theta; z) = \frac{\gamma}{2}\norm{\theta}^2 - \ip{\theta}{z}$ on $B_2^d(1)$, $\gamma \in (0,1]$):}
+  For the privacy term, set $\eta := \gamma \in (0,1]$. Then $\norm{z} \le 1$, so $f(\cdot; z)$ is $\gamma$-strongly convex, $\gamma$-smooth, and $(1+\gamma) \le 2$-Lipschitz on $B_2^d(1)$. Moreover, $\mu = \gamma p/\sqrt{d}$, so the population minimizer is $\theta^* = \mu/\gamma = p/\sqrt{d} \in B_2^d(1)$ and $F(\theta) - F^* = \frac{\gamma}{2}\norm{\theta - p/\sqrt{d}}^2$. Setting $M_t := \Pi_{[-1,1]^d}(\sqrt{d}\,\theta_t)$ yields $\frac{1}{d}\E[\norm{M_t - p}^2] \le \frac{2}{\gamma}\E[F(\theta_t) - F^*]$, hence $\alpha^2 \le \frac{2}{\gamma}\alpha_{\mathrm{sc}}$ where $\alpha_{\mathrm{sc}} := \max_{t\in[m]} \E[F(\theta_{\cA}(S_t)) - F^*]$. If $\alpha^2 \le 1/12$, squaring~\eqref{eq:master-fp} at $\eta = \gamma$ gives $4\alpha^2 + 16 d \tilde{\del} \ge \frac{md}{9\gamma^2 \tilde{\eps}^2 n^2}$. Using $\tilde{\del} \le \frac{m}{300\tilde{\eps}^2 n^2} \le \frac{m}{300\gamma^2 \tilde{\eps}^2 n^2}$ absorbs $16 d \tilde{\del} \le \frac{md}{18\gamma^2 \tilde{\eps}^2 n^2}$, giving $\alpha^2 \ge \min\big(\frac{1}{12},\, \frac{md}{72\gamma^2 \tilde{\eps}^2 n^2}\big)$ and hence $\alpha_{\mathrm{sc}} \ge \frac{\gamma}{2}\alpha^2 = \Omega\big(\min(\gamma,\, \frac{md}{\gamma \tilde{\eps}^2 n^2})\big)$.
+
+  For the statistical term, take $d = 1$ (coordinate~$1$), no subsampling ($\eta = 1$), and $z \in \{\pm 1\}$ with $\E[z] = \pm \mu_0$ where $\mu_0 := \frac{1}{4\sqrt{n}}$. Since $n\KL(\cD_+ \| \cD_-) \le 4 n \mu_0^2 \le 1/4$, Le Cam's two-point method yields $\E[F(\theta) - F^*] = \Omega(\mu_0^2/\gamma) = \Omega(\frac{1}{\gamma n})$ if $\mu_0 \le \gamma$ (interior minimizer $\theta^* = \pm \mu_0/\gamma$), and $\Omega(\mu_0) = \Omega(\frac{1}{\sqrt{n}})$ if $\mu_0 > \gamma$ (boundary minimizer $\theta^* = \pm 1$), hence $\Omega\big(\min(\frac{1}{\sqrt{n}}, \frac{1}{\gamma n})\big)$ universally. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Binary-Tree Escape under Marginal Oblivious and Correlated-Transcript Unlearning}
+\label{sec:tree-escape}
+
+The $\sqrt{m}$ factor in \cref{thm:joint-dp-lb} stems specifically from \emph{conditional} unlearning, which forces fresh independent draws across rounds. Under marginal oblivious unlearning (\cref{def:marginal}\ref{def:marginal-obl})---and in fact also at the intermediate full-sequence level comparing the entire released sequence against matched retraining under the same correlated tree noise rule---$\sqrt{m}$ disappears completely via the binary-tree mechanism~\cite{chan2011private,dwork2010continual}.
+
+\begin{proposition}[Correlated Binary Tree Bypasses $\sqrt{m}$]
+\label{prop:tree-escape}
+Consider the linear loss $f(\theta; z) = -\ip{\theta}{z}$ on $B_2^d(1)$ from \cref{thm:joint-dp-lb} with $m \le n/2$, $\eps_{\mathrm{DP}} \in (0,1]$, $\del_{\mathrm{DP}} \in (0,1/2)$, and an oblivious deletion sequence $S_t = \{z_{t+1}, \dots, z_n\}$ ($t = 0, 1, \dots, m$) whose deletion order is fixed in advance (known at training time). Let $h := \lceil \log_2(m+1) \rceil$. There exists an unlearning system $(\cA_{\mathrm{tree}}, \cU_{\mathrm{tree}})$ that simultaneously satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Joint-transcript $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP across $(\theta_0, \theta_1, \dots, \theta_m)$;
+  \item $(0,0)$-exact marginal oblivious unlearning (\cref{def:marginal}\ref{def:marginal-obl}: $\Law(\theta_t) = \Law(\theta_{\cA_{\mathrm{tree}}}(S_t))$ identically for every $t \in \{0, \dots, m\}$), as well as full-sequence matched retraining under the same correlated tree noise rule; and
+  \item Excess population risk at every round $t \in \{0, \dots, m\}$ of
+  \[
+    \E\big[F(\theta_t) - F^*\big] \;=\; O\!\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\,\log(m+2)\sqrt{\log(1/\del_{\mathrm{DP}})}}{\eps_{\mathrm{DP}} n}\right).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Unknown Deletion Order and Connection to Kuang and Xia~\cite{kuang2026minimax}]
+Replacing the suffix tree with a single noisy initial sum $\sum_{i=1}^n z_i + \xi_{\mathrm{init}}$ minus a binary prefix-sum tree built online over the stream of deletion requests $z_{i_1}, \dots, z_{i_m}$---padded to $h + 2$ noise terms per round with total $\ell_2$-sensitivity $2\sqrt{h+2}$---achieves the exact same guarantees without knowing the deletion order at training time.
+
+Kuang and Xia~\cite{kuang2026minimax} compare the \emph{full released sequence} against matched retraining under the same noise rule for adaptive deletions, proving that correlated random-walk Gaussian noise avoids the $\Theta(m)$ variance factor incurred by fresh noise at this full-sequence level. Likewise, \cref{prop:tree-escape}'s binary-tree mechanism matches retraining with the same tree noise as a whole sequence as well as marginally, confirming that \cref{thm:joint-dp-lb}'s $\sqrt{m}$ barrier is specific to conditional fresh-noise certification.
+\end{remark}
+
+\begin{proof}[Proof of \cref{prop:tree-escape}]
+Build a complete binary tree of height $h$ over $2^h$ leaves, placing $z_1, \dots, z_m$ in the first $m$ leaves, the remaining block $\sum_{i=m+1}^n z_i$ in leaf $m+1$, and $0$ in any leftover leaves. Perturb every tree node's vector sum with independent $\mathcal{N}(0, \sigma_{\mathrm{node}}^2 I_d)$ noise. Changing one record $z_i$ changes at most $h + 1$ ancestor nodes by $\ell_2$-norm at most $2$, so the total $\ell_2$-sensitivity across the entire tree is at most $2\sqrt{h+1}$. Setting $\sigma_{\mathrm{node}} := \frac{2\sqrt{2(h+1)\ln(1.25/\del_{\mathrm{DP}})}}{\eps_{\mathrm{DP}}}$ makes the entire noisy tree---and hence the entire published transcript $(\theta_0, \dots, \theta_m)$---jointly $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP.
+
+At each round $t \in \{0, \dots, m\}$, the suffix sum $\sum_{i=t+1}^n z_i$ decomposes into $k_t \le h + 1$ dyadic tree nodes. Pad this sum with $h + 1 - k_t$ fresh independent $\mathcal{N}(0, \sigma_{\mathrm{node}}^2 I_d)$ vectors to form $\hat{\mu}_t := \frac{1}{n-t}\big(\sum_{i=t+1}^n z_i + \xi_t\big)$ and publish $\theta_t := \hat{\mu}_t / \norm{\hat{\mu}_t}$ (or $0$ if $\hat{\mu}_t = 0$). Then every $\xi_t$ has the exact marginal distribution $\mathcal{N}(0, (h+1)\sigma_{\mathrm{node}}^2 I_d)$, matching $\cA_{\mathrm{tree}}(S)$ (which outputs the normalized noisy empirical mean of $S$ with noise variance $(h+1)\sigma_{\mathrm{node}}^2 I_d$) identically in marginal law, and matching the full released sequence of retraining under the same tree noise rule. Since $n - t \ge n - m \ge n/2$ and $\sqrt{h+1}\,\sigma_{\mathrm{node}} = O\big(\frac{(h+1)\sqrt{\ln(1/\del_{\mathrm{DP}})}}{\eps_{\mathrm{DP}}}\big)$, we have $\E[\norm{\hat{\mu}_t - \mu}] = O\big(\frac{1}{\sqrt{n}} + \frac{\sqrt{d}\,\log(m+2)\sqrt{\log(1/\del_{\mathrm{DP}})}}{\eps_{\mathrm{DP}} n}\big)$, and since $F(\theta_t) - F^* = \norm{\mu} - \ip{\theta_t}{\mu} \le 2\norm{\hat{\mu}_t - \mu}$, the claimed excess-risk bound follows.
+\end{proof}
+
+\subsection{Population-Risk Lower Bounds for Marginal Oblivious Zero-Update Unlearning}
+\label{sec:zero-update}
+
+\begin{theorem}[Population-Risk Lower Bounds for Marginal Oblivious Zero-Update Unlearning]
+\label{thm:zero-update-lb}
+Let $n \ge 4$, $1 \le m \le n/2$, $d \ge 1$, $\eps \in (0,1]$, and $\del \le \frac{10^{-8}\eps^2}{d}$. Suppose $\cA$ is any marginal oblivious zero-update $(\eps,\del)$-certified unlearning algorithm ($\cU(\theta, u) = \theta$, \cref{def:marginal}\ref{def:marginal-obl}) for $m$ oblivious deletions. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{General Convex SCO} ($1$-Lipschitz linear loss on $B_2^d(1)$):
+  \[
+    \E\big[F(\theta_{\cA}(S_0)) - F^*\big] \;=\; \Omega\!\left(\frac{1}{\sqrt{n}} + \min\!\left(1,\; \frac{m\sqrt{d}}{\eps n}\right)\right).
+  \]
+  \item \textbf{$\gamma$-Strongly Convex SCO} ($\gamma \in (0,1]$, $2$-Lipschitz, $\gamma$-smooth loss $f(\theta; z) = \frac{\gamma}{2}\norm{\theta}^2 - \ip{\theta}{z}$ on $B_2^d(1)$):
+  \[
+    \E\big[F(\theta_{\cA}(S_0)) - F^*\big] \;=\; \Omega\!\left(\min\!\left(\frac{1}{\sqrt{n}},\, \frac{1}{\gamma n}\right) + \min\!\left(\gamma,\; \frac{m^2 d}{\gamma \eps^2 n^2}\right)\right).
+  \]
+  \item \textbf{Smooth Non-Convex SCO (FOSP)} ($2$-Lipschitz, $1$-smooth, $\Delta \le 1/2$ loss on $\R^d$):
+  \[
+    \E\big[\norm{\nabla F(\theta_{\cA}(S_0))}\big] \;=\; \Omega\!\left(\frac{1}{\sqrt{n}} + \min\!\left(1,\; \frac{m\sqrt{d}}{\eps n}\right)\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Equivalence to $m$-adjacent DP and group privacy).}
+For any two datasets $S, S'$ of size $n$ differing in at most $m$ records, deleting their at most $m$ differing records produces a common subset $S_\cap = S \cap S'$ of size at least $n - m$. Because $\cU$ is zero-update, \cref{def:marginal}\ref{def:marginal-obl} gives $\theta_{\cA}(S) \indist{\eps}{\del} \theta_{\cA}(S_\cap) \indist{\eps}{\del} \theta_{\cA}(S')$, so by exact triangle composition,
+\[
+  \theta_{\cA}(S) \;\indist{\eps_1}{\del_1}\; \theta_{\cA}(S'), \qquad
+  \eps_1 := 2\eps \le 2, \quad \del_1 := (1 + e^\eps)\del \le 4\del.
+\]
+By $r$-step group privacy~\cite[Theorem~2.2]{dwork2014algorithmic}, whenever $S$ and $S'$ differ in at most $rm$ records ($r \ge 1$), $\theta_{\cA}(S) \indist{r\eps_1}{\del_r} \theta_{\cA}(S')$ with $\del_r := \frac{e^{r\eps_1}-1}{e^{\eps_1}-1}\del_1 \le r e^{r\eps_1}\del_1$.
+
+\emph{Step 2 ($1$-D coupling for boundary regimes and exact i.i.d.\ bootstrap resampling).}
+First handle the three boundary regimes $d = 1$, $\sqrt{d}/\eps < 10^7$, or $m \ge n/100$ via a $1$-dimensional coupling. Take coordinate~$1$ with $z \in \{\pm 1\}$ and means $\pm \eta_1$, setting $\eta_1 := \min(1/2, \frac{m}{8\eps n})$ for general convex and non-convex SCO, and $\eta_1 := \min(\gamma/2, \frac{m}{8\eps n})$ for $\gamma$-strongly convex SCO. Under maximal coupling of $S^+ \sim \cD_+^n$ and $S^- \sim \cD_-^n$, the Hamming distance $D_H(S^+, S^-) \sim \Bin(n, \eta_1)$ has mean $n\eta_1 \le \frac{m}{8\eps}$, so Markov's inequality gives $\Prob[D_H \le \frac{m}{2\eps}] \ge 3/4$. On this event, $r = \lceil D_H/m \rceil \le \frac{1}{2\eps} + 1 \le \frac{3}{2\eps}$ yields $r\eps_1 \le 3$ and $\del_r \le \frac{3}{2\eps} e^3 \cdot 4\del \ll 1$, forcing excess risk $\Omega(\eta_1) = \Omega(\min(1, \frac{m}{\eps n}))$ for general convex and non-convex SCO and $\Omega(\eta_1^2/\gamma) = \Omega(\min(\gamma, \frac{m^2}{\gamma\eps^2 n^2}))$ for $\gamma$-strongly convex SCO. Whenever $d = 1$, $\sqrt{d}/\eps < 10^7$, or $m \ge n/100$, this matches the claimed privacy terms up to universal constants.
+
+Assume henceforth that $d \ge 2$, $\sqrt{d}/\eps \ge 10^7$, and $m < n/100$. Set $N := \lceil 512 n/m \rceil$, so $N \ge 51200$ and $\frac{512 n}{m} \le N \le \frac{513 n}{m}$. Draw $p \sim \Unif([-1,1]^d)$ and $T = (z_1, \dots, z_N) \stackrel{\mathrm{i.i.d.}}{\sim} \cD_p^N$ with subsampling rate $\eta \in (0,1]$ (as in \cref{thm:joint-dp-lb} Step~3). Given $T$, define $\cB(T) := \theta_{\cA}(S_0)$ where $J_1, \dots, J_n \stackrel{\mathrm{i.i.d.}}{\sim} \Unif([N])$ and $S_0 := (z_{J_1}, \dots, z_{J_n})$. Conditioned on $T$, $S_0$ is an exact i.i.d.\ sample from the empirical distribution $\cD_T := \Unif(T)$, so $\cA$'s SCO guarantee applies verbatim to $\cD_T$: $\E[\hat{F}_T(\cB(T)) - \hat{F}_T^* \mid T] \le \alpha_{\mathrm{SCO}}$ (or $\E[\norm{\nabla \hat{F}_T(\cB(T))} \mid T] \le \alpha_{\mathrm{FOSP}}$ in the non-convex case).
+
+\emph{Step 3 (Group-privacy fingerprinting on $T$).}
+For each $i \in [N]$, replace $z_i$ by an unconditional independent draw $z'_i \sim \cD_p$ to form $T^{(i)}$, and couple $S_0, S_0^{(i)}$ via the same bootstrap indices $J_{1:n}$. Let $K_i := |\{a \in [n] : J_a = i\}| \sim \Bin(n, 1/N)$ (with mean $\mu_K = n/N \le m/512$, independent of $(T, z'_i, p)$) and $r_i := \lceil K_i / m \rceil$. Conditioned on $J_{1:n}$, $S_0$ and $S_0^{(i)}$ differ in at most $r_i m$ records, so $P = \Law(\theta_{\cA}(S_0)) \indist{r_i\eps_1}{\del_{r_i}} \Law(\theta_{\cA}(S_0^{(i)})) = Q$. By \cref{thm:joint-dp-lb} Step~2, $H^2(P, Q) \le 1 - \frac{1-\del_{r_i}}{\cosh(r_i\eps_1/2)} \le \frac{(r_i\eps_1)^2}{8} + \del_{r_i}$ (using $1 - 1/\cosh(x) \le x^2/2$ for all $x \ge 0$), hence $H(P, Q) \le h_{r_i} := \min\big(1,\, \frac{r_i\eps_1}{\sqrt{8}} + \sqrt{2\del_{r_i}}\big)$ with $h_0 = 0$.
+
+Let $M(w) \in [-1,1]^d$, set $X_J := \E_{T,p}[\norm{M(\theta_{\cA}(S_0)) - p}^2 \mid J_{1:n}]$ (so $\E_J[X_J] = \alpha^2 d$), and define $A_i := h_{r_i}\sqrt{e^{r_i\eps_1} + 1}$ and $C_i := h_{r_i}\sqrt{\del_{r_i}}$. Repeating \cref{thm:joint-dp-lb} Step~4 conditioned on $J_{1:n}$ and using $\sqrt{u+v} \le \sqrt{u} + \sqrt{v}$,
+\[
+  \sum_{i=1}^N \big|\E[B_i Z_i]\big|
+  \;\le\; 2\eta\,\E_J\!\left[\left(\sum_{i=1}^N A_i\right)\sqrt{X_J}\right] + 8\eta d \sum_{i=1}^N \E_J[C_i]
+  \;\le\; 2\eta N \sqrt{\E[A_1^2]}\sqrt{\alpha^2 d} + 8\eta d N\,\E[C_1],
+\]
+using Cauchy--Schwarz over $J$ and $(\sum_{i=1}^N A_i)^2 \le N\sum_{i=1}^N A_i^2$. For every $r \ge 2$ and $m \ge 1$, the binomial tail bound gives $\Prob[K_1 \ge (r-1)m + 1] \le (\frac{e\mu_K}{(r-1)m})^{(r-1)m} \le (\frac{e}{512})^{r-1}$. Using $\eps_1 = 2\eps \le 2$, $\del_r \le 4 r e^{2r}\del$, and $\del \le 10^{-8}\eps^2$, we have $h_r^2(e^{r\eps_1}+1) \le 2 e^{2r}(r^2 + 16\cdot 10^{-8} r e^{2r})\eps^2$ and $h_r\sqrt{\del_r} \le 2\sqrt{r}e^r\sqrt{\del}$; direct geometric-series summation (with $e^3/512 < 0.04$ and $e^5/512 < 0.29$) yields $\E[A_1^2] \le 25\eps^2$ and $\E[C_1] \le 8\sqrt{\del}$.
+
+Whenever $\eta N \le \frac{\sqrt{d}}{300\eps}$, we have $8\eta N \E[C_1] \le \frac{64\sqrt{d}}{300\eps}\sqrt{\del} \le 10^{-4} \ll \frac{1}{6}$. Comparing with the fingerprinting identity~\eqref{eq:fingerprint} ($\ge d/3$ whenever $\alpha^2 \le 1/12$) gives $\frac{d}{6} \le 10\eta N \eps \sqrt{\alpha^2 d} \le \frac{10}{\sqrt{12}}\eta N \eps \sqrt{d} < 3\eta N \eps\sqrt{d}$, forcing $\eta N > \frac{\sqrt{d}}{18\eps}$, a contradiction. Hence $\alpha^2 > 1/12$ whenever $\eta \le \frac{\sqrt{d}}{300\eps N}$.
+
+\emph{Step 4 (Relating empirical excess risk on $T$ to $\alpha^2$ for $d \ge 2$).}
+Let $\hat{\mu}_T := \frac{1}{N}\sum_{i=1}^N z_i$; then $\E[\norm{\hat{\mu}_T - \mu}^2] \le \frac{\eta}{N}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \emph{General convex ($f(\theta; z) = -\ip{\theta}{z}$ on $B_2^d(1)$):} Set $\eta := \min\big(1,\, \frac{\sqrt{d}}{300\eps N}\big)$ and define $M(T) := \Pi_{[-1,1]^d}(\sqrt{d/3}\,\cB(T))$. By~\eqref{eq:linear-proj}, since $\Delta_d \le \Delta_2 < 0.042$ for all $d \ge 2$, having $\alpha^2 > 1/12$ forces $\E[F_{\cD_p}(\cB(T)) - F^*_{\cD_p}] > \frac{\sqrt{3}}{2}(\frac{1}{12} - 0.042)\eta > 0.035\,\eta$. Because $\sqrt{d}/\eps \ge 10^7$ and $N \ge 51200$, we have $\eta N \ge 33333$, so $2\sqrt{\eta/N} \le 0.011\,\eta$. Since $F_{\cD_p}(\theta) - F^*_{\cD_p} \le (\hat{F}_T(\theta) - \hat{F}_T^*) + 2\norm{\hat{\mu}_T - \mu}$, taking expectations yields $\alpha_{\mathrm{SCO}} \ge (0.035 - 0.011)\eta = 0.024\,\eta = \Omega(\min(1, \frac{m\sqrt{d}}{\eps n}))$.
+
+  \item \emph{$\gamma$-Strongly convex ($f(\theta; z) = \frac{\gamma}{2}\norm{\theta}^2 - \ip{\theta}{z}$ on $B_2^d(1)$, $\gamma \in (0,1]$):} Set $\eta := \min\big(\frac{\gamma}{2},\, \frac{\sqrt{d}}{300\eps N}\big)$. If $\gamma N < 96$, then since $N \ge 512 n/m$ and $\eps \le 1$, we have $\gamma < \frac{96}{512}\frac{m}{n} = \frac{3}{16}\frac{m}{n}$, so $\frac{\gamma}{2} < \frac{m}{8\eps n}$; applying Step~2's $1$-D coupling with $\eta_1 = \min(\gamma/2, \frac{m}{8\eps n}) = \gamma/2$ directly yields $\alpha_{\mathrm{SCO}} = \Omega(\eta_1^2/\gamma) = \Omega(\gamma) = \Omega(\min(\gamma, \frac{m^2 d}{\gamma\eps^2 n^2}))$. Otherwise, $\gamma N \ge 96$ (and $\frac{\sqrt{d}}{300\eps} \ge 33333 \ge 48$), so $\eta N \ge 48$. The population minimizer is $\theta^* = \frac{\eta}{\gamma}\frac{p}{\sqrt{d}} \in B_2^d(1/2) \subset B_2^d(1)$ and the constrained empirical minimizer is $\hat{\theta}_T = \Pi_{B_2^d(1)}(\hat{\mu}_T/\gamma)$. By non-expansiveness of $\Pi_{B_2^d(1)}$, $\E[\norm{\hat{\theta}_T - \theta^*}^2] \le \E[\norm{\hat{\mu}_T/\gamma - \mu/\gamma}^2] \le \frac{\eta}{\gamma^2 N}$. Setting $M(T) := \Pi_{[-1,1]^d}(\frac{\gamma\sqrt{d}}{\eta}\cB(T))$ yields
+  \[
+    \alpha^2
+    \;\le\; \frac{2\gamma^2}{\eta^2}\E\big[\norm{\cB(T) - \hat{\theta}_T}^2\big] + \frac{2\gamma^2}{\eta^2}\E\big[\norm{\hat{\theta}_T - \theta^*}^2\big]
+    \;\le\; \frac{4\gamma}{\eta^2}\alpha_{\mathrm{SCO}} + \frac{2}{\eta N}.
+  \]
+  Since $\eta N \ge 48$, $\frac{2}{\eta N} \le \frac{1}{24}$, so $\alpha^2 > \frac{1}{12}$ forces $\alpha_{\mathrm{SCO}} > \frac{\eta^2}{96\gamma} = \Omega(\min(\gamma, \frac{m^2 d}{\gamma\eps^2 n^2}))$.
+
+  \item \emph{Smooth non-convex (Huber-quadratic $f(\theta; z) = h(\theta) - \ip{\theta}{z}$ on $\R^d$):} Define $h(\theta) := \frac{1}{2}\norm{\theta}^2$ for $\norm{\theta} \le 1$ and $\norm{\theta} - \frac{1}{2}$ for $\norm{\theta} > 1$. As proved in \cref{thm:nc-lb} below, $\nabla h(\theta) = \Pi_{B_2^d(1)}(\theta)$, so $f$ is $2$-Lipschitz, $1$-smooth, and satisfies $\Delta \le 1/2$ on $\R^d$, with $\norm{\nabla F_{\cD_p}(\theta)} \le \norm{\nabla \hat{F}_T(\theta)} + \norm{\hat{\mu}_T - \mu}$, giving $\E[\norm{\nabla F_{\cD_p}(\cB(T))}] \le \alpha_{\mathrm{FOSP}} + \sqrt{\eta/N}$. Setting $M(T) := \Pi_{[-1,1]^d}(\frac{\sqrt{d}}{\eta}\Pi_{B_2^d(\eta)}(\cB(T)))$ satisfies $\alpha^2 \le \frac{2}{\eta}\E[\norm{\nabla F_{\cD_p}(\cB(T))}]$ (see \cref{thm:nc-lb}), so $\alpha^2 > 1/12$ forces $\alpha_{\mathrm{FOSP}} = \Omega(\eta) = \Omega(\min(1, \frac{m\sqrt{d}}{\eps n}))$.
+\end{enumerate}
+Adding the $\Omega(1/\sqrt{n})$ (or $\Omega(\min(1/\sqrt{n}, 1/(\gamma n)))$) statistical lower bound completes all three items.
+\end{proof}
+
+%======================================================================
+\section{Non-Convex SCO: Exact Adaptive Unlearning and FOSP Lower Bounds}
+\label{sec:nonconvex}
+%======================================================================
+
+In smooth non-convex SCO, naive shard averaging fails because the average of two stationary points need not be stationary (for example, on a symmetric $1$-dimensional double-well potential). We instead use \emph{Deterministic Max-Shard Selection} paired with SPIDER~\cite{fang2018spider} and Hilbert-space Pinelis boosting~\cite{pinelis1994optimum} (\cref{alg:maxshard}) to obtain $(0,0)$-exact, dimension-free FOSP unlearning, and then extend our joint-DP + conditional unlearning lower bound to unconstrained FOSP (\cref{thm:nc-lb}).
+
+\begin{algbox}{Deterministic Max-Shard Selection + Pinelis-Boosted SPIDER}{alg:maxshard}
+\textbf{Fixed parameters:} shard count $K \in [1, n/4]$, horizon $m \le n/2$, boosting failure parameter $\gamma \in (0,1)$ (data-aware variant), and $R := \lceil \log_2(2/\gamma) \rceil$.\\[3pt]
+\textbf{Deterministic partitioning and active shard:} Map each externally indexed record $(i, z_i)$ to shard $B_k(S) := \{(i, z_i) \in S : ((i-1)\bmod K)+1 = k\}$ ordered by ID, and select
+\[
+  k^*(S) \;:=\; \argmax_{k \in [K]} |B_k(S)| \qquad \text{(ties broken by smallest $k$).}
+\]
+Let $N := |B_{k^*}(S)|$.\\[3pt]
+\textbf{Model computation $\mathrm{RunNC}(S)$ (invoked by both $\cA(S)$ and $\cU(M_{t-1}, u_t)$ on $S_t$):}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+  \item \emph{Oblivious variant:} Run SPIDER~\cite{fang2018spider} on $B_{k^*}(S)$ with fresh independent internal randomness and output $\theta_t$.
+  \item \emph{Data-aware $\gamma$-boosted variant:} Split $B_{k^*}(S)$ canonically into a training half $B_{\mathrm{tr}}$ ($N_{\mathrm{tr}} = \lceil N/2 \rceil$) and validation half $B_{\mathrm{val}}$ ($N_{\mathrm{val}} = \lfloor N/2 \rfloor$). Partition $B_{\mathrm{tr}}$ into $R$ equal disjoint chunks, run $R$ independent SPIDER instances with fresh randomness to obtain $\theta^{(1)}, \dots, \theta^{(R)}$, and output $\theta^{(\hat{r})}$ minimizing $\norm{\nabla \hat{F}_{B_{\mathrm{val}}}(\theta^{(r)})}$.
+\end{itemize}
+Store only the surviving dataset $M_t := S_t$ ($O(nd)$ storage).
+\end{algbox}
+
+\begin{theorem}[Exact Non-Convex Unlearning via Deterministic Max-Shard + Pinelis-Boosted SPIDER]
+\label{thm:nc-upper}
+Let $f \in \cF_{\mathrm{nc}}(L, \beta, \Delta)$ on $\R^d$, $m \le n/2$, and $K \in [1, n/4]$. Then \cref{alg:maxshard} satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Exactness and runtime:} Both variants satisfy $(0,0)$-exact, conditional state-level adaptive certified unlearning (\cref{def:cond-state}) for arbitrary adaptive sequences of insertions and deletions, using $O(nd)$ storage. Assuming either a deletion-only sequence, or (when insertions are present) the \emph{balanced shard-load condition} that every shard receives at most $O(n/K)$ insertions (e.g., sequentially assigned external IDs outside the adversary's control), so that $\max_k |B_k(S_t)| = O(n/K)$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item The \emph{oblivious variant} runs in worst-case unlearning time $\Otilde(n/K)$ stochastic gradient calls per update (strictly sublinear for all $K \gg 1$).
+    \item The \emph{data-aware boosted variant} (with $\gamma$ set as in item~3 below, so $R = \Thetatilde(1 + m/K)$) runs in worst-case unlearning time
+    \[
+      \Otilde\!\left(\frac{n}{K}\left(1 + \frac{m}{K}\right)\right)
+    \]
+    stochastic gradient calls per update (from validating $R$ candidates on $N_{\mathrm{val}} = \Theta(n/K)$ points). This is strictly sublinear in $n$ whenever $m \ll K^2$, and exceeds full retraining once $m \gg K^2$.
+  \end{itemize}
+  \item \textbf{Oblivious adversary only:} The oblivious variant achieves the dimension-free rate
+  \[
+    \E\big[\norm{\nabla F(\theta_m)}\big] \;=\; O\!\left(\left(\frac{K}{n}\right)^{\!1/3}\right).
+  \]
+  (Unlike permutation-invariant schemes, max-shard selection is not permutation-invariant: a model-only adaptive adversary can expose all $K$ shards in $\sim K$ deletions and steer which shard is active. Thus item~2 is restricted to oblivious adversaries, while model-only and data-aware adaptive adversaries both use item~3.)
+  \item \textbf{Data-aware fully adaptive deletions:} Set
+  \[
+    \gamma \;:=\; \frac{\beta_0}{K \sum_{j=0}^{\lceil m/K \rceil} \binom{\lceil n/K \rceil}{j}}.
+  \]
+  For \emph{any} data-aware adaptive deletion adversary $\Adv$ making at most $m$ deletions, with probability at least $1 - \beta_0$ over the joint randomness of $S_0 \sim \cD^n$ and the algorithm's randomness, the final output $\theta_m$ satisfies the dimension-free bound
+  \[
+    \norm{\nabla F(\theta_m)} \;=\; \Otilde\!\left(\left(\frac{K+m}{n}\right)^{\!1/3}\right).
+  \]
+  (To hold simultaneously across all rounds $t \in [m]$, replace $\beta_0$ by $\beta_0/m$.)
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Validation Subsampling Trade-off]
+Validating the $R$ candidates on a subsample of size $N'_{\mathrm{val}} = \Theta(\min(N/2,\, R^{1/3} N^{2/3}))$ preserves the $\Otilde(((K+m)/n)^{1/3})$ FOSP rate at total validation cost $O(R^{4/3} N^{2/3})$. This remains strictly sublinear $o(n)$ up to $m \ll K^{3/2} n^{1/4}$ (improving on $K^2$ whenever $K < \sqrt{n}$) and stays $\Otilde(n/K)$ up to $R \le N^{1/4}$, i.e., $m \lesssim K^{3/4} n^{1/4}$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:nc-upper}]
+\emph{1. Exactness and runtime.}
+Since $k^*(S)$ depends deterministically on $S$, only $S_t$ is stored in $M_t$, and fresh independent internal randomness is used in SPIDER on each call, $(M_t, \theta_t) \mid \tau_{<t}$ has the exact distribution of $\cA(S_t)$. Under deletion-only sequences, $\max_k |B_k(S_t)| \le \lceil n/K \rceil = O(n/K)$ unconditionally; when insertions are present, the balanced shard-load condition guarantees $N = |B_{k^*}(S_t)| = O(n/K)$ (without it, an adversary choosing all inserted IDs congruent to $1 \bmod K$ could overload shard~$1$ to size $\Theta(n/K + m)$, and max-shard selection would pick that shard). For the oblivious variant, one SPIDER call on $N = O(n/K)$ samples uses $\Otilde(n/K)$ stochastic gradient calls~\cite{fang2018spider}. For the boosted variant, $R$ SPIDER runs on chunks of size $N/(2R)$ cost $O(R \cdot (N/R)) = O(N)$ gradient calls, and evaluating the empirical gradient of all $R$ candidates on $N_{\mathrm{val}} = \lfloor N/2 \rfloor$ validation points costs $O(R \cdot N) = \Otilde((n/K)(1 + m/K))$ gradient calls.
+
+\emph{2. Exact pigeonhole corruption bound (general $K \nmid n$).}
+Every shard initially has size at most $\lceil n/K \rceil$. After $m$ deletions, the surviving dataset has size $n - m$, so the largest shard $k^*(S_m)$ has size at least $\lceil (n-m)/K \rceil$. Since $\lceil (a+b)/K \rceil \le \lceil a/K \rceil + \lceil b/K \rceil$, the number of deletions suffered by shard $k^*(S_m)$ is at most
+\[
+  \lceil n/K \rceil - \lceil (n-m)/K \rceil \;\le\; \lceil m/K \rceil \;\le\; \lfloor m/K \rfloor + 1.
+\]
+
+\emph{3. Oblivious rate.}
+Under an oblivious adversary, $B_{k^*(S_m)}$ consists of $N = \Omega(n/K)$ i.i.d.\ draws from $\cD$, so SPIDER~\cite{fang2018spider} achieves $\E[\norm{\nabla F(\theta_m)}] = O(N^{-1/3}) = O((K/n)^{1/3})$.
+
+\emph{4. Data-aware adaptive deletions via Hilbert-space Pinelis boosting.}
+Let $\omega_m$ denote the fresh internal randomness used by the boosted SPIDER procedure at round $m$ (independent of $S_0$ and all prior rounds $\tau_{<m}$, hence independent of the adversary's choice of $S_m$). Fix any shard $k \in [K]$ and any fixed index subset $U_k \subseteq B_k(S_0)$ of size $|U_k| \le \lceil m/K \rceil$. On $B_k(S_0) \setminus U_k$ of size $N = \Theta(n/K)$ (exact i.i.d.\ from $\cD$), each of the $R$ SPIDER runs on $N_{\mathrm{tr}}/R$ samples satisfies $\E[\norm{\nabla F(\theta^{(r)})}] \le C(R/N)^{1/3}$, so by Markov's inequality and independence, with probability at least $1 - 2^{-R} \ge 1 - \gamma/2$, at least one candidate $r^*$ satisfies $\norm{\nabla F(\theta^{(r^*)})} \le 2C(R/N)^{1/3}$.
+
+Conditioned on $\theta^{(1)}, \dots, \theta^{(R)}$, the validation half $B_{\mathrm{val}}$ of size $N_{\mathrm{val}} = \lfloor N/2 \rfloor$ is independent, and each zero-mean gradient deviation $X_j := \nabla f(\theta^{(r)}; z_j) - \nabla F(\theta^{(r)})$ satisfies $\norm{X_j} \le 2L$. By Pinelis's dimension-free Hilbert-space Hoeffding inequality~\cite[Theorem~3.5]{pinelis1994optimum}, for each $r \in [R]$,
+\begin{align*}
+  \Prob\!\left[\norm{\nabla \hat{F}_{B_{\mathrm{val}}}(\theta^{(r)}) - \nabla F(\theta^{(r)})} \ge 2L\sqrt{\frac{2\ln(4R/\gamma)}{N_{\mathrm{val}}}}\right]
+  &\le 2\exp\!\left(-\frac{N_{\mathrm{val}} \cdot 8L^2 \ln(4R/\gamma) / N_{\mathrm{val}}}{8 L^2}\right)
+  = \frac{\gamma}{2R}.
+\end{align*}
+By a union bound over $r \in [R]$, with probability at least $1 - \gamma$ over $(S_0, \omega_m)$, the selected model $\theta^{(\hat{r})}$ satisfies $\norm{\nabla F(\theta^{(\hat{r})})} = O((R/N)^{1/3} + \sqrt{\ln(R/\gamma)/N}) = O((\log(1/\gamma)/N)^{1/3})$. Taking a union bound over all $K$ shards and all $\sum_{j=0}^{\lceil m/K \rceil} \binom{\lceil n/K \rceil}{j} \le (en/(K+m))^{\lceil m/K \rceil + 1}$ subsets $U_k$, with probability at least $1 - \beta_0$ over $(S_0, \omega_m)$, this guarantee holds simultaneously for every pair $(k, U_k)$ evaluated with seed $\omega_m$. Because $(k^*(S_m), U_{k^*(S_m)})$ is determined by $(S_0, \omega_{0:m-1})$ independent of $\omega_m$ and satisfies $|U_{k^*(S_m)}| \le \lceil m/K \rceil$, the output $\theta_m$ satisfies
+\[
+  \norm{\nabla F(\theta_m)}
+  \;=\; O\!\left(\left(\frac{\log(K/\beta_0) + (\frac{m}{K} + 1)\log\!\left(\frac{en}{K+m}\right)}{n/K}\right)^{\!1/3}\right)
+  \;=\; \Otilde\!\left(\left(\frac{K+m}{n}\right)^{\!1/3}\right). \qedhere
+\]
+\end{proof}
+
+We now turn to the FOSP lower bound under joint-transcript DP and conditional unlearning. Note first that in fixed dimension $d$, there is no $\Omega(n^{-1/3})$ \emph{statistical} lower bound for finding an $\alpha$-FOSP of $L$-Lipschitz $\beta$-smooth functions: running the exponential mechanism on a net of the ball of radius $\Delta/\alpha$ with score $-\norm{\nabla \hat{F}_S(\theta)}$ achieves $\Otilde(\sqrt{d/n} + d/(\eps n)) = \Otilde(n^{-1/2})$ in fixed $d$. The $n^{-1/3}$ lower bound of Arjevani et al.~\cite{arjevani2023lower} is a stochastic first-order \emph{oracle-complexity} lower bound, not a sample-complexity lower bound for algorithms holding all $n$ samples. Furthermore, for single-shot $(\eps,\del)$-DP convex stationarity, Arora et al.~\cite{arora2023faster} already establish the optimal $\Theta(1/\sqrt{n} + \min(1, \sqrt{d}/(\eps n)))$ rate; the Huber-quadratic instance in \cref{thm:nc-lb} is convex, so the new contribution is specifically the $\sqrt{md}$ joint-DP + conditional-unlearning extension (and we do not claim tightness against the non-convex upper bound $n^{-1/3} + (\sqrt{d}/(\eps n))^{1/2}$ of~\cite{arora2023faster,lowy2024how}).
+
+\begin{theorem}[Non-Convex FOSP Lower Bound under Joint-DP + Conditional Unlearning]
+\label{thm:nc-lb}
+Under the hypotheses of \cref{thm:joint-dp-lb} (general convex case: $n \ge 4$, $1 \le m \le n/2$, $d \ge 100$, $\tilde{\eps} \le 1$, $\tilde{\del} \le \min(\tilde{\eps}^2/16,\, 10^{-4}/d)$), for the class $\cF_{\mathrm{nc}}(2, 1, 1/2)$ on $\R^d$ (already on convex $2$-Lipschitz, $1$-smooth losses), any joint-transcript $(\eps_{\mathrm{DP}}, \del_{\mathrm{DP}})$-DP and conditional $(\eps_u, \del_u)$-unlearning system (\cref{def:joint-dp}) satisfies
+\[
+  \max_{t \in [m]} \E\big[\norm{\nabla F(\theta_{\cA}(S_t))}\big] \;=\; \Omega\!\left(\frac{1}{\sqrt{n}} + \min\!\left(1,\; \frac{\sqrt{md}}{\tilde{\eps} n}\right)\right),
+\]
+recovering at $m = 1$ the single-shot convex stationarity lower bound $\Omega\big(\frac{1}{\sqrt{n}} + \min(1, \frac{\sqrt{d}}{\eps n})\big)$ of Arora et al.~\cite{arora2023faster}.
+\end{theorem}
+
+\begin{proof}
+Define the Huber-quadratic loss on $\R^d$ by $f(\theta; z) := h(\theta) - \ip{\theta}{z}$, where
+\[
+  h(\theta) \;:=\; \begin{cases}
+    \frac{1}{2}\norm{\theta}^2, & \norm{\theta} \le 1, \\
+    \norm{\theta} - \frac{1}{2}, & \norm{\theta} > 1.
+  \end{cases}
+\]
+Observe that $\nabla h(\theta) = \Pi_{B_2^d(1)}(\theta)$ identically on $\R^d$, so $h$ is $C^1$, convex, $1$-Lipschitz, and $1$-smooth on $\R^d$. For $\norm{z} \le 1$, $f(\cdot; z)$ is $2$-Lipschitz, $1$-smooth, and satisfies $F(0) - F^* = \frac{1}{2}\norm{\mu}^2 \le 1/2$.
+
+Apply the subsampled distribution $\cD_p$ from \cref{thm:joint-dp-lb} with $\eta := \min\big(1,\, \frac{\sqrt{md}}{6\tilde{\eps} n}\big)$, so $\mu = \eta p/\sqrt{d} \in B_2^d(\eta) \subseteq B_2^d(1)$. For every $\theta \in \R^d$, since $\Pi_{B_2^d(\eta)}$ is non-expansive and $\Pi_{B_2^d(\eta)}(\Pi_{B_2^d(1)}(\theta)) = \Pi_{B_2^d(\eta)}(\theta)$,
+\[
+  \norm{\nabla F(\theta)} \;=\; \norm{\Pi_{B_2^d(1)}(\theta) - \mu} \;\ge\; \norm{\Pi_{B_2^d(\eta)}(\theta) - \eta p/\sqrt{d}}.
+\]
+Define $M_t := \Pi_{[-1,1]^d}\big(\frac{\sqrt{d}}{\eta}\Pi_{B_2^d(\eta)}(\theta_t)\big) \in [-1,1]^d$. Then $\norm{M_t - p} \le \frac{\sqrt{d}}{\eta}\norm{\nabla F(\theta_t)}$ and $\norm{M_t - p} \le 2\sqrt{d}$ always, so
+\[
+  \alpha^2 \;=\; \frac{1}{md}\sum_{t=1}^m \E\big[\norm{M_t - p}^2\big]
+  \;\le\; \frac{2\sqrt{d}}{md}\sum_{t=1}^m \E\big[\norm{M_t - p}\big]
+  \;\le\; \frac{2}{\eta}\max_{t \in [m]} \E\big[\norm{\nabla F(\theta_t)}\big].
+\]
+If $\max_{t\in[m]} \E[\norm{\nabla F(\theta_t)}] \le \eta/24$, then $\alpha^2 \le 1/12$, and \cref{thm:joint-dp-lb} inequality~\eqref{eq:master-fp} (with $16 d^2 \tilde{\del} \le d/3$) forces $\eta > \frac{\sqrt{md}}{3\tilde{\eps} n}$, contradicting $\eta = \min(1, \frac{\sqrt{md}}{6\tilde{\eps} n})$. Adding the $1$-dimensional Le Cam lower bound $\Omega(1/\sqrt{n})$ on $f(\theta; z) = h(\theta) - \theta z$ with $\mu = \pm \frac{1}{4\sqrt{n}}$ completes the proof.
+\end{proof}
+
+\begin{remark}[Data-Free Non-Convex FOSP Storage Lower Bound]
+Extending the $\Omega(e^{-\eps} d/\alpha)$ storage lower bound of \cref{thm:storage-lb} from convex excess risk to non-convex first-order stationarity---while ensuring that no approximate stationary point exists in the inactive gate region---remains an open problem.
+\end{remark}
+
+%======================================================================
+\section{Limitations and Open Problems}
+\label{sec:open}
+%======================================================================
+
+We conclude by mapping the main open questions left unresolved by our results:
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+  \item \textbf{Marginal Adaptive vs.\ Conditional Unlearning under Joint-Transcript DP.} \Cref{thm:joint-dp-lb} proves an $\Omega(\sqrt{md}/(\tilde{\eps} n))$ lower bound under conditional unlearning (\cref{def:joint-dp}, for $\eps_u \lesssim \eps_{\mathrm{DP}}/\sqrt{m\log(1/\del')}$), whereas \cref{prop:tree-escape} shows that marginal oblivious unlearning (\cref{def:marginal}\ref{def:marginal-obl})---as well as full-sequence matched retraining under correlated tree noise---bypasses $\sqrt{m}$ via binary-tree correlation. Two questions remain open: (a) Does $\sqrt{m}$ persist under \emph{marginal adaptive} unlearning (\cref{def:marginal}\ref{def:marginal-adp}) against a fully adaptive adversary? (b) Under conditional unlearning with constant $\eps_u = \Theta(\eps_{\mathrm{DP}})$, can correlated non-Gaussian mechanisms shave the $\sqrt{m}$ factor?
+  \item \textbf{Closing the Storage Gap.} \Cref{thm:storage-lb} forces $B = \Omega(e^{-\eps} d/\alpha)$ bits (e.g., $\Omega(d\sqrt{n})$ bits at $\alpha = 1/\sqrt{n}$ and $m = 4000\sqrt{n}$) for smooth convex SCO, whereas full-storage DISA uses $O(nd)$ words and Data-Free Adaptive Newton uses $O(d^2)$ words (saving space over $O(nd)$ only in strongly convex SCO when $d \ll n$). Whether $O(d\sqrt{n})$-bit storage is achievable for smooth general convex SCO at excess risk $\alpha = 1/\sqrt{n}$ remains open.
+  \item \textbf{Data-Aware General Convex SCO Gap and Time Lower Bounds.} Both one-pass deterministic retraining (\cref{prop:retraining}) and DISA with $K \le m$ (\cref{thm:disa}) achieve $O(LD\sqrt{(m+1)/n})$ excess risk under $m$ data-aware adaptive deletions, whereas the subtractive contamination lower bound is only $\Omega(1/\sqrt{n} + m/n)$. Closing this gap---as well as establishing matching unlearning-time lower bounds when the unlearner has access to the deleted record $u_t$ (complementing~\cite{vanwaerebeke2025when})---remains open.
+  \item \textbf{Non-Convex Boosted Runtime for Large $m$ and FOSP Storage Lower Bound.} In \cref{thm:nc-upper}, data-aware boosted SPIDER is sublinear in $n$ for $m \ll K^2$ with full-half validation, and with validation subsampling of size $\Theta(R^{1/3} N^{2/3})$ (total cost $O(R^{4/3} N^{2/3})$) it remains strictly sublinear $o(n)$ up to $m \ll K^{3/2} n^{1/4}$ (improving on $K^2$ whenever $K < \sqrt{n}$) and $\Otilde(n/K)$ up to $m \lesssim K^{3/4} n^{1/4}$. Achieving sublinear update time for all $m \le n/2$, as well as proving a smooth non-convex FOSP storage lower bound, remains open.
+\end{enumerate}
+
+%======================================================================
+\begin{thebibliography}{42}
+\small
+\setlength{\itemsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{allouah2025utility}
+Y.~Allouah, J.~Kazdan, R.~Guerraoui, and S.~Koyejo.
+\newblock The utility and complexity of in- and out-of-distribution machine unlearning.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+\newblock \texttt{arXiv:2412.09119}.
+
+\bibitem{arjevani2023lower}
+Y.~Arjevani, Y.~Carmon, J.~C. Duchi, D.~J. Foster, N.~Srebro, and B.~Woodworth.
+\newblock Lower bounds for non-convex stochastic optimization.
+\newblock \emph{Mathematical Programming}, 199:165--214, 2023.
+\newblock \texttt{arXiv:1912.02365}.
+
+\bibitem{arora2023faster}
+R.~Arora, R.~Bassily, T.~Gonz\'alez, C.~Guzm\'an, M.~Menart, and E.~Ullah.
+\newblock Faster rates of convergence to stationary points in differentially private optimization.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+\newblock \texttt{arXiv:2206.00846}.
+
+\bibitem{balle2018improving}
+B.~Balle and Y.-X. Wang.
+\newblock Improving the Gaussian mechanism for differential privacy: Analytical calibration and optimal denoising.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2018.
+\newblock \texttt{arXiv:1805.06530}.
+
+\bibitem{bourtoule2021sisa}
+L.~Bourtoule, V.~Chandrasekaran, C.~A. Choquette-Choo, H.~Jia, A.~Travers, B.~Zhang, D.~Lie, and N.~Papernot.
+\newblock Machine unlearning.
+\newblock In \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2021.
+\newblock \texttt{arXiv:1912.03817}.
+
+\bibitem{chan2011private}
+T.-H.~H. Chan, E.~Shi, and D.~Song.
+\newblock Private and continual release of statistics.
+\newblock \emph{ACM Transactions on Information and System Security (TISSEC)}, 14(3):1--24, 2011.
+
+\bibitem{cherapanamjeri2025space}
+Y.~Cherapanamjeri, S.~Garg, N.~Rajaraman, A.~Sekhari, and A.~Shetty.
+\newblock The space complexity of learning-unlearning algorithms.
+\newblock In \emph{Conference on Learning Theory (COLT)}, 2025.
+\newblock \texttt{arXiv:2506.13048}.
+
+\bibitem{chien2024langevin}
+E.~Chien, H.~Wang, Z.~Chen, and P.~Li.
+\newblock Langevin unlearning: A new perspective of noisy gradient descent for machine unlearning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\newblock \texttt{arXiv:2401.10371}.
+
+\bibitem{chourasia2023forget}
+R.~Chourasia and N.~Shah.
+\newblock Forget unlearning: Towards true data-deletion in machine learning.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+\newblock \texttt{arXiv:2210.08911}.
+
+\bibitem{cohen2026protecting}
+A.~Cohen, R.~Kohen, K.~Nissim, and U.~Stemmer.
+\newblock Protecting the undeleted in machine unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2602.16697}, 2026.
+
+\bibitem{doikov2026optimization}
+N.~Doikov and A.~Koloskova.
+\newblock On optimization complexity of second-order certified unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2607.20192}, 2026.
+
+\bibitem{dwork2010continual}
+C.~Dwork, M.~Naor, T.~Pitassi, and G.~N. Rothblum.
+\newblock Differential privacy under continual observation.
+\newblock In \emph{ACM Symposium on Theory of Computing (STOC)}, 2010.
+
+\bibitem{dwork2014algorithmic}
+C.~Dwork and A.~Roth.
+\newblock \emph{The Algorithmic Foundations of Differential Privacy}.
+\newblock Foundations and Trends in Theoretical Computer Science, 9(3--4):211--407, 2014.
+
+\bibitem{dwork2010boosting}
+C.~Dwork, G.~N. Rothblum, and S.~Vadhan.
+\newblock Boosting and differential privacy.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, 2010.
+
+\bibitem{fang2018spider}
+C.~Fang, C.~J. Li, Z.~Lin, and T.~Zhang.
+\newblock SPIDER: Near-optimal non-convex optimization via stochastic path-integrated differential estimator.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2018.
+\newblock \texttt{arXiv:1807.01695}.
+
+\bibitem{ghazi2023ticketed}
+B.~Ghazi, P.~Kamath, R.~Kumar, P.~Manurangsi, A.~Sekhari, and C.~Zhang.
+\newblock Ticketed learning-unlearning schemes.
+\newblock In \emph{Conference on Learning Theory (COLT)}, 2023.
+\newblock \texttt{arXiv:2306.15744}.
+
+\bibitem{guo2020certified}
+C.~Guo, T.~Goldstein, A.~Hannun, and L.~van~der Maaten.
+\newblock Certified data removal from machine learning models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2020.
+\newblock \texttt{arXiv:1911.03030}.
+
+\bibitem{gupta2021adaptive}
+V.~Gupta, C.~Jung, S.~Neel, A.~Roth, S.~Sharifi-Malvajerdi, and C.~Waites.
+\newblock Adaptive machine unlearning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+\newblock \texttt{arXiv:2106.04378}.
+
+\bibitem{hardt2016train}
+M.~Hardt, B.~Recht, and Y.~Singer.
+\newblock Train faster, generalize better: Stability of stochastic gradient descent.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2016.
+\newblock \texttt{arXiv:1509.01240}.
+
+\bibitem{heinzler2026retain}
+C.~Heinzler, K.~Malihi, and A.~Sanyal.
+\newblock Less noise, same certificate: Retain sensitivity for unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2603.03172}, 2026.
+
+\bibitem{hu2025online}
+Y.~Hu, B.~Sch\"olkopf, and A.~Sanyal.
+\newblock Online learning and unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2505.08557}, 2025.
+
+\bibitem{huang2023tight}
+Y.~Huang and C.~L. Canonne.
+\newblock Tight bounds for machine unlearning via differential privacy.
+\newblock \emph{Journal of Privacy and Confidentiality}, 2023.
+\newblock \texttt{arXiv:2309.00886}.
+
+\bibitem{kairouz2015composition}
+P.~Kairouz, S.~Oh, and P.~Viswanath.
+\newblock The composition theorem for differential privacy.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2015.
+\newblock \texttt{arXiv:1311.0776}.
+
+\bibitem{kuang2026minimax}
+Q.~Kuang and Y.~Xia.
+\newblock Minimax Gaussian mechanisms for continual machine unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2610.11628}, 2026.
+
+\bibitem{liu2023certified}
+J.~Liu, J.~Lou, Z.~Qin, and K.~Ren.
+\newblock Certified minimax unlearning with generalization rates and deletion capacity.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\newblock \texttt{arXiv:2312.10336}.
+
+\bibitem{lowy2024how}
+A.~Lowy, J.~Ullman, and S.~Wright.
+\newblock How to make the gradients small privately: Improved rates for differentially private non-convex optimization.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+\newblock \texttt{arXiv:2402.11173}.
+
+\bibitem{mu2025rewind}
+S.~Mu and D.~Klabjan.
+\newblock Rewind-to-delete: Certified machine unlearning for nonconvex functions.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
+\newblock \texttt{arXiv:2409.09778}.
+
+\bibitem{neel2021descent}
+S.~Neel, A.~Roth, and S.~Sharifi-Malvajerdi.
+\newblock Descent-to-delete: Gradient-based methods for machine unlearning.
+\newblock In \emph{Algorithmic Learning Theory (ALT)}, 2021.
+\newblock \texttt{arXiv:2007.02923}.
+
+\bibitem{nesterov2004introductory}
+Y.~Nesterov.
+\newblock \emph{Introductory Lectures on Convex Optimization: A Basic Course}.
+\newblock Springer, 2004.
+
+\bibitem{pinelis1994optimum}
+I.~Pinelis.
+\newblock Optimum bounds for the distributions of martingales in Banach spaces.
+\newblock \emph{The Annals of Probability}, 22(4):1679--1706, 1994.
+
+\bibitem{qiao2025hessianfree}
+X.~Qiao, M.~Zhang, M.~Tang, and E.~Wei.
+\newblock Hessian-free online certified unlearning.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+\newblock \texttt{arXiv:2404.01712}.
+
+\bibitem{radic2026forget}
+L.~Radi\'c, V.~Singhal, and A.~Sanyal.
+\newblock Why forget-only unlearning needs memorization.
+\newblock \emph{Preprint}, \texttt{arXiv:2610.10519}, 2026.
+
+\bibitem{regehr2026nearoptimal}
+M.~Regehr, G.~Kamath, and A.~Lowy.
+\newblock Near-optimal machine unlearning utility for smooth strongly convex losses.
+\newblock \emph{Preprint}, \texttt{arXiv:2606.01527}, 2026.
+
+\bibitem{sekhari2021remember}
+A.~Sekhari, J.~Acharya, G.~Kamath, and A.~T. Suresh.
+\newblock Remember what you want to forget: Algorithms for machine unlearning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+\newblock \texttt{arXiv:2103.03279}.
+
+\bibitem{shalevshwartz2009stochastic}
+S.~Shalev-Shwartz, O.~Shamir, N.~Srebro, and K.~Sridharan.
+\newblock Stochastic convex optimization.
+\newblock In \emph{Conference on Learning Theory (COLT)}, 2009.
+
+\bibitem{shang2026error}
+C.~Shang, H.~Zou, B.~Zhu, and A.~Maleki.
+\newblock Error accumulation in second-order sequential machine unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2611.03445}, 2026.
+
+\bibitem{suriyakumar2022algorithms}
+V.~Suriyakumar and A.~C. Wilson.
+\newblock Algorithms that approximate data removal: New results and limitations.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+\newblock \texttt{arXiv:2209.12269}.
+
+\bibitem{ullah2023adaptive}
+E.~Ullah and R.~Arora.
+\newblock From adaptive query release to machine unlearning.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
+\newblock \texttt{arXiv:2307.11228}.
+
+\bibitem{ullah2021machine}
+E.~Ullah, T.~Mai, A.~Rao, R.~A. Rossi, and R.~Arora.
+\newblock Machine unlearning via algorithmic stability.
+\newblock In \emph{Conference on Learning Theory (COLT)}, 2021.
+\newblock \texttt{arXiv:2102.13179}.
+
+\bibitem{vanwaerebeke2025when}
+M.~Van~Waerebeke, M.~Lorenzi, G.~Neglia, and K.~Scaman.
+\newblock When to forget? Complexity trade-offs in machine unlearning.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
+\newblock \texttt{arXiv:2502.17323}.
+
+\bibitem{vanwaerebeke2026variance}
+M.~Van~Waerebeke, M.~Lorenzi, K.~Scaman, E.~M. El~Mhamdi, and G.~Neglia.
+\newblock Variance-reduced $(\varepsilon,\delta)$-unlearning using forget set gradients.
+\newblock \emph{Preprint}, \texttt{arXiv:2602.14938}, 2026.
+
+\bibitem{zhang2013communication}
+Y.~Zhang, J.~C. Duchi, and M.~J. Wainwright.
+\newblock Communication-efficient algorithms for statistical optimization.
+\newblock \emph{Journal of Machine Learning Research (JMLR)}, 14:3321--3363, 2013.
+\newblock \texttt{arXiv:1209.4129}.
+
+\end{thebibliography}
+
+\end{document}
