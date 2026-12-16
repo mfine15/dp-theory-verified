@@ -118,7 +118,7 @@ The remaining **9** `papers/prob-*` directories contain only Round-1 markdown dr
 
 ## 4. Batch-2 Open Problems (`batch2-open-problems/`, `#24–#35`)
 
-11 of 12 problems now have standalone LaTeX + PDF manuscripts (`prob-35` compiling); none are formalized in Lean 4 yet, and **all 12 Round-2 AI referee verdicts on `SOLUTION.md` were `MINOR REVISION` (none `ACCEPT`)**.
+All 12 problems now have standalone LaTeX + PDF manuscripts (`paper.tex` + `paper.pdf`); none are formalized in Lean 4 yet, and **all 12 Round-2 AI referee verdicts on `SOLUTION.md` were `MINOR REVISION` (none `ACCEPT`)**.
 
 | Dir | Topic | Scope / Status | Round-2 AI Verdict (`REFEREE_FABLE_R2.md`) | Manuscript (`.tex`/`.pdf`) |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ The remaining **9** `papers/prob-*` directories contain only Round-1 markdown dr
 | [`prob-32`](batch2-open-problems/prob-32/) | Pure-DP design-adaptive regression & GLMs | **Partial** — pure-DP proved; linear-in-$d$ approximate-DP GLMs left open here (addressed in `HG #06`) | `MINOR REVISION` (0 P0) | [paper.pdf](batch2-open-problems/prob-32/paper.pdf) · [paper.tex](batch2-open-problems/prob-32/paper.tex) (42 pp) |
 | [`prob-33`](batch2-open-problems/prob-33/) | Multi-party CDP ($m \ge 3$) & decentralized/gossip DP | **Proved on paper (AI-checked)** | `MINOR REVISION` (0 P0) | [paper.pdf](batch2-open-problems/prob-33/paper.pdf) · [paper.tex](batch2-open-problems/prob-33/paper.tex) (34 pp) |
 | [`prob-34`](batch2-open-problems/prob-34/) | Distribution-shifted public-assisted DP learning | **Partial** — open questions flagged in Part 1 (Markov repair needed on Thm 4.5) | `MINOR REVISION` (0 P0) | [paper.pdf](batch2-open-problems/prob-34/paper.pdf) · [paper.tex](batch2-open-problems/prob-34/paper.tex) (40 pp) |
-| [`prob-35`](batch2-open-problems/prob-35/) | Profile-optimal heterogeneous user-level DP | **Partial** — *Conditional / Partial Characterization* (Thm 3.4 safe-event privacy argument being tightened in `paper.tex`) | `MINOR REVISION` (0 P0, 3 P1, 11 P2) | TeX/PDF compiling |
+| [`prob-35`](batch2-open-problems/prob-35/) | Profile-optimal heterogeneous user-level DP | **Partial** — *Conditional / Partial Characterization* (Thm 3.4 / Thm 5.6 safe-event privacy proof rewritten unconditionally via transcript factorization + Ville's inequality in `paper.tex`) | `MINOR REVISION` (0 P0, 3 P1, 11 P2) | [paper.pdf](batch2-open-problems/prob-35/paper.pdf) · [paper.tex](batch2-open-problems/prob-35/paper.tex) (38 pp) |
 
 ---
 
