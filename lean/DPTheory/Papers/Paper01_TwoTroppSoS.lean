@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import DPTheory
+public import DPTheory.Papers.HG08_LpSchattenSCO
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
@@ -19,6 +20,9 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Probability.Kernel.Composition.RadonNikodym
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Analysis.Real.Pi.Bounds
 meta import Lean.Util.CollectAxioms
 
 /-!
@@ -31,9 +35,19 @@ this module formalizes privacy, accuracy, and sublinear `n(d) = o(d)` sample com
 idealized measurable mechanism, while polynomial-time complexity / SDP runtime remains outside the
 Lean formalization (see "Formalization Scope & Not Formalized" below).
 
-The external analytic premises are Grothendieck, Tropp, and Borell–TIS. The width and XOR
-bounds use the first two, and the private accuracy guarantee also uses Borell–TIS.
-Computational complexity and SDP runtime are separate questions outside this formalization.
+All three analytic inputs are proved in this module.
+* `grothendieckBound_unconditional` constructs Krivine's Gram matrix and uses Gaussian
+  hyperplane rounding with constant `π / (2 log (1 + √2)) < 1.783`.
+* `troppMGS_unconditional` uses Gaussian integration by parts, even trace moments and a
+  symmetric dilation to prove the rectangular bound with dimension `d₁ + d₂`.
+* `borellTIS_unconditional` uses the midpoint Prékopa–Leindler theorem from
+  `HG08_LpSchattenSCO` and a dyadic limit of the log moment-generating function.
+
+The original parameterized results retain their signatures. The unconditional results
+include `theorem1_unconditional`, `corollary1_semirandom_odd_k_xor_unconditional`,
+`theorem2_odd_k_marginals_unconditional`, `theorem2_vadhan_7_9_unconditional`,
+`theorem2_vadhan_7_9_sublinear_o_d_unconditional` and a full-scope three-way witness
+`witness_theorem1_k3_d3_nontrivial_unconditional`.
 
 ## Main Formalized Results
 
@@ -43,8 +57,7 @@ Computational complexity and SDP runtime are separate questions outside this for
      with boundedness `|Y_U| ≤ 1`, strict feasibility (`0 ∈ K`), convexity, and inclusion of true
      empirical parities `μ(D) ∈ K`.
    * Exact product standard Gaussian measure `stdGaussianMeasure ι := Measure.pi (fun _ => gaussianReal 0 1)`.
-   * Three explicit textbook-exact `Prop` structures passed as theorem parameters (so `#print axioms`
-     depends strictly on `{propext, Classical.choice, Quot.sound}`):
+   * Three explicit `Prop` structures with proofs using only the standard Lean axioms:
      - `GrothendieckBound` (`K_G < 1.783`, Section 2.3),
      - `TroppMGS` (Tropp 2015, Theorem 4.1.1; Eq. (2)),
      - `BorellTIS` (Borell 1975 / Tsirelson–Ibragimov–Sudakov 1976 Gaussian Lipschitz concentration,
@@ -116,9 +129,6 @@ are **not** formalized in this module:
 * **Pseudoexpectation equivalence**: `InKSoS` directly formalizes the paper's equivalent PSD
   moment-matrix characterization (Section 2.2); the equivalence with polynomial pseudoexpectation
   functionals is not formalized.
-* **Explicit textbook hypotheses**: Three classical results are parameterized as explicit `Prop`
-  structures rather than proved from scratch or postulated as axioms: `GrothendieckBound`,
-  `TroppMGS`, and `BorellTIS`.
 * **Repository build wiring**: Adding `DPTheory.Papers.Paper01_TwoTroppSoS` to `DPTheory.lean` /
   `lakefile.toml` default build targets is deferred to final repository integration; this file is
   verified directly via `lake env lean DPTheory/Papers/Paper01_TwoTroppSoS.lean`.
@@ -12157,10 +12167,1208 @@ theorem witness_theorem1_k3_d3_nontrivial
 
 end SpecAuditWitnesses
 
+/-! ### Proofs of the three analytic bounds -/
+
+section GaussianConcentration
+open scoped Topology
+
+open Filter
+
+private noncomputable def normalDensity {d : ℕ} (x : Fin d → ℝ) : ℝ :=
+  ∏ i, gaussianPDFReal 0 1 (x i)
+
+private lemma normalDensity_nn {d : ℕ} (x : Fin d → ℝ) : 0 ≤ normalDensity x :=
+  Finset.prod_nonneg fun _ _ => gaussianPDFReal_nonneg _ _ _
+
+private lemma normalDensity_cont {d : ℕ} :
+    Continuous (normalDensity (d := d)) := by
+  unfold normalDensity gaussianPDFReal
+  fun_prop
+
+private lemma normalDensity_measure (d : ℕ) :
+    stdGaussianMeasure (Fin d) =
+      volume.withDensity (fun x => ENNReal.ofReal (normalDensity x)) := by
+  classical
+  refine Measure.pi_eq fun s hs => ?_
+  have hi : Integrable (normalDensity (d := d)) volume :=
+    Integrable.fintype_prod (μ := fun _ => volume) (f := fun _ => gaussianPDFReal 0 1)
+      fun _ => integrable_gaussianPDFReal _ _
+  rw [withDensity_apply _ (MeasurableSet.univ_pi hs),
+    ← ofReal_integral_eq_lintegral_ofReal hi.integrableOn
+      (Eventually.of_forall normalDensity_nn), ← integral_indicator (MeasurableSet.univ_pi hs)]
+  have he : (Set.univ.pi s).indicator normalDensity =
+      fun x => ∏ i, (s i).indicator (gaussianPDFReal 0 1) (x i) := by
+    funext x
+    by_cases h : x ∈ Set.univ.pi s
+    · rw [Set.indicator_of_mem h]
+      exact Finset.prod_congr rfl fun i _ => (Set.indicator_of_mem (h i trivial) _).symm
+    · rw [Set.indicator_of_notMem h]
+      simp only [Set.mem_pi, Set.mem_univ, true_implies, not_forall] at h
+      obtain ⟨i, hi⟩ := h
+      exact (Finset.prod_eq_zero (Finset.mem_univ i) (Set.indicator_of_notMem hi _)).symm
+  rw [he]
+  change ENNReal.ofReal (∫ x, ∏ i, (s i).indicator (gaussianPDFReal 0 1) (x i) ∂Measure.pi (fun _ : Fin d => volume)) = _
+  rw [integral_fintype_prod_eq_prod (μ := fun _ => volume)
+    (fun i => (s i).indicator (gaussianPDFReal 0 1)),
+    ENNReal.ofReal_prod_of_nonneg (fun i _ => integral_nonneg
+      (Set.indicator_nonneg fun _ _ => gaussianPDFReal_nonneg _ _ _))]
+  exact Finset.prod_congr rfl fun i _ => by
+    rw [integral_indicator (hs i), gaussianReal_apply_eq_integral 0 one_ne_zero]
+
+private lemma normalDensity_integral {d : ℕ} {f : (Fin d → ℝ) → ℝ}
+    (hi : Integrable f (stdGaussianMeasure (Fin d))) :
+    Integrable (fun x => normalDensity x * f x) volume ∧
+    (∫ x, normalDensity x * f x) = ∫ x, f x ∂stdGaussianMeasure (Fin d) := by
+  rw [normalDensity_measure] at hi ⊢
+  have hm := (normalDensity_cont (d := d)).measurable.ennreal_ofReal
+  rw [integrable_withDensity_iff_integrable_smul' hm (by simp)] at hi
+  rw [integral_withDensity_eq_integral_toReal_smul hm (by simp)]
+  simp only [ENNReal.toReal_ofReal (normalDensity_nn _), smul_eq_mul] at hi ⊢
+  exact ⟨hi, trivial⟩
+
+/-- Exhaust Euclidean coordinate space by compact balls to remove the support and
+boundedness restrictions from the midpoint inequality. -/
+private lemma midpoint_integral {d : ℕ} {f g h : (Fin d → ℝ) → ℝ}
+    (fc : Continuous f) (gc : Continuous g) (hc : Continuous h)
+    (fi : Integrable f volume) (gi : Integrable g volume) (hi : Integrable h volume)
+    (fp : ∀ x, 0 ≤ f x) (gp : ∀ x, 0 ≤ g x) (hp : ∀ x, 0 ≤ h x)
+    (mid : ∀ x y, Real.sqrt (f x * g y) ≤ h ((1 / 2 : ℝ) • (x + y))) :
+    Real.sqrt ((∫ x, f x) * ∫ x, g x) ≤ ∫ x, h x := by
+  let S (n : ℕ) := Metric.closedBall (0 : Fin d → ℝ) (n : ℝ)
+  have sm (n) : MeasurableSet (S n) := Metric.isClosed_closedBall.measurableSet
+  have lim {u : (Fin d → ℝ) → ℝ} (ui : Integrable u volume) :
+      Tendsto (fun n => ∫ x in S n, u x) atTop (𝓝 (∫ x, u x)) := by
+    have hu : ⋃ n, S n = Set.univ := by
+      ext x
+      simp only [Set.mem_iUnion, S, Metric.mem_closedBall, Set.mem_univ, iff_true]
+      exact exists_nat_ge _
+    simpa only [hu, setIntegral_univ] using
+      (tendsto_setIntegral_of_monotone sm
+        (fun _ _ h => Metric.closedBall_subset_closedBall (Nat.cast_le.mpr h)) ui.integrableOn)
+  apply le_of_tendsto (((lim fi).mul (lim gi)).sqrt)
+  refine Eventually.of_forall fun n => ?_
+  have cut {u : (Fin d → ℝ) → ℝ} (uc : Continuous u) :
+      ∃ M, (∀ x, (S n).indicator u x ≤ M) ∧
+        ∀ x, (∃ i, x i ∉ Set.Icc (-(n : ℝ)) n) → (S n).indicator u x = 0 := by
+    obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Fin d → ℝ) (n : ℝ)).bddAbove_image
+      uc.continuousOn
+    refine ⟨max M 0, fun x => ?_, fun x hx => Set.indicator_of_notMem ?_ _⟩
+    · by_cases hx : x ∈ S n
+      · rw [Set.indicator_of_mem hx]
+        exact le_max_of_le_left (hM (Set.mem_image_of_mem u hx))
+      · rw [Set.indicator_of_notMem hx]
+        exact le_max_right _ _
+    · intro h
+      obtain ⟨i, hi⟩ := hx
+      unfold S at h
+      rw [Metric.mem_closedBall, dist_zero_right] at h
+      exact hi (abs_le.mp ((norm_le_pi_norm x i).trans h))
+  obtain ⟨M, hM, fs⟩ := cut fc
+  obtain ⟨N, hN, gs⟩ := cut gc
+  have pl := HG08.prekopa_leindler_pi d (Nat.cast_nonneg n)
+    (fc.measurable.indicator (sm n)) (gc.measurable.indicator (sm n)) hc.measurable
+    (Set.indicator_nonneg fun x _ => fp x) (Set.indicator_nonneg fun x _ => gp x)
+    hp hM hN fs gs (fun x y => by
+      by_cases hx : x ∈ S n
+      · by_cases hy : y ∈ S n
+        · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hy]
+          exact mid x y
+        · simpa [hy] using hp ((1 / 2 : ℝ) • (x + y))
+      · simpa [hx] using hp ((1 / 2 : ℝ) • (x + y)))
+  rw [integral_indicator (sm n), integral_indicator (sm n),
+    ← ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall hp)] at pl
+  exact (ENNReal.ofReal_le_ofReal_iff (integral_nonneg hp)).mp pl
+
+private lemma gaussianLip_cont {ι : Type} [Fintype ι] {F : (ι → ℝ) → ℝ} {L : ℝ}
+    (lip : ∀ x y, |F x - F y| ≤ L * Real.sqrt (∑ i, (x i - y i) ^ 2)) : Continuous F := by
+  refine continuous_iff_continuousAt.mpr fun y => tendsto_iff_norm_sub_tendsto_zero.mpr ?_
+  have h : Continuous (fun x : ι → ℝ => L * Real.sqrt (∑ i, (x i - y i) ^ 2)) := by fun_prop
+  refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _)
+    (Eventually.of_forall fun x => lip x y) ?_
+  simpa using h.tendsto y
+
+private lemma gaussianLip_exp {ι : Type} [Fintype ι] {F : (ι → ℝ) → ℝ} {L : ℝ}
+    (hL : 0 < L) (lip : ∀ x y, |F x - F y| ≤ L * Real.sqrt (∑ i, (x i - y i) ^ 2))
+    (t : ℝ) : Integrable (fun x => Real.exp (t * F x)) (stdGaussianMeasure ι) := by
+  have fc := gaussianLip_cont lip
+  let a := |t| * L
+  have i1 : Integrable (fun x : ℝ => Real.exp (a * |x|)) (gaussianReal 0 1) := by
+    refine ((integrable_exp_mul_gaussianReal (μ := 0) (v := 1) a).add
+      (integrable_exp_mul_gaussianReal (-a))).mono' (by fun_prop) (Eventually.of_forall fun x => ?_)
+    simp only [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Pi.add_apply, neg_mul]
+    simpa [abs_mul, abs_of_nonneg (show 0 ≤ a by unfold a; positivity)] using Real.exp_abs_le (a*x)
+  have ip := Integrable.fintype_prod (μ := fun _ : ι => gaussianReal 0 1)
+    (f := fun _ x => Real.exp (a * |x|)) (fun _ => i1)
+  refine (ip.const_mul (Real.exp (t * F 0))).mono' (by fun_prop)
+    (Eventually.of_forall fun x => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), ← Real.exp_sum, ← Real.exp_add,
+    Real.exp_le_exp, ← Finset.mul_sum]
+  have hs : Real.sqrt (∑ i, x i ^ 2) ≤ ∑ i, |x i| := by
+    refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
+    simpa using Finset.sum_sq_le_sq_sum_of_nonneg (s := Finset.univ) (f := fun i => |x i|)
+      (fun i _ => abs_nonneg _)
+  have hh := lip x 0
+  simp only [Pi.zero_apply, sub_zero] at hh
+  have he : t * (F x - F 0) ≤ |t| * (L * ∑ i, |x i|) := (le_abs_self (t * (F x - F 0))).trans (by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (hh.trans (mul_le_mul_of_nonneg_left hs hL.le)) (abs_nonneg t))
+  unfold a
+  linarith
+
+private lemma normalDensity_eq {d : ℕ} (x : Fin d → ℝ) :
+    normalDensity x = (Real.sqrt (2 * Real.pi))⁻¹ ^ d *
+      Real.exp (-(∑ i, x i ^ 2) / 2) := by
+  simp [normalDensity, gaussianPDFReal, Finset.prod_mul_distrib, ← Real.exp_sum,
+    ← Finset.sum_div]
+
+/-- At the midpoint the quadratic Gaussian potential gains exactly one eighth of
+the squared distance. Completing the square absorbs the Lipschitz increment. -/
+private lemma gaussian_midpoint {d : ℕ} {F : (Fin d → ℝ) → ℝ} {L : ℝ}
+    (lip : ∀ x y, |F x - F y| ≤ L * Real.sqrt (∑ i, (x i - y i) ^ 2))
+    {t : ℝ} (ht : 0 ≤ t) (x y : Fin d → ℝ) :
+    Real.sqrt ((normalDensity x * Real.exp (t * F x)) * normalDensity y) ≤
+      Real.exp (t ^ 2 * L ^ 2 / 8) * (normalDensity ((1 / 2 : ℝ) • (x + y)) *
+        Real.exp (t / 2 * F ((1 / 2 : ℝ) • (x + y)))) := by
+  let z := (1 / 2 : ℝ) • (x + y)
+  let q := ∑ i, (x i - z i) ^ 2
+  have hp : (∑ i, x i ^ 2) + (∑ i, y i ^ 2) = 2 * (∑ i, z i ^ 2) + 2 * q := by
+    unfold q
+    rw [← Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    simp only [z, Pi.smul_apply, smul_eq_mul, Pi.add_apply]
+    ring
+  have hl := mul_le_mul_of_nonneg_left ((le_abs_self _).trans (lip x z)) ht
+  have hq : Real.sqrt q ^ 2 = q := Real.sq_sqrt (by unfold q; positivity)
+  have hb : (-(∑ i, x i ^ 2) / 2 + t * F x) + (-(∑ i, y i ^ 2) / 2) ≤
+      2 * (t ^ 2 * L ^ 2 / 8 + (-(∑ i, z i ^ 2) / 2 + t / 2 * F z)) := by
+    linarith [sq_nonneg (Real.sqrt q - t * L / 2)]
+  refine Real.sqrt_le_iff.mpr ⟨by have := normalDensity_nn z; positivity, ?_⟩
+  simp only [normalDensity_eq]
+  let c := (Real.sqrt (2 * Real.pi))⁻¹ ^ d
+  convert mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hb) (sq_nonneg c) using 1
+  · rw [Real.exp_add, Real.exp_add]
+    unfold c
+    ring
+  · rw [two_mul (_ + _), Real.exp_add, Real.exp_add, Real.exp_add]
+    unfold c z
+    ring
+
+private lemma cgf_half {d : ℕ} {F : (Fin d → ℝ) → ℝ} {L : ℝ} (hL : 0 < L)
+    (lip : ∀ x y, |F x - F y| ≤ L * Real.sqrt (∑ i, (x i - y i) ^ 2))
+    {t : ℝ} (ht : 0 ≤ t) :
+    cgf F (stdGaussianMeasure (Fin d)) t / 2 ≤
+      t ^ 2 * L ^ 2 / 8 + cgf F (stdGaussianMeasure (Fin d)) (t / 2) := by
+  have fc := gaussianLip_cont lip
+  have dc := normalDensity_cont (d := d)
+  have dn := normalDensity_nn (d := d)
+  have a := normalDensity_integral (gaussianLip_exp hL lip t)
+  have b := normalDensity_integral (gaussianLip_exp hL lip (t / 2))
+  have g := normalDensity_integral (integrable_const (μ := stdGaussianMeasure (Fin d)) (1 : ℝ))
+  simp only [mul_one, integral_const, probReal_univ, one_smul] at g
+  have h := midpoint_integral (by fun_prop) dc (by fun_prop) a.1 g.1
+    (b.1.const_mul (Real.exp (t ^ 2 * L ^ 2 / 8)))
+    (fun x => mul_nonneg (dn x) (Real.exp_pos _).le) dn
+    (fun x => mul_nonneg (Real.exp_pos _).le (mul_nonneg (dn x) (Real.exp_pos _).le))
+    (gaussian_midpoint lip ht)
+  rw [g.2, mul_one, a.2, integral_const_mul, b.2] at h
+  have p := mgf_pos (X := F) (gaussianLip_exp hL lip t)
+  have p' := mgf_pos (X := F) (gaussianLip_exp hL lip (t / 2))
+  unfold mgf at p'
+  have hh := Real.log_le_log (Real.sqrt_pos.mpr p) h
+  rw [Real.log_sqrt p.le, Real.log_mul (Real.exp_pos _).ne' p'.ne', Real.log_exp] at hh
+  exact hh
+
+/-- Iterate the midpoint inequality on dyadic scales. The slope at zero is the
+mean, so the sum of all the quadratic errors is exactly the Gaussian proxy. -/
+private lemma cgf_dyadic {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {F : Ω → ℝ} {L : ℝ}
+    (hi : ∀ t : ℝ, Integrable (fun x => Real.exp (t * F x)) μ)
+    (half : ∀ t : ℝ, 0 ≤ t → cgf F μ t / 2 ≤ t ^ 2 * L ^ 2 / 8 + cgf F μ (t / 2))
+    {t : ℝ} (ht : 0 < t) :
+    cgf F μ t ≤ t * (∫ x, F x ∂μ) + t ^ 2 * L ^ 2 / 2 := by
+  have hu : integrableExpSet F μ = Set.univ := Set.eq_univ_of_forall hi
+  have hz : (0 : ℝ) ∈ interior (integrableExpSet F μ) := by simp [hu]
+  have hd : HasDerivAt (cgf F μ) (∫ x, F x ∂μ) 0 := by
+    have hc : DifferentiableAt ℝ (cgf F μ) 0 :=
+      (differentiableAt_mgf hz).log (mgf_pos (X := F) (hi 0)).ne'
+    simpa [deriv_cgf_zero hz] using hc.hasDerivAt
+  let u (n : ℕ) := t * (1 / 2 : ℝ) ^ n
+  have up (n) : 0 < u n := by unfold u; positivity
+  have ul : Tendsto u atTop (𝓝 0) := by
+    simpa [u] using (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).const_mul t
+  have un : Tendsto u atTop (𝓝[≠] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨ul, Eventually.of_forall fun n => (up n).ne'⟩
+  have sl := (hasDerivAt_iff_tendsto_slope_zero.mp hd).comp un
+  simp only [Function.comp_def, zero_add, cgf_zero, sub_zero, smul_eq_mul] at sl
+  have lim := sl.sub ((ul.mul_const (L ^ 2)).div_const 2)
+  simp only [zero_mul, zero_div, sub_zero] at lim
+  have hb : t⁻¹ * cgf F μ t - t * L ^ 2 / 2 ≤ ∫ x, F x ∂μ := by
+    apply ge_of_tendsto lim
+    refine Eventually.of_forall fun n => ?_
+    induction n with
+    | zero => simp [u]
+    | succ n ih =>
+      apply ih.trans
+      rw [show u (n+1) = u n / 2 by simp [u, pow_succ]; ring]
+      have h := half (u n) (up n).le
+      have := up n
+      field_simp
+      linarith
+  field_simp at hb
+  linarith
+
+/-- Sharp one-sided Gaussian concentration for every finite coordinate type. -/
+theorem borellTIS_unconditional : BorellTIS := by
+  classical
+  constructor
+  intro ι _ F L s hL hs lip
+  let μ := stdGaussianMeasure ι
+  let e := Fintype.equivFin ι
+  let P := fun x : Fin (Fintype.card ι) → ℝ => x ∘ e
+  have pm : Measurable P := measurable_pi_iff.mpr fun i => measurable_pi_apply (e i)
+  have map : Measure.map P (stdGaussianMeasure (Fin (Fintype.card ι))) = μ :=
+    map_precomp_stdGaussian e.injective
+  have lip' (x y) : |(F ∘ P) x - (F ∘ P) y| ≤ L * Real.sqrt (∑ i, (x i - y i) ^ 2) := by
+    have hh := lip (P x) (P y)
+    rw [Fintype.sum_equiv e (fun i => (P x i - P y i) ^ 2) (fun j => (x j - y j) ^ 2) (fun i => rfl)] at hh
+    exact hh
+  have eq (t : ℝ) : cgf F μ t = cgf (F ∘ P) (stdGaussianMeasure (Fin (Fintype.card ι))) t := by
+    have fc := gaussianLip_cont lip
+    unfold cgf mgf
+    rw [← map, integral_map pm.aemeasurable (by fun_prop)]
+    rfl
+  have half (t : ℝ) (ht : 0 ≤ t) :
+      cgf F μ t / 2 ≤ t ^ 2 * L ^ 2 / 8 + cgf F μ (t / 2) := by
+    rw [eq, eq]
+    exact cgf_half hL lip' ht
+  let t := s / L ^ 2
+  have ht : 0 ≤ t := by unfold t; positivity
+  have hb : cgf F μ t ≤ t * (∫ x, F x ∂μ) + t ^ 2 * L ^ 2 / 2 := by
+    rcases ht.eq_or_lt with h | h
+    · simp [← h]
+    exact cgf_dyadic (gaussianLip_exp hL lip) half h
+  change μ.real _ ≤ _
+  simp only [ge_iff_le, le_sub_iff_add_le]
+  refine (measure_ge_le_exp_mul_mgf (X := F) _ ht (gaussianLip_exp hL lip t)).trans ?_
+  have hp := mgf_pos (X := F) (gaussianLip_exp hL lip t)
+  rw [← Real.exp_log hp, ← Real.exp_add, Real.exp_le_exp]
+  change -t * (s + ∫ x, F x ∂μ) + cgf F μ t ≤ _
+  calc
+    _ ≤ -t * (s + ∫ x, F x ∂μ) + (t * (∫ x, F x ∂μ) + t ^ 2 * L ^ 2 / 2) :=
+      add_le_add_right hb _
+    _ = _ := by unfold t; field_simp; ring
+
+end GaussianConcentration
+
+section HyperplaneRounding
+
+open Real
+open scoped Topology
+open Filter
+
+private noncomputable def proj {N : Type} [Fintype N] (u g : N → ℝ) :=
+  ∑ i, u i * g i
+
+private lemma proj_cont {N : Type} [Fintype N] (u : N → ℝ) : Continuous (proj u) := by
+  unfold proj
+  fun_prop
+
+private lemma proj_char {N : Type} [Fintype N] (u : N → ℝ) :
+    (∫ g, Complex.exp (↑(proj u g) * Complex.I) ∂stdGaussianMeasure N) =
+      Complex.exp (-(↑(∑ i, u i ^ 2) : ℂ) / 2) := by
+  unfold proj stdGaussianMeasure
+  simp only [Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_mul, Complex.exp_sum]
+  rw [integral_fintype_prod_eq_prod (fun i (x : ℝ) => Complex.exp (↑(u i) * ↑x * Complex.I))]
+  simp_rw [← charFun_apply_real, charFun_gaussianReal]
+  simp [← Complex.exp_sum, ← Finset.sum_div, neg_div]
+
+private lemma proj_pair_char {N : Type} [Fintype N] {u v : N → ℝ}
+    (hu : ∑ i, u i ^ 2 = 1) (hv : ∑ i, v i ^ 2 = 1) (L : StrongDual ℝ (ℝ × ℝ)) :
+    charFunDual ((stdGaussianMeasure N).map (fun g => (proj u g, proj v g))) L =
+      Complex.exp (-Complex.ofReal ((L (1,0)) ^ 2 + (L (0,1)) ^ 2 +
+        2 * L (1,0) * L (0,1) * proj u v) / 2) := by
+  let a := L (1,0)
+  let b := L (0,1)
+  let w := fun i => a * u i + b * v i
+  have hw (g) : L (proj u g, proj v g) = proj w g := by
+    rw [show (proj u g, proj v g) = proj u g • ((1,0) : ℝ × ℝ) +
+      proj v g • ((0,1) : ℝ × ℝ) by simp, map_add, map_smul, map_smul]
+    simp only [proj, w, a, b, smul_eq_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have hw2 : ∑ i, w i ^ 2 = a ^ 2 + b ^ 2 + 2 * a * b * proj u v := by
+    calc
+      _ = a ^ 2 * (∑ i, u i ^ 2) + b ^ 2 * (∑ i, v i ^ 2) + 2 * a * b * proj u v := by
+        simp only [proj, Finset.mul_sum, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro i _
+        unfold w
+        ring
+      _ = _ := by rw [hu, hv, mul_one, mul_one]
+  rw [charFunDual_apply, integral_map ((proj_cont u).prodMk (proj_cont v)).aemeasurable
+    (by fun_prop)]
+  simp_rw [hw]
+  rw [proj_char, hw2]
+
+private noncomputable def side (x : ℝ) : ℝ := if 0 ≤ x then 1 else -1
+
+private lemma side_meas : Measurable side :=
+  Measurable.ite (measurableSet_le measurable_const measurable_id) measurable_const measurable_const
+
+private lemma side_abs (x : ℝ) : |side x| = 1 := by unfold side; split <;> norm_num
+
+private lemma side_int {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {a b : Ω → ℝ} (ha : Measurable a) (hb : Measurable b) :
+    Integrable (fun x => side (a x) * side (b x)) μ := by
+  apply (integrable_const (1 : ℝ)).mono'
+    (((side_meas.comp ha).mul (side_meas.comp hb)).aestronglyMeasurable)
+  exact Eventually.of_forall fun x => by simp [Real.norm_eq_abs, side_abs]
+
+private noncomputable def corr {N : Type} [Fintype N] (u v : N → ℝ) :=
+  ∫ g, side (proj u g) * side (proj v g) ∂stdGaussianMeasure N
+
+private lemma corr_eq {N M : Type} [Fintype N] [Fintype M] {u v : N → ℝ} {a b : M → ℝ}
+    (hu : ∑ i, u i ^ 2 = 1) (hv : ∑ i, v i ^ 2 = 1)
+    (ha : ∑ i, a i ^ 2 = 1) (hb : ∑ i, b i ^ 2 = 1)
+    (h : proj u v = proj a b) : corr u v = corr a b := by
+  have he : (stdGaussianMeasure N).map (fun g => (proj u g, proj v g)) =
+      (stdGaussianMeasure M).map (fun g => (proj a g, proj b g)) := by
+    refine Measure.ext_of_charFunDual (funext fun L => ?_)
+    rw [proj_pair_char hu hv, proj_pair_char ha hb, h]
+  let f := fun p : ℝ × ℝ => side p.1 * side p.2
+  have fm : Measurable f := (side_meas.comp measurable_fst).mul (side_meas.comp measurable_snd)
+  have he' := congrArg (fun μ => ∫ p, f p ∂μ) he
+  rw [integral_map ((proj_cont u).prodMk (proj_cont v)).aemeasurable fm.aestronglyMeasurable,
+    integral_map ((proj_cont a).prodMk (proj_cont b)).aemeasurable fm.aestronglyMeasurable] at he'
+  exact he'
+
+private noncomputable def axis : Fin 2 → ℝ := ![1, 0]
+private noncomputable def ray (t : ℝ) : Fin 2 → ℝ := ![cos t, sin t]
+private noncomputable def angleCorr (t : ℝ) := corr axis (ray t)
+
+private lemma axis_unit : ∑ i, axis i ^ 2 = 1 := by simp [axis, Fin.sum_univ_two]
+private lemma ray_unit (t : ℝ) : ∑ i, ray t i ^ 2 = 1 := by
+  simp [ray, Fin.sum_univ_two]
+
+private lemma axis_ray (t : ℝ) : proj axis (ray t) = cos t := by
+  simp [proj, axis, ray, Fin.sum_univ_two]
+
+private lemma angleCorr_supp (t : ℝ) : angleCorr (π - t) = -angleCorr t := by
+  have he : angleCorr (π - t) = corr (-axis) (ray t) := by
+    refine corr_eq axis_unit (ray_unit _) (by simpa using axis_unit) (ray_unit _) ?_
+    rw [axis_ray, cos_pi_sub]
+    simp [proj, axis, ray, Fin.sum_univ_two]
+  rw [he]
+  unfold angleCorr corr
+  rw [← integral_neg]
+  have h : ∀ᵐ g ∂stdGaussianMeasure (Fin 2), g 0 ≠ 0 := by
+    refine (measurePreserving_eval (fun _ : Fin 2 => gaussianReal 0 1) 0).quasiMeasurePreserving.ae
+      (p := fun x => x ≠ 0) ?_
+    let := nullSingletonClass_gaussianReal (μ := 0) (v := 1) one_ne_zero
+    rw [ae_iff]
+    simp
+  apply integral_congr_ae
+  filter_upwards [h] with g hg
+  have ha : side (proj (-axis) g) = -side (proj axis g) := by
+    simp only [proj, Fin.sum_univ_two, Pi.neg_apply, axis, Matrix.cons_val_zero,
+      Matrix.cons_val_one, neg_zero, zero_mul, add_zero, neg_mul, one_mul, side]
+    rcases hg.lt_or_gt with h | h <;> split_ifs <;> norm_num <;> linarith
+  rw [ha, neg_mul]
+
+private lemma side_mid {a b c : ℝ} (h : a + c = b * 2) :
+    side a * side c = side b * side a + side b * side c - 1 := by
+  unfold side
+  split_ifs <;> norm_num <;> linarith
+
+private lemma angleCorr_double {t : ℝ} (ht : 0 ≤ t) (ht' : t < π / 2) :
+    angleCorr (2*t) = 2 * angleCorr t - 1 := by
+  have he : angleCorr (2*t) = corr (ray t) (ray (-t)) := by
+    refine corr_eq axis_unit (ray_unit _) (ray_unit _) (ray_unit _) ?_
+    rw [axis_ray, two_mul, cos_add]
+    simp [proj, ray, Fin.sum_univ_two, sub_eq_add_neg]
+  have he' : corr axis (ray (-t)) = angleCorr t := by
+    refine corr_eq axis_unit (ray_unit _) axis_unit (ray_unit _) ?_
+    rw [axis_ray, axis_ray, cos_neg]
+  have mid (g : Fin 2 → ℝ) :
+      side (proj (ray t) g) * side (proj (ray (-t)) g) =
+      side (proj axis g) * side (proj (ray t) g) +
+      side (proj axis g) * side (proj (ray (-t)) g) - 1 := by
+    have hc := cos_pos_of_mem_Ioo (show t ∈ Set.Ioo (-(π / 2)) (π / 2) from
+      ⟨by linarith [pi_pos], ht'⟩)
+    have hs : side (cos t * proj axis g) = side (proj axis g) := by
+      simp [side, mul_nonneg_iff_of_pos_left hc]
+    rw [← hs]
+    apply side_mid
+    simp [proj, axis, ray, Fin.sum_univ_two]
+    ring
+  have hi (s) := side_int (μ := stdGaussianMeasure (Fin 2))
+    (proj_cont axis).measurable (proj_cont (ray s)).measurable
+  rw [he, two_mul, ← he']
+  unfold corr
+  simp_rw [mid]
+  erw [integral_sub ((hi t).add (hi (-t))) (integrable_const _),
+      integral_add (hi t) (hi (-t)), integral_const, probReal_univ, one_smul]
+  exact congrArg (fun x => x + _ - 1) he'.symm
+
+/-- Reflection and doubling determine the correlation uniquely. Each iteration
+halves the maximum possible error from the linear function of the angle. -/
+private lemma angleCorr_eq {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ π) :
+    angleCorr t = 1 - 2 * t / π := by
+  let err := fun s => angleCorr s - (1 - 2 * s / π)
+  have he (s) : err (π - s) = -err s := by
+    unfold err
+    rw [angleCorr_supp]
+    field_simp
+    ring
+  have bound (n : ℕ) (s : ℝ) (hs : 0 ≤ s) (hs' : s ≤ π) :
+      |err s| ≤ 2 * (1 / 2 : ℝ) ^ n := by
+    induction n generalizing s with
+    | zero =>
+      have hc : |angleCorr s| ≤ 1 := by
+        unfold angleCorr corr
+        rw [← Real.norm_eq_abs]
+        refine (norm_integral_le_integral_norm _).trans ?_
+        simp [Real.norm_eq_abs, side_abs]
+      have h0 : 0 ≤ 2 * s / π := by positivity
+      have h1 : 2 * s / π ≤ 2 := (div_le_iff₀ pi_pos).mpr (by linarith)
+      unfold err
+      exact abs_le.mpr (by constructor <;> linarith [(abs_le.mp hc).1, (abs_le.mp hc).2])
+    | succ n ih =>
+      have lo (x : ℝ) (hx : 0 ≤ x) (hx' : x ≤ π / 2) :
+          |err x| ≤ 2 * (1 / 2 : ℝ) ^ (n + 1) := by
+        rcases hx'.eq_or_lt with h | h
+        · have hz := he x
+          rw [show π - x = x by linarith] at hz
+          rw [show err x = 0 by linarith, abs_zero]
+          positivity
+        have hd : err (2 * x) = 2 * err x := by
+          unfold err
+          rw [angleCorr_double hx h]
+          ring
+        have hi := ih (2*x) (by linarith) (by linarith)
+        rw [hd, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at hi
+        rw [pow_succ]
+        linarith
+      rcases le_total s (π / 2) with h | h
+      · exact lo s hs h
+      have hh := lo (π - s) (by linarith) (by linarith)
+      rwa [he, abs_neg] at hh
+  have hl := (tendsto_pow_atTop_nhds_zero_of_lt_one
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).const_mul (2 : ℝ)
+  rw [mul_zero] at hl
+  have hz := le_of_tendsto_of_tendsto tendsto_const_nhds hl
+    (Eventually.of_forall fun n => bound n t ht ht')
+  exact sub_eq_zero.mp (abs_nonpos_iff.mp hz)
+
+private lemma corr_sin {N : Type} [Fintype N] {u v : N → ℝ}
+    (hu : ∑ i, u i ^ 2 = 1) (hv : ∑ i, v i ^ 2 = 1)
+    {t : ℝ} (ht : |t| ≤ π / 2) (hp : proj u v = sin t) :
+    corr u v = 2 * t / π := by
+  have he : corr u v = angleCorr (π / 2 - t) := by
+    refine corr_eq hu hv axis_unit (ray_unit _) ?_
+    rw [axis_ray, cos_pi_div_two_sub, hp]
+  rw [he, angleCorr_eq (by linarith [(abs_le.mp ht).2]) (by linarith [(abs_le.mp ht).1])]
+  field_simp
+  ring
+
+private noncomputable def krivineC := log (1 + √2)
+
+private lemma krivineC_bounds : 0.8813 < krivineC ∧ krivineC ≤ π / 2 := by
+  unfold krivineC
+  constructor
+  · rw [← exp_lt_exp, exp_log (by positivity)]
+    have hb := Real.exp_bound' (by norm_num : (0 : ℝ) ≤ 0.8813)
+      (by norm_num) (n := 8) (by decide)
+    norm_num [Finset.sum_range_succ, Nat.factorial] at hb
+    have hh : (1.4142 : ℝ) ≤ √2 := (Real.le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+    linarith
+  · have hh : √2 ≤ (1.5 : ℝ) := Real.sqrt_le_iff.mpr (by norm_num)
+    linarith [Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + √2), Real.pi_gt_three]
+
+private lemma sinh_krivineC : sinh krivineC = 1 := by
+  rw [krivineC, Real.sinh_log (by positivity)]
+  field_simp
+  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+
+private lemma psd_pow_entries {J : Type} (A : Matrix J J ℝ) (ha : A.PosSemidef)
+    (n : ℕ) : (Matrix.of fun i j => A i j ^ (n + 1)).PosSemidef := by
+  induction n with
+  | zero => convert ha using 1; ext; simp
+  | succ n ih =>
+    convert ih.hadamard ha using 1
+    ext i j
+    simp [Matrix.hadamard_apply, pow_succ]
+
+/-- Krivine's transformation at the Gram matrix level. The same-side blocks
+sum to hyperbolic sine and the cross block sums to sine. -/
+private lemma krivine_gram {J N : Type} [Fintype J] [Fintype N]
+    (w : J → N → ℝ) (tag : J → Bool) (hw : ∀ i, ∑ k, w i k ^ 2 = 1) :
+    ∃ B : J → J → ℝ, (∀ i, ∑ k, B i k ^ 2 = 1) ∧
+      ∀ i j, tag i ≠ tag j → proj (B i) (B j) = sin (krivineC * proj (w i) (w j)) := by
+  classical
+  let A := Matrix.of fun i j => krivineC * proj (w i) (w j)
+  have hc : 0 ≤ krivineC := by linarith [krivineC_bounds.1]
+  have ha : A.PosSemidef := by
+    convert (Matrix.posSemidef_self_mul_conjTranspose (Matrix.of w)).smul hc using 1
+    ext i j
+    simp [A, proj, Matrix.mul_apply]
+  let M := Matrix.of fun i j => if tag i = tag j then sinh (A i j) else sin (A i j)
+  let D (n : ℕ) := Matrix.of fun i (_ : Unit) => if tag i then (-1 : ℝ) ^ n else 1
+  let T (n : ℕ) : Matrix J J ℝ := ((↑(2*n+1).factorial : ℝ)⁻¹) •
+    ((D n * (D n)ᴴ) ⊙ (Matrix.of fun i j => A i j ^ (2*n+1)))
+  have tm (n) : (T n).PosSemidef :=
+    ((Matrix.posSemidef_self_mul_conjTranspose (D n)).hadamard
+      (psd_pow_entries A ha (2*n))).smul (by positivity)
+  have hm : M.PosSemidef := by
+    refine PosSemidef.of_hasSum (L := .unconditional ℕ) (f := T) (Matrix.hasSum_iff.mpr fun i j => ?_) tm
+    have hneg (n : ℕ) : (-1 : ℝ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; simp
+    cases hi : tag i <;> cases hj : tag j
+    · simpa [T, M, D, Matrix.hadamard_apply, Matrix.mul_apply, hi, hj, div_eq_mul_inv, mul_comm]
+        using Real.hasSum_sinh (A i j)
+    · simpa [T, M, D, Matrix.hadamard_apply, Matrix.mul_apply, hi, hj, div_eq_mul_inv,
+        mul_comm, mul_assoc, mul_left_comm] using Real.hasSum_sin (A i j)
+    · simpa [T, M, D, Matrix.hadamard_apply, Matrix.mul_apply, hi, hj, div_eq_mul_inv,
+        mul_comm, mul_assoc, mul_left_comm] using Real.hasSum_sin (A i j)
+    · simpa [T, M, D, Matrix.hadamard_apply, Matrix.mul_apply, hi, hj, hneg, div_eq_mul_inv,
+        mul_comm] using Real.hasSum_sinh (A i j)
+  obtain ⟨B, hB⟩ := posSemidef_gram_factorization hm
+  refine ⟨B, fun i => ?_, fun i j h => ?_⟩
+  · have hh : proj (w i) (w i) = 1 := by simpa [proj, sq] using hw i
+    simpa [M, A, hh, sinh_krivineC, sq] using (hB i i).symm
+  · simpa [M, A, h, proj] using (hB i j).symm
+
+/-- The real Grothendieck bound with Krivine's constant. -/
+theorem grothendieckBound_unconditional : GrothendieckBound := by
+  classical
+  have hc : 0 < krivineC := by linarith [krivineC_bounds.1]
+  let K := π / (2 * krivineC)
+  have hk : 0 ≤ K := by unfold K; positivity
+  have hk' : K < 1.783 := by
+    unfold K
+    rw [div_lt_iff₀ (by positivity)]
+    linarith [krivineC_bounds.1, Real.pi_lt_d4]
+  refine ⟨K, hk, hk', ?_⟩
+  intro I J N _ _ _ A u v hu hv
+  let w := Sum.elim u v
+  let tag : I ⊕ J → Bool := Sum.elim (fun _ => false) (fun _ => true)
+  obtain ⟨B, hB, hcross⟩ := krivine_gram w tag (by rintro (i | j); exact hu i; exact hv j)
+  let a := fun i => B (Sum.inl i)
+  let b := fun j => B (Sum.inr j)
+  have eq (i j) : corr (a i) (b j) = 2 * (krivineC * proj (u i) (v j)) / π := by
+    have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (u i) (v j)
+    rw [hu, hv] at h
+    have hp : |proj (u i) (v j)| ≤ 1 := by unfold proj; rw [abs_le]; constructor <;> nlinarith
+    refine corr_sin (hB _) (hB _) ?_ (hcross (Sum.inl i) (Sum.inr j) (by simp [tag]))
+    rw [abs_mul, abs_of_pos hc]
+    exact (mul_le_of_le_one_right hc.le hp).trans krivineC_bounds.2
+  let μ := stdGaussianMeasure (I ⊕ J)
+  let f := fun i j (g : I ⊕ J → ℝ) => A i j * (side (proj (a i) g) * side (proj (b j) g))
+  have hi (i j) : Integrable (f i j) μ :=
+    (side_int (proj_cont (a i)).measurable (proj_cont (b j)).measurable).const_mul _
+  have hi' (i) : Integrable (fun g => ∑ j, f i j g) μ :=
+    integrable_sum_finset Finset.univ fun j _ => hi i j
+  obtain ⟨g, hg⟩ := exists_integral_le (integrable_sum_finset Finset.univ
+    (fun i _ => hi' i))
+  refine ⟨fun i => decide (0 ≤ proj (a i) g), fun j => decide (0 ≤ proj (b j) g), ?_⟩
+  refine le_trans (b := K * (∫ g, ∑ i, ∑ j, f i j g ∂μ)) (le_of_eq ?_)
+    ((mul_le_mul_of_nonneg_left hg hk).trans (le_of_eq ?_))
+  · rw [integral_sum_finset Finset.univ (fun i _ => hi' i), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [integral_sum_finset Finset.univ (fun j _ => hi i j), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    unfold f
+    rw [integral_const_mul]
+    change A i j * proj (u i) (v j) = K * (A i j * corr (a i) (b j))
+    rw [eq]
+    unfold K
+    field_simp
+  · simp [K, f, side]
+
+end HyperplaneRounding
+
+section GaussianTraceMoments
+
+open scoped Matrix.Norms.L2Operator
+open Filter
+
+private lemma gaussian_ibp_real {f f' : ℝ → ℝ}
+    (hd : ∀ x, HasDerivAt f (f' x) x)
+    (hf : Integrable f (gaussianReal 0 1)) (hf' : Integrable f' (gaussianReal 0 1))
+    (hx : Integrable (fun x => x * f x) (gaussianReal 0 1)) :
+    (∫ x, x * f x ∂gaussianReal 0 1) = ∫ x, f' x ∂gaussianReal 0 1 := by
+  let p := gaussianPDFReal 0 1
+  have hp (x : ℝ) : HasDerivAt p (-x * p x) x := by
+    unfold p gaussianPDFReal
+    simp only [NNReal.coe_one, mul_one, sub_zero]
+    convert (((((hasDerivAt_id' x).pow 2).neg.div_const 2).exp).const_mul
+      (Real.sqrt (2 * Real.pi))⁻¹) using 1; norm_num; ring
+  have hi {u : ℝ → ℝ} (h : Integrable u (gaussianReal 0 1)) :
+      Integrable (fun x => p x * u x) volume ∧
+        (∫ x, p x * u x) = ∫ x, u x ∂gaussianReal 0 1 := by
+    rw [gaussianReal_of_var_ne_zero _ one_ne_zero] at h ⊢
+    have hm := measurable_gaussianPDF 0 1
+    have ht : ∀ᵐ x ∂volume, gaussianPDF 0 1 x < ∞ :=
+      Eventually.of_forall fun x => ENNReal.ofReal_lt_top
+    rw [integrable_withDensity_iff_integrable_smul' hm ht] at h
+    rw [integral_withDensity_eq_integral_toReal_smul hm ht]
+    simpa only [p, toReal_gaussianPDF, smul_eq_mul, and_true] using h
+  have he : (∫ x, p x * f' x - p x * (x * f x)) = 0 := by
+    refine integral_eq_zero_of_hasDerivAt_of_integrable (f := fun x => p x * f x)
+      (fun x => ?_) ((hi hf').1.sub (hi hx).1) (hi hf).1
+    convert (hp x).mul (hd x) using 1
+    ring
+  rw [integral_sub (hi hf').1 (hi hx).1, (hi hf').2, (hi hx).2] at he
+  exact (sub_eq_zero.mp he).symm
+
+variable {ι : Type} [Fintype ι]
+
+private lemma resample_gaussian [DecidableEq ι] (i : ι) :
+    MeasurePreserving (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)
+      ((stdGaussianMeasure ι).prod (gaussianReal 0 1)) (stdGaussianMeasure ι) := by
+  have hm : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) := by
+    refine measurable_pi_iff.mpr fun j => ?_
+    by_cases h : j = i
+    · subst j; simpa using (measurable_snd (α := ι → ℝ) (β := ℝ))
+    · simp only [Function.update_of_ne h]
+      fun_prop
+  refine ⟨hm, Eq.symm (Measure.pi_eq fun s hs => ?_)⟩
+  let t := Function.update s i Set.univ
+  have he : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) ⁻¹' (Set.univ.pi s) =
+      (Set.univ.pi t) ×ˢ s i := by
+    ext ⟨g,x⟩
+    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_prod]
+    refine ⟨fun h => ⟨fun j => ?_, by simpa using h i⟩, fun h j => ?_⟩
+    · by_cases e : j = i
+      · simp [t, e]
+      · simpa [t, e] using h j
+    · by_cases e : j = i
+      · simpa [e] using h.2
+      · simpa [t, e] using h.1 j
+  rw [Measure.map_apply hm (MeasurableSet.univ_pi hs), he, Measure.prod_prod,
+    stdGaussianMeasure, Measure.pi_pi, ← Finset.prod_erase_mul _ _ (Finset.mem_univ i),
+    ← Finset.prod_erase_mul _ (fun j => gaussianReal 0 1 (s j)) (Finset.mem_univ i)]
+  simp only [t, Function.update_self, measure_univ, mul_one]
+  congr 1
+  exact Finset.prod_congr rfl fun j hj => by rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
+
+private lemma gaussian_ibp [DecidableEq ι] (i : ι) {f f' : (ι → ℝ) → ℝ}
+    (hd : ∀ g x, HasDerivAt (fun y => f (Function.update g i y)) (f' (Function.update g i x)) x)
+    (hf : Integrable f (stdGaussianMeasure ι)) (hf' : Integrable f' (stdGaussianMeasure ι))
+    (hx : Integrable (fun g => g i * f g) (stdGaussianMeasure ι)) :
+    (∫ g, g i * f g ∂stdGaussianMeasure ι) = ∫ g, f' g ∂stdGaussianMeasure ι := by
+  have mp := resample_gaussian i
+  have hi := mp.integrable_comp_of_integrable hf
+  have hi' := mp.integrable_comp_of_integrable hf'
+  have hix := mp.integrable_comp_of_integrable hx
+  have eq {u : (ι → ℝ) → ℝ} (hu : Integrable u (stdGaussianMeasure ι)) :
+      (∫ g, u g ∂stdGaussianMeasure ι) =
+        ∫ g, ∫ x, u (Function.update g i x) ∂gaussianReal 0 1 ∂stdGaussianMeasure ι := by
+    have hm := hu.aestronglyMeasurable
+    rw [← mp.map_eq] at hm
+    conv_lhs => rw [← mp.map_eq, integral_map mp.measurable.aemeasurable hm]
+    exact integral_prod _ (mp.integrable_comp_of_integrable hu)
+  rw [eq hx, eq hf']
+  apply integral_congr_ae
+  filter_upwards [hi.prod_right_ae, hi'.prod_right_ae, hix.prod_right_ae] with g h h' hg
+  simp only [Function.comp_apply, Function.update_self] at hg ⊢
+  exact gaussian_ibp_real (hd g) h h' hg
+
+variable {J : Type} [Fintype J] [DecidableEq J]
+
+private noncomputable def seriesMat (B : ι → Matrix J J ℝ) (g : ι → ℝ) :=
+  ∑ i, g i • B i
+
+private noncomputable def trCL (J : Type) [Fintype J] [DecidableEq J] :=
+  (Matrix.traceLinearMap J ℝ ℝ).toContinuousLinearMap
+
+private lemma holder_half {p : ℝ≥0∞} (hp : p ≠ ∞) :
+    ∃ q : ℝ≥0∞, q ≠ ∞ ∧ q.HolderTriple q p := by
+  refine ⟨(p⁻¹ / 2)⁻¹, ?_, ⟨?_⟩⟩
+  · simp [hp]
+  · simp [ENNReal.add_halves]
+
+private lemma coord_lp (i : ι) {p : ℝ≥0∞} (hp : p ≠ ∞) :
+    MemLp (fun g : ι → ℝ => g i) p (stdGaussianMeasure ι) := by
+  rw [← ENNReal.coe_toNNReal hp]
+  exact (memLp_of_mem_interior_integrableExpSet (X := id)
+    (μ := gaussianReal 0 1) (by simp) _).comp_measurePreserving
+      (measurePreserving_eval (fun _ : ι => gaussianReal 0 1) i)
+
+private lemma series_lp (B : ι → Matrix J J ℝ) (n : ℕ) {p : ℝ≥0∞} (hp : p ≠ ∞) :
+    MemLp (fun g => seriesMat B g ^ n) p (stdGaussianMeasure ι) := by
+  induction n generalizing p with
+  | zero => simp only [pow_zero]; exact memLp_const _
+  | succ n ih =>
+    obtain ⟨q,hq,ht⟩ := holder_half hp
+    have h : MemLp (seriesMat B) q (stdGaussianMeasure ι) :=
+      memLp_finsetSum Finset.univ fun i _ =>
+        (coord_lp i hq).smul (memLp_const (p := ∞) (B i))
+    simp only [pow_succ]
+    exact (ih hq).mul h
+
+private noncomputable def trTerm (B : ι → Matrix J J ℝ) (n : ℕ) (i : ι) (g : ι → ℝ) :=
+  Matrix.trace (B i * seriesMat B g ^ n)
+
+private noncomputable def trDiff (B : ι → Matrix J J ℝ) (n : ℕ) (i : ι) (g : ι → ℝ) :=
+  ∑ k ∈ Finset.range (n+1),
+    Matrix.trace (B i * (seriesMat B g ^ (n-k) * B i * seriesMat B g ^ k))
+
+private lemma trTerm_lp (B : ι → Matrix J J ℝ) (n : ℕ) (i : ι)
+    {p : ℝ≥0∞} (hp : p ≠ ∞) :
+    MemLp (trTerm B n i) p (stdGaussianMeasure ι) :=
+  ((memLp_const (p := ∞) (B i)).mul (series_lp B n hp)).continuousLinearMap_comp (trCL J)
+
+private lemma trDiff_int (B : ι → Matrix J J ℝ) (n : ℕ) (i : ι) :
+    Integrable (trDiff B n i) (stdGaussianMeasure ι) := by
+  refine integrable_sum_finset _ fun k _ => ?_
+  have h := (series_lp B (n-k) (by simp : (2 : ℝ≥0∞) ≠ ∞)).mul (r := 2)
+    (memLp_const (p := ∞) (B i))
+  have h' := h.mul (r := 1) (series_lp B k (by simp : (2 : ℝ≥0∞) ≠ ∞))
+  exact (((memLp_const (p := ∞) (B i)).mul (r := 1) h').continuousLinearMap_comp (trCL J)).integrable le_rfl
+
+private lemma trTerm_deriv [DecidableEq ι] (B : ι → Matrix J J ℝ) (n : ℕ) (i : ι)
+    (g : ι → ℝ) (x : ℝ) :
+    HasDerivAt (fun y => trTerm B (n+1) i (Function.update g i y))
+      (trDiff B n i (Function.update g i x)) x := by
+  have hd : HasDerivAt (fun y => seriesMat B (Function.update g i y)) (B i) x := by
+    have he (y : ℝ) : seriesMat B (Function.update g i y) =
+        y • B i + ∑ j ∈ Finset.univ.erase i, g j • B j := by
+      unfold seriesMat
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self]
+      exact congrArg (_ + ·) (Finset.sum_congr rfl fun j hj => by
+        rw [Function.update_of_ne (Finset.mem_erase.mp hj).1])
+    simp_rw [he]
+    simpa using ((hasDerivAt_id' x).smul_const (B i)).add_const
+      (∑ j ∈ Finset.univ.erase i, g j • B j)
+  have h := (trCL J).hasFDerivAt.comp_hasDerivAt x ((hd.pow' (n+1)).const_mul (B i))
+  change HasDerivAt _ (Matrix.trace (B i * ∑ k ∈ Finset.range (n+1),
+    seriesMat B (Function.update g i x) ^ (n-k) * B i *
+      seriesMat B (Function.update g i x) ^ k)) x at h
+  rw [Finset.mul_sum, Matrix.trace_sum] at h
+  exact h
+
+private lemma conj_trace (U : unitary (Matrix J J ℝ)) (X : Matrix J J ℝ) :
+    Matrix.trace (Unitary.conjStarAlgAut ℝ _ U X) = Matrix.trace X := by
+  rw [Unitary.conjStarAlgAut_apply, Matrix.trace_mul_cycle, U.property.1, one_mul]
+
+private lemma conj_norm (U : unitary (Matrix J J ℝ)) (X : Matrix J J ℝ) :
+    ‖Unitary.conjStarAlgAut ℝ _ U X‖ = ‖X‖ := by
+  rw [Unitary.conjStarAlgAut_apply]
+  exact (CStarRing.norm_mul_coe_unitary _ (star U)).trans (CStarRing.norm_coe_unitary_mul U X)
+
+private lemma diagonalize {X : Matrix J J ℝ} (h : X.IsHermitian) :
+    ∃ (U : unitary (Matrix J J ℝ)) (d : J → ℝ),
+      Unitary.conjStarAlgAut ℝ _ U X = Matrix.diagonal d := by
+  refine ⟨star h.eigenvectorUnitary, h.eigenvalues, ?_⟩
+  rw [← Unitary.conjStarAlgAut_symm]
+  apply (Unitary.conjStarAlgAut ℝ _ h.eigenvectorUnitary).symm_apply_eq.mpr
+  simpa using h.spectral_theorem
+
+private lemma cross_power (a b : ℝ) {r s n : ℕ} (hrs : r+s = 2*n) :
+    a ^ r * b ^ s + b ^ r * a ^ s ≤ a ^ (2*n) + b ^ (2*n) := by
+  have hh : 0 ≤ (|a|^r - |b|^r) * (|a|^s - |b|^s) := by
+    rcases le_total |a| |b| with h | h
+    · exact mul_nonneg_of_nonpos_of_nonpos
+        (sub_nonpos.mpr (pow_le_pow_left₀ (abs_nonneg _) h _))
+        (sub_nonpos.mpr (pow_le_pow_left₀ (abs_nonneg _) h _))
+    exact mul_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ (abs_nonneg _) h _))
+      (sub_nonneg.mpr (pow_le_pow_left₀ (abs_nonneg _) h _))
+  have eq (x : ℝ) : |x| ^ r * |x| ^ s = x ^ (2*n) := by
+    rw [← pow_add, hrs, pow_mul, sq_abs, pow_mul]
+  have h1 := le_abs_self (a ^ r * b ^ s)
+  have h2 := le_abs_self (b ^ r * a ^ s)
+  simp only [abs_mul, abs_pow] at h1 h2
+  linarith [eq a, eq b]
+
+private lemma trace_diag_cross (B : Matrix J J ℝ) (d : J → ℝ) (r s : ℕ) :
+    Matrix.trace (B * (Matrix.diagonal d ^ r * B * Matrix.diagonal d ^ s)) =
+      ∑ i, ∑ j, B i j * B j i * (d j ^ r * d i ^ s) := by
+  rw [Matrix.diagonal_pow, Matrix.diagonal_pow, Matrix.trace]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Matrix.diag_apply, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, Pi.pow_apply, Pi.pow_apply]
+  ring
+
+private lemma trace_cross {B X : Matrix J J ℝ} (hb : B.IsHermitian) (hx : X.IsHermitian)
+    {r s n : ℕ} (hrs : r+s = 2*n) :
+    Matrix.trace (B * (X ^ r * B * X ^ s)) ≤ Matrix.trace (B ^ 2 * X ^ (2*n)) := by
+  obtain ⟨U,d,hd⟩ := diagonalize hx
+  let C := Unitary.conjStarAlgAut ℝ _ U B
+  have hc : star C = C := by
+    unfold C
+    rw [← map_star, show star B = B from hb]
+  have hsym (i j) : C j i = C i j := by
+    simpa [Matrix.star_apply] using congrArg (fun M : Matrix J J ℝ => M i j) hc
+  rw [← conj_trace U, ← conj_trace U (B ^ 2 * X ^ (2*n))]
+  simp only [map_mul, map_pow, hd]
+  change Matrix.trace (C * (_ * C * _)) ≤ Matrix.trace (C ^ 2 * _)
+  rw [trace_diag_cross, show C ^ 2 * Matrix.diagonal d ^ (2*n) =
+    C * (Matrix.diagonal d ^ 0 * C * Matrix.diagonal d ^ (2*n)) by simp [sq, Matrix.mul_assoc],
+    trace_diag_cross]
+  let f (i j : J) := C i j * C j i * (d j ^ r * d i ^ s)
+  let g (i j : J) := C i j * C j i * (d j ^ 0 * d i ^ (2*n))
+  have symmSum (w : J → J → ℝ) :
+      2 * (∑ i, ∑ j, w i j) = ∑ i, ∑ j, (w i j + w j i) := by
+    simp only [Finset.sum_add_distrib, two_mul]
+    rw [Finset.sum_comm (f := fun i j => w j i)]
+  apply le_of_mul_le_mul_left _ (by norm_num : (0 : ℝ) < 2)
+  rw [symmSum f, symmSum g]
+  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+  unfold f g
+  rw [hsym i j, pow_zero, pow_zero, one_mul, one_mul, ← mul_add, ← mul_add, add_comm (d i ^ (2*n))]
+  exact mul_le_mul_of_nonneg_left (cross_power _ _ hrs) (mul_self_nonneg _)
+
+private lemma trace_variance (V : Matrix J J ℝ) {X : Matrix J J ℝ} (hx : X.IsHermitian)
+    (n : ℕ) :
+    Matrix.trace (V * X ^ (2*n)) ≤ ‖V‖ * Matrix.trace (X ^ (2*n)) := by
+  obtain ⟨U,d,hd⟩ := diagonalize hx
+  rw [← conj_trace U, ← conj_trace U (X ^ (2*n)), ← conj_norm U V, map_mul, map_pow, hd,
+    Matrix.diagonal_pow, Matrix.trace_diagonal, Finset.mul_sum, Matrix.trace]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [Matrix.diag_apply, Matrix.mul_diagonal, Pi.pow_apply, pow_mul]
+  have hentry := Matrix.norm_apply_le_l2_opNorm (Unitary.conjStarAlgAut ℝ _ U V) i i
+  rw [Real.norm_eq_abs] at hentry
+  exact mul_le_mul_of_nonneg_right ((le_abs_self _).trans hentry) (pow_nonneg (sq_nonneg _) _)
+
+private lemma trDiff_le (B : ι → Matrix J J ℝ) (hb : ∀ i, (B i).IsHermitian)
+    (n : ℕ) (g : ι → ℝ) :
+    (∑ i, trDiff B (2*n) i g) ≤
+      ((2*n : ℕ) + 1 : ℝ) * ‖∑ i, B i ^ 2‖ * Matrix.trace (seriesMat B g ^ (2*n)) := by
+  have hx : (seriesMat B g).IsHermitian := by
+    change star (∑ i, g i • B i) = _
+    simp only [star_sum, star_smul, star_trivial, show ∀ i, star (B i) = B i from hb]
+    rfl
+  calc
+    _ ≤ ∑ i, ∑ _k ∈ Finset.range (2*n+1), Matrix.trace (B i ^ 2 * seriesMat B g ^ (2*n)) := by
+      refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k hk =>
+        trace_cross (hb i) hx (Nat.sub_add_cancel (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
+    _ = ((2*n : ℕ) + 1 : ℝ) * Matrix.trace ((∑ i, B i ^ 2) * seriesMat B g ^ (2*n)) := by
+      rw [Finset.sum_mul, Matrix.trace_sum]
+      simp [Finset.mul_sum]
+    _ ≤ _ := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (trace_variance _ hx n) (by positivity)
+
+private lemma trMoment_int (B : ι → Matrix J J ℝ) (n : ℕ) :
+    Integrable (fun g => Matrix.trace (seriesMat B g ^ n)) (stdGaussianMeasure ι) :=
+  ((series_lp B n ENNReal.one_ne_top).continuousLinearMap_comp (trCL J)).integrable le_rfl
+
+/-- Gaussian integration by parts on each coordinate of the odd matrix power. -/
+private lemma trMoment_step (B : ι → Matrix J J ℝ) (hb : ∀ i, (B i).IsHermitian)
+    (n : ℕ) :
+    (∫ g, Matrix.trace (seriesMat B g ^ (2*(n+1))) ∂stdGaussianMeasure ι) ≤
+      ((2*n : ℕ) + 1 : ℝ) * ‖∑ i, B i ^ 2‖ *
+        ∫ g, Matrix.trace (seriesMat B g ^ (2*n)) ∂stdGaussianMeasure ι := by
+  classical
+  have he (g) : Matrix.trace (seriesMat B g ^ (2*(n+1))) =
+      ∑ i, g i * trTerm B (2*n+1) i g := by
+    rw [show 2*(n+1) = (2*n+1)+1 by omega, pow_succ']
+    unfold trTerm seriesMat
+    rw [Finset.sum_mul, Matrix.trace_sum]
+    exact Finset.sum_congr rfl fun i _ => by rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+  have hi (i : ι) : Integrable (fun g => g i * trTerm B (2*n+1) i g) (stdGaussianMeasure ι) :=
+    ((coord_lp i (by simp : (2 : ℝ≥0∞) ≠ ∞)).mul (r := 1)
+      (trTerm_lp B _ i (by simp : (2 : ℝ≥0∞) ≠ ∞))).integrable le_rfl
+  have eq (i) := gaussian_ibp i (trTerm_deriv B (2*n) i)
+    ((trTerm_lp B _ i ENNReal.one_ne_top).integrable le_rfl) (trDiff_int B _ i) (hi i)
+  simp_rw [he]
+  rw [integral_sum_finset Finset.univ (fun i _ => hi i)]
+  simp_rw [eq]
+  rw [← integral_sum_finset Finset.univ (fun i _ => trDiff_int B (2*n) i),
+    ← integral_const_mul]
+  exact integral_mono (integrable_sum_finset _ fun i _ => trDiff_int B _ i)
+    ((trMoment_int B _).const_mul _) (trDiff_le B hb n)
+
+private lemma trMoment_bound (B : ι → Matrix J J ℝ) (hb : ∀ i, (B i).IsHermitian)
+    (n : ℕ) :
+    (∫ g, Matrix.trace (seriesMat B g ^ (2*n)) ∂stdGaussianMeasure ι) ≤
+      Fintype.card J * ((2*n).factorial : ℝ) * (‖∑ i, B i ^ 2‖ / 2) ^ n / n.factorial := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    refine (trMoment_step B hb n).trans ((mul_le_mul_of_nonneg_left ih (by positivity)).trans ?_)
+    apply le_of_eq
+    rw [show 2*(n+1) = (2*n+1)+1 by omega, Nat.factorial_succ (2*n+1),
+      Nat.factorial_succ (2*n), Nat.factorial_succ n, pow_succ]
+    push_cast
+    field_simp
+    ring
+
+private lemma psd_pow_trace {X : Matrix J J ℝ} (hx : X.PosSemidef) (n : ℕ) (hn : n ≠ 0) :
+    ‖X‖ ^ n ≤ Matrix.trace (X ^ n) := by
+  let U := hx.isHermitian.eigenvectorUnitary
+  let d := hx.isHermitian.eigenvalues
+  have he : X = Unitary.conjStarAlgAut ℝ _ U (Matrix.diagonal d) := by
+    simpa [U,d] using hx.isHermitian.spectral_theorem
+  have hd : ∀ i, 0 ≤ d i := hx.eigenvalues_nonneg
+  rw [he, ← map_pow, conj_norm, conj_trace, Matrix.diagonal_pow, Matrix.trace_diagonal]
+  have hs : 0 ≤ ∑ i, d i ^ n := Finset.sum_nonneg fun i _ => pow_nonneg (hd i) _
+  let C := (∑ i, d i ^ n) ^ (1 / (n : ℝ))
+  have cp : 0 ≤ C := by unfold C; positivity
+  have ce : C ^ n = ∑ i, d i ^ n := by
+    unfold C
+    rw [← Real.rpow_mul_natCast hs, one_div, inv_mul_cancel₀ (by positivity),
+      Real.rpow_one]
+  change ‖Matrix.diagonal d‖ ^ n ≤ ∑ i, d i ^ n
+  rw [← ce]
+  refine pow_le_pow_left₀ (norm_nonneg _) (l2_opNorm_diagonal_le _ cp
+    (fun i j h => Matrix.diagonal_apply_ne _ h) fun i => ?_) _
+  rw [Matrix.diagonal_apply_eq]
+  refine ⟨hd i, le_of_pow_le_pow_left₀ hn cp ?_⟩
+  rw [ce]
+  exact Finset.single_le_sum (fun j _ => pow_nonneg (hd j) n) (Finset.mem_univ i)
+
+variable {K : Type} [Fintype K] [DecidableEq K]
+
+private noncomputable def dilation (X : Matrix J K ℝ) : Matrix (J ⊕ K) (J ⊕ K) ℝ :=
+  Matrix.fromBlocks 0 X Xᵀ 0
+
+omit [Fintype J] [DecidableEq J] [Fintype K] [DecidableEq K] in
+private lemma dilation_sym (X : Matrix J K ℝ) : (dilation X).IsHermitian := by
+  unfold Matrix.IsHermitian dilation
+  rw [Matrix.fromBlocks_conjTranspose]
+  simp [Matrix.conjTranspose_eq_transpose_of_trivial]
+
+private lemma dilation_sq (X : Matrix J K ℝ) : dilation X ^ 2 =
+    Matrix.fromBlocks (X * Xᵀ) 0 0 (Xᵀ * X) := by
+  simp [dilation, sq, Matrix.fromBlocks_multiply]
+
+private lemma dilation_trace (X : Matrix J K ℝ) (n : ℕ) (hn : n ≠ 0) :
+    2 * ‖X‖ ^ (2*n) ≤ Matrix.trace (dilation X ^ (2*n)) := by
+  have hl := psd_pow_trace (Matrix.posSemidef_self_mul_conjTranspose X) n hn
+  have hr := psd_pow_trace (Matrix.posSemidef_conjTranspose_mul_self X) n hn
+  have ht : Xᴴ = Xᵀ := by ext; simp
+  rw [ht, l2_opNorm_mul_transpose] at hl
+  rw [ht, l2_opNorm_transpose_mul] at hr
+  rw [pow_mul, pow_mul, dilation_sq, Matrix.fromBlocks_diagonal_pow, Matrix.trace_fromBlocks,
+    two_mul]
+  exact add_le_add hl hr
+
+private lemma dilation_variance (B : ι → Matrix J K ℝ) :
+    ‖∑ i, dilation (B i) ^ 2‖ = matrixVarianceParam B := by
+  have he : ∑ i, dilation (B i) ^ 2 =
+      Matrix.fromBlocks (∑ i, B i * (B i)ᵀ) 0 0 (∑ i, (B i)ᵀ * B i) := by
+    ext (i|i) (j|j) <;> simp [Matrix.sum_apply, dilation_sq]
+  rw [he, l2_opNorm_fromBlocks_diag]
+  rfl
+
+omit [Fintype J] [DecidableEq J] [Fintype K] [DecidableEq K] in
+private lemma dilation_series (B : ι → Matrix J K ℝ) (g : ι → ℝ) :
+    seriesMat (fun i => dilation (B i)) g = dilation (∑ i, g i • B i) := by
+  ext (i|i) (j|j) <;> simp [seriesMat, dilation, Matrix.sum_apply]
+
+private lemma rect_moment (B : ι → Matrix J K ℝ)
+    (hd : 2 ≤ Fintype.card J + Fintype.card K) (n : ℕ) :
+    2 * (∫ g, ‖∑ i, g i • B i‖ ∂stdGaussianMeasure ι) ^ (2*n) ≤
+      ((Fintype.card J : ℝ) + Fintype.card K) * ((2*n).factorial : ℝ) *
+        (matrixVarianceParam B / 2) ^ n / n.factorial := by
+  classical
+  by_cases hn : n = 0
+  · subst n
+    simpa using (show (2 : ℝ) ≤ Fintype.card J + (Fintype.card K : ℝ) by exact_mod_cast hd)
+  let A := fun i => dilation (B i)
+  let f := fun g : ι → ℝ => ‖∑ i, g i • B i‖
+  let R := fun g => Matrix.trace (seriesMat A g ^ (2*n))
+  have hr : Integrable R (stdGaussianMeasure ι) := trMoment_int A _
+  have hpt (g) : 2 * (f g) ^ (2*n) ≤ R g := by
+    unfold R A f
+    rw [dilation_series]
+    exact dilation_trace _ n hn
+  have hi : Integrable f (stdGaussianMeasure ι) :=
+    (integrable_sum_finset_vec Finset.univ fun i _ =>
+      (integrable_coord_stdGaussian i).smul_const (B i)).norm
+  have hi' : Integrable (fun g => (f g) ^ (2*n)) (stdGaussianMeasure ι) := by
+    refine hr.mono' (hi.aestronglyMeasurable.pow _) (Eventually.of_forall fun g => ?_)
+    have hx : 0 ≤ f g := norm_nonneg _
+    rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hx _)]
+    linarith [hpt g, pow_nonneg hx (2*n)]
+  have hj := (convexOn_pow (𝕜 := ℝ) (2*n)).map_integral_le (by fun_prop) isClosed_Ici
+    (Eventually.of_forall fun g => show 0 ≤ f g from norm_nonneg _) hi hi'
+  have ht := trMoment_bound A (fun i => dilation_sym _) n
+  rw [Fintype.card_sum, Nat.cast_add, show ‖∑ i, A i ^ 2‖ = _ from dilation_variance B] at ht
+  refine (mul_le_mul_of_nonneg_left hj (by norm_num : (0 : ℝ) ≤ 2)).trans (le_trans ?_ ht)
+  rw [← integral_const_mul]
+  exact integral_mono (hi'.const_mul _) hr hpt
+
+/-- Summing the even moments controls twice the hyperbolic cosine. This keeps
+the full dimension factor, including when one rectangular index type is empty. -/
+private lemma gaussian_series_scalar {m v d : ℝ} (hd : 0 < d) (hv : 0 ≤ v)
+    (mom : ∀ n : ℕ, 2 * m ^ (2*n) ≤
+      d * ((2*n).factorial : ℝ) * (v / 2) ^ n / n.factorial) :
+    m ≤ Real.sqrt (2 * v * Real.log d) := by
+  rcases hv.eq_or_lt with h | h
+  · subst v
+    have hh := mom 1
+    norm_num at hh ⊢
+    nlinarith
+  let t := m / v
+  have hc : 2 * Real.cosh (t * m) ≤ d * Real.exp (t ^ 2 * (v / 2)) := by
+    rw [Real.exp_eq_exp_ℝ]
+    refine hasSum_le (fun n => ?_) ((Real.hasSum_cosh (t*m)).mul_left 2)
+      ((NormedSpace.expSeries_div_hasSum_exp _).mul_left d)
+    have ht : 0 ≤ t ^ (2*n) := by rw [pow_mul]; exact pow_nonneg (sq_nonneg _) _
+    calc
+      _ = t ^ (2*n) / ((2*n).factorial : ℝ) * (2 * m ^ (2*n)) := by
+        rw [mul_pow]; ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left (mom n)
+        (div_nonneg ht (by positivity : (0 : ℝ) ≤ (2*n).factorial))).trans (le_of_eq (by
+          rw [mul_pow, ← pow_mul]
+          field_simp))
+  rw [Real.cosh_eq] at hc
+  have he : Real.exp (t*m) ≤ Real.exp (Real.log d + t ^ 2 * (v / 2)) := by
+    rw [Real.exp_add, Real.exp_log hd]
+    linarith [Real.exp_pos (-(t*m))]
+  rw [Real.exp_le_exp] at he
+  unfold t at he
+  field_simp at he
+  exact Real.le_sqrt_of_sq_le (by linarith)
+
+/-- Rectangular matrix Gaussian series with the exact logarithmic dimension term. -/
+theorem troppMGS_unconditional : TroppMGS := by
+  constructor
+  intro ι J K _ _ _ _ _ hd B
+  have hd' : (2 : ℝ) ≤ Fintype.card J + (Fintype.card K : ℝ) := by exact_mod_cast hd
+  exact gaussian_series_scalar (by linarith : 0 < (Fintype.card J : ℝ) + Fintype.card K)
+    (by unfold matrixVarianceParam; positivity) (rect_moment B hd)
+
+end GaussianTraceMoments
+
+/-! ### Unconditional statistical guarantees -/
+
+/-- Uniform weighted SoS width for all odd degrees. -/
+theorem theorem1_unconditional {d r : ℕ} (hd : 2 ≤ d) (hr : 1 ≤ r)
+    {W : ScopeSet d (2 * r + 1) → ℝ} (hW : IsProbDist W) :
+    ∫ g : ScopeSet d (2 * r + 1) → ℝ, sosWidth W g
+        ∂(stdGaussianMeasure (ScopeSet d (2 * r + 1))) ≤
+      14 * (d : ℝ) ^ ((1 : ℝ) / 4) *
+        Real.sqrt ((hCard d r : ℝ) * Real.log (2 * (hCard d r : ℝ))) :=
+  theorem1_uniform_weighted_sos_width hd hr hW
+    grothendieckBound_unconditional troppMGS_unconditional
+
+/-- Soundness and semi-random refutation for odd XOR. -/
+theorem corollary1_semirandom_odd_k_xor_unconditional {d r m : ℕ} (hd : 2 ≤ d) (hr : 1 ≤ r) (hm : 1 ≤ m)
+    (e : Fin m → ScopeSet d (2 * r + 1))
+    {ε δ_fail : ℝ} (hε : 0 < ε) (hδ0 : 0 < δ_fail) (hδ1 : δ_fail < 1)
+    (hm_ge :
+      (196 * Real.pi * Real.sqrt (d : ℝ) * (hCard d r : ℝ) * Real.log (2 * (hCard d r : ℝ)) +
+        4 * Real.log (1 / δ_fail)) / ε ^ 2 ≤ (m : ℝ)) :
+    (∀ ξ, xorVal e ξ ≤ xorAlg e ξ) ∧
+    1 - δ_fail ≤ (rademacherMeasure m).real { ξ | xorAlg e ξ ≤ 1 / 2 + ε / 2 } ∧
+    ∀ algHat : (Fin m → Bool) → ℝ,
+      (∀ ξ, xorAlg e ξ ≤ algHat ξ ∧ algHat ξ ≤ xorAlg e ξ + ε / 2) →
+      (∀ ξ, xorVal e ξ ≤ algHat ξ) ∧
+      1 - δ_fail ≤ (rademacherMeasure m).real { ξ | algHat ξ ≤ 1 / 2 + ε } :=
+  corollary1_semirandom_odd_k_xor hd hr hm e hε hδ0 hδ1 hm_ge
+    grothendieckBound_unconditional troppMGS_unconditional
+
+/-- Privacy and simultaneous accuracy for odd-degree marginals. -/
+theorem theorem2_odd_k_marginals_unconditional {d r n : ℕ} (hd : 2 ≤ d) (hr : 1 ≤ r) (hn : 1 ≤ n)
+    {ε δ α β : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hδ0 : 0 < δ) (hδ1 : δ < 1 / 2)
+    (hα0 : 0 < α) (hα1 : α ≤ 1) (hβ0 : 0 < β) (hβ1 : β < 1 / 2) :
+    let k := 2 * r + 1
+    DPTheory.ApproxDP (boostingMech d r n hd hr ε δ α β hα0) DPTheory.HammingAdj ε δ ∧
+    ((3 * 10 ^ 7 * Real.sqrt (Real.log (1 / δ)) / (ε * α ^ 2)) *
+        (((k : ℝ) ^ ((3 : ℝ) / 2) * (d : ℝ) ^ ((1 : ℝ) / 4) *
+            Real.sqrt ((hCard d r : ℝ) * Real.log (2 * (hCard d r : ℝ))) *
+            (Real.log (2 * (d : ℝ))) ^ ((3 : ℝ) / 2)) +
+          (α * (k : ℝ) ^ ((3 : ℝ) / 2) * (Real.log (2 * (d : ℝ))) ^ ((3 : ℝ) / 2) +
+            Real.sqrt ((k : ℝ) * Real.log (2 * (d : ℝ)))) *
+            Real.sqrt (Real.log (96 * (k : ℝ) * Real.log (2 * (d : ℝ)) / β))) ≤ (n : ℝ) →
+      ∀ D : Fin n → (Fin d → Bool),
+        1 - β ≤
+          (boostingMech d r n hd hr ε δ α β hα0 D).real
+            { Tbar |
+              (∀ U : ScopeSet d k, |Tbar U - empiricalParity D U| ≤ α) ∧
+              (∀ (S_q : Finset (Fin d)) (hS_q : S_q.card ≤ k) (b : Fin d → Bool),
+                |fourierMarginal Tbar S_q hS_q b - marginalQuery D S_q b| ≤ α) }) :=
+  theorem2_odd_k_marginals hd hr hn hε0 hε1 hδ0 hδ1 hα0 hα1 hβ0 hβ1
+    grothendieckBound_unconditional troppMGS_unconditional borellTIS_unconditional
+
+/-- Privacy and simultaneous accuracy for three-way marginals. -/
+theorem theorem2_vadhan_7_9_unconditional {d n : ℕ} (hd : 2 ≤ d) (hn : 1 ≤ n)
+    {ε δ α β : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hδ0 : 0 < δ) (hδ1 : δ < 1 / 2)
+    (hα0 : 0 < α) (hα1 : α ≤ 1) (hβ0 : 0 < β) (hβ1 : β < 1 / 2) :
+    DPTheory.ApproxDP (boostingMech d 1 n hd le_rfl ε δ α β hα0) DPTheory.HammingAdj ε δ ∧
+    ((2 * 10 ^ 8 * Real.sqrt (Real.log (1 / δ)) / (ε * α ^ 2)) *
+        ((d : ℝ) ^ ((3 : ℝ) / 4) * (Real.log (2 * (d : ℝ))) ^ 2 +
+          (α * (Real.log (2 * (d : ℝ))) ^ ((3 : ℝ) / 2) + Real.sqrt (Real.log (2 * (d : ℝ)))) *
+            Real.sqrt (Real.log (288 * Real.log (2 * (d : ℝ)) / β))) ≤ (n : ℝ) →
+      ∀ D : Fin n → (Fin d → Bool),
+        1 - β ≤
+          (boostingMech d 1 n hd le_rfl ε δ α β hα0 D).real
+            { Tbar |
+              (∀ U : ScopeSet d 3, |Tbar U - empiricalParity D U| ≤ α) ∧
+              (∀ (S_q : Finset (Fin d)) (hS_q : S_q.card ≤ 3) (b : Fin d → Bool),
+                |fourierMarginal Tbar S_q hS_q b - marginalQuery D S_q b| ≤ α) }) :=
+  theorem2_vadhan_7_9 hd hn hε0 hε1 hδ0 hδ1 hα0 hα1 hβ0 hβ1
+    grothendieckBound_unconditional troppMGS_unconditional borellTIS_unconditional
+
+/-- A sublinear sample schedule for the idealized private mechanism. -/
+theorem theorem2_vadhan_7_9_sublinear_o_d_unconditional :
+    let δ : ℕ → ℝ := fun d => Real.exp (-(Real.log (d : ℝ)) ^ 2)
+    let α : ℕ → ℝ := fun d => (d : ℝ) ^ (-(1 : ℝ) / 10)
+    let β : ℕ → ℝ := fun d => 1 / ((d : ℝ) ^ 2)
+    ∃ n : ℕ → ℕ,
+      (∀ (d : ℕ) (hd : 3 ≤ d),
+        1 ≤ n d ∧
+        let hα0 : 0 < α d := Real.rpow_pos_of_pos (by exact_mod_cast (by omega : 0 < d)) _
+        DPTheory.ApproxDP (boostingMech d 1 (n d) (by omega) le_rfl 1 (δ d) (α d) (β d) hα0)
+          DPTheory.HammingAdj 1 (δ d) ∧
+        ∀ D : Fin (n d) → (Fin d → Bool),
+          1 - β d ≤
+            (boostingMech d 1 (n d) (by omega) le_rfl 1 (δ d) (α d) (β d) hα0 D).real
+              { Tbar |
+                (∀ U : ScopeSet d 3, |Tbar U - empiricalParity D U| ≤ α d) ∧
+                (∀ (S_q : Finset (Fin d)) (hS_q : S_q.card ≤ 3) (b : Fin d → Bool),
+                  |fourierMarginal Tbar S_q hS_q b - marginalQuery D S_q b| ≤ α d) }) ∧
+      Filter.Tendsto (fun d : ℕ => (n d : ℝ) / (d : ℝ)) Filter.atTop (nhds 0) :=
+  theorem2_vadhan_7_9_sublinear_o_d
+    grothendieckBound_unconditional troppMGS_unconditional borellTIS_unconditional
+
+/-- The full three-way scope witnesses width, XOR refutation and private accuracy. -/
+theorem witness_theorem1_k3_d3_nontrivial_unconditional :
+    let U : ScopeSet 3 3 := ⟨Finset.univ, by simp⟩
+    let W : ScopeSet 3 3 → ℝ := fun V => if V = U then 1 else 0
+    let e : Fin 2000000 → ScopeSet 3 3 := fun _ => U
+    let n : ℕ := 10 ^ 14
+    let D₀ : Fin n → (Fin 3 → Bool) := fun _ _ => true
+    let α : ℝ := 1 / 4
+    let accurate := fun (D : Fin n → (Fin 3 → Bool)) (Y : ScopeSet 3 3 → ℝ) =>
+      ∀ V, |Y V - empiricalParity D V| ≤ α
+    let M := boostingMech 3 1 n (by decide) le_rfl 1 (1 / 4) α (1 / 4) (by norm_num [α])
+    U.val.card = 3 ∧ IsProbDist W ∧ InKSoS 3 3 2 (empiricalParity D₀) ∧
+    (∫ g : ScopeSet 3 3 → ℝ, sosWidth (d := 3) (r := 1) W g
+        ∂(stdGaussianMeasure (ScopeSet 3 3))) ≤
+      20 * (3 : ℝ) ^ ((3 : ℝ) / 4) * Real.sqrt (Real.log (2 * 3)) ∧
+    (∀ ξ, xorVal (d := 3) (r := 1) e ξ ≤ xorAlg (d := 3) (r := 1) e ξ) ∧
+    1 - (1 / 4 : ℝ) ≤ (rademacherMeasure 2000000).real
+      { ξ | xorAlg (d := 3) (r := 1) e ξ ≤ 1 / 2 + α / 2 } ∧
+    α < 1 / 2 ∧ |(0 : ℝ) - empiricalParity D₀ U| = 1 ∧
+    α < |(0 : ℝ) - empiricalParity D₀ U| ∧ ¬ accurate D₀ 0 ∧
+    DPTheory.ProbApproxDP M DPTheory.HammingAdj 1 (1 / 4) ∧
+    ∀ D, 1 - (1 / 4 : ℝ) ≤ (M D).real
+      { Y | accurate D Y ∧ ∀ (S : Finset (Fin 3)) (hS : S.card ≤ 3) (b : Fin 3 → Bool),
+          |fourierMarginal Y S hS b - marginalQuery D S b| ≤ α } :=
+  witness_theorem1_k3_d3_nontrivial
+    grothendieckBound_unconditional troppMGS_unconditional borellTIS_unconditional
+
 end DPTheory.Paper01
 
 /-! ### Section 7: Selected Axiom Prints & Exhaustive Automated Allowlist Gate -/
 
+#print axioms DPTheory.Paper01.grothendieckBound_unconditional
+#print axioms DPTheory.Paper01.borellTIS_unconditional
+#print axioms DPTheory.Paper01.theorem1_unconditional
+#print axioms DPTheory.Paper01.corollary1_semirandom_odd_k_xor_unconditional
+#print axioms DPTheory.Paper01.theorem2_odd_k_marginals_unconditional
+#print axioms DPTheory.Paper01.theorem2_vadhan_7_9_unconditional
+#print axioms DPTheory.Paper01.theorem2_vadhan_7_9_sublinear_o_d_unconditional
+#print axioms DPTheory.Paper01.witness_theorem1_k3_d3_nontrivial_unconditional
+#print axioms DPTheory.Paper01.troppMGS_unconditional
 #print axioms DPTheory.Paper01.gaussian_max_bound
 #print axioms DPTheory.Paper01.encodeScope_injective
 #print axioms DPTheory.Paper01.peelAB_expectation_bound

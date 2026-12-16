@@ -101,7 +101,7 @@ We resolve this problem affirmatively for $(\eps,\delta)$-DP with fixed regulari
   \]
   even when the hard input family has condition number only $16C$. In the same framework, relative spectral covariance estimation to accuracy $\alpha \le 1/16$ requires $\Omega(d/\alpha^2 + d^{3/2}/(\alpha\eps))$ samples for $\delta \le \eps/\sqrt{d}$.
   \item \textbf{Pure-DP range obstruction (Proposition~\ref{prop:range}).} No finite pure-DP sample bound can be uniform over arbitrary design scales or condition numbers: even for Gaussian logistic regression with standard normal logits, achieving prediction error $\le 1/4$ uniformly over designs of condition number $\kappa$ requires $n\eps \ge (d-1)\log(\sqrt{\kappa}/4) + \log(3/4)$ under pure DP, and $n \ge \eps^{-1}\log(1 + 3(e^\eps-1)/(4\delta))$ under approximate DP.
-  \item \textbf{Machine-checked Lean~4 formalization (Section~\ref{sec:lean}).} We formalize the core privacy, equivariance, deterministic-event utility, and non-circular preconditioning lower bounds in Lean~4 (\texttt{NonlinearGLM.lean}, 9{,}196 lines, 561 kernel-checked declarations, zero \texttt{sorry}s, zero extra axioms).
+  \item \textbf{Machine-checked Lean~4 formalization (Section~\ref{sec:lean}).} We formalize the core privacy, equivariance, deterministic-event utility, and non-circular preconditioning lower bounds in Lean~4 (\texttt{NonlinearGLM.lean}, 12{,}619 lines, 561 kernel-checked declarations, zero \texttt{sorry}s, zero extra axioms).
 \end{itemize}
 
 \paragraph{Comparison with prior work.}
