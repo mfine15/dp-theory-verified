@@ -119,7 +119,7 @@
 \newcommand{\Enc}{\mathsf{Enc}}
 \newcommand{\Dec}{\mathsf{Dec}}
 
-\title{\bfseries Exact Polynomial-Round Computational $f$-DP Composition\\via Test-Local Bathtub Simulation}
+\title{\bfseries Polynomial-Round Computational $f$-DP Composition\\with Negligible Slack via Test-Local Bathtub Simulation}
 \author{}
 \date{}
 
@@ -129,11 +129,11 @@
 \begin{abstract}
 In information-theoretic differential privacy, $f$-DP reduces $k$-round adaptive composition to the exact tensor product $f_1 \otimes \cdots \otimes f_k$, yielding the tight Gaussian law $G_\mu^{\otimes k} = G_{\sqrt{k}\mu}$. Against non-uniform probabilistic polynomial-time (PPT) distinguishers in the $\mathrm{IND}\text{-}\mathrm{CDP}$ model, adaptive composition has long faced two walls: standard hybrid arguments degrade linearly with an $e^{\sum_j \eps_j}\negl(\kappa)$ slack blowup (capping $\eps = O(\log \kappa)$), while naive round-by-round Monte Carlo simulation nests estimators across rounds and blows up circuit size exponentially as $O(M^k)$ (capping $k = O(1)$).
 
-We present a short, self-contained proof of exact $k = \poly(\kappa)$-round adaptive tensor composition directly from $\mathrm{IND}\text{-}\mathrm{CDP}$ across the entire $\eps, \mu = \poly(\kappa)$ regime, without assuming global simulation-based privacy ($\mathrm{SIM}\text{-}\mathrm{CDP}$). The theorem holds specifically against \emph{non-uniform} PPT distinguishers and requires a common negligible per-round privacy slack $\nu_C(\kappa)$ holding uniformly over all rounds $j \in [k]$ and all arbitrary histories $y_{<j}$ (including unreachable histories), together with PPT samplability of the suffix mechanisms $\calM_2, \dots, \calM_k$.
+We prove $k = \poly(\kappa)$-round adaptive tensor composition directly from $\mathrm{IND}\text{-}\mathrm{CDP}$ across the entire $\eps, \mu = \poly(\kappa)$ regime, without assuming global simulation-based privacy ($\mathrm{SIM}\text{-}\mathrm{CDP}$). The composed trade-off is bounded below by the tensor product minus an additive $\negl(\kappa)$ term that may depend on the distinguisher and the neighboring input sequence. The theorem holds against \emph{non-uniform} PPT distinguishers and requires polynomial-length transcripts, a polynomial log-inverse modulus of continuity for the trade-off family, and a common negligible per-round privacy slack $\nu_C(\kappa)$ holding uniformly over all rounds $j \in [k]$ and all arbitrary histories $y_{<j}$ (including unreachable histories), together with PPT samplability of the suffix mechanisms $\calM_2, \dots, \calM_k$.
 
 The entire argument fits into three transparent lemmas: an explicit \emph{Test-Local Bathtub} distribution satisfying an exact layer-cake gap identity, a \emph{horizontal-shift Hoeffding transfer} that places only an exponentially small tail inside the modulus of continuity $\omega_f$, and a ten-line \emph{backward canonical-pair pullback}. Together they assemble into a flat left-to-right hybrid with zero circuit nesting.
 
-We conclude by proving that PPT samplability of $\calM_2, \dots, \calM_k$ is strictly necessary even at $k = 2$ (via a fresh-$\KeyGen$ public-key encryption counterexample) and isolating uniform PPT tensor composition as a sharp open problem. The Appendix collects tightened constants, reduction edge cases, general $\pi$-scheduled composition, coupled $p$-masking amplification, and numerical verification.
+A fresh-$\KeyGen$ public-key encryption counterexample shows that dropping suffix samplability can invalidate the guarantee even at $k=2$. Tensor composition for uniform PPT distinguishers remains open. The Appendix collects tightened constants, reduction edge cases, general $\pi$-scheduled composition, coupled $p$-masking amplification, and numerical verification.
 \end{abstract}
 
 % ============================================================================

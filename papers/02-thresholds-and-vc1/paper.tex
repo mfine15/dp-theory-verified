@@ -16,7 +16,7 @@
   urlcolor=NavyBlue,
   bookmarksnumbered=true,
   pdfauthor={},
-  pdftitle={Exact Theta(log* N log log* N) Sample Complexity for Private Interior Points, Proper Thresholds, and VC-1 Classes}
+  pdftitle={Matching Theta(log* N log log* N) Sample Complexity for Private Interior Points, Proper Thresholds, and VC-1 Classes}
 ]{hyperref}
 
 % Theorem environments
@@ -76,7 +76,7 @@
 \newcommand{\poly}{\mathrm{poly}}
 
 \title{%
-  Exact \texorpdfstring{$\Theta(\log^* N \cdot \log\log^* N)$}{Theta(log* N log log* N)} Sample Complexity\\
+  Matching \texorpdfstring{$\Theta(\log^* N \cdot \log\log^* N)$}{Theta(log* N log log* N)} Sample Complexity\\
   for Private Interior Points, Proper Thresholds, and VC-1 Classes%
 }
 \author{}
@@ -86,11 +86,11 @@
 \maketitle
 
 \begin{abstract}
-We determine the exact asymptotic sample complexity of differentially private interior point release and proper differentially private PAC learning of one-dimensional threshold functions over $[N]$ in the standard inverse-polynomial privacy slack regime. Writing $k = \log_2^* N$, for fixed privacy parameter $0 < \eps \le 1$, accuracy and confidence $0 < \alpha,\beta \le 1/4$, and slack $\delta(n) = c\, n^{-1-\gamma}$ with $0 < c \le 1/100$ and fixed $\gamma > 0$, we prove that
+We establish matching asymptotic sample bounds for differentially private interior point release and proper differentially private PAC learning of one-dimensional threshold functions over $[N]$ in the standard inverse-polynomial privacy slack regime. Writing $k = \log_2^* N$, for fixed privacy parameter $0 < \eps \le 1$, accuracy and confidence $0 < \alpha,\beta \le 1/4$, and slack $\delta(n) = c\, n^{-1-\gamma}$ with $0 < c \le 1/100$ and fixed $\gamma > 0$, we prove that
 \[
   n_{\mathrm{proper}} = \Theta_{\gamma}(k \log k) \qquad \text{and} \qquad n_{\IP} = \Theta_{\gamma}(k \log k) \qquad (N \to \infty).
 \]
-Structurally, the extra $\log\log^* N$ factor arises from the $\log(1/\delta)$ privacy-slack cost evaluated at $\delta = n^{-1-\gamma}$: the underlying rate is $\Theta(\logstar N \cdot \log(1/\delta)/(\alpha\eps))$, with the lower-bound constant scaling linearly in $\gamma$ and vanishing as $\gamma \to 0$.
+Structurally, the extra $\log\log^* N$ factor arises from the $\log(1/\delta)$ privacy-slack cost evaluated at $\delta = c\,n^{-1-\gamma}$: in this regime the proper threshold rate is $\Theta(\logstar N \cdot \log(1/\delta)/(\alpha\eps))$, with the lower-bound constant scaling linearly in $\gamma$ and vanishing as $\gamma \to 0$.
 This closes the remaining polylogarithmic gap from both directions:
 \begin{enumerate}[label=(\roman*), leftmargin=2em, itemsep=2pt]
   \item \textbf{Single-logarithm upper bound:} We give a proper $(\eps,\delta)$-DP threshold learner and interior point mechanism with sample complexity
@@ -99,7 +99,7 @@ This closes the remaining polylogarithmic gap from both directions:
   \]
   shaving the $\log^2\!\left(\frac{\logstar N}{\beta\delta}\right)$ factor of Cohen, Lyu, Nelson, Sarl\'os, and Stemmer~(STOC 2023) down to a single logarithm. The key algorithmic ingredients are a fixed-length scoring block paired with a \emph{discarded} random-length buffer (enabling exact synchronization via a single $\pm 1$ buffer shift), deterministic deletion of the top-$2t$ recursive depths (eliminating private vertex-finding), and a single global injective change of variables $\Phi$ on the pre-drawn random tape.
   \item \textbf{Matching $\Omega(k \log k)$ lower bound and single-database output-law obstruction:} Breaking the decade-old $\Omega(\logstar N)$ lower bound of Bun, Nissim, Stemmer, and Vadhan (FOCS 2015) and Alon, Livni, Malliaris, and Moran (STOC 2019), we establish $\Omega(k \log k)$ sample complexity not only for interior points and proper threshold learners, but for \emph{any} improper learner whose output law concentrates on a bounded-VC family. Specifically, via an explicit constructive Ramsey tower and a two-point erasure moment calculation, we show that any $(\eps, c n^{-1-\gamma})$-DP threshold learner using $o(k \log k)$ samples must, on a \emph{single fixed realizable database} $S$ chosen independently of $\calF$, place probability greater than $\frac{1}{4 m^{1+\gamma/4}}$ outside \emph{every} hypothesis family $\calF$ of VC dimension up to the tower-height bound $T_{\lfloor k/3 \rfloor}$.
-  \item \textbf{Exact worst-case proper rate for VC-1 classes:} Combining our interior point primitive with a laminar-tree stability histogram and a deterministic finite-list proper extension construction (of size at most $2^{\lceil 8/\alpha \rceil}$), we improve the $\log^2$ factor of Yan~(2025) to a single logarithm and establish the exact worst-case proper sample complexity $\Theta((\logstar L)\log(\logstar L))$ over nonempty finite VC-1 classes of Littlestone dimension at most $L$.
+  \item \textbf{Matching worst-case proper rate for VC-1 classes:} Combining our interior point primitive with a laminar-tree stability histogram and a deterministic finite-list proper extension construction (of size at most $2^{\lceil 8/\alpha \rceil}$), we improve the $\log^2$ factor of Yan~(2025) to a single logarithm and in the same slack regime obtain the worst-case proper sample complexity $\Theta((\logstar L)\log(\logstar L))$ over nonempty finite VC-1 classes of Littlestone dimension at most $L$.
 \end{enumerate}
 The exact complexity of \emph{unrestricted} improper threshold learning at $\delta(n) = c n^{-1-\gamma}$ remains open between $\Omega(k)$ and $O(k\log k)$; we exhibit an explicit negative control explaining why output-law separation alone cannot resolve it.
 \end{abstract}
@@ -129,7 +129,7 @@ Despite these advances, a fundamental question remained wide open even for one-d
 \subsection{Main Results}
 \label{sec:main-results}
 
-We resolve this question completely for private interior points, proper threshold learning, bounded-VC improper threshold learning, and worst-case proper learning of VC-1 classes in the inverse-polynomial slack regime $\delta(n) = c\, n^{-1-\gamma}$ ($\gamma > 0$). Remarkably, the true answer is \emph{neither} $\Theta(k)$ nor $\Theta(k \log^2 k)$, but rather the exact intermediate rate $\Theta_\gamma(k \log k)$. To be transparent about the mechanism behind the $\log k = \log\log^* N$ factor, it originates directly from the $\log(1/\delta)$ slack dependence when $\delta(n) = c\, n^{-1-\gamma}$: the structural sample complexity is $\Theta(\logstar N \cdot \log(1/\delta)/(\alpha\eps))$, and the explicit lower-bound constant in Theorem~\ref{thm:main-lb} is proportional to $\gamma$ and vanishes as $\gamma \to 0$.
+We give matching asymptotic bounds for private interior points, proper threshold learning, bounded-VC improper threshold learning, and worst-case proper learning of VC-1 classes in the inverse-polynomial slack regime $\delta(n) = c\, n^{-1-\gamma}$ ($\gamma > 0$). For fixed parameters, the rate is $\Theta_\gamma(k \log k)$. To be transparent about the mechanism behind the $\log k = \log\log^* N$ factor, it originates directly from the $\log(1/\delta)$ slack dependence when $\delta(n) = c\, n^{-1-\gamma}$: the structural sample complexity is $\Theta(\logstar N \cdot \log(1/\delta)/(\alpha\eps))$, and the explicit lower-bound constant in Theorem~\ref{thm:main-lb} is proportional to $\gamma$ and vanishes as $\gamma \to 0$.
 
 \begin{theorem}[Single-Logarithm Upper Bound for Interior Points and Proper Thresholds]
 \label{thm:main-ub}

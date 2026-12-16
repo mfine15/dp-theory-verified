@@ -71,7 +71,7 @@
 \newcommand{\dHam}{d_{\mathrm{Ham}}}
 \newcommand{\id}{\mathrm{id}}
 
-\title{Tight Sample Complexity and Linear-Time Algorithms for Private Distribution Testing: Unequal-Sample Closeness, Independence, and Approximate Pan-Private Testing}
+\title{Sample Complexity and Linear-Time Algorithms for Private Distribution Testing: Unequal-Sample Closeness, Independence, and Approximate Pan-Private Testing}
 \author{}
 \date{}
 
@@ -79,10 +79,10 @@
 \maketitle
 
 \begin{abstract}
-We study discrete distribution testing at total variation separation $\alpha\in(0,1/4]$. Our sample bounds are up to universal constant factors unless dependence on the robustness parameter is indicated.
+We study discrete distribution testing at total variation separation $\alpha\in(0,1/4]$. For error probability at most $1/3$, our central and single-intrusion pan-private sample bounds are up to universal constant factors in the regimes below.
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
   \item \textbf{Central-DP Unequal-Sample Closeness Testing (\cref{thm:unequal}):} For testing $P = Q$ versus $\TV(P, Q) \ge \alpha$ given $n_1 \ge n_2$ samples, we characterize the feasible region of $(n_1, n_2)$ under both pure $\eps$-DP (upper bound, $O(n_1 + n_2)$ time, zero logarithmic factors) and approximate $(\eps,\delta)$-DP (matching lower bound for $\delta \le \min(\eps/20, 1/20)$). The test weights each bin using its local count and an auxiliary histogram.
-  \item \textbf{Central-DP Independence Testing (\cref{thm:indep}):} On $[k_1]\times[k_2]$ ($k_1 \ge k_2$), we establish the minimax sample complexity
+  \item \textbf{Central-DP Independence Testing (\cref{thm:indep}):} On $[k_1]\times[k_2]$ ($k_1 \ge k_2\ge2$), we establish the minimax sample complexity
   \[\Theta\!\left(\frac{k_1^{2/3}k_2^{1/3}}{\alpha^{4/3}} + \frac{(k_1 k_2)^{1/2}}{\alpha^2} + \frac{(k_1 k_2)^{1/2}}{\alpha\sqrt{\eps}} + \frac{(k_1 k_2)^{1/3}}{\alpha^{4/3}\eps^{2/3}} + \frac{1}{\alpha\eps}\right).\]
   The upper bound uses a linear-time pure $\eps$-DP test. The lower bound holds for $\delta\le\min(\eps/20,1/20)$. The variance proof uses Poisson deletion differences to account for shared row and column weights.
   \item \textbf{Pan-private and robust shuffle testing (\cref{thm:pan-unif,thm:pan-close}).}
@@ -108,7 +108,7 @@ Imposing differential privacy (DP)~\cite{DMNS06} fundamentally alters this lands
 For single-intrusion pan-privacy~\cite{DNPRY10} and $\gamma$-robust shuffle privacy~\cite{BCJM21}, the main gap concerned lower bounds. Amin, Joseph, and Mao~\cite{AJM20} established an $O(k^{2/3}/(\alpha^{4/3}\eps^{2/3}) + k^{1/2}/\alpha^2 + k^{1/2}/(\alpha\eps))$ upper bound for pure $\eps$-pan-private uniformity testing, and proved an $\Omega(k^{2/3}/(\alpha^{4/3}\eps^{2/3}))$ lower bound for \emph{pure} $\eps$-pan-privacy; Cheu and Ullman~\cite{CU21} later established the matching $\Omega(k^{1/2}/(\alpha\eps))$ term for pure pan-privacy and for approximate $(\eps,\delta)$-pan-privacy when $\delta \lesssim \eps^2\alpha^2/k^2$ (up to logs). However, proving the $\Omega(k^{2/3}/(\alpha^{4/3}\eps^{2/3}))$ lower bound for \emph{approximate} $(\eps,\delta)$-pan-privacy---and thereby, via the reduction of Balcer, Cheu, Joseph, and Mao~\cite{BCJM21}, for robust approximate $(\eps,\delta)$-shuffle privacy---was explicitly highlighted as an open problem by Cheu~\cite{Cheu21} and Canonne and Lyu~\cite{CL22}. Moreover, achieving the optimal three-term pan-private rate for \emph{closeness testing} of two unknown distributions without logarithmic factors remained open.
 
 \paragraph{Our Contributions.}
-We resolve all three problems with matching upper and lower bounds (summarized in \cref{tab:summary}), for all domain sizes $k \ge 2$ (resp.\ $k_1 \ge k_2 \ge 2$) and proximity parameters $\alpha \in (0, 1/4]$:
+For central and single-intrusion pan-private testing, we obtain upper and lower bounds matching up to constants under the stated privacy conditions (summarized in \cref{tab:summary}), for all domain sizes $k \ge 2$ (resp.\ $k_1 \ge k_2 \ge 2$) and proximity parameters $\alpha \in (0, 1/4]$:
 
 \begin{enumerate}[leftmargin=*,itemsep=3pt]
   \item \textbf{Central-DP Unequal-Sample Closeness Testing (\cref{thm:unequal}).} For $n_1 \ge n_2$, testing $P = Q$ vs.\ $\TV(P, Q) \ge \alpha$ with error probability $\le 1/3$ is achievable under pure $\eps$-DP (in $O(n_1 + n_2)$ time, zero log factors)---and impossible under $(\eps, \delta)$-DP for $\delta \in [0, \min(\eps/20, 1/20)]$ below this threshold---if and only if

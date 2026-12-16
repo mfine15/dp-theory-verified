@@ -17,7 +17,7 @@
   citecolor=navy,
   urlcolor=navy,
   pdfauthor={},
-  pdftitle={Matching Minimax Rates for Differentially Private Convex Optimization in lp and Rectangular Schatten-p Spaces}
+  pdftitle={Minimax Bounds for Differentially Private Convex Optimization in lp and Rectangular Schatten-p Spaces}
 ]{hyperref}
 
 % Theorem environments
@@ -86,7 +86,7 @@
 \newcommand{\wt}[1]{\widetilde{#1}}
 \newcommand{\Proj}{\Pi}
 
-\title{\bfseries Matching Minimax Rates for Differentially Private Convex Optimization in $\ell_p$ and Rectangular Schatten-$p$ Spaces}
+\title{\bfseries Minimax Bounds for Differentially Private Convex Optimization in $\ell_p$ and Rectangular Schatten-$p$ Spaces}
 \author{}
 \date{}
 
@@ -94,7 +94,7 @@
 \maketitle
 
 \begin{abstract}
-We establish matching information-theoretic minimax rates for differentially private empirical risk minimization (DP-ERM) and stochastic convex optimization (DP-SCO) with general, possibly nonsmooth, convex $L$-Lipschitz losses over both vector $\ell_p$ balls ($x \in \R^d$) and non-commuting rectangular Schatten-$p$ balls ($X \in \R^{m \times b}$, $1 \le m \le b$) for every fixed $2 \le p < \infty$. Under replacement $(\eps,\delta)$-differential privacy with $0 < \eps \le 1$ and $0 < \delta \le 1/(400n)$, let $D = mb$ denote the ambient dimension ($m=d, b=1$ for vectors), $E = n\eps$, $q = p/(p-1)$, $H_+ = \min\{D, \log(1/\delta)\}$, $H_- = \min\{D, \log(1/(n\delta))\}$, and $N = \min\{m^{1/2-1/p}/\sqrt{n},\, n^{-1/p}\}$. Writing
+We establish information-theoretic minimax bounds for differentially private empirical risk minimization (DP-ERM) and stochastic convex optimization (DP-SCO) with general, possibly nonsmooth, convex $L$-Lipschitz losses over both vector $\ell_p$ balls ($x \in \R^d$) and non-commuting rectangular Schatten-$p$ balls ($X \in \R^{m \times b}$, $1 \le m \le b$) for every fixed $2 \le p < \infty$. Under replacement $(\eps,\delta)$-differential privacy with $0 < \eps \le 1$ and $0 < \delta \le 1/(400n)$, let $D = mb$ denote the ambient dimension ($m=d, b=1$ for vectors), $E = n\eps$, $q = p/(p-1)$, $H_+ = \min\{D, \log(1/\delta)\}$, $H_- = \min\{D, \log(1/(n\delta))\}$, and $N = \min\{m^{1/2-1/p}/\sqrt{n},\, n^{-1/p}\}$. Writing
 \[
   P(H) \;=\; \min\!\left\{1,\; \left(\frac{DH}{E^2}\right)^{1/p},\; \frac{m^{1/q}\sqrt{bH}}{E},\; \frac{D^{1/q}H^{1/p}}{E}\right\},
 \]
@@ -102,7 +102,7 @@ we prove that the minimax expected excess risk $\cR$ satisfies
 \[
   c \min\{1,\, S + P(H_-)\} \;\le\; \frac{\cR}{LR} \;\le\; C \min\{1,\, S + \alpha\, P(H_+)\},
 \]
-where $S = 0$, $\alpha = 1$ for DP-ERM, and $S = N$ for DP-SCO with $\alpha = p^2$ only in the intermediate power regime and $\alpha = 1$ in all linear, saturated, and capped regimes, for universal numerical constants $c, C > 0$. Thus, for every fixed $p \in [2,\infty)$ and small $\delta \le n^{-1-\eta}$ (fixed $\eta > 0$), we have $H_+ \le (1 + 1/\eta)H_-$, yielding a matching $\Theta_{p,\eta}$ minimax characterization across all privacy budgets, dimensions, aspect ratios, and $\delta$-scales---including the exact exponent of $\log(1/\delta)$ and the saturation transition to pure differential privacy at $\log(1/\delta) \ge D$.
+where $S = 0$, $\alpha = 1$ for DP-ERM, and $S = N$ for DP-SCO with $\alpha = p^2$ only in the intermediate power regime and $\alpha = 1$ in all linear, saturated, and capped regimes, for universal numerical constants $c, C > 0$. Thus, for every fixed $p \in [2,\infty)$ and $\delta \le \min\{1/(400n),n^{-1-\eta}\}$ (fixed $\eta > 0$), we have $H_+ \le (1 + 1/\eta)H_-$, yielding a matching $\Theta_{p,\eta}$ minimax characterization across dimensions and aspect ratios in this regime---including the exact exponent of $\log(1/\delta)$ and the saturation transition to pure differential privacy at $\log(1/\delta) \ge D$.
 
 Our upper bound resolves the intermediate general-convex regime via a \emph{rank-based convex lift} paired with \emph{blockwise spectral (or coordinate) gradient clipping} and localized weighted Follow-the-Regularized-Leader (FTRL), which runs in polynomial time. Crucially, the analysis avoids any integrability assumption on the clipped gradient field by applying the pre-truncation supporting subgradient inequality (via an infimal-convolution extension on the boundary) directly to each lifted block. The competing rectangular linear regimes and pure-DP saturation are achieved information-theoretically by regularized Gibbs sampling analyzed through a self-contained quantile-transport Pr\'ekopa--Leindler concentration inequality, R\'enyi-to-$(\eps,\delta)$ privacy conversion, and KL--Wasserstein stability; polynomial-time implementation of this Gibbs-sampling arm remains open. Our matching lower bound uses only linear losses and introduces a \emph{repeated-prototype sparse fingerprinting} construction with spectral deletion, handled by a unified score identity that treats SCO (random binomial multiplicities) and ERM (deterministic multiplicities) directly without statistical subtraction. As a corollary, the Euclidean ($p=2$) case transfers via a Huberized linear objective to a direct logarithmic lower bound for unconstrained smooth non-convex stationary-point finding, whose polynomial exponents remain open.
 \end{abstract}
@@ -124,7 +124,7 @@ Prior work on $2 < p < \infty$ left substantial gaps in both the upper and lower
   \item \textbf{Rectangular matrix crossovers and sharp $\log(1/\delta)$ dependence.} For $m \times b$ rectangular matrices ($1 \le m \le b$) under Schatten-$p$ constraints, the low-dimensional linear-in-$1/E$ regime actually splits into \emph{two} competing linear branches: a Frobenius-calibrated branch $m^{1/q}\sqrt{bH}/E$ and a Schatten-$p$-calibrated branch $D^{1/q}H^{1/p}/E$, crossing over at $H = b$. Moreover, existing sparse fingerprinting lower bounds for vectors~\cite{VHADLR25} established the three polynomial regimes without the sharp $\log(1/\delta)$ exponent, leaving open both the exact power of $\log(1/\delta)$ across regimes and its saturation at the ambient dimension $D = mb$ when $\delta \le e^{-D}$.
 \end{itemize}
 
-In this paper, we resolve both problems completely for every fixed $2 \le p < \infty$, giving matching upper and lower bounds for general (possibly nonsmooth) convex $L$-Lipschitz DP-ERM and DP-SCO over both $\ell_p$ vector balls and rectangular real Schatten-$p$ balls.
+We give bounds for DP-ERM and DP-SCO on vector $\ell_p$ balls and rectangular real Schatten-$p$ balls for general convex $L$-Lipschitz losses. For fixed $2\le p<\infty$ and $\eta>0$, these bounds match up to constants when $\delta\le 1/(400n)$ and $\delta\le n^{-1-\eta}$.
 
 \subsection{Main Result}
 

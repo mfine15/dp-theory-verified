@@ -24,14 +24,14 @@
 \begin{abstract}
 How much information must a learner retain to handle deletions, and how much
 accuracy does it lose when the entire release history must be private?
-For smooth convex population risk, we show that a learner with excess risk
+For $1\le m\le n/4$, $\delta\le1/4$ and smooth convex population risk, we show that a learner with excess risk
 $\alpha\le m/(80n)$ needs $\Omega(e^{-\eps}d/\alpha)$ bits to support up to
-$m$ deletions without access to the surviving records when
+$m$ marginally $(\eps,\delta)$-certified oblivious deletions without access to the surviving records when
 $d \gtrsim \log(1/\alpha) + \eps$. The proof uses
 deletions that reveal no secret themselves but determine which of many
 independent vectors an accurate model must recover.
-Separately, for linear losses and a differentially private transcript, we
-show that matching fresh retraining conditionally on past outputs costs a
+Separately, for linear losses, $1\le m\le n/2$ and an $(\eps,\delta)$-private transcript with $0<\eps\le1$ and $0<\delta\le\min\{\eps^2/16,1/(4d)\}$, we
+show that exactly matching fresh retraining conditionally on past outputs costs a
 factor $\sqrt m$ in the privacy term, up to logarithms, before saturation.
 Matching only the marginal law for each fixed deletion sequence permits
 correlated noise. A padded binary tree achieves that guarantee online.

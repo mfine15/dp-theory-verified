@@ -32,7 +32,7 @@
 \newcommand{\ord}{\mathrm{ord}}
 \newcommand{\amb}{\mathrm{ambient}}
 
-\title{\textbf{Sharp Multi-Epoch Shuffling Privacy Accounting:\\
+\title{\textbf{Asymptotic Privacy Accounting for Multi-Epoch Shuffling:\\
 R\'enyi and Hockey-Stick Phase Transitions for\\
 Adaptive Gaussian DP-SGD}}
 
@@ -48,7 +48,7 @@ We establish sharp \emph{asymptotic} relative formulas (as the number of batches
 Our analysis resolves two distinct tail regimes:
 \begin{enumerate}[leftmargin=*,nosep]
   \item \textbf{R\'enyi Differential Privacy (RDP) across all orders.} Uniformly for $1+\xi\le \alpha\le C\log n$ and \emph{every} integer $E\ge 1$, the worst-case multi-epoch zero-out and replacement RDP divergences are sharply equivalent (with $1+o(1)$ relative accuracy on the moment excess over~$1$) to explicit closed-form formulas governed by a central variance term and a one-dimensional target-slot tail functional $J_d=\E[F_d^{\alpha-1}]$. Dropping the $o(1)$ factor and taking the continuous limit at $\alpha=1$ yields uniform relative convergence of the divergence across \emph{all} finite real $\alpha\ge 1$ (including Kullback--Leibler divergence) and all $E\ge 1$. Comparing against matched Poisson subsampling exposes a sharp phase transition at logarithmic orders $\alpha=c\log n$: the zero-out exponent $j_+(c)$ exhibits three regimes, reshuffling incurs $\Theta(E\log n)$ RDP versus $\Theta(E\log n/n)$ for Poisson across $1/(2u^2)<c<2/u^2$, and at the critical boundary $\alpha=(\log n)/(2u^2)$ zero-out separates from replacement by $\log J_+\sim -(\log\log n)^2/(2u^2)$ versus $J_R=1$.
-  \item \textbf{Multi-epoch large-threshold hockey-stick divergences.} For growing privacy thresholds $\eps=r\log n$ ($0<r_0\le r\le r_1<\infty$) and $1\le E\le n^{1-\eta}$, the worst-case hockey-stick divergence $H(n^r)$ is sharply equivalent to a finite sum $\sum_{k=1}^{\min(E,K)}\binom{E}{k} I_{d,k}(n^r)$ counting the number $k$ of epochs that carry exceptional privacy jumps, with matching logarithmic rates $k A_d(r/k)$ and a sharp contrast with matched Poisson subsampling.
+  \item \textbf{Multi-epoch large-threshold hockey-stick divergences.} For growing privacy thresholds $\eps=r\log n$ ($0<r_0\le r\le r_1<\infty$) and $1\le E\le n^{1-\eta}$ for fixed $0<\eta\le1$, the worst-case hockey-stick divergence $H(n^r)$ is sharply equivalent to a finite sum $\sum_{k=1}^{\min(E,K)}\binom{E}{k} I_{d,k}(n^r)$ counting the number $k$ of epochs that carry exceptional privacy jumps, with matching logarithmic rates $k A_d(r/k)$ and a sharp contrast with matched Poisson subsampling.
 \end{enumerate}
 The central new technical ingredient is a finite \emph{simultaneous mass-allocation inequality} that routes exceptional observations simultaneously to ordinary-label swaps and to the alternative target (the ghost explanation), paired with a Gaussian log-covariance interpolation theorem that identifies the exact one-dimensional extremizers $F_+,F_-,F_R$. We also derive finite composable dominating-pair upper bounds and an exhaustive Bellman dynamic-programming characterization of the exact finite-sample supremum with explicit total-variation and moment discretization guarantees. All matching asymptotic lower bounds are attained by non-adaptive scalar linear losses with constant bounded gradients. We explicitly delineate what remains open: a compact finite extremizing pair, a tight practical finite accountant, and tight final-iterate (hidden-state) bounds.
 \end{abstract}

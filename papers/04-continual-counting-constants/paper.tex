@@ -2,7 +2,6 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,tabularx,array}
@@ -87,7 +86,7 @@
   \end{minipage}\par\medskip
 }
 
-\title{\Large\textbf{Exact Constant-Factor Optimality in Continual Counting:\\[2pt]
+\title{\Large\textbf{The $1/\pi$ Constant in High-Privacy Continual Counting:\\[2pt]
 Arbitrary Mechanisms vs.\ Matrix Factorization}}
 \author{}
 \date{}
@@ -96,15 +95,15 @@ Arbitrary Mechanisms vs.\ Matrix Factorization}}
 \maketitle
 
 \begin{abstract}
-Linear Gaussian matrix factorizations for differentially private continual counting achieve root mean squared error (RMSE) and maximum per-step RMSE of $\frac{1}{\mu}\bigl(\frac{1}{\pi}\ln T + O(1)\bigr)$ under $\mu$-Gaussian differential privacy ($\mu$-GDP) and $\frac{1}{\sqrt{2\rho}}\bigl(\frac{1}{\pi}\ln T + O(1)\bigr)$ under $\rho$-zero-concentrated differential privacy ($\rho$-zCDP), matching the exact nuclear-norm lower bound for linear Gaussian mechanisms up to an $O(1/\mu)$ additive gap. Whether arbitrary---possibly non-linear, non-Gaussian, biased, adaptive, or offline---mechanisms can improve the leading constant $\frac{1}{\pi}$ has remained open.
+We study the minimax error of releasing prefix sums under $\mu$-Gaussian differential privacy (GDP) or $\rho$-zero-concentrated differential privacy (zCDP), writing $\mu=\sqrt{2\rho}$ in the latter case. We consider both the square root of the time-averaged mean squared error (RMSE) and the maximum per-step RMSE. As $T\to\infty$ and $\mu\to0$, each minimax error is asymptotic to $\ln T/(\pi\mu)$ on unbounded integer streams. On binary streams with $\mu T\to\infty$, each is asymptotic to $\ln(\mu T)/(\pi\mu)$. The lower bounds allow arbitrary mechanisms, including biased and offline estimators. Causal Gaussian matrix factorizations attain these leading terms, with blocking on binary streams.
 
-We establish constant-sharp $\ell_2$ lower bounds against all arbitrary randomized mechanisms under $\mu$-GDP and $\rho$-zCDP by combining a multivariate symmetric Le Cam--covariance inequality with exact one-dimensional privacy constants $\CGDP(\mu)$ and $\CzCDP(\rho)$ and a joint-convexity reduction to the factorization norms $\gamma_F$ and $\gamma_2$. Specifically, the exact $\frac{1}{\pi\mu}\ln T$ leading constant holds in the high-privacy asymptotic limit ($\mu \to 0$ or $\rho \to 0$ with $T \to \infty$) under $\ell_2$ error, while a finite-$\mu$ gap of up to $1.25\%$ remains at $\mu = 1$ under $\mu$-GDP:
-\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
-  \item On unbounded integer streams $\Z^T$, $\inf_M \RMSE(M) = \inf_M \MaxRMSE(M) = \frac{1+o(1)}{\pi\mu}\ln T$ holds for every $\mu = o(1)$ as $T \to \infty$ (and identically with $\mu = \sqrt{2\rho}$ under $\rho$-zCDP).
-  \item On binary streams $\{0,1\}^T$, the uniform high-privacy law for $\mu \to 0$ with $\mu T \to \infty$ is $\inf_M \RMSE(M) = \inf_M \MaxRMSE(M) = \frac{1+o(1)}{\pi\mu}\ln(\mu T)$. In particular, the linear Gaussian leading constant $\frac{1}{\pi}\ln T$ is asymptotically unimprovable on $\{0,1\}^T$ if and only if $\ln(1/\mu) = o(\ln T)$; when $\mu = T^{-a}$ ($0 < a < 1$), a causal blocked Gaussian mechanism achieves the strictly smaller minimax constant $\frac{1-a}{\pi\mu}\ln T$.
-  \item Using a smooth discrete sine-squared prior and unpadded intra-block averaging, we determine the exact second-order separation between biased and unbiased mechanisms on $\{0,1\}^T$ for \emph{both} average RMSE and MaxRMSE: whenever $\mu \to 0$, $\mu T \to \infty$, and $\mu^4\ln T = O(1)$ under $\mu$-GDP (or $\rho \to 0$, $\sqrt{2\rho}\,T \to \infty$, and $\rho\ln T = O(1)$ under $\rho$-zCDP), biased mechanisms save exactly $\frac{1}{\mu}\bigl(\frac{1}{2\pi}\ln\ln(\mu T) + \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\bigr)$, attained by blocked matrix factorization.
-\end{itemize}
-At fixed moderate parameters as $T \to \infty$, our bounds limit any leading-constant improvement over linear Gaussian factorization to at most $1.25\%$ at $\mu = 1$ under $\mu$-GDP (and at most $1.67\%$ at $\rho = 0.1$ and $8.4\%$ at $\rho = 0.5$ under $\rho$-zCDP). We show via Sylvester Hadamard matrices $H_T$ that $\CGDP(\mu)$ and $\CzCDP(\rho)$ are attained with exact equality in our unbiased lower bound on $\{0,1\}^T$ (while discrete and rounded Gaussians beat continuous Gaussians exponentially on $\Z^T$ and approach our $\Z^T$ lower bound within asymptotic factors $2$ and $8/\pi$), explaining why closing the fixed large-$\mu$ gap specifically for prefix sums requires exploiting the spectral decay of $P_T$. By contrast, for the canonical Toeplitz square-root factorization $P_T = P_T^{1/2} P_T^{1/2}$, we prove a distribution-free lower bound showing that no i.i.d.\ noise law can beat $\frac{1}{2\rho}(\frac{1}{\pi}\ln T)^2$ for any fixed $\rho > 0$. Finally, we quantify exact $(\varepsilon,\delta)$-DP crossovers between pure-DP Laplace factorizations and Gaussian factorization under sharp Balle--Wang calibration, and analyze $\ell_\infty$ error via log-correlated Gaussian fields, GREM variational uniqueness, and a shift-invariant tail barrier.
+On binary streams, allowing bias reduces each minimax error by
+\[
+  \frac{1}{\pi\mu}\left(\ln(1/\mu)+\tfrac12\ln\ln(\mu T)\right)+O(1/\mu)
+\]
+under the additional condition $\mu^4\ln T=O(1)$ for GDP or $\rho\ln T=O(1)$ for zCDP. The proof combines a covariance inequality for adjacent inputs with factorization norms and a discrete prior on block sums.
+
+At fixed positive privacy parameters the exact minimax leading constant remains open. For example, at $\mu=1$ under GDP the bounds allow at most a $1.25\%$ reduction in the Gaussian leading term. We also give explicit asymptotic conditions under which particular pure-DP Laplace mechanisms improve on unbiased Gaussian factorizations under $(\varepsilon,\delta)$-DP, and analyze expected maximum absolute error for the Gaussian square-root mechanism.
 \end{abstract}
 
 \section{Introduction}
@@ -112,64 +111,62 @@ At fixed moderate parameters as $T \to \infty$, our bounds limit any leading-con
 
 In the continual counting problem~\cite{DNPR10,CSS11}, a mechanism receives a stream $x = (x_1, \dots, x_T) \in \mathcal{X}$ one coordinate at a time and must output, at each step $t \in [T]$, an estimate of the running prefix sum $(P_T x)_t = \sum_{j=1}^t x_j$, where $P_T \in \{0,1\}^{T \times T}$ is the lower-triangular all-ones matrix. Under event-level differential privacy, two streams $x, x' \in \mathcal{X}$ are adjacent if $\|x - x'\|_1 \le 1$, where the domain $\mathcal{X}$ is either binary streams $\{0,1\}^T$ or unbounded integer streams $\Z^T$.
 
-A remarkable line of work on matrix factorization mechanisms~\cite{DMRST22,FHU23,HUU23,HUU24,HU25,HKU26} has pinpointed the exact $\ell_2$ error of linear Gaussian mechanisms for $P_T$ to within an additive $O(1)$ constant. Writing $P_T = L R$ with lower-triangular $L, R$ and outputting $M(x) = P_T x + L Z$ for $Z \sim \mathcal{N}(0, (\|R\|_{1\to 2}/\mu)^2 I_T)$ satisfies $\mu$-GDP (and $\rho$-zCDP with $\rho = \mu^2/2$) even against adaptive streams~\cite{DMRST22}. The Toeplitz square-root factorization $P_T^{1/2} \cdot P_T^{1/2}$ achieves average RMSE $\frac{1}{\mu}(\frac{1}{\pi}\ln T + 0.9071 + o(1))$ and maximum per-step RMSE $\frac{1}{\mu}(\frac{1}{\pi}\ln T + 1.0663 + o(1))$~\cite{FHU23,HUU23,HKU26}, and the normalized square-root factorization~\cite{HKU26} sharpens the additive constants to $0.748 + o(1)$ and $0.846 + o(1)$, respectively---nearly matching the nuclear-norm lower bound $\frac{1}{T}\|P_T\|_* = \frac{1}{\pi}\ln T + 0.7019 + o(1)$ that governs all linear Gaussian factorizations.
+Prior work on matrix factorizations~\cite{DMRST22,FHU23,HUU23,HUU24,HU25,HKU26} determines the leading RMSE term for linear Gaussian mechanisms. Writing $P_T = L R$ with lower-triangular $L, R$ and outputting $M(x) = P_T x + L Z$ for $Z \sim \mathcal{N}(0, (\|R\|_{1\to 2}/\mu)^2 I_T)$ satisfies $\mu$-GDP (and $\rho$-zCDP with $\rho = \mu^2/2$) even against adaptive streams~\cite{DMRST22}. The Toeplitz square-root factorization $P_T^{1/2} \cdot P_T^{1/2}$ achieves average RMSE $\frac{1}{\mu}(\frac{1}{\pi}\ln T + 0.9071 + o(1))$ and maximum per-step RMSE $\frac{1}{\mu}(\frac{1}{\pi}\ln T + 1.0663 + o(1))$~\cite{FHU23,HUU23,HKU26}, and the normalized square-root factorization~\cite{HKU26} sharpens the additive constants to $0.748 + o(1)$ and $0.846 + o(1)$, respectively---nearly matching the nuclear-norm lower bound $\frac{1}{T}\|P_T\|_* = \frac{1}{\pi}\ln T + 0.7019 + o(1)$ that governs all linear Gaussian factorizations.
 
-This precision highlights a fundamental open question:
-\begin{quote}
-\emph{Can arbitrary differentially private mechanisms---possibly non-linear, non-Gaussian, biased, adaptive, or even offline---improve upon the matrix factorization leading constant $\frac{1}{\pi}\ln T$ in $\ell_2$ error (average RMSE or MaxRMSE), or is $\frac{1}{\pi}$ the true information-theoretic optimum?}
-\end{quote}
-Existing general-mechanism lower bounds for linear queries and continual counting~\cite{MNT20,ENU20,HUU23,NT24,LUZ24,HL26} establish optimality of matrix factorizations up to unspecified (often large) constant factors, leaving open whether clever non-linear estimation, bias--variance trading on $\{0,1\}^T$, or discrete/correlated non-Gaussian noise can beat $\frac{1}{\pi}$.
+For binary streams, Harrison and Leeman~\cite[Theorem~1 and Table~1]{HL26} determine the optimal rates of mean squared error, maximum per-step expected squared error, and expected maximum absolute error under $(\varepsilon,\delta)$-DP. Their lower bounds hold even for offline mechanisms and match blocked binary trees up to universal factors. This settles the order of the error while leaving the numerical coefficient undetermined.
+
+We ask when the coefficient $1/\pi$ from Gaussian matrix factorization is optimal for arbitrary mechanisms under GDP or zCDP. The input domain matters. On binary streams, blocking can change the logarithmic factor itself, so the comparison must account for how privacy scales with $T$.
 
 \subsection{Main Contributions}
 \label{sec:contributions}
 
-We resolve this question across the high-privacy regime ($\mu \to 0$ or $\rho \to 0$) and map the exact boundaries at fixed privacy parameters, under $(\varepsilon,\delta)$-DP, and in $\ell_\infty$ error. Our results are summarized in \cref{tab:summary}.
+We determine the leading RMSE and MaxRMSE terms in the high-privacy limits below. At fixed positive $\mu$ or $\rho$, the upper and lower bounds still differ. \Cref{tab:summary} summarizes the results and their scope.
 
 \begin{table}[p]
 \centering
-\caption{Summary of main results for continual counting ($P_T$) and general linear queries ($A$) across all arbitrary (non-linear, non-Gaussian, biased, adaptive, offline) mechanisms. Here $\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$ and $\CzCDP(\rho) = 2\rho + \frac{2}{3}\rho^2 + O(\rho^3)$.}
+\caption{Summary of main results for continual counting ($P_T$) and general linear queries ($A$) with $\mu=\sqrt{2\rho}$ for zCDP. Here $\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$ and $\CzCDP(\rho) = 2\rho + \frac{2}{3}\rho^2 + O(\rho^3)$.}
 \label{tab:summary}
 \renewcommand{\arraystretch}{1.22}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.15cm}@{}}
 \toprule
-\textbf{Setting / Metric} & \textbf{Domain \& Regime} & \textbf{Upper Bound} & \textbf{Lower Bound (All Arbitrary Mechanisms)} & \textbf{Status} \\
+\textbf{Setting / Metric} & \textbf{Domain \& Regime} & \textbf{Upper Bound} & \textbf{Lower Bound or Comparison} & \textbf{Status} \\
 \midrule
 $\ell_2$ RMSE \& MaxRMSE, $\mu$-GDP ($\mu\to 0$) &
 $\Z^T$ (all $\mu=o(1)$); $\{0,1\}^T$ with $\ln\frac{1}{\mu}=o(\ln T)$ &
 $\frac{1}{\mu}\bigl(\frac{1}{\pi}\ln T + O(1)\bigr)$ ($P_T^{1/2}$ or NSR~\cite{HKU26}) &
 $\frac{1-o(1)}{\pi\mu}\ln T$ (\cref{thm:unbiased,thm:biased-binary,thm:unbounded,cor:high-privacy}) &
-Exact constant $\frac{1}{\pi}$ resolved \\
+Leading coefficient $1/\pi$ \\
 \addlinespace[3pt]
 $\ell_2$ RMSE \& MaxRMSE, $\mu$-GDP ($\mu\to 0$, $\mu T\to\infty$) &
 $\{0,1\}^T$, uniform in $\mu$ (e.g.\ $\mu = T^{-a}$) &
 $\frac{1+o(1)}{\pi\mu}\ln(\mu T)$ (blocked $\Mblock$) &
 $\frac{1-o(1)}{\pi\mu}\ln(\mu T)$ (\cref{thm:block-lb,cor:high-privacy}) &
-Exact law $\frac{1}{\pi}\ln(\mu T)$ resolved \\
+Leading coefficient $1/\pi$ \\
 \addlinespace[3pt]
 $\ell_2$ RMSE \& MaxRMSE, $\rho$-zCDP ($\rho\to 0$) &
 $\Z^T$ ($\rho=o(1)$); $\{0,1\}^T$ ($\sqrt{2\rho}\,T\to\infty$) &
-$\frac{1+o(1)}{\pi\sqrt{2\rho}}\ln T$ on $\Z^T$; $\ln(\sqrt{2\rho}\,T)$ on $\{0,1\}^T$ &
+$\frac{1+o(1)}{\pi\mu}\ln T$ on $\Z^T$, $\frac{1+o(1)}{\pi\mu}\ln(\mu T)$ on $\{0,1\}^T$ &
 Matches upper bound asymptotically (\cref{thm:unbounded,thm:block-lb,cor:high-privacy}) &
-Exact constant $\frac{1}{\pi}$ resolved \\
+Leading coefficient $1/\pi$ \\
 \addlinespace[3pt]
 $\ell_2$ RMSE \& MaxRMSE, fixed $\mu > 0$ ($\mu$-GDP, $T\to\infty$) &
-$\Z^T$ (exact $\gamma_F,\gamma_2$); $\{0,1\}^T$ ($O(\ln\ln T)$ 2nd order) &
+$\Z^T$ and $\{0,1\}^T$ &
 $\frac{1}{\mu}\bigl(\frac{1}{\pi}\ln T + 0.748 + o(1)\bigr)$ (RMSE), $+0.846 + o(1)$ (Max)~\cite{HKU26} &
 $\frac{1}{\sqrt{\CGDP(\mu)}}\bigl(\frac{1}{\pi}\ln T + \cdots\bigr)$ (\cref{thm:unbounded,thm:block-lb}) &
-$\le 1.25\%$ gap at $\mu=1$; $\mu\gg 1$ open \\
+Open. Reduction $\le 1.25\%$ at $\mu=1$ \\
 \addlinespace[3pt]
 $\ell_2$ RMSE \& MaxRMSE, fixed $\rho > 0$ ($\rho$-zCDP, $T\to\infty$) &
-$\Z^T$ (exact $\gamma_F,\gamma_2$); $\{0,1\}^T$ ($O(\ln\ln T)$ 2nd order) &
+$\Z^T$ and $\{0,1\}^T$ &
 $\frac{1}{\sqrt{2\rho}}\bigl(\frac{1}{\pi}\ln T + 0.748 + o(1)\bigr)$ (RMSE), $+0.846 + o(1)$ (Max)~\cite{HKU26} &
 $\frac{1}{\sqrt{\CzCDP(\rho)}}\bigl(\frac{1}{\pi}\ln T + \cdots\bigr)$ (\cref{thm:unbounded,thm:block-lb}) &
-$1.70\%$ ratio gap at $\rho=0.1$; $8.4\%$ at $\rho=0.5$; $\rho\gg 1$ open \\
+Open. Reduction $\le 1.67\%$ at $\rho=0.1$, $\le 8.4\%$ at $\rho=0.5$ \\
 \addlinespace[3pt]
 Biased vs.\ unbiased 2nd-order term &
 $\{0,1\}^T$; $\mu\to 0$, $\mu T\to\infty$, $\mu^4\ln T = O(1)$ (or $\rho\ln T = O(1)$) &
 $\Mblock$ saves $\frac{1}{\mu}\bigl(\frac{1}{2\pi}\ln\ln(\mu T) + \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\bigr)$ &
-Matching lower bound for \emph{both} RMSE and MaxRMSE (\cref{thm:block-lb,prop:second-order}); zero savings on $\Z^T$ &
-Exact for both RMSE and MaxRMSE; fixed-$\mu$ $T\to\infty$ open \\
+Matching lower bound for \emph{both} RMSE and MaxRMSE (\cref{thm:block-lb,prop:second-order}) &
+Up to $O(1/\mu)$, open at fixed $\mu$ \\
 \addlinespace[3pt]
 General-matrix barrier at fixed $\mu,\rho = \Theta(1)$ &
 Hadamard $H_T$ ($\gamma_F(H_T)=\sqrt{T}\to\infty$) &
@@ -178,16 +175,16 @@ $\{0,1\}^T$: exact equality $\gamma_F/\sqrt{C^*}$. $\Z^T$: discrete/rounded Gaus
 $\CGDP,\CzCDP$ sharp for \cref{thm:unbiased} on $\{0,1\}^T$ \\
 \addlinespace[3pt]
 $(\varepsilon,\delta)$-DP $\ell_2$ RMSE crossover &
-$\{0,1\}^T$ or $\Z^T$, $\varepsilon\in(0,1)$ &
-Pure-DP: $\approx \frac{0.4617}{\varepsilon}(\ln T)^{3/2}$~\cite{AK26}; $k=19$ tree $\approx\frac{0.6092}{\varepsilon}(\ln T)^{3/2}$~\cite{APST25}; Gauss $\frac{\sqrt{2\ln(1/\delta)}}{\pi\varepsilon}\ln T$ &
-Pure-DP beats $0.7019$ Gaussian lower bound once $\ln\frac{1}{\delta} > 1.052\ln T$ (\cref{prop:crossover}; rates settled in~\cite{HL26}) &
-Crossovers quantified; fixed-$\delta$ constant open \\
+Both domains, fixed $\varepsilon\in(0,1)$, $\delta\to0$ &
+Laplace RMSE bounds of order $(\ln T)^{3/2}/\varepsilon$~\cite{AK26,APST25} &
+Gaussian lower bound exceeds the bound of~\cite{AK26} if $\liminf\frac{\ln(1/\delta)}{\ln T}>\pi^2 c_{\mathrm{AK}}/2$ (\cref{prop:crossover}) &
+Sufficient conditions for specific mechanisms \\
 \addlinespace[3pt]
 $\ell_\infty$ error under $\mu$-GDP / $\rho$-zCDP &
 $\{0,1\}^T$ or $\Z^T$ &
 $\frac{\sqrt{2}}{\pi\mu}(\ln T)^{3/2}(1+o(1))$ ($P_T^{1/2}$, NSR, group-algebra) &
-$\Omega(\frac{1}{\mu}(\ln T)^{3/2})$ in intermediate regime~\cite{BDL26,HL26}; GREM uniqueness \& tail barrier (\cref{prop:grem,prop:tail}) &
-Asymptotics settled; exact constant open \\
+$\Omega(\frac{1}{\mu}(\ln T)^{3/2})$ for $T^{-1+\Omega(1)}\le\mu\le1/2$~\cite{HL26} (\cref{prop:grem,prop:tail}) &
+Rate in stated range, constant open \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -195,24 +192,28 @@ Asymptotics settled; exact constant open \\
 \paragraph{1. Exact high-privacy $\ell_2$ laws (\cref{thm:unbiased,thm:biased-binary,thm:unbounded,thm:block-lb,cor:high-privacy}).}
 For every linear query matrix $A \in \R^{m \times T}$, we prove that every unbiased $\rho$-zCDP or $\mu$-GDP mechanism on $\{0,1\}^T$ or $\Z^T$ satisfies
 \[\sup_x \MSE(M; x) \ge \frac{1}{\Cpriv}\gamma_F(A)^2, \qquad \sup_x \MaxMSE(M; x) \ge \frac{1}{\Cpriv}\gamma_2(A)^2,\]
-where $\Cpriv$ is the exact one-dimensional symmetric Le Cam constant: $\CzCDP(\rho) = 2\rho + \frac{2}{3}\rho^2 + O(\rho^3)$ under $\rho$-zCDP and $\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$ under $\mu$-GDP (\cref{thm:unbiased}). Crucially, on unbounded integer streams $\Z^T$, the same exact factorization-norm lower bounds hold for \emph{all arbitrary biased mechanisms} (\cref{thm:unbounded}). Consequently, as $\mu \to 0$ and $T \to \infty$ (with no lower bound on $\mu T$),
-\[\inf_{M\text{ is }\mu\text{-GDP}}\RMSE(M) = \inf_{M\text{ is }\mu\text{-GDP}}\MaxRMSE(M) = \frac{1+o(1)}{\pi\mu}\ln T \quad \text{on } \Z^T,\]
+where $\Cpriv$ is the exact one-dimensional symmetric Le Cam constant: $\CzCDP(\rho) = 2\rho + \frac{2}{3}\rho^2 + O(\rho^3)$ under $\rho$-zCDP and $\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$ under $\mu$-GDP (\cref{thm:unbiased}). On unbounded integer streams $\Z^T$, the same exact factorization-norm lower bounds hold for \emph{all mechanisms, including biased ones} (\cref{thm:unbounded}). For either $R=\RMSE$ or $R=\MaxRMSE$, as $\mu \to 0$ and $T \to \infty$ (with no lower bound on $\mu T$),
+\[\inf_{M\text{ is }\mu\text{-GDP}}R(M) = \frac{1+o(1)}{\pi\mu}\ln T \quad \text{on } \Z^T,\]
 and identically with $\mu = \sqrt{2\rho}$ under $\rho$-zCDP.
 
 On binary streams $\{0,1\}^T$, the domain diameter constrains how much bias can help. Using a Walsh--Fourier Parseval tradeoff (\cref{thm:biased-binary}) and a refined smooth sine-squared block prior (\cref{lem:smooth-prior,thm:block-lb}), we establish the uniform high-privacy law for $\mu \to 0$ with $\mu T \to \infty$:
-\[\inf_{M\text{ is }\mu\text{-GDP}}\RMSE(M) = \inf_{M\text{ is }\mu\text{-GDP}}\MaxRMSE(M) = \frac{1+o(1)}{\pi\mu}\ln(\mu T) \quad \text{on } \{0,1\}^T.\]
-Thus the linear Gaussian leading constant $\frac{1}{\pi}\ln T$ is asymptotically optimal on $\{0,1\}^T$ \emph{if and only if} $\ln(1/\mu) = o(\ln T)$. When $\mu = T^{-a}$ for fixed $a \in (0,1)$, a causal blocked Gaussian mechanism reduces the leading constant to $\frac{1-a}{\pi\mu}\ln T$, which is itself minimax optimal (\cref{cor:high-privacy}).
+\[\inf_{M\text{ is }\mu\text{-GDP}}R(M) = \frac{1+o(1)}{\pi\mu}\ln(\mu T) \quad \text{on } \{0,1\}^T.\]
+The zCDP analogue again uses $\mu=\sqrt{2\rho}$. The unblocked Gaussian benchmark $\ln T/(\pi\mu)$ is asymptotically optimal on binary streams precisely when $\ln(1/\mu)=o(\ln T)$. For $\mu=T^{-a}$ with fixed $0<a<1$, the minimax error is instead asymptotic to $(1-a)\ln T/(\pi\mu)$ (\cref{cor:high-privacy}).
 
-\paragraph{2. Exact second-order separation between biased and unbiased mechanisms on $\{0,1\}^T$ (\cref{prop:second-order}).}
-While bias yields zero asymptotic gain on $\Z^T$, on $\{0,1\}^T$ a causal block-coarsened Gaussian mechanism $\Mblock$ reduces both RMSE and MaxRMSE by $\frac{1}{\mu}\bigl(\frac{1}{2\pi}\ln\ln(\mu T) + \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\bigr)$ whenever $\mu T \ge e$ and $\mu \le \sqrt{\ln(\mu T)}$. By generalizing our smooth sine-squared prior to arbitrary nonlinear targets $g: \{0,\dots,N\}^m \to \R^d$ and averaging over all intra-block offsets $q \in \{1,\dots,b\}$ without padding (\cref{thm:block-lb}), we prove a matching lower bound up to an absolute $O(1/\mu)$ additive constant for \emph{both} average RMSE and MaxRMSE. Whenever $\mu \to 0$, $\mu T \to \infty$, and $\mu^4\ln T = O(1)$ under $\mu$-GDP (or $\rho \to 0$, $\sqrt{2\rho}\,T \to \infty$, and $\rho\ln T = O(1)$ under $\rho$-zCDP), the worst-case savings of biased over unbiased mechanisms on $\{0,1\}^T$ are \emph{exactly} $\frac{1}{\mu}\bigl(\frac{1}{2\pi}\ln\ln(\mu T) + \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\bigr)$ for both metrics. Notice that the $\ln\ln(\mu T)$ form is essential when $\ln(\mu T) = o(\ln T)$ (e.g., $\mu T = (\ln T)^2$), where $\ln\ln T$ would fail. We also explicitly record why separation from all unbiased mechanisms in the fixed-$\mu$, $T \to \infty$ limit remains open: $\sqrt{\CGDP(\mu)}/\mu - 1 \approx \mu^4/48$ eventually overtakes $\frac{\ln\ln T}{2\ln T}$.
+\paragraph{2. High-privacy separation between biased and unbiased mechanisms on $\{0,1\}^T$ (\cref{prop:second-order}).}
+For $\mu\to0$ and $\mu T\to\infty$, assume in addition that $\mu^4\ln T=O(1)$ under GDP or $\rho\ln T=O(1)$ under zCDP. For each metric, the difference between the unbiased and unrestricted minimax errors is
+\[
+  \frac{\ln(1/\mu)+\tfrac12\ln\ln(\mu T)}{\pi\mu}+O(1/\mu).
+\]
+A causal blocked Gaussian mechanism attains this improvement to the stated precision. For the lower bound we average over all offsets within each block (\cref{thm:block-lb}). The term $\ln(1/\mu)$ can affect the leading order, whereas the $\ln\ln(\mu T)$ term is a second-order correction.
 
-\paragraph{3. Fixed moderate/large privacy parameters, Hadamard sharpness barrier, and i.i.d.\ noise rigidity (\cref{thm:hadamard,prop:iid-rigidity}).}
-Because $\CGDP(\mu)$ is fourth-order exact ($\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$), even at $\mu = 1$ we have $\sqrt{\CGDP(1)} = 1.01265$, proving that no arbitrary $\mu$-GDP mechanism can beat linear Gaussian factorization's asymptotic leading constant $\frac{1}{\pi}\ln T$ by more than $1.25\%$. Under $\rho$-zCDP, $\sqrt{\CzCDP(0.1)/0.2} = 1.01698$ ($1.70\%$ ratio gap; at most $1.67\%$ reduction) and $\sqrt{\CzCDP(0.5)} = 1.09164$ (at most $8.4\%$ reduction).
+\paragraph{3. Fixed privacy parameters, Hadamard matrices, and i.i.d.\ noise rigidity (\cref{thm:hadamard,prop:iid-rigidity}).}
+At fixed privacy parameters, the leading constant for arbitrary prefix-sum mechanisms remains open. The largest possible reductions relative to Gaussian factorization allowed by our bounds are at most $1.25\%$ at $\mu=1$ under GDP, and at most $1.67\%$ at $\rho=0.1$ and $8.4\%$ at $\rho=0.5$ under zCDP.
 
-Can $\CGDP(\mu)$ and $\CzCDP(\rho)$ be improved to $\mu^2$ and $2\rho$ for large fixed $\mu, \rho$ using a general matrix-norm argument? \cref{thm:hadamard} proves the answer is \emph{no}: for the Sylvester Hadamard family $H_T$ ($\gamma_F(H_T) = \gamma_2(H_T) = \sqrt{T} \to \infty$), non-linear mechanisms on $\{0,1\}^T$ attain \cref{thm:unbiased} with \emph{exact equality} for every $\mu, \rho > 0$ and every $T = 2^k$. On $\Z^T$, the discrete Gaussian mechanism under $\rho$-zCDP~\cite{CKS20} and the rounded Gaussian mechanism $H_T\round(x + \mathcal{N}(0,\mu^{-2}I_T))$ under $\mu$-GDP both beat continuous Gaussian noise exponentially as $\rho, \mu \to \infty$ while approaching \cref{thm:unbounded} within asymptotic factors $2$ and $8/\pi \approx 2.546$, respectively. Thus closing the remaining fixed large-$\mu$ gap specifically for $P_T$ must exploit the multi-scale decay of $P_T$'s spectrum rather than a matrix-agnostic factorization-norm bound. As evidence in that direction, \cref{prop:iid-rigidity} proves via a distribution-free argument that for the Toeplitz square-root factorization $P_T = P_T^{1/2} P_T^{1/2}$, \emph{no} i.i.d.\ noise distribution (continuous, discrete, or singular, even $T$-dependent) can beat $\frac{1}{2\rho}(\frac{1}{\pi}\ln T)^2$ for \emph{any} fixed $\rho > 0$.
+For Sylvester Hadamard matrices, unbiased mechanisms on binary streams attain the lower bounds of \cref{thm:unbiased} for every positive privacy parameter. A uniform improvement of these norm bounds is therefore impossible. For the specific Toeplitz square-root factorization of $P_T$, \cref{prop:iid-rigidity} shows that changing the i.i.d.\ noise distribution cannot improve the leading Gaussian MSE term at fixed $\rho>0$.
 
 \paragraph{4. $(\varepsilon,\delta)$-DP crossovers and $\ell_\infty$ analysis (\cref{prop:crossover,prop:grem,prop:tail}).}
-Under $(\varepsilon,\delta)$-DP, we quantify the exact crossovers where pure-DP Laplace mechanisms beat even the $0.7019$ nuclear-norm lower bound for optimal Gaussian factorization under sharp Balle--Wang calibration~\cite{BW18}: $\ln(1/\delta) > 1.052\ln T$ for the non-tree pure-DP factorization of Arkhipov--Kalinin~\cite{AK26}, $\ln(1/\delta) > 1.831\ln T$ for the $k=19$ signed-digit tree of Andersson--Pagh--Steiner--Torkamani~\cite{APST25}, and $\ln(1/\delta) > 14.818\ln T$ for the binary tree. In $\ell_\infty$, we observe that $P_T^{1/2}$ induces a canonical 1D log-correlated Gaussian field with leading constant $\frac{\sqrt{2}}{\pi\mu}(\ln T)^{3/2}$, prove uniqueness of the flat profile in the associated GREM variational functional, prove an exact shift-invariant tail barrier under $\mu$-GDP and $\rho$-zCDP, and summarize the current status of general-mechanism $\ell_\infty$ lower bounds.
+For fixed $\varepsilon\in(0,1)$, we compare three pure-DP Laplace upper bounds with a lower bound for unbiased Gaussian factorization under analytic calibration~\cite{BW18}. The sufficient thresholds for $\liminf_{T\to\infty}\ln(1/\delta)/\ln T$ are approximately $1.052$ for the non-tree factorization~\cite{AK26}, $1.831$ for the signed-digit tree~\cite{APST25}, and $14.818$ for the binary tree. These comparisons concern specific constructions. For expected maximum absolute error, we determine the leading term for the Gaussian Toeplitz square root and study a variational model and shift-invariant noise. The unrestricted leading constant remains open.
 
 \subsection{Related Work}
 \label{sec:related}
@@ -220,11 +221,21 @@ Under $(\varepsilon,\delta)$-DP, we quantify the exact crossovers where pure-DP 
 \paragraph{Matrix factorization and continual counting.}
 Continual observation was introduced by Dwork et al.~\cite{DNPR10} and Chan, Shi, and Song~\cite{CSS11} via the binary tree mechanism, with $\ell_2$ error $O(\varepsilon^{-1}(\ln T)^{3/2})$ under pure $\varepsilon$-DP and $O(\mu^{-1}(\ln T))$ under Gaussian noise. Denisov et al.~\cite{DMRST22} showed that lower-triangular Gaussian matrix factorizations retain identical privacy guarantees on adaptive streams. Fichtenberger, Henzinger, and Upadhyay~\cite{FHU23} analyzed the Toeplitz square root $P_T^{1/2}$, showing $\|P_T^{1/2}\|_{1\to 2}^2 = \|P_T^{1/2}\|_{2\to\infty}^2 = 1 + \frac{1}{\pi}\ln T + O(1)$. Henzinger, Upadhyay, and Upadhyay~\cite{HUU23} introduced $\gamma_F(A)$, proved $\gamma_F(P_T) \ge \frac{1}{T}\|P_T\|_*$, and established the matching $\frac{1}{\pi}\ln T$ leading constant among linear matrix factorizations (see also extensions to decaying weights~\cite{HUU24}, gradual privacy expiration~\cite{AHPSU24}, memory-efficient BLT operators~\cite{DMPST24}, group-algebra factorizations~\cite{HU25}, and the monograph~\cite{PUCC25}). Most recently, Henzinger, Kalinin, and Upadhyay~\cite{HKU26} established the exact nuclear-norm constant $\frac{1}{T}\|P_T\|_* = \frac{1}{\pi}\ln T + 0.7019 + o(1)$ and introduced the normalized square-root factorization achieving $\gamma_F(P_T) \le \frac{1}{\pi}\ln T + 0.748 + o(1)$ and $\gamma_2(P_T) \le \frac{1}{\pi}\ln T + 0.846 + o(1)$.
 
-\paragraph{General-mechanism lower bounds.}
-Matou\v{s}ek, Nikolov, and Talwar~\cite{MNT20} and Edmonds, Nikolov, and Ullman~\cite{ENU20} linked factorization norms and hereditary discrepancy to show constant-factor optimality of factorization mechanisms for linear queries; Liu, Upadhyay, and Zou~\cite{LUZ24} extended these bounds to $\ell_p^p$ metrics, while Nikolov and Tang~\cite{NT24} proved optimality of Gaussian noise among unbiased zCDP mechanisms over convex domains up to unspecified absolute constants. Under $\mu$-GDP, Dong, Su, and Zhang~\cite{DSZ21} proved constant-sharp $\ell_2$ lower bounds for high-dimensional \emph{additive-noise} mechanisms. Most closely related methodologically to our $\rho, \mu \to 0$ analysis is Cai and Li~\cite{CL26}, who establish an asymptotically exact $2\rho(1+o(1))$ information-contraction bound for arbitrary zCDP mechanisms combined with a van Trees inequality, and transfer their efficiency theory to $\mu$-GDP in Section~6.1 of~\cite{CL26}; however, their work targets fixed-dimensional regular parametric models rather than growing-dimension ($T \to \infty$) linear-query operators, $\gamma_F/\gamma_2$ factorization norms, and the exact $\ln(\mu T)$ and $\frac{1}{2\pi}\ln\ln(\mu T)$ laws of continual counting.
+\paragraph{Linear queries.}
+Matou\v{s}ek, Nikolov, and Talwar~\cite{MNT20} and Edmonds, Nikolov, and Ullman~\cite{ENU20} linked factorization norms and hereditary discrepancy to show constant-factor optimality of factorization mechanisms for linear queries; Liu, Upadhyay, and Zou~\cite{LUZ24} extended these bounds to $\ell_p^p$ metrics, while Nikolov and Tang~\cite{NT24} proved optimality of Gaussian noise among unbiased zCDP mechanisms over convex domains up to unspecified absolute constants. Under $\mu$-GDP, Dong, Su, and Zhang~\cite{DSZ21} proved constant-sharp $\ell_2$ lower bounds for high-dimensional \emph{additive-noise} mechanisms. Cai and Li~\cite{CL26} combine an asymptotically sharp $2\rho(1+o(1))$ information-contraction bound for zCDP with a van Trees inequality and extend their analysis to GDP. They study fixed-dimensional regular parametric models. Here the dimension of the prefix-sum query grows with the horizon.
 
 \paragraph{Pure-DP factorizations, $(\varepsilon,\delta)$-DP crossovers, and $\ell_\infty$ bounds.}
-Andersson, Pagh, Steiner, and Torkamani~\cite{APST25} compared $k$-ary signed-digit Laplace trees ($k=19$) against Gaussian matrix factorizations under $(\varepsilon,\delta)$-DP. Arkhipov and Kalinin~\cite{AK26} improved the pure-DP constant further via non-tree matrix factorizations (see also~\cite{BH26,LMW26} on real matrix factorization costs for pure-DP prefix sums). For $\ell_\infty$ and $\ell_2$ error across all mechanisms, Bairaktari, Dahl, and Larsen~\cite{BDL26} and Harrison and Leeman~\cite{HL26} resolved the asymptotic optimality of continual counting across approximate and pure DP: in particular, Harrison and Leeman~\cite{HL26} settle the asymptotic MSE, MaxMSE, and $\ell_\infty$ rates across all $0 \le \delta \le 1/4$ (including the $\log(T\varepsilon)$ scaling and blocked tree mechanisms). None of these works established the exact $\frac{1}{\pi}$ leading constant against arbitrary mechanisms under $\mu$-GDP or $\rho$-zCDP, nor the exact $\frac{1}{2\pi}\ln\ln(\mu T)$ second-order separation on $\{0,1\}^T$.
+Andersson, Pagh, Steiner, and Torkamani~\cite{APST25} compared $k$-ary signed-digit Laplace trees ($k=19$) against Gaussian matrix factorizations under $(\varepsilon,\delta)$-DP. Arkhipov and Kalinin~\cite{AK26} improved the pure-DP constant further via non-tree matrix factorizations (see also~\cite{BH26,LMW26} on real matrix factorization costs for pure-DP prefix sums). Bairaktari, Dahl, and Larsen~\cite{BDL26} give lower bounds for expected maximum absolute error.
+
+\paragraph{Order-optimal bounds for binary prefix sums.}
+Harrison and Leeman~\cite[Theorem~1]{HL26} consider $0\le\varepsilon\le1$ and $0\le\delta\le1/4$. Write $\eta=\max\{\varepsilon,\delta\}$, $L=\ln(T\eta)$ and $U=1+\min\{L,\ln(\eta/\delta)\}$, with $\ln(\eta/0)=+\infty$ for $\eta>0$. For $T\eta$ above a universal threshold, their theorem gives, in our notation,
+\[
+  \MaxRMSE(M)^2\ge\RMSE(M)^2\ge c\,L^2 U/\eta^2,
+  \qquad \Errinf(M)\ge c\,L^{3/2}\sqrt{U}/\eta
+\]
+for a universal $c>0$ and every $(\varepsilon,\delta)$-DP mechanism on binary streams. Their Table~1 and Appendix~A give matching rates, including the bounded-$T\eta$ regime. In particular, the dependence on the effective horizon already appears in their work.
+
+The distinction is visible by taking $\varepsilon=0$. Under GDP or zCDP, the KL divergence of adjacent output laws is at most $\mu^2/2$ with $\mu=\sqrt{2\rho}$ for zCDP. Pinsker's inequality thus gives $(0,\mu/2)$-DP. As $\mu\to0$ and $\mu T\to\infty$, the bound above yields $\Omega(\ln(\mu T)/\mu)$ for both root errors. Our direct GDP and zCDP analysis identifies the coefficient $1/\pi$ and, under the additional conditions of \cref{prop:second-order}, the gain from bias. The crossover calculations in \cref{prop:crossover} compare explicit constants within the rate regimes of~\cite{HL26}.
 
 \paragraph{Information-theoretic precursors to \cref{lem:lecam,lem:privacy-const}.}
 The one-dimensional form of \cref{lem:lecam} is the symmetric triangular-discrimination variance bound stated in Nishiyama~\cite[Eq.~(30)]{Nish22} (attributed there to Falasco--Esposito--Delvenne), and \cref{lem:privacy-const}(1) is equivalent to Theorem~1 of Nishiyama~\cite{Nish22} and, under the substitution $\sqrt{h} = \tanh x$, to the exact thermodynamic uncertainty relation $\CzCDP(\rho) = 4\sinh^2(x)$ with $x\tanh x = \rho/2$ of Timpanaro, Guarnieri, Goold, and Landi~\cite{TGGL19} (who also prove a saturable matrix-valued version). To our knowledge, the exact $\mu$-GDP constant $\CGDP(\mu)$ in \cref{lem:privacy-const}(2) and the joint-convexity reduction to $\gamma_F$ and $\gamma_2$ for arbitrary DP mechanisms in \cref{lem:convexity} and \cref{thm:unbiased,thm:biased-binary,thm:unbounded,thm:block-lb} are new.
@@ -232,7 +243,7 @@ The one-dimensional form of \cref{lem:lecam} is the symmetric triangular-discrim
 \section{Technical Overview}
 \label{sec:overview}
 
-Our lower-bound framework decomposes cleanly into three modular ingredients, each of which incurs zero unnecessary constant-factor losses.
+The lower bounds use three steps.
 
 \paragraph{Step 1: Exact pairwise covariance inequality and sharp 1D privacy constants (\cref{sec:machinery}).}
 Consider any randomized mechanism $M$ and any pair of adjacent inputs $x^{(0)} \sim x^{(1)}$ with output distributions $P = M(x^{(0)})$ and $Q = M(x^{(1)})$, mean difference $\delta = \mu_Q - \mu_P$, and average covariance $\Sigma_{\mathrm{avg}} = \frac{1}{2}(\Sigma_P + \Sigma_Q)$. Applying Cauchy--Schwarz on the $50$--$50$ mixture $\bar{P} = \frac{1}{2}(P + Q)$ to the symmetric likelihood contrast $W = \frac{dQ - dP}{dQ + dP} \in [-1,1]$ yields (\cref{lem:lecam})
@@ -240,7 +251,7 @@ Consider any randomized mechanism $M$ and any pair of adjacent inputs $x^{(0)} \
 Why is the triangular discrimination $h(P,Q)$ the right divergence here? First, it enters symmetrically in $(P,Q)$ and depends only on the exact $50$--$50$ mixture covariance $\Sigma_{\mathrm{avg}}$, which averages linearly over input pairs without introducing any factor-of-$2$ loss. Second, we can maximize $h(P,Q)$ \emph{exactly} over all $\rho$-zCDP pairs and all $\mu$-GDP pairs (\cref{lem:privacy-const}):
 \begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
   \item Under $\rho$-zCDP, the Jeffreys divergence satisfies $J(P,Q) = 4\E_{\bar{P}}[\psi(W^2)] \le 2\rho$ where $\psi(u) = \sqrt{u}\arctanh(\sqrt{u})$ is strictly convex; Jensen's inequality immediately yields $\frac{4h}{1-h} \le \CzCDP(\rho) = 4\sinh^2(x^*)$ where $x^*\tanh x^* = \rho/2$, giving $\CzCDP(\rho) = 2\rho + \frac{2}{3}\rho^2 + O(\rho^3)$ as $\rho \to 0$.
-  \item Under $\mu$-GDP, $h(P,Q)$ is an $f$-divergence; Blackwell's theorem~\cite{DRS22} and data processing immediately reduce the supremum to $h(\mathcal{N}(0,1),\mathcal{N}(\mu,1)) = 1 - e^{-\mu^2/8}\E[\sech(\mu W/2)]$, yielding $\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$. Remarkably, the $\mu^4$ coefficient vanishes identically, explaining why $\CGDP(\mu)$ stays within $1.25\%$ of $\mu^2$ even at $\mu = 1$.
+  \item Under $\mu$-GDP, $h(P,Q)$ is an $f$-divergence; Blackwell's theorem~\cite{DRS22} and data processing immediately reduce the supremum to $h(\mathcal{N}(0,1),\mathcal{N}(\mu,1)) = 1 - e^{-\mu^2/8}\E[\sech(\mu W/2)]$, yielding $\CGDP(\mu) = \mu^2 + \frac{1}{24}\mu^6 + O(\mu^8)$. The vanishing $\mu^4$ coefficient yields the condition $\mu^4\ln T=O(1)$ in \cref{prop:second-order}.
 \end{itemize}
 
 \paragraph{Step 2: Joint convexity and exact factorization-norm reduction (\cref{lem:convexity}).}
@@ -256,7 +267,7 @@ When $M$ is allowed arbitrary bias, the average discrete derivative matrix $B$ n
   \item On $\{0,1\}^T$, the uniform prior loses a factor of $2$ in the second-order $\ln\ln(\mu T)$ term because $\Binom(b,1/2)$ has Fisher information $4/b$ rather than $O(b^{-2})$. Replacing it by a smooth discrete sine-squared prior $\pi_b$ on $\{0,\dots,b\}$ with edge weights $w(s) = \frac{2}{b}\sin^2(\frac{\pi(s+1/2)}{b})$ lowers the discrete Fisher information to $I_b < 4\pi^2/b^2$ while keeping the $50$--$50$ adjacent-pair marginal equal to $\pi_b$ identically (\cref{lem:smooth-prior}). Embedding $\{0,\dots,b\}^m \to \{0,1\}^T$ without padding and evaluating the $w$-averaged discrete derivative matrix $A^{(q)} = P_m - (1 - c_q)I_m$ at every intra-block offset $q \in \{1,\dots,b\}$ closes the exact $\frac{1}{2\pi}\ln\ln(\mu T)$ second-order term for \emph{both} MaxRMSE and average RMSE (\cref{thm:block-lb,prop:second-order}).
 \end{itemize}
 
-\section{Preliminaries and Exact Spectral Asymptotics of $P_T$}
+\section{Preliminaries and Exact Spectral Asymptotics of the Prefix Matrix}
 \label{sec:prelim}
 
 \subsection{Problem Setup, Privacy Notions, and Error Metrics}
@@ -289,7 +300,7 @@ The factorization norms of $A \in \R^{m \times T}$ are defined by
 \[\gamma_F(A) := \inf_{LR = A} \frac{1}{\sqrt{m}}\|L\|_F \|R\|_{1\to 2}, \qquad \gamma_2(A) := \inf_{LR = A} \|L\|_{2\to\infty}\|R\|_{1\to 2},\]
 where $\|R\|_{1\to 2} = \max_{j \in [T]}\|R e_j\|_2$ denotes the maximum column Euclidean norm and $\|L\|_{2\to\infty} = \max_{t \in [m]}\|e_t^\top L\|_2$ denotes the maximum row Euclidean norm. Clearly $\gamma_F(A) \le \gamma_2(A)$. Let $\|A\|_* = \sum_{k=1}^{\min(m,T)} \sigma_k(A)$ be the nuclear (trace) norm, and let $\Spsd^m$ be the cone of $m \times m$ real symmetric positive semidefinite matrices.
 
-\subsection{Exact Spectral and Factorization-Norm Sandwich for $P_T$}
+\subsection{Exact Spectral and Factorization-Norm Sandwich for the Prefix Matrix}
 
 The constants below were established in~\cite{FHU23,HUU23,HKU26}; we include a self-contained proof of parts~1--3 and record the sharper normalized square-root upper bounds of~\cite{HKU26}.
 
@@ -462,7 +473,7 @@ By definition of $\gamma_F(B)$ and $\gamma_2(B)$, it follows that $\frac{1}{m}\t
 Because $(B,\Sigma) \mapsto \frac{1}{2}\bigl(\frac{\tr(\Sigma)}{m} + \max_j \Phi(B e_j, \Sigma)\bigr)$ is jointly convex and positively $1$-homogeneous, its partial minimization over the convex cone $\Spsd^m$ is convex and positively $1$-homogeneous, hence subadditive. The same argument applies to $\gamma_2$. Thus $\gamma_F$ and $\gamma_2$ are norms on $\R^{m \times T}$.
 \end{proof}
 
-\section{Exact-Constant $\ell_2$ Lower Bounds for Arbitrary Mechanisms}
+\section{Factorization-Norm Lower Bounds for Arbitrary Mechanisms}
 \label{sec:lower-bounds}
 
 Throughout this section, let $\Cpriv$ denote $\CzCDP(\rho)$ under $\rho$-zCDP (or symmetric KL-DP) and $\CGDP(\mu)$ under $\mu$-GDP.
@@ -597,9 +608,9 @@ Adding bias$^2$ and variance yields part~2.
 Let $M: \{0,1\}^T \to \R^T$ be any $\rho$-zCDP or $\mu$-GDP mechanism, and set $C := \Cpriv$. For every integer $b \in \{2, \dots, \lfloor T/2 \rfloor\}$ with $m := \lfloor T/b \rfloor \ge 2$ and $\bar{\sigma}_m := \frac{1}{m}\|P_m\|_*$:
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
   \item \emph{(MaxRMSE block lower bound):}
-  \[\sup_{x \in \{0,1\}^T} \MaxRMSE(M; x) \;\ge\; \frac{\bar{\sigma}_m}{\sqrt{C + I_b}} \;>\; \frac{\frac{1}{m}\|P_m\|_*}{\sqrt{C + \frac{4\pi^2}{b^2}}}.\]
+  \[\MaxRMSE(M) \;\ge\; \frac{\bar{\sigma}_m}{\sqrt{C + I_b}} \;>\; \frac{\frac{1}{m}\|P_m\|_*}{\sqrt{C + \frac{4\pi^2}{b^2}}}.\]
   \item \emph{(Average-RMSE unpadded block lower bound):}
-  \[\sup_{x \in \{0,1\}^T} \RMSE(M; x) \;\ge\; \sqrt{\frac{mb}{T}}\cdot\frac{\bar{\sigma}_m - \frac{b-1}{2b}}{\sqrt{C + I_b}} \;>\; \sqrt{1 - \frac{b}{T}}\cdot\frac{\frac{1}{m}\|P_m\|_* - \frac{1}{2}}{\sqrt{C + \frac{4\pi^2}{b^2}}}.\]
+  \[\RMSE(M) \;\ge\; \sqrt{\frac{mb}{T}}\cdot\frac{\bar{\sigma}_m - \frac{b-1}{2b}}{\sqrt{C + I_b}} \;>\; \sqrt{1 - \frac{b}{T}}\cdot\frac{\frac{1}{m}\|P_m\|_* - \frac{1}{2}}{\sqrt{C + \frac{4\pi^2}{b^2}}}.\]
 \end{enumerate}
 \end{theorem}
 
@@ -623,32 +634,42 @@ Since $m = \lfloor T/b \rfloor > \frac{T}{b} - 1$ implies $\frac{mb}{T} > 1 - \f
 
 Combining \cref{prop:spectral}, \cref{lem:privacy-const}, \cref{thm:unbounded}, \cref{thm:block-lb}, and the causal blocked mechanism $\Mblock$ analyzed in \cref{prop:second-order} below resolves the exact high-privacy leading constants on both $\Z^T$ and $\{0,1\}^T$.
 
-\begin{corollary}[Exact High-Privacy Laws on $\Z^T$ and $\{0,1\}^T$]
+\begin{corollary}[High-Privacy Asymptotics and Fixed-Parameter Bounds]
 \label{cor:high-privacy}
-Across all arbitrary (possibly non-linear, non-Gaussian, biased, adaptive, offline) mechanisms $M$:
+Let $R$ denote either $\RMSE$ or $\MaxRMSE$. Each infimum ranges over all mechanisms satisfying the indicated privacy guarantee, including biased and offline mechanisms.
 \begin{enumerate}[leftmargin=2em,itemsep=3pt]
   \item \emph{Unbounded integer streams $\Z^T$:} As $\mu \to 0$ and $T \to \infty$ (with no lower bound on $\mu T$),
-  \[\inf_{M\text{ is }\mu\text{-GDP}}\RMSE(M) = \inf_{M\text{ is }\mu\text{-GDP}}\MaxRMSE(M) = \frac{1+o(1)}{\pi\mu}\ln T.\]
+  \[\inf_{M\text{ is }\mu\text{-GDP}}R(M) = \frac{1+o(1)}{\pi\mu}\ln T.\]
   Under $\rho$-zCDP as $\rho \to 0$ and $T \to \infty$, the same holds with $\mu = \sqrt{2\rho}$.
   \item \emph{Binary streams $\{0,1\}^T$ (uniform high-privacy law):} As $\mu \to 0$ with $\mu T \to \infty$,
-  \[\inf_{M\text{ is }\mu\text{-GDP}}\RMSE(M) = \inf_{M\text{ is }\mu\text{-GDP}}\MaxRMSE(M) = \frac{1+o(1)}{\pi\mu}\ln(\mu T).\]
+  \[\inf_{M\text{ is }\mu\text{-GDP}}R(M) = \frac{1+o(1)}{\pi\mu}\ln(\mu T).\]
   Under $\rho$-zCDP as $\rho \to 0$ with $\sqrt{2\rho}\,T \to \infty$, the same holds with $\mu = \sqrt{2\rho}$.
   \item \emph{Exact regime boundary on $\{0,1\}^T$:} Consequently, on $\{0,1\}^T$ as $\mu \to 0$ and $T \to \infty$:
   \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
-    \item The linear Gaussian constant $\frac{1}{\pi\mu}\ln T$ is asymptotically optimal \emph{if and only if} $\ln(1/\mu) = o(\ln T)$ (equivalently $\ln(1/\rho) = o(\ln T)$ under $\rho$-zCDP).
-    \item When $\mu = T^{-a}$ for fixed $a \in (0,1)$, the exact minimax leading constant is strictly smaller, namely $\frac{1 - a + o(1)}{\pi\mu}\ln T$ (matching the $\log(T\varepsilon)$ scaling in~\cite[Table~1]{HL26}).
+    \item Unblocked Gaussian factorization is asymptotically optimal precisely when $\ln(1/\mu) = o(\ln T)$ (equivalently $\ln(1/\rho) = o(\ln T)$ under $\rho$-zCDP).
+    \item For $\mu=T^{-a}$ with fixed $0<a<1$, each minimax error is asymptotic to $(1-a)\ln T/(\pi\mu)$. The dependence on $\mu T$ is consistent with the rate in~\cite[Theorem~1]{HL26} via $(0,\mu/2)$-DP.
     \item When $\mu \le 1/T$, the trivial data-independent output $M(x)_t = t/2$ already attains worst-case error at most $T/2$.
   \end{itemize}
-  \item \emph{Leading-constant gap at fixed moderate $\mu, \rho$ ($T \to \infty$):} For the asymptotic leading constant as $T \to \infty$ (on $\Z^T$ or $\{0,1\}^T$):
+  \item \emph{Fixed positive privacy parameters.} On either domain, for fixed $\mu>0$ under GDP or $\mu=\sqrt{2\rho}>0$ under zCDP, the minimax leading constant remains open. As $T\to\infty$,
+  \[
+    \frac{1-o(1)}{\pi\sqrt{\Cpriv}}\ln T \le \inf_M R(M)
+    \le \frac{1+o(1)}{\pi\mu}\ln T.
+  \]
+  In particular, the following bounds apply to possible reductions relative to the Gaussian leading term.
   \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
-    \item Under $\mu$-GDP at $\mu = 1$, $\sqrt{\CGDP(1)} = 1.01265$, proving no arbitrary mechanism can reduce the leading constant $\frac{1}{\pi}\ln T$ of linear Gaussian factorization by more than $1.25\%$.
-    \item Under $\rho$-zCDP at the matched parameter $\rho = 0.5$, $\sqrt{\CzCDP(0.5)} = 1.09164$ (allowing up to an $8.4\%$ reduction); at $\rho = 0.1$, $\sqrt{\CzCDP(0.1)/0.2} = 1.01698$ (a $1.70\%$ ratio gap, or at most a $1.67\%$ reduction).
+    \item At $\mu=1$ under GDP, $\sqrt{\CGDP(1)}\approx1.01265$, allowing a reduction of at most $1.25\%$.
+    \item Under $\rho$-zCDP at the matched parameter $\rho = 0.5$, $\sqrt{\CzCDP(0.5)} \approx 1.09164$ (allowing up to an $8.4\%$ reduction); at $\rho = 0.1$, $\sqrt{\CzCDP(0.1)/0.2} \approx 1.01698$ (a $1.70\%$ ratio gap, or at most a $1.67\%$ reduction).
   \end{itemize}
 \end{enumerate}
 \end{corollary}
 
 \begin{proof}
-\emph{Part 1 ($\Z^T$).} Combine \cref{thm:unbounded} ($\RMSE(M) \ge \Cpriv^{-1/2}\gamma_F(P_T) \ge \Cpriv^{-1/2}\frac{1}{T}\|P_T\|_*$) with \cref{prop:spectral} ($\frac{1}{T}\|P_T\|_* = \frac{1}{\pi}\ln T + O(1)$), \cref{lem:privacy-const} ($\CGDP(\mu) = \mu^2(1+o(1))$, $\CzCDP(\rho) = 2\rho(1+o(1))$), and the causal Gaussian upper bound~\eqref{eq:nsr-ub}.
+\emph{Part 1 ($\Z^T$).} By \cref{thm:unbounded,prop:spectral},
+\[
+  R(M)\ge \frac{\gamma_F(P_T)}{\sqrt{\Cpriv}}\ge\frac{\|P_T\|_*}{T\sqrt{\Cpriv}}
+  =\frac{\ln T/\pi+O(1)}{\sqrt{\Cpriv}}.
+\]
+Use $\Cpriv=\mu^2(1+o(1))$ from \cref{lem:privacy-const} and the causal upper bound~\eqref{eq:nsr-ub}.
 
 \emph{Part 2 ($\{0,1\}^T$).} Set $\mu := \sqrt{2\rho}$ in the zCDP case, so in both cases $C := \Cpriv = \mu^2(1+o(1)) \to 0$ and $L := \sqrt{C}\,T = (1+o(1))\mu T \to \infty$ (note $T = L/\sqrt{C} \to \infty$).
 \begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=2pt]
@@ -657,13 +678,15 @@ Across all arbitrary (possibly non-linear, non-Gaussian, biased, adaptive, offli
   \item \emph{Lower bound (RMSE, hence MaxRMSE):} Apply \cref{thm:block-lb}(2) with $b := \lceil 2\pi\sqrt{(\ln L)/C} \rceil$. As $C \to 0$ and $L \to \infty$, we have $b \to \infty$ (so $b \ge 2$) and $\frac{b}{T} \le \frac{2\pi\sqrt{\ln L}}{L} + \frac{1}{T} \to 0$. Hence $m = \lfloor T/b \rfloor \to \infty$, $\sqrt{1 - b/T} \to 1$, $C + I_b < C(1 + \frac{1}{\ln L}) = C(1+o(1))$, and $\ln m = \ln(T/b) - O(1/m) = \ln L - \frac{1}{2}\ln\ln L + O(1) = (1-o(1))\ln(\mu T)$. By \cref{prop:spectral}(3), $\frac{1}{m}\|P_m\|_* - \frac{1}{2} = \frac{1}{\pi}\ln m + O(1) = \frac{1-o(1)}{\pi}\ln(\mu T)$, so \cref{thm:block-lb}(2) gives $\RMSE(M) \ge \frac{1-o(1)}{\pi\mu}\ln(\mu T)$.
 \end{itemize}
 
-\emph{Parts 3 and 4} follow immediately from part~2 and numerical evaluation of $\CGDP(1)$, $\CzCDP(0.5)$, and $\CzCDP(0.1)$ from \cref{lem:privacy-const}.
+\emph{Part 3.} When $\mu T\to\infty$, divide the expression in part~2 by $\ln T/(\pi\mu)$. On any subsequence with bounded $\mu T$, the midpoint estimator $M(x)_t=t/2$ has error at most $T/2=o(\ln T/\mu)$, so the benchmark cannot be optimal there.
+
+\emph{Part 4.} For fixed $C=\Cpriv>0$, use \cref{thm:unbounded} on integer streams and \cref{thm:biased-binary}(1) on binary streams. Both give $R(M)\ge(1-o(1))\ln T/(\pi\sqrt C)$. The upper bound follows from~\eqref{eq:nsr-ub}. Evaluating $1-\mu/\sqrt C$ using \cref{lem:privacy-const} gives the stated percentage bounds.
 \end{proof}
 
-\section{Exact Second-Order Separation on $\{0,1\}^T$: Biased vs.\ Unbiased Mechanisms}
+\section{The Gain from Bias on Binary Streams at High Privacy}
 \label{sec:second-order}
 
-Comparing \cref{thm:block-lb} with \cref{thm:unbounded} reveals a $-\frac{1}{2\pi}\ln\ln(\mu T) - \frac{1}{\pi}\ln(1/\mu)$ second-order shift on binary streams $\{0,1\}^T$ that disappears on $\Z^T$. Building on blocked continual-counting constructions (see~\cite{HL26} and earlier blocking literature cited therein), we now specify the causal block-coarsened Gaussian mechanism $\Mblock$ and prove that this second-order separation is exact for \emph{both} average RMSE and worst-case MaxRMSE in the high-privacy regime.
+Blocking reduces the effective horizon of the counting problem~\cite[Table~1]{HL26}. We combine blocking with Gaussian factorization and choose the block length to control both the noise on completed blocks and the bias within the current block. Comparing the resulting upper bound with \cref{thm:block-lb,thm:unbiased} gives the expansion in \cref{prop:second-order}(3).
 
 \begin{algobox}{Algorithm 1: Causal Block-Coarsened Gaussian Mechanism $\Mblock$}
 \textbf{Input:} Binary stream $x = (x_1, \dots, x_T) \in \{0,1\}^T$, privacy parameter $\mu > 0$ (for $\mu$-GDP, or $\mu := \sqrt{2\rho}$ for $\rho$-zCDP), block size $b \in \{1, \dots, T\}$.
@@ -674,19 +697,19 @@ Comparing \cref{thm:block-lb} with \cref{thm:unbounded} reveals a $-\frac{1}{2\p
 \end{enumerate}
 \end{algobox}
 
-\begin{proposition}[Exact Second-Order RMSE and MaxRMSE Separation on $\{0,1\}^T$]
+\begin{proposition}[Binary-Stream Error Bounds and High-Privacy Separation]
 \label{prop:second-order}
 The mechanism $\Mblock$ is causal, satisfies $\mu$-GDP (and $\rho = \mu^2/2$-zCDP), and achieves the following bounds:
 \begin{enumerate}[leftmargin=2em,itemsep=3pt]
   \item \emph{(Uniform upper bound):} Whenever $\mu T \ge e$ and $\mu \le \sqrt{\ln(\mu T)}$ (in particular, $\mu \le 1$ suffices whenever $\mu T \ge e$), choosing $b = \bigl\lfloor \frac{\sqrt{\ln(\mu T)}}{\mu} \bigr\rfloor \in \{1, \dots, T\}$ yields
   \[\RMSE(\Mblock) \;\le\; \MaxRMSE(\Mblock) \;\le\; \frac{1}{\mu}\left(\frac{1}{\pi}\ln(\mu T) - \frac{1}{2\pi}\ln\ln(\mu T) + O(1)\right),\]
   where the $O(1)$ term is an absolute constant independent of $\mu$ and $T$.
-  \item \emph{(Matching lower bound for both RMSE and MaxRMSE):} Whenever $\sqrt{C}\,T \ge e$, $\frac{\sqrt{C}\,T}{\sqrt{\ln(\sqrt{C}\,T)}} \ge 8\pi$, and $b := \bigl\lceil 2\pi\sqrt{\frac{\ln(\sqrt{C}\,T)}{C}} \bigr\rceil \ge 2$ (where $C := \Cpriv$), every arbitrary $\mu$-GDP or $\rho$-zCDP mechanism $M: \{0,1\}^T \to \R^T$ satisfies
+  \item \emph{(Lower bound for both RMSE and MaxRMSE):} Whenever $\sqrt{C}\,T \ge e$, $\frac{\sqrt{C}\,T}{\sqrt{\ln(\sqrt{C}\,T)}} \ge 8\pi$, and $b := \bigl\lceil 2\pi\sqrt{\frac{\ln(\sqrt{C}\,T)}{C}} \bigr\rceil \ge 2$ (where $C := \Cpriv$), every $\mu$-GDP or $\rho$-zCDP mechanism $M: \{0,1\}^T \to \R^T$ satisfies
   \[\MaxRMSE(M) \;\ge\; \RMSE(M) \;\ge\; \frac{1}{\sqrt{C}}\left(\frac{1}{\pi}\ln(\sqrt{C}\,T) - \frac{1}{2\pi}\ln\ln(\sqrt{C}\,T) - O(1)\right),\]
   where the $O(1)$ term is an absolute constant independent of $C$ and $T$.
-  \item \emph{(Exact RMSE and MaxRMSE savings over unbiased mechanisms):} Whenever $\mu \to 0$, $\mu T \to \infty$, and $\mu^4\ln T = O(1)$ under $\mu$-GDP (or $\rho \to 0$, $\sqrt{2\rho}\,T \to \infty$, and $\rho\ln T = O(1)$ under $\rho$-zCDP, writing $\mu := \sqrt{2\rho}$), we have $\frac{1}{\sqrt{\Cpriv}}\ln T = \frac{1}{\mu}\ln T + O(1/\mu)$, so
-  \[\inf_{M\text{ biased}}\RMSE(M) = \inf_{M\text{ biased}}\MaxRMSE(M) = \frac{1}{\mu}\left(\frac{1}{\pi}\ln T - \frac{1}{2\pi}\ln\ln(\mu T) - \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\right),\]
-  while every unbiased mechanism satisfies $\MaxRMSE(M) \ge \RMSE(M) \ge \frac{1}{\mu}(\frac{1}{\pi}\ln T + 0.7019 - O(1))$ by \cref{thm:unbiased} and \cref{prop:spectral}. Hence the worst-case RMSE and MaxRMSE savings of biased over unbiased mechanisms on $\{0,1\}^T$ are both \emph{exactly}
+  \item \emph{(High-privacy gain from allowing bias):} Whenever $\mu \to 0$, $\mu T \to \infty$, and $\mu^4\ln T = O(1)$ under $\mu$-GDP (or $\rho \to 0$, $\sqrt{2\rho}\,T \to \infty$, and $\rho\ln T = O(1)$ under $\rho$-zCDP, writing $\mu := \sqrt{2\rho}$), we have $\frac{1}{\sqrt{\Cpriv}}\ln T = \frac{1}{\mu}\ln T + O(1/\mu)$. For either $R=\RMSE$ or $R=\MaxRMSE$, taking infima under the specified privacy constraint gives
+  \[\inf_M R(M) = \frac{1}{\pi\mu}\left(\ln(\mu T)-\frac12\ln\ln(\mu T)\right)+O(1/\mu),\]
+  while $\inf_{M\text{ unbiased}} R(M)=\ln T/(\pi\mu)+O(1/\mu)$ by \cref{thm:unbiased,prop:spectral} and~\eqref{eq:nsr-ub}. Thus for each metric the unbiased minimax error exceeds the unrestricted minimax error by
   \[\frac{1}{\mu}\left(\frac{1}{2\pi}\ln\ln(\mu T) + \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\right).\]
   When additionally $\ln(\mu T) = \Theta(\ln T)$, $\ln\ln(\mu T) = \ln\ln T + O(1)$; when $\ln(\mu T) = o(\ln T)$ (e.g.\ $\mu T = (\ln T)^2$), the exact second-order term is $\frac{1}{2\pi}\ln\ln(\mu T)$ rather than $\frac{1}{2\pi}\ln\ln T$.
 \end{enumerate}
@@ -694,10 +717,10 @@ The mechanism $\Mblock$ is causal, satisfies $\mu$-GDP (and $\rho = \mu^2/2$-zCD
 
 \begin{remark}[Scope Caveats]
 \label{rem:second-order-scope}
-Two boundaries in \cref{prop:second-order} are genuine and necessary:
+The following limitations apply to \cref{prop:second-order}.
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \emph{Fixed-$\mu$ limit:} For any fixed $\mu > 0$ as $T \to \infty$, $\frac{\sqrt{\CGDP(\mu)}}{\mu} - 1 = \frac{\mu^4}{48} + O(\mu^6)$ is a positive constant, so $\bigl(\frac{1}{\mu} - \frac{1}{\sqrt{\CGDP(\mu)}}\bigr)\frac{1}{\pi}\ln T$ eventually exceeds $\frac{1}{2\pi\mu}\ln\ln T$. Thus separation from \emph{all} unbiased mechanisms is proved under $\mu^4\ln T = O(1)$ (or for fixed small $\mu$ over finite horizons where $\frac{\mu^4}{48}\ln T < \frac{1}{2}\ln\ln(\mu T)$), not in the fixed-$\mu$, $T \to \infty$ limit.
-  \item \emph{Necessity of $\mu \le \sqrt{\ln(\mu T)}$ in part~1:} If $\mu > \sqrt{\ln(\mu T)}$, clipping $b$ to $1$ forces $\Mblock(x)_1 = \frac{1}{2}$, which incurs deterministic error $\frac{1}{2}$ at $t = 1$; this exceeds $O(1/\mu)$ as $\mu \to \infty$.
+  \item \emph{Fixed privacy.} For fixed $\mu>0$, the gap between the Gaussian upper and unbiased lower bounds grows as $(1/\mu-1/\sqrt{\Cpriv})\ln T/\pi$. This eventually exceeds the logarithmic correction $\ln\ln(\mu T)/(2\pi\mu)$. The bounds therefore leave separation at fixed privacy open.
+  \item \emph{Block size condition $\mu \le \sqrt{\ln(\mu T)}$ in part~1:} If $\mu > \sqrt{\ln(\mu T)}$, clipping $b$ to $1$ forces $\Mblock(x)_1 = \frac{1}{2}$, which incurs deterministic error $\frac{1}{2}$ at $t = 1$; this exceeds $O(1/\mu)$ as $\mu \to \infty$.
 \end{enumerate}
 \end{remark}
 
@@ -722,10 +745,10 @@ Substituting $\frac{1}{m}\|P_m\|_* - \frac{1}{2} = \frac{1}{\pi}\ln m + 0.2019 +
 
 \emph{(3)} Under $\mu$-GDP, \cref{lem:privacy-const}(2) gives $\frac{\sqrt{\CGDP(\mu)}}{\mu} = 1 + \frac{\mu^4}{48} + O(\mu^6)$, so $\sqrt{C} = \mu(1 + \epsilon)$ with $\epsilon = O(\mu^4) \to 0$ and $\epsilon\ln T = O(1)$ whenever $\mu^4\ln T = O(1)$ (and identically under $\rho$-zCDP when $\rho\ln T = O(1)$, with $\mu = \sqrt{2\rho}$ and $\epsilon = O(\rho)$). Because $\mu \to 0$ and $\mu T \to \infty$, parts~1 and~2 both apply eventually, with $L = \sqrt{C}\,T = (1 + \epsilon)\mu T \to \infty$, $\ln L = \ln(\mu T) + O(\epsilon)$, $\ln\ln L = \ln\ln(\mu T) + o(1)$, and (since $\mu < 1$ eventually implies $\ln(\mu T) < \ln T$)
 \[\left|\frac{1}{\mu} - \frac{1}{\sqrt{C}}\right|\ln(\mu T) \;\le\; \left|\frac{1}{\mu} - \frac{1}{\sqrt{C}}\right|\ln T = O\!\left(\frac{\epsilon\ln T}{\mu}\right) = O\!\left(\frac{1}{\mu}\right).\]
-Combining parts~1 and~2 using $\ln(\mu T) = \ln T - \ln(1/\mu)$ and comparing with \cref{thm:unbiased} (where $|\frac{1}{\mu} - \frac{1}{\sqrt{C}}|\ln T = O(1/\mu)$ again) yields the exact savings for both RMSE and MaxRMSE.
+Combining parts~1 and~2 using $\ln(\mu T) = \ln T - \ln(1/\mu)$ and comparing with \cref{thm:unbiased} (where $|\frac{1}{\mu} - \frac{1}{\sqrt{C}}|\ln T = O(1/\mu)$ again) and the unbiased upper bound~\eqref{eq:nsr-ub} yields the stated expansion for both metrics.
 \end{proof}
 
-\section{Fixed $\mu, \rho = \Theta(1)$: Sharpness Barrier and i.i.d.\ Noise Rigidity}
+\section{Hadamard Bounds and i.i.d.\ Noise at Fixed Privacy}
 \label{sec:fixed-param}
 
 A natural question is whether \cref{thm:unbiased,thm:unbounded} can be tightened from $\CGDP(\mu)$ to $\mu^2$ (and from $\CzCDP(\rho)$ to $2\rho$) at \emph{fixed large} $\mu, \rho = \Theta(1)$ as $T \to \infty$. Two complementary results clarify the exact barrier.
@@ -762,7 +785,7 @@ Under event-level adjacency ($\|x - x'\|_1 \le 1$), any two adjacent inputs diff
 
 \begin{remark}[Interpretation of the Hadamard Barrier]
 \label{rem:hadamard}
-\cref{thm:hadamard}(1)--(2) proves that \cref{thm:unbiased} is \emph{exact} on $\{0,1\}^T$ for the growing-norm matrix family $A = H_T$ across all $\mu, \rho > 0$. (\cref{thm:unbounded} concerns $\Z^T$ rather than $\{0,1\}^T$, and parts~3--4 show that on $\Z^T$, discrete and rounded Gaussians likewise beat continuous Gaussian noise exponentially for $H_T$ while approaching \cref{thm:unbounded} within factors $2$ and $8/\pi$.) Consequently, any proof closing the remaining fixed-$\mu \gg 1$ gap between $\CGDP(\mu)$ and $\mu^2$ (or $\CzCDP(\rho)$ and $2\rho$) specifically for $P_T$ \emph{must} exploit the multi-scale spectral decay of $P_T$ rather than relying solely on $\gamma_F(A)$ or $\gamma_2(A)$.
+\cref{thm:hadamard}(1)--(2) proves that \cref{thm:unbiased} is \emph{exact} on $\{0,1\}^T$ for the growing-norm matrix family $A = H_T$ across all $\mu, \rho > 0$. (\cref{thm:unbounded} concerns $\Z^T$ rather than $\{0,1\}^T$, and parts~3--4 show that on $\Z^T$, discrete and rounded Gaussians likewise beat continuous Gaussian noise exponentially for $H_T$ while approaching \cref{thm:unbounded} within factors $2$ and $8/\pi$.) Consequently, any proof closing the remaining fixed-$\mu \gg 1$ gap between $\CGDP(\mu)$ and $\mu^2$ (or $\CzCDP(\rho)$ and $2\rho$) specifically for $P_T$ requires information beyond a uniform bound in terms of $\gamma_F(A)$ or $\gamma_2(A)$ alone.
 \end{remark}
 
 In contrast to $H_T$, where every entry of a sensitivity column has magnitude $1$, the columns of $P_T^{1/2}$ decay smoothly as $r_k \sim (\pi k)^{-1/2}$. The next proposition shows that for this specific factorization, no i.i.d.\ noise distribution can exploit large fixed $\rho > 0$.
@@ -788,45 +811,53 @@ Applying \cref{lem:lecam} and \cref{lem:privacy-const}(1) in one dimension to th
 \end{itemize}
 Adding the two inequalities and using $\sum_{k=0}^{T-1} r_k^2 = \|P_T^{1/2}\|_{1\to 2}^2 > \frac{1}{\pi}\ln T$ gives, uniformly over all noise laws (even $T$-dependent ones),
 \[\Var(Z_1) \;\ge\; \frac{\eta}{\CzCDP(\eta)}\cdot\frac{\frac{1}{\pi}\ln T - \frac{\rho}{\eta}}{\rho}.\]
-Choosing $\eta := (\ln T)^{-1/2} \to 0$ (so $\rho/\eta = o(\ln T)$ and $\CzCDP(\eta)/\eta \to 2$) yields $\Var(Z_1) \ge \frac{1 - o(1)}{2\rho}\frac{1}{\pi}\ln T$. Finally, since $Z_1$ need not have mean zero, $\MSE(M) \ge \frac{1}{T}\tr(\Cov(P_T^{1/2} Z)) = \frac{1}{T}\|P_T^{1/2}\|_F^2\Var(Z_1) \ge \frac{1 - o(1)}{2\rho}(\frac{1}{\pi}\ln T)^2$ by \cref{prop:spectral}(3).
+Set $\eta=(\ln T)^{-1/2}$. Then $\rho/\eta=o(\ln T)$ and $\CzCDP(\eta)/\eta\to 2$, so $\Var(Z_1) \ge \frac{1 - o(1)}{2\rho}\frac{1}{\pi}\ln T$. By \cref{prop:spectral}(3), even for nonzero means,
+\[\MSE(M) \ge \frac{1}{T}\tr(\Cov(P_T^{1/2} Z)) = \frac{1}{T}\|P_T^{1/2}\|_F^2\Var(Z_1) \ge \frac{1 - o(1)}{2\rho}(\frac{1}{\pi}\ln T)^2. \qedhere\]
 \end{proof}
 
 \begin{remark}
 \cref{prop:iid-rigidity} rules out all i.i.d.\ noise laws---continuous or discrete---specifically for the factorization $P_T = P_T^{1/2} P_T^{1/2}$; it does not rule out correlated non-Gaussian noise or alternative factorizations.
 \end{remark}
 
-\section{$(\varepsilon, \delta)$-DP Crossovers and $\ell_\infty$ Analysis}
+\section{Approximate DP Crossovers and Maximum Error}
 \label{sec:approx-linf}
 
-\subsection{Sharp-Calibration Crossover Under $(\varepsilon,\delta)$-DP}
+\subsection{Sharp-Calibration Crossover Under Approximate DP}
 \label{sec:crossover}
 
-Under $(\varepsilon,\delta)$-DP, pure-DP Laplace mechanisms can strictly beat optimal Gaussian matrix factorization once $\delta$ is sufficiently small. Andersson, Pagh, Steiner, and Torkamani~\cite{APST25} showed that a $k=19$ signed-digit Laplace tree beats the Henzinger et al.\ Gaussian upper bound once $\delta = O(T^{-0.92})$; Arkhipov and Kalinin~\cite{AK26} improved the pure-DP leading constant via non-tree matrix factorizations; and Harrison and Leeman~\cite[Table~1]{HL26} settled the complete asymptotic rate characterization over $0 \le \delta \le 1/4$ (pure-DP Laplace is rate-optimal for $\delta \le 1/T$, while Gaussian factorization is rate-optimal for $1/T < \delta \le \varepsilon/2$). Below we record the exact asymptotic crossovers under sharp Balle--Wang calibration~\cite{BW18} directly against the nuclear-norm \emph{lower bound} $\frac{1}{\pi}\ln T + 0.7019$.
+Harrison and Leeman~\cite[Table~1]{HL26} establish optimal rates on binary streams, including the regime $\delta\le1/T$ where a blocked Laplace tree is order-optimal. To compare leading constants, we follow Andersson et al.~\cite{APST25} and compare Laplace constructions with Gaussian factorization. We use the nuclear-norm lower bound for unbiased Gaussian mechanisms, analytic Gaussian calibration~\cite{BW18}, and the non-tree Laplace upper bound of Arkhipov and Kalinin~\cite{AK26}.
 
 \begin{proposition}[Sharp-Calibration Crossover Under $(\varepsilon,\delta)$-DP; cf.~\cite{APST25,AK26,HL26}]
 \label{prop:crossover}
-Consider $(\varepsilon,\delta)$-DP continual counting on $\{0,1\}^T$ or $\Z^T$ with $\varepsilon \in (0,1)$:
+Fix $\varepsilon\in(0,1)$ and let $T\to\infty$ with $0<\delta=\delta(T)\to0$. On either $\{0,1\}^T$ or $\Z^T$, the following comparisons hold.
 \begin{enumerate}[leftmargin=2em,itemsep=2pt]
-  \item \emph{Gaussian factorization lower bound:} By \cref{prop:spectral}, every unbiased Gaussian matrix factorization calibrated to $\mu$-GDP satisfies $\RMSE_{\mathrm{Gauss}} \ge \frac{1}{\mu}(\frac{1}{\pi}\ln T + 0.7019 + o(1))$. Under exact Balle--Wang calibration~\cite{BW18}, $\mu(\varepsilon,\delta) = \frac{\varepsilon}{\sqrt{2\ln(1/\delta)}}(1 + o(1))$ as $\delta \to 0$ (for $\varepsilon \ll \sqrt{\ln(1/\delta)}$), giving
+  \item \emph{Gaussian factorization lower bound:} By \cref{prop:spectral}, every unbiased Gaussian matrix factorization calibrated to $\mu$-GDP satisfies $\RMSE_{\mathrm{Gauss}} \ge \frac{1}{\mu}(\frac{1}{\pi}\ln T + \frac{\gamma+\ln(16/\pi)}{\pi} + o(1))$. Under exact Balle--Wang calibration~\cite{BW18}, $\mu(\varepsilon,\delta) = \frac{\varepsilon}{\sqrt{2\ln(1/\delta)}}(1 + o(1))$ as $\delta \to 0$, giving
   \[\RMSE_{\mathrm{Gauss}}(\varepsilon, \delta) \;\ge\; \frac{\sqrt{2\ln(1/\delta)}}{\pi\varepsilon}\ln T \cdot (1 + o(1)).\]
   \item \emph{Pure $\varepsilon$-DP Laplace mechanisms ($\delta = 0$):}
   \begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
-    \item Non-tree pure-DP matrix factorization~\cite[Theorem~1.1]{AK26}: achieves asymptotic MeanSE $0.0710\,(\log_2 T)^3/\varepsilon^2 = c_{\mathrm{AK}}\,(\ln T)^3/\varepsilon^2$ with $c_{\mathrm{AK}} = \frac{0.0710}{(\ln 2)^3} \approx 0.213197$, i.e., $\RMSE_{\mathrm{AK}}(\varepsilon) \approx \frac{0.4617}{\varepsilon}(\ln T)^{3/2}$.
+    \item The non-tree factorization~\cite[Theorem~1.1]{AK26} satisfies $\RMSE_{\mathrm{AK}}^2\le(c_{\mathrm{AK}}+o(1))(\ln T)^3/\varepsilon^2$, where $c_{\mathrm{AK}}=0.0710/(\ln 2)^3\approx0.213197$.
     \item Signed-digit $k=19$ tree~\cite{APST25}: minimizes $\frac{k^2-1}{2k(\ln k)^3}$ over odd integers $k$, giving $c_{19} = \frac{19^2-1}{38(\ln 19)^3} \approx 0.371117$ and $\RMSE_{\mathrm{Lap\text{-}19}}(\varepsilon) \approx \frac{0.6092}{\varepsilon}(\ln T)^{3/2}$.
     \item Classical binary tree ($k=2$, height $h = \log_2 T$, average $h/2$ nodes of variance $2h^2/\varepsilon^2$): gives $c_2 = (\ln 2)^{-3} \approx 3.0028$ and $\RMSE_{\mathrm{Lap\text{-}2}}(\varepsilon) = \frac{1}{(\ln 2)^{3/2}\varepsilon}(\ln T)^{3/2} \approx \frac{1.7329}{\varepsilon}(\ln T)^{3/2}$.
   \end{itemize}
-  \item \emph{Exact asymptotic crossovers:} Setting $\frac{2\ln(1/\delta)}{\pi^2}(\ln T)^2 = c_{\mathrm{Lap}}(\ln T)^3$ gives the threshold $\ln(1/\delta) = \frac{\pi^2}{2} c_{\mathrm{Lap}} \ln T$. Thus pure-DP Laplace strictly beats even the nuclear-norm lower bound for optimal Gaussian factorization once
-  \begin{align*}
-    \ln(1/\delta) &> \frac{\pi^2}{2}c_{\mathrm{AK}}\ln T \approx 1.052\ln T && \text{(non-tree factorization~\cite{AK26})}, \\
-    \ln(1/\delta) &> \frac{\pi^2}{2}c_{19}\ln T \approx 1.831\ln T && \text{($k=19$ signed-digit tree~\cite{APST25})}, \\
-    \ln(1/\delta) &> \frac{\pi^2}{2(\ln 2)^3}\ln T \approx 14.818\ln T && \text{(binary tree)}.
-  \end{align*}
-  Asymptotically, pure-DP Laplace dominates Gaussian factorization whenever $\ln(1/\delta) = \omega(\ln T)$ and Gaussian factorization dominates pure-DP whenever $\ln(1/\delta) = o(\ln T)$ (subsumed by~\cite[Table~1]{HL26}).
+  \item \emph{Sufficient crossover conditions.} For a Laplace construction with squared-error upper coefficient $c$, let $q(c)=\pi^2c/2$. If
+  \[
+    \liminf_{T\to\infty}\frac{\ln(1/\delta)}{\ln T}>q(c),
+  \]
+  its RMSE is eventually smaller than that of every unbiased Gaussian factorization. The three thresholds are
+  \[
+    q(c_{\mathrm{AK}})\approx1.052,\qquad q(c_{19})\approx1.831,\qquad q(c_2)\approx14.818.
+  \]
+  The comparison gives no conclusion at equality or about the optimal constant over all $(\varepsilon,\delta)$-DP mechanisms.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Under Balle--Wang calibration~\cite{BW18}, Gaussian noise with sensitivity-to-noise ratio $\mu$ satisfies $(\varepsilon,\delta)$-DP iff $\Phi(\frac{\mu}{2} - \frac{\varepsilon}{\mu}) - e^\varepsilon \Phi(-\frac{\mu}{2} - \frac{\varepsilon}{\mu}) \le \delta$. For fixed $\varepsilon \in (0,1)$ and $\delta \to 0$, $\mu \to 0$ with $\frac{\varepsilon}{\mu} \to \infty$; Mills' ratio gives $\delta \sim \frac{\mu}{\varepsilon\sqrt{2\pi}}e^{-\varepsilon^2/(2\mu^2)}$ (up to a $(1+o(1))$ factor from the subtracted term, which is smaller by $e^{-\varepsilon}\cdot\frac{\varepsilon/\mu - \mu/2}{\varepsilon/\mu + \mu/2}$), whence $\mu = \frac{\varepsilon}{\sqrt{2\ln(1/\delta)}}(1 + o(1))$. Substituting into $\RMSE_{\mathrm{Gauss}} \ge \frac{1}{\mu}\frac{1}{T}\|P_T\|_*$ and equating $\RMSE_{\mathrm{Gauss}}^2$ with $c_{\mathrm{Lap}}(\ln T)^3/\varepsilon^2$ gives $\ln(1/\delta) = \frac{\pi^2}{2}c_{\mathrm{Lap}}\ln T$ and the three numerical thresholds directly.
+At the analytic Gaussian calibration~\cite{BW18}, set $a=\varepsilon/\mu-\mu/2$ and $b=\varepsilon/\mu+\mu/2$. Then $\delta=\Phi(-a)-e^\varepsilon\Phi(-b)$ and $e^\varepsilon\phi(b)=\phi(a)$ for the standard normal density $\phi$. As $\delta\to0$, $\mu\to0$. Expanding the Mills ratio $\Phi(-u)/\phi(u)=u^{-1}-u^{-3}+O(u^{-5})$ gives
+\[
+  \delta=\phi(a)\left(\frac{1}{a}-\frac{1}{b}+O(\mu^5)\right)
+  \sim\frac{\mu^3}{\varepsilon^2\sqrt{2\pi}}\exp\left(-\frac{\varepsilon^2}{2\mu^2}+\frac{\varepsilon}{2}\right).
+\]
+Thus $\mu\sim\varepsilon/\sqrt{2\ln(1/\delta)}$. Substitution into $\RMSE_{\mathrm{Gauss}}\ge\|P_T\|_*/(\mu T)$ gives part~1. The bounds in part~2 use unit event sensitivity on either domain. Dividing the squared Gaussian lower bound by $(\ln T)^3/\varepsilon^2$ gives $(1+o(1))\,2\ln(1/\delta)/(\pi^2\ln T)$, which eventually exceeds $c+o(1)$ under the strict liminf condition.
 \end{proof}
 
 \subsection{Log-Correlated Gaussian Field and GREM Variational Uniqueness}
@@ -862,7 +893,7 @@ Equality holds iff $\widehat{V}'(s) \equiv c$ a.e.\ (from strict convexity of $y
 Heuristically, allocating privacy density $\phi(s)\,ds$ ($\int_0^1 \phi(s)\,ds = 1$) across log-frequency scales $s = \frac{\ln k}{\ln T} \in [0,1]$ induces variance profile $\tilde{v}(s) = 1/\phi(s)$, suggesting that non-uniform scale allocations cannot reduce the $\ell_\infty$ leading constant below $\frac{\sqrt{2}}{\pi\mu}(\ln T)^{3/2}$. However, this passage from factorizations to continuous-scale GREM profiles is a heuristic rather than a theorem over a formal mechanism class, and $P_T^{1/2}$ is \emph{not} a unique leading-order $\ell_\infty$ optimizer among Gaussian factorizations: by the Gaussian maximal inequality, any factorization with $\|L\|_{2\to\infty}\|R\|_{1\to 2} = \frac{1}{\pi}\ln T + O(1)$---including the normalized square-root~\cite{HKU26} and group-algebra~\cite{HU25} factorizations---achieves the same $\frac{\sqrt{2}}{\pi\mu}(\ln T)^{3/2}(1+o(1))$ upper bound.
 \end{remark}
 
-\subsection{Shift-Invariant Tail Barrier and General $\ell_\infty$ Lower Bounds}
+\subsection{Shift-Invariant Tails and Lower Bounds for Maximum Error}
 \label{sec:linf-status}
 
 \begin{proposition}[No Sub-Gaussian Tail Acceleration Under $\mu$-GDP or $\rho$-zCDP]
@@ -888,17 +919,17 @@ By $k$-fold group privacy, $W$ and $W - k\Delta$ satisfy $k\mu$-GDP (resp.\ $k^2
 \paragraph{Status of general-mechanism $\ell_\infty$ lower bounds.}
 Asymptotic optimality in $\ell_\infty$ for arbitrary (possibly non-linear, biased, offline) mechanisms on $\{0,1\}^T$ was resolved in 2026 in the intermediate privacy regime $T^{-1+\Omega(1)} < \varepsilon < 1$. Both Bairaktari, Dahl, and Larsen~\cite[Theorem~1]{BDL26} and Harrison and Leeman~\cite[Theorem~1]{HL26} establish $\Errinf(M) = \Omega(\frac{1}{\varepsilon}(\ln T)^2)$ under pure $\varepsilon$-DP. Under approximate $(\varepsilon,\delta)$-DP, Bairaktari, Dahl, and Larsen~\cite[Theorem~1]{BDL26} prove $\Errinf(M) = \Omega\bigl(\frac{(\ln T)^{3/2}}{\max\{\varepsilon, \delta\}}\bigr)$ (with no $\sqrt{\ln(1/\delta)}$ factor), while Harrison and Leeman~\cite[Theorem~1]{HL26} establish the sharp $\delta$-dependent lower bound
 \[\Errinf(M) = \Omega\!\left(\frac{1}{\varepsilon}\sqrt{1 + \min\{\ln(\varepsilon/\delta),\, \ln(T\varepsilon)\}}\,(\ln(T\varepsilon))^{3/2}\right) \qquad (0 < \delta \le \varepsilon/2),\]
-which simplifies to $\Omega\bigl(\frac{1}{\varepsilon}\sqrt{\min\{\ln(\varepsilon/\delta),\,\ln T\}}\,(\ln T)^{3/2}\bigr)$ for $T^{-1+\Omega(1)} < \varepsilon < 1$ and saturates at the pure-DP $\Omega(\frac{1}{\varepsilon}(\ln T)^2)$ rate once $\delta \lesssim 1/T$. In particular, Harrison and Leeman's bound implies $\Errinf(M) = \Omega(\frac{1}{\mu}(\ln T)^{3/2})$ under $\mu$-GDP and $\rho$-zCDP across $\mu \in (T^{-1+\Omega(1)}, O(1))$. However, both proofs lose constant factors relative to $\frac{\sqrt{2}}{\pi\mu}(\ln T)^{3/2}$, so the exact $\ell_\infty$ leading constant over all arbitrary mechanisms remains open.
+which simplifies to $\Omega\bigl(\frac{1}{\varepsilon}\sqrt{\min\{\ln(\varepsilon/\delta),\,\ln T\}}\,(\ln T)^{3/2}\bigr)$ for $T^{-1+\Omega(1)} < \varepsilon < 1$ and saturates at the pure-DP $\Omega(\frac{1}{\varepsilon}(\ln T)^2)$ rate once $\delta \lesssim 1/T$. For $T^{-1+\Omega(1)}\le\mu\le1/2$, the $(0,\mu/2)$-DP reduction in \cref{sec:related} puts both GDP and zCDP within the range of~\cite[Theorem~1]{HL26}. It gives $\Errinf(M)=\Omega((\ln T)^{3/2}/\mu)$ since $\ln(T\mu/2)=\Theta(\ln T)$. The exact leading constant for arbitrary mechanisms remains open.
 
 \section{Boundaries and Open Problems}
 \label{sec:open}
 
-Our results resolve the exact leading constant $\frac{1}{\pi}\ln T$ (on $\Z^T$, and on $\{0,1\}^T$ iff $\ln(1/\mu) = o(\ln T)$), the uniform law $\frac{1}{\pi}\ln(\mu T)$ on $\{0,1\}^T$, and the exact second-order biased-vs-unbiased separation $\frac{1}{\mu}\bigl(\frac{1}{2\pi}\ln\ln(\mu T) + \frac{1}{\pi}\ln\frac{1}{\mu} + O(1)\bigr)$ for both RMSE and MaxRMSE in the high-privacy regime. Three concrete problems remain open:
+For $\mu\to0$ and $T\to\infty$, \cref{cor:high-privacy} identifies the coefficient $1/\pi$ for both root errors with logarithmic factor $\ln T$ on integer streams and $\ln(\mu T)$ on binary streams when $\mu T\to\infty$. The expansion for the gain from bias in \cref{prop:second-order} additionally assumes $\mu^4\ln T=O(1)$ for GDP or $\rho\ln T=O(1)$ for zCDP, with $\mu=\sqrt{2\rho}$ in the latter case. Three questions remain open.
 
 \begin{enumerate}[leftmargin=2em,itemsep=4pt]
-  \item \textbf{Fixed large $\mu, \rho = \Theta(1)$ specifically for $P_T$:} Prove or refute that for every fixed $\mu > 0$ (even $\mu = 10$) as $T \to \infty$, $\inf_{M\text{ is }\mu\text{-GDP}}\RMSE(M; P_T) = \frac{1+o(1)}{\mu}\frac{1}{\pi}\ln T$. By \cref{thm:hadamard}, any proof must leverage the decaying singular-value spectrum of $P_T$ rather than a matrix-agnostic factorization-norm bound.
+  \item \textbf{Fixed positive privacy parameters.} Is $\ln T/(\pi\mu)$ the minimax leading term for each root error on either domain at fixed $\mu>0$ under GDP or fixed $\rho=\mu^2/2$ under zCDP? The Hadamard example rules out a uniform improvement of the general factorization-norm bound.
   \item \textbf{Exact leading constant in $\ell_\infty$:} Prove or refute that as $\mu \to 0$ and $T \to \infty$ with $\ln(1/\mu) = o(\ln T)$, $\inf_{M\text{ is }\mu\text{-GDP}}\Errinf(M; P_T) = \frac{\sqrt{2}+o(1)}{\pi\mu}(\ln T)^{3/2}$.
-  \item \textbf{Exact constant under $(\varepsilon,\delta)$-DP for fixed $\delta > 0$:} Determine whether non-Gaussian mechanisms can improve upon $\frac{\sqrt{2\ln(1/\delta)}}{\pi\varepsilon}\ln T$ by a constant factor when $\delta > 0$ is small and fixed while $T \to \infty$.
+  \item \textbf{Fixed $(\varepsilon,\delta)$-DP parameters.} For fixed $\varepsilon\in(0,1)$ and $\delta\in(0,1/4]$, can arbitrary mechanisms improve on $\ln T/(\pi\mu(\varepsilon,\delta))$ by a constant factor, where $\mu(\varepsilon,\delta)$ is the analytic Gaussian calibration~\cite{BW18}?
 \end{enumerate}
 
 \begin{thebibliography}{99}
@@ -1012,9 +1043,9 @@ H.~Fichtenberger, M.~Henzinger, and J.~Upadhyay.
 \newblock \href{https://arxiv.org/abs/2202.11205}{arXiv:2202.11205}.
 
 \bibitem{HL26}
-C.~Harrison and E.~Leeman.
-\newblock Tight lower bounds for differentially private continual counting.
-\newblock \href{https://arxiv.org/abs/2609.17650}{arXiv:2609.17650}, 2026.
+Charlie Harrison and Ethan Leeman.
+\newblock Tight Lower Bounds for Differentially Private Continual Counting.
+\newblock \href{https://arxiv.org/abs/2609.17650v3}{arXiv:2609.17650v3} [cs.DS], submitted 15 September 2026, revised 16 November 2026.
 
 \bibitem{HKU26}
 M.~Henzinger, N.~Kalinin, and J.~Upadhyay.
@@ -1047,8 +1078,8 @@ H.~Lin, V.~Mirrokni, and D.~P. Woodruff.
 
 \bibitem{LUZ24}
 J.~Liu, J.~Upadhyay, and Z.~Zou.
-\newblock Optimality of matrix mechanism on $\ell_p^p$-metric.
-\newblock \href{https://arxiv.org/abs/2406.02140}{arXiv:2406.02140}, 2024.
+\newblock Optimality of matrix mechanism on $\ell_p^p$-metric.\newline
+\href{https://arxiv.org/abs/2406.02140}{arXiv:2406.02140}, 2024.
 
 \bibitem{MNT20}
 J.~Matou\v{s}ek, A.~Nikolov, and K.~Talwar.

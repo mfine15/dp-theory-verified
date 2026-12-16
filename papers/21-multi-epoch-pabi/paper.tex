@@ -123,16 +123,16 @@
 \maketitle
 
 \begin{abstract}
-We establish sharp hidden-state (last-iterate) differential privacy upper and lower bounds for multi-epoch projected noisy SGD under cyclic and randomly reshuffled scans, covering general convex losses on bounded domains and smooth non-convex separations.
+We establish hidden-state (last-iterate) differential privacy upper and lower bounds for multi-epoch projected noisy SGD under cyclic and randomly reshuffled scans, covering $\beta$-smooth convex losses with gradient sensitivity at most $2L$ and step size $0<\eta\le2/\beta$ and smooth non-convex separations.
 
-On $\R^d$, cyclic convex multi-epoch divergence satisfies $D_\alpha \le \frac{2\alpha L^2}{\sigma^2}(\frac{E-1}{n} + \frac{1}{r})$ (where $r = n - k + 1$ counts remaining steps in the final epoch), paired with a linear-loss lower bound $D_\alpha = \frac{2\alpha L^2 E}{n\sigma^2}$ under both cyclic and randomly reshuffled scans (matching the upper bound whenever $r = \Omega(n)$ or $E \ge n/r$, while the $1/r$ boundary term dominates otherwise).
+On $\R^d$, cyclic convex multi-epoch divergence satisfies $D_\alpha \le \frac{2\alpha L^2}{\sigma^2}(\frac{E-1}{n} + \frac{1}{r})$ (where $r = n - k + 1$ counts remaining steps in the final epoch), paired with a linear-loss lower bound $D_\alpha = \frac{2\alpha L^2 E}{n\sigma^2}$ under both cyclic and randomly reshuffled scans (matching the upper bound up to constants whenever $r = \Omega(n)$ or $E \ge n/r$, while the $1/r$ boundary term dominates otherwise).
 On a bounded convex domain $\K$ of diameter $R$ with drift-to-diffusion ratio $\theta := RL/(\eta n\sigma^2)$, prior bounds stall at $O(\alpha\theta + \bdy)$ after burn-in $\Theta(Rn/(\eta L))$.
-By decoupling dimension-free Dobrushin mixing from zero-initial-shift privacy amplification by iteration (PABI) and exploiting \emph{first-order TV cancellation} in one final smoothing block, we obtain quadratically tighter rates for $\theta \ll 1$:
+By decoupling dimension-free Dobrushin mixing from zero-initial-shift privacy amplification by iteration (PABI) and exploiting \emph{first-order TV cancellation} in one final smoothing block, we obtain the following bounds for $\theta \ll 1$:
 (i)~cyclic $\varepsilon(\delta) \le O(\theta\log(1/\delta) + \theta^2\log(1/\delta) + \bdy)$ after burn-in $O((R/(\eta\sigma))^2\log(1/\delta))$;
-(ii)~\emph{zero-burn-in} pure RDP $D_\alpha \le O(\alpha^2\theta^2 + \alpha L^2/(\sigma^2 r))$ for all $E \ge 1$ and real $\alpha \ge 1$ with $\alpha(\theta + L/(\sigma\sqrt{n})) \le c_0$, matching the exact 1D Gibbs scaling $\Theta(\theta^2)$ with no log factors; and
+(ii)~\emph{zero-burn-in} pure RDP $D_\alpha \le O(\alpha^2\theta^2 + \alpha L^2/(\sigma^2 r))$ for all $E \ge 1$ and real $\alpha \ge 1$ with $\alpha(\theta + L/(\sigma\sqrt{n})) \le c_0$, whose leading term has the 1D Gibbs scaling $\Theta(\theta^2)$ at fixed order when the boundary term is negligible; and
 (iii)~random reshuffling replaces $1/r$ by $(1+\log n)/n$ (unconditionally for KL, and for RDP under $2(2\alpha-1)(2\alpha-2)L^2/\sigma^2 \le 1$).
 
-Beyond convexity, we prove three sharp separations:
+Beyond convexity, we prove three separations:
 (iv)~a 1D $C^2$, $\beta$-smooth dissipative double-well destroys $1/n$ amplification for $\exp(\Omega(\beta a^2 / (\eta\sigma^2)))$ epochs;
 (v)~a globally $C^2$, $3\beta$-smooth dissipative multi-well on $\R^{K+1}$ accumulates privacy loss $\varepsilon(E,\delta) = \Omega(\sqrt{E}\allowbreak\min(1, L/\sigma))$ flat in $n$ for all $E \le K$, with uniform pairwise sensitivity whenever $L/\sigma \ge 2\sqrt{\log(200Kn/\delta_0)}$; and
 (vi)~under global $\mu$-PL, 1D Gibbs measures obey polynomial Poincar\'e and LSI bounds, whereas in the \emph{low-privacy regime} (small noise temperature $T = \Theta(1/d)$) an unconstrained $\mu$-PL Entropic Neck ($\beta/\mu_\pl = 4000$, unique minimum) satisfies $C_\LSI \ge C_P \ge 0.015\,s^2 e^{0.161(d-1)}$ for $d \ge 13$ and stationary $D_2 = \Omega(\min(1, d^2/n^2))$, beating matched-$\mu_\pl$ strong convexity by $\Omega(d)$ for $d \gtrsim 1.4 \times 10^7$.

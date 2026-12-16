@@ -89,10 +89,10 @@
 \maketitle
 \begin{abstract}
 We give two query bounds for private stochastic convex optimization with
-Euclidean Lipschitz losses. The first uses noisy minibatch gradients of a
-ball average. The second uses local, importance-weighted queries for Gaussian
+Euclidean Lipschitz losses and $0<\eps\le1$. The first uses noisy minibatch gradients of a
+ball average and assumes $0<\delta<1/(2n)$ and either Lipschitz convex extensions or a known inscribed ball of comparable radius. The second uses local, importance-weighted queries for Gaussian
 smoothing and keeps the local trajectories private within the algorithm.
-On a ball with globally defined losses, the second method uses at most
+On a ball with globally defined losses and $0<\delta<1/6$, the second method uses at most
 $\tO(\min(n,\eps^2 n^2/d)+\min((nd)^{2/3},(\eps n)^{4/3}))$
 subgradient queries. Its expected excess risk is
 $\tO(RL(n^{-1/2}+\sqrt d/(\eps n)))$. Carmon et al.~\cite[Theorem~4]{CJJLLST23}
@@ -102,8 +102,7 @@ at the cost of larger logarithmic factors in the risk. We amplify a
 near-constant conditional privacy budget even when sampling with
 replacement exceeds the data size. Separately, Bassily, Feldman, Guzm\'an
 and Talwar~\cite{BFGT20} established the $\sqrt T$ dependence of one-pass
-stability in sufficiently high dimension. We obtain near-sharp constants
-in the plane and a uniform bound on the line for bounded selections.
+stability in sufficiently high dimension. For bounded selections we obtain a uniform bound on the line and near-sharp constants on a disk of diameter $R$ when $0<\eta\le R/(4L\sqrt T)$.
 \end{abstract}
 
 \section{Setting and guarantees}

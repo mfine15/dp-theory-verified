@@ -119,14 +119,14 @@
 \begin{document}
 
 \begin{center}
-  {\Large\bfseries\color{dpnavy} Private Sparse PCA: Closing the Computational--Statistical Gaps\\[4pt]
-  via Truncated Semidefinite Programming and Geometric-Support Power Iteration}\\[6pt]
+  {\Large\bfseries\color{dpnavy} Private Sparse PCA via Truncated Semidefinite Programming\\[4pt]
+  and Geometric-Support Power Iteration}\\[6pt]
   \rule{0.92\textwidth}{0.6pt}
 \end{center}
 \vspace{4pt}
 
 \begin{abstract}
-We determine, up to polylogarithmic factors, the computational--statistical sample complexity of differentially private $s$-sparse PCA in the spiked Gaussian model
+We give sample bounds for detection and estimation in differentially private $s$-sparse PCA in the spiked Gaussian model
 \[
   X_1,\dots,X_n \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_d + \theta v v^\top),
   \qquad \|v\|_2 = 1,\;\; \|v\|_0 \le s,\;\; \theta \in (0,1].
@@ -136,11 +136,11 @@ For \emph{detection}, pushing per-sample quadratic truncation \emph{inside} the 
 \[
   n = O\!\left(\frac{\min(s^2\log(ed),\, d) + \log(1/\beta)}{\theta^2} + \frac{\log(e/\theta)\log(1/\beta)}{\theta\varepsilon}\right),
 \]
-showing that privacy adds \emph{no} extra computational gap for detection across all $s \in [1,d]$ and $\beta \in (0,1/3)$.
+with a privacy term independent of sparsity and dimension across all $s \in [1,d]$ and $\beta \in (0,1/3)$.
 
-For \emph{estimation}, our $\tilde{O}(nd)$-time, $(\theta,\alpha)$-oblivious \emph{Geometric-Support Private Power Method} (\texttt{GSPPM}, \Cref{thm:gsppm}) selects one anchor via Report-Noisy-Max and doubles correlation across $O(\log(es))$ disjoint batches with deterministic supports $k_t = \min(s, 8\cdot 4^t)$. Signal and peeling noise grow by the exact same factor $2^t$ and cancel identically for arbitrary non-flat $v \in \Sds$ via a deterministic \emph{Minkowski Swapping Lemma}, closing the $(\varepsilon,\delta)$-DP threshold $\tilde{\Theta}(s^2/\theta^2 + s/(\theta^2\alpha^2) + s/(\theta\alpha\varepsilon))$ for $s \le \sqrt{d}$ (improving~\cite{KPST26}'s $\tilde{O}(s^4/(\theta^2\alpha^2\varepsilon^3))$).
+For \emph{estimation}, our $\tilde{O}(nd)$-time, $(\theta,\alpha)$-oblivious \emph{Geometric-Support Private Power Method} (\texttt{GSPPM}, \Cref{thm:gsppm}) selects one anchor via Report-Noisy-Max and doubles correlation across $O(\log(es))$ disjoint batches with deterministic supports $k_t = \min(s, 8\cdot 4^t)$. Signal and peeling noise grow by the exact same factor $2^t$ and cancel identically for arbitrary non-flat $v \in \Sds$ via a deterministic \emph{Minkowski Swapping Lemma}, yielding an $(\varepsilon,\delta)$-DP sample upper bound of $\tilde{O}(s^2/\theta^2 + s/(\theta^2\alpha^2) + s/(\theta\alpha\varepsilon))$ for $s \le \sqrt{d}$ (improving~\cite{KPST26}'s $\tilde{O}(s^4/(\theta^2\alpha^2\varepsilon^3))$).
 
-Dual-geometric batching eliminates the $\log(es)$ factor under pure $\varepsilon$-DP (\Cref{cor:pure-gsppm}); however, closing the pure-DP estimation gap ($s^{3/2}$ versus $s$ in the sparse regime) remains open. A self-contained dense private warm start handles $\sqrt{d} < s \le d$ uniformly in $\theta \in (0,1]$ and isolates the exact constant-$\alpha$ open window $\frac{1}{s} \ll \frac{\varepsilon}{\theta} \ll 1$ (\Cref{cor:dense-warmstart}). Finally, a Riemannian score attack, a normalized pairwise tournament, and conditional / low-degree, regime-scoped computational hardness bounds complete the picture (\Cref{thm:lower}).
+Dual-geometric batching eliminates the $\log(es)$ factor under pure $\varepsilon$-DP (\Cref{cor:pure-gsppm}); however, closing the pure-DP estimation gap ($s^{3/2}$ versus $s$ in the sparse regime) remains open. A self-contained dense private warm start handles $\sqrt{d} < s \le d$ uniformly in $\theta \in (0,1]$ and isolates a remaining constant-$\alpha$ open window $\frac{1}{s} \ll \frac{\varepsilon}{\theta} \ll 1$ (\Cref{cor:dense-warmstart}). For $s\ge2$, $0<\varepsilon\le1$, $\alpha\le1/(16\pi)$ and $\delta\le c_0\varepsilon^2\alpha^2/s$, a Riemannian score attack gives a statistical estimation lower bound. We also give a normalized pairwise tournament. The computational lower bounds are conditional or restricted to low-degree tests in specified regimes (\Cref{thm:lower}).
 \end{abstract}
 
 \section{Introduction}

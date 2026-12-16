@@ -89,7 +89,7 @@
 \begin{document}
 
 \begin{center}
-  {\Large\bfseries Tight Bounds for Edge-Differentially Private\\[3pt]
+  {\Large\bfseries Bounds for Edge-Differentially Private\\[3pt]
   Densest Subgraph, Bounded-Arboricity Spectral Approximation,\\[3pt]
   and Maximum Matching\par}
   \vspace{10pt}
@@ -101,16 +101,16 @@
 We study three foundational graph optimization and approximation problems under \emph{edge-level $(\eps,\delta)$-differential privacy} on simple undirected $n$-vertex graphs: densest subgraph, spectral and cut approximation on sparse graphs, and maximum matching. Our work makes two primary new contributions alongside targeted refinements and an attributed synthesis for maximum matching.
 
 \begin{enumerate}[leftmargin=*,itemsep=3pt,topsep=4pt]
-  \item \textbf{Tight Edge-DP Densest Subgraph.} We close the long-standing $\sqrt{\log n}$ versus $\log n$ information-theoretic gap for edge-DP densest subgraph. A half-page one-vertex-removal argument on uniformly random $k$-cliques proves that every $(\eps,\delta)$-edge-DP $(\alpha,\beta)$-approximation must incur additive error
+  \item \textbf{Edge-DP Densest Subgraph.} For the privacy regimes below, we close the $\sqrt{\log n}$ versus $\log n$ information-theoretic gap for edge-DP densest subgraph. A half-page one-vertex-removal argument on uniformly random $k$-cliques proves that every $(\eps,\delta)$-edge-DP $(\alpha,\beta)$-approximation must incur additive error
   \[
     \beta \;=\; \Omega\!\left(\frac{\log\min\{n\eps/\alpha,\; \eps(e^\eps-1)/(\alpha\delta)\}}{\alpha\eps}\right),
   \]
-  establishing $\beta = \Omega(\frac{\log n}{\eps})$ for constant $\alpha \ge 1$, $\eps \in [n^{-1+c'}, c''\log n]$, and $\delta \le \eps(e^\eps-1)n^{-c}$. A complementary bipartite $\BetaDist(1,\lambda)$-fingerprinting construction extends the small-$\eps$ approximate-DP threshold from $\delta \le \eps^2 n^{-c}$ to $\delta \le \eps n^{-c}$ for $\eps \in [n^{-1+c'}, 1]$. Pairing these lower bounds with a sharpened, \emph{exponential-time} pure $\eps$-DP Size-Penalized Exponential Mechanism pins down the exact information-theoretic pure-DP minimax error to $\Theta(\frac{\log(n\eps)}{\eps})$ for constant $\alpha \ge 1$ across the entire regime $\eps \in [\frac{C}{n}, \frac{1}{2}\ln(\frac{n}{16\alpha})]$ (whether a polynomial-time pure-DP algorithm attains $\alpha = 1$ with $O(\frac{\log n}{\eps})$ error remains open).
+  establishing $\beta = \Omega(\frac{\log n}{\eps})$ for constant $\alpha \ge 1$, $\eps \in [n^{-1+c'}, c''\log n]$, and $\delta \le \eps(e^\eps-1)n^{-c}$. A complementary bipartite $\BetaDist(1,\lambda)$-fingerprinting construction extends the small-$\eps$ approximate-DP threshold from $\delta \le \eps^2 n^{-c}$ to $\delta \le \eps n^{-c}$ for $\eps \in [n^{-1+c'}, 1]$. Pairing these lower bounds with a sharpened, \emph{exponential-time} pure $\eps$-DP Size-Penalized Exponential Mechanism gives the information-theoretic pure-DP minimax error up to constants as $\Theta(\frac{\log(n\eps)}{\eps})$ for constant $\alpha \ge 1$ across the entire regime $\eps \in [\frac{C}{n}, \frac{1}{2}\ln(\frac{n}{16\alpha})]$ (whether a polynomial-time pure-DP algorithm attains $\alpha = 1$ with $O(\frac{\log n}{\eps})$ error remains open).
   \item \textbf{Bounded-Arboricity Spectral Approximation and Sparse-Cut Separation.} On graphs of maximum degree $\Delta$ and arboricity $a$, we introduce a parameter-free pure $\eps$-DP \emph{Degree-Sum Synthetic Graph} achieving operator-norm Laplacian error
   \[
     \norm{L_{\tilde G} - L_G}_{\op} \;\le\; \min\!\big\{2\Delta,\; (2 + 3\sqrt{2})\sqrt{a\Delta}\big\} + \frac{4\ln(n/\gamma)}{\eps}
   \]
-  with probability at least $1-\gamma$, decoupling $\sqrt{a\Delta}$ from $1/\eps$ and avoiding both the general-graph $\tilde{O}(\sqrt{n}/\eps)$ Gaussian baseline and the $\Omega(\sqrt{n})$ constant-$\eps$ barrier on sparse graphs. Paired with a known-$\Delta$ empty-graph fallback and an instance-dependent planted star-union lower bound (extending the $a=1, \Delta=\Theta(n)$ lower bound of Fan et al.\ to general $(a,\Delta)$), this characterizes the minimax spectral error up to constant factors at $\Theta(\min\{\Delta, \sqrt{a\Delta}\} + \min\{\Delta, \frac{\log n}{\eps}\})$ for all $\eps = O(1)$ and $a \le \lfloor 1/(5\eps)\rfloor$. In contrast, we prove that all-cuts approximation on unweighted $\Delta=1, a=1$ matchings already requires $\Omega(\frac{n(1-\delta)}{e^\eps+1})$ additive error even with constant multiplicative slack $\gamma$, establishing a sharp constant-$\eps$ separation between sparse cut release and sparse spectral approximation.
+  with probability at least $1-\gamma$, decoupling $\sqrt{a\Delta}$ from $1/\eps$ and avoiding both the general-graph $\tilde{O}(\sqrt{n}/\eps)$ Gaussian baseline and the $\Omega(\sqrt{n})$ constant-$\eps$ barrier on sparse graphs. Paired with a known-$\Delta$ empty-graph fallback and an instance-dependent planted star-union lower bound (extending the $a=1, \Delta=\Theta(n)$ lower bound of Fan et al.\ to general $(a,\Delta)$), this characterizes the pure-DP minimax spectral error for $1\le a\le\Delta\le\lfloor n/2\rfloor$ up to constant factors at $\Theta(\min\{\Delta, \sqrt{a\Delta}\} + \min\{\Delta, \frac{\log n}{\eps}\})$ for all $\eps = O(1)$ and $a \le \lfloor 1/(5\eps)\rfloor$. In contrast, we prove that all-cuts approximation on unweighted $\Delta=1, a=1$ matchings already requires $\Omega(\frac{n(1-\delta)}{e^\eps+1})$ additive error even with constant multiplicative slack $\gamma$, establishing a constant-$\eps$ separation between sparse cut release and sparse spectral approximation.
   \item \textbf{Edge-DP Maximum Matching (Synthesis and Targeted Refinements).} Building on recent central and continual-release matching literature, we isolate three targeted refinements: (i) tightening the exponential factor in the central explicit matching-kernel barrier from $e^{4\eps}$ to $e^\eps$ with explicit matching-size and edge-budget dependence; (ii) unifying insertion-only and fully dynamic continual-release lower bounds with explicit $\eps^{-3/4}$ scaling under $(\eps,\delta)$-DP and zero no-op steps; and (iii) a hybrid additive-then-geometric Sparse Vector Technique schedule achieving $(1+\gamma, O(\frac{\sqrt{\ln n\ln(1/\delta)}\,\ln((T+(\ln n)/\gamma)/\gamma')}{\eps\sqrt{\gamma}}))$ error under $(\eps,\delta)$-DP.
 \end{enumerate}
 \end{abstract}
@@ -130,9 +130,9 @@ Graph analysis under \emph{edge-level differential privacy} (edge-DP)~\cite{Dwor
 
 \subsection{Summary of Contributions}
 
-We resolve the densest-subgraph information-theoretic gap and establish tight bounded-arboricity spectral approximation bounds, while recording three targeted refinements for maximum matching. \Cref{tab:summary} summarizes our results alongside attributed prior work and residual open problems.
+We give matching rates in the regimes below for pure-DP densest subgraph and bounded-arboricity spectral approximation, while recording three targeted refinements for maximum matching. \Cref{tab:summary} summarizes our results alongside attributed prior work and residual open problems.
 
-\paragraph{1. Tight Edge-DP Densest Subgraph (\Cref{sec:densest}).}
+\paragraph{1. Edge-DP Densest Subgraph (\Cref{sec:densest}).}
 In \Cref{thm:ds-one-vertex}, an elementary half-page one-vertex-removal argument on uniformly random $k$-cliques shows that every $(\eps,\delta)$-edge-DP mechanism achieving $\E[\rho_G(\cM(G))] \ge \frac{1}{\alpha}\rho^*(G) - \beta$ must satisfy
 \[
   \beta \;>\; \frac{1}{13\alpha\eps}\ln\min\!\left(\frac{n\eps}{16\alpha},\; \frac{\eps(e^\eps - 1)}{4\alpha\delta}\right)

@@ -123,10 +123,10 @@ We establish unconditional space--accuracy--privacy tradeoffs---requiring no cry
 
 The main body presents four self-contained conceptual mechanisms in their cleanest form:
 \begin{enumerate}
-\item a zero-communication $g$-user duplication reduction from Unique Set Disjointness proving $R\cdot S + \log_2 T = \Omega(T/(\eps\Delta^2))$ for $R$-pass user-level DP Binary Sum, $1$-Item Heavy Hitters, and $\|f\|_p$ ($p\ge 1$, $|\cX|=1$);
-\item a $1$-pass exact pure $(\eps,0)$-DP \emph{Bucket-Capping} algorithm using $\widetilde{O}(T/(\eps\Delta))$ bits with zero overflow bias on $1$-per-user streams (leaving a factor-$\Delta$ gap relative to the $\Omega(T/(\eps\Delta^2))$ lower bound of Theorem~1);
+\item a zero-communication $g$-user duplication reduction from Unique Set Disjointness proving $R\cdot S + \log_2 T = \Omega(T/(\eps\Delta^2))$ for $R$-pass user-level DP Binary Sum, $1$-Item Heavy Hitters, and $\|f\|_p$ ($p\ge 1$, $|\cX|=1$) for purely additive error on $1$-per-user streams with $T\ge100$, $N\ge T$, $0<\eps\le\ln(5/4)$, $\delta\le\eps/20$, failure probability $\beta\le0.04$ and $1/(2\eps)\le\Delta\le T/20$;
+\item a $1$-pass exact pure $(\eps,0)$-DP \emph{Bucket-Capping} algorithm for $\Delta\ge32\ln(2/\beta)\ln(16T/\beta)/\eps$ using $\widetilde{O}(T/(\eps\Delta))$ bits with zero overflow bias on $1$-per-user streams (leaving a factor-$\Delta$ gap up to logarithms relative to the $\Omega(T/(\eps\Delta^2))$ lower bound of Theorem~1);
 \item a $1$-Lipschitz star-graph metric proof for Boyer--Moore yielding $\lceil\log_2 d\rceil + \lceil\log_2(T+1)\rceil$-bit standard streaming DP Majority; and
-\item a twin-block bilinear $F_p$ pan-privacy template with Paley--Zygmund robust decoding establishing an \emph{information-theoretic} (accuracy-versus-privacy, rather than space) lower bound that separates event-level $1$-intrusion pan-privacy from standard DP across all $F_p$ ($p\neq 1$) and polynomially for $\|f\|_p$ ($1<p<2$).
+\item a twin-block bilinear $F_p$ pan-privacy template with Paley--Zygmund robust decoding establishing an \emph{information-theoretic} (accuracy-versus-privacy, rather than space) lower bound that separates event-level $1$-intrusion pan-privacy from standard DP for $F_p$ ($p\ge0$, $p\neq 1$) and polynomially for $\|f\|_p$ ($1<p<2$). Here $d\ge8$, $0<\eps\le(\ln2)/2$, $\delta\le\eps/20$, $\beta\le10^{-3}$ and $T\ge d\lfloor(\ln2)/(2\eps)\rfloor$.
 \end{enumerate}
 The appendices supply tightened constants, Binary Median extensions, a formal heavy-user reduction barrier, the pan-private median-to-thresholds reduction, failure modes of naive Count-Min, and a verified two-phase $\polylog$-space pan-private $0.8$-Majority algorithm.
 \end{abstract}

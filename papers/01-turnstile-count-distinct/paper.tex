@@ -12,7 +12,7 @@
   linkcolor=navy,
   citecolor=navy,
   urlcolor=navy,
-  pdftitle={Continual Turnstile Distinct Counting in O(T\string^{1/4} eps\string^{-3/4}) Error via Nested Online Prediction},
+  pdftitle={Continual Turnstile Distinct Counting with tilde-O(T\string^{1/4} eps\string^{-3/4}) Error via Nested Online Prediction},
   pdfauthor={}
 ]{hyperref}
 
@@ -79,8 +79,7 @@
 \newcommand{\lean}[1]{\ifmmode\text{\footnotesize\ttfamily #1}\else{\footnotesize\ttfamily #1}\fi}
 
 \title{\bfseries Continual Turnstile Distinct Counting\\
-in \texorpdfstring{$\widetilde{O}(T^{1/4}\varepsilon^{-3/4})$}{O(T\string^{1/4} eps\string^{-3/4})} Error via Nested Online Prediction\\[5pt]
-\large\normalfont Optimal Event-Level Approximate Differential Privacy}
+with \texorpdfstring{$\widetilde{O}(T^{1/4}\varepsilon^{-3/4})$}{O(T\string^{1/4} eps\string^{-3/4})} Error via Nested Online Prediction}
 \author{}
 \date{}
 
@@ -89,16 +88,16 @@ in \texorpdfstring{$\widetilde{O}(T^{1/4}\varepsilon^{-3/4})$}{O(T\string^{1/4} 
 \vspace{-2.5em}
 
 \begin{abstract}
-We resolve the polynomial additive error complexity of continual turnstile distinct counting under event-level approximate differential privacy. Given a length-$T$ stream of signed unit updates (insertions, deletions, and no-ops) over an arbitrary universe, the goal is to continually release the number of distinct active items $D_t = \sum_u f(c_t(u))$, where $c_t(u) \in \Z$ is the prefix count of item $u$ and $f(c) \in \{\1_{c>0}, \1_{c\ne 0}\}$. Prior event-level $(\eps,\delta)$-DP algorithms stalled at the item-level bound $\tO(T^{1/3})$, leaving a polynomial gap against the $\Omega(\min\{T, T^{1/4}\eps^{-3/4}\})$ lower bound of Jain, Kalemaj, Raskhodnikova, Sivakumar, and Smith (NeurIPS 2023).
+We give a fourth-root error bound for continual turnstile distinct counting under event-level approximate differential privacy. Given a length-$T$ stream of signed unit updates (insertions, deletions, and no-ops) over an arbitrary universe, the goal is to continually release the number of distinct active items $D_t = \sum_u f(c_t(u))$, where $c_t(u) \in \Z$ is the prefix count of item $u$ and $f(c) \in \{\1_{c>0}, \1_{c\ne 0}\}$. Prior event-level $(\eps,\delta)$-DP algorithms stalled at the item-level bound $\tO(T^{1/3})$, leaving a polynomial gap against the $\Omega(\min\{T, T^{1/4}\eps^{-3/4}\})$ lower bound of Jain, Kalemaj, Raskhodnikova, Sivakumar, and Smith (NeurIPS 2023).
 
-We close this gap completely:
+For $0<\eps\le1$ and $0<\delta\le1/2$, we obtain the following bounds.
 \begin{enumerate}[leftmargin=*,nosep,topsep=4pt]
   \item \textbf{Fixed-universe learner (Theorem~\ref{thm:fixed}).} On a fixed universe of $n$ slots, even with arbitrary signed jumps on one coordinate per step (keeping counts in $[-T,T]$), we give a causal event-level $(\eps,\delta)$-DP mechanism achieving simultaneous additive error $\tO(\sqrt{n/\eps} + 1/\eps)$ across all $t \in [T]$ with probability $1-\beta$.
   \item \textbf{Arbitrary-universe mechanism (Theorem~\ref{thm:arb}).} Combining the fixed-universe learner with a deterministic heavy/light activity split at threshold $w = \lceil \sqrt{T\eps} \rceil$ and spare-slot symmetry, we obtain a causal event-level $(\eps,\delta)$-DP mechanism for arbitrary universes with simultaneous additive error
   \[
     \tO\!\left(\min\{T,\; T^{1/4}\eps^{-3/4}\}\right),
   \]
-  where $\tO(\cdot)$ hides only polylogarithmic factors in $T$, $1/\delta$, and $1/\beta$. This matches the event-level lower bound in both $T$ and $\eps$ in the small-$\delta$, constant-success regime; for completeness we also include a self-contained reconstruction proof of the $\Omega(\min\{T, T^{1/4}\eps^{-3/4}\})$ obstruction (Theorem~\ref{thm:lower}).
+  where $\tO(\cdot)$ hides only polylogarithmic factors in $T$, $1/\delta$, and $1/\beta$. For $\delta\le\eps/100$ and success probability $9/10$, this matches the event-level lower bound in $T$ and $\eps$ up to polylogarithmic factors. For fixed $\eps$, the lower bound is $\Omega(T^{1/4})$. For completeness we also include a self-contained reconstruction proof of the $\Omega(\min\{T, T^{1/4}\eps^{-3/4}\})$ obstruction (Theorem~\ref{thm:lower}).
 \end{enumerate}
 
 Our construction weaves together four ingredients: (i) a shift-equivariant cyclic dyadic Hilbert embedding that turns signed count updates into isometries and the nonlinear presence indicator into a bounded-norm linear functional; (ii) a nested binary-tree online predictor whose updates at level $j$ are applied \emph{jointly} to all deeper levels $k \ge j$, ensuring nonexpansiveness of shallower corrections on deeper block potentials; (iii) retroactive prefix slot-permutation invariance across unused spare slots; and (iv) a self-contained one-atom supermartingale privacy accounting lemma that pays for arbitrarily many uncharged null responses using only a deterministic cap on non-null charges.
@@ -129,7 +128,7 @@ A companion structural study~\cite{Paper8} further framed both ends of this inte
 \subsection{Main Results}
 \label{sec:main-results}
 
-We settle the event-level approximate-DP additive exponent at $\mathbf{1/4}$ and match the $\eps^{-3/4}$ privacy dependence simultaneously. Throughout, $\tO(\cdot)$ hides only polylogarithmic factors in $T$, $1/\delta$, and $1/\beta$; logs without a base are natural logarithms.
+We settle the event-level approximate-DP additive exponent at $\mathbf{1/4}$ and match the $\eps^{-3/4}$ dependence up to polylogarithmic factors before saturation. Throughout, $\tO(\cdot)$ hides only polylogarithmic factors in $T$, $1/\delta$, and $1/\beta$; logs without a base are natural logarithms.
 
 \begin{theorem}[Fixed-Universe Nested Online Learner]
 \label{thm:fixed}
