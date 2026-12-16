@@ -1,0 +1,1422 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdfauthor={},
+  pdftitle={Exact Two-Regime Transitions and PTR-Free Common-Layer Activation for Heavy-User Consensus}
+]{hyperref}
+
+\definecolor{navy}{RGB}{0,43,91}
+\definecolor{algbg}{RGB}{248,250,252}
+\definecolor{algborder}{RGB}{190,205,220}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% Custom boxed algorithm environment
+\newcounter{algorithm}
+\newsavebox{\algboxsave}
+\newenvironment{algbox}[2]{%
+  \begin{figure}[htbp]%
+  \refstepcounter{algorithm}\label{#2}%
+  \begin{lrbox}{\algboxsave}%
+  \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}%
+  \vspace{2pt}%
+  {\noindent\textbf{Algorithm~\thealgorithm: #1}}\par
+  \vspace{2pt}\hrule height 0.5pt\vspace{5pt}%
+  \small
+}{%
+  \vspace{2pt}%
+  \end{minipage}%
+  \end{lrbox}%
+  \centering\fcolorbox{algborder}{algbg}{\usebox{\algboxsave}}%
+  \end{figure}%
+}
+
+% Notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Ball}{B_2^d(1)}
+\newcommand{\norm}[1]{\left\|#1\right\|_2}
+\newcommand{\snorm}[1]{\|#1\|_2}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\sabs}[1]{|#1|}
+\newcommand{\clamp}[1]{\left[#1\right]_0^1}
+\newcommand{\bigO}{O}
+\newcommand{\bigOm}{\Omega}
+\newcommand{\bigTh}{\Theta}
+
+\numberwithin{equation}{section}
+
+\title{\textbf{Exact Two-Regime Transitions and PTR-Free Common-Layer Activation\\for Heavy-User Consensus}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We determine the exact minimax expected Euclidean error for bounded consensus in the unit ball $\Ball \subset \R^d$ under user-level replacement $(\eps,\delta)$-differential privacy across the entire heavy-user transition, resolving the intermediate heavy-user regime left open in heterogeneous user-level mean estimation. Writing $E = e^\eps$, $\Delta = \delta/(E-1)$, $H = \log(1/\Delta) \ge 10$, and $T = K\eps$ for $K$ users with $\eps \in (0,1]$, set $z = T/2$, $L = \min(T,H)-z$, and $F = T-\min(T,H)$. For $0 \le T \le 2H-10$, we prove that the minimax expected Euclidean error on unanimous inputs is $\bigTh(A_d(T,H))$ with \emph{dimension-free constants} and \emph{exact exponents}:
+\[
+  A_d(T,H) =
+  \begin{cases}
+    e^{-F-L}\sqrt{1+L} = e^{-T/2}\sqrt{1+L}, & d = 1, \\
+    e^{-F - 2L/(d+1)}, & d \ge 2.
+  \end{cases}
+\]
+For $d \ge 2$, the optimal rate transitions sharply at $T = H$ from the pure-DP exponent $e^{-T/(d+1)}$ to a strictly faster intermediate exponent $e^{-[dT-(d-1)H]/(d+1)}$ up to $T \le 2H-10$, strictly outperforming both pure-DP grid methods and propose-test-release (PTR) fallback schemes by an unboundedly growing factor. For $d = 1$, the factor $\sqrt{1+L}$ establishes a genuine separation between expected Euclidean distance and constant-probability packing. Furthermore, exact zero-error consensus recovery becomes possible for $T \ge 2H + 31$, locating the exact-recovery threshold to within an additive window of $\bigO(1/\eps)$ users rather than a multiplicative factor.
+
+Our upper bound introduces a \emph{PTR-free common-layer activation} mechanism: instead of conditioning on passing a private stability test, we combine a $k$-core peeling score and smooth local center with two small subprobability layer integrals $B_0$ and $B_1$ that pay pointwise for activating broad and fine power-law kernels from zero mass, together with a calibrated scale-shrinkage schedule and an exact unbiased sampler that avoids evaluating the intractable normalizing integral $Z$. Finally, we transfer these results to heterogeneous statistical mean estimation on $\Ball$: we prove an unconditional all-prefix lower bound for arbitrary public multiplicity profiles $\mathbf{m}$, and for two-tier profiles with $K$ heavy users ($m_i \ge M$) and $N$ ordinary users ($m_i = 1$) we design an ordinary-anchored singular-boundary estimator that matches the limiting error floor $\bigTh_d(B A_d(T,H))$ as $M \to \infty$ uniformly in $(K,N,\eps,\delta)$ without incurring any $\log M$ or $\log(1/A_d)$ penalty on the floor.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+In user-level differential privacy (DP), each of $n$ users contributes a collection of $m_i \ge 1$ samples, and privacy must protect the replacement of an entire user's dataset. When user sample counts are severely heterogeneous---for instance, a small cohort of $K$ ``heavy'' users each hold $m_i \ge M \gg 1$ samples while $N$ ``ordinary'' users hold $m_i = 1$ sample---a fundamental tension arises between privacy and statistical accuracy. Existing profile-optimal theory for heterogeneous user-level estimation~\cite{CummingsFMT23,ZhaoLSLWL24} caps heavy contributions at a head-cap threshold $k_0 = \bigTh(\log(1/\delta)/\eps)$ (for example, $k_0 = \lceil 1024\log(16/\delta)/\eps \rceil + 1$ in the tail-regularity characterization of heterogeneous mean estimation), while standard group-privacy lower bounds drop only $k_1 = \lfloor 1/\eps \rfloor$ or a smaller constant fraction of $\log(1/\delta)/\eps$ users. Between these two scales lies the \emph{intermediate heavy-user transition}: $K$ ultra-heavy users with $T = K\eps$ sweeping across the entire range $[0, 2H]$, where $H = \log((e^\eps - 1)/\delta) \approx \log(\eps/\delta)$.
+
+Even in the cleanest abstraction of this regime---where $K$ heavy users supply deterministic (or highly concentrated) points in the Euclidean unit ball $\Ball \subset \R^d$---the exact minimax expected error through the transition $0 \le T \le 2H$ has remained unknown. In particular, in the open-problem formulation of heterogeneous user-level mean estimation (Problem~\#35, \S5.2), two natural baselines were noted to leave an exponential gap:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Pure-DP grid / exponential-mechanism estimation} over the heavy users alone achieves an upper bound of $e^{-\bigOm(T/d)}$ (and in fact $e^{-T/(d+1)}$ at the sharpest pure-DP exponent), ignoring approximate privacy $\delta$ altogether.
+  \item \emph{Propose-Test-Release (PTR) stability testing}~\cite{DworkL09,DworkR14} checks whether the $K$ users agree and falls back to an uninformative output (or an ordinary-user estimate) with probability of order $e^{H-T}$ when $T > H$, yielding expected error $\bigOm(e^{H-T})$.
+\end{enumerate}
+Neither baseline is optimal in the middle regime $H < T < 2H$. Consider, for instance, $d = 2$ and $T = \frac{3}{2} H$ with $N$ ordinary users providing an anchor scale $B = \min(1, N^{-1/2} + (\eps N)^{-1})$ and heavy users having $M \to \infty$ samples each. Ignoring the heavy users gives error $\bigTh(B)$. A pure-DP estimator on the heavy users hits a floor of order $B e^{-T/(d+1)} = B e^{-H/2}$. A PTR mechanism with fallback probability $e^{H-T} = e^{-H/2}$ likewise stalls at $B e^{-H/2}$. Yet as we show in this paper, the true minimax error is $\bigTh(B e^{-2H/3})$---an improvement over \emph{both} exponential rates by a factor $e^{H/6}$ that grows unboundedly as $\delta \to 0$.
+
+\subsection{Overview of Main Results}
+\label{sec:intro-results}
+
+Throughout this paper, we work under \emph{replacement} user-level $(\eps,\delta)$-differential privacy with $0 < \eps \le 1$, $E = e^\eps$, $\Delta = \delta/(E-1)$, and $H = \log(1/\Delta) \ge 10$ (with $H = \infty$ for pure DP, $\delta = 0$). All logarithms are natural, and constants are absolute unless explicitly subscripted by dimension $d$. Let $T = K\eps$, and for $T \le 2H$ define
+\begin{equation}
+  \label{eq:params-intro}
+  z := \frac{T}{2}, \qquad L := \min(T,H) - z, \qquad F := T - \min(T,H), \qquad z = L + F.
+\end{equation}
+Define the fundamental rate function
+\begin{equation}
+  \label{eq:Ad-intro}
+  A_d(T,H) :=
+  \begin{cases}
+    e^{-F-L}\sqrt{1+L} = e^{-T/2}\sqrt{1+L}, & d = 1, \\
+    e^{-F - 2L/(d+1)}, & d \ge 2.
+  \end{cases}
+\end{equation}
+Explicitly, for $d \ge 2$,
+\[
+  A_d(T,H) =
+  \begin{cases}
+    e^{-T/(d+1)}, & 0 \le T \le H, \\
+    e^{-[dT - (d-1)H]/(d+1)}, & H < T \le 2H.
+  \end{cases}
+\]
+There is \emph{no unspecified constant in these exponents}. Our main results are summarized in Table~\ref{tab:regimes} and stated formally in Section~\ref{sec:model}.
+
+\begin{table}[t]
+  \centering
+  \caption{Exact minimax expected Euclidean error for bounded consensus in $\Ball \subset \R^d$ across all regimes of $T = K\eps$ relative to $H = \log((e^\eps-1)/\delta) \ge 10$, compared against pure-DP and PTR-fallback baselines. Constants are absolute (dimension-free). Here $L = \min(T,H) - T/2$ and $F = (T-H)_+$.}
+  \label{tab:regimes}
+  \vspace{4pt}
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{5pt}
+  \footnotesize
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Regime of $T = K\eps$ & Dim.\ $d = 1$ & Dim.\ $d \ge 2$ & Comparison / Phenomenon \\
+    \midrule
+    $0 \le T \le H$ &
+      $\bigTh(e^{-T/2}\sqrt{1+T/2})$ &
+      $\bigTh(e^{-T/(d+1)})$ &
+      Pure-DP regime ($F=0$, $L=T/2$); \\
+    & & & $d=1$ has $\sqrt{1+L}$ expected-distance gap \\[3pt]
+    $H < T \le 2H - 10$ &
+      $\bigTh(e^{-T/2}\sqrt{1+H-T/2})$ &
+      $\bigTh(e^{-\frac{dT-(d-1)H}{d+1}})$ &
+      New intermediate exponent; strictly beats \\
+    & & & pure-DP $e^{-T/(d+1)}$ and PTR $e^{H-T}$ \\[3pt]
+    $2H - 10 < T < 2H + 31$ &
+      $\bigO(e^{-H})$ &
+      $\bigO(e^{-H})$ &
+      Additive $\bigO(1/\eps)$-user transition window \\
+    & & & (dropping to $\lfloor 2H/\eps \rfloor$ users) \\[3pt]
+    $T \ge 2H + 31$ &
+      $0$ (exact recovery) &
+      $0$ (exact recovery) &
+      Matches $2H - 2\log 2$ barrier up to \\
+    & & & $\bigO(1/\eps)$ users; robust rate $\bigO(dr)$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{1. Exact bounded consensus transition (Theorem~\ref{thm:consensus}).}
+When $K$ users each supply a vector $x_i \in \Ball$ and utility is measured on unanimous inputs $(v,\dots,v)$ by worst-case expected Euclidean distance to $v$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item For $0 \le T \le 2H - 10$, the minimax error is $\bigTh(A_d(T,H))$ with \emph{dimension-free} constants. The upper bound extends to $T \le 2H$.
+  \item For finite $H$ and $T \ge 2H + 31$, \emph{exact recovery} (zero expected error) is possible. Since the lower bound stays strictly positive up to $2H - 10$ (and the information-theoretic $1$-path zero-error barrier sits at $2H - 2\log 2$ as $\eps \to 0$), the zero-error threshold is pinpointed up to an \emph{additive} gap of $\bigO(1/\eps)$ users, rather than a constant factor in $K$. In the narrow remaining window $2H < T < 2H + 31$, retaining only $K' = \lfloor 2H/\eps \rfloor$ users achieves consensus error $\bigO(e^{-H})$.
+  \item In dimension $d = 1$, the factor $\sqrt{1 + L}$ is genuine and unavoidable: expected Euclidean distance strictly separates from constant-probability packing (whose scale is $e^{-T/2}$).
+  \item Our upper-bound mechanism is \emph{robust} to radius-$r$ perturbations around $v$, achieving expected error $\bigO(A_d(T,H) + dr)$ for $d \ge 2$ and $\bigO(A_1(T,H) + r[1+\log_+(1/r)])$ for $d = 1$ up to $T \le 2H$, and $\bigO(dr)$ for $T \ge 2H + 31$, while running in expected polynomial time in $(K,d)$ in the real-RAM model.
+\end{itemize}
+
+\paragraph{2. Statistical transfers to heterogeneous mean estimation (Theorem~\ref{thm:stat}).}
+Let $R^*(\mathbf{m})$ denote the minimax expected Euclidean error for estimating the population mean $\mu(P) = \E_{X \sim P}[X]$ of an arbitrary distribution $P$ on $\Ball$ from $n$ independent users with public sorted sample counts $m_1 \ge m_2 \ge \dots \ge m_n \ge 1$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{All-prefix lower bound:} For \emph{every} prefix size $K \in \{0,1,\dots,n\}$ with $K\eps \le 2H - 10$---with no regularity condition whatsoever on $(m_1,\dots,m_K)$---
+  \begin{equation}
+    \label{eq:stat-lb-intro}
+    R^*(\mathbf{m}) \;\ge\;
+    \frac{c\, A_d(K\varepsilon,H)}{1 + \sqrt{d}\,\min_{I \sqcup J = \{K+1,\ldots,n\}}
+    \Bigl(\sqrt{\sum_{i \in I} m_i} + \varepsilon \sum_{j \in J} \sqrt{m_j}\Bigr)}.
+  \end{equation}
+  One may maximize~\eqref{eq:stat-lb-intro} over all valid $K$.
+  \item \emph{Exact limiting two-tier floor:} For $K \ge 1$ heavy users with $m_i \ge M$ and $N \ge 0$ ordinary users with $m_i = 1$, letting $B = \min(1, N^{-1/2} + (\eps N)^{-1})$ ($B = 1$ if $N=0$) and $b = \sqrt{(1+\log(K/A_d))/M}$, we prove for $T \le 2H - 10$:
+  \begin{equation}
+    \label{eq:stat-twotier-intro}
+    c_d B A_d(T,H) \;\le\; R^*(\mathbf{m}) \;\le\; C_d\Bigl\{B A_d(T,H) + b\bigl[1 + \ind_{d=1}\log_+(B/b)\bigr]\Bigr\},
+  \end{equation}
+  with the upper bound holding through $T \le 2H$. Thus the limiting error floor as $M \to \infty$ is determined up to $d$-dependent constants uniformly in $(K,N,\eps,\delta)$, with \emph{no $\log M$ or $\log(1/A_d)$ factor} multiplying the floor $B A_d$. Above $T \ge 2H + 31$, the risk vanishes as $\bigO(d\sqrt{(1+\log(KM))/M})$. We also obtain an all-profile weighted-anchor upper bound for arbitrary tails (Proposition~\ref{prop:all-profile}).
+\end{itemize}
+
+\paragraph{Honest scope.}
+This paper is a sharp characterization of the bounded consensus transition and the limiting two-tier statistical floor in fixed dimension, \emph{not} a full resolution of arbitrary multilevel heterogeneous mean estimation or general high-dimensional instance optimality. Section~\ref{sec:limitations} explicitly documents the open problems that remain, including matching~\eqref{eq:stat-lb-intro} on general multilevel tails, removing the $d$-dependence in~\eqref{eq:stat-twotier-intro}, locating the exact last integer inside $(2H, 2H+31)$, and matching the moderate-$M$ remainder.
+
+\subsection{Related Work}
+\label{sec:related}
+
+Our work sits at the intersection of three strands of the differential privacy literature.
+
+\paragraph{Heterogeneous user-level DP estimation.}
+Cummings, Feldman, McMillan, and Talwar~\cite{CummingsFMT23} initiated the systematic study of user-level mean estimation under heterogeneous sample counts and data heterogeneity, introducing the effective sample size functional and optimal capped weights in one dimension. Esfandiari, Mirrokni, and Narayanan~\cite{EsfandiariMN22} established the few-user $\bigTh(\log(1/\delta)/\eps)$ scale for high-dimensional user-level estimation. More recently, Zhao et al.~\cite{ZhaoLSLWL24} developed a Huber-loss approach accommodating unbalanced user counts, Agarwal et al.~\cite{AgarwalKMMSU24} studied person-level mean estimation, and Lowy~\cite{Lowy26} treated heavy-tailed user-level mean estimation and stochastic convex optimization. In contrast to these works---which treat heavy users above a $\bigTh(\log(1/\delta)/\eps)$ cap or focus on homogeneous/tail-regular profiles---we pin down the exact exponents across the entire heavy-user transition $T \in [0, 2H+31]$.
+
+\paragraph{Instance optimality and robust private aggregation.}
+Asi and Duchi~\cite{AsiD20} formalized local minimax instance optimality in DP via the local modulus of continuity, Huang, Liang, and Yi~\cite{HuangLY21} studied instance-optimal empirical mean estimation, Durfee~\cite{Durfee25} unified piecewise Laplace noise with inverse sensitivity, and Takakura~\cite{Takakura26} analyzed empirical moment estimation under add-remove pure DP. Our consensus center uses a $k$-core peeling score related in spirit to FriendlyCore~\cite{TsfadiaCKMS22} and classical smallest-last peeling~\cite{MatulaB83}, though we crucially avoid FriendlyCore/PTR conditioning in favor of a single unconditional mixture law. As discussed in Section~\ref{sec:limitations}, benchmark and adjacency choices (replacement vs.\ add-remove, empirical instance optimality vs.\ minimax consensus risk) materially affect the attainable rates.
+
+\paragraph{Sharp privacy recursions and geometric tradeoffs.}
+The two-sided probability recursion underlying our lower bound is closely related to optimal partition selection~\cite{DesfontainesVGM20} and randomized graph colorings for binary functions~\cite{dOliveiraMS21}. Geometric privacy-utility tradeoffs in metric spaces were studied by Boedihardjo, Strohmer, and Vershynin~\cite{BoedihardjoSV24}. To our knowledge, neither the exact two-regime exponent $A_d(T,H)$ (with its $d=1$ $\sqrt{1+L}$ separation), nor the PTR-free common-layer activation mechanism, nor the floor-preserving singular-boundary statistical transfer has appeared in prior work. No external theorem from these papers is required in our proofs, which are completely self-contained.
+
+\section{Technical Overview}
+\label{sec:overview}
+
+We highlight the five main ideas that drive the proofs and explain why each is necessary to attain the exact exponents without constant-factor slack.
+
+\paragraph{1. Two-sided path inequality and multiradius lower bounds.}
+Along any chain of $K$ single-user replacements connecting an initial database $D_0$ to a final database $D_K$, replacement $(\eps,\delta)$-DP imposes two linear recursions on the probability $p_i$ of any event $\mathcal{E}$:
+\[
+  p_{i+1} + \Delta \le E(p_i + \Delta), \qquad 1 - p_i + \Delta \le E(1 - p_{i+1} + \Delta).
+\]
+Splitting the chain at the first index $i$ where $p_i$ crosses $1/2$ multiplies these two recursions together, yielding the product bound
+\begin{equation}
+  \label{eq:path-overview}
+  1 - p_K + \Delta \;\ge\; \frac{1}{4e}\,\min\!\left\{1,\; \frac{e^{-T}}{p_0 + \Delta}\right\} \qquad \text{whenever } p_0 \le \frac{1}{4}.
+\end{equation}
+On consensus inputs, we pick a target $v$ uniformly on the annulus $\{1/2 \le \snorm{v} \le 1\}$ and consider the ball event $\{\snorm{y - v} \le \rho\}$. At $D_0 = (0,\dots,0)$, an output within $\rho \le 1/8$ of $v$ must have norm $\ge 3/8$ (probability $\bigO(a)$ by Markov's inequality, where $a$ is the worst-case risk), and each such output covers only $\bigO(\rho^d)$ volume of the annulus; hence $p_0(\rho) = \bigO(a \rho^d)$. At $D_K = (v,\dots,v)$, integrating the tail probability $1 - p_K(\rho)$ over $\rho \in (0, 1/8]$ is bounded by $a$.
+
+For $d \ge 2$, evaluating~\eqref{eq:path-overview} at the single scale $\rho \asymp e^{-2L/(d+1)}$ balances $a\rho^d$ against $\Delta = e^{-H}$ (in the middle regime $H < T \le 2H-10$, where $F+2L=H$) and $e^{-T}$ (in the pure regime $T \le H$, where $F=0, 2L=T$). Because the mechanism can shift $\Delta = e^{-F-2L}$ into $p_0 + \Delta$, the failure probability $1 - p_K(\rho)$ is forced to be $\bigOm(e^{-F})$, so expected error $a \ge \rho (1 - p_K(\rho)) = \bigOm(e^{-F - 2L/(d+1)})$.
+
+For $d = 1$, evaluating at any single radius $\rho$ loses the $\sqrt{1+L}$ factor: the product $a\rho \cdot (a/\rho) = a^2$ is scale-invariant over the entire range $\rho \in [e^{-L/2}, 1/8]$ where $a\rho \ge \Delta$. Integrating~\eqref{eq:path-overview} against $d\rho$ over $[e^{-L/2}, 1/8]$ collects a harmonic integral $\int_{e^{-L/2}}^{1/8} \rho^{-1}\,d\rho \asymp L$, forcing $a \gtrsim (e^{-z}/\sqrt{1+L})\,L \asymp e^{-z}\sqrt{1+L}$. To extend to arbitrary statistical tails (Theorem~\ref{thm:stat}), we partition the remaining users $\{K+1,\dots,n\}$ into $I \sqcup J$: users in $I$ are coupled via the normalized pointwise minimum of their null and alternative laws (using $\TV \le \sqrt{md}\,R$), while users in $J$ are transferred via a single-user $(\eps,\delta)$-DP oscillation lemma showing that a TV shift $t$ inflates $p + \Delta$ by at most $e^{(E-1)t}$.
+
+\paragraph{2. $k$-core score $a$ and smooth local center $c_D$.}
+For a proximity radius $r > 0$, build the graph on $[K]$ connecting $i$ and $j$ if $\snorm{x_i - x_j} \le 2r$ (counting self-loops). Define $a(D)$ as the maximum minimum degree of a nonempty induced subgraph (the $k$-core number). Deleting a replaced user from any witness subgraph drops its minimum degree by at most $1$, so $a(D)$ has exact global sensitivity $1$, and smallest-last peeling~\cite{MatulaB83} computes it in $\bigO(K^2 d)$ time. Whenever $\eps(a - K/2) \ge 1$, we define the smooth weighted center $c_D$ with weights $\min(1, \eps(\deg_i - K/2)_+)$. Although $c_D$ has no finite global sensitivity on arbitrary datasets, on any neighboring pair $(D, D')$ where both centers are active, their $k$-core witnesses both exceed $K/2 + 1$ in size and therefore share an unchanged vertex $u^*$. Every active vertex on either side shares a neighbor with $u^*$ and thus lies within $4r$ of $u^*$, yielding the sharp local sensitivity bound $\snorm{c_D - c_{D'}} \le 100\eps r$.
+
+\paragraph{3. PTR-free pointwise common-layer activation.}
+Why do standard PTR approaches stall at $e^{H-T}$ in the intermediate regime $H < T < 2H$? Because testing whether a dataset is ``good'' with privacy $(\eps,\delta)$ and releasing a sharp estimator only conditioned on passing incurs a failure probability $\approx e^{H-T}$ that must fall back to an uninformative output at distance $\bigTh(1)$, costing expected error $\bigOm(e^{H-T})$. Moreover, in our setting, the optimal mechanism must smoothly transition through \emph{three} phases as the internal coherence score $a(D)$ increases:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Zero-to-broad activation} (around $\eps a \approx z$): a broad power-law kernel $k_{s_b,2}(\cdot - c_D)$ acquires mass from zero while the fallback atom $u$ at the origin begins to decay.
+  \item \emph{Scale shrinkage} ($z + W + 6 \le \eps a \le z + L$): the broad scale $s_b = s_* e^{-b/d} + Pdr(1+F)$ shrinks exponentially from $s_0$ down to $s_* e^{-L/d} + Pdr(1+F)$ as the score $a$ rises toward $H/\eps$.
+  \item \emph{Broad-to-fine activation} (around $\eps a \approx H + W + 6$, when $H < T$): a much narrower kernel $k_{s_f,3}(\cdot - c_D)$ acquires mass from zero while the broad kernel's mass $w$ decays at nearly the full privacy rate $e^{-F}$. At unanimity, the residual broad mass $w \asymp e^{-F}$ times its shrunk radius $s_* e^{-L/d} \asymp e^{-2L/(d+1)}$ produces the exact intermediate error $e^{-F - 2L/(d+1)}$!
+\end{enumerate}
+
+The central technical difficulty is activating a kernel from mass $0$ to positive mass $\eps/W$ under $(\eps,\delta)$-DP without paying an additive $\delta$ cost at the first ramp (where we need pure $\eps$-DP) or over-spending $\delta$ at the second ramp. We solve this by including two small subprobability ``seed'' densities $B_0(y)$ and $B_1(y)$ directly in the unconditional output mixture, built by integrating capped exponential functions of the local superlevel count $j(y,t) = \#\{i : \phi_i(y) \ge t\}$ over density heights $t$. Whenever a kernel is about to activate on a neighboring pair $(D,D')$, both $k$-core witnesses have size $> K/2$ (resp.\ $> H/\eps$) and lie within $8r$ of the active center $c_D$; hence every witness density exceeds $\frac{1}{2}k_D(y)$ everywhere. Consequently, $B_0$ (resp.\ $B_1$) contains a \emph{common subdensity} $\ge \frac{\lambda}{3} k_D(y)$ present on both sides of the edge. Its multiplicative privacy slack $(E-1)\frac{\lambda}{3} k_D(y)$ absorbs the $\frac{\eps}{W} k_D(y)$ newly activated kernel mass \emph{pointwise at every $y \in \R^d$}. No conditioning on a private test ever occurs.
+
+A second delicate issue arises during scale shrinkage: because $Z = \int (B_0 + B_1)$ varies with the dataset, the remaining mass $m = 1 - Z - u$ varies slightly from $D$ to $D'$. If $s_b$ shrank at the full rate $\eps/d$ per step, the combined variation of $m$, $s_b$, and $c_D$ would violate the factor-$E$ privacy budget. We resolve this by shaving an explicit two-sided exponentially decaying margin $D(x) = \frac{1}{4}(e^{-(x-W-5)/2} + e^{x+\eps-L})$ off each step $\Delta b = \eps(1 - D(x))$: the left tail absorbs $|\Delta Z_0|$ and $|\Delta u|$, the right tail absorbs $|\Delta Z_1|$ (using $x \ge W+6$ and $H \ge L$ to control the additive $\delta$ term), and the additive floor $Pdr(1+F)$ inside $s_b$ leaves room for center translation. Because both tails are geometric series, the cumulative loss in $b$ is only an additive constant, preserving the exact exponent. For $T \ge 2H + 31$, a faster exponential activation ramp $t_*$ paired with a shifted clipped exponential atom $[(1+\Delta/2)g_* - \Delta/4]_+$ drives the fallback atom to exact zero at consensus while spending only $0.258\delta < \delta$.
+
+\paragraph{4. Unbiased $Z$-free polynomial-time sampling.}
+Evaluating the multidimensional integral $Z = \int_{\R^d} (B_0(y) + B_1(y))\,dy$ numerically to exponential precision would be computationally intractable. Notice, however, that all scalar mixture weights $u(Z), w(Z), f(Z)$ are \emph{affine} functions of $Z$ once the score $a(D)$ is fixed. We construct a \emph{disjoint} dominating proposal $q_0(y,t) \ge p_0(y,t)$ and $q_1(y,t) \ge p_1(y,t)$ whose normalizing integrals $Q_0, Q_1$ admit closed-form polynomial-time formulas (using a binomial-Beta expansion for the envelope $b_0(y) = \sup_{\snorm{x} \le 1} k_{s_0,2}(y-x)$) with total mass $Q = Q_0 + Q_1 \le 0.0408$. Drawing a single branch $m \in \{0,1\}$ with probability $Q_m/Q$, sampling $(y,t) \sim q_m/Q_m$, and setting $\widehat{Z} = Q\, p_m(y,t)/q_m(y,t) \in [0, Q]$ yields an unbiased estimator of $B_D(y)$ over every measurable set $S$: $\E[\widehat{Z}\ind_{\{y \in S\}}] = \int_S B_D(y)\,dy$. Returning $y$ with probability $\widehat{Z}$ and otherwise sampling the fallback/broad/fine components using the probabilities $u(\widehat{Z}), w(\widehat{Z}), f(\widehat{Z})$ reproduces the exact theoretical distribution in expected polynomial time.
+
+\paragraph{5. Singular-boundary statistical transfer without $\log(1/A_d)$ loss.}
+To transfer the consensus mechanism to a two-tier statistical problem with $K$ heavy users ($m_i \ge M$) and $N$ ordinary users ($m_i = 1$), a naive approach would build a high-probability confidence ball of radius $B\sqrt{\log(1/A_d)}$ around an ordinary-user anchor $h$, incurring an extra $\sqrt{\log(1/A_d)}$ factor on the error floor $B A_d$. Instead, we compute a standard $\eps$-DP anchor $h$ from the ordinary users alone (so $U = \snorm{\mu - h}/B$ has all fixed moments $\bigO_d(1)$, and privacy holds without splitting $\eps$ because ordinary and heavy users are disjoint), and compress every heavy user's shifted sample mean $(\bar{X}_i - h)/B \in \R^d$ into the open unit ball via the $2$-Lipschitz radial map $\Phi(v) = (1 - (1+\snorm{v})^{-2})v/\snorm{v}$. We run the unprojected consensus mechanism on $x_i = \Phi((\bar{X}_i - h)/B)$ and invert with a capped decoder $G_A(y)$ whose norm is capped at $\min(A^{-1}, 4/\sqrt{r}, (1-\snorm{y})^{-1/2}-1)$. Because $(1-\snorm{y})^{-1/2}$ is integrable on $\Ball$ while power-law kernels decay rapidly outside a neighborhood of radius $\eta/2 = \frac{1}{2}(1+U)^{-2}$ around $y_* = \Phi((\mu-h)/B)$, taking expectations over the moments of $1+U$ recovers the exact floor $C_d B A_d$ with zero logarithmic inflation.
+
+\section{Formal Model and Main Theorems}
+\label{sec:model}
+
+Let $d \ge 1$ be the ambient dimension and $\Ball := \{x \in \R^d : \snorm{x} \le 1\}$ be the closed Euclidean unit ball. Two datasets $D = (D_1, \dots, D_n)$ and $D' = (D'_1, \dots, D'_n)$ of $n$ users are \emph{adjacent} (denoted $D \sim D'$) if they differ in at most one coordinate $i \in [n]$ (replacement of one whole user). A randomized mechanism $\mathcal{M}$ taking $D$ to a measurable space $(\mathcal{Y}, \mathcal{F})$ is \emph{user-level $(\eps,\delta)$-differentially private} if for every pair $D \sim D'$ and every measurable event $\mathcal{E} \in \mathcal{F}$,
+\[
+  \Prob[\mathcal{M}(D) \in \mathcal{E}] \;\le\; e^\eps\,\Prob[\mathcal{M}(D') \in \mathcal{E}] + \delta.
+\]
+Throughout the paper we assume
+\[
+  0 < \eps \le 1, \qquad E := e^\eps, \qquad \Delta := \frac{\delta}{E - 1}, \qquad H := \log(1/\Delta) \ge 10,
+\]
+with the convention $\Delta = 0$ and $H = +\infty$ for pure $\eps$-DP ($\delta = 0$). Note that $E - 1 \in [\eps, 2\eps]$ for $\eps \in (0,1]$ and $\delta = (E-1)e^{-H} \le 2\eps e^{-H}$. All logarithms are natural, and $\log_+(x) := \max(0, \log x)$ for $x > 0$. Unless subscripted (e.g., $c_d, C_d$), all constants $c, C, C_0$ are absolute and independent of $d, K, N, M, \eps, \delta$.
+
+For a cohort of $K \ge 0$ users, write $T := K\eps$. For $0 \le T \le 2H$, define $z, L, F$ as in~\eqref{eq:params-intro} and $A_d(T,H)$ as in~\eqref{eq:Ad-intro}.
+
+\begin{theorem}[Bounded Consensus Transition]
+\label{thm:consensus}
+Suppose $K \ge 0$ users each supply a vector $x_i \in \Ball$, and privacy holds under replacement of one user across the entire product $(\Ball)^K$. Utility on unanimous inputs $(v,\dots,v)$ is measured by worst-case expected Euclidean distance
+\[
+  R_{\mathrm{cons}}(K, d, \eps, \delta) \;:=\; \inf_{\mathcal{M} \in \mathrm{DP}(\eps,\delta)} \sup_{v \in \Ball} \E\bigl[\snorm{\mathcal{M}(v,\dots,v) - v}\bigr].
+\]
+Then the following hold with absolute (dimension-free) constants $c, C, C_0 > 0$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=3pt]
+  \item \textbf{Exact two-regime minimax rate.} For $0 \le T \le 2H - 10$,
+  \[
+    c\, A_d(T,H) \;\le\; R_{\mathrm{cons}}(K, d, \eps, \delta) \;\le\; C\, A_d(T,H),
+  \]
+  and the upper bound holds for all $0 \le T \le 2H$.
+  \item \textbf{Exact recovery above $2H + 31$.} For finite $H$ and $T \ge 2H + 31$, exact recovery is achievable: $R_{\mathrm{cons}}(K, d, \eps, \delta) = 0$.
+  \item \textbf{Robustness and computational efficiency.} For every radius $r > 0$, there is a replacement $(\eps,\delta)$-DP mechanism $\mathcal{M}_r$ on $(\Ball)^K$ such that whenever $\max_{i \in [K]} \snorm{x_i - v} \le r$ for some $v \in \Ball$,
+  \[
+    \E\bigl[\snorm{\mathcal{M}_r(x_1,\dots,x_K) - v}\bigr] \;\le\;
+    \begin{cases}
+      C_0\bigl(A_d(T,H) + dr\bigr), & d \ge 2,\; 0 \le T \le 2H, \\
+      C_0\bigl(A_1(T,H) + r[1 + \log_+(1/r)]\bigr), & d = 1,\; 0 \le T \le 2H, \\
+      C_0 d r, & d \ge 1,\; T \ge 2H + 31.
+    \end{cases}
+  \]
+  Furthermore, $\mathcal{M}_r$ (and its $r=0$ exact-consensus limit) executes using expected polynomially many real arithmetic and elementary random sampling operations in $(K,d)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[The additive transition window $2H < T < 2H + 31$]
+\label{rem:window}
+For $2H < T < 2H + 31$, ignoring the last $K - K'$ users and running Theorem~\ref{thm:consensus}(a) on the first $K' := \lfloor 2H/\eps \rfloor$ users satisfies $2H - 1 < K'\eps \le 2H$. There $L' = H - K'\eps/2 \in [0, 1/2)$ and $F' = K'\eps - H > H - 1$, so $A_d(K'\eps, H) = \bigTh(e^{-H})$, giving consensus error $\bigO(e^{-H})$. Thus the gap in the location of the zero-error threshold is $\bigO(1/\eps)$ users rather than a constant factor in $K$; we do not locate the exact last integer.
+\end{remark}
+
+We now state our statistical implications for heterogeneous user-level mean estimation. Let $\mathbf{m} = (m_1, \dots, m_n) \in \N^n$ be a public multiplicity profile sorted in nonincreasing order $m_1 \ge m_2 \ge \dots \ge m_n \ge 1$. For any probability law $P$ supported on $\Ball$ with mean $\mu(P) = \E_{X \sim P}[X]$, user $i$ observes $m_i$ i.i.d.\ draws $X_{i,1},\dots,X_{i,m_i} \sim P$, independently across users. Define the minimax expected Euclidean error
+\[
+  R^*(\mathbf{m}) \;:=\; \inf_{\mathcal{M} \in \mathrm{DP}(\eps,\delta)} \sup_{\operatorname{supp}(P) \subseteq \Ball} \E\bigl[\snorm{\mathcal{M}(S) - \mu(P)}\bigr].
+\]
+
+\begin{theorem}[Statistical Implications]
+\label{thm:stat}
+Let $\mathbf{m} = (m_1,\dots,m_n) \in \N^n$ be sorted in nonincreasing order.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=3pt]
+  \item \textbf{Unconditional all-prefix lower bound.} There is an absolute constant $c > 0$ such that for \emph{every} $K \in \{0,1,\dots,n\}$ with $K\eps \le 2H - 10$,
+  \begin{equation}
+    \label{eq:all-prefix-lb}
+    R^*(\mathbf{m}) \;\ge\;
+    \frac{c\, A_d(K\eps, H)}
+    {1 + \sqrt{d}\ \min_{I \sqcup J = \{K+1,\ldots,n\}}
+      \left(\sqrt{\sum_{i \in I} m_i} + \eps \sum_{j \in J} \sqrt{m_j}\right)},
+  \end{equation}
+  where empty sums are zero. In particular, one may maximize~\eqref{eq:all-prefix-lb} over all $K$ with $K\eps \le 2H - 10$, with no regularity assumption on $m_1,\dots,m_K$.
+  \item \textbf{Exact two-tier limiting floor.} Suppose $K \ge 1$ users satisfy $m_i \ge M$ and $N \ge 0$ further users satisfy $m_i = 1$. Set
+  \begin{equation}
+    \label{eq:B-def}
+    B :=
+    \begin{cases}
+      \min\!\bigl(1,\; N^{-1/2} + (\eps N)^{-1}\bigr), & N \ge 1, \\
+      1, & N = 0,
+    \end{cases}
+    \qquad
+    b := \sqrt{\frac{1 + \log(K / A_d(T,H))}{M}},
+  \end{equation}
+  where $T = K\eps$. Then for $0 \le T \le 2H - 10$, there exist constants $c_d, C_d > 0$ depending only on $d$ such that
+  \begin{equation}
+    \label{eq:twotier-rate}
+    c_d B A_d(T,H) \;\le\; R^*(\mathbf{m}) \;\le\;
+    C_d\Bigl\{B A_d(T,H) + b\bigl[1 + \ind_{d=1}\log_+(B/b)\bigr]\Bigr\},
+  \end{equation}
+  with the upper bound holding through $T \le 2H$. Thus the limiting floor as $M \to \infty$ is $\bigTh_d(B A_d(T,H))$ uniformly in $(K,N,\eps,\delta)$, with no $\log M$ or $\log(1/A_d)$ factor multiplying the floor, and for $N = 0$ the limiting constants are dimension-free.
+  \item \textbf{Post-threshold vanishing risk.} In the two-tier setting with $T \ge 2H + 31$,
+  \[
+    R^*(\mathbf{m}) \;\le\; C d \sqrt{\frac{1 + \log(KM)}{M}}
+  \]
+  for an absolute constant $C > 0$, tending to zero as $M \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+As shown in Proposition~\ref{prop:all-profile} (Section~\ref{sec:transfer}), the upper bound in~\eqref{eq:twotier-rate} also extends to arbitrary public tail profiles $\mathbf{m}_{>K}$ by replacing $B$ with the optimal weighted-anchor scale. Notice that~\eqref{eq:all-prefix-lb} is a lower bound, not a proposed matching formula in growing dimension, and~\eqref{eq:twotier-rate} makes no optimality claim for its finite-$M$ remainder term $b[1 + \ind_{d=1}\log_+(B/b)]$.
+
+\section{Lower Bounds via Two-Sided Path Inequalities}
+\label{sec:lower}
+
+We prove the lower bounds of Theorems~\ref{thm:consensus} and~\ref{thm:stat} from a single probability recursion along a chain of $K$ user replacements.
+
+\begin{lemma}[Two-sided path inequality]
+\label{lem:path}
+Let $\mathcal{M}$ be replacement $(\eps,\delta)$-DP on $K \ge 0$ users. For any sequence of databases $D_0, D_1, \dots, D_K$ with $D_{i-1} \sim D_i$ for $1 \le i \le K$ and any measurable event $\mathcal{E}$, write $p_i := \Prob[\mathcal{M}(D_i) \in \mathcal{E}]$. Then for all $0 \le i < K$,
+\begin{equation}
+  \label{eq:path-step}
+  p_{i+1} + \Delta \;\le\; E(p_i + \Delta), \qquad 1 - p_i + \Delta \;\le\; E(1 - p_{i+1} + \Delta).
+\end{equation}
+Both inequalities remain valid after averaging $(p_0,\dots,p_K)$ over any random path $(D_0,\dots,D_K)$ and event $\mathcal{E}$ chosen independently of $\mathcal{M}$'s internal coins. Moreover, whenever $p_0 \le 1/4$,
+\begin{equation}
+  \label{eq:path-prod}
+  1 - p_K + \Delta \;\ge\; c_* \min\!\left\{1,\; \frac{e^{-T}}{p_0 + \Delta}\right\}, \qquad c_* := \frac{1}{4e},
+\end{equation}
+with division by zero interpreted as $+\infty$. Whenever $p_K > 1/2$, the uncapped product bound $(p_0 + \Delta)(1 - p_K + \Delta) \ge c_* e^{-T}$ holds.
+\end{lemma}
+
+\begin{proof}
+Because $\delta = (E-1)\Delta$, the $(\eps,\delta)$-DP condition $p_{i+1} \le E p_i + \delta$ rearranges immediately to $p_{i+1} + \Delta \le E(p_i + \Delta)$, and applying the same inequality to the complement event $\mathcal{E}^c$ in the reverse direction gives $1 - p_i + \Delta \le E(1 - p_{i+1} + \Delta)$. Since~\eqref{eq:path-step} is linear in $(p_0,\dots,p_K)$, it is preserved under averaging over any random path and event chosen before the mechanism's coins.
+
+Now suppose $p_0 \le 1/4$. If $p_K \le 1/2$, then $1 - p_K + \Delta \ge 1/2 > c_*$, so~\eqref{eq:path-prod} holds trivially. Otherwise $p_K > 1/2 > p_0$ (which also forces $K \ge 1$). Let $i \in \{1,\dots,K\}$ be the first index with $p_i > 1/2$; then $p_{i-1} \le 1/2$, so $1 - p_{i-1} \ge 1/2$. Iterating the forward bound in~\eqref{eq:path-step} $i$ times from $0$ to $i$ gives
+\[
+  E^i (p_0 + \Delta) \;\ge\; p_i + \Delta \;>\; \frac{1}{2}.
+\]
+Iterating the complement bound in~\eqref{eq:path-step} $K - (i-1) = K - i + 1$ times from $i-1$ to $K$ gives
+\[
+  E^{K - i + 1} (1 - p_K + \Delta) \;\ge\; 1 - p_{i-1} + \Delta \;\ge\; \frac{1}{2}.
+\]
+Multiplying the two inequalities yields
+\[
+  (p_0 + \Delta)(1 - p_K + \Delta) \;>\; \frac{1}{4 E^{K+1}} \;=\; \frac{1}{4 e^\eps} e^{-K\eps} \;\ge\; \frac{1}{4e} e^{-T} \;=\; c_* e^{-T},
+\]
+since $\eps \le 1$. Dividing by $p_0 + \Delta$ (positive unless $p_0 = \Delta = 0$, which contradicts $p_i > 1/2$ by forward iteration) establishes~\eqref{eq:path-prod}.
+\end{proof}
+
+We next extract the exact rate $A_d(T,H)$ from any family of events parameterized by radius $\rho \in (0, 1/8]$.
+
+\begin{lemma}[Multiradius risk lower bound]
+\label{lem:multiradius}
+Suppose $0 \le T \le 2H - 10$ and $a \ge 0$. Suppose that for each $\rho \in (0, 1/8]$, quantities $p_0(\rho), p_K(\rho) \in [0,1]$ arise from a (possibly averaged) $K$-step replacement path under $(\eps,\delta)$-DP, with $1 - p_K(\rho)$ nonincreasing in $\rho$ and
+\begin{equation}
+  \label{eq:relaxed-conds}
+  p_0(\rho) \;\le\; 20 a \rho^d + \Delta, \qquad
+  \int_0^{1/8} \bigl(1 - p_K(\rho)\bigr)\,d\rho \;\le\; 2a.
+\end{equation}
+Then $a \ge c_{\mathrm{lb}} A_d(T,H)$ for an absolute constant $c_{\mathrm{lb}} > 0$.
+\end{lemma}
+
+\begin{proof}
+We consider two cases.
+
+\medskip\noindent\textbf{Case 1: $d \ge 2$, or ($d = 1$ and $L \le 20$).}
+Assume for contradiction that $a \le c A_d(T,H)$ for a sufficiently small absolute constant $c \in (0, 10^{-4}]$ to be fixed shortly. Set $\rho := \frac{1}{16} e^{-2L/(d+1)} \in (0, 1/16]$. For $d \ge 2$, $A_d(T,H) = e^{-F} \cdot 16\rho$; for $d = 1$ with $L \le 20$, $A_1(T,H) = e^{-F-L}\sqrt{1+L} \le \sqrt{21}\, e^{-F} \cdot 16\rho$. Thus in both subcases, setting $c' := c\sqrt{21}$, we have $a \le 16 c' e^{-F}\rho$. Consequently,
+\[
+  20 a \rho^d \;\le\; 20 c' \cdot 16 \rho^{d+1} e^{-F} \;=\; 20 c' \cdot 16^{-d} e^{-F - 2L}.
+\]
+We claim that $\Delta \le e^{-F-2L}$ and $\Delta \le e^{-10} e^{-F}$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item If $T \le H$, then $F = 0$, $2L = T \le H$, and $H \ge 10$, so $\Delta = e^{-H} \le e^{-T} = e^{-F-2L}$ and $\Delta \le e^{-10} = e^{-10}e^{-F}$.
+  \item If $H < T \le 2H - 10$, then $F + 2L = (T-H) + 2(H-T/2) = H$ and $2L = 2H - T \ge 10$, so $\Delta = e^{-H} = e^{-F-2L} \le e^{-10} e^{-F}$.
+\end{itemize}
+Moreover, $p_0(\rho) \le 20 a \rho^d + \Delta \le 20 c' \cdot 16^{-d} + e^{-10} \le 1/4$ (since $c' \le 10^{-3}$). Thus Lemma~\ref{lem:path} applies at radius $\rho$, and
+\[
+  p_0(\rho) + \Delta \;\le\; 20 a \rho^d + 2\Delta \;\le\; \bigl(20 c' \cdot 16^{-d} + 2\bigr) e^{-F - 2L} \;\le\; 3 e^{-F - 2L}.
+\]
+Because $T = 2z = 2F + 2L$, we obtain
+\[
+  \frac{e^{-T}}{p_0(\rho) + \Delta} \;\ge\; \frac{e^{-2F-2L}}{3 e^{-F-2L}} \;=\; \frac{1}{3} e^{-F} \;\le\; 1.
+\]
+Equation~\eqref{eq:path-prod} therefore gives
+\[
+  1 - p_K(\rho) \;\ge\; \frac{c_*}{3} e^{-F} - \Delta \;\ge\; \left(\frac{c_*}{3} - e^{-10}\right) e^{-F}.
+\]
+On the other hand, since $1 - p_K$ is nonincreasing and $\rho \le 1/16 < 1/8$,~\eqref{eq:relaxed-conds} gives
+\[
+  2a \;\ge\; \int_0^\rho \bigl(1 - p_K(t)\bigr)\,dt \;\ge\; \rho\bigl(1 - p_K(\rho)\bigr)
+  \;\implies\; 1 - p_K(\rho) \;\le\; \frac{2a}{\rho} \;\le\; 32 c' e^{-F}.
+\]
+Since $c_*/3 - e^{-10} = \frac{1}{12e} - e^{-10} > 0.0306$, choosing $c = \frac{0.03}{32\sqrt{21}} \approx 2 \times 10^{-4}$ produces a contradiction.
+
+\medskip\noindent\textbf{Case 2: $d = 1$ and $L > 20$.}
+We may assume $a \le A_1(T,H) = e^{-z}\sqrt{1+L}$ (otherwise $a > A_1(T,H)$ immediately). Since $L > 20$, the interval $[e^{-L/2}, 1/8]$ is nonempty ($e^{-L/2} < e^{-10} < 1/8$). For every $\rho \in [e^{-L/2}, 1/8]$, we have $z = L + F \ge L > 20$, so
+\[
+  p_0(\rho) \;\le\; 20 a \rho + \Delta \;\le\; \frac{20}{8} e^{-20}\sqrt{21} + e^{-10} \;<\; \frac{1}{4},
+\]
+and $\Delta = e^{-H} \le e^{-\min(T,H)} = e^{-z-L} \le e^{-z} e^{-L/2} \le e^{-z}\rho$. Hence
+\[
+  p_0(\rho) + \Delta \;\le\; 20 a \rho + 2\Delta \;\le\; 22 e^{-z}\sqrt{1+L}\,\rho.
+\]
+Checking the cap in~\eqref{eq:path-prod}: since $T = 2z$ and $z \ge L$,
+\[
+  \frac{e^{-T}}{22 e^{-z}\sqrt{1+L}\,\rho} \;=\; \frac{e^{-z}}{22\sqrt{1+L}\,\rho} \;\le\; \frac{e^{-L/2}}{22\sqrt{1+L}} \;<\; 1.
+\]
+Integrating~\eqref{eq:path-prod} over $\rho \in [e^{-L/2}, 1/8]$ and using~\eqref{eq:relaxed-conds} gives
+\[
+  2a + \frac{\Delta}{8} \;\ge\; \int_{e^{-L/2}}^{1/8} \bigl(1 - p_K(\rho) + \Delta\bigr)\,d\rho
+  \;\ge\; \frac{c_* e^{-z}}{22\sqrt{1+L}} \int_{e^{-L/2}}^{1/8} \frac{d\rho}{\rho}
+  \;=\; \frac{c_* e^{-z}}{22\sqrt{1+L}} \left(\frac{L}{2} - \log 8\right).
+\]
+For $L > 20$, we have $\frac{L}{2} - \log 8 > 0.37(1+L)$, while $\frac{\Delta}{8} \le \frac{1}{8} e^{-z-20} \le \frac{1}{8} e^{-20} e^{-z}\sqrt{1+L}$. Since $\frac{0.37 c_*}{22} > 1.5 \times 10^{-3} \gg \frac{1}{8} e^{-20}$, this forces $a \ge 7 \times 10^{-4}\, e^{-z}\sqrt{1+L} = 7 \times 10^{-4} A_1(T,H)$.
+\end{proof}
+
+Notice why a single packing scale fails in $d = 1$: at any fixed $\rho \in [e^{-L/2}, 1/8]$, combining $p_0(\rho) \lesssim a\rho$ and $1 - p_K(\rho) \lesssim a/\rho$ inside~\eqref{eq:path-prod} yields only $a^2 \gtrsim e^{-T} = e^{-2z}$, i.e., $a \gtrsim e^{-z}$, losing the $\sqrt{1+L}$ factor. Integrating across the full geometric band $[e^{-L/2}, 1/8]$ is essential.
+
+\subsection{Proof of the Consensus Lower Bound (Theorem~\texorpdfstring{\ref{thm:consensus}}{3.1}(a))}
+\label{sec:lower-consensus}
+
+Let $\mathcal{M}$ be any replacement $(\eps,\delta)$-DP mechanism on $(\Ball)^K$ with worst-case unanimous risk $a := \sup_{v \in \Ball} \E[\snorm{\mathcal{M}(v,\dots,v) - v}]$. Let $\mathcal{A} := \{v \in \R^d : 1/2 \le \snorm{v} \le 1\}$ be the unit annulus, and draw $v \sim \mathrm{Unif}(\mathcal{A})$ independently of $\mathcal{M}$. Consider the $K$-step replacement path from $D_0 = (0,\dots,0)$ to $D_K(v) = (v,\dots,v)$ that replaces one coordinate at a time from $0$ to $v$. For each $\rho \in (0, 1/8]$, define the event $\mathcal{E}(v,\rho) := \{y \in \R^d : \snorm{y - v} \le \rho\}$ and let $p_i(\rho) := \E_v[\Prob[\mathcal{M}(D_i(v)) \in \mathcal{E}(v,\rho)]]$.
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Initial endpoint ($i = 0$):} On $\mathcal{E}(v,\rho)$ with $v \in \mathcal{A}$ and $\rho \le 1/8$, the triangle inequality forces $\snorm{y} \ge 1/2 - 1/8 = 3/8$. By Markov's inequality on $D_0 = (0,\dots,0)$, $\Prob[\snorm{\mathcal{M}(D_0)} \ge 3/8] \le \frac{8}{3}a$. For any fixed $y \in \R^d$, the fraction of $\mathcal{A}$ covered by $B_2^d(y,\rho)$ is at most
+  \[
+    \frac{\vol(B_2^d(\rho))}{\vol(\mathcal{A})} \;=\; \frac{\rho^d}{1 - 2^{-d}} \;\le\; 2\rho^d.
+  \]
+  Taking expectations over $y = \mathcal{M}(D_0)$ gives $p_0(\rho) \le \frac{8}{3}a \cdot 2\rho^d = \frac{16}{3}a\rho^d \le 6 a \rho^d \le 20 a \rho^d + \Delta$.
+  \item \emph{Final endpoint ($i = K$):} By Tonelli's theorem,
+  \begin{align*}
+    \int_0^{1/8} \bigl(1 - p_K(\rho)\bigr)\,d\rho
+    &\;=\; \E_v \int_0^{1/8} \Prob\bigl[\snorm{\mathcal{M}(v,\dots,v) - v} > \rho\bigr]\,d\rho \\
+    &\;\le\; \E_v \E\bigl[\snorm{\mathcal{M}(v,\dots,v) - v}\bigr] \;\le\; a \;\le\; 2a,
+  \end{align*}
+  and $1 - p_K(\rho)$ is nonincreasing in $\rho$.
+\end{itemize}
+Applying Lemma~\ref{lem:multiradius} yields $a \ge c_{\mathrm{lb}} A_d(T,H)$ for all $0 \le T \le 2H - 10$, with dimension-free $c_{\mathrm{lb}} > 0$.
+
+\subsection{Proof of the All-Prefix Statistical Lower Bound (Theorem~\texorpdfstring{\ref{thm:stat}}{3.3}(a))}
+\label{sec:lower-stat}
+
+Fix $K \in \{0,1,\dots,n\}$ with $K\eps \le 2H - 10$ and any partition $I \sqcup J = \{K+1,\dots,n\}$. Let $S := \sum_{i \in I} m_i$, $Q := \sum_{j \in J} \sqrt{m_j}$, and
+\[
+  R \;:=\; \frac{10^{-3}}{1 + \sqrt{d}\bigl(\sqrt{S} + \eps Q\bigr)}.
+\]
+Let $\mathcal{M}$ be any replacement $(\eps,\delta)$-DP estimator achieving worst-case expected Euclidean error $\mathrm{risk} := \sup_{\operatorname{supp}(P) \subseteq \Ball} \E[\snorm{\mathcal{M}(S) - \mu(P)}]$.
+
+\paragraph{Target set and volume estimates.}
+Define the cube $C_d := [-1/\sqrt{d}, 1/\sqrt{d}]^d \subset \Ball$ and the retained target set
+\[
+  \Omega \;:=\; \bigl(C_d \setminus (-1/(2\sqrt{d}), 1/(2\sqrt{d}))^d\bigr) \cap \bigl\{v \in \R^d : \snorm{v} \ge 1/4\bigr\}.
+\]
+We claim $\vol(\Omega) \ge \frac{1}{5} \vol(C_d)$. For $d = 1$, $C_1 \setminus (-1/2, 1/2)$ already satisfies $|v| \ge 1/2 > 1/4$, so $\vol(\Omega)/\vol(C_1) = 1/2 > 1/5$. For any $d \ge 1$ and $r > 0$, integrating $e^{-d\snorm{x}^2/2}$ over $B_2^d(1)$ gives
+\[
+  e^{-d/2}\vol(B_2^d(1)) \;\le\; \int_{B_2^d(1)} e^{-d\snorm{x}^2/2}\,dx \;\le\; \int_{\R^d} e^{-d\snorm{x}^2/2}\,dx \;=\; \left(\frac{2\pi}{d}\right)^{d/2},
+\]
+whence $\vol(B_2^d(r)) / \vol(C_d) \le r^d (2\pi e/d)^{d/2} (\sqrt{d}/2)^d = (r\sqrt{2\pi e}/2)^d$. For $d \ge 2$ and $r = 1/4$, $(\sqrt{2\pi e}/8)^d \le (0.517)^2 < 0.27$, so $\vol(\Omega)/\vol(C_d) \ge 1 - 2^{-d} - 0.27 \ge 0.48 > 1/5$. Consequently, for any center $y \in \R^d$ and $\rho \in (0, 1/8]$,
+\begin{equation}
+  \label{eq:omega-ball}
+  \frac{\vol\bigl(B_2^d(y, \rho/10) \cap \Omega\bigr)}{\vol(\Omega)}
+  \;\le\; 5\left(\frac{\sqrt{2\pi e}}{20}\rho\right)^d \;\le\; 5 \cdot \frac{\sqrt{2\pi e}}{20}\rho^d \;<\; 1.04\,\rho^d.
+\end{equation}
+
+\paragraph{Hard distributions and TV bounds.}
+For each $v \in \Omega$, let $P_v$ be the distribution of $X = (X_1,\dots,X_d)$ with independent coordinates $X_j \in \{\pm 1/\sqrt{d}\}$ having $\E[\sqrt{d} X_j] = \sqrt{d} R v_j \in [-R, R] \subset [-10^{-3}, 10^{-3}]$. Then $\snorm{X} = 1$ almost surely and $\mu(P_v) = Rv$. Let $P_0$ be the unbiased law ($v = 0$). For a single draw $X \sim P_0$, $\frac{dP_v}{dP_0}(X) = \prod_{j=1}^d (1 + d R v_j X_j)$, whose second moment under $P_0$ is $\prod_{j=1}^d (1 + d R^2 v_j^2) \le e^{d R^2 \snorm{v}^2} \le e^{d R^2}$. For $m$ independent samples, the likelihood ratio $L_m$ has $\E_{P_0}[L_m^2] \le e^{m d R^2}$. By Cauchy--Schwarz,
+\[
+  \TV\bigl(P_v^{\otimes m}, P_0^{\otimes m}\bigr)
+  \;=\; \frac{1}{2}\E_{P_0}\bigl[|L_m - 1|\bigr]
+  \;\le\; \frac{1}{2}\sqrt{\E_{P_0}[L_m^2] - 1}
+  \;\le\; \min\!\left(1,\; \frac{1}{2}\sqrt{e^{m d R^2} - 1}\right)
+  \;\le\; \sqrt{md}\, R,
+\]
+using $e^u - 1 \le 4u$ for $0 \le u \le 1$ and the trivial bound $1$ for $u \ge 1$.
+
+\paragraph{Handling users in $I$ (overlap coupling) and $J$ (TV oscillation).}
+On the joint product of users in $I$ (total sample count $S = \sum_{i \in I} m_i$), the TV distance between $P_v^{\otimes \mathbf{m}_I}$ and $P_0^{\otimes \mathbf{m}_I}$ is at most $\sqrt{Sd}\,R \le 10^{-3}$, so their overlap $\alpha_I(v) := \int \min(dP_v^{\otimes \mathbf{m}_I}, dP_0^{\otimes \mathbf{m}_I}) = 1 - \TV \ge 0.999$. Let $Q_{I,v}$ be the normalized pointwise minimum of $P_v^{\otimes \mathbf{m}_I}$ and $P_0^{\otimes \mathbf{m}_I}$. For any nonnegative measurable function $g$,
+\begin{equation}
+  \label{eq:overlap-dom}
+  \E_{Q_{I,v}}[g] \;\le\; \frac{1}{0.999} \min\Bigl(\E_{P_0^{\otimes \mathbf{m}_I}}[g],\; \E_{P_v^{\otimes \mathbf{m}_I}}[g]\Bigr).
+\end{equation}
+
+For users in $J$, we use the following single-user TV oscillation bound: fix any event $\mathcal{E}$ and all other users' data, and let $f(x) := \Prob[\mathcal{M}(x, \text{rest}) \in \mathcal{E}]$. By replacement $(\eps,\delta)$-DP, $\sup f \le E \inf f + \delta$, so for any law $\mu$ with mean $p := \E_\mu[f] \ge \inf f$,
+\[
+  \sup f - \inf f \;\le\; (E - 1)\inf f + \delta \;\le\; (E - 1)p + \delta.
+\]
+Hence for any second law $\nu$ with $\TV(\nu, \mu) \le t$, setting $q := \E_\nu[f]$ gives
+\[
+  q \;\le\; p + t(\sup f - \inf f) \;\le\; p + t\bigl((E - 1)p + \delta\bigr),
+\]
+which rearranges (using $\delta = (E-1)\Delta$) to
+\begin{equation}
+  \label{eq:tv-osc}
+  q + \Delta \;\le\; \bigl(1 + (E-1)t\bigr)(p + \Delta) \;\le\; e^{(E-1)t}(p + \Delta).
+\end{equation}
+Iterating~\eqref{eq:tv-osc} across all users $j \in J$ (switching each from $P_0^{\otimes m_j}$ to $P_v^{\otimes m_j}$ with $t_j \le \sqrt{m_j d}\,R$), the cumulative multiplicative factor on $p + \Delta$ is at most
+\[
+  \exp\!\left((E-1)\sqrt{d}\, R \sum_{j \in J} \sqrt{m_j}\right)
+  \;\le\; \exp\bigl(2\eps \sqrt{d}\, R Q\bigr) \;\le\; e^{0.002},
+\]
+since $E - 1 \le 2\eps$ for $\eps \in (0,1]$ and $\eps\sqrt{d}\,RQ \le 10^{-3}$.
+
+\paragraph{Path comparison and conclusion.}
+Draw $v \sim \mathrm{Unif}(\Omega)$ independently of $\mathcal{M}$. Keep users in $I$ drawn from $Q_{I,v}$ and users in $J$ drawn from $P_v^{\otimes \mathbf{m}_J}$ throughout. Form the $K$-step replacement path that switches users $1, \dots, K$ one at a time from independent draws of $P_0^{\otimes m_i}$ to independent draws of $P_v^{\otimes m_i}$. For $\rho \in (0, 1/8]$, consider the event $\mathcal{E}(v,\rho) := \{y \in \R^d : \snorm{y - Rv} \le R\rho/10\}$ and let $p_i(\rho)$ be its averaged probability at step $i$. Set $a := 10\,\mathrm{risk}/R$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Initial endpoint ($i = 0$):} Here users $1,\dots,K$ follow $P_0$, users $I$ follow $Q_{I,v}$, and users $J$ follow $P_v$. Applying~\eqref{eq:tv-osc} over $J$ to switch $J$ back to $P_0$ and then dominating $Q_{I,v}$ by $P_0$ via~\eqref{eq:overlap-dom}, we relate $p_0(\rho)$ to the all-null probability $\bar{p}_0(\rho) := \E_v[\Prob_{P_0}[\snorm{\mathcal{M}(S) - Rv} \le R\rho/10]]$:
+  \[
+    p_0(\rho) + \Delta \;\le\; e^{0.002}\left(\frac{1}{0.999}\bar{p}_0(\rho) + \Delta\right).
+  \]
+  Under all-null data, the event $\snorm{y - Rv} \le R\rho/10$ with $\snorm{v} \ge 1/4$ and $\rho \le 1/8$ forces $\snorm{y} \ge R(1/4 - 1/80) > R/5$, which has probability at most $5\,\mathrm{risk}/R = a/2$ by Markov's inequality. Averaging over $v \sim \mathrm{Unif}(\Omega)$ using~\eqref{eq:omega-ball} gives $\bar{p}_0(\rho) \le \frac{a}{2} \cdot 1.04 \rho^d = 0.52 a\rho^d$, so
+  \[
+    p_0(\rho) \;\le\; \frac{e^{0.002}}{0.999} \cdot 0.52 a \rho^d + (e^{0.002} - 1)\Delta \;\le\; 20 a \rho^d + \Delta.
+  \]
+  \item \emph{Final endpoint ($i = K$):} Here users $1,\dots,K$ and $J$ follow $P_v$, while $I$ follows $Q_{I,v}$. Dominating $Q_{I,v}$ by $P_v$ via~\eqref{eq:overlap-dom} gives
+  \[
+    \int_0^{1/8} \bigl(1 - p_K(\rho)\bigr)\,d\rho
+    \;\le\; \frac{1}{0.999}\,\E_v\!\int_0^{1/8} \Prob_{P_v}\!\left[\snorm{\mathcal{M}(S) - Rv} > \frac{R\rho}{10}\right]d\rho
+    \;\le\; \frac{10\,\mathrm{risk}}{0.999 R} \;<\; 2a.
+  \]
+\end{itemize}
+Lemma~\ref{lem:multiradius} therefore yields $a \ge c_{\mathrm{lb}} A_d(K\eps, H)$, i.e., $\mathrm{risk} \ge \frac{c_{\mathrm{lb}}}{10} R A_d(K\eps, H)$, establishing~\eqref{eq:all-prefix-lb} (including $K = 0$). For the two-tier lower bound in~\eqref{eq:twotier-rate}, placing all $N$ ordinary users either in $I$ (yielding $1 + \sqrt{dN}$) or in $J$ (yielding $1 + \eps\sqrt{d}\,N$) and taking the better choice gives $R^*(\mathbf{m}) \ge c_d B A_d(T,H)$; when $N = 0$, the deterministic consensus subfamily directly gives the stronger dimension-free lower bound.
+
+\section{Upper Bound Building Blocks}
+\label{sec:blocks}
+
+We now build the geometric and analytic primitives needed for the upper bound of Theorem~\ref{thm:consensus}. Because a factor of $2$ in a privacy exponent would alter the minimax rate, every constant and sensitivity bound is derived explicitly.
+
+\subsection{\texorpdfstring{$k$}{k}-Core Score and Smooth Local Center}
+\label{sec:kcore}
+
+Fix a radius $r > 0$ and arbitrary user reports $D = (x_1,\dots,x_K) \in (\Ball)^K$. Consider the undirected proximity graph $G_r(D)$ on vertex set $[K]$ in which $i$ and $j$ are connected whenever $\snorm{x_i - x_j} \le 2r$, \emph{counting self-loops} (so every vertex has degree $\deg_i(D) = |\{j \in [K] : \snorm{x_i - x_j} \le 2r\}| \ge 1$).
+
+\begin{definition}[$k$-core score and smooth center]
+\label{def:kcore}
+Define the \emph{$k$-core score}
+\[
+  a(D) \;:=\; \max_{\emptyset \neq S \subseteq [K]} \min_{i \in S} \bigl|\{j \in S : \snorm{x_i - x_j} \le 2r\}\bigr|.
+\]
+Whenever $\eps(a(D) - K/2) \ge 1$, define the weights $\omega_i(D) := \min\bigl(1,\; \eps(\deg_i(D) - K/2)_+\bigr)$ and the \emph{smooth weighted center}
+\[
+  c_D \;:=\; \frac{\sum_{i=1}^K \omega_i(D)\, x_i}{\sum_{i=1}^K \omega_i(D)} \;\in\; \Ball.
+\]
+\end{definition}
+
+\begin{lemma}[Properties of $a(D)$ and $c_D$]
+\label{lem:kcore}
+For every $r > 0$ and $D, D' \in (\Ball)^K$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Computation and coherence.} Repeatedly deleting a minimum-degree vertex from $G_r(D)$ and recording the maximum observed minimum degree computes $a(D)$ in $\bigO(K^2 d)$ arithmetic operations. If $\max_i \snorm{x_i - v} \le r$, then $a(D) = K$, $\omega_i(D) = 1$ for all $i$, and $\snorm{c_D - v} \le r$.
+  \item \textbf{Exact sensitivity of $a$.} If $D \sim D'$, then $|a(D) - a(D')| \le 1$.
+  \item \textbf{Local sensitivity of $c_D$.} If $D \sim D'$ and both $\eps(a(D) - K/2) \ge 1$ and $\eps(a(D') - K/2) \ge 1$, then
+  \begin{equation}
+    \label{eq:center-sens}
+    \snorm{c_D - c_{D'}} \;\le\; 100\eps r.
+  \end{equation}
+  Moreover, there exists an unchanged vertex $u^* \in [K]$ such that every vertex $i$ with $\omega_i(D) > 0$ satisfies $\snorm{x_i - x_{u^*}} \le 4r$, every vertex $i$ with $\omega_i(D') > 0$ satisfies $\snorm{x'_i - x_{u^*}} \le 4r$, and every vertex in the $a(D')$-core witness of $D'$ lies within $8r$ of $c_D$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} At the moment the peeling algorithm removes the first vertex of any optimal witness $S^*$, all members of $S^*$ are still present, so the current minimum degree is at least $a(D)$; conversely, every snapshot defines a nonempty induced subgraph, so the recorded maximum equals $a(D)$. When all $x_i$ lie within $r$ of $v$, $G_r(D)$ is complete, so $a(D) = K$ and $c_D = \frac{1}{K}\sum_i x_i$ lies within $r$ of $v$.
+
+\emph{(b)} Let $i^*$ be the replaced user and $S$ be a witness achieving $a(D)$. If $S = \{i^*\}$, then $a(D) = 1$ and $a(D') \ge 1$. Otherwise $S \setminus \{i^*\}$ is nonempty and every vertex in it loses at most one neighbor (namely $i^*$), so $a(D') \ge a(D) - 1$. Symmetry yields $|a(D) - a(D')| \le 1$.
+
+\emph{(c)} Suppose $\eps(a(D) - K/2) \ge 1$ and $\eps(a(D') - K/2) \ge 1$. Since $\eps \le 1$, any witness $S$ for $a(D)$ and witness $S'$ for $a(D')$ satisfy $|S| \ge a(D) \ge K/2 + 1/\eps \ge K/2 + 1$ and $|S'| \ge K/2 + 1$. Thus $|S \cap S'| \ge |S| + |S'| - K \ge 2$, so $S \cap S'$ contains at least one unchanged vertex $u^* \neq i^*$. Because $\deg_{u^*}(D) \ge a(D) > K/2$, any vertex $i$ with $\omega_i(D) > 0$ has $\deg_i(D) > K/2$; by pigeonhole, their closed neighborhoods in $G_r(D)$ intersect, giving $\snorm{x_i - x_{u^*}} \le 4r$. The same holds on $D'$. In particular, $c_D$ and $c_{D'}$ both lie within $4r$ of $x_{u^*}$, and every vertex $j \in S'$ satisfies $\snorm{x'_j - x_{u^*}} \le 4r$, hence $\snorm{x'_j - c_D} \le 8r$.
+
+Finally, let $W_D := \sum_i \omega_i(D)$ and $W_{D'} := \sum_i \omega_i(D')$. Every vertex in $S$ has $\deg_i(D) \ge a(D) \ge K/2 + 1/\eps$, so $\omega_i(D) = 1$ and hence $W_D \ge |S| \ge K/2$. Writing $y_i := x_i - x_{u^*}$ and $y'_i := x'_i - x_{u^*}$, we have $\snorm{y_i} \le 4r$ whenever $\omega_i(D) > 0$, $\snorm{y'_i} \le 4r$ whenever $\omega_i(D') > 0$, and $\snorm{c_{D'} - x_{u^*}} \le 4r$. For each unchanged vertex $i \neq i^*$, $|\deg_i(D) - \deg_i(D')| \le 1$, so $|\omega_i(D) - \omega_i(D')| \le \eps$. For the replaced vertex $i^*$, $\snorm{\omega_{i^*}(D) y_{i^*} - \omega_{i^*}(D') y'_{i^*}} \le 8r$, and $|W_D - W_{D'}| \le (K-1)\eps + 1 \le K\eps + 1$. Therefore,
+\begin{align*}
+  \snorm{c_D - c_{D'}}
+  &\;=\; \frac{\norm{\sum_i \bigl(\omega_i(D)y_i - \omega_i(D')y'_i\bigr) - (W_D - W_{D'})(c_{D'} - x_{u^*})}}{W_D} \\
+  &\;\le\; \frac{4r\eps K + 8r + 4r(K\eps + 1)}{K/2}
+  \;=\; 16\eps r + \frac{24r}{K}.
+\end{align*}
+Since $a(D) \le K$ and $\eps(a(D) - K/2) \ge 1$ imply $K\eps \ge 2$, we have $24r/K \le 12\eps r$, yielding $\snorm{c_D - c_{D'}} \le 28\eps r \le 100\eps r$.
+\end{proof}
+
+No global sensitivity of $c_D$ is claimed; we only ever invoke~\eqref{eq:center-sens} on edges where both scores satisfy $\eps(a - K/2) \ge 1$.
+
+\subsection{Power-Law Kernels}
+\label{sec:kernels}
+
+For scale $s > 0$, exponent $p \in \{2,3\}$, and center $c \in \R^d$, define the normalized probability density on $\R^d$:
+\begin{equation}
+  \label{eq:kernel-def}
+  k_{s,p}(y - c) \;:=\; \frac{1}{Z_{d,p}\, s^d \bigl(1 + \snorm{y - c}/s\bigr)^{pd}},
+\end{equation}
+where $Z_{d,p} = \int_{\R^d} (1 + \snorm{u})^{-pd}\,du$ is finite because $pd \ge 2d > d$.
+
+\begin{lemma}[Sensitivity and displacement of $k_{s,p}$]
+\label{lem:kernels}
+For $p \in \{2,3\}$ and $s > 0$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Translation and scale Lipschitzness.} For all $y, c, c' \in \R^d$ and $s, s' > 0$,
+  \begin{align*}
+    \bigl|\log k_{s,p}(y - c) - \log k_{s,p}(y - c')\bigr| &\;\le\; \frac{pd\,\snorm{c - c'}}{s}, \\
+    \bigl|\log k_{s,p}(y - c) - \log k_{s',p}(y - c)\bigr| &\;\le\; (p-1)d\,\bigl|\log(s/s')\bigr|.
+  \end{align*}
+  \item \textbf{Exact radial moments.} If $Y \sim k_{s,p}(\cdot - c)$, then $U := \frac{\snorm{Y-c}/s}{1 + \snorm{Y-c}/s} \sim \mathrm{Beta}(d, (p-1)d)$. Whenever $(p-1)d > 1$, $\E[\snorm{Y - c}] = \frac{sd}{(p-1)d - 1}$. For $p = 2, d = 1$, $\E[\min(2, |Y - c|)] = s\log(1 + 2/s)$.
+  \item \textbf{Projected displacement.} Defining
+  \begin{equation}
+    \label{eq:Dd-def}
+    D_d(s) \;:=\; \min\Bigl(1,\; s\bigl[1 + \ind_{d=1}\log_+(1/s)\bigr]\Bigr),
+  \end{equation}
+  if $c \in \Ball$ and $\Pi_{\Ball}$ denotes Euclidean projection onto $\Ball$, then $\E[\snorm{\Pi_{\Ball}(Y) - c}] \le \E[\min(2, \snorm{Y - c})] \le C D_d(s)$ for $p = 2$, and $\le C \min(1, s)$ for $p = 3$, for an absolute constant $C > 0$. Moreover, $\Pi_{\Ball}$ never increases Euclidean distance to any point $v \in \Ball$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Differentiating $\log k_{s,p}(y-c) = -\log Z_{d,p} - d\log s - pd\log(1 + \snorm{y-c}/s)$ with respect to $c$ gives gradient norm $\frac{pd}{s}(1 + \snorm{y-c}/s)^{-1} \le pd/s$. Differentiating with respect to $\log s$ gives $-d + pd\frac{\snorm{y-c}/s}{1 + \snorm{y-c}/s} \in [-d, (p-1)d]$, whose absolute value is at most $(p-1)d$ since $p \ge 2$.
+
+\emph{(b)} In polar coordinates, $T := \snorm{Y-c}/s$ has density proportional to $t^{d-1}(1+t)^{-pd}\,dt$. Substituting $u = t/(1+t)$ ($t = u/(1-u)$, $dt = (1-u)^{-2}du$) transforms $t^{d-1}(1+t)^{-pd}\,dt$ into $u^{d-1}(1-u)^{(p-1)d-1}\,du$, which is $\mathrm{Beta}(d, (p-1)d)$. Thus $\E[T] = \E[u/(1-u)] = \frac{\mathrm{B}(d+1, (p-1)d-1)}{\mathrm{B}(d, (p-1)d)} = \frac{d}{(p-1)d-1}$ when $(p-1)d > 1$. For $p=2, d=1$, $k_{s,2}(y) = \frac{1}{2s}(1+|y|/s)^{-2}$, so $\Prob[|Y-c| > t] = (1 + t/s)^{-1}$ and $\E[\min(2, |Y-c|)] = \int_0^2 (1+t/s)^{-1}\,dt = s\log(1 + 2/s)$.
+
+\emph{(c)} Since $c \in \Ball$, $\snorm{\Pi_{\Ball}(Y) - c} \le \min(2, \snorm{Y - c})$ by contraction of convex projection and $\operatorname{diam}(\Ball) = 2$. For $p=2, d \ge 2$, $\frac{d}{d-1} \le 2$; for $p=3, d \ge 1$, $\frac{d}{2d-1} \le 1$; for $p=2, d=1$, $\min(2, s\log(1+2/s)) = \bigO(D_1(s))$.
+\end{proof}
+
+\subsection{Two Small Subprobability Layer Densities}
+\label{sec:layers}
+
+Fix the absolute constants
+\[
+  \lambda := \frac{1}{500}, \qquad W := 100{,}000, \qquad P := 10^6.
+\]
+In the main construction we assume $0 \le T \le 2H$ and $L \ge 10d$ (the remaining short interval $L < 10d$ is handled in Section~\ref{sec:short-exact}; for $T < 20$ the constant-zero estimator already attains $\bigTh(A_d(T,H))$ since $A_d \ge e^{-10}$, and $K = 0$ needs no construction). Write $A := A_d(T,H)$ and define the scales
+\begin{equation}
+  \label{eq:scales-def}
+  \begin{aligned}
+    s_* &:= 16\bigl(e^{-z}/A\bigr)^{1/d}, &\qquad
+    s_b &:= s_* e^{-b/d} + P d r(1 + F), \\
+    s_0 &:= s_b\big|_{b=0} = s_* + P d r(1 + F), &\qquad
+    s_f &:= P d r,
+  \end{aligned}
+\end{equation}
+where $b = b(a(D)) \ge 0$ is the score-dependent shrinkage parameter specified in Section~\ref{sec:main-mech}.
+
+\paragraph{Broad layer density $B_0$.}
+Set $\phi_i^{(0)}(y) := k_{s_0,2}(y - x_i)$ for $i \in [K]$, define the data-independent ball envelope
+\[
+  b_0(y) \;:=\; \sup_{x \in \Ball} k_{s_0,2}(y - x) \;=\; k_{s_0,2}\bigl(\operatorname{dist}(y, \Ball)\bigr),
+\]
+and let $j_0(y,t) := |\{i \in [K] : \phi_i^{(0)}(y) \ge t\}|$. Define
+\begin{equation}
+  \label{eq:B0-def}
+  B_0(y) \;:=\; \lambda \int_0^{b_0(y)} \exp\Bigl[-\max\bigl(0,\; z - \eps j_0(y,t),\; \eps a(D) - z - W - 5\bigr)\Bigr]\,dt.
+\end{equation}
+
+\paragraph{Fine layer density $B_1$.}
+When $H < T \le 2H$, set $\phi_i^{(1)}(y) := k_{s_f,3}(y - x_i)$ for $i \in [K]$, let $j_1(y,t) := |\{i \in [K] : \phi_i^{(1)}(y) \ge t\}|$, and define
+\begin{equation}
+  \label{eq:B1-def}
+  B_1(y) \;:=\; \lambda \int_0^\infty \min\!\Bigl\{\exp\bigl(\min(0, \eps j_1(y,t) - H)\bigr) - e^{-H},\; e^{\eps a(D) - H}\Bigr\}\,dt.
+\end{equation}
+When $T \le H$ (including pure DP, $H = \infty$), omit $B_1$ (i.e., set $B_1 \equiv 0$).
+
+Write $B_D(y) := B_0(y) + B_1(y)$ and $Z = Z(D) := \int_{\R^d} B_D(y)\,dy$.
+
+\begin{lemma}[Privacy, mass, and sensitivity of $B_0$ and $B_1$]
+\label{lem:layers}
+Assume $0 \le T \le 2H$ and $L \ge 10d$. For every $D \sim D' \in (\Ball)^K$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Pointwise pure DP for $B_0$.} $B_0(y) \le E B'_0(y)$ for all $y \in \R^d$.
+  \item \textbf{Integrated approximate DP for $B_1$.} When $B_1$ is present,
+  \[
+    \int_{\R^d} \bigl(B_1(y) - E B'_1(y)\bigr)_+\,dy \;\le\; \lambda \delta,
+    \qquad
+    \int_{\R^d} \bigl(B'_1(y) - E B_1(y)\bigr)_+\,dy \;\le\; \lambda \delta.
+  \]
+  \item \textbf{Mass bounds.} $e^{-z} \int_{\R^d} b_0(y)\,dy \le A \le 1$, $\int_{\R^d} B_0(y)\,dy \le 3\lambda$, and $\int_{\R^d} B_1(y)\,dy \le \lambda T/H \le 2\lambda$. Consequently,
+  \begin{equation}
+    \label{eq:Z-bounds}
+    Z(D) \;\le\; 5\lambda \;=\; 0.01, \qquad |Z(D) - Z(D')| \;\le\; 0.021\eps.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Since $b_0(y)$ is data-independent and both $j_0(y,t)$ and $a(D)$ change by at most $1$ between $D$ and $D'$, the $\max(\cdot)$ in~\eqref{eq:B0-def} changes by at most $\eps$, so the integrand changes pointwise by a factor at most $E = e^\eps$.
+
+\emph{(b)} Write $\psi(j) := \exp(\min(0, \eps j - H)) - e^{-H}$. Because $a(D)$ changes by at most $1$, the second entry $e^{\eps a - H}$ in~\eqref{eq:B1-def} changes by a factor at most $E$. If $j_1(y,t) \le j'_1(y,t)$, then $\psi(j_1) \le \psi(j'_1) \le E\psi(j'_1)$. If $j_1(y,t) = j'_1(y,t) + 1$, then for $\eps j'_1 \le H$ we have $\psi(j'_1 + 1) \le E e^{\eps j'_1 - H} - e^{-H} = E\psi(j'_1) + (E-1)e^{-H} = E\psi(j'_1) + \delta$, while for $\eps j'_1 > H$ we have $\psi(j'_1+1) = \psi(j'_1)$. Thus the integrand of $B_1$ exceeds $E$ times that of $B'_1$ by at most $\lambda\delta$, and \emph{only} on the set $\{(y,t) : j_1(y,t) = j'_1(y,t) + 1\} \subseteq \{(y,t) : 0 < t \le \phi_{i^*}^{(1)}(y)\}$ where $i^*$ is the replaced user. Since $\iint \ind_{0 < t \le \phi_{i^*}^{(1)}(y)}\,dt\,dy = \int_{\R^d} \phi_{i^*}^{(1)}(y)\,dy = 1$, integrating gives $\int (B_1 - E B'_1)_+\,dy \le \lambda\delta$, and symmetrically in the reverse direction.
+
+\emph{(c)} First note $A \le 1$: for $d \ge 2$ the exponent in~\eqref{eq:Ad-intro} is nonpositive, and for $d = 1$ we have $z = L + F \ge L \ge 0$, so $A_1 = e^{-z}\sqrt{1+L} \le e^{-L}\sqrt{1+L} \le 1$. Next, to bound $\int b_0$, observe that
+\[
+  1 \;=\; \int_{\R^d} k_{s_0,2}(y)\,dy \;\ge\; \int_{\snorm{y} \le s_0} k_{s_0,2}(0)\, 2^{-2d}\,dy \;=\; k_{s_0,2}(0) \left(\frac{s_0}{4}\right)^d \vol(\Ball),
+\]
+so $k_{s_0,2}(0)\vol(\Ball) \le (4/s_0)^d$. For $0 < t < k_{s_0,2}(0)$, let $u(t) \ge 0$ be the radius of the superlevel ball $\{y : k_{s_0,2}(y) \ge t\}$; then $\int_0^{k_{s_0,2}(0)} \vol(\Ball) u(t)^d\,dt = 1$. Since $\{y : b_0(y) \ge t\}$ is the ball of radius $1 + u(t)$, the triangle inequality in $L^d([0, k_{s_0,2}(0)], \vol(\Ball)\,dt)$ yields
+\begin{align*}
+  \left(\int_{\R^d} b_0(y)\,dy\right)^{1/d}
+  &\;=\; \left(\int_0^{k_{s_0,2}(0)} \vol(\Ball)\bigl(1 + u(t)\bigr)^d\,dt\right)^{1/d} \\
+  &\;\le\; \bigl(k_{s_0,2}(0)\vol(\Ball)\bigr)^{1/d} + 1
+  \;\le\; \frac{4}{s_0} + 1.
+\end{align*}
+We claim $(A e^z)^{1/d} \ge 4/3$ whenever $L \ge 10d$: for $d = 1$, $A_1 e^z = \sqrt{1+L} \ge \sqrt{11} > 4/3$; for $d \ge 2$, $\frac{1}{d}\log(A e^z) = \frac{(d-1)L}{d(d+1)} \ge \frac{10(d-1)}{d+1} \ge \frac{10}{3}$, so $(A e^z)^{1/d} \ge e^{10/3} > 4/3$. Since $s_0 \ge s_* = 16(e^{-z}/A)^{1/d}$, we get $4/s_0 \le \frac{1}{4}(A e^z)^{1/d}$ and hence $1 + 4/s_0 \le (\frac{3}{4} + \frac{1}{4})(A e^z)^{1/d} = (A e^z)^{1/d}$, proving $e^{-z}\int b_0 \le A \le 1$.
+
+For $0 \le j \le K/2$, convexity of $j \mapsto e^{\eps j - z}$ (with values $e^{-z}$ at $j=0$ and $1$ at $j=K/2$) gives $e^{\eps j - z} \le e^{-z} + 2j/K$, which also holds for $j > K/2$ since $1 < 2j/K$. Hence the integrand of $B_0$ is bounded by $e^{-z} + 2j_0(y,t)/K$ on $0 < t < b_0(y)$, so
+\[
+  \int_{\R^d} B_0(y)\,dy \;\le\; \lambda\left(e^{-z}\int_{\R^d} b_0(y)\,dy + \frac{2}{K}\sum_{i=1}^K \int_{\R^d} \phi_i^{(0)}(y)\,dy\right) \;\le\; \lambda(A + 2) \;\le\; 3\lambda.
+\]
+Similarly, for $B_1$, convexity of $j \mapsto e^{\eps j - H} - e^{-H}$ on $[0, H/\eps]$ (with values $0$ and $1 - e^{-H} < 1$) gives $\psi(j) \le \eps j / H$ for all $j \ge 0$, so $\int_{\R^d} B_1(y)\,dy \le \lambda \frac{\eps}{H} K = \lambda T/H \le 2\lambda$. Combining both yields $Z \le 5\lambda = 0.01$. Finally, parts~(a) and~(b) give $Z(D) \le E Z(D') + \lambda\delta$, so
+\[
+  |Z(D) - Z(D')| \;\le\; (E - 1)Z_{\max} + \lambda(E-1)e^{-H} \;\le\; 2\eps\bigl(0.01 + 0.002 e^{-10}\bigr) \;<\; 0.021\eps,
+\]
+using $E - 1 \le 2\eps$ and $H \ge 10$.
+\end{proof}
+
+\section{Main Consensus Mechanism, Exact Release, and Unbiased Sampler}
+\label{sec:main-mech}
+
+We now assemble the full mechanism of Theorem~\ref{thm:consensus}, prove its privacy and utility across all regimes, derive the exact-consensus limit as $r \downarrow 0$, and present the $Z$-free polynomial-time sampler.
+
+\subsection{Definition of the Main Mechanism (\texorpdfstring{$L \ge 10d$, $0 \le T \le 2H$, $r > 0$}{L >= 10d, 0 <= T <= 2H, r > 0})}
+\label{sec:main-def}
+
+Given $D = (x_1,\dots,x_K) \in (\Ball)^K$ and $r > 0$, compute the $k$-core score $a = a(D)$ and set
+\[
+  x := \eps a - z, \qquad
+  t(q) := \clamp{\frac{q - 2}{W}}, \qquad
+  g(q) := \frac{1}{2}\exp\Bigl[-0.8\min\bigl(2, (q - W - 2)_+\bigr) - (q - W - 4)_+\Bigr],
+\]
+where $\clamp{\cdot}$ clamps to $[0,1]$. Define the fallback atom mass $u$ and remaining mass $m$:
+\begin{equation}
+  \label{eq:um-def}
+  u := \bigl(1 - t(x)\bigr)(1 - Z) + t(x) g(x), \qquad m := 1 - Z - u.
+\end{equation}
+If $T \le H$, set broad mass $w := m$ and fine mass $f := 0$. If $H < T \le 2H$, set
+\begin{equation}
+  \label{eq:wf-def}
+  \begin{aligned}
+    q &:= x - L - W - 6, \\
+    g_2(q) &:= \frac{1}{2}\exp\!\left[-0.8\min\bigl(2, (q - W - 2)_+\bigr) - \left(1 - \frac{0.1}{1+F}\right)(q - W - 4)_+\right], \\
+    w &:= \bigl(1 - t(q)\bigr) m + t(q) g_2(q), \qquad f := m - w.
+  \end{aligned}
+\end{equation}
+Notice that when $H < T$, we have $H = z + L$, so $\eps a = H + W + 6 + q$. Whenever $q \ge 2$, we have $x \ge L + W + 8 \ge W + 18$, so $u = g(x) \le \frac{1}{2}e^{-0.8\cdot 2 - 4} = \frac{1}{2}e^{-5.6} < 0.002$ and hence $m = 1 - Z - u > 0.98 > 1/2$. Because $g(x) \le 1/2 \le 1 - Z$ and $g_2(q) \le 1/2 < m$ whenever $t(q) > 0$, the masses $Z, u, w, f$ are all nonnegative and sum to $1$.
+
+\paragraph{Scale shrinkage schedule $b(x)$.}
+On the score lattice $x = \eps a - z$ ($a \in \{1,\dots,K\}$), initialize $b = 0$ at the lowest score. For each lattice step $x \to x + \eps$, assign a nonzero increment only if $x \ge W + 6$ and $x + \eps \le L$, where we set
+\begin{equation}
+  \label{eq:b-sched}
+  D(x) \;:=\; \frac{1}{4}\left(e^{-(x - W - 5)/2} + e^{x + \eps - L}\right), \qquad
+  b(x + \eps) - b(x) \;:=\; \eps\bigl(1 - D(x)\bigr).
+\end{equation}
+Note that on every shrinking step, $x - W - 5 \ge 1$ and $x + \eps - L \le 0$, so $D(x) \le \frac{1}{4}(e^{-1/2} + 1) < 0.41 < 0.5$ and $b$ is nondecreasing, becoming constant well before the second activation ($q > 2 \iff x > L + W + 8$).
+
+\paragraph{Output law.}
+The unprojected output distribution $\mathcal{L}_D$ on $\R^d$ is the single unconditional mixture
+\begin{equation}
+  \label{eq:output-law}
+  \mathcal{L}_D \;:=\; B_D(y)\,dy \;+\; u\,\delta_0 \;+\; w\,k_{s_b,2}(\cdot - c_D) \;+\; f\,k_{s_f,3}(\cdot - c_D),
+\end{equation}
+where a zero coefficient ($w=0$ or $f=0$) requires no center $c_D$; whenever $w > 0$ we have $x > 2$, so $\eps(a - K/2) = x > 2 > 1$ and $c_D$ is well-defined. The consensus mechanism returns $\Pi_{\Ball}(Y)$ for $Y \sim \mathcal{L}_D$ (while Section~\ref{sec:transfer} uses the unprojected draw $Y$). Algorithm~\ref{alg:consensus} summarizes the full procedure including all regime branches and the $Z$-free sampler.
+
+\begin{algbox}{PTR-Free Common-Layer Consensus Mechanism $\mathcal{M}_r(x_1,\dots,x_K)$}{alg:consensus}
+\textbf{Input:} Reports $x_1,\dots,x_K \in \Ball$, privacy $(\eps,\delta)$ with $\eps \in (0,1]$ and $H = \log((e^\eps-1)/\delta) \ge 10$, radius $r \ge 0$ (for $r=0$, use equality classes as in \S\ref{sec:exact-limit}). Set $T = K\eps$, $z = T/2$, $L = \min(T,H)-z$, $F = T-\min(T,H)$, $\lambda = 1/500$, $W = 10^5$, $P = 10^6$.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Regime dispatch:}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item If $T < 20$, or ($T \le H$ and $L < 10d$): return $0 \in \Ball$.
+    \item If $T \ge 2H + 31$: discard all but the first $K' = \lceil (2H+30)/\eps \rceil$ reports and run the \emph{exact-release branch} (\S\ref{sec:short-exact}) with local $\lambda = 0.008$, $B_1$ only, and weights~\eqref{eq:exact-weights}.
+    \item If $2H < T < 2H + 31$: discard all but the first $K' = \lfloor 2H/\eps \rfloor$ reports and run the branch below for $T' = K'\eps \le 2H$.
+    \item If $H < T \le 2H$ and $L < 10d$: run the \emph{fine-only branch} (\S\ref{sec:short-exact}) with $B_1$ only, $x = \eps a - H$, $u = (1-t(x))(1-Z) + t(x)g(x)$, $f = 1-Z-u$, $w = 0$.
+    \item Otherwise ($0 \le T \le 2H$ and $L \ge 10d$): run the \emph{main branch} below.
+  \end{itemize}
+  \item \textbf{$k$-core peeling and center:} Build $G_r(D)$ ($\snorm{x_i-x_j} \le 2r$, counting self). Compute $a = a(D)$ by smallest-last peeling. If $\eps(a - K/2) \ge 1$, compute $c_D = \sum_i \omega_i x_i / \sum_i \omega_i$ with $\omega_i = \min(1, \eps(\deg_i - K/2)_+)$.
+  \item \textbf{Scales and score functions:} Set $s_* = 16(e^{-z}/A_d)^{1/d}$, $s_0 = s_* + Pdr(1+F)$, $s_f = Pdr$, evaluate $b = b(x)$ via~\eqref{eq:b-sched} at $x = \eps a - z$, and set $s_b = s_* e^{-b/d} + Pdr(1+F)$.
+  \item \textbf{$Z$-free disjoint proposal draw (\S\ref{sec:sampler}):} Let $Q_0 = \lambda(e^{-z}\int b_0 + 2)$ (computed in closed form via the Beta-binomial expansion) and $Q_1 = \lambda T/H$ if $H < T$ (else $0$); set $Q = Q_0 + Q_1$. Choose branch $m \in \{0,1\}$ with probability $Q_m/Q$, draw $(y_{\mathrm{seed}}, t_{\mathrm{seed}}) \sim q_m/Q_m$, and compute $\widehat{Z} = Q\, p_m(y_{\mathrm{seed}}, t_{\mathrm{seed}}) / q_m(y_{\mathrm{seed}}, t_{\mathrm{seed}}) \in [0, Q]$.
+  \item \textbf{Affine plug-in mixture draw:} Evaluate $u(\widehat{Z}), w(\widehat{Z}), f(\widehat{Z})$ from~\eqref{eq:um-def}--\eqref{eq:wf-def} with $\widehat{Z}$ in place of $Z$. Draw one outcome $Y$:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item with probability $\widehat{Z}$, set $Y = y_{\mathrm{seed}}$;
+    \item with probability $u(\widehat{Z})$, set $Y = 0$;
+    \item with probability $w(\widehat{Z})$, sample $Y \sim k_{s_b,2}(\cdot - c_D)$;
+    \item with probability $f(\widehat{Z})$, sample $Y \sim k_{s_f,3}(\cdot - c_D)$.
+  \end{itemize}
+  \item \textbf{Return} $\Pi_{\Ball}(Y)$ (or raw $Y$ when invoked by Algorithm~\ref{alg:transfer}).
+\end{enumerate}
+\end{algbox}
+
+\subsection{Privacy Analysis of the Main Mechanism}
+\label{sec:main-privacy}
+
+We verify $(\eps,\delta)$-DP of the unprojected law $\mathcal{L}_D$ in~\eqref{eq:output-law} for every neighboring pair $D \sim D' \in (\Ball)^K$ (including arbitrary outliers) in both orientations; privacy after $\Pi_{\Ball}$ follows by post-processing.
+
+\begin{proposition}[Privacy of the main branch]
+\label{prop:main-privacy}
+Under $0 \le T \le 2H$ and $L \ge 10d$, for every $D \sim D' \in (\Ball)^K$ and every measurable event $\mathcal{E} \subseteq \R^d$, $\mathcal{L}_D(\mathcal{E}) \le E\,\mathcal{L}_{D'}(\mathcal{E}) + \lambda\delta$.
+\end{proposition}
+
+\begin{proof}
+We check each component of $\mathcal{L}_D$, verifying that the total integrated positive excess over $E\,\mathcal{L}_{D'}$ is at most $\lambda\delta$. Whenever a scalar coefficient varies across an edge $D \sim D'$, we linearly interpolate $(x(\tau), Z(\tau))$ over $\tau \in [0,1]$ from $(x', Z')$ to $(x, Z)$: since $|\dot{x}| = |x - x'| \le \eps$ and $|\dot{Z}| = |Z - Z'| \le 0.021\eps$ by Lemma~\ref{lem:layers}(c), bounding $|\frac{d}{d\tau}\log h(\tau)| \le \eps$ piecewise on $[0,1]$ yields $h(1) \le E h(0)$ (and symmetrically $h(0) \le E h(1)$).
+
+\medskip\noindent\textbf{Step 1: Fallback atom $u$.}
+For $x \le W + 2$, we have $t(x) \in [0,1]$ with $|t'(x)| \le 1/W$, $g(x) = 1/2$, and $u = 1 - Z - t(x)(1/2 - Z) \ge 1/2$ (as $Z \le 0.01$). Along linear interpolation,
+\[
+  |\dot{u}| \;\le\; |\dot{Z}| + |\dot{t}|(1/2 - Z) \;\le\; \left(0.021 + \frac{1}{W}\right)\eps,
+  \qquad
+  \left|\frac{\dot{u}}{u}\right| \;\le\; \frac{0.021 + 10^{-5}}{0.5}\,\eps \;<\; 0.043\eps \;<\; \eps.
+\]
+For $x > W + 2$, $t(x) = 1$, so $u = g(x)$ has $|\frac{d}{dx}\log g(x)| \in \{0.8, 1\}$, hence $|\dot{u}/u| \le \eps$. For an edge crossing the join $x = W + 2$, applying these bounds on each side of the crossing yields $u(D) \le E u(D')$.
+
+\medskip\noindent\textbf{Step 2: Broad and fine kernel translation and scaling.}
+Whenever both $c_D$ and $c_{D'}$ are in use, Lemma~\ref{lem:kcore}(c) gives $\snorm{c_D - c_{D'}} \le 100\eps r$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Broad translation:} Since $s_b \ge Pdr(1+F) = 10^6 dr(1+F)$ and $p = 2$, Lemma~\ref{lem:kernels}(a) bounds the log-density translation cost by
+  \[
+    \frac{2d \cdot 100\eps r}{s_b} \;\le\; \frac{200 d \eps r}{10^6 d r(1+F)} \;=\; \frac{2\times 10^{-4}\eps}{1+F} \;<\; \frac{0.001\eps}{1+F}.
+  \]
+  \item \emph{Fine translation:} Since $s_f = Pdr = 10^6 dr$ and $p = 3$, Lemma~\ref{lem:kernels}(a) bounds the log-density translation cost by $3d \cdot 100\eps r / (10^6 dr) = 3 \times 10^{-4}\eps < 0.001\eps$.
+  \item \emph{Combined broad translation and scale shrinkage:} Suppose $b$ changes by $\Delta b = |b(x) - b(x')| = \eps(1 - D_0)$ across an edge, and let $s_{\mathrm{big}} = \max(s_b, s_{b'})$, $s_{\mathrm{small}} = \min(s_b, s_{b'})$, and $A_0 := Pdr(1+F)$. Translate at the larger scale $s_{\mathrm{big}}$ (costing at most $200 d\eps r / s_{\mathrm{big}}$) and then scale from $s_{\mathrm{big}}$ to $s_{\mathrm{small}}$. Along the path $s(\tau) = s_* e^{-(b_{\mathrm{small}} + \tau \Delta b)/d} + A_0$ ($\tau \in [0,1]$), we have
+  \[
+    -\frac{d}{d\tau}\log s(\tau) \;=\; \frac{\Delta b}{d}\left(1 - \frac{A_0}{s(\tau)}\right) \;\le\; \frac{\Delta b}{d}\left(1 - \frac{A_0}{s_{\mathrm{big}}}\right),
+  \]
+  so Lemma~\ref{lem:kernels}(a) ($p=2$, $(p-1)d = d$) gives
+  \begin{equation}
+    \label{eq:scale-slack}
+    d\bigl|\log(s_b/s_{b'})\bigr| \;\le\; \Delta b\left(1 - \frac{A_0}{s_{\mathrm{big}}}\right).
+  \end{equation}
+  Whenever $\Delta b \ge 0.5\eps$, the unused fraction $\Delta b \cdot \frac{A_0}{s_{\mathrm{big}}} \ge 0.5\eps \cdot \frac{10^6 d r(1+F)}{s_{\mathrm{big}}}$ easily exceeds the translation cost $\frac{200 d\eps r}{s_{\mathrm{big}}}$. Hence the combined log-density change of $k_{s_b,2}(\cdot - c_D)$ is at most $\Delta b$.
+\end{itemize}
+
+\medskip\noindent\textbf{Step 3: PTR-free activation at zero via the common layer.}
+Consider first a broad-kernel activation edge meeting $2 < x < W + 2$, with $x, x' \le W + 2$. Here $b = b' = 0$ (constant scale $s_0$), $w = t(x)(1/2 - Z)$, and $w' = t(x')(1/2 - Z')$.
+Consider second a fine-kernel activation edge (when $H < T$) meeting $2 < q < W + 2$, with $q, q' \le W + 2$. Here $f = t(q)(m - 1/2)$ and $f' = t(q')(m' - 1/2)$. On every active side ($q > 2$), $x = q + L + W + 6 > L + W + 8$; even on an adjacent inactive side ($q' > 2 - \eps \ge 1$), we still have $x' > L + W + 7 \ge W + 17$, so $u' = g(x') \le \frac{1}{2}e^{-0.8\cdot 2 - 3} = \frac{1}{2}e^{-4.6} < 0.0051$. Hence on both endpoints $m \ge 1 - 0.01 - 0.0051 > 0.98$, $m - 1/2 \ge 0.48$, and $|m - m'| \le |Z - Z'| + |u - u'| \le (0.021 + 0.0051)\eps < 0.027\eps$.
+
+In either ramp, letting $v$ denote the rising mass ($w$ or $f$) and $v'$ its neighbor, using $|t(x) - t(x')| \le \eps/W$ and the derivative bounds above gives
+\[
+  v \;\le\; \left(1 + \frac{0.027}{0.48}\eps\right)v' + \frac{\eps}{W} \;\le\; (1 + 0.06\eps)v' + \frac{\eps}{W}.
+\]
+Let $k_D$ denote the current kernel ($k_{s_0,2}(\cdot - c_D)$ or $k_{s_f,3}(\cdot - c_D)$). Because its scale is constant and translation costs at most $0.001\eps$ (whenever $v' > 0$), we have $(1 + 0.06\eps)e^{0.001\eps} < e^{0.07\eps} < E$. Even when $v' = 0$, the positive excess of $v k_D(y)$ over $E v' k_{D'}(y)$ is bounded pointwise by
+\begin{equation}
+  \label{eq:act-excess}
+  \bigl(v k_D(y) - E v' k_{D'}(y)\bigr)_+ \;\le\; \frac{\eps}{W}\, k_D(y) \qquad \forall y \in \R^d.
+\end{equation}
+
+We pay~\eqref{eq:act-excess} \emph{pointwise} using a common subdensity inside $B_0$ (first ramp) or $B_1$ (second ramp):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{First ramp ($2 < x < W+2$, $x,x' \le W+2$):} Since $x > 2$ and $\eps \le 1$, we have $x' \ge x - \eps > 1$, so both $a(D)$ and $a(D')$ satisfy $\eps(a - K/2) \ge 1$. By Lemma~\ref{lem:kcore}(c), every vertex in the $a(D)$-witness of $D$ and every vertex in the $a(D')$-witness of $D'$ lies within $8r$ of $c_D$, and both witnesses have size $\ge K/2$. By Lemma~\ref{lem:kernels}(a), for every witness report $x_i$ (on either $D$ or $D'$) and every $y \in \R^d$,
+  \[
+    \phi_i^{(0)}(y) \;=\; k_{s_0,2}(y - x_i) \;\ge\; \exp\!\left(-\frac{2d \cdot 8r}{Pdr(1+F)}\right) k_{s_0,2}(y - c_D) \;\ge\; \frac{1}{2} k_D(y).
+  \]
+  Hence for every $y \in \R^d$ and every height $t \in \bigl(0, \frac{1}{2}k_D(y)\bigr]$, we have $j_0(y,t) \ge K/2$ and $j'_0(y,t) \ge K/2$, while $\eps a - z - W - 5 = x - W - 5 < 0$ on both sides. Thus on the vertical interval $I_y := (0, \frac{1}{2}k_D(y)]$, \emph{both} integrands in~\eqref{eq:B0-def} equal $1$ identically!
+  \item \emph{Second ramp ($2 < q < W+2$, $q,q' \le W+2$):} Here $\eps a = H + W + 6 + q > H + 8$ and $\eps a' > H + 7$, so both witnesses have size $> H/\eps$ (and $> K/2 + 1/\eps$, as $H \ge z$). By Lemma~\ref{lem:kcore}(c) and Lemma~\ref{lem:kernels}(a), every witness report on either side has $\phi_i^{(1)}(y) \ge e^{-24/P} k_{s_f,3}(y - c_D) \ge \frac{1}{2} k_D(y)$. Hence on $I_y := (0, \frac{1}{2}k_D(y)]$, we have $\eps j_1(y,t) \ge H$, $\eps j'_1(y,t) \ge H$, and $e^{\eps a - H} > 1$ on both sides, so \emph{both} integrands in~\eqref{eq:B1-def} equal $1 - e^{-H} \ge 2/3$ identically!
+\end{itemize}
+In either ramp, splitting the layer integral into $I_y$ and its complement $I_y^c$, the common piece on $I_y$ contributes the \emph{same} subdensity $C(y) \ge \frac{\lambda}{2}(1 - e^{-H})k_D(y) \ge \frac{\lambda}{3} k_D(y)$ to both $B_D(y)$ and $B_{D'}(y)$. Its multiplicative privacy slack satisfies
+\[
+  (E - 1)\, C(y) \;\ge\; \eps \cdot \frac{\lambda}{3}\, k_D(y) \;=\; \frac{\eps}{1500}\, k_D(y) \;>\; \frac{\eps}{100{,}000}\, k_D(y) \;=\; \frac{\eps}{W}\, k_D(y),
+\]
+which completely cancels~\eqref{eq:act-excess} pointwise at every $y \in \R^d$! On the complement $I_y^c$, the exact same pointwise pure-DP bound for $B_0$ and integrated $\lambda\delta$ excess bound for $B_1$ from Lemma~\ref{lem:layers} remain untouched.
+
+\medskip\noindent\textbf{Step 4: Scale-shrinkage budget and remaining edges.}
+Consider a score step $x \to x + \eps$ with $x \ge W + 6$ and $x + \eps \le L$ (so $b$ increases by $\eps(1 - D(x))$ and $w = m$, $f = 0$ on both sides). Put $v := x - W - 5 \ge 1$. We bound $|\Delta Z_0|$, $|\Delta Z_1|$, and $|\Delta u|$ separately:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Variation of $Z_0 = \int B_0$:} In~\eqref{eq:B0-def}, the $j_0 = 0$ floor $e^{-z}$ is constant across the edge. Above this floor, $j_0 \mapsto \min(e^{\eps j_0 - z}, e^{-v}) - e^{-z}$ is convex up to $\eps j_0 = z - v$, so the chord bound bounds the excess by $e^{-v}\frac{\eps j_0}{z - v}$ everywhere (note $z - v = z - x + W + 5 \ge W + 5$ since $x \le L - \eps < z$). Split the change in $B_0$ from $D$ to $D'$ into changing $a$ (hence $v$) first and then changing $j_0$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item Changing $v \to v + \eps$ alters the integrand only where $\eps j_0(y,t) \ge z - v - \eps$, and there by at most $\eps e^{-v}$. Since $\iint \eps j_0(y,t)\,dt\,dy = K\eps = 2z$, Markov's inequality bounds the $(y,t)$-measure of $\{\eps j_0 \ge z - v - \eps\}$ by $\frac{2z}{z - v - \eps}$.
+    \item Changing $j_0$ by $\pm 1$ alters the integrand by at most $\eps e^{-v}$, supported on the union of the subgraphs of the two replaced report densities, which has $(y,t)$-measure at most $2$.
+  \end{itemize}
+  Using $z = L + F$, $v \le L - \eps - W - 5$, and $L - v - \eps \ge W + 5$, we have $\frac{2z}{z - v - \eps} \le \frac{2L}{L - v - \eps} \le 2 + \frac{2(v+1)}{W+5}$. Therefore,
+  \begin{equation}
+    \label{eq:dZ0}
+    |\Delta Z_0| \;\le\; \lambda \eps e^{-v}\left(2 + \frac{2z}{z - v - \eps}\right)
+    \;\le\; \lambda \eps e^{-v}\left(4 + \frac{2(v+1)}{W+5}\right)
+    \;\le\; 0.012\,\eps e^{-v/2}.
+  \end{equation}
+  \item \emph{Variation of $Z_1 = \int B_1$ (when $H < T$):} In~\eqref{eq:B1-def}, the cap is $e^{\eps a - H} = e^{x - L}$ (since $H = z + L$), and by convexity of $j \mapsto e^{\eps j - H} - e^{-H}$ on $[0, a]$, the integrand is bounded everywhere by $\frac{j_1}{a} e^{x - L}$. Integrating gives $Z_1(D) \le \lambda \frac{K}{a} e^{x - L} \le 2\lambda e^{x - L}$ (since $a \ge K/2$ on both endpoints). At the higher endpoint ($x + \eps$), $Z_1 \le 2\lambda e^{x + \eps - L}$. Crucially, because $H \ge L$ and $x \ge W + 6$ on every shrinking step,
+  \[
+    e^{-H} \;\le\; e^{-L} \;=\; e^{-(x+\eps)} e^{x+\eps-L} \;\le\; e^{-W-6} e^{x+\eps-L}.
+  \]
+  Applying the privacy inequality of Lemma~\ref{lem:layers}(b) together with $E - 1 \le 2\eps$ and $\delta \le 2\eps e^{-H}$ gives
+  \begin{equation}
+    \label{eq:dZ1}
+    |\Delta Z_1| \;\le\; 2\lambda(E - 1)e^{x+\eps-L} + \lambda\delta
+    \;\le\; \lambda\bigl(4 + 2e^{-W-6}\bigr)\eps e^{x+\eps-L}
+    \;\le\; 0.009\,\eps e^{x+\eps-L}.
+  \end{equation}
+  \item \emph{Variation of $u$:} Since $x \ge W + 6$, $u = g(x) = \frac{1}{2}e^{-1.6 - (x-W-4)} = \frac{1}{2}e^{-2.6}e^{-v}$, so $|\Delta u| \le \frac{1}{2}e^{-2.6}\eps e^{-v} < 0.04\eps e^{-v}$.
+\end{enumerate}
+Summing~\eqref{eq:dZ0}, \eqref{eq:dZ1}, and $|\Delta u|$ and using $m \ge 1 - 0.01 - 0.5 = 0.49$, we obtain
+\[
+  \bigl|\log m - \log m'\bigr| \;\le\; \frac{0.012 e^{-v/2} + 0.04 e^{-v} + 0.009 e^{x+\eps-L}}{0.49}\,\eps
+  \;\le\; \frac{1}{4}\left(e^{-v/2} + e^{x+\eps-L}\right)\eps \;=\; D(x)\eps.
+\]
+Combining this with Step~2 (since $w = m$ and $1 - D(x) \ge 0.5$), the total log-ratio of $w k_{s_b,2}(\cdot - c_D)$ across the step is at most $D(x)\eps + (1 - D(x))\eps = \eps$. When two neighboring databases share the same score ($a = a'$), $b$ is unchanged, the same bounds on $|\Delta Z_0|, |\Delta Z_1|$ hold (with $\Delta u = 0$), and $D(x)\eps + 0.001\eps < \eps$.
+
+\medskip\noindent\textbf{Remaining edges and ramp crossings.}
+We check all edges outside Steps~3 and~4:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Between the first and second ramps ($W+2 \le x \le L+W+8$, no scale change):} Here $w = m \ge 0.49$ and $|\dot{m}| \le |\dot{Z}| + |\dot{u}| \le (0.021 + 0.4)\eps$ (since $|g'(x)| \le 0.8 \cdot 0.5 = 0.4$), so $|\dot{m}/m| \le 0.421\eps/0.49 < 0.86\eps$, leaving $> 0.14\eps \gg 0.001\eps$ for broad translation.
+  \item \emph{During the second ramp ($2 \le q \le W+2$):} Here $w = (1-t(q))m + t(q)/2 \ge 1/2$ with $|\dot{w}| \le |\dot{m}| + |\dot{t}|(m-1/2) \le (0.027 + 1/W)\eps < 0.028\eps$, so $|\dot{w}/w| < 0.056\eps$, leaving ample room for broad translation.
+  \item \emph{After the second ramp ($q \ge W+2$):} Here $w = g_2(q)$ has $|\frac{d}{dq}\log g_2(q)| \le 1 - \frac{0.1}{1+F}$ (since $1 - \frac{0.1}{1+F} \ge 0.9 > 0.8$ for all $F \ge 0$), leaving at least $\frac{0.1\eps}{1+F} \gg \frac{0.001\eps}{1+F}$ for broad translation. Meanwhile, $f = m - g_2(q) \ge 0.98 - 0.5 = 0.48$ with $|\dot{f}| \le |\dot{m}| + |g'_2(q)|\eps \le (0.027 + 0.4)\eps$, so $|\dot{f}/f| \le 0.427\eps/0.48 < 0.89\eps$, leaving $> 0.11\eps \gg 0.001\eps$ for fine translation.
+  \item \emph{Edges straddling a ramp endpoint ($x < W+2 < x+\eps$ or $q < W+2 < q+\eps$):} Within one unit of $W+2$ on the ramp side, $t \ge 1 - 1/W$, so the rising mass ($w$ or $f$) is at least $0.47$ with absolute derivative at most $0.028\eps$, so strict log-Lipschitzness ($< 0.06\eps$) holds on the ramp subsegment and $< 0.89\eps$ on the post-ramp subsegment; integrating across the join preserves factor $E$.
+  \item \emph{Inactive edges} where a coefficient vanishes at both endpoints need no kernel comparison.
+\end{itemize}
+Combining the positive excesses of all components proves $\mathcal{L}_D(\mathcal{E}) \le E\,\mathcal{L}_{D'}(\mathcal{E}) + \lambda\delta$.
+\end{proof}
+
+\subsection{Utility Analysis of the Main Mechanism}
+\label{sec:main-utility}
+
+\begin{proposition}[Robust utility of the main branch]
+\label{prop:main-utility}
+Under $0 \le T \le 2H$ and $L \ge 10d$, if $\max_{i \in [K]} \snorm{x_i - v} \le r$ for some $v \in \Ball$ and $r > 0$, then $Y \sim \mathcal{L}_D$ satisfies
+\[
+  \E\bigl[\snorm{\Pi_{\Ball}(Y) - v}\bigr] \;\le\; \E\bigl[\min(2, \snorm{Y - v})\bigr] \;\le\;
+  \begin{cases}
+    C_0\bigl(A_d(T,H) + dr\bigr), & d \ge 2, \\
+    C_0\bigl(A_1(T,H) + r[1 + \log_+(1/r)]\bigr), & d = 1,
+  \end{cases}
+\]
+for an absolute constant $C_0 > 0$.
+\end{proposition}
+
+\begin{proof}
+On coherent inputs ($\max_i \snorm{x_i - v} \le r$), Lemma~\ref{lem:kcore}(a) gives $a = K$, $x = K\eps - z = z$, and $\snorm{c_D - v} \le r$. We bound the contribution of each component of $\mathcal{L}_D$ to $\E[\min(2, \snorm{Y - v})]$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Broad layer $B_0$:} Split~\eqref{eq:B0-def} into the $j_0 = 0$ floor and the $j_0 > 0$ part. The floor has total mass $\lambda e^{-z}\int b_0 \le \lambda A$ by Lemma~\ref{lem:layers}(c), contributing at most $2\lambda A$. For the $j_0 > 0$ part, every height $t$ with $j_0(y,t) > 0$ satisfies $t \le \max_{i \in [K]} k_{s_0,2}(y - x_i)$. Because $\snorm{x_i - v} \le r$ and $2dr/s_0 \le 2/P = 2 \times 10^{-6}$, Lemma~\ref{lem:kernels}(a) gives $\max_i k_{s_0,2}(y - x_i) \le 2 k_{s_0,2}(y - v)$. Meanwhile, the integrand at $a = K$ is capped at $\exp(-(z - W - 5)_+) \le e^{W+5} e^{-z}$. Thus the $j_0 > 0$ part is dominated pointwise by $2\lambda e^{W+5} e^{-z} k_{s_0,2}(y - v)$, which has total mass at most $2\lambda e^{W+5} e^{-z} \le 2\lambda e^{W+5} A$ (since $e^{-z} \le A$ in every dimension), contributing $\bigO(A)$. (This avoids any polynomial-in-$z$ factor that the chord bound alone would leave.)
+  \item \emph{Fine layer $B_1$ (when $H < T$):} Similarly, every $t$ with $j_1(y,t) > 0$ satisfies $t \le \max_i k_{s_f,3}(y - x_i) \le 2 k_{s_f,3}(y - v)$ (since $3dr/s_f = 3/P$), and the integrand is at most $1$, so $B_1(y) \le 2\lambda k_{s_f,3}(y - v)$. By Lemma~\ref{lem:kernels}(c), its displacement contribution is at most $C \lambda \min(1, s_f) = \bigO(dr)$.
+  \item \emph{Fallback atom $u$:} At $x = z$, $u = g(z) \le e^{W+5} e^{-z} \le e^{W+5} A$, contributing at most $2u = \bigO(A)$.
+  \item \emph{Fine kernel $f\,k_{s_f,3}(\cdot - c_D)$:} Since $\snorm{c_D - v} \le r$ and $s_f = Pdr$, Lemma~\ref{lem:kernels}(c) gives expected distance to $v$ at most $r + C\min(1, s_f) = \bigO(dr)$.
+  \item \emph{Broad kernel $w\,k_{s_b,2}(\cdot - c_D)$:} First, by summing the two geometric series in~\eqref{eq:b-sched} (using $\frac{\eps}{1 - e^{-\eps/2}} \le 3$ for $\eps \in (0,1]$), at $x = z \ge L$ we have
+  \[
+    L - W - 20 \;\le\; b(z) \;\le\; L.
+  \]
+  Second, if $T \le H$ then $F = 0$ and $w \le 1 = e^{-F}$; if $H < T \le 2H$ then $q = z - L - W - 6 = F - W - 6$, so~\eqref{eq:wf-def} gives $w \le C_1 e^{-F}$ (using $e^{0.1 F/(1+F)} \le e^{0.1}$). By Lemma~\ref{lem:kernels}(c), the contribution of the broad kernel to $\E[\min(2, \snorm{Y - v})]$ is at most $w\bigl(r + C D_d(s_b)\bigr)$. Using monotonicity of $D_d$ and $D_d(s_1 + s_2) \le D_d(2\max(s_1,s_2)) \le 2(D_d(s_1) + D_d(s_2))$, we split $s_b = s_* e^{-b/d} + Pdr(1+F)$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item For the first summand, $s_* e^{-b/d} \le e^{(W+20)/d} s_* e^{-L/d} \le e^{W+20} s_* e^{-L/d}$. When $d \ge 2$,
+    \begin{align*}
+      e^{-F} s_* e^{-L/d} &\;=\; 16 e^{-F} \bigl(e^{-z - L}/A\bigr)^{1/d}
+      \;=\; 16 e^{-F} \bigl(e^{-F - 2L + F + 2L/(d+1)}\bigr)^{1/d} \\
+      &\;=\; 16 e^{-F - 2L/(d+1)} \;=\; 16 A_d(T,H).
+    \end{align*}
+    When $d = 1$, $e^{-F} s_* e^{-L} = 16 e^{-F} (e^{-z-L}/A_1) = 16 A_1 / (1+L)$, while $\log_+(1/(s_* e^{-b})) = \bigO(1 + L)$, so $e^{-F} D_1(s_* e^{-b}) = \bigO(A_1(T,H))$.
+    \item For the second summand, using $(1+F)e^{-F} \le 1$ and $e^{-F} \log_+(1/(Pdr(1+F))) \le \log_+(1/r)$, we obtain $e^{-F} D_d(Pdr(1+F)) = \bigO(dr)$ for $d \ge 2$ and $\bigO(r[1 + \log_+(1/r)])$ for $d = 1$.
+  \end{itemize}
+\end{enumerate}
+Summing all five contributions completes the proof.
+\end{proof}
+
+\subsection{Short Remaining Interval (\texorpdfstring{$L < 10d$}{L < 10d}) and Exact Release (\texorpdfstring{$T \ge 2H + 31$}{T >= 2H + 31})}
+\label{sec:short-exact}
+
+\paragraph{Short interval $L < 10d$ ($0 \le T \le 2H$).}
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item If $T \le H$ and $L < 10d$: then $F = 0$. For $d \ge 2$, $\frac{2L}{d+1} < \frac{20d}{d+1} < 20$, so $A_d(T,H) > e^{-20}$; for $d = 1$, $T = 2L < 20$, so $A_1(T,H) > e^{-10}$. Thus outputting the constant $0 \in \Ball$ is $(0,0)$-DP with error at most $1 \le e^{20} A_d(T,H)$.
+  \item If $H < T \le 2H$ and $L < 10d$: then $A_d(T,H) \ge e^{-20} e^{-F}$. We omit $B_0$ and the broad kernel ($B_0 \equiv 0$, $w \equiv 0$), keeping only $B_1$ (with $\lambda = 1/500$, $s_f = Pdr$), the fallback atom $u$, and the fine kernel $f$. Set $x := \eps a - H$ and
+  \[
+    u := \bigl(1 - t(x)\bigr)(1 - Z) + t(x) g(x), \qquad f := 1 - Z - u.
+  \]
+  Since $H \ge T/2 = K\eps/2$, whenever $x > 1$ we have $\eps(a - K/2) \ge x > 1$, so $c_D$ is well-defined. The Step~1 and Step~3 proofs from Proposition~\ref{prop:main-privacy} (with $B_1$ paying pointwise for activation and constant fine scale $s_f$) establish $(\eps, \lambda\delta)$-DP directly. On $r$-coherent inputs, $x = K\eps - H = F$, so $u = \bigO(e^{-F}) = \bigO(A_d(T,H))$, while $B_1$ and $f\,k_{s_f,3}(\cdot - c_D)$ contribute $\bigO(dr)$.
+\end{itemize}
+
+\paragraph{Faster exact-release branch ($T \ge 2H + 31$, finite $H$).}
+To obtain a small additive threshold ($+31$ rather than $+2W$), restrict to the first $K' := \lceil (2H + 30)/\eps \rceil \le K$ reports and recompute the $2r$-proximity graph and $k$-core score $a$ on these $K'$ users. Use \emph{only} $B_1$ from~\eqref{eq:B1-def} with $H$ unchanged, fine scale $s_f = Pdr$, and \emph{local coefficient} $\lambda_* := 0.008$. Since $H \ge 10$ and $\eps \le 1$, we have $K'\eps/H \le (2H + 31)/H \le 5.1$. By Lemma~\ref{lem:layers}(b)--(c),
+\[
+  Z \;\le\; 5.1\,\lambda_* \;=\; 0.0408, \qquad
+  |Z - Z'| \;\le\; 2\eps\bigl(0.0408 + 0.008 e^{-10}\bigr) \;<\; 0.083\eps,
+\]
+and the integrated additive excess of $B_1$ is at most $\lambda_*\delta = 0.008\delta$.
+
+Set $x := \eps(a - K'/2)$, $x_0 := 2 + 2\log 101 \approx 11.23$, and define
+\begin{equation}
+  \label{eq:exact-weights}
+  \begin{aligned}
+    t_*(x) &:= \min\!\left(1,\; 0.01\bigl(e^{(x-2)_+/2} - 1\bigr)\right), \qquad
+    h_*(x) := (x - x_0)_+, \\
+    g_*(x) &:= \frac{1}{2}\exp\Bigl[-0.6\min(2, h_*) - (h_* - 2)_+\Bigr], \\
+    u &:= (1 - t_*)(1 - Z) + t_*\Bigl[\bigl(1 + \tfrac{\Delta}{2}\bigr) g_* - \tfrac{\Delta}{4}\Bigr]_+, \qquad
+    f := 1 - Z - u.
+  \end{aligned}
+\end{equation}
+Notice that for $x \le x_0$, $g_* = 1/2$, so the bracket equals $(1 + \Delta/2)/2 - \Delta/4 = 1/2$; for $x > x_0$, $t_* = 1$.
+
+\begin{proposition}[Privacy and utility of the exact-release branch]
+\label{prop:exact-release}
+For finite $H \ge 10$, $T \ge 2H + 31$, and $r > 0$, the mixture $B_1(y)\,dy + u\,\delta_0 + f\,k_{s_f,3}(\cdot - c_D)$ is replacement $(\eps,\delta)$-DP (spending at most $0.258\delta < \delta$), and on $r$-coherent inputs ($\max_i \snorm{x_i - v} \le r$) its atom vanishes ($u = 0$) and $\E[\snorm{\Pi_{\Ball}(Y) - v}] \le C_0 dr$.
+\end{proposition}
+
+\begin{proof}
+\emph{Atom $u$:} Along linear interpolation over an edge $D \sim D'$, we check $|\frac{d}{d\tau}\log(u + \Delta/4)| \le \eps$. For $x \le x_0$, $u \ge 1/2$ and $|\dot{t}_*| \le \frac{1}{2}(t_* + 0.01)\eps \le 0.505\eps$, so $|\dot{u}| \le |\dot{Z}| + |\dot{t}_*|(\frac{1}{2} - Z) \le (0.083 + 0.505/2)\eps < 0.34\eps$, whence $|\dot{u}/(u+\Delta/4)| < 0.68\eps < \eps$. For $x > x_0$, $u + \Delta/4 = \max\bigl(\Delta/4,\; (1+\Delta/2)g_*(x)\bigr)$ is the maximum of a constant and an exponential with log-slope in $[-1, -0.6]$, so $|\frac{d}{d\tau}\log(u+\Delta/4)| \le \eps$. Integrating gives $u(D) + \Delta/4 \le E(u(D') + \Delta/4)$, i.e., $u(D) \le E u(D') + \delta/4$.
+
+\emph{Fine kernel $f\,k_{s_f,3}(\cdot - c_D)$:} For $x < x_0$, $f = t_*(1/2 - Z)$ satisfies
+\[
+  |\dot{f}| \;\le\; \bigl(0.5 t_* + 0.005\bigr)\eps(0.5 - Z) + t_* \cdot 0.083\eps
+  \;\le\; \left(0.5 + \frac{0.083}{0.459}\right)\eps f + 0.0025\eps
+  \;\le\; \eps(0.69 f + 0.0025),
+\]
+using $0.5 - Z \ge 0.4592 > 0.459$. For $x > x_0$, $f \ge 1 - 0.0408 - 0.5 = 0.4592$ and $|\dot{f}| \le |\dot{Z}| + (1+\Delta/2) \cdot 0.6 \cdot 0.5\,\eps \le (0.083 + 0.301)\eps = 0.384\eps < 0.84\eps f$. Thus throughout all $x$, $|\dot{f}| \le \eps(0.9 f + 0.0025)$.
+
+Suppose an edge has $\max(f(D), f(D')) > 0$; say $f(D) > 0$. Then $x(D) > 2$, and therefore $x(D') \ge x(D) - \eps > 1$. In particular, even on an activation-crossing edge with $f(D') = 0 < f(D)$, we have $\eps(a(D') - K'/2) = x(D') > 1$, so the smooth center $c_{D'}$ is still well-defined as an analytical reference center (even though no kernel is sampled at $D'$). Fix $y \in \R^d$ and linearly interpolate the log kernel $\ell(\tau) := (1-\tau)\log k_{D'}(y) + \tau\log k_D(y)$ between the endpoints; by Lemma~\ref{lem:kcore}(c) and Lemma~\ref{lem:kernels}(a), $|\dot{\ell}(\tau)| \le 0.001\eps$. Letting $k_{\max}(y) := \max(k_D(y), k_{D'}(y))$ and $M(\tau) := f(\tau) e^{\ell(\tau)}$, we have
+\[
+  \dot{M}(\tau) \;\le\; (0.901\eps) M(\tau) + 0.0025\eps\, k_{\max}(y) \;\le\; \eps M(\tau) + 0.0025\eps\, k_{\max}(y).
+\]
+Multiplying by the integrating factor $e^{-\eps\tau}$ and integrating over $\tau \in [0,1]$ yields
+\begin{align*}
+  e^{-\eps} M(1) - M(0) &\;\le\; 0.0025\bigl(1 - e^{-\eps}\bigr) k_{\max}(y), \\
+  f(D) k_D(y) - E f(D') k_{D'}(y) &\;\le\; 0.0025(E - 1) k_{\max}(y).
+\end{align*}
+Now we verify the pointwise common layer in $B_1$: on both sides of the edge, $\eps a \ge K'\eps/2 + 1 \ge H + 16 > H$, so both $k$-core witnesses have size $> H/\eps$ and all witness reports lie within $8r$ of both $c_D$ and $c_{D'}$ (by Lemma~\ref{lem:kcore}(c)). Hence on the height interval $(0, \frac{1}{2}k_{\max}(y)]$, both integrands in $B_1$ equal $1 - e^{-H}$, providing a common subdensity $C(y) \ge \frac{\lambda_*}{2}(1 - e^{-H}) k_{\max}(y) = 0.004(1 - e^{-10}) k_{\max}(y) > 0.00399\, k_{\max}(y)$. Its multiplicative slack $(E - 1) C(y) > 0.00399(E - 1) k_{\max}(y)$ strictly dominates $0.0025(E - 1) k_{\max}(y)$ pointwise at every $y \in \R^d$. The total integrated additive privacy cost is at most $(\lambda_* + 1/4)\delta = 0.258\delta < \delta$.
+
+\emph{Utility:} On $r$-coherent inputs, $a = K'$, so $x = K'\eps/2 \ge H + 15$, whence $h_* = x - x_0 \ge H + 3.76$ and
+\[
+  \left(1 + \frac{\Delta}{2}\right) g_*(x) \;=\; \left(1 + \frac{\Delta}{2}\right) \frac{1}{2} e^{-1.2 - (h_* - 2)}
+  \;\le\; 0.51\, e^{-H - 2.96} \;<\; 0.027\,\Delta \;<\; \frac{\Delta}{4}.
+\]
+Therefore $u = 0$ identically! Both $B_1$ and $f\,k_{s_f,3}(\cdot - c_D)$ are dominated by $\bigO(k_{s_f,3}(\cdot - v))$ as in Proposition~\ref{prop:main-utility}, giving expected distance at most $C_0 dr$.
+\end{proof}
+
+\subsection{Exact Consensus (\texorpdfstring{$r = 0$}{r = 0}) via the Weak Limit \texorpdfstring{$r \downarrow 0$}{r -> 0}}
+\label{sec:exact-limit}
+
+To obtain the exact-consensus mechanism ($r = 0$, proving Theorem~\ref{thm:consensus}(a)--(b)), fix any report tuple $D = (x_1,\dots,x_K) \in (\Ball)^K$ and take the weak limit of $\mathcal{L}_{D}^{(r)}$ as $r \downarrow 0$.
+
+For $r$ smaller than half the minimum nonzero pairwise distance among $\{x_1,\dots,x_K\}$, the proximity graph $G_r(D)$ stabilizes to the partition into \emph{equality classes}, $a(D)$ is the maximum multiplicity of a value in $D$, and $c_D$ (whenever used) is the unique strict majority value. As $r \downarrow 0$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item In the main branch ($0 \le T \le 2H$, $L \ge 10d$), the broad scale converges to $s_b \to s_* e^{-b/d} > 0$ (and $s_0 \to s_* > 0$). Because scales remain in a compact positive interval, the finite-layer integral $B_0^{(r)}$ converges in $L^1(\R^d)$ to its $r=0$ counterpart by dominated convergence.
+  \item The fine kernels $k_{s_f,3}(\cdot - c_D)$ converge weakly to the point mass $\delta_{c_D}$.
+  \item The fine layer integral $B_1^{(r)}$ converges weakly to the discrete measure
+  \[
+    \mu_{1,D} \;:=\; \lambda \sum_{v \in \mathrm{supp}(D)} \min\!\Bigl\{\exp\bigl(\min(0, \eps m_v(D) - H)\bigr) - e^{-H},\; e^{\eps a(D) - H}\Bigr\}\, \delta_v,
+  \]
+  where $m_v(D) := |\{i \in [K] : x_i = v\}|$ is the multiplicity of $v$ in $D$. Indeed, isolate each distinct value $v \in \mathrm{supp}(D)$ in a fixed disjoint ball $U_v$ of radius $\rho_0 > 0$. On the overlap where two distinct values $v \neq v'$ both contribute to $j_1(y,t)$, the height satisfies $t \le \min(k_{s_f,3}(y-v), k_{s_f,3}(y-v'))$, whose integral over $\R^d$ is bounded by a finite sum of tail integrals $\int_{\snorm{y - v} \ge \rho_0} k_{s_f,3}(y-v)\,dy \to 0$ as $s_f = Pdr \downarrow 0$. Inside $U_v$, the remaining integral of the single-class density $\phi_v(y) = k_{s_f,3}(y-v)$ converges weakly to $\delta_v$ weighted by the bracket evaluated at $m_v(D)$.
+\end{itemize}
+Because equality classes and their multiplicities are Borel-measurable functions of $D$, the limit defines a measurable Markov kernel $\mathcal{L}_D^{(0)}$. Privacy passes to the limit: for every bounded continuous function $\varphi : \R^d \to [0,1]$ and every $D \sim D'$, weak convergence gives $\int \varphi\, d\mathcal{L}_D^{(0)} \le E \int \varphi\, d\mathcal{L}_{D'}^{(0)} + \delta$. For any closed set $F \subseteq \R^d$, approximating $\ind_F$ from above by continuous distance cutoffs $\varphi_n(y) = (1 - n\,\operatorname{dist}(y, F))_+$ yields $\mathcal{L}_D^{(0)}(F) \le E\,\mathcal{L}_{D'}^{(0)}(F) + \delta$ by dominated convergence, and inner regularity of finite Borel measures on $\R^d$ extends the inequality to all Borel sets $\mathcal{E}$. (Equivalently, for the fine-only and exact-release branches, one may directly work with counting measure on the finite union $\mathrm{supp}(D) \cup \mathrm{supp}(D')$.)
+
+On unanimous inputs $(v,\dots,v)$: for $T \le 2H$, taking $r \downarrow 0$ in Proposition~\ref{prop:main-utility} (and the short-interval bound) gives expected error $\bigO(A_d(T,H))$; for $T \ge 2H + 31$, $u = 0$ and all mass of $\mu_{1,D}$ and $f\,\delta_{c_D}$ sits on the atom $\delta_v$, giving \emph{exact recovery} (error $0$).
+
+\subsection{Unbiased \texorpdfstring{$Z$}{Z}-Free Polynomial-Time Sampler}
+\label{sec:sampler}
+
+Directly evaluating $Z = \int_{\R^d} (B_0(y) + B_1(y))\,dy$ would require high-dimensional integration. We sample from the exact law $\mathcal{L}_D$ without ever computing $Z$.
+
+For each active branch $m \in \{0,1\}$, let $p_m(y,t)$ denote the integrand of~\eqref{eq:B0-def} (for $m=0$) or~\eqref{eq:B1-def} (for $m=1$), including its factor $\lambda$ (or $\lambda_*$) and extended by $0$ outside its integration domain. Define the unnormalized dominating proposals
+\[
+  q_0(y,t) \;:=\; \lambda\left(e^{-z}\ind_{0 < t < b_0(y)} + \frac{2}{K} j_0(y,t)\right),
+  \qquad
+  q_1(y,t) \;:=\; \lambda\,\frac{\eps}{H} j_1(y,t)
+\]
+(using $\lambda_*$ in the exact-release branch, and setting $q_m \equiv 0$ when branch $m$ is omitted). By the convexity inequalities proved in Lemma~\ref{lem:layers}(c), $0 \le p_m(y,t) \le q_m(y,t)$ everywhere, and the normalizing integrals $Q_m := \iint q_m(y,t)\,dt\,dy$ satisfy
+\[
+  Q_0 \;=\; \lambda\left(e^{-z}\int_{\R^d} b_0(y)\,dy + 2\right), \qquad Q_1 \;=\; \lambda\,\frac{T}{H} \quad (\text{or } \lambda_*\frac{K'\eps}{H}),
+\]
+with $Q := Q_0 + Q_1 \le 0.01$ in the main and fine-only branches and $Q \le 0.0408$ in the exact-release branch.
+
+\begin{proposition}[Exactness and polynomial complexity of the $Z$-free sampler]
+\label{prop:sampler}
+Assume $Q > 0$. Sample a disjoint mixture on $(m, y, t)$: pick branch $m \in \{0,1\}$ with probability $Q_m/Q$, draw $(y,t)$ from the probability density $q_m / Q_m$, and define the random weight
+\begin{equation}
+  \label{eq:Zhat}
+  \widehat{Z} \;:=\; Q\,\frac{p_m(y,t)}{q_m(y,t)} \;\in\; [0, Q].
+\end{equation}
+Conditioned on $(m,y,t)$, output $y$ with probability $\widehat{Z}$, and otherwise sample the fallback atom, broad kernel, and fine kernel with probabilities $u(\widehat{Z}), w(\widehat{Z}), f(\widehat{Z})$ obtained by substituting $\widehat{Z}$ for $Z$ in~\eqref{eq:um-def}--\eqref{eq:wf-def} (or~\eqref{eq:exact-weights}). Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item The marginal law of the output is \emph{identically} $\mathcal{L}_D$.
+  \item The entire procedure runs in expected polynomial time in $(K,d)$ using real arithmetic and elementary random sampling operations.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} Since $0 \le p_m \le q_m$, we have $0 \le \widehat{Z} \le Q$. Because $Q$ satisfies the same upper bound ($0.01$, or $0.0408$ in the exact-release branch) that ensured nonnegativity of $(u,w,f)$ for $Z$, the plugged-in weights $\widehat{Z}, u(\widehat{Z}), w(\widehat{Z}), f(\widehat{Z})$ are nonnegative and sum to $1$ for every realization of $\widehat{Z}$. For any measurable set $S \subseteq \R^d$,
+\begin{align*}
+  \E\bigl[\widehat{Z}\,\ind_{\{y \in S\}}\bigr]
+  &\;=\; \sum_{m \in \{0,1\}} \frac{Q_m}{Q} \int_S \int_0^\infty Q\,\frac{p_m(y,t)}{q_m(y,t)}\,\frac{q_m(y,t)}{Q_m}\,dt\,dy \\
+  &\;=\; \sum_{m \in \{0,1\}} \int_S \int_0^\infty p_m(y,t)\,dt\,dy
+  \;=\; \int_S B_D(y)\,dy.
+\end{align*}
+In particular, setting $S = \R^d$ gives $\E[\widehat{Z}] = Z$. Because $u(Z), w(Z), f(Z)$ are \emph{affine} functions of $Z$ for fixed score $a(D)$, taking expectations over $(m,y,t)$ yields $\E[u(\widehat{Z})] = u(Z)$, $\E[w(\widehat{Z})] = w(Z)$, and $\E[f(\widehat{Z})] = f(Z)$, so the unconditional output law equals $\mathcal{L}_D$ identically. (At $r = 0$, the fine proposal $q_1$ is simply a discrete distribution over distinct reports with weights proportional to class sizes; an empty proposal needs no seed.)
+
+\emph{(b)} Sampling from each proposal component is elementary:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Sampling $j_m(y,t) = \sum_{i=1}^K \ind_{0 < t \le \phi_i^{(m)}(y)}$:} Choose an index $i \in [K]$ uniformly at random, draw $y \sim \phi_i^{(m)}$ (using a uniform direction via normalized standard Gaussians and an independent Beta radius via Lemma~\ref{lem:kernels}(b), where integer $\mathrm{Beta}(d, (p-1)d)$ draws are generated as the $d$-th order statistic of $pd - 1$ independent $\mathrm{Unif}(0,1)$ draws), and then draw $t \sim \mathrm{Unif}(0, \phi_i^{(m)}(y))$.
+  \item \emph{Sampling $\ind_{0 < t < b_0(y)}$ and computing $\int b_0$ in closed form:} Draw $y$ proportionally to $b_0(y)$, then $t \sim \mathrm{Unif}(0, b_0(y))$. Inside $\Ball$, $b_0(y) = k_{s_0,2}(0)$ is constant, with total integral $I_{\mathrm{in}} = k_{s_0,2}(0)\vol(\Ball)$; sampling inside $\Ball$ uses an independent uniform direction and radius $R = U^{1/d}$ for $U \sim \mathrm{Unif}(0,1)$. Outside $\Ball$, writing radial excess $v := \snorm{y} - 1 > 0$, the density is proportional to $(1+v)^{d-1}(1 + v/s_0)^{-2d}$. Expanding $(1+v)^{d-1} = \sum_{i=0}^{d-1} \binom{d-1}{i} v^i$, each term integrates explicitly via the substitution $u = \frac{v/s_0}{1 + v/s_0}$:
+  \[
+    \int_0^\infty v^i \left(1 + \frac{v}{s_0}\right)^{-2d}\,dv
+    \;=\; s_0^{i+1} \mathrm{B}(i+1, 2d - i - 1)
+    \;=\; s_0^{i+1}\,\frac{i!\,(2d - i - 2)!}{(2d - 1)!}.
+  \]
+  This gives both the exact integral $I_{\mathrm{out}}$ (hence $Q_0$) and a positive $d$-component finite-mixture sampler whose $i$-th component draws $U \sim \mathrm{Beta}(i+1, 2d-i-1)$ (order statistic of $2d-1$ uniforms) and sets $v = s_0 U / (1 - U)$.
+\end{itemize}
+Evaluating $p_m(y,t)$ and $q_m(y,t)$ requires $\bigO(Kd)$ operations, and $k$-core peeling takes $\bigO(K^2 d)$ operations. Thus the entire mechanism runs in $\bigO(K^2 d + d^2)$ arithmetic and elementary sampling operations.
+\end{proof}
+
+\section{Statistical Transfer via Ordinary-User Anchoring}
+\label{sec:transfer}
+
+We now prove the upper bounds of Theorem~\ref{thm:stat}(b)--(c) and their extension to arbitrary public tail profiles. Constants in this section may depend on $d$ unless noted otherwise.
+
+\subsection{Ordinary-User Anchor Without Privacy Splitting}
+\label{sec:anchor}
+
+Given $N \ge 0$ ordinary users holding samples $Y_1,\dots,Y_N \in \Ball$ (one per user) and $K \ge 1$ heavy users each holding $m_i \ge M$ samples, recall $B = \min(1, N^{-1/2} + (\eps N)^{-1})$ ($B = 1$ if $N = 0$).
+
+\begin{lemma}[Anchor moments and non-splitting privacy]
+\label{lem:anchor}
+If $B = 1$, set $h := 0$. If $B < 1$, define
+\[
+  h \;:=\; \Pi_{\Ball}\!\left(\frac{1}{N}\sum_{j=1}^N Y_j + \xi\right),
+\]
+where $\xi \in \R^d$ has independent $\mathrm{Lap}\bigl(2\sqrt{d}/(\eps N)\bigr)$ coordinates. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item $h$ is replacement $\eps$-DP with respect to the ordinary users.
+  \item If a subsequent mechanism $\mathcal{M}_2$ uses only the heavy users and is replacement $(\eps,\delta)$-DP with respect to the heavy users \emph{conditional on every realization of $h$}, then the combined estimator is user-level replacement $(\eps,\delta)$-DP with respect to all $K + N$ users (with no split of $\eps$ or $\delta$).
+  \item Putting $U := \snorm{\mu - h}/B$, for every fixed $p \ge 1$ there is a constant $C_{d,p}$ depending only on $(d,p)$ such that $\E[U^p] \le C_{d,p}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Replacing one ordinary user $Y_j \in \Ball$ changes $\frac{1}{N}\sum_j Y_j$ in $\ell_2$ by at most $2/N$, hence in $\ell_1$ by at most $2\sqrt{d}/N$. Independent Laplace noise of scale $2\sqrt{d}/(\eps N)$ therefore gives $\eps$-DP, preserved by $\Pi_{\Ball}$.
+
+\emph{(b)} Replacing an ordinary user affects only the distribution of $h$, followed by post-processing with the heavy users held fixed, yielding $\eps$-DP (hence $(\eps,\delta)$-DP). Replacing a heavy user holds $h$ fixed and is $(\eps,\delta)$-DP conditional on every $h$, hence unconditionally.
+
+\emph{(c)} If $B = 1$, then $U = \snorm{\mu} \le 1$ deterministically. For $B < 1$, contraction of $\Pi_{\Ball}$ gives $\snorm{h - \mu} \le \snorm{\frac{1}{N}\sum_j Y_j - \mu} + \snorm{\xi}$. For any bounded scalar random variable $W \in [-1,1]$, the second derivative of $\log \E[e^{tW}]$ is a tilted variance bounded by $1$ (since any law on $[-1,1]$ has variance at most $1$). Integrating twice from $0$ yields $\log \E[e^{t(W - \E W)}] \le t^2/2$, so by the exponential Markov inequality each coordinate of $\frac{1}{N}\sum_j Y_j - \mu$ has tail probability at most $2 e^{-N s^2 / 2}$ at distance $s > 0$. A union bound over $d$ coordinates, together with the exponential tails of the Laplace coordinates $\xi_j$ (scale $2\sqrt{d}/(\eps N)$), shows that $U = \snorm{\mu - h}/B$ has sub-exponential tails decaying uniformly in $(N,\eps)$, so all fixed moments $\E[U^p]$ are bounded by constants depending only on $(d,p)$.
+\end{proof}
+
+\subsection{Singular-Boundary Radial Compression and Decoding}
+\label{sec:decoder}
+
+Write $A := A_d(T,H)$ and $b := \sqrt{(1 + \log(K/A))/M}$. Notice that $A \le 1$ in every dimension (since $A_1 = e^{-z}\sqrt{1+L} \le e^{-L}\sqrt{1+L} \le 1$), so $\log(K/A) \ge 0$ for every $K \ge 1$. If $b \ge c_d B$ for a sufficiently small constant $c_d > 0$ specified below, simply returning $h$ already achieves $\E[\snorm{h - \mu}] \le C_d B \le (C_d/c_d) b$, which satisfies~\eqref{eq:twotier-rate}.
+
+Assume therefore $b < c_d B$. Let $\bar{X}_i := \frac{1}{M}\sum_{\ell=1}^M X_{i,\ell}$ be the sample mean of the first $M$ observations of heavy user $i \in [K]$. Define the radial compression map $\Phi : \R^d \to \{x \in \R^d : \snorm{x} < 1\}$ by
+\begin{equation}
+  \label{eq:Phi-def}
+  \Phi(v) \;:=\; \Bigl(1 - (1 + \snorm{v})^{-2}\Bigr)\frac{v}{\snorm{v}} \quad (v \neq 0), \qquad \Phi(0) := 0.
+\end{equation}
+Let $x_i := \Phi((\bar{X}_i - h)/B) \in \Ball$ for $i \in [K]$, and run the unprojected robust consensus mechanism (Algorithm~\ref{alg:consensus} without its final projection) on $(x_1,\dots,x_K)$ with public radius $r := C_d b / B$ (where $C_d$ is chosen below and $c_d < 1/(10 C_d)$ ensures $r < 1/10$), obtaining raw output $y \in \R^d$. Decode $y$ via
+\begin{equation}
+  \label{eq:decoder-def}
+  G_A(y) \;:=\;
+  \begin{cases}
+    \min\!\left(A^{-1},\; \dfrac{4}{\sqrt{r}},\; (1 - \snorm{y})^{-1/2} - 1\right)\dfrac{y}{\snorm{y}}, & 0 < \snorm{y} < 1, \\
+    0, & \text{otherwise},
+  \end{cases}
+\end{equation}
+and return $\hat{\mu} := \Pi_{\Ball}\bigl(h + B\, G_A(y)\bigr)$. Algorithm~\ref{alg:transfer} summarizes this estimator.
+
+\begin{algbox}{Ordinary-Anchored Singular-Boundary Statistical Estimator}{alg:transfer}
+\textbf{Input:} Heavy user datasets $S_1,\dots,S_K$ ($m_i \ge M$), ordinary user samples $Y_1,\dots,Y_N \in \Ball$, privacy $(\eps,\delta)$, $T = K\eps \le 2H$. Compute $A = A_d(T,H)$, $B = \min(1, N^{-1/2} + (\eps N)^{-1})$ ($1$ if $N=0$), and $b = \sqrt{(1 + \log(K/A))/M}$.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Ordinary anchor:} If $B = 1$, set $h = 0$; otherwise set $h = \Pi_{\Ball}\bigl(\frac{1}{N}\sum_{j=1}^N Y_j + \xi\bigr)$ with $\xi_k \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Lap}(2\sqrt{d}/(\eps N))$.
+  \item \textbf{Early exit:} If $b \ge c_d B$, return $h$.
+  \item \textbf{Radial compression:} For each heavy user $i \in [K]$, compute the first-$M$ sample mean $\bar{X}_i$ and compress $x_i = \Phi((\bar{X}_i - h)/B) \in \Ball$ via~\eqref{eq:Phi-def}.
+  \item \textbf{Unprojected consensus:} Run Algorithm~\ref{alg:consensus} (skipping final projection) on $(x_1,\dots,x_K)$ with radius $r = C_d b / B < 1/10$ to obtain raw output $y \in \R^d$.
+  \item \textbf{Capped decoding:} Compute $G_A(y)$ via~\eqref{eq:decoder-def} and return $\hat{\mu} = \Pi_{\Ball}\bigl(h + B\, G_A(y)\bigr)$.
+\end{enumerate}
+\end{algbox}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stat}(b)]
+Privacy follows immediately from Lemma~\ref{lem:anchor}(b) and Theorem~\ref{thm:consensus}. For utility, condition on any realization of the anchor $h$ and write $U := \snorm{\mu - h}/B$, $y_* := \Phi((\mu - h)/B)$, and
+\[
+  \eta \;:=\; 1 - \snorm{y_*} \;=\; (1 + U)^{-2} \;\in\; (0, 1].
+\]
+Note that the derivative of $\varphi(\rho) := 1 - (1+\rho)^{-2}$ is $\varphi'(\rho) = 2(1+\rho)^{-3} \in (0, 2]$ and $\varphi(\rho)/\rho = (2+\rho)(1+\rho)^{-2} \in (0, 2]$; hence the Jacobian of $\Phi$ has operator norm at most $2$ everywhere, so $\Phi$ is $2$-Lipschitz.
+
+By the same coordinate moment-generating-function bound as in Lemma~\ref{lem:anchor}(c) and a union bound over $K$ heavy users and $d$ coordinates, choosing $C_d$ sufficiently large guarantees that, conditional on $h$, the good event
+\[
+  \mathcal{G} \;:=\; \left\{\max_{i \in [K]} \snorm{x_i - y_*} \;\le\; r := \frac{C_d b}{B}\right\}
+\]
+occurs with probability at least $1 - A^2$ (since $\snorm{x_i - y_*} \le 2\snorm{\bar{X}_i - \mu}/B$ and $M b^2 = 1 + \log(K/A)$).
+
+\paragraph{Failure event $\mathcal{G}^c$.}
+Since $\snorm{G_A(y)} \le A^{-1}$ deterministically, $\snorm{\hat{\mu} - \mu} \le \snorm{h - \mu} + B\snorm{G_A(y)} \le B(U + A^{-1})$. Hence the conditional expected contribution of $\mathcal{G}^c$ is at most
+\[
+  \Prob[\mathcal{G}^c \mid h]\cdot B(U + A^{-1}) \;\le\; B A^2(U + A^{-1}) \;=\; B A(A U + 1).
+\]
+
+\paragraph{Good event $\mathcal{G}$: two cases relative to $\eta$.}
+Let $v_* := (\mu - h)/B$ (so $\snorm{v_*} = U$ and $G_A(y_*) = \min(A^{-1}, 4/\sqrt{r}, U) \cdot v_*/U$). Note that the $A^{-1}$ cap alone introduces at $y_*$ a deterministic bias bounded by
+\[
+  B(U - A^{-1})_+ \;\le\; B A U^2
+\]
+(since $(U - A^{-1})_+ \le A U^2$ for all $U \ge 0$).
+
+\smallskip\noindent\emph{Subcase 1: $r > \eta/4$.}
+Then $(1 + U)^{-2} = \eta < 4r$, so $1 + U > \frac{1}{2\sqrt{r}}$. Because $\snorm{G_A(y)} \le 4/\sqrt{r}$ everywhere, the decoded error divided by $B$ satisfies
+\[
+  \frac{\snorm{\hat{\mu} - \mu}}{B} \;\le\; U + \frac{4}{\sqrt{r}} \;<\; (1+U) + 8(1+U) \;<\; 36 r (1 + U)^3
+\]
+(since $1 < 4r(1+U)^2$).
+
+\smallskip\noindent\emph{Subcase 2: $r \le \eta/4$.}
+Then $4/\sqrt{r} \ge 8/\sqrt{\eta} = 8(1+U) > U$, so the $4/\sqrt{r}$ cap does not affect $y_*$, and the target bias from $G_A(y_*)$ vs.\ $v_*$ is solely the $A^{-1}$ cap error $\le B A U^2$. It remains to bound $\E[\snorm{G_A(y) - G_A(y_*)} \mid h, \mathcal{G}]$. Split $\R^d$ into the inner ball $\mathcal{B}_{\mathrm{in}} := B_2^d(y_*, \eta/2)$ and its complement $\mathcal{B}_{\mathrm{out}} := \R^d \setminus \mathcal{B}_{\mathrm{in}}$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Inner ball $\mathcal{B}_{\mathrm{in}}$:} Every $y \in \mathcal{B}_{\mathrm{in}}$ satisfies $\snorm{y} \le \snorm{y_*} + \eta/2 = 1 - \eta/2 < 1$. On the ball $\{y : \snorm{y} \le 1 - \eta/2\}$, the uncapped inverse $\psi(y) := ((1-\snorm{y})^{-1/2} - 1)y/\snorm{y}$ has radial derivative $\frac{1}{2}(1-\snorm{y})^{-3/2} \le \sqrt{2}\,\eta^{-3/2}$ and tangential factor $\frac{(1-\snorm{y})^{-1/2}-1}{\snorm{y}} \le \sqrt{2}\,\eta^{-3/2}$; capping the norm at $\min(A^{-1}, 4/\sqrt{r})$ is a $1$-Lipschitz radial projection. Hence $G_A$ is $O(\eta^{-3/2})$-Lipschitz on $\mathcal{B}_{\mathrm{in}}$. Furthermore, on $\mathcal{B}_{\mathrm{in}} \subset \Ball$ we have $\snorm{y - y_*} = \min(2, \snorm{y - y_*})$, so Proposition~\ref{prop:main-utility} (and the short-interval bounds in Section~\ref{sec:short-exact}, which bound $\E[\min(2, \snorm{y - y_*})]$ before projection) yields
+  \[
+    \E\bigl[\snorm{G_A(y) - G_A(y_*)}\ind_{y \in \mathcal{B}_{\mathrm{in}}} \mid h, \mathcal{G}\bigr]
+    \;\le\; C_d \eta^{-3/2}\Bigl\{A + r\bigl[1 + \ind_{d=1}\log_+(1/r)\bigr]\Bigr\}.
+  \]
+  \item \emph{Outer region $\mathcal{B}_{\mathrm{out}}$:} Here $\snorm{G_A(y) - G_A(y_*)} \le \snorm{G_A(y)} + U$, and $\snorm{G_A(y)} \le \ind_{\snorm{y}<1}(1 - \snorm{y})^{-1/2}$, which is Lebesgue-integrable on $\Ball$:
+  \[
+    \int_{\Ball} (1 - \snorm{y})^{-1/2}\,dy \;=\; d\,\vol(\Ball)\int_0^1 t^{d-1}(1-t)^{-1/2}\,dt \;\le\; 2d\,\vol(\Ball) \;<\; \infty.
+  \]
+  First, the $U$-term costs at most $U\,\Prob[y \in \mathcal{B}_{\mathrm{out}} \mid h, \mathcal{G}]$, and by Markov's inequality on $\min(2, \snorm{y - y_*})$,
+  \[
+    \Prob[y \in \mathcal{B}_{\mathrm{out}} \mid h, \mathcal{G}]
+    \;\le\; \frac{2}{\eta}\,\E\bigl[\min(2, \snorm{y - y_*}) \mid h, \mathcal{G}\bigr]
+    \;\le\; C_d \eta^{-1}\Bigl\{A + r\bigl[1 + \ind_{d=1}\log_+(1/r)\bigr]\Bigr\}.
+  \]
+  Second, we bound the integral $\int_{\mathcal{B}_{\mathrm{out}}} \snorm{G_A(y)}\,d\mathcal{L}_D(y)$ component by component:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item The fallback atom at $y = 0$ has $G_A(0) = 0$ (zero contribution to $\snorm{G_A(y)}$, while its $U$-cost is already accounted for above, or directly $\le U \cdot u = \bigO(U A)$).
+    \item Any kernel $k_{s,p}(\cdot - c)$ ($p \in \{2,3\}$) with $\snorm{c - y_*} \le r \le \eta/4$ satisfies $\snorm{y - c} \ge \eta/4$ for all $y \in \mathcal{B}_{\mathrm{out}}$, so its density on $\mathcal{B}_{\mathrm{out}}$ is bounded uniformly by
+    \[
+      k_{s,p}(y - c) \;\le\; \frac{1}{Z_{d,p}\, s^d (1 + \eta/(4s))^{pd}} \;\le\; C_d \eta^{-3d} \min(s, 1)
+    \]
+    (using $s^{-d}(1 + \eta/(4s))^{-2d} \le C_d \eta^{-2d} s^d$ for $s \le 1$, and $s^{-d} \le 1$ for $s > 1$). Multiplying by the finite integral of $\ind_{\snorm{y}<1}(1-\snorm{y})^{-1/2}$ and by the component's mass ($w \le C_1 e^{-F}$ for the broad kernel, $f \le 1$ for the fine kernel) yields $\bigO_d(\eta^{-3d}(A + r))$!
+    \item For the $j > 0$ parts of $B_0$ and $B_1$, on coherence they are dominated by $2\lambda e^{W+5}e^{-z} k_{s_0,2}(\cdot - y_*)$ and $2\lambda k_{s_f,3}(\cdot - y_*)$ as in Proposition~\ref{prop:main-utility}, giving the same $\bigO_d(\eta^{-3d}(A + r))$ bound.
+    \item For the $j_0 = 0$ floor of $B_0$, inside $\Ball$ its density is at most $\lambda e^{-z} k_{s_0,2}(0) \le C_d e^{-z} s_0^{-d} \le C_d e^{-z} s_*^{-d} = C_d 16^{-d} A$, so integrating against $\ind_{\snorm{y}<1}(1-\snorm{y})^{-1/2}$ yields $\bigO_d(A)$.
+  \end{itemize}
+\end{itemize}
+
+Combining the failure event, the $A^{-1}$ cap error, and both subcases (and noting $\eta^{-3d} = (1+U)^{6d}$, $\eta^{-3/2} = (1+U)^3$, and $U \eta^{-1} \le (1+U)^3$), we obtain on every realization of $h$ (including the constant-output and fine-only branches by their bounds in Section~\ref{sec:short-exact}):
+\[
+  \frac{\E\bigl[\snorm{\hat{\mu} - \mu} \mid h\bigr]}{B}
+  \;\le\; C_d (1 + U)^{6d + 4}\Bigl\{A + r\bigl[1 + \ind_{d=1}\log_+(1/r)\bigr]\Bigr\}.
+\]
+Taking expectations over $h$ using Lemma~\ref{lem:anchor}(c) ($\E[(1+U)^{6d+4}] \le C'_d$) and substituting $r = C_d b / B$ proves~\eqref{eq:twotier-rate}.
+\end{proof}
+
+\subsection{Post-Threshold Dimension-Free Rate and All-Profile Extension}
+\label{sec:post-and-all}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stat}(c)]
+When $T \ge 2H + 31$, no anchor is needed: simply run the exact-release robust consensus mechanism (Proposition~\ref{prop:exact-release}) directly on the heavy users' first-$M$ sample means $\bar{X}_1,\dots,\bar{X}_K \in \Ball$ with public radius $r := C\sqrt{(1 + \log(KM))/M}$.
+
+To obtain \emph{dimension-free} concentration of $\snorm{\bar{X}_i - \mu}$, observe first that $\E[\snorm{\bar{X}_i - \mu}] \le (\E[\snorm{\bar{X}_i - \mu}^2])^{1/2} \le M^{-1/2}$ (since $\E[\snorm{X - \mu}^2] \le 1$ on $\Ball$). Reveal user $i$'s samples $X_{i,1},\dots,X_{i,M}$ sequentially and define the Doob martingale
+\[
+  M_t \;:=\; \E\bigl[\snorm{\bar{X}_i - \mu} \,\big|\, X_{i,1},\dots,X_{i,t}\bigr], \qquad t = 0,1,\dots,M.
+\]
+By coupling the remaining $M - t$ samples identically, replacing $X_{i,t}$ by any other point in $\Ball$ shifts $\snorm{\bar{X}_i - \mu}$ by at most $2/M$, so each martingale increment $D_t = M_t - M_{t-1}$ has conditional range length at most $2/M$ (hence conditional tilted variance at most $1/M^2$). Applying the tilted-variance CGF bound conditionally at each step gives $\E[e^{\lambda(M_M - M_0)}] \le e^{\lambda^2/(2M)}$, whence
+\[
+  \Prob\bigl[\snorm{\bar{X}_i - \mu} > M^{-1/2} + s\bigr] \;\le\; e^{-M s^2 / 2} \qquad \forall s > 0.
+\]
+Setting $s = \sqrt{2\log(KM)/M}$ and taking a union bound over $i \in [K]$ ensures that all $\bar{X}_i$ lie within $r = M^{-1/2} + s = \bigO(\sqrt{(1+\log(KM))/M})$ of $\mu$ with probability at least $1 - 1/M$. On this good event, Proposition~\ref{prop:exact-release} gives expected error $\bigO(dr)$; on the failure event (probability $\le 1/M$), projection onto $\Ball$ bounds the error by $2$, contributing at most $2/M \le 2r$. Thus $R^*(\mathbf{m}) \le C d \sqrt{(1 + \log(KM))/M}$.
+\end{proof}
+
+Finally, the exact same transfer yields an upper bound for \emph{arbitrary} public multiplicity profiles.
+
+\begin{proposition}[All-profile weighted-anchor upper bound]
+\label{prop:all-profile}
+Let $\mathbf{m} = (m_1,\dots,m_n) \in \N^n$ be sorted in nonincreasing order. For any nonempty prefix $K \in [n]$ with $T = K\eps \le 2H$, set $M := m_K$ and define
+\begin{equation}
+  \label{eq:B-all-profile}
+  B(\mathbf{m}_{>K}) \;:=\; \min\!\left(1,\; \min_{\substack{w \ge 0 \\ \sum_{i > K} w_i = 1}}
+  \left[\sqrt{\sum_{i > K} \frac{w_i^2}{m_i}} + \frac{\max_{i > K} w_i}{\eps}\right]\right)
+\end{equation}
+(with $B(\mathbf{m}_{>K}) := 1$ if $K = n$). Then~\eqref{eq:twotier-rate} holds with $B = B(\mathbf{m}_{>K})$ and $b = \sqrt{(1 + \log(K/A_d))/M}$.
+\end{proposition}
+
+\begin{proof}
+Since $\mathbf{m}$ is public, both $K$ and the minimizing weights $w = (w_i)_{i > K}$ in~\eqref{eq:B-all-profile} are public. If $B(\mathbf{m}_{>K}) = 1$, set $h = 0$. Otherwise, form the weighted average of the tail user means $\sum_{i > K} w_i \bar{X}_i$ and add independent $\mathrm{Lap}\bigl(2\sqrt{d}(\max_{i>K} w_i)/\eps\bigr)$ coordinates before projecting onto $\Ball$. Replacing user $i > K$ shifts the weighted average by at most $2 w_i$ in $\ell_2$ (hence $2\sqrt{d}\max_{j>K} w_j$ in $\ell_1$), giving $\eps$-DP. By independence across samples and the scalar tilted-variance bound, each centered coordinate has moment generating function bounded by $\exp\bigl(\frac{t^2}{2}\sum_{i>K} w_i^2 / m_i\bigr)$. Thus $U = \snorm{\mu - h}/B(\mathbf{m}_{>K})$ again has all fixed moments bounded by $C_{d,p}$, and nothing else in the proof of Theorem~\ref{thm:stat}(b) changes.
+\end{proof}
+
+\section{Edge Cases, Limitations, Verification, and Open Problems}
+\label{sec:limitations}
+
+We conclude with an explicit accounting of edge cases, structural subtleties, numerical sanity checks, and the open questions left by this work.
+
+\subsection{Edge Cases and Structural Subtleties}
+\label{sec:edge-cases}
+
+\paragraph{Unbounded range.}
+On an unbounded domain $\R^d$ with finite $n$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item Under \emph{pure $\eps$-DP}, any fixed database's output law dominates $e^{-n\eps}$ times every other database's output law. Hence infinitely many disjoint fixed-radius success balls with uniformly positive probability are impossible, even after averaging over Gaussian noise; in particular, uniform finite expected error on unbounded locations is impossible under pure $\eps$-DP.
+  \item Under \emph{approximate $(\eps,\delta)$-DP}, uniform finite expected error on unbounded locations is impossible whenever iterating the one-step maximal transition $p \mapsto \min(E p + \delta,\; 1 - (1 - p - \delta)/E,\; 1)$ for $n$ steps starting from $p_0 = 0$ yields a value strictly less than $1$. Indeed, arbitrarily distant disjoint balls of growing radius have initial probability tending to $0$, whereas a uniform expected-error bound forces success probability tending to $1$.
+  \item By contrast, our exact-release consensus branch ($T \ge 2H + 31$, $r = 0$) depends only on equality classes and can return an unprojected exact majority value on unanimous unbounded inputs; this does not establish finite expected error on noisy unbounded inputs.
+\end{itemize}
+
+\paragraph{Why naive normalization of $e^{\eps j}$ fails.}
+In~\eqref{eq:B0-def}--\eqref{eq:B1-def}, the local count $j(y,t)$ can simultaneously increase on one region and decrease on another between neighboring datasets $D \sim D'$. Dividing $e^{\eps j}$ by its data-dependent integral without accounting for its sensitivity violates DP. For example, on two discrete labels with counts $(3,0)$ vs.\ $(2,1)$ at $\eps = 1$, naive normalization proportional to $e^{\eps j}$ assigns the second label probabilities $1/(e^3+1)$ and $e/(e^2+e) = 1/(e+1)$, whose ratio $(e^3+1)/(e+1) \approx 5.67 > e$ violates pure $1$-DP. This is why the common-layer activation slack, the score cap in~\eqref{eq:B1-def}, and the explicit shrinkage margin $D(x)$ in~\eqref{eq:b-sched} are essential to the proof.
+
+\paragraph{Boundary regimes, constants, and public clocks.}
+In pure DP ($H = \infty$), $F = 0$, $L = T/2$, and $B_1$ is omitted; the boundary case $T = H$ uses the pure branch. As $T$ approaches $2H$ within an additive constant, the positive lower bound in Lemma~\ref{lem:multiradius} need not persist (since $2L = 2H - T$ shrinks). Our construction deliberately uses large fixed constants ($W = 10^5$, $P = 10^6$) for transparency and is an asymptotic characterization, not numerically tuned for practical privacy parameters. Finally, all threshold clocks in the proofs refer to the public cohort size $K$ and the internal private score $a(D)$; no private inference of unknown multiplicities $\mathbf{m}$ is established.
+
+\subsection{Numerical Sanity Checks}
+\label{sec:verification}
+
+An accompanying verification script (\texttt{verify.py}) numerically audits finite instances and continuous envelopes of the construction, including: (i) $k$-core score sensitivity and smooth center sensitivity in dimensions $d \in \{1,2,3,5\}$ across $33{,}264$ proximity-graph edges; (ii) $16{,}074$ pairs of full discrete output laws for the fine-only and exact-release branches; (iii) continuous one-dimensional quadrature across both activation crossings ($w' = 0 \to w > 0$ and $f' = 0 \to f > 0$), decay, and atom extinction; (iv) the disjoint $Z$-free sampler and closed-form Beta-binomial integral for $b_0$; (v) exact $1$-path DP lower-bound envelopes confirming the $d=1$ $\sqrt{1+L}$ factor and the $d=2$ two-regime transition; and (vi) negative controls verifying that removing the score cap or naively normalizing $e^{\eps j}$ triggers privacy violations. These finite numerical checks supplement, rather than substitute for, the analytical proofs above.
+
+\subsection{Open Problems}
+\label{sec:open}
+
+Four concrete theoretical questions remain open:
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{General multilevel multiplicity profiles.} Proposition~\ref{prop:all-profile} can lose the gain from several informative intermediate tiers because its tail anchor pays for replacing the full range of each tail user's mean. Closing the gap between the all-prefix lower bound~\eqref{eq:all-prefix-lb} and a matching upper bound for arbitrary multilevel profiles $\mathbf{m}$ remains open.
+  \item \textbf{Exact additive threshold in $(2H, 2H + 31)$.} Our lower bound stays positive up to $2H - 10$ (and the $1$-path zero-error barrier sits near $2H - 2\log 2$), while exact recovery succeeds at $2H + 31$. Locating the exact last integer $K^*(H, \eps, d)$ for zero-error consensus---and the sharp minimax rate inside $(2H - 10, 2H + 31)$---remains open.
+  \item \textbf{Dimension dependence and high-dimensional instance optimality.} While Theorem~\ref{thm:consensus} has dimension-free constants, the statistical transfer~\eqref{eq:twotier-rate} loses $d$-dependent constants (entering through anchor moments and the outer integrable bound of $G_A$), and~\eqref{eq:all-prefix-lb} is not claimed to be tight in growing dimension. Removing the $d$-loss in the statistical transfer and matching the moderate-$M$ remainder term remain open.
+  \item \textbf{Beyond bounded mean consensus.} Establishing a unified exact local benchmark across the heavy-user transition for general linear queries, covariance estimation, and stochastic convex optimization---and clarifying its exact relationship to empirical instance optimality~\cite{AsiD20,HuangLY21}---remains open.
+\end{enumerate}
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+
+\bibitem{AgarwalKMMSU24}
+S.~Agarwal, G.~Kamath, M.~Majid, A.~Mouzakis, R.~Silver, and J.~R. Ullman.
+\newblock Private mean estimation with person-level differential privacy.
+\newblock \emph{arXiv preprint arXiv:2405.20405}, 2024.
+
+\bibitem{AsiD20}
+H.~Asi and J.~C. Duchi.
+\newblock Near instance-optimality in differential privacy.
+\newblock \emph{arXiv preprint arXiv:2005.10630}, 2020.
+
+\bibitem{BoedihardjoSV24}
+M.~Boedihardjo, T.~Strohmer, and R.~Vershynin.
+\newblock Metric geometry of the privacy-utility tradeoff.
+\newblock \emph{arXiv preprint arXiv:2405.00329}, 2024.
+
+\bibitem{CummingsFMT23}
+R.~Cummings, V.~Feldman, A.~McMillan, and K.~Talwar.
+\newblock Mean estimation with user-level privacy under data heterogeneity.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+\newblock Extended version: \emph{arXiv preprint arXiv:2307.15835}, 2023.
+
+\bibitem{DesfontainesVGM20}
+D.~Desfontaines, J.~Voss, B.~Gipson, and C.~Mandayam.
+\newblock Differentially private partition selection.
+\newblock \emph{arXiv preprint arXiv:2006.03684}, 2020.
+
+\bibitem{dOliveiraMS21}
+R.~G.~L. d'Oliveira, M.~M\'edard, and P.~Sadeghi.
+\newblock Differential privacy for binary functions via randomized graph colorings.
+\newblock \emph{arXiv preprint arXiv:2102.05172}, 2021.
+
+\bibitem{Durfee25}
+D.~Durfee.
+\newblock Unifying Laplace mechanism with instance optimality in differential privacy.
+\newblock \emph{arXiv preprint arXiv:2505.02798}, 2025.
+
+\bibitem{DworkL09}
+C.~Dwork and J.~Lei.
+\newblock Differential privacy and robust statistics.
+\newblock In \emph{Proceedings of the 41st Annual ACM Symposium on Theory of Computing (STOC)}, pages 371--380, 2009.
+
+\bibitem{DworkR14}
+C.~Dwork and A.~Roth.
+\newblock The algorithmic foundations of differential privacy.
+\newblock \emph{Foundations and Trends in Theoretical Computer Science}, 9(3--4):211--407, 2014.
+
+\bibitem{EsfandiariMN22}
+H.~Esfandiari, V.~Mirrokni, and S.~Narayanan.
+\newblock Tight and robust private mean estimation with few users.
+\newblock In \emph{Proceedings of the 39th International Conference on Machine Learning (ICML)}, PMLR 162:16383--16412, 2022.
+\newblock \emph{arXiv preprint arXiv:2110.11876}.
+
+\bibitem{HuangLY21}
+Z.~Huang, Y.~Liang, and K.~Yi.
+\newblock Instance-optimal mean estimation under differential privacy.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+\newblock \emph{arXiv preprint arXiv:2106.00463}.
+
+\bibitem{Lowy26}
+A.~Lowy.
+\newblock Optimal user-level private stochastic convex optimization and mean estimation with heavy tails.
+\newblock \emph{arXiv preprint arXiv:2611.28460}, 2026.
+
+\bibitem{MatulaB83}
+D.~W. Matula and L.~L. Beck.
+\newblock Smallest-last ordering and clustering and graph coloring algorithms.
+\newblock \emph{Journal of the ACM}, 30(3):417--427, 1983.
+
+\bibitem{Takakura26}
+S.~Takakura.
+\newblock Instance-optimal moment estimation in the add-remove model of differential privacy.
+\newblock \emph{arXiv preprint arXiv:2611.25425}, 2026.
+
+\bibitem{TsfadiaCKMS22}
+E.~Tsfadia, E.~Cohen, H.~Kaplan, Y.~Mansour, and U.~Stemmer.
+\newblock FriendlyCore: Practical differentially private aggregation.
+\newblock In \emph{Proceedings of the 39th International Conference on Machine Learning (ICML)}, 2022.
+\newblock \emph{arXiv preprint arXiv:2110.10132}.
+
+\bibitem{ZhaoLSLWL24}
+P.~Zhao, L.~Lai, L.~Shen, Q.~Li, J.~Wu, and Z.~Liu.
+\newblock A Huber loss minimization approach to mean estimation under user-level differential privacy.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2024.
+\newblock \emph{arXiv preprint arXiv:2405.13453}.
+
+\end{thebibliography}
+}
+
+\end{document}

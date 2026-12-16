@@ -1,0 +1,1168 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{navy}{RGB}{15,48,107}
+\usepackage[colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=navy]{hyperref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\sT}{\mathsf{T}}
+\newcommand{\tO}{\widetilde{O}}
+\newcommand{\tOm}{\widetilde{\Omega}}
+
+\title{\bfseries Three Structural Barriers for Sublinear-Sample Private $k$-Way Marginals:\\
+Boosted SoS, Weighted Projections, and Adaptive Noisy Parity Queries}
+\author{}
+\date{December 16, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Determining the optimal polynomial-time sample complexity of releasing all $3$-way marginals of a $d$-dimensional Boolean database under $(\varepsilon,\delta)$-differential privacy---and in particular closing the gap between the $d^{3/4}$ upper bound of boosted Sum-of-Squares (SoS) mechanisms and the information-theoretic $d^{1/2}$ benchmark in Vadhan's Open Problem~7.9---remains open. We establish three structural lower bounds that delineate the exact capabilities and limitations of current algorithmic paradigms for general $k$-way marginals ($k \ge 3$), while sharply distinguishing the models in which each barrier holds:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=4pt]
+  \item \textbf{Boosted SoS with norm-bounded completion.} For any fixed SoS degree $2\ell$, any boosted sampled-SoS loop whose per-round SDP completion satisfies an answer-norm bound $\|y\|_2^2 \le C(|R(F)|+1)$---including minimum-norm exact projection and ridge-regularized projection on the released moments---fails with probability $1-o(1)$ on $n$ identical rows whenever the per-round sample size satisfies $S \le m/4 = \Theta_{k,\ell}(d^{k/2}/(\log d)^{k/2-1})$, even with noiseless observations and raw-data-dependent exponential reweighting. Coupled with the standard privacy sample calibration (or with round-$2$ conditional batch privacy, requiring no public sample check), this forces $n = \tOm_{k,\ell}(d^{k/4}/(\varepsilon\alpha))$.
+  \item \textbf{Weighted SoS projection and post-clipping risk.} Moving beyond Gaussian-width diagnostics, we construct explicit supports $F$ of size $M = \Theta_{k,\ell}(d^{k/2}/(\log d)^{k/2-1})$ on which every exact degree-$2\ell$ SoS projection degenerates to coordinatewise clipping. When the clipped coordinates are conditionally independent and recoverable from an $(\varepsilon,\delta)$-private release, $n = \Omega(\sqrt{M}/(a\varepsilon))$ rows are necessary even without internal privacy. For strictly positive weights and standard Gaussian noise, every additive $1/100$-approximate SDP minimizer still incurs weighted squared parity error at least $1/32$ with probability at least $0.9$.
+  \item \textbf{Adaptive noisy parity statistical-query (SQ) access.} Independently of SoS, any computationally unbounded analyst making adaptive Gaussian (or pure-private) queries to individual parity sums of arbitrary arity under a pathwise squared precision budget $B = O(1/\log N)$ requires $n = \tOm(\sqrt{N/(a^2 B)})$ rows ($N = \binom{d}{k}$, i.e., $\tOm(d^{k/2})$) for simultaneous parity accuracy $a$. The proof introduces a dimension-free martingale excess inequality and a predictable Walsh-envelope recursion. A shorter Parseval argument establishes the analogous $\Omega(\sqrt{N}/(a\sqrt{e^{B_0}-1}))$ lower bound for nonadaptive Gaussian measurements of arbitrary bounded-norm row features at any constant budget $B_0$.
+\end{enumerate}
+Crucially, none of these barriers rules out an unrestricted polynomial-time mechanism beating $d^{3/4}$ for triples, nor even an alternative SDP completion rule in boosted SoS. We document the exact boundary of each theorem---including why strictly interior full-rank completions and the rational ellipsoid method fall outside Barrier~I, and why Barrier~III separates transcript-adaptive parity queries from raw-data-dependent boosting.
+\end{abstract}
+
+\section{Introduction}
+
+Releasing all $k$-way marginal queries of a binary database $D = (x_1,\dots,x_n) \in (\{\pm 1\}^d)^n$ under differential privacy is a canonical problem in privacy-preserving data analysis. In his survey on the complexity of differential privacy, Vadhan~\cite[Section~7, Open Problem~7.9]{Vadhan2017} asked whether all $3$-way marginals can be privately released in polynomial time with vanishing worst-coordinate error using $n = o(d)$ samples. Information-theoretically, the Private Multiplicative Weights mechanism of Hardt and Rothblum~\cite{HardtRothblum2010} achieves sample complexity $\tO(d^{1/2}/\alpha^2)$ (ignoring privacy parameters), matching the $\Omega(d^{1/2})$ lower bound up to logarithmic factors, but requires running time exponential in $d$. On the computational hardness side, Ullman and Vadhan~\cite[Theorem~1.1]{UllmanVadhan2020} proved under the existence of one-way functions that efficient \emph{synthetic} data generation cannot achieve a sufficiently small constant error for any polynomial database size $n = \mathrm{poly}(d)$ in their setting---a scope strictly broader than a mere near-linear threshold, though restricted to synthetic-data output format rather than arbitrary non-synthetic marginal tables.
+
+For efficient non-synthetic release, convex-relaxation and perturb-and-project methods have driven steady progress. Dwork, Nikolov, and Talwar~\cite{DworkNikolovTalwar2015} combined convex relaxations with private boosting; Cohen-Addad, d'Orsi, Epasto, Mirrokni, and Zhong~\cite{CohenAddadEtAl2024} analyzed perturb-and-project for average error; and Lebeda, Nikolov, and Tang~\cite{LebedaNikolovTang2026} optimized weighted Gaussian factorizations for marginal workloads (establishing variance optimality among linear reconstructions, though without ruling out arbitrary adaptive postprocessing). Most directly, the companion manuscript~\cite{Paper1} (hereafter \emph{Paper~1}) solves Vadhan's $n = o(d)$ question by introducing a boosted degree-$2\ell$ Sum-of-Squares (SoS) projection algorithm. For $k=3$, Paper~1 establishes a uniform weighted SoS Gaussian width bound of $14 d^{1/4}\sqrt{(d+1)\ln(2d+2)}$ and obtains a polynomial-time $(\varepsilon,\delta)$-DP release with worst-coordinate sample complexity $\tO(d^{3/4})$ (more generally $\tO(d^{k/4})$ for fixed $k$ and SoS degree).
+
+This leaves a central open question:
+\begin{quote}\itshape
+Can an unrestricted polynomial-time $(\varepsilon,\delta)$-differentially private mechanism release all $3$-way marginals to constant (or vanishing) worst-coordinate error with sample complexity $o(d^{3/4})$, or even $\tO(d^{1/2})$?
+\end{quote}
+\textbf{This unrestricted polynomial-time exponent remains open.} In Appendix~C of Paper~1, a partial explanation for the $d^{3/4}$ barrier was noted via the random-CSP SoS lower bounds of Kothari, Mori, O'Donnell, and Witmer~\cite{KMOW2017}: worst-case weighted Gaussian width of the fixed-degree SoS polytope is $\tOm(d^{k/4})$, matching a multihypergraph $k$-XOR refutation threshold. Paper~1 explicitly cautioned, however, that a Gaussian-width lower bound does not by itself lower-bound actual estimator risk or end-to-end differentially private mechanisms. Likewise, recent advances on the Kikuchi hierarchy and planted CSPs---Hsieh, Kothari, and Mohanty~\cite{HsiehKothariMohanty2023} connecting reweighted Kikuchi matrices to short even covers, Schmidhuber and Hastings~\cite{SchmidhuberHastings2026} proving sharpness of the normalized random $k$-XOR scale $m \gtrsim \rho^{-2} d^{k/2}/\ell^{k/2-1}$ in time $d^{O(\ell)}$ against low-degree tests and bounded recovery estimators, and Basu, Lin, and Manohar~\cite{BasuLinManohar2026} showing refutation-to-recovery for semirandom planted CSPs---do not yield a reduction from unrestricted private marginal release. Even formally taking square roots of the random clause scale to attempt to reach $d^{1/2}$ at fixed bias would require degree $\ell = \Theta(d)$ for every $k > 2$, a heuristic diagnostic rather than a reduction.
+
+\subsection{Our Contributions}
+
+We prove three self-contained structural barriers that advance past Gaussian-width diagnostics to concrete end-to-end algorithms, actual projection estimators, and adaptive statistical-query channels. Because the distinctions between these models are mathematically substantive, Table~\ref{tab:summary} summarizes each result alongside its exact hypotheses and scope.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{2.65cm}
+  >{\raggedright\arraybackslash}p{2.85cm}
+  >{\raggedright\arraybackslash}p{3.95cm}
+  >{\raggedright\arraybackslash}p{2.85cm}
+  >{\raggedright\arraybackslash}p{2.70cm}@{}}
+\toprule
+\textbf{Barrier} & \textbf{Lower Bound} & \textbf{Model \& Key Hypotheses} & \textbf{Relation to Paper~1} & \textbf{Not Ruled Out} \\
+\midrule
+\textbf{I. Boosted SoS} (Sec.~\ref{sec:boosted}) &
+$S > m/4 = \tOm_{k,\ell}(d^{k/2})$; $n = \tOm_{k,\ell}(\frac{d^{k/4}}{\varepsilon\alpha})$ &
+Fixed degree $2\ell$, $T=O_k(\log d)$ rounds, ramp loss, median decoder, norm-bounded SDP rule $\|y\|_2^2 \le C(|R(F)|+1)$, plus privacy check~\eqref{eq:sample-check} or batch privacy~\eqref{eq:batch-dp}. &
+Matches $d^{k/4}$ exponent of Paper~1; allows raw-data-dependent reweighting and even zero noise. &
+Informative completions (e.g.\ $(1-\theta)\mu$) and Paper~1's rational ellipsoid solver. \\[4pt]
+\textbf{II. Weighted Projection} (Sec.~\ref{sec:projection}) &
+Clipping on $M = \tOm_{k,\ell}(d^{k/2})$; $n = \Omega(\frac{\sqrt{M}}{a\varepsilon})$ (DP); risk $\ge \frac{1}{32}$ (approx.) &
+Adversarial support $F$ of size $M$: exact projection + cond.\ indep.\ recoverable outputs for~\eqref{eq:post-clip-dp}; or $\gamma \le \frac{10^{-8}}{q(1+\sigma^2)}$ positive weights + $0.01$-approx.\ min.\ with Gaussian noise. &
+Upgrades Appendix~C Gaussian width to actual estimator risk and post-clipping DP lower bounds. &
+Correlated factorizations, median aggregation, or non-adversarial boosting weights. \\[4pt]
+\textbf{IIIa. Adaptive Parity SQ} (Sec.~\ref{sec:sq}) &
+$n = \tOm_C\!\left(\frac{\sqrt{N}}{a\sqrt{b}}\right)$, $N = \binom{d}{k}$ ($\tOm(d^{k/2})$) &
+Transcript-adaptive Gaussian or pure-DP queries to single parity sums (unbounded arity), unbounded postprocessing, pathwise budget $b \le C/\ln N$ (vacuous for $b \ge 1/36$). &
+Sharp access-model separation: Paper~1 breaks $\tOm(d^{k/2})$ via raw-data-dependent score sampling. &
+Data-dependent query selection; constant $\delta$ at $\varepsilon=\Theta(1)$ ($b \ge 1/36$). \\[4pt]
+\textbf{IIIb. Nonadaptive Features} (Sec.~\ref{sec:nonadaptive}) &
+$an+1 \ge \frac{\sqrt{N}}{2\sqrt{e^{B_0}-1}}$ &
+Single nonadaptive Gaussian vector $\sum_i f(x_i) + G$ with arbitrary row features $\|f(x)-f(x_*)\|^2 \le B_0$, arbitrary postprocessing. &
+Holds for any constant $B_0 = O(1)$ (no $1/\ln N$ cliff), matching Gaussian mechanism up to logs. &
+Any adaptive mechanism or data-dependent feature selection. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the three structural barriers (and the nonadaptive feature companion bound) for releasing $k$-way marginals ($k \ge 3$, $q = \sum_{j=1}^k \binom{d}{j}$, $N = \binom{d}{k}$).}
+\label{tab:summary}
+\end{table}
+
+\paragraph{Barrier I: Sampled SoS with private boosting (Section~\ref{sec:boosted}).}
+In Paper~1, each boosting round samples $S$ queries with exponential weights driven by raw-data ramp losses, obtains noisy answers, fits a degree-$2\ell$ SoS moment vector, and outputs coordinatewise medians followed by Fourier inversion. We prove that for any fixed SoS degree $2\ell$ and $T = O_k(\log d)$ rounds, if the SDP completion rule satisfies $\|y\|_2^2 \le C(|R(F)|+1)$ on good supports---which holds automatically with $C=1$ for minimum-Euclidean-norm exact projection and for $\lambda$-approximate ridge-regularized projection on the released coordinates (with $\lambda = \alpha^2/(400q)$ meeting Paper~1's $\alpha^2/200$ suboptimality tolerance)---then whenever $S \le m/4 = \Theta_{k,\ell}(d^{k/2}/(\log d)^{k/2-1})$, the boosted mechanism fails on a database of $n$ identical rows with probability $1 - o(1)$, incurring $k$-way pattern error strictly greater than $2^{-k-1}$. This holds for \emph{arbitrary} measurement noise (including zero noise) and \emph{raw-data-dependent} exponential reweighting. Under Paper~1's public privacy check, this translates to
+\[
+  n = \Omega_{k,\ell}\!\left(\frac{d^{k/4}(\log d)^{3/2-p/2}\sqrt{\ln(2/\delta)}}{\varepsilon\alpha}\right), \qquad p = \frac{k}{2}-1,
+\]
+giving $d^{3/4}(\log d)^{5/4}$ for triples. Moreover, in Section~\ref{sec:batch-dp} we show how to remove the public sample check altogether if the joint batch of $S$ sampled indices at round~$2$ must satisfy conditional $(\varepsilon,\delta)$-DP for each fixed feasible past prediction.
+
+Equally important is the boundary of this result: the failure is driven by the norm-bounded completion setting unsampled coordinates near zero. Strictly interior full-rank feasible completions $y = (1-\theta)\mu$ achieve arbitrarily small loss and max parity error $\theta$ on identical rows while violating $\|y\|_2^2 \le C(|R(F)|+1)$, and Paper~1's Turing-machine solver (rational ellipsoid with $LDL^\top$ separation and radial shrinkage) is not proven to satisfy this norm bound.
+
+\paragraph{Barrier II: Weighted SoS projection and estimator risk (Section~\ref{sec:projection}).}
+On a high-girth, boundary-expanding support $F \subseteq \binom{[d]}{k}$ of size $M = m = \Theta_{k,\ell}(d^{k/2}/(\log d)^{k/2-1})$, every exact degree-$2\ell$ SoS projection with uniform weights on $F$ collapses to coordinatewise clipping on $F$ (with exact normalized Gaussian width $\sqrt{2M/\pi}$). Going well beyond Gaussian width, we prove two estimator-level obstructions:
+\begin{itemize}[leftmargin=2em,itemsep=2pt,topsep=4pt]
+  \item \emph{Post-clipping DP lower bound:} If the observed answers on $F$ are conditionally independent given the database and recoverable from an $(\varepsilon,\delta)$-DP output (with no internal privacy assumed), simultaneous $k$-way pattern error $a/2^k$ requires $2an + 2 \ge \sqrt{M/2}/(8\sqrt{\varepsilon^2+\delta})$.
+  \item \emph{Approximate optimizers under strictly positive weights:} Assigning total weight $1-\gamma$ uniformly to $F$ and $\gamma \le 10^{-8}/(q(1+\sigma^2))$ uniformly to $\cQ \setminus F$, under standard Gaussian perturbations with $\sigma\sqrt{M} \ge 2$, \emph{every} feasible additive $1/100$-approximate minimizer of the weighted squared objective incurs weighted squared parity error at least $1/32$ with probability at least $0.9$ on all-positive rows.
+\end{itemize}
+This shows that any weighted-projection subroutine required to succeed on arbitrary positive weight vectors hits the $\tOm(d^{k/4})$ sample threshold at Paper~1's noise scale, though it does not prove that boosting trajectories actually visit such concentrated weights.
+
+\paragraph{Barrier III: Adaptive noisy parity SQ access and nonadaptive features (Section~\ref{sec:sq}).}
+Statistical-query hardness of parities dates to Kearns~\cite{Kearns1998}; Kasiviswanathan, Lee, Nissim, Raskhodnikova, and Smith~\cite{KLNRS2011} established the equivalence between statistical queries and local differential privacy; and Feldman, Grigorescu, Reyzin, Vempala, and Xiao~\cite{FGRVX2017} developed statistical-query dimension lower bounds for adaptive statistical algorithms. Those classical frameworks model queries via adversarial tolerance around a population expectation. Here we study an empirical sum-query channel: a computationally unbounded adaptive analyst sequentially chooses arbitrary subsets $U_t \subseteq [d]$ (of unbounded arity) and scales $a_t \in \R$ based only on the transcript and fresh coins, observing $Y_t = a_t \sum_{i=1}^n \chi_{U_t}(x_i) + G_t$ with $G_t \sim \mathcal{N}(0,1)$ i.i.d.\ under a pathwise squared precision budget $\sum_t a_t^2 \le B$ (or, more generally, any adaptive pure-private channel of a single parity sum with $\sum_t \tanh^2(\eta_t/2) \le b$).
+
+We prove that for any family $\cH$ of $N$ distinct nonempty parities, when $b = B(1+B) \le C/\ln N$, distinguishing planted parities to simultaneous accuracy $a \in (0,1)$ requires
+\[
+  an + 1 = \Omega_C\!\left(\sqrt{\frac{N}{b \ln N}}\right).
+\]
+For $N = \binom{d}{k}$ and negligible-$\delta$ Gaussian DP calibration $B = \varepsilon^2/(32\ln(1/\delta))$ with $\delta \le d^{-\Omega(k)}$, this yields $n = \tOm(d^{k/2}/(a\varepsilon))$, matching naive all-parities Gaussian perturbation up to a $\sqrt{\ln N}$ factor. We also flag an explicit regime cliff in the proof at $b = 1/36$, where the bound becomes vacuous (so constant $\delta$ at $\varepsilon = \Theta(1)$ is not covered), and contrast this with a clean Parseval/$\chi^2$ bound for nonadaptive arbitrary-feature Gaussian measurements that holds for every constant $B_0 > 0$. Because Paper~1 beats $\tOm(d^{k/2})$ by inspecting raw-data losses to sample indices, Barrier~III is a sharp access-model separation rather than a barrier to beating $d^{3/4}$.
+
+\section{Technical Overview}
+
+\paragraph{Sparse continuous-label SoS extensions (Section~\ref{sec:sparse}).}
+Following the classical Positivstellensatz and Lasserre equivalence-class constructions of Grigoriev~\cite{Grigoriev2001} and Schoenebeck~\cite{Schoenebeck2008} (cf.\ \cite{KMOW2017}), a support $F \subseteq \cQ$ is \emph{good} at radius $L$ and degree $2\ell$ if (1)~no nonempty $A \subseteq F$ of size $\le 2L$ has empty XOR boundary $\partial A = \bigoplus_{e \in A} e$, and (2)~no $A \subseteq F$ with $L < |A| \le 2L$ has $|\partial A| \le 2\ell$. For sign-valued observations $z \in \{\pm 1\}^F$, assigning $y_U = \prod_{e \in A} z_e$ whenever $U = \partial A$ for a (necessarily unique) $|A| \le L$ and $y_U = 0$ otherwise decomposes the degree-$2\ell$ moment matrix into rank-$1$ diagonal blocks corresponding to equivalence classes under $I \sim J \iff I \oplus J \in \{\partial A : |A| \le L\}$. Averaging independent $\{\pm 1\}$ random variables with expectations $z_e \in [-1,1]$ preserves positive semidefiniteness by convexity, yielding a simultaneous continuous-label extension $y \in K$ supported on $R(F) = \{\partial A \in \cQ : |A| \le L\}$ for \emph{all} $z \in [-1,1]^F$, including adversarially noisy observations. A first-moment slot-pairing count shows that $m = \lfloor d^{k/2}/(4 C_k (2L)^p)\rfloor$ i.i.d.\ uniform draws from $\cQ$ (with $L = \lceil (2\ell+4)\log_2 d \rceil$) satisfy both conditions and $\E|R(F)| \le d^{k/2}/3$ simultaneously across $O_k(\log d)$ batches with probability $1 - o(1)$.
+
+\paragraph{Coupling raw-data-dependent boosting to uniform proposals (Section~\ref{sec:boosted}).}
+The main subtlety in analyzing Paper~1's boosting loop is that the exponential sampling weights $\propto \exp(\eta s_U)$ depend on the raw database through cumulative ramp losses. We bypass this adaptivity via a rejection-sampling coupling: in each round $t$, draw $m$ i.i.d.\ uniform proposals on $\cQ$ (placing the maximally-penalized set $I_t = \{U : s_U = t-1\}$ first in $[0,1)$) and accept $U$ with probability $\exp(\eta(s_U - (t-1)))$. On $n$ identical rows, every empirical parity has $|\mu_U| = 1$. Inductively, a norm bound $\|y^{(r)}\|_2^2 \le C(|R(F_r)|+1) \le q/(32T)$ implies at most $q/(8T)$ coordinates ever satisfy $|y^{(r)}_U| \ge 1/2$. Outside their union, every coordinate incurs ramp loss $1$ in every round, so $|I_t| \ge 7q/8$ and every proposal with uniform key $\le 1/2$ is accepted automatically. Chebyshev's inequality ensures at least $m/4 \ge S$ automatic acceptances within the first $m$ uniform proposals; hence the accepted support $F_t$ is a subset of the uniform proposal batch and inherits goodness and $|R(F_t)|$ bounds without any union bound over adaptive weight vectors.
+
+\paragraph{Hellinger-DP tensorization and adversarial-weight risk (Section~\ref{sec:projection}).}
+For conditionally independent coordinates $P = \bigotimes_j P_j$ and $Q = \bigotimes_j Q_j$ whose joint laws satisfy $(\varepsilon,\delta)$-DP, we bound the total squared Hellinger distance $H^2(P,Q) \le 4\delta + 2\varepsilon^2$ and show the Hellinger affinity $A = \prod_j A_j = 1 - H^2/2$ satisfies $A \ge 1/4$. Tensorization yields $\sum_j H_j^2 \le -2\ln A \le 4H^2$, so the vector of coordinatewise sign probabilities moves by at most $4\sqrt{\varepsilon^2+\delta}$ in Euclidean norm per neighboring step. Varying the count of one planted row among all-positive rows across $\le 2an+2$ steps forces $2an+2 \ge \sqrt{M/2}/(8\sqrt{\varepsilon^2+\delta})$. The same tensorization applied to the $S$ independent index draws in round~$2$ removes Paper~1's numerical sample check under conditional batch privacy. For strictly positive weights putting $1-\gamma$ mass on $F$ and $\gamma$ off $F$, the scalar clipping inequality $(y_U-b_U)^2 \ge (z_U-b_U)^2 + (y_U-z_U)^2$ together with the sparse extension of $z = \clip_{[-1,1]}(b)$ traps every $1/100$-approximate minimizer near $z$ on $F$, where Gaussian noise drives at least $M/5$ coordinates nonpositive.
+
+\paragraph{Dimension-free martingale excess and predictable Walsh envelopes (Section~\ref{sec:sq}).}
+To prevent an exponential $2^d$ factor when tracking adaptive leakage across all $2^d$ Walsh coefficients simultaneously, we introduce a reference experiment in which the changed row contributes an independent fair sign $\pm a_t$ at each step. Conditional on the other $n-1$ rows, the likelihood ratio for row $x$ factors as $\prod_t (1 + \chi_{U_t}(x)\xi_t)$ with $\xi_t = \tanh(a_t w_t)$, whose Walsh transform $H_t(V)$ obeys the exact linear-XOR martingale recursion $H_t(V) = H_{t-1}(V) + \xi_t H_{t-1}(V \oplus U_t)$. Crucially, we prove a dimension-free martingale inequality (Lemma~\ref{lem:martingale}):
+\[
+  \E\max_t\Bigl(M_t^2 - A\sum_{i\le t} v_i\Bigr)_+ \le 108 e^{-A/18}\,\E V.
+\]
+Summing this over all $V \in 2^{[d]}$ uses the total variance proxy $\E\sum_i c_i \|H_{i-1}\|_2^2 \le b e^b$---obtained by telescoping the supermartingale $\|H_t\|_2^2/\prod_{i\le t}(1+c_i)$---incurring \emph{zero} factor of $2^d$. This bounds $H_t^2 \le D_t + E_t$, where $D_t = (I + 2Ac_t P_t)D_{t-1}$ is a deterministic nonnegative array computable \emph{before} observing $Y_t$ with total non-empty mass $\le 2(e^{2Ab}-1)$, and $\E\|E_{\mathrm{end}}\|_1 \le 216 b \exp(b + 2Ab - A/18)$. Stopping a target $h$ before $D_t(h)$ overflows $K_0 = 2(e^{2Ab}-1)/(uN)$ caps the average null overflow rate at $u$ and yields Theorem~\ref{thm:sq-tv} via $n$-row hybridization.
+
+\section{Preliminaries and Formal Models}
+\label{sec:prelim}
+
+\paragraph{Differential privacy and postprocessing.}
+Throughout, let $D = (x_1,\dots,x_n)$ in $(\{\pm 1\}^d)^n$ be a database of fixed public size $n \ge 1$. Two databases $D, D'$ are \emph{neighboring} (replacement adjacency) if they differ in at most one row. A randomized mechanism (Markov kernel) $\mathcal{M}$ is \emph{$(\varepsilon,\delta)$-differentially private} ($(\varepsilon,\delta)$-DP) if for every ordered pair of neighboring databases $(D, D')$ with output laws $(P, Q)$ and every measurable event $E$,
+\[
+  P(E) \le e^\varepsilon Q(E) + \delta.
+\]
+Write $\TV(P,Q) = \sup_E |P(E) - Q(E)|$ for the total variation distance. Applying any data-independent Markov kernel $K(y, \cdot)$ cannot increase $\TV$ or violate $(\varepsilon,\delta)$-DP: for any event $F$, let $h(y) = K(y, F) \in [0,1]$; then
+\[
+  \int h\,dP = \int_0^1 P(\{y : h(y) > t\})\,dt
+  \le \int_0^1 \bigl(e^\varepsilon Q(\{y : h(y) > t\}) + \delta\bigr)\,dt
+  = e^\varepsilon \int h\,dQ + \delta,
+\]
+and the same level-set representation yields $\bigl|\int h\,dP - \int h\,dQ\bigr| \le \TV(P,Q)$.
+
+\paragraph{Parities, marginals, and Fourier conversion.}
+Identify subsets of $[d] = \{1,\dots,d\}$ with the Boolean group $(2^{[d]}, \oplus)$, where $U \oplus V = (U \setminus V) \cup (V \setminus U)$ is symmetric difference. For $x \in \{\pm 1\}^d$ and $U \subseteq [d]$, let $\chi_U(x) = \prod_{i \in U} x_i$ (with $\chi_\varnothing(x) \equiv 1$), and let
+\[
+  \mu_U(D) = \frac{1}{n}\sum_{i=1}^n \chi_U(x_i) \in [-1,1]
+\]
+be the empirical parity of $U$ on $D$. Fix arity $k$ and SoS half-degree $\ell$ satisfying
+\[
+  3 \le k \le d, \qquad k \le 2\ell, \qquad \ell \le d.
+\]
+Let $\cQ = \{U \subseteq [d] : 1 \le |U| \le k\}$ denote the set of all nonconstant parity queries up to arity $k$, and put $q = |\cQ| = \sum_{j=1}^k \binom{d}{j}$.
+
+For any scope $U \subseteq [d]$ and pattern $b \in \{\pm 1\}^U$, the empirical pattern marginal $p_{U,b} = n^{-1} |\{i \in [n] : (x_i)_U = b\}|$ is related to the empirical parities by Fourier inversion:
+\begin{equation}
+  p_{U,b} = 2^{-|U|} \sum_{V \subseteq U} \chi_V(b)\,\mu_V,
+  \qquad
+  \mu_U = \sum_{b \in \{\pm 1\}^U} \chi_U(b)\,p_{U,b},
+  \label{eq:fourier}
+\end{equation}
+where the first identity follows by expanding $\prod_{j \in U} (1 + b_j x_j)/2$. Consequently, if an estimate $(\hat{p}_{U,b})_{b \in \{\pm 1\}^U}$ (not necessarily normalized or consistent across scopes) satisfies $\max_{b \in \{\pm 1\}^U} |\hat{p}_{U,b} - p_{U,b}| \le \alpha$, then the induced parity $\hat{\mu}_U = \sum_b \chi_U(b)\hat{p}_{U,b}$ satisfies $|\hat{\mu}_U - \mu_U| \le 2^{|U|}\alpha$. Conversely, applying Fourier inversion to a parity vector $\hat{\mu}$ and then the second identity in~\eqref{eq:fourier} recovers $\hat{\mu}_U$ identically; hence $|\hat{\mu}_U - \mu_U| > \gamma$ implies $\max_{b \in \{\pm 1\}^U} |\hat{p}_{U,b} - p_{U,b}| > 2^{-|U|}\gamma$.
+
+\paragraph{Degree-$2\ell$ Sum-of-Squares relaxation.}
+The degree-$2\ell$ SoS moment polytope $K \subseteq [-1,1]^{\cQ}$ consists of all answer vectors $y = (y_U)_{U \in \cQ}$ that extend to a vector $(y_W)_{|W| \le 2\ell}$ with $y_\varnothing = 1$ such that the symmetric moment matrix
+\begin{equation}
+  M(y) = \bigl(y_{I \oplus J}\bigr)_{|I|, |J| \le \ell} \succeq 0.
+  \label{eq:sos-gram}
+\end{equation}
+The matrix $M(y)$ has order $\sum_{j=0}^\ell \binom{d}{j}$. Every moment entry lies in $[-1,1]$ by considering the $2 \times 2$ principal minor indexed by $\{\varnothing, W\}$ (or $\{I, J\}$ with $I \oplus J = W$ and $|I|, |J| \le \ell$, noting $y_{I\oplus I} = y_\varnothing = 1$). Every true probability distribution on $\{\pm 1\}^d$ yields a feasible Gram matrix $(\E[\chi_I(x)\chi_J(x)])_{|I|,|J|\le\ell} \succeq 0$, so every empirical parity vector $\mu(D)$ lies in $K$.
+
+\section{A Sparse Extension Lemma on Random Supports}
+\label{sec:sparse}
+
+This section builds the geometric engine underlying Barriers~I and~II: a deterministic sparse SoS extension lemma for continuous labels in $[-1,1]^F$, paired with an explicit random-support moment count.
+
+\begin{definition}[Boundary and good support]
+For a family $F \subseteq \cQ$ of distinct scopes and a subset $A \subseteq F$, define the XOR boundary $\partial A = \bigoplus_{e \in A} e$ (with $\partial \varnothing = \varnothing$). For integers $L \ge 1$ and $\ell \ge 1$, we say that $F$ is \emph{$(L,2\ell)$-good} if:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt,topsep=3pt]
+  \item no nonempty $A \subseteq F$ with $|A| \le 2L$ has $\partial A = \varnothing$;
+  \item no $A \subseteq F$ with $L < |A| \le 2L$ has $|\partial A| \le 2\ell$.
+\end{enumerate}
+Let $R(F) = \{\partial A \in \cQ : A \subseteq F,\; |A| \le L\}$ denote the set of reachable answer coordinates.
+\end{definition}
+
+\begin{lemma}[Deterministic sparse extension]
+\label{lem:det-sparse}
+Suppose $F \subseteq \cQ$ is $(L,2\ell)$-good. Then every label vector $z \in [-1,1]^F$ admits an extension $y \in K$ satisfying $y_e = z_e$ for all $e \in F$ and $y_U = 0$ for all $U \in \cQ \setminus R(F)$ (so $\supp(y) \subseteq R(F)$ and $\|y\|_2^2 \le |R(F)|$).
+\end{lemma}
+
+\begin{proof}
+First suppose $z \in \{\pm 1\}^F$ is sign-valued. Define a moment vector $(y_W)_{|W| \le 2\ell}$ by setting
+\[
+  y_W = \begin{cases}
+    \displaystyle\prod_{e \in A} z_e & \text{if } W = \partial A \text{ for some } A \subseteq F \text{ with } |A| \le L, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+This is well-defined: if $\partial A = \partial B$ with $|A|, |B| \le L$, then $A \triangle B$ has size at most $2L$ and $\partial(A \triangle B) = \partial A \oplus \partial B = \varnothing$, so Condition~(i) forces $A \triangle B = \varnothing$, i.e., $A = B$. In particular, $y_\varnothing = 1$ (from $A = \varnothing$) and $y_e = z_e$ for each $e \in F$ (from $A = \{e\}$ since $L \ge 1$).
+
+Define a binary relation $\sim$ on $\mathcal{I}_\ell = \{I \subseteq [d] : |I| \le \ell\}$ by $I \sim J$ if and only if $I \oplus J = \partial A$ for some $A \subseteq F$ with $|A| \le L$. Clearly $\sim$ is reflexive ($A = \varnothing$) and symmetric. For transitivity, suppose $I \sim J$ via $A$ and $J \sim K$ via $B$, with $|A|, |B| \le L$. Then $I \oplus K = \partial(A \triangle B)$, where $|A \triangle B| \le 2L$ and $|I \oplus K| \le |I| + |K| \le 2\ell$. By Condition~(ii), $|A \triangle B| \le L$, so $I \sim K$. Moreover, because $z_e^2 = 1$ for every $e \in A \cap B$,
+\[
+  y_{I \oplus K} = \prod_{e \in A \triangle B} z_e = \Bigl(\prod_{e \in A} z_e\Bigr)\Bigl(\prod_{e \in B} z_e\Bigr) = y_{I \oplus J}\, y_{J \oplus K}.
+\]
+Thus $\sim$ partitions $\mathcal{I}_\ell$ into equivalence classes. Choosing a representative $I_c$ for each equivalence class $c$ and setting $s_I = y_{I \oplus I_c} \in \{\pm 1\}$ for $I \in c$, we have $y_{I \oplus J} = s_I s_J$ whenever $I, J \in c$, while $y_{I \oplus J} = 0$ if $I \not\sim J$. Hence $M(y) = \bigoplus_c s^{(c)} (s^{(c)})^\top \succeq 0$, proving $y \in K$.
+
+For general $z \in [-1,1]^F$, let $(Z_e)_{e \in F}$ be independent $\{\pm 1\}$-valued random variables with $\E[Z_e] = z_e$, and let $y(Z) \in K$ be the sign-valued extension above. Set $y = \E[y(Z)]$. Since $K$ is convex (a nonnegative combination of PSD matrices is PSD), $y \in K$. By independence across distinct $e \in A$, we have $y_W = \prod_{e \in A} z_e$ whenever $W = \partial A$ with $|A| \le L$, and $y_W = 0$ otherwise. In particular $y_e = z_e$ for $e \in F$, $\supp(y|_{\cQ}) \subseteq R(F)$, and $\|y|_{\cQ}\|_2^2 \le |R(F)|$.
+\end{proof}
+
+\begin{remark}[Classical Positivstellensatz and Lasserre context]
+The conclusion of Lemma~\ref{lem:det-sparse} holds \emph{simultaneously} for all label vectors $z \in [-1,1]^F$, including adversarially noisy labels, without requiring the release algorithm to enumerate representations. The equivalence-class pseudoexpectation construction on expanding or high-girth XOR systems follows the classical Positivstellensatz/Lasserre lower bounds of Grigoriev~\cite{Grigoriev2001} and Schoenebeck~\cite{Schoenebeck2008} (cf.\ Kothari, Mori, O'Donnell, and Witmer~\cite{KMOW2017}), adapted here to simultaneous continuous labels in $[-1,1]^F$ with controlled support $R(F)$.
+\end{remark}
+
+We now calibrate the random support size with explicit constants and slack. Fix $k \ge 3$, set $p = k/2 - 1 > 0$, and define
+\begin{equation}
+  L = \lceil (2\ell + 4)\log_2 d \rceil, \qquad
+  C_k = e \cdot 4^k k^{3k/2}, \qquad
+  m = \left\lfloor \frac{d^{k/2}}{4 C_k (2L)^p} \right\rfloor.
+  \label{eq:m-def}
+\end{equation}
+
+\begin{lemma}[Random support with explicit slack]
+\label{lem:random-support}
+Sample $m$ scopes independently and uniformly from $\cQ$ (or from $\binom{[d]}{k}$), and let $F$ be the deduplicated set of sampled scopes. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt,topsep=3pt]
+  \item For every integer $1 \le s \le 2L$ and every $r \ge 0$, the expected number of $s$-subsets of the $m$ sample positions whose multiset XOR boundary has size at most $r$ is at most
+  \begin{equation}
+    d^{r/2}\left(\frac{C_k m s^p}{d^{k/2}}\right)^s
+    \le d^{r/2}\left[\frac{1}{4}\left(\frac{s}{2L}\right)^p\right]^s.
+    \label{eq:moment-count}
+  \end{equation}
+  \item Condition~(i) of $(L,2\ell)$-goodness fails for $F$ with probability at most $D_p L^{-3p}$, where $D_p = \sum_{s \ge 3} 4^{-s} (s/2)^{3p} < \infty$ (and $3p \ge 3/2 > 1$).
+  \item Condition~(ii) of $(L,2\ell)$-goodness fails for $F$ with probability at most $d^\ell 4^{-L}/3$.
+  \item Unconditionally (whether or not Conditions~(i)--(ii) hold), $\E|R(F)| \le d^{k/2}/3$.
+  \item For a single batch, the probability that any two of the $m$ draws coincide is at most $m(m-1)/\bigl(2\binom{d}{k}\bigr) = o(1)$ as $d \to \infty$.
+  \item Both Conditions~(i)--(ii) and any upper bound on $|R(F)|$ pass monotonically to every subfamily $F' \subseteq F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Fix $1 \le s \le 2L$ and $r \ge 0$. There are $\binom{m}{s}$ choices of $s$ sample positions; using $\ln(s!) = \sum_{j=1}^s \ln j \ge \int_1^s \ln x\,dx = s\ln s - s + 1$, we have $\binom{m}{s} \le m^s / s! \le (em/s)^s$.
+
+For a fixed $s$-tuple of positions, encode each sampled scope (of size between $1$ and $k$) by filling a subset of $k$ ordered slots in increasing variable order, for $ks$ slots total. To count ordered $s$-tuples of scopes from $\cQ$ whose XOR boundary has size at most $r$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item Choose which of the $ks$ slots are occupied (say $a \le ks$ occupied slots), and among the occupied slots designate exactly one occurrence of each variable that appears an odd number of times in the $s$-tuple (say $j \le r$ designated slots). Together these two binary selections take at most $2^{ks} \cdot 2^{ks} = 4^{ks}$ ways.
+  \item The remaining $a - j$ occupied slots contain each variable an even number of times, so they can be partitioned into $(a-j)/2$ pairs of identical variables. Successively pairing the first unpaired slot with one of the remaining available slots yields at most $(a-j-1)!! \le (a-j)^{(a-j)/2} \le (ks)^{ks/2}$ pairings.
+  \item Assign labels in $[d]$ to the $j$ designated slots and to the $(a-j)/2$ pairs in at most $d^{j + (a-j)/2} = d^{(a+j)/2} \le d^{(ks+r)/2}$ ways (an overcount that permits smaller arities $a < ks$ and variables appearing in both designated and paired slots).
+\end{itemize}
+Because $|\cQ| \ge \binom{d}{k} = \prod_{i=0}^{k-1} \frac{d-i}{k-i} \ge (d/k)^k$ (and the same lower bound holds if sampling from $\binom{[d]}{k}$), dividing by $|\cQ|^s \ge (d/k)^{ks}$ and multiplying by $(em/s)^s$ gives
+\[
+  \left(\frac{em}{s}\right)^s \cdot \frac{4^{ks} (ks)^{ks/2} d^{(ks+r)/2}}{(d/k)^{ks}}
+  = d^{r/2} \left(\frac{e \cdot 4^k k^{3k/2}\, m\, s^{k/2-1}}{d^{k/2}}\right)^s
+  = d^{r/2}\left(\frac{C_k m s^p}{d^{k/2}}\right)^s.
+\]
+Substituting $C_k m / d^{k/2} \le \frac{1}{4}(2L)^{-p}$ from~\eqref{eq:m-def} gives the right-hand side of~\eqref{eq:moment-count}.
+
+(b) After deduplication, every nonempty $A \subseteq F$ with $\partial A = \varnothing$ must have $|A| \ge 3$ (scopes are nonempty and distinct). Taking $r=0$ in~\eqref{eq:moment-count}, summing over $3 \le s \le 2L$, and using $(s/(2L))^{ps} \le (s/(2L))^{3p}$ (since $s/(2L) \le 1$ and $p > 0$) yields
+\[
+  \sum_{s=3}^{2L} 4^{-s} \left(\frac{s}{2L}\right)^{3p}
+  \le L^{-3p} \sum_{s=3}^\infty 4^{-s} \left(\frac{s}{2}\right)^{3p}
+  = D_p L^{-3p}.
+\]
+The series converges by geometric decay, and since $k \ge 3$ we have $p \ge 1/2$ and $3p \ge 3/2 > 1$.
+
+(c) Taking $r = 2\ell$ in~\eqref{eq:moment-count} and summing over $L < s \le 2L$ (where $(s/(2L))^p \le 1$) gives failure probability at most
+\[
+  d^\ell \sum_{s=L+1}^{2L} 4^{-s} \le d^\ell \cdot \frac{4^{-L}}{3}.
+\]
+
+(d) Every element of $R(F) \subseteq \cQ$ has boundary size at most $k$ and arises as $\partial A$ for some subset $A$ of sample positions of size $1 \le s \le L$. Taking $r = k$ in~\eqref{eq:moment-count} and summing over $1 \le s \le L$ gives
+\[
+  \E|R(F)| \le d^{k/2} \sum_{s=1}^L 4^{-s} \le \frac{d^{k/2}}{3}.
+\]
+
+(e) By a union bound over $\binom{m}{2}$ pairs of draws, the duplicate probability is at most $\binom{m}{2}/|\cQ| \le m(m-1)/\bigl(2\binom{d}{k}\bigr) = O_k((\log d)^{-2p}) = o(1)$.
+
+(f) Monotonicity is immediate from the definitions of Conditions~(i)--(ii) and $R(F') \subseteq R(F)$.
+\end{proof}
+
+Because $3p \ge 3/2 > 1$ and $L = \Theta_\ell(\log d)$, a union bound over $T = O_k(\log d)$ independent batches shows that Conditions~(i)--(ii) hold simultaneously across all $T$ batches with probability $1 - O_k((\log d)^{1-3p}) - O_k(d^{-3\ell-8}\log d) = 1 - o(1)$ for fixed $k,\ell$. The same formula~\eqref{eq:m-def} gives the growing-degree tradeoff $m = \Theta_k\bigl(d^{k/2}/(\ell\log d)^p\bigr)$ whenever the argument of the floor diverges.
+
+\section{Barrier I: Sampled Boosted SoS Release}
+\label{sec:boosted}
+
+\subsection{The Boosted SoS Mechanism and Norm-Bounded Completions}
+
+We formalize the sampled boosted SoS release loop of Paper~1~\cite{Paper1} for fixed $k \ge 3$ and fixed half-degree $\ell \ge \lceil k/2 \rceil$:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item Let $T = O_k(\log d)$ with $T \ge 1$, per-round sample budget $S \le m/4$ (with $m$ as in~\eqref{eq:m-def}), learning rate $\eta \ge 0$, and accuracy parameter $0 < \alpha \le 2^{-k-1}$. Initialize cumulative scores $s_U^{(0)} = 0$ for all $U \in \cQ$.
+  \item In each round $t = 1,\dots,T$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=1pt,topsep=1pt]
+    \item Sample $S$ indices $U_{t,1},\dots,U_{t,S} \in \cQ$ independently with replacement, choosing $U$ with probability proportional to $\exp(\eta s_U^{(t-1)})$. Let $F_t \subseteq \cQ$ be the deduplicated sampled support.
+    \item Observe \emph{arbitrary} (possibly noisy, possibly noiseless) perturbed measurements $b_{t,j} \in \R$ on the sampled indices, and form the positive-weight squared error objective
+    \[
+      f_t(y) = \sum_{j=1}^S w_{t,j}\bigl(y_{U_{t,j}} - b_{t,j}\bigr)^2, \qquad w_{t,j} > 0.
+    \]
+    \item Compute a fitted answer vector $y^{(t)} \in K$ on all of $\cQ$ according to a completion rule specified below.
+    \item Update the cumulative ramp scores using the raw empirical parities $\mu_U$:
+    \[
+      s_U^{(t)} = s_U^{(t-1)} + \clip_{[0,1]}\!\left(\frac{|y_U^{(t)} - \mu_U| - \alpha/2}{\alpha/4}\right),
+      \qquad \forall\, U \in \cQ.
+    \]
+  \end{enumerate}
+  \item Output the coordinatewise median $\bar{y}_U = \operatorname{median}\bigl(y_U^{(1)},\dots,y_U^{(T)}\bigr)$ for all $U \in \cQ$ (for even $T$, any value between the two middle order statistics, e.g., their average), followed by Fourier inversion~\eqref{eq:fourier} to obtain $k$-way pattern marginals.
+\end{enumerate}
+
+Consider any of the following completion rules for Step~2(c):
+\begin{enumerate}[label=\textbf{Rule~\arabic*:},leftmargin=4.2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Minimum-norm exact projection.} Among exact minimizers of $f_t$ in $K$, return one minimizing $\|y\|_2^2 = \sum_{U \in \cQ} y_U^2$.
+  \item \emph{Ridge-regularized projection.} For any $\lambda > 0$, return any $y \in K$ satisfying
+  \[
+    f_t(y) + \lambda \|y\|_2^2 \le \inf_{y' \in K}\bigl(f_t(y') + \lambda \|y'\|_2^2\bigr) + \lambda.
+  \]
+  \item \emph{General sparse-norm bound.} There is a constant $C \ge 1$ such that whenever $F_t$ is $(L,2\ell)$-good, the returned vector $y \in K$ satisfies $\|y\|_2^2 \le C\bigl(|R(F_t)| + 1\bigr)$.
+\end{enumerate}
+
+\begin{proposition}[Rules~1 and~2 imply Rule~3]
+\label{prop:rules}
+Both Rule~1 and Rule~2 satisfy Rule~3 with $C = 1$. Moreover, setting $\lambda = \alpha^2/(400q)$ in Rule~2 ensures that on every support $F_t$ (good or not), the returned vector $y \in K$ achieves additive suboptimality $f_t(y) - \min_{y' \in K} f_t(y') \le \alpha^2/200$ (within Paper~1's tolerance).
+\end{proposition}
+
+\begin{proof}
+Let $f_* = \inf_{y \in [-1,1]^{\cQ}} f_t(y)$ be the unconstrained box minimum. Grouping repeated draws of each $e \in F_t$ via the aggregated weight and weighted mean
+\[
+  W_e = \sum_{j: U_{t,j}=e} w_{t,j} > 0, \qquad
+  \bar{b}_e = W_e^{-1}\sum_{j: U_{t,j}=e} w_{t,j} b_{t,j},
+\]
+the quadratic $f_t(y)$ differs from $\sum_{e \in F_t} W_e (y_e - \bar{b}_e)^2$ by a constant independent of $y$. Its unique minimizer on $[-1,1]^{F_t}$ is $z_e = \clip_{[-1,1]}(\bar{b}_e)$.
+
+Whenever $F_t$ is $(L,2\ell)$-good, Lemma~\ref{lem:det-sparse} produces an extension $y^* \in K$ agreeing with $z$ on $F_t$ and supported on $R(F_t)$, so $f_t(y^*) = f_*$ and $\|y^*\|_2^2 \le |R(F_t)|$. Since $K \subseteq [-1,1]^{\cQ}$, every $y \in K$ satisfies $f_t(y) \ge f_*$. Under Rule~1, $y^*$ is an exact minimizer, so $\|y\|_2^2 \le \|y^*\|_2^2 \le |R(F_t)|$. Under Rule~2,
+\[
+  f_* + \lambda \|y\|_2^2 \le f_t(y) + \lambda \|y\|_2^2 \le f_t(y^*) + \lambda \|y^*\|_2^2 + \lambda = f_* + \lambda\bigl(\|y^*\|_2^2 + 1\bigr),
+\]
+whence $\|y\|_2^2 \le \|y^*\|_2^2 + 1 \le |R(F_t)| + 1$. For the suboptimality gap on any support $F_t$, let $y^{\mathrm{opt}} \in \arg\min_{y' \in K} f_t(y')$; since $\|y^{\mathrm{opt}}\|_2^2 \le q$, Rule~2 gives
+\[
+  f_t(y) - f_t(y^{\mathrm{opt}}) \le \lambda\bigl(\|y^{\mathrm{opt}}\|_2^2 + 1\bigr) \le \lambda(q+1) \le \frac{\alpha^2}{200}
+\]
+for $\lambda = \alpha^2/(400q)$ (using $q \ge 1$). Notice that the regularizer acts only on the released moments $y \in \R^{\cQ}$ (not on all lifted matrix entries), requires no additional database access, and adds a single convex quadratic to the same SDP with gradient $2\lambda y$ and inverse tolerance $400q/\alpha^2$.
+\end{proof}
+
+\subsection{Failure Theorem on Identical Rows}
+
+\begin{theorem}[Boosted SoS failure below $S = m/4$]
+\label{thm:boosted-failure}
+Fix $k \ge 3$, $\ell \ge \lceil k/2 \rceil$, $C \ge 1$, $T = O_k(\log d)$ with $T \ge 1$, $S \le m/4$, $\eta \ge 0$, and $0 < \alpha \le 2^{-k-1}$. Suppose $d$ is large enough that $m \ge 4$ and $\binom{d}{k} > q/8$ (which holds for all sufficiently large $d$ at fixed $k,\ell$). Run the boosted SoS loop with any completion rule satisfying Rule~3 on a database $D$ consisting of $n$ identical copies of any single row $x \in \{\pm 1\}^d$. Then, for arbitrary perturbations $b_{t,j}$ (including noiseless $b_{t,j} = \mu_{U_{t,j}}$), the output incurs some $k$-way pattern marginal error strictly greater than $2^{-k-1}$ except with probability at most
+\begin{equation}
+  T\left(D_p L^{-3p} + \frac{d^\ell 4^{-L}}{3} + \frac{32 C T (d^{k/2}/3 + 1)}{q} + \frac{4}{m}\right) = o(1) \qquad (d \to \infty).
+  \label{eq:boost-fail-prob}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We realize Step~2(a) of each round $t \in \{1,\dots,T\}$ by an exact rejection-sampling coupling. Let $\cF_{t-1}$ denote the history prior to round~$t$, and let $I_t = \{U \in \cQ : s_U^{(t-1)} = t-1\}$ be the set of indices that attained the maximum possible cumulative score $t-1$. Order $\cQ$ measurably in $\cF_{t-1}$ by listing the elements of $I_t$ first, followed by $\cQ \setminus I_t$. Generate an infinite stream of i.i.d.\ uniform proposals $(V_{t,r})_{r \ge 1}$ on $[0,1)$, mapping $V_{t,r}$ to the $\bigl(\lfloor q V_{t,r} \rfloor + 1\bigr)$-th element $U_{t,r}^{\mathrm{prop}} \in \cQ$, together with independent acceptance coins $W_{t,r} \sim \mathrm{Unif}[0,1)$. Accept proposal $U = U_{t,r}^{\mathrm{prop}}$ if and only if
+\[
+  W_{t,r} \le \exp\!\bigl(\eta(s_U^{(t-1)} - (t-1))\bigr) \in (0,1],
+\]
+and collect the first $S$ accepted proposals as the round-$t$ sample. Conditional on acceptance, each accepted index has exact probability proportional to $\exp(\eta s_U^{(t-1)})$, and consecutive acceptances are conditionally i.i.d.\ given $\cF_{t-1}$.
+
+Let $P_t$ be the deduplicated set of the first $m$ proposals $\{U_{t,1}^{\mathrm{prop}},\dots,U_{t,m}^{\mathrm{prop}}\}$ in round~$t$. Conditional on $\cF_{t-1}$, these first $m$ proposals are i.i.d.\ uniform on $\cQ$, and the uniform keys $(V_{t,1},\dots,V_{t,m})$ are i.i.d.\ $\mathrm{Unif}[0,1)$. Define the ``good'' event $\mathcal{G}_t$ for round~$t$ as the intersection of:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item $P_t$ satisfies Conditions~(i) and~(ii) of $(L,2\ell)$-goodness;
+  \item $C\bigl(|R(P_t)| + 1\bigr) \le q/(32T)$;
+  \item $N_t := |\{r \in [m] : V_{t,r} \le 1/2\}| \ge m/4$.
+\end{enumerate}
+By Lemma~\ref{lem:random-support}(b)--(d), Condition~(1) fails with probability at most $D_p L^{-3p} + d^\ell 4^{-L}/3$, and Markov's inequality gives
+\[
+  \Prb\Bigl(C\bigl(|R(P_t)| + 1\bigr) > \frac{q}{32T} \;\Big|\; \cF_{t-1}\Bigr)
+  \le \frac{32 C T \bigl(\E|R(P_t)| + 1\bigr)}{q}
+  \le \frac{32 C T (d^{k/2}/3 + 1)}{q}.
+\]
+For~(3), $N_t \sim \mathrm{Binomial}(m, 1/2)$ has mean $m/2$ and variance $m/4$. Since $m \ge 4$, Chebyshev's inequality yields
+\[
+  \Prb\bigl(N_t < m/4 \;\big|\; \cF_{t-1}\bigr)
+  \le \Prb\bigl(|N_t - m/2| > m/4\bigr)
+  \le \frac{m/4}{(m/4)^2} = \frac{4}{m}.
+\]
+By a union bound over $t = 1,\dots,T$, the event $\mathcal{G} = \bigcap_{t=1}^T \mathcal{G}_t$ fails with probability at most the quantity in~\eqref{eq:boost-fail-prob}. For fixed $k,\ell$ and $T = O_k(\log d)$, every term in~\eqref{eq:boost-fail-prob} is $o(1)$ as $d \to \infty$ (since $3p \ge 3/2 > 1$, $4^{-L} \le d^{-4\ell-8}$, $q \ge \binom{d}{k} = \Omega_k(d^k)$ while $T^2 d^{k/2} = \tO_k(d^{k/2})$, and $T/m = o(1)$).
+
+We prove by induction on $t = 1,\dots,T$ that on the event $\mathcal{G}$, for every round $t$: (a)~$F_t \subseteq P_t$, (b)~$F_t$ is $(L,2\ell)$-good, and (c)~$\|y^{(t)}\|_2^2 \le q/(32T)$. Assume this holds for all rounds $r < t$ (vacuous at $t=1$). For each $r < t$, define the ``large'' coordinate set $B_r = \{U \in \cQ : |y_U^{(r)}| \ge 1/2\}$. By the induction hypothesis,
+\[
+  \frac{1}{4}|B_r| \le \|y^{(r)}\|_2^2 \le \frac{q}{32T}
+  \implies |B_r| \le \frac{q}{8T}.
+\]
+Put $B_{<t} = \bigcup_{r=1}^{t-1} B_r$, so $|B_{<t}| \le (t-1)\frac{q}{8T} < \frac{q}{8}$. Because $D$ consists of $n$ identical copies of $x$, every parity satisfies $|\mu_U| = 1$. Hence for every $U \notin B_{<t}$ and every $r < t$, we have $|y_U^{(r)}| < 1/2$, so
+\[
+  |y_U^{(r)} - \mu_U| > \frac{1}{2} \ge \frac{3}{4}\alpha
+\]
+(since $\alpha \le 2^{-k-1} \le 1/16$). Therefore every $U \notin B_{<t}$ receives ramp loss exactly $1$ in every round $r < t$, giving $s_U^{(t-1)} = t-1$, i.e., $\cQ \setminus B_{<t} \subseteq I_t$ and thus $|I_t| > 7q/8$.
+
+Whenever $V_{t,r} \le 1/2$, the mapped index has rank $\lfloor q V_{t,r} \rfloor + 1 \le \lfloor q/2 \rfloor + 1$. Since $\lfloor q/2 \rfloor + 1 \le q/2 + 1 \le 7q/8$ for all $q \ge 3$ (and here $q \ge \binom{d}{k} > 8$ whenever $m \ge 4$ and $k \ge 3$), every proposal with $V_{t,r} \le 1/2$ lies in $I_t$ and is accepted with probability $\exp(\eta \cdot 0) = 1$. By $\mathcal{G}_t(3)$, at least $m/4 \ge S$ of the first $m$ proposals have $V_{t,r} \le 1/2$ and are automatically accepted. Thus the $S$ accepted draws occur within the first $m$ proposals, proving $F_t \subseteq P_t$. By monotonicity (Lemma~\ref{lem:random-support}(f)), $F_t$ inherits $(L,2\ell)$-goodness and $|R(F_t)| \le |R(P_t)|$. Rule~3 and $\mathcal{G}_t(2)$ then give
+\[
+  \|y^{(t)}\|_2^2 \le C\bigl(|R(F_t)| + 1\bigr) \le C\bigl(|R(P_t)| + 1\bigr) \le \frac{q}{32T},
+\]
+completing the induction.
+
+At termination on $\mathcal{G}$, the union $B_{\le T} = \bigcup_{t=1}^T B_t$ has size at most $T \cdot q/(8T) = q/8$. By the hypothesis $\binom{d}{k} > q/8$ (note that for fixed $k$, the $k$-sets form a $1 - O_k(1/d)$ fraction of $\cQ$), there exists a $k$-set $U^* \in \binom{[d]}{k} \setminus B_{\le T}$. For this $U^*$, we have $|y_{U^*}^{(t)}| < 1/2$ in \emph{every} round $t = 1,\dots,T$. Consequently both middle order statistics (if $T$ is even) and the unique middle order statistic (if $T$ is odd) lie strictly inside $(-1/2, 1/2)$, so $|\bar{y}_{U^*}| < 1/2$. Since $|\mu_{U^*}| = 1$, the parity error is $|\bar{y}_{U^*} - \mu_{U^*}| > 1/2$. By Fourier inversion~\eqref{eq:fourier}, some pattern $b \in \{\pm 1\}^{U^*}$ has pattern error strictly greater than $2^{-k} \cdot (1/2) = 2^{-k-1}$.
+\end{proof}
+
+\subsection{Privacy Calibration and Sample-Complexity Translation}
+
+In Paper~1, the public sample-size check before running the loop requires
+\begin{equation}
+  n \ge \frac{32\sqrt{S}\,T^{3/2}\sqrt{\ln(2/\delta)}}{\varepsilon\alpha},
+  \label{eq:sample-check}
+\end{equation}
+returning the zero parity vector (uniform pattern distribution $2^{-|U|}$) if~\eqref{eq:sample-check} fails. On $n$ identical rows, the zero parity vector already has pattern error $1 - 2^{-k} > 2^{-k-1}$. Combining~\eqref{eq:sample-check} with Theorem~\ref{thm:boosted-failure} immediately yields a matching dimension exponent.
+
+\begin{corollary}[Sample complexity under Paper~1's calibration]
+\label{cor:boosted-sample}
+Fix $k \ge 3$, $\ell \ge \lceil k/2 \rceil$, $C \ge 1$, $\eta \ge 0$, $0 < \alpha \le 2^{-k-1}$, and $T = \lceil 11 \ln q \rceil$. Any instantiation of the boosted SoS loop obeying Rule~3 and the sample check~\eqref{eq:sample-check} that achieves pattern error at most $2^{-k-1}$ with probability bounded away from zero for all sufficiently large $d$ must choose $S > m/4$ and therefore satisfy
+\begin{equation}
+  n > \frac{16\sqrt{m}\,T^{3/2}\sqrt{\ln(2/\delta)}}{\varepsilon\alpha}
+  = \Omega_{k,\ell}\!\left(\frac{d^{k/4}(\log d)^{3/2 - p/2}\sqrt{\ln(2/\delta)}}{\varepsilon\alpha}\right),
+  \label{eq:boost-sample-lb}
+\end{equation}
+where $p = k/2 - 1$. In particular, for triples ($k = 3$, $p = 1/2$), the right-hand side of~\eqref{eq:boost-sample-lb} scales as $\Omega_\ell\bigl(d^{3/4}(\log d)^{5/4}\sqrt{\ln(2/\delta)}/(\varepsilon\alpha)\bigr)$.
+\end{corollary}
+
+For completeness, we verify that~\eqref{eq:sample-check} is indeed a valid sufficient privacy calibration for Paper~1's transcript at $\eta = 1/2$ and Gaussian scale $\sigma_0 = 8\sqrt{T\ln(2/\delta)}/(\varepsilon n)$ when the SDP fitting rule depends only on the transcript.
+
+\begin{proposition}[Self-contained privacy composition check]
+\label{prop:privacy-check}
+Suppose $0 < \varepsilon \le 1$, $0 < \delta < 1/2$, $\eta = 1/2$, and~\eqref{eq:sample-check} holds. In each round $t \in [T]$, draw $S$ indices independently with weights $\propto \exp(\frac{1}{2} s_U^{(t-1)})$, release weighted Gaussian responses with per-coordinate noise variance $\sigma_0^2 / w_e$ where $\sum_{e \in F_t} w_e = 1$ and $\sigma_0 = 8\sqrt{T\ln(2/\delta)}/(\varepsilon n)$, and fit $y^{(t)}$ using only the transcript. Then the ideal transcript is $(\varepsilon, \delta/2)$-DP.
+\end{proposition}
+
+\begin{proof}
+Consider an ordered pair of neighboring databases $(D, D')$. Changing one row alters each empirical parity $\mu_U$ by at most $2/n$, and hence alters each ramp loss $\clip_{[0,1]}((|y_U - \mu_U| - \alpha/2)/(\alpha/4))$ by at most $8/(\alpha n)$ conditional on the past transcript. Over at most $T$ rounds, every cumulative score $s_U^{(t-1)}$ changes by at most $8T/(\alpha n)$, so at $\eta = 1/2$, the exponent $\frac{1}{2} s_U^{(t-1)}$ changes by at most $4T/(\alpha n)$. Including the log-normalizer, each single index draw has conditional privacy loss $L$ bounded in magnitude by $c = 8T/(\alpha n)$.
+
+For any conditional privacy loss $L = \ln(dP/dQ)$ under $D$ satisfying $|L| \le c$, let $\psi(t) = \ln \E_P[e^{tL}]$. Then $\psi(0) = 0$ and $\psi(-1) = \ln \E_P[e^{-L}] = \ln 1 = 0$. Moreover, $\psi''(t)$ is the variance of $L$ under the tilted law proportional to $e^{tL}\,dP$, which is bounded by $c^2$ since $|L| \le c$. By Taylor's theorem at $t = -1$ around $0$, $0 = \psi(-1) = -\psi'(0) + \frac{1}{2}\psi''(\xi) \le -\E[L] + c^2/2$ for some $\xi \in (-1, 0)$, so $\E[L] \le c^2/2$. Applying Taylor's theorem at $\lambda > 0$ gives
+\[
+  \psi(\lambda) = \lambda \E[L] + \frac{\lambda^2}{2}\psi''(\xi') \le \frac{\lambda + \lambda^2}{2}\,c^2.
+\]
+For a Gaussian step releasing $\mu_e + (\sigma_0/\sqrt{w_e}) g_e$ ($g_e \sim \mathcal{N}(0,1)$ independent across $e \in F_t$ with $\sum_{e \in F_t} w_e = 1$), the squared whitened $\ell_2$-sensitivity is $\sum_{e \in F_t} w_e (2/n)^2 / \sigma_0^2 = 4/(\sigma_0^2 n^2)$, so its conditional privacy loss $L_{\mathrm{G}}$ is $\mathcal{N}(c_{\mathrm{G}}^2/2, c_{\mathrm{G}}^2)$ with $c_{\mathrm{G}} = 2/(\sigma_0 n)$, which satisfies $\ln \E[e^{\lambda L_{\mathrm{G}}}] = \frac{\lambda + \lambda^2}{2} c_{\mathrm{G}}^2$ identically.
+
+Iterating conditional expectations across all $ST$ index draws and $T$ Gaussian rounds yields $\ln \E_P[e^{\lambda L_{\mathrm{tot}}}] \le (\lambda + \lambda^2)\rho$, where
+\[
+  \rho = ST \cdot \frac{1}{2}\left(\frac{8T}{\alpha n}\right)^2 + T \cdot \frac{1}{2}\left(\frac{2}{\sigma_0 n}\right)^2
+  = \frac{32 S T^3}{\alpha^2 n^2} + \frac{2T}{\sigma_0^2 n^2}.
+\]
+Under~\eqref{eq:sample-check} and $\sigma_0 = 8\sqrt{T\ln(2/\delta)}/(\varepsilon n)$, each of the two terms is at most $\varepsilon^2/(32\ln(2/\delta))$, so $\rho \le \varepsilon^2/(16\ln(2/\delta))$. Optimizing exponential Markov at $\lambda = \sqrt{\ln(2/\delta)/\rho}$ gives
+\[
+  \Prb_P\bigl(L_{\mathrm{tot}} > \rho + 2\sqrt{\rho\ln(2/\delta)}\bigr) \le \frac{\delta}{2}.
+\]
+For $0 < \varepsilon \le 1$ and $0 < \delta < 1/2$ (so $\ln(2/\delta) > \ln 4$), we have $\rho + 2\sqrt{\rho\ln(2/\delta)} \le \varepsilon^2/(16\ln 4) + \varepsilon/2 < \varepsilon$. For any event $E$, splitting into $\{L_{\mathrm{tot}} \le \varepsilon\}$ and $\{L_{\mathrm{tot}} > \varepsilon\}$ and integrating the likelihood ratio yields $P(E) \le e^\varepsilon Q(E) + \delta/2$.
+\end{proof}
+
+\begin{remark}[Why the completion-rule qualification matters]
+\label{rem:completion-qual}
+Theorem~\ref{thm:boosted-failure} applies to the norm-bounded completion rules (Rules~1--3) and \emph{does not} cover every approximate SDP solver permitted by Paper~1. Two concrete observations show why Rule~3 is indispensable:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item With noiseless labels on $n$ identical rows, solving the sampled XOR equations over $\mathbb{F}_2$ by Gaussian elimination yields a true sign row $x' \in \{\pm 1\}^d$ whose parity vector is an exact $K$-minimizer attaining zero loss on $F_t$ (and zero error on all of $\cQ$ once the sampled scopes span $[d]$).
+  \item Even \emph{strictly interior full-rank} feasible completions avoid the noiseless identical-row failure. For any identical-row database with parity vector $\mu \in \{\pm 1\}^{\cQ}$, mixing its rank-$1$ moment matrix with the identity matrix gives the strictly interior full-rank feasible point $y = (1-\theta)\mu \in K$ (e.g., $y = (1-\theta)\mathbf{1}$ on all-positive rows). For small $\theta > 0$, this point satisfies $f_t(y) \le \theta^2 \sum_{e \in F_t} w_e \le \alpha^2/200$ and achieves maximum parity error $\theta$ across all of $\cQ$, while violating Rule~3 because $\|y\|_2^2 = (1-\theta)^2 q$. For example, if only a single triple is sampled with value $+1$, both $(1-\theta)\mathbf{1}$ and the sparse extension fit essentially perfectly while making radically different predictions on all other coordinates.
+\end{enumerate}
+In particular, Paper~1's Turing-machine solver---the rational ellipsoid method with $LDL^\top$ separation and radial shrinkage toward the origin---is \emph{not} proven to satisfy Rule~3: its guarantee is exact feasibility and additive $\alpha^2/200$ suboptimality, with no bound on $\|y\|_2^2$. Furthermore, Paper~1's prescribed sample size $S$ lies above our obstructed regime $m/4$; Theorem~\ref{thm:boosted-failure} obstructs attempts to shrink $S$ below $m/4$ under minimum-norm or ridge-regularized completions.
+\end{remark}
+
+\section{Barrier II: Weighted Projection and Conditional Batch Privacy}
+\label{sec:projection}
+
+By Lemma~\ref{lem:random-support}(b), (c), and~(e), for fixed $k \ge 3$ and $\ell \ge \lceil k/2 \rceil$ and all sufficiently large $d$, there exists a deterministic $(L,2\ell)$-good support $F \subseteq \binom{[d]}{k}$ of $M = m = \Theta_{k,\ell}(d^{k/2}/(\log d)^p)$ distinct $k$-sets.
+
+\paragraph{Exact clipping degeneration and Gaussian width.}
+With uniform weights $w_e = 1/M$ on $F$ (and zero off $F$), for any observation vector $b \in \R^F$, let $z_e = \clip_{[-1,1]}(b_e)$. The scalar clipping inequality
+\begin{equation}
+  (y_e - b_e)^2 \ge (z_e - b_e)^2 + (y_e - z_e)^2 \qquad \forall\, y_e \in [-1,1]
+  \label{eq:clip-ineq}
+\end{equation}
+holds strictly whenever $y_e \ne z_e$. Since Lemma~\ref{lem:det-sparse} guarantees that $z$ extends to $K$, \emph{every} exact degree-$2\ell$ SoS projection onto $K$ agrees identically with $z$ on $F$---degenerating to coordinatewise clipping on $M$ coordinates. In particular, the normalized Gaussian width of $K$ restricted to $F$ is exactly
+\[
+  \E\sup_{y \in K} \frac{1}{\sqrt{M}} \sum_{e \in F} g_e y_e
+  = \frac{1}{\sqrt{M}} \sum_{e \in F} \E|g_e|
+  = \sqrt{\frac{2M}{\pi}},
+\]
+where $g_e \sim \mathcal{N}(0,1)$ are i.i.d. We now establish three stronger estimator-level and privacy-level consequences.
+
+\subsection{Even Privacy After Clipping Can Be Expensive}
+
+\begin{theorem}[Post-clipping DP lower bound]
+\label{thm:post-clip}
+Let $F \subseteq \binom{[d]}{k}$ be any set of $M = |F|$ distinct $k$-sets. Suppose a mechanism produces an $(\varepsilon,\delta)$-DP release ($0 < \varepsilon \le 1$, $0 \le \delta \le 1/8$) from which one can recover observed parity answers $(\hat{y}_e)_{e \in F}$ that are mutually independent conditional on each fixed database $D$ (as occurs under independent perturbations followed by exact weighted projection on an $(L,2\ell)$-good support $F$). No privacy of intermediate transcripts is assumed. If the mechanism guarantees simultaneous $k$-way pattern error at most $a/2^k$ (or simultaneous parity error at most $a$), where $0 < a \le 1/4$, with probability at least $3/4$ on every database of size $n$, then
+\begin{equation}
+  2an + 2 \ge \frac{\sqrt{M/2}}{8\sqrt{\varepsilon^2 + \delta}}.
+  \label{eq:post-clip-dp}
+\end{equation}
+In particular, when $\delta \le \varepsilon^2$ and $M$ is large, $n = \Omega\bigl(\sqrt{M}/(a\varepsilon)\bigr) = \tOm_{k,\ell}\bigl(d^{k/4}/(a\varepsilon)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Under a uniformly random row $x \sim \mathrm{Unif}(\{\pm 1\}^d)$, each nonempty parity $\chi_e(x)$ takes the value $-1$ with probability $1/2$, so $\E|\{e \in F : \chi_e(x) = -1\}| = M/2$. Fix a row $x^* \in \{\pm 1\}^d$ for which $J := \{e \in F : \chi_e(x^*) = -1\}$ satisfies $|J| \ge M/2$.
+
+For $c \in \{0, 1, \dots, n\}$, let $D_c$ be the database containing $c$ copies of $x^*$ and $n - c$ copies of the all-ones row $\mathbf{1}$. On every $e \in J$, the empirical parity is $\mu_e(D_c) = 1 - 2c/n$, varying from $1$ to $-1$ in steps of $2/n$. Set
+\[
+  c_0 = \left\lfloor \frac{n(1-2a)}{2} \right\rfloor, \qquad
+  c_1 = \left\lceil \frac{n(1+2a)}{2} \right\rceil.
+\]
+Since $0 < a \le 1/4$ and $n \ge 1$, we have $0 \le c_0 \le c_1 \le n$, with $c_1 - c_0 \le 2an + 2$. At $D_{c_0}$, every $e \in J$ has $\mu_e(D_{c_0}) \ge 2a > a$, whereas at $D_{c_1}$, every $e \in J$ has $\mu_e(D_{c_1}) \le -2a < -a$. By Fourier conversion~\eqref{eq:fourier}, simultaneous pattern error $\le a/2^k$ implies simultaneous parity error $\le a$. Fix the sign convention $s(u) = \ind\{u \ge 0\}$. Then under $D_{c_0}$, $\Prb(s(\hat{y}_e) = 1) \ge 3/4$ for all $e \in J$, while under $D_{c_1}$, $\Prb(s(\hat{y}_e) = 1) \le 1/4$ for all $e \in J$. Letting $p(c) \in [0,1]^J$ denote the vector of probabilities $p_e(c) = \Prb_{D_c}(s(\hat{y}_e) = 1)$, we obtain
+\begin{equation}
+  \|p(c_0) - p(c_1)\|_2 \ge \frac{1}{2}\sqrt{|J|} \ge \frac{\sqrt{M/2}}{2}.
+  \label{eq:endpoint-dist}
+\end{equation}
+
+Now consider any two neighboring databases $D_c, D_{c+1}$, and let $P = \bigotimes_{e \in J} P_e$ and $Q = \bigotimes_{e \in J} Q_e$ denote the induced product distributions of $(s(\hat{y}_e))_{e \in J} \in \{0,1\}^J$. By postprocessing (Section~\ref{sec:prelim}), $(P, Q)$ is $(\varepsilon,\delta)$-DP. Write the squared Hellinger distance $H^2 = \sum_\omega (\sqrt{P(\omega)} - \sqrt{Q(\omega)})^2$ and affinity $A = \sum_\omega \sqrt{P(\omega)Q(\omega)} = 1 - H^2/2$, and similarly $H_e^2, A_e$ for each coordinate $e \in J$.
+
+On the region $\Omega_+ = \{\omega : P(\omega) \ge Q(\omega)\}$, we have
+\[
+  \sqrt{P} - \sqrt{Q}
+  \le \sqrt{(P - e^\varepsilon Q)_+} + (e^{\varepsilon/2} - 1)\sqrt{Q},
+\]
+because $\sqrt{u+v} \le \sqrt{u} + \sqrt{v}$ applied to $P \le (P - e^\varepsilon Q)_+ + e^\varepsilon Q$. Squaring via $(u+v)^2 \le 2u^2 + 2v^2$ gives
+\[
+  \sum_{\Omega_+} (\sqrt{P} - \sqrt{Q})^2
+  \le 2\sum_{\Omega_+} (P - e^\varepsilon Q)_+ + 2(e^{\varepsilon/2}-1)^2 \sum_{\Omega_+} Q.
+\]
+Applying $(\varepsilon,\delta)$-DP to the event $E_+ = \{\omega \in \Omega_+ : P(\omega) > e^\varepsilon Q(\omega)\}$ bounds $\sum_{\Omega_+}(P - e^\varepsilon Q)_+ = P(E_+) - e^\varepsilon Q(E_+) \le \delta$. Repeating symmetrically on $\Omega_- = \{Q > P\}$ (where $\sum_{\Omega_+} Q + \sum_{\Omega_-} P \le \sum \min(P,Q) \le 1$) and using $e^{\varepsilon/2} - 1 \le \varepsilon$ for $\varepsilon \in (0,1]$ yields
+\[
+  H^2 \le 4\delta + 2(e^{\varepsilon/2} - 1)^2 \le 4\delta + 2\varepsilon^2.
+\]
+Next, we lower-bound $A \ge \sum_\omega \min(P(\omega), Q(\omega)) = 1 - \TV(P,Q)$. Applying $(\varepsilon,\delta)$-DP to $E = \{P > Q\}$ gives $P(E) \le e^\varepsilon Q(E) + \delta$, and reversing roles on $E^c$ gives $Q(E^c) \le e^\varepsilon P(E^c) + \delta$, i.e., $1 - Q(E) \le e^\varepsilon(1 - P(E)) + \delta$. Adding these two inequalities gives
+\[
+  (e^\varepsilon + 1)\bigl(P(E) - Q(E)\bigr) \le e^\varepsilon - 1 + 2\delta,
+\]
+so for $\varepsilon \le 1$ and $\delta \le 1/8$,
+\[
+  \TV(P,Q) \le \frac{e^\varepsilon - 1 + 2\delta}{e^\varepsilon + 1} \le \frac{e - 1 + 1/4}{e + 1} < \frac{3}{4},
+  \qquad\text{and hence } A > \frac{1}{4}.
+\]
+By conditional independence across $J$, $A = \prod_{e \in J} A_e$. Using $1 - x \le -\ln x$ and $-\ln x \le (1-x)/x$ for $x \in (0,1]$,
+\[
+  \sum_{e \in J} H_e^2 = 2\sum_{e \in J} (1 - A_e)
+  \le -2\ln A \le \frac{2(1 - A)}{A} = \frac{H^2}{A} \le 4H^2.
+\]
+For each coordinate $e \in J$, Cauchy--Schwarz and $(u+v)^2 \le 2(u^2+v^2)$ give
+\begin{align*}
+  |p_e(c) - p_e(c+1)|
+  &= \frac{1}{2}\sum_{b \in \{0,1\}} \bigl|\sqrt{P_e(b)} - \sqrt{Q_e(b)}\bigr|\bigl(\sqrt{P_e(b)} + \sqrt{Q_e(b)}\bigr) \\
+  &\le \frac{1}{2}\,H_e \sqrt{\sum_{b \in \{0,1\}} 2\bigl(P_e(b) + Q_e(b)\bigr)}
+  = H_e.
+\end{align*}
+Consequently,
+\[
+  \|p(c) - p(c+1)\|_2 \le \sqrt{\sum_{e \in J} H_e^2} \le 2H \le 2\sqrt{4\delta + 2\varepsilon^2} \le 4\sqrt{\varepsilon^2 + \delta}.
+\]
+Summing along the $c_1 - c_0 \le 2an + 2$ neighboring steps via the triangle inequality and comparing with~\eqref{eq:endpoint-dist} proves~\eqref{eq:post-clip-dp}.
+\end{proof}
+
+\subsection{Removing the Numerical Sample Check Under Conditional Batch Privacy}
+\label{sec:batch-dp}
+
+There is a second way to translate Theorem~\ref{thm:boosted-failure} into an $\tOm(d^{k/4}/(\alpha\varepsilon))$ sample bound without assuming Paper~1's public sample check~\eqref{eq:sample-check}: impose a \emph{compositional} privacy requirement on the round-$2$ index sampler itself.
+
+\begin{theorem}[Round-$2$ conditional batch privacy]
+\label{thm:batch-dp}
+Suppose $q > 9$ (in particular, this holds for all $d \ge 4$ and $k \ge 3$), $0 < \alpha \le 1/16$, $\varepsilon \in (0,1]$, and $\delta \in [0, 1/8]$. In the boosted SoS loop at $\eta = 1/2$, require that for every fixed feasible past prediction $y^{(1)} \in K$, the joint batch of $S$ indices drawn in round~$2$ is $(\varepsilon,\delta)$-DP as a kernel of the database $D$. Then
+\begin{equation}
+  \frac{\alpha n}{2} + 1 \ge \frac{(2/9)(1 - e^{-1/2})\sqrt{S}}{4\sqrt{\varepsilon^2 + \delta}}.
+  \label{eq:batch-dp}
+\end{equation}
+Consequently, for $T \ge 2$, $\delta \le 1/8$, and sufficiently large $d$ (so $m \ge 4$, $\binom{d}{k} > q/8$, and $q > 9$), combining~\eqref{eq:batch-dp} with Theorem~\ref{thm:boosted-failure} ($S > m/4$) forces $n = \tOm_{k,\ell}(d^{k/4}/(\alpha\varepsilon))$ whenever $\delta \le \varepsilon^2$, independent of any numerical calibration check.
+\end{theorem}
+
+\begin{proof}
+Under a uniformly random row $x \sim \mathrm{Unif}(\{\pm 1\}^d)$, the indicators $I_U = \ind\{\chi_U(x) = -1\}$ for $U \in \cQ$ have mean $1/2$ and are pairwise independent by orthogonality of distinct nonconstant parities ($\E[\chi_U(x)\chi_V(x)] = \E[\chi_{U \oplus V}(x)] = 0$ for $U \ne V$). Thus the fraction $\bar{I} = q^{-1}\sum_{U \in \cQ} I_U$ has mean $1/2$ and variance $1/(4q)$. By Chebyshev's inequality,
+\[
+  \Prb\bigl(|\bar{I} - 1/2| > 1/6\bigr) \le \frac{1/(4q)}{(1/6)^2} = \frac{9}{q} < 1 \qquad (q > 9).
+\]
+Fix a row $x^*$ for which $J = \{U \in \cQ : \chi_U(x^*) = -1\}$ has fraction $u = |J|/q \in [1/3, 2/3]$.
+
+If $n \ge 2$, set $j_0 = \lfloor n/2 \rfloor$ and $j_1 = j_0 - \lceil \alpha n/2 \rceil$; since $\alpha \le 1/16$, $j_1 \ge 0$. If $n = 1$, set $j_0 = 1$ and $j_1 = 0$. Let $D_j$ consist of $j$ copies of $x^*$ and $n - j$ copies of $\mathbf{1}$. Fix the round-$1$ prediction at $y^{(1)} = \mu(D_{j_0}) \in K$. On $D_{j_0}$, every coordinate has zero error and ramp loss $0$, so each round-$2$ draw falls in $J$ with probability $p_0 = u$. On $D_{j_1}$, every $U \notin J$ still has $\mu_U(D_{j_1}) = 1 = y_U^{(1)}$ (ramp loss $0$), while every $U \in J$ has $|\mu_U(D_{j_1}) - y_U^{(1)}| = 2(j_0 - j_1)/n \ge \alpha$ (ramp loss $1$). Hence each round-$2$ draw falls in $J$ with probability
+\[
+  p_1 = \frac{e^{1/2} u}{1 - u + e^{1/2} u}.
+\]
+Because $u \in [1/3, 2/3]$,
+\[
+  p_1 - p_0 = \frac{u(1-u)(e^{1/2}-1)}{1 - u + e^{1/2}u}
+  \ge \frac{(2/9)(e^{1/2}-1)}{e^{1/2}} = \frac{2}{9}\bigl(1 - e^{-1/2}\bigr).
+\]
+Map the $S$ sampled indices in round~$2$ to their $S$ membership bits $(\ind\{U_{2,r} \in J\})_{r=1}^S \in \{0,1\}^S$. Conditional on each fixed database, these $S$ bits are i.i.d.\ Bernoulli, so the Hellinger-DP one-step Euclidean bound from the proof of Theorem~\ref{thm:post-clip} applies verbatim: in each neighboring step the $S$-dimensional probability vector moves by at most $4\sqrt{\varepsilon^2+\delta}$ in $\ell_2$-norm, while between $D_{j_0}$ and $D_{j_1}$ it moves by $(p_1 - p_0)\sqrt{S}$ over $j_0 - j_1 \le \alpha n/2 + 1$ steps. This proves~\eqref{eq:batch-dp}.
+\end{proof}
+
+\begin{remark}[Reachability of the conditioning history]
+When $n\alpha \ge 4$, the proof of Theorem~\ref{thm:batch-dp} works even for a history with $\|y^{(1)}\|_\infty \le \alpha/8$: on $J$, $D_{j_0}$ has $0 \le \mu_U \le 1/n \le \alpha/4$ and $D_{j_1}$ has $\mu_U \ge \alpha$, so $|y_U^{(1)} - \mu_U|$ is at most $3\alpha/8 < \alpha/2$ (loss $0$) at $D_{j_0}$ and at least $7\alpha/8 > 3\alpha/4$ (loss $1$) at $D_{j_1}$; off $J$, $\mu_U = 1$ gives loss $1$ at both endpoints. Thus the draw probability of $J$ moves from $u/(u + e^{1/2}(1-u))$ to $u$, with the exact same lower bound $(2/9)(1 - e^{-1/2})$. Such small-norm histories have strictly positive probability under exact minimum-norm fitting with continuous nondegenerate Gaussian noise: the first batch can repeat a single index $U_0$ with noisy mean $z$ arbitrarily close to $0$, and the vector with only coordinate $U_0$ equal to $z$ is feasible in $K$ (realized by the true row distribution with density $1 + z\chi_{U_0}$ relative to uniform), so the minimum-norm fit selects it. Nevertheless, we emphasize that \textbf{privacy of the final release alone does not imply conditional privacy on a rare history}; Theorem~\ref{thm:batch-dp} is a compositional-privacy assumption.
+\end{remark}
+
+\subsection{Approximate Optimization Under Strictly Positive Weights}
+
+Finally, we show that the weighted-projection obstruction is not an artifact of exact optimization or zero weights off $F$: it persists for additive approximate minimizers and strictly positive weights on all of $\cQ$.
+
+\begin{theorem}[Approximate weighted projection with strictly positive weights]
+\label{thm:approx-proj}
+Let $F \subseteq \binom{[d]}{k}$ be an $(L,2\ell)$-good support of size $M = |F| < q$. Define strictly positive weights $w_U > 0$ on $\cQ$ assigning total mass $1-\gamma$ uniformly to $F$ ($w_U = (1-\gamma)/M$ for $U \in F$) and mass $\gamma$ uniformly to $\cQ \setminus F$ ($w_U = \gamma/(q - M)$ for $U \notin F$), where
+\[
+  0 < \gamma \le \frac{10^{-8}}{q(1 + \sigma^2)}.
+\]
+Given noise parameter $\sigma > 0$ satisfying $\sigma\sqrt{M} \ge 2$, observe $b_U = \mu_U + (\sigma/\sqrt{w_U})\,g_U$ with i.i.d.\ $g_U \sim \mathcal{N}(0,1)$ for $U \in \cQ$. On the all-ones database $D = (\mathbf{1},\dots,\mathbf{1})$, whenever $M \ge 424$, with probability at least $0.9$ \emph{every} feasible $y \in K$ satisfying
+\[
+  \sum_{U \in \cQ} w_U (y_U - b_U)^2 \le \inf_{y' \in K} \sum_{U \in \cQ} w_U (y'_U - b_U)^2 + \frac{1}{100}
+\]
+incurs weighted squared parity error
+\[
+  \sum_{U \in \cQ} w_U (y_U - 1)^2 \ge \frac{1}{32}.
+\]
+In particular, at Paper~1's Gaussian scale $\sigma = \sigma_0 = 8\sqrt{T\ln(2/\delta)}/(\varepsilon n)$, the condition $\sigma\sqrt{M} \ge 2$ holds whenever $n \le 4\sqrt{M T \ln(2/\delta)}/\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+Set $z_U = \clip_{[-1,1]}(b_U)$ for $U \in F$. On $D = (\mathbf{1},\dots,\mathbf{1})$, we have $\mu_U = 1$ for all $U$, so for $U \in F$, $b_U = 1 + \sigma\sqrt{M/(1-\gamma)}\,g_U$. Since $\sigma\sqrt{M/(1-\gamma)} \ge \sigma\sqrt{M} \ge 2$,
+\[
+  \Prb(z_U \le 0) = \Prb(b_U \le 0) \ge \Phi(-1/2) \ge \frac{1}{2} - \frac{1}{2\sqrt{2\pi}} > 0.3,
+\]
+where $\Phi$ is the standard normal CDF. Let $N_- = |\{U \in F : z_U \le 0\}|$. Then $\E[N_-] > 0.3 M$ and $\Var(N_-) \le M/4$, so Chebyshev's inequality gives
+\[
+  \Prb\bigl(N_- < M/5\bigr) \le \frac{M/4}{(0.1 M)^2} = \frac{25}{M}.
+\]
+
+By Lemma~\ref{lem:det-sparse}, $z$ admits a sparse extension $y^* \in K$ with $y^*_U = z_U$ for $U \in F$. For any $y \in K$, expanding $(y_U - b_U)^2 - (y^*_U - b_U)^2$ off $F$ and using $|y_U - 1| \le 2$, $|y^*_U - 1| \le 2$, $|y_U - y^*_U| \le 2$ gives
+\[
+  \Bigl|\sum_{U \notin F} w_U(y_U - b_U)^2 - \sum_{U \notin F} w_U(y^*_U - b_U)^2\Bigr|
+  \le \sum_{U \notin F} w_U \cdot 4 + 4\sigma \sum_{U \notin F} \sqrt{w_U}\,|g_U|
+  =: \Delta_{\mathrm{off}}.
+\]
+Note that $\Delta_{\mathrm{off}}$ is independent of $y$. By Cauchy--Schwarz, $\sum_{U \notin F} \sqrt{w_U} \le \sqrt{(q - M)\gamma} \le \sqrt{q\gamma}$, so
+\[
+  \E[\Delta_{\mathrm{off}}] \le 4\gamma + 4\sigma\sqrt{q\gamma}
+  \le 4\cdot 10^{-8} + 4\cdot 10^{-4} < 0.00041,
+\]
+since $\gamma \le 10^{-8}/(q(1+\sigma^2))$ implies $\gamma \le 10^{-8}$ and $\sigma^2 q \gamma \le 10^{-8}$. By Markov's inequality, $\Prb(\Delta_{\mathrm{off}} > 0.01) \le 0.041$.
+
+Now work on the event $\{N_- \ge M/5\} \cap \{\Delta_{\mathrm{off}} \le 0.01\}$, which has probability at least $1 - 25/M - 0.041 \ge 0.9$ whenever $M \ge 424$. For any additive $0.01$-approximate minimizer $y \in K$, comparing its objective to $y^*$ and applying the scalar clipping inequality~\eqref{eq:clip-ineq} on $F$ gives
+\[
+  \sum_{U \in F} w_U (y_U - z_U)^2
+  \le \sum_{U \in F} w_U\bigl[(y_U - b_U)^2 - (z_U - b_U)^2\bigr]
+  \le \frac{1}{100} + \Delta_{\mathrm{off}} \le 0.02.
+\]
+On the other hand, since $z_U \le 0$ for at least $M/5$ coordinates in $F$, the weighted $\ell_2$-norm of $z - \mathbf{1}$ on $F$ satisfies
+\[
+  \|z - \mathbf{1}\|_{F,w} := \left(\sum_{U \in F} w_U (z_U - 1)^2\right)^{1/2}
+  \ge \sqrt{\frac{1-\gamma}{M} \cdot \frac{M}{5}} = \sqrt{\frac{1-\gamma}{5}}.
+\]
+By the reverse triangle inequality in the weighted $\ell_2$-norm on $F$,
+\[
+  \|y - \mathbf{1}\|_{F,w} \ge \|z - \mathbf{1}\|_{F,w} - \|y - z\|_{F,w}
+  \ge \sqrt{\frac{1 - 10^{-8}}{5}} - \sqrt{0.02} > 0.305 > \frac{1}{\sqrt{32}} \approx 0.1768.
+\]
+Squaring gives $\sum_{U \in \cQ} w_U (y_U - 1)^2 \ge \|y - \mathbf{1}\|_{F,w}^2 \ge 1/32$.
+\end{proof}
+
+\begin{remark}[Scope of adversarial weights]
+Theorem~\ref{thm:approx-proj} deliberately places near-unit weight on a single good support $F$ and negligible weight $\gamma$ on $\cQ \setminus F$. It establishes an estimator lower bound for any learner required to handle \emph{every} positive weight vector on $\cQ$, directly sharpening Gaussian-width diagnostics, but it does not prove that an actual boosting run visits such concentrated weights.
+\end{remark}
+
+\section{Barrier III: Adaptive Noisy Parity Statistical-Query Access}
+\label{sec:sq}
+
+We now turn to a barrier that is completely independent of Sum-of-Squares relaxations and computational complexity: an information-theoretic lower bound for adaptive noisy queries to individual parity sums.
+
+\subsection{Access Model, Main Theorem, and Regime Discussion}
+
+Fix a collection $\cH \subseteq 2^{[d]} \setminus \{\varnothing\}$ of $N = |\cH|$ distinct nonempty parities (for instance, $\cH = \binom{[d]}{k}$ with $N = \binom{d}{k}$). An \emph{adaptive noisy parity-sum analyst} interacts with a database $D = (x_1,\dots,x_n) \in (\{\pm 1\}^d)^n$ for a fixed finite maximum number of rounds $T_{\max}$. In each round $t = 1,\dots,T_{\max}$, based \emph{solely} on the previous observations $(Y_1,\dots,Y_{t-1})$ and independent internal randomness, the analyst selects a subset $U_t \subseteq [d]$ (of \emph{unbounded arity}) and a real coefficient $a_t \in \R$, and observes
+\begin{equation}
+  Y_t = a_t \sum_{i=1}^n \chi_{U_t}(x_i) + G_t, \qquad G_t \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,1).
+  \label{eq:sq-channel}
+\end{equation}
+We impose a \emph{pathwise squared precision budget}
+\begin{equation}
+  \sum_{t=1}^{T_{\max}} a_t^2 \le B
+  \label{eq:budget}
+\end{equation}
+on every sample path (early stopping is modeled by padding with $a_t = 0$). Both the query-selection strategy and the final postprocessing mapping the transcript to an output may be computationally unbounded. By conditioning on the analyst's internal coins first and averaging the final TV bound, we may assume without loss of generality that the analyst is deterministic.
+
+\begin{remark}[Handling of $U_t = \varnothing$ and general row functions]
+\label{rem:empty-and-row}
+Allowing the empty subset $U_t = \varnothing$ (where $\chi_\varnothing \equiv 1$) is completely harmless: its response $a_t n + G_t$ is data-independent and can be simulated publicly at zero budget cost, and even if retained in the transcript the reference-experiment proof of Theorem~\ref{thm:sq-tv} holds verbatim (since $1 + \chi_\varnothing(x)\xi_t = 1 + \xi_t$ preserves both the martingale property and the Walsh-envelope mass bound).
+
+Furthermore, the model~\eqref{eq:sq-channel}--\eqref{eq:budget} captures observations of arbitrary row functions $f(x) = \sum_U c_U \chi_U(x)$ at budget cost $L_1(f)^2 = \bigl(\sum_{U \ne \varnothing} |c_U|\bigr)^2$ per unit-variance observation of $\sum_{i=1}^n f(x_i)$: the constant term $c_\varnothing n$ is added publicly, a zero function costs $0$, and for $L_1(f) > 0$ one queries each nonzero $U \ne \varnothing$ with $a_U = \sqrt{|c_U|\, L_1(f)}$ and takes the linear combination $\sum_{U \ne \varnothing} (c_U / a_U) Y_U$, which has mean $\sum_{i=1}^n \sum_{U \ne \varnothing} c_U \chi_U(x_i)$, noise variance $\sum_{U \ne \varnothing} c_U^2 / a_U^2 = 1$, and total squared precision $\sum_{U \ne \varnothing} a_U^2 = L_1(f)^2$.
+\end{remark}
+
+For each target $h \in \cH$ and sign $s \in \{\pm 1\}$, let $P_{h,s}$ be the uniform distribution on $\{x \in \{\pm 1\}^d : \chi_h(x) = s\}$, which has density $1 + s\chi_h(x)$ with respect to the uniform distribution $P_0$ on $\{\pm 1\}^d$. Write $\sT_{h,s}$ for the law of the full transcript $(Y_1,\dots,Y_{T_{\max}})$ when $x_1,\dots,x_n \stackrel{\text{i.i.d.}}{\sim} P_{h,s}$, and $\sT_0$ when $x_1,\dots,x_n \stackrel{\text{i.i.d.}}{\sim} P_0$.
+
+\begin{theorem}[Adaptive noisy parity-sum SQ lower bound]
+\label{thm:sq-tv}
+Put $b = B(1+B)$. For every deterministic (hence every randomized) adaptive parity-sum analyst satisfying~\eqref{eq:budget}, every $s \in \{\pm 1\}$, every $A > 0$, and every $u \in (0,1)$,
+\begin{equation}
+  \frac{1}{N}\sum_{h \in \cH} \TV(\sT_{h,s}, \sT_0)
+  \le u + n\left[
+    \sqrt{\frac{2(e^{2Ab}-1)}{uN}}
+    + \sqrt{216\,b\,\exp(b + 2Ab - A/18)}
+  \right].
+  \label{eq:sq-tv}
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Sample complexity and accuracy padding]
+\label{cor:sq-sample}
+Let $N \ge 2$ and fix any constant $C > 0$. Suppose $0 < b = B(1+B) \le C/\ln N$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt,topsep=3pt]
+  \item Any adaptive parity-sum analyst (with arbitrary postprocessing) that estimates every parity $\mu_h$ ($h \in \cH$) to simultaneous error strictly below $1$ with probability at least $3/4$ on every database of size $n$ must satisfy
+  \[
+    n = \Omega_C\!\left(\sqrt{\frac{N}{b \ln N}}\right).
+  \]
+  \item More generally, for any simultaneous parity error tolerance $a \in (0,1)$ (or simultaneous $k$-way pattern error tolerance $\alpha$ with $a = 2^k \alpha < 1$ when $\cH = \binom{[d]}{k}$), success probability at least $3/4$ on every database of size $n$ requires
+  \begin{equation}
+    an + 1 = \Omega_C\!\left(\sqrt{\frac{N}{b \ln N}}\right).
+    \label{eq:sq-acc}
+  \end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) On any database drawn from $P_{h,+}^{\otimes n}$, every row satisfies $\chi_h(x_i) = +1$, so $\mu_h = +1$ deterministically; similarly $\mu_h = -1$ deterministically under $P_{h,-}^{\otimes n}$. Achieving parity error strictly below $1$ with probability at least $3/4$ on every database allows distinguishing $\sT_{h,+}$ from $\sT_{h,-}$ with advantage at least $1/2$, so $\TV(\sT_{h,+}, \sT_{h,-}) \ge 1/2$ for every $h \in \cH$. By the triangle inequality,
+\[
+  \frac{1}{2} \le \frac{1}{N}\sum_{h \in \cH} \TV(\sT_{h,+}, \sT_0)
+  + \frac{1}{N}\sum_{h \in \cH} \TV(\sT_{h,-}, \sT_0).
+\]
+Apply Theorem~\ref{thm:sq-tv} with $A = 72 \ln N$ and $u = 1/16$ to both sums. Using $2Ab \le 144C$, $e^{2Ab} - 1 \le 2Ab\, e^{2Ab} = O_C(b \ln N)$, $b \le C/\ln 2$, and $e^{-A/18} = N^{-4}$, we obtain
+\[
+  \frac{1}{2} \le \frac{1}{8} + 2n \left[ O_C\!\left(\sqrt{\frac{b \ln N}{N}}\right) + O_C\!\left(\sqrt{\frac{b}{N^4}}\right) \right]
+  = \frac{1}{8} + n \cdot O_C\!\left(\sqrt{\frac{b \ln N}{N}}\right),
+\]
+which rearranges to $n = \Omega_C\bigl(\sqrt{N/(b \ln N)}\bigr)$. (When $b = 0$, the transcript is independent of the database and the task is impossible.)
+
+(b) Given $a \in (0,1)$, set $r = \lfloor an \rfloor + 1$. Since $0 < a < 1$ and $n \ge 1$, we have $\lfloor an \rfloor \le n - 1$, so $1 \le r \le n$. To test an $r$-row database $D' = (x_1,\dots,x_r)$, pad it with $n - r$ known copies of the all-ones row $\mathbf{1}$ to form an $n$-row database $D$. Whenever the original analyst queries $(U_t, a_t)$, submit $(U_t, a_t)$ to the $r$-row oracle and add the known deterministic offset $a_t (n - r)$ to the response before feeding it back to the analyst. This simulates the exact $n$-row transcript at identical precision cost $\le B$. Subtracting $(n - r)/n$ from the analyst's parity estimate $\hat{\mu}_h$ shifts the true empirical parity on $P_{h,\pm}^{\otimes r}$ to $\pm r/n$, which are separated by $2r/n > 2a$ and hence distinguishable whenever simultaneous parity error is at most $a$. Applying part~(a) to the simulated $r$-row analyst gives $an + 1 \ge r = \Omega_C\bigl(\sqrt{N/(b \ln N)}\bigr)$ without needing any concentration assumption on empirical means, even as $a \to 0$.
+\end{proof}
+
+\begin{remark}[Regime cliff at $b = 1/36$]
+\label{rem:cliff}
+In the second term of~\eqref{eq:sq-tv}, the exponent is $b + A(2b - 1/18)$, which is nonnegative for every $A > 0$ once $b \ge 1/36$. Thus~\eqref{eq:sq-tv} becomes completely vacuous at and above $b = 1/36$. Even for a fixed constant $0 < b < 1/36$, balancing the two terms near $A = 18 \ln N$ yields only $n = \Omega(N^{1/2 - 18b})$, suffering a polynomial exponent loss $N^{18b}$ as $b \uparrow 1/36$ (and becoming trivial at moderate finite $N$ well before $1/36$). Preserving the full $\tOm(\sqrt{N/b})$ scaling requires $b \le C/\ln N$. Under the Gaussian privacy calibration below (Proposition~\ref{prop:sq-dp}), this naturally covers standard DP with negligible $\delta \le d^{-\Omega(k)}$ (where $B = \varepsilon^2/(32\ln(1/\delta)) = O(\varepsilon^2/\ln N)$), but does \emph{not} cover constant $\delta$ at $\varepsilon = \Theta(1)$---in contrast to the nonadaptive arbitrary-feature bound of Theorem~\ref{thm:nonadaptive}, which holds for every constant $B_0 = O(1)$.
+\end{remark}
+
+\begin{remark}[Relation to classical statistical-query lower bounds]
+\label{rem:classical-sq}
+Statistical-query hardness of learning parities originates with Kearns~\cite{Kearns1998}; Kasiviswanathan, Lee, Nissim, Raskhodnikova, and Smith~\cite{KLNRS2011} established the equivalence between statistical queries and local differential privacy; and Feldman, Grigorescu, Reyzin, Vempala, and Xiao~\cite{FGRVX2017} developed statistical-query dimension lower bounds for general adaptive statistical algorithms. Those classical frameworks model queries through adversarial tolerance around a population expectation. In contrast, Theorem~\ref{thm:sq-tv} (and its pure-private extension in Theorem~\ref{thm:pure-dp-sq}) directly analyzes adaptive Gaussian and pure-DP \emph{empirical sum-query channels} on $n$ rows under a pathwise squared precision budget $B$ with unbounded parity arity, explicitly controlling multi-step parity-XOR leakage across adaptive queries via a predictable Walsh envelope.
+\end{remark}
+
+\begin{proposition}[Gaussian privacy calibration for the adaptive channel]
+\label{prop:sq-dp}
+For $0 < \varepsilon \le 1$ and $0 < \delta \le 1/2$, any adaptive parity-sum analyst~\eqref{eq:sq-channel} obeying the pathwise precision budget $B = \varepsilon^2/(32\ln(1/\delta))$ is $(\varepsilon,\delta)$-DP.
+\end{proposition}
+
+\begin{proof}
+Fix neighboring databases $D, D'$. Conditional on any common history $(Y_1,\dots,Y_{t-1})$, the difference $\Delta_t = a_t(\chi_{U_t}(x_i) - \chi_{U_t}(x'_i))$ in conditional means satisfies $|\Delta_t| \le 2|a_t|$, so $\sum_t \Delta_t^2 \le 4B$ pathwise. Under $D$, the log-likelihood ratio of the transcript is $L = \sum_t (\Delta_t G_t + \Delta_t^2/2)$. Iterating conditional Gaussian moment generating functions shows $\E_D[\exp(\lambda \sum_t \Delta_t G_t - \frac{\lambda^2}{2}\sum_t \Delta_t^2)] = 1$ for all $\lambda \in \R$. Since $\sum_t \Delta_t^2 \le 4B$, we have $\E_D[\exp(\lambda(L - 2B))] \le \exp(2\lambda^2 B)$ for $\lambda > 0$. Optimizing exponential Markov at $\lambda = \sqrt{\ln(1/\delta)/(2B)}$ yields
+\[
+  \Prb_D\bigl(L > 2B + \sqrt{8B\ln(1/\delta)}\bigr) \le \delta.
+\]
+For $B = \varepsilon^2/(32\ln(1/\delta))$ with $\varepsilon \le 1$ and $\delta \le 1/2$, $2B + \sqrt{8B\ln(1/\delta)} = \frac{\varepsilon^2}{16\ln(1/\delta)} + \frac{\varepsilon}{2} \le \varepsilon$, proving $(\varepsilon,\delta)$-DP by integrating the likelihood ratio on $\{L \le \varepsilon\}$.
+\end{proof}
+
+Notice that Paper~1's Gaussian responses alone spend $\sum_{t=1}^T 1/(n^2 \sigma_0^2) = \varepsilon^2/(64\ln(2/\delta))$ (since the weights in each round sum to $1$). Paper~1 escapes the $\tOm(d^{k/2})$ barrier of Corollary~\ref{cor:sq-sample} precisely because its exponential-weights index sampler inspects raw-data losses across $\cQ$ to choose which queries to measure---an access mode forbidden by~\eqref{eq:sq-channel}.
+
+\subsection{A Dimension-Free Martingale Excess Inequality}
+
+The key probabilistic tool in proving Theorem~\ref{thm:sq-tv} is a maximal quadratic excess bound that incurs no ambient dimension factor.
+
+\begin{lemma}[Dimension-free martingale excess inequality]
+\label{lem:martingale}
+Let $(M_t)_{t=0}^{T_{\max}}$ be a discrete-time martingale with $M_0 = 0$ adapted to a filtration $(\cF_t)$ over a finite horizon $T_{\max}$. Suppose its increments $\Delta_t = M_t - M_{t-1}$ satisfy $\E[\Delta_t \mid \cF_{t-1}] = 0$ and
+\[
+  \E\bigl[e^{\lambda \Delta_t} \mid \cF_{t-1}\bigr] \le \exp\!\left(\frac{\lambda^2 v_t}{2}\right)
+  \qquad \forall\, \lambda \in \R,
+\]
+for predictable nonnegative random variables $v_t \in \cF_{t-1}$ with $V_t = \sum_{i=1}^t v_i$ and $\E[V_{T_{\max}}] < \infty$. Then for every $A > 0$,
+\begin{equation}
+  \E\max_{0 \le t \le T_{\max}} \bigl(M_t^2 - A V_t\bigr)_+ \le 108\, e^{-A/18}\, \E[V_{T_{\max}}].
+  \label{eq:martingale}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $V = V_{T_{\max}}$ and $M^* = \max_{0 \le t \le T_{\max}} |M_t|$. First observe that $\E[\Delta_t^2 \mid \cF_{t-1}] \le v_t$ (comparing the $\lambda^2$-coefficients in the mgf bound), so $\E[M_{T_{\max}}^2] = \sum_{t=1}^{T_{\max}} \E[\Delta_t^2] \le \E[V] < \infty$. By Doob's maximal $L^2$ inequality---which follows from $u\,\Prb(M^* > u) \le \E[|M_{T_{\max}}|\,\ind\{M^* > u\}]$ via optional stopping at first passage and conditional Jensen, followed by integrating against $2u\,du$ and Cauchy--Schwarz---we have
+\begin{equation}
+  \E[(M^*)^2] \le 4\,\E[M_{T_{\max}}^2] \le 4\,\E[V].
+  \label{eq:doob}
+\end{equation}
+
+Fix any $z > 0$ and define the event
+\[
+  E(z) = \left\{\exists\, t \in [T_{\max}] : |M_t| > 3z \text{ and } V_t \le \frac{9z^2}{A}\right\}.
+\]
+Let $\tau = \inf\{s \ge 1 : |M_s| > z\}$ (with $\inf \varnothing = \infty$). On $E(z)$, let $t$ witness the event; then $\tau \le t$ and $V_\tau \le V_t \le 9z^2/A$. Either:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item $|\Delta_\tau| > z$ (in which case some $s \in [T_{\max}]$ satisfies $|\Delta_s| > z$ and $v_s \le V_s \le 9z^2/A$); or
+  \item $|\Delta_\tau| \le z$, in which case $|M_\tau| \le |M_{\tau-1}| + |\Delta_\tau| \le 2z$, so $|M_t - M_\tau| \ge |M_t| - |M_\tau| > z$ while $V_t - V_\tau \le V_t \le 9z^2/A$.
+\end{enumerate}
+
+For case~(i), by the conditional sub-Gaussian mgf bound and a union bound over signs, $\Prb(|\Delta_s| > z \mid \cF_{s-1}) \le 2 e^{-z^2/(2v_s)}$ when $v_s > 0$ (and $0$ when $v_s = 0$, as $\Delta_s = 0$ a.s.). Summing over $s$, the probability of case~(i) is at most
+\[
+  \sum_{s=1}^{T_{\max}} \E\Bigl[2 e^{-z^2/(2v_s)}\,\ind\{0 < v_s \le 9z^2/A\}\Bigr].
+\]
+For case~(ii), conditional on $\cF_\tau$ on the event $\{\tau < \infty\}$, define the restarted exponential supermartingale $Z_t^{(\pm)} = \exp\bigl(\pm \lambda(M_t - M_\tau) - \frac{\lambda^2}{2}(V_t - V_\tau)\bigr)$ for $t \ge \tau$, with $\lambda = A/(9z) > 0$. By iterated conditioning over the finite horizon, stopping at the first $t > \tau$ where $|M_t - M_\tau| > z$ and $V_t - V_\tau \le 9z^2/A$ yields $\E[Z_{\sigma}^{(\pm)} \mid \cF_\tau] \le 1$. On the crossing event, at least one of $Z_\sigma^{(+)}, Z_\sigma^{(-)}$ is at least $\exp(\lambda z - \frac{\lambda^2}{2}\cdot \frac{9z^2}{A}) = \exp(A/18)$. By Markov's inequality and summing over the two signs, the conditional probability of case~(ii) given $\cF_\tau$ on $\{\tau < \infty\}$ is at most $2 e^{-A/18}$. Multiplying by $\Prb(\tau < \infty) = \Prb(M^* > z)$ bounds the probability of case~(ii) by $2 e^{-A/18}\Prb(M^* > z)$.
+
+Combining both cases and integrating against $18z\,dz$ over $(0, \infty)$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item On each sample path, the set $\{z > 0 : E(z) \text{ holds}\}$ is $\bigcup_{t=1}^{T_{\max}} \bigl[\sqrt{A V_t}/3,\, |M_t|/3\bigr)$ (ignoring empty intervals). Its measure under $18z\,dz$ is at least the maximum measure of a single interval, namely
+  \[
+    \max_{1 \le t \le T_{\max}} \int_{\sqrt{A V_t}/3}^{|M_t|/3} 18z\,dz
+    = \max_{0 \le t \le T_{\max}} \bigl(M_t^2 - A V_t\bigr)_+.
+  \]
+  \item For each summand in case~(i) with $v_s > 0$, changing variables to $w = z^2/(2v_s)$ gives
+  \[
+    \int_{\sqrt{A v_s}/3}^\infty 2 e^{-z^2/(2v_s)}\, 18z\,dz
+    = 36 v_s \int_{A/18}^\infty e^{-w}\,dw = 36 e^{-A/18} v_s.
+  \]
+  Summing over $s$ and taking expectations gives $36 e^{-A/18} \E[V]$.
+  \item For case~(ii), $\int_0^\infty 2 e^{-A/18} \Prb(M^* > z)\, 18z\,dz = 18 e^{-A/18} \E[(M^*)^2] \le 72 e^{-A/18}\E[V]$ by~\eqref{eq:doob}.
+\end{itemize}
+Adding the two integrals yields $(36 + 72) e^{-A/18} \E[V] = 108 e^{-A/18} \E[V]$, establishing~\eqref{eq:martingale}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:sq-tv}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sq-tv}]
+Fix a deterministic analyst and sign $s \in \{\pm 1\}$. We first bound the transcript distance when changing a single row, holding the other $n-1$ rows fixed arbitrarily.
+
+\paragraph{Step 1: One-row reference experiment and Walsh martingale.}
+Fix $n - 1$ rows $x^{(-i)}$ arbitrarily. At each step $t$, subtract their predictable contribution $a_t \sum_{j \ne i} \chi_{U_t}(x_j)$ from $Y_t$, yielding the residual $w_t = a_t \chi_{U_t}(x_i) + G_t$. Introduce a \emph{reference experiment} $\mathbb{Q}$ in which, at each step $t$ independently of the past, the missing row contributes $\pm a_t$ with equal probability $1/2$: that is, conditional on $\cF_{t-1}$, $w_t$ follows the symmetric Gaussian mixture $\frac{1}{2}\mathcal{N}(+a_t, 1) + \frac{1}{2}\mathcal{N}(-a_t, 1)$.
+
+For any fixed candidate row $x \in \{\pm 1\}^d$, the conditional density of $w_t$ under $x_i = x$ relative to the reference mixture $\mathbb{Q}$ is
+\[
+  \frac{\exp\bigl(-\frac{1}{2}(w_t - a_t \chi_{U_t}(x))^2\bigr)}{\frac{1}{2}\exp\bigl(-\frac{1}{2}(w_t - a_t)^2\bigr) + \frac{1}{2}\exp\bigl(-\frac{1}{2}(w_t + a_t)^2\bigr)}
+  = \frac{e^{\chi_{U_t}(x) a_t w_t}}{\cosh(a_t w_t)}
+  = 1 + \chi_{U_t}(x)\,\xi_t,
+\]
+where $\xi_t := \tanh(a_t w_t)$. Note that $\xi_t$ is symmetric under $w_t \mapsto -w_t$ and hence conditionally centered ($\E_{\mathbb{Q}}[\xi_t \mid \cF_{t-1}] = 0$). For every $\lambda \in \R$, symmetry and $|\tanh z| \le |z|$ imply
+\begin{align*}
+  \E_{\mathbb{Q}}\bigl[e^{\lambda \xi_t} \mid \cF_{t-1}\bigr]
+  &= \E_{\mathbb{Q}}\bigl[\cosh(\lambda \xi_t) \mid \cF_{t-1}\bigr]
+   \le \E_{\mathbb{Q}}\bigl[\cosh(\lambda a_t w_t) \mid \cF_{t-1}\bigr] \\
+  &= e^{\lambda^2 a_t^2/2}\cosh(\lambda a_t^2)
+   \le \exp\!\left(\frac{\lambda^2 c_t}{2}\right),
+\end{align*}
+where $c_t := a_t^2(1 + a_t^2)$ and we used $\cosh v \le e^{v^2/2}$ (term-by-term in the power series). Notice that $\sum_{t=1}^{T_{\max}} c_t \le \sum_t a_t^2 + \bigl(\sum_t a_t^2\bigr)^2 \le B + B^2 = b$ on every path.
+
+For a fixed transcript prefix up to time $t$, expand the likelihood ratio $\prod_{i=1}^t (1 + \chi_{U_i}(x)\xi_i)$ in the Walsh basis of $x \in \{\pm 1\}^d$:
+\[
+  \prod_{i=1}^t \bigl(1 + \chi_{U_i}(x)\xi_i\bigr) = \sum_{V \subseteq [d]} H_t(V)\,\chi_V(x).
+\]
+Because $\chi_V(x)\chi_{U_t}(x) = \chi_{V \oplus U_t}(x)$, the coefficient array $H_t \in \R^{2^{[d]}}$ obeys the exact recursion
+\begin{equation}
+  H_0(V) = \ind_{V = \varnothing}, \qquad
+  H_t(V) = H_{t-1}(V) + \xi_t\, H_{t-1}(V \oplus U_t).
+  \label{eq:walsh-rec}
+\end{equation}
+In particular, for every $V \subseteq [d]$, $(H_t(V) - H_0(V))_{t \ge 0}$ is a $\mathbb{Q}$-martingale whose increment $\Delta_t(V) = \xi_t H_{t-1}(V \oplus U_t)$ has conditional sub-Gaussian variance proxy $v_t(V) = c_t H_{t-1}(V \oplus U_t)^2$. Averaging the likelihood ratio over $x \sim P_0$ picks out the constant coefficient $H_{\mathrm{end}}(\varnothing)$, while averaging over $x \sim P_{h,s}$ (density $1 + s\chi_h$) yields $H_{\mathrm{end}}(\varnothing) + s H_{\mathrm{end}}(h)$. Therefore, for the single-row replacement laws $Q_0, Q_{h,s}$ conditional on $x^{(-i)}$,
+\begin{equation}
+  \TV(Q_{h,s}, Q_0) = \frac{1}{2}\,\E_{\mathbb{Q}}\bigl|H_{\mathrm{end}}(h)\bigr|.
+  \label{eq:one-row-tv}
+\end{equation}
+All identities above remain valid if a transcript-based stopping rule pads subsequent steps with $a_t = 0$ (which sets $\xi_t = 0$ and freezes $H_t$).
+
+\paragraph{Step 2: Dimension-free error bound and predictable Walsh envelope.}
+Let $P_t$ denote the permutation operator $(P_t f)(V) = f(V \oplus U_t)$ on $\R^{2^{[d]}}$, and write $H_t^2$ for the entrywise square. Define the nonnegative excess array
+\[
+  R(V) = \max_{0 \le t \le T_{\max}} \left(|H_t(V) - H_0(V)|^2 - A \sum_{i=1}^t c_i (P_i H_{i-1}^2)(V)\right)_+.
+\]
+Applying Lemma~\ref{lem:martingale} to each coordinate $V \subseteq [d]$ and summing over all $V \subseteq [d]$ (noting that $P_i$ preserves $\ell_1$-norm) yields
+\begin{equation}
+  \E_{\mathbb{Q}}\|R\|_1 \le 108 e^{-A/18}\, \E_{\mathbb{Q}}\!\left[\sum_{i=1}^{T_{\max}} c_i \|H_{i-1}\|_2^2\right].
+  \label{eq:R-l1}
+\end{equation}
+To bound the right-hand side without any dimension factor, expand $\|H_t\|_2^2$ using~\eqref{eq:walsh-rec}, conditional centering of $\xi_t$, $\E_{\mathbb{Q}}[\xi_t^2 \mid \cF_{t-1}] \le c_t$, and invariance of $\|\cdot\|_2^2$ under $P_t$:
+\[
+  \E_{\mathbb{Q}}\bigl[\|H_t\|_2^2 \mid \cF_{t-1}\bigr]
+  = \|H_{t-1}\|_2^2 + \E_{\mathbb{Q}}[\xi_t^2 \mid \cF_{t-1}]\,\|P_t H_{t-1}\|_2^2
+  \le (1 + c_t)\|H_{t-1}\|_2^2.
+\]
+Hence $Z_t := \|H_t\|_2^2 / \prod_{i=1}^t (1 + c_i)$ is a nonnegative supermartingale with $Z_0 = 1$. Setting $B_t = b - \sum_{j=1}^t c_j \ge 0$ (predictable, $B_0 = b$, $B_{t-1} - B_t = c_t$), we telescope:
+\[
+  \E_{\mathbb{Q}}\!\left[\sum_{i=1}^{T_{\max}} c_i Z_{i-1}\right]
+  = \E_{\mathbb{Q}}\!\left[\sum_{i=1}^{T_{\max}} (B_{i-1} - B_i) Z_{i-1}\right]
+  \le B_0 Z_0 - \E_{\mathbb{Q}}[B_{T_{\max}} Z_{T_{\max}}] \le b,
+\]
+since $\E_{\mathbb{Q}}[B_i(Z_{i-1} - Z_i)] = \E_{\mathbb{Q}}[B_i\,\E_{\mathbb{Q}}[Z_{i-1} - Z_i \mid \cF_{i-1}]] \ge 0$. Because $\prod_{j=1}^{i-1} (1 + c_j) \le e^{\sum_j c_j} \le e^b$, it follows that $\E_{\mathbb{Q}}\bigl[\sum_i c_i \|H_{i-1}\|_2^2\bigr] \le b e^b$, and~\eqref{eq:R-l1} becomes
+\begin{equation}
+  \E_{\mathbb{Q}}\|R\|_1 \le 108 e^{-A/18}\, b e^b.
+  \label{eq:R-bound}
+\end{equation}
+
+Now define the \emph{predictable Walsh envelope} $D_t \in \R_{\ge 0}^{2^{[d]}}$ and error array $E_t \in \R_{\ge 0}^{2^{[d]}}$ by
+\[
+  D_0 = 2\ind_{\{\varnothing\}}, \qquad D_t = (I + 2A c_t P_t) D_{t-1},
+\]
+\[
+  E_0 = 2R, \qquad E_t = (I + 2A c_t P_t) E_{t-1}.
+\]
+Crucially, $(U_t, a_t)$---and hence $c_t$ and $P_t$---are determined by $(Y_1,\dots,Y_{t-1})$, so $D_t$ is computable \emph{before} observing $Y_t$. Moreover, $D_t$ is entrywise nonnegative and nondecreasing in $t$. Since $P_t$ preserves total $\ell_1$-mass, $\|D_t\|_1 = (1 + 2Ac_t)\|D_{t-1}\|_1$, giving $\|D_{\mathrm{end}}\|_1 = 2\prod_t (1 + 2Ac_t) \le 2 e^{2Ab}$. Because $D_{\mathrm{end}}(\varnothing) \ge D_0(\varnothing) = 2$, the non-empty mass obeys the deterministic pathwise bound
+\begin{equation}
+  \sum_{V \ne \varnothing} D_{\mathrm{end}}(V) \le 2(e^{2Ab} - 1).
+  \label{eq:D-mass}
+\end{equation}
+Likewise, $\|E_{\mathrm{end}}\|_1 \le e^{2Ab}\|E_0\|_1 = 2 e^{2Ab}\|R\|_1$.
+
+We claim that $H_t^2 \le D_t + E_t$ entrywise for all $t \ge 0$. At $t=0$, $H_0^2 = \ind_{\{\varnothing\}} \le 2\ind_{\{\varnothing\}} + 2R = D_0 + E_0$. For $t \ge 1$, the elementary bound $H_t^2 \le 2H_0^2 + 2|H_t - H_0|^2$ together with the definition of $R$ gives
+\[
+  H_t^2 \le 2H_0^2 + 2R + 2A \sum_{i=1}^t c_i P_i H_{i-1}^2
+  = (D_0 + E_0) + 2A \sum_{i=1}^t c_i P_i H_{i-1}^2.
+\]
+On the other hand, telescoping the recursion for $D_t + E_t$ gives
+\[
+  D_t + E_t = (D_0 + E_0) + 2A \sum_{i=1}^t c_i P_i (D_{i-1} + E_{i-1}).
+\]
+Induction on $t$ (using entrywise nonnegativity of $2Ac_i P_i$) immediately proves $H_t^2 \le D_t + E_t$.
+
+\paragraph{Step 3: Transcript-based stopping and $n$-row hybridization.}
+Set $K_0 = 2(e^{2Ab} - 1)/(uN)$. For a fixed target $h \in \cH$, modify the analyst into a \emph{stopped} analyst that, right before submitting $(U_t, a_t)$, checks whether the predictable update $D_t(h)$ would exceed $K_0$; if so, it stops immediately (padding $a_r = 0$ for all $r \ge t$) and records a stop flag. The stopping rule depends only on the public transcript $(Y_1,\dots,Y_{t-1})$ and is identical on both inputs.
+
+For the stopped analyst, $D_{\mathrm{end}}(h) \le K_0$ holds deterministically on every path (note $D_0(h) = 0$ since $h \ne \varnothing$). Combining $H_{\mathrm{end}}(h)^2 \le D_{\mathrm{end}}(h) + E_{\mathrm{end}}(h) \le K_0 + \|E_{\mathrm{end}}\|_1$ with $\sqrt{u+v} \le \sqrt{u} + \sqrt{v}$, Jensen's inequality, and~\eqref{eq:R-bound}, we obtain
+\begin{equation}
+  \E_{\mathbb{Q}}\bigl|H_{\mathrm{end}}(h)\bigr|
+  \le \sqrt{K_0} + \sqrt{\E_{\mathbb{Q}}\|E_{\mathrm{end}}\|_1}
+  \le \sqrt{\frac{2(e^{2Ab}-1)}{uN}} + \sqrt{216\,b\,\exp(b + 2Ab - A/18)}
+  =: M_0.
+  \label{eq:stopped-M0}
+\end{equation}
+Let $\sT_{h,s}^{(h)}$ and $\sT_0^{(h)}$ denote the stopped transcripts on $n$ i.i.d.\ rows from $P_{h,s}$ and $P_0$, respectively. Hybridizing one row at a time from $P_0^{\otimes n}$ to $P_{h,s}^{\otimes n}$: at step $i \in [n]$, the other $n-1$ rows have identical joint laws on both sides, and conditional on any realization of them,~\eqref{eq:one-row-tv} and~\eqref{eq:stopped-M0} bound the single-row stopped TV by $M_0/2$. Averaging over the other $n-1$ rows and summing over $i = 1,\dots,n$ gives
+\[
+  \TV\bigl(\sT_{h,s}^{(h)}, \sT_0^{(h)}\bigr) \le \frac{n}{2} M_0.
+\]
+
+Finally, let $\mathcal{S}_h$ be the event that the full (unstopped) transcript ever triggers a stop for target $h$, i.e., $D_{\mathrm{end}}(h) > K_0$. On $\mathcal{S}_h^c$, the stopped and unstopped transcripts coincide identically. Hence for any measurable transcript event $E$,
+\begin{align*}
+  \bigl|\sT_{h,s}(E) - \sT_0(E)\bigr|
+  &\le \bigl|\sT_{h,s}(E \cap \mathcal{S}_h^c) - \sT_0(E \cap \mathcal{S}_h^c)\bigr|
+     + \max\bigl(\sT_{h,s}(\mathcal{S}_h),\; \sT_0(\mathcal{S}_h)\bigr) \\
+  &\le \TV\bigl(\sT_{h,s}^{(h)}, \sT_0^{(h)}\bigr)
+     + \Bigl(\sT_0(\mathcal{S}_h) + \TV\bigl(\sT_{h,s}^{(h)}, \sT_0^{(h)}\bigr)\Bigr) \\
+  &\le \sT_0(\mathcal{S}_h) + n M_0,
+\end{align*}
+where the second inequality uses the fact that $\mathcal{S}_h$ is measurable with respect to the stopped transcript (the stop flag). Taking the supremum over $E$ gives $\TV(\sT_{h,s}, \sT_0) \le \sT_0(\mathcal{S}_h) + n M_0$.
+
+On the full null transcript $\sT_0$, the array $D_{\mathrm{end}}$ does not depend on $h$. By~\eqref{eq:D-mass}, the number of targets $h \in \cH$ with $D_{\mathrm{end}}(h) > K_0 = 2(e^{2Ab}-1)/(uN)$ is at most $uN$ on \emph{every} sample path (for $b = 0$, $D_{\mathrm{end}}(h) = 0$ for all $h \ne \varnothing$, so zero targets stop). Averaging $\sT_0(\mathcal{S}_h)$ over $h \in \cH$ therefore yields $\frac{1}{N}\sum_{h \in \cH} \sT_0(\mathcal{S}_h) \le u$. Substituting $M_0$ from~\eqref{eq:stopped-M0} proves~\eqref{eq:sq-tv}. Notice that we never assumed the residuals $w_t$ are visible to the analyst, nor that adaptive queries are independent of the hidden target $h$.
+\end{proof}
+
+\subsection{Extension to Arbitrary Pure-Private Channels of One Parity Sum}
+
+The Walsh-envelope proof does not depend on Gaussian noise.
+
+\begin{theorem}[Adaptive pure-private parity-sum channels]
+\label{thm:pure-dp-sq}
+Modify the model~\eqref{eq:sq-channel} so that at each step $t$, given $(U_t, \eta_t)$ chosen from the transcript and fresh coins, the analyst observes the output of an arbitrary Markov kernel of the single parity sum $S_t = \sum_{i=1}^n \chi_{U_t}(x_i)$ whose conditional likelihood ratios lie in $[e^{-\eta_t}, e^{\eta_t}]$ whenever $S_t$ changes by $2$. Suppose the predictable pathwise budget
+\[
+  \sum_{t=1}^{T_{\max}} \tanh^2(\eta_t/2) \le b
+\]
+holds on every path. Then~\eqref{eq:sq-tv} (and hence Corollary~\ref{cor:sq-sample}) holds verbatim with this $b$.
+\end{theorem}
+
+\begin{proof}
+In the one-row comparison with $x^{(-i)}$ fixed, let $K_+$ and $K_-$ be the conditional output laws of step~$t$ when $\chi_{U_t}(x_i) = +1$ and $-1$, respectively. Use their average $\bar{K} = \frac{1}{2}(K_+ + K_-)$ as the reference step and define the Radon--Nikodym derivative
+\[
+  \xi_t = \frac{dK_+ - dK_-}{dK_+ + dK_-} \in [-1, 1].
+\]
+Then the conditional density for row $x$ relative to $\bar{K}$ is again $1 + \chi_{U_t}(x)\xi_t$. Under $\bar{K}$, $\xi_t$ has conditional mean zero, and the likelihood ratio bound $e^{-\eta_t} \le dK_+/dK_- \le e^{\eta_t}$ forces
+\[
+  |\xi_t| = \left|\frac{dK_+/dK_- - 1}{dK_+/dK_- + 1}\right| \le \frac{e^{\eta_t} - 1}{e^{\eta_t} + 1} = \tanh(\eta_t/2) =: \gamma_t.
+\]
+For any centered random variable $\xi \in [-\gamma_t, \gamma_t]$, the second derivative of $\ln \E[e^{\lambda \xi}]$ is a tilted variance bounded by $\gamma_t^2$, so $\E[e^{\lambda \xi_t} \mid \cF_{t-1}] \le \exp(\lambda^2 \gamma_t^2/2)$ for all $\lambda \in \R$. Replacing $c_t$ by $\gamma_t^2 = \tanh^2(\eta_t/2)$ throughout the proof of Theorem~\ref{thm:sq-tv} leaves every step unchanged. (Constant queries $U_t = \varnothing$ may be simulated publicly at zero cost.)
+\end{proof}
+
+For example, adaptive pure-private steps with $\sum_t \eta_t^2 \le \varepsilon^2/(8\ln(2/\delta))$ satisfy the composition bound of Proposition~\ref{prop:privacy-check} and automatically have $b \le \sum_t (\eta_t/2)^2 \le \varepsilon^2/(32\ln(2/\delta))$. As with Theorem~\ref{thm:sq-tv}, this model excludes mechanisms whose single-step output jointly depends on many parity sums (such as exponential reweighting).
+
+\subsection{Nonadaptive Measurements of Arbitrary Row Features}
+\label{sec:nonadaptive}
+
+For nonadaptive Gaussian measurements, a substantially shorter Parseval/$\chi^2$ argument allows \emph{arbitrary} bounded-norm row features (not merely parity sums) and removes the $b < 1/36$ regime cliff entirely.
+
+\begin{theorem}[Nonadaptive arbitrary-feature Gaussian barrier]
+\label{thm:nonadaptive}
+Suppose the database is accessed only through a single Gaussian vector
+\[
+  Y = \sum_{i=1}^n f(x_i) + G, \qquad G \sim \mathcal{N}(0, I_m)
+\]
+in any finite dimension $m$, where $f : \{\pm 1\}^d \to \R^m$ satisfies $\|f(x) - f(x_*)\|_2^2 \le B_0$ for all $x \in \{\pm 1\}^d$ and some anchor $x_*$ (public randomness independent of $D$ is permitted provided the bound $B_0$ holds uniformly, and arbitrary positive-semidefinite noise covariance with no data component in zero-noise directions reduces to $I_m$ by fixed whitening). If arbitrary postprocessing of $Y$ estimates every parity in $\cH$ ($|\cH| = N$) to simultaneous error $a \in (0,1)$ with probability at least $3/4$ on every database of size $n$, then
+\begin{equation}
+  an + 1 \ge \frac{\sqrt{N}}{2\sqrt{e^{B_0} - 1}}
+  \label{eq:nonadaptive}
+\end{equation}
+(and for error strictly below $1$, $n \ge \sqrt{N}/\bigl(2\sqrt{e^{B_0} - 1}\bigr)$; when $B_0 = 0$ the task is impossible).
+\end{theorem}
+
+\begin{proof}
+Subtract the known offset $n f(x_*)$ from $Y$ so that $\|f(x)\|_2^2 \le B_0$ for all $x$. For a single row $x$, the density of $f(x) + G$ relative to standard Gaussian measure $\Phi$ is $r_x(y) = \exp\bigl(\langle f(x), y \rangle - \|f(x)\|_2^2/2\bigr)$. Writing $g(x,y) = r_x(y) - 1$, orthogonality of the orthonormal nonconstant parities $\{\chi_h\}_{h \in \cH}$ under $x \sim P_0$ gives, for each fixed $y$,
+\[
+  \sum_{h \in \cH} \bigl(\E_{x \sim P_0}[\chi_h(x)\, r_x(y)]\bigr)^2
+  = \sum_{h \in \cH} \bigl(\E_{x \sim P_0}[\chi_h(x)\, g(x,y)]\bigr)^2
+  \le \E_{x \sim P_0}\bigl[(r_x(y) - 1)^2\bigr].
+\]
+Integrating over $y \sim \Phi$ and evaluating the Gaussian integral $\int r_x(y)^2\,d\Phi(y) = \exp(\|f(x)\|_2^2)$ gives
+\[
+  \sum_{h \in \cH} \int \bigl(\E_x[\chi_h(x)\, r_x(y)]\bigr)^2\, d\Phi(y)
+  \le \E_x\bigl[e^{\|f(x)\|_2^2} - 1\bigr] \le e^{B_0} - 1.
+\]
+For a single row, the densities under $P_{h,+}$ and $P_{h,-}$ are $\E_x[(1 \pm \chi_h(x))r_x(y)]$, whose difference is $2\,\E_x[\chi_h(x) r_x(y)]$. Thus the one-row TV distance satisfies
+\[
+  \TV(Y_{h,+}^{(1)}, Y_{h,-}^{(1)}) = \int \bigl|\E_x[\chi_h(x)\, r_x(y)]\bigr|\,d\Phi(y).
+\]
+Averaging over $h \in \cH$ and applying Cauchy--Schwarz over both $h$ and $y \sim \Phi$ yields
+\[
+  \frac{1}{N}\sum_{h \in \cH} \TV(Y_{h,+}^{(1)}, Y_{h,-}^{(1)})
+  \le \sqrt{\frac{1}{N}\sum_{h \in \cH} \int \bigl(\E_x[\chi_h(x)\, r_x(y)]\bigr)^2\,d\Phi(y)}
+  \le \sqrt{\frac{e^{B_0} - 1}{N}}.
+\]
+Adding the remaining $n-1$ independent rows corresponds to averaging translations, which cannot increase TV. Hybridizing one row at a time via the triangle inequality gives $\frac{1}{N}\sum_{h \in \cH} \TV(Y_{h,+}^{(n)}, Y_{h,-}^{(n)}) \le n\sqrt{(e^{B_0}-1)/N}$. Distinguishing every pair with advantage at least $1/2$ forces $n \ge \sqrt{N}/\bigl(2\sqrt{e^{B_0}-1}\bigr)$. Applying the exact same $r = \lfloor an \rfloor + 1$ all-ones padding reduction as in Corollary~\ref{cor:sq-sample}(b) yields~\eqref{eq:nonadaptive}.
+\end{proof}
+
+\section{Concrete Finite Constructions, Tightness, and Scaling}
+\label{sec:concrete}
+
+We record four concrete checks and scaling observations that anchor the asymptotic theorems above.
+
+\paragraph{1. Petersen-graph degree-$4$ SoS instance.}
+Assign one Boolean variable to each of the $d = 15$ edges of the Petersen graph, and form a family $F$ of $10$ triples corresponding to the $3$ edges incident to each of the $10$ vertices. Constructing the graph as an outer $5$-cycle, five spokes, and a step-$2$ inner $5$-cycle shows it has girth~$5$: any cycle using both layers needs at least two spokes, and the two layers have disjoint adjacencies on the five vertex indices, ruling out $3$-cycles and $4$-cycles. Consequently, any $1 \le s \le 4$ vertices span at most $s - 1$ edges and therefore have XOR boundary size at least $3s - 2(s - 1) = s + 2$. Taking $L = \ell = 2$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item No nonempty $A \subseteq F$ of size $s \le 4$ has boundary $0$ (since $s + 2 \ge 3$);
+  \item Every $A \subseteq F$ of size $s \in \{3, 4\}$ has $|\partial A| \ge s + 2 \ge 5 > 2\ell = 4$.
+\end{itemize}
+Thus $F$ is $(2, 4)$-good. Multiplying all $10$ vertex XOR equations cancels every edge variable (each edge has two endpoints), so any assignment with an odd number of $-1$ labels is unsatisfiable over $\{\pm 1\}^{15}$. Yet Lemma~\ref{lem:det-sparse} yields an exact degree-$4$ PSD moment matrix of order $\binom{15}{0} + \binom{15}{1} + \binom{15}{2} = 121$ fitting \emph{any} $z \in [-1,1]^{10}$, with sparse support $|R(F)| = 10$ (rank $61/121$ on $z = \mathbf{1}$). By contrast, as noted in Remark~\ref{rem:completion-qual}, the strictly interior full-rank feasible point $(1-\theta)\mathbf{1}$ (rank $121/121$) fits $z = \mathbf{1}$ to squared error $10\theta^2$ and has max parity error $\theta$ across all $q = 575$ queries, illustrating why Rule~3 is essential in Theorem~\ref{thm:boosted-failure}.
+
+\paragraph{2. Elementary Kikuchi lift identities.}
+For reference against the Kikuchi-matrix literature~\cite{HsiehKothariMohanty2023,SchmidhuberHastings2026}, consider the elementary Kikuchi matrix with rows indexed by $\binom{[d]}{j}$ and columns indexed by $\binom{[d]}{j + (k \bmod 2)}$, having entry $\chi_{I \oplus J}(x)$ when $|I \oplus J| = k$ and $0$ otherwise. For admissible $j$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+  \item Every row has exactly $\binom{j}{\lfloor k/2 \rfloor}\binom{d-j}{\lceil k/2 \rceil}$ nonzeros (choosing elements deleted from $I$ and elements inserted from $[d] \setminus I$).
+  \item Every $k$-set $e \in \binom{[d]}{k}$ appears exactly $\binom{k}{\lfloor k/2 \rfloor}\binom{d-k}{j - \lfloor k/2 \rfloor}$ times (choosing which $\lfloor k/2 \rfloor$ elements of $e$ lie in the row set $I$, and then the $j - \lfloor k/2 \rfloor$ common elements).
+  \item Multiplying by the planted column character vector $(\chi_J(x))_J$ returns the row degree times the planted row character vector $(\chi_I(x))_I$.
+  \item Same-layer lifts ($|I| = |J|$) vanish identically for odd $k$, since $|I \oplus J|$ is always even.
+\end{itemize}
+(These elementary structural identities do not simulate the normalized sparse hierarchy of~\cite{SchmidhuberHastings2026}.)
+
+\paragraph{3. Growing SoS degree $\ell = d^{o(1)}$.}
+The counting bound~\eqref{eq:moment-count} holds for growing $\ell$ as well. Whenever $\ell = d^{o(1)}$ and $T = O_k(\log d)$ with fixed $k \ge 3$, we have $m = d^{k/2 - o(1)}$ and the sample bound~\eqref{eq:boost-sample-lb} retains dimension exponent $k/4 - o(1)$. Explicitly forming the standard degree-$2\ell$ moment matrix~\eqref{eq:sos-gram} requires at least $\binom{d}{\ell}$ entries, which is already superpolynomial in $d$ for any growing $\ell \le d/2$ (and for $\ell > d/2$, the matrix order already contains the middle layer $\binom{d}{\lfloor d/2 \rfloor}$). Of course, this matrix-size remark says nothing about implicit algorithms that avoid materializing $M(y)$.
+
+\paragraph{4. Sharpness in the Gaussian parity SQ model.}
+Up to the $\sqrt{\ln N}$ factor, Corollary~\ref{cor:sq-sample} is tight in its own access model---including for vanishing accuracy $a \to 0$. Measuring all $N$ parities in $\cH$ nonadaptively with equal precision $a_h = \sqrt{B/N}$ yields independent Gaussian estimates of $\mu_h$ with standard deviation $\sqrt{N/B}/n$. By the Gaussian tail bound and a union bound over $\cH$, the probability that any parity error exceeds $a$ is at most $2N \exp\bigl(-a^2 n^2 B / (2N)\bigr)$, which is at most $1/4$ whenever $n \ge \sqrt{2N \ln(8N)/(a^2 B)}$. Lower-arity queries are included by replacing $N$ with $q$.
+
+\section{Honest Limitations and Open Problems}
+\label{sec:open}
+
+We conclude by emphasizing what our three barriers do \emph{not} prove and isolating the concrete open problems they expose.
+
+\begin{itemize}[leftmargin=2em,itemsep=3pt,topsep=4pt]
+  \item \textbf{The unrestricted polynomial-time exponent remains open.} None of Barriers~I--III rules out a polynomial-time $(\varepsilon,\delta)$-DP mechanism releasing all $3$-way marginals with sample complexity $o(d^{3/4})$ or $\tO(d^{1/2})$.
+  \item \textbf{Hypotheses of Barrier~I.} Theorem~\ref{thm:boosted-failure} and its sample translations~\eqref{eq:boost-sample-lb} and~\eqref{eq:batch-dp} rely substantively on: (i)~the completion norm bound (Rule~3), (ii)~raw-loss saturation and the median decoder, and (iii)~either Paper~1's public sample check or round-$2$ conditional batch privacy. As shown in Remark~\ref{rem:completion-qual}, Paper~1's rational ellipsoid solver is not proven to obey Rule~3, and strictly interior completions easily defeat the identical-row hard instance.
+  \item \textbf{Hypotheses of Barrier~II.} Theorem~\ref{thm:post-clip} assumes conditional independence and recoverability of the clipped coordinates (excluding correlated matrix factorizations and multi-round median aggregation), Theorem~\ref{thm:batch-dp} assumes compositional privacy on every feasible history, and Theorem~\ref{thm:approx-proj} uses adversarial weightings ($\gamma \le 10^{-8}/(q(1+\sigma^2))$) not shown to arise during boosting.
+  \item \textbf{Scope of Barrier~III.} Nothing forces a general $(\varepsilon,\delta)$-DP transcript to be a bounded-precision Gaussian or pure-DP single-parity-sum transcript; data-dependent score sampling (as in Paper~1) directly inspects empirical parities across $\cQ$ when choosing queries. Moreover, the hard distributions $P_{h,s}$ in Section~\ref{sec:sq} plant a deterministic parity on \emph{every} row, which is trivially solvable in polynomial time with direct raw-data access---so Theorem~\ref{thm:sq-tv} is strictly an access-model lower bound, not computational hardness. Finally,~\eqref{eq:sq-tv} has a proof-artifact breakdown at $b = 1/36$.
+\end{itemize}
+
+These boundaries point directly to four open problems:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt,topsep=3pt]
+  \item \emph{Unrestricted polynomial-time release:} Does there exist a polynomial-time $(\varepsilon,\delta)$-DP algorithm releasing all $3$-way marginals to constant error using $o(d^{3/4})$ (or $\tO(d^{1/2})$) samples?
+  \item \emph{Informative SDP completions in boosted SoS:} Can a non-minimum-norm completion rule (or Paper~1's rational ellipsoid method) shrink the per-round sample size $S$ of fixed-degree boosted SoS below $d^{k/2}$ without failing on identical or structured databases?
+  \item \emph{Eliminating the $b < 1/36$ cliff:} Can the adaptive noisy parity SQ lower bound~\eqref{eq:sq-tv} be strengthened to hold for every constant precision budget $B = O(1)$ (covering constant-$\delta$ DP at $\varepsilon = \Theta(1)$), matching the regime of Theorem~\ref{thm:nonadaptive}?
+  \item \emph{Reductions from $k$-XOR refutation or planted CSPs:} To obtain a conditional lower bound against all polynomial-time private mechanisms, one must either control data-dependent query selection and completion jointly, or construct a reduction from hard refutation/recovery problems that actually synthesizes the input database for the private mechanism. Neither currently exists.
+\end{enumerate}
+
+{\raggedright
+\begin{thebibliography}{15}
+
+\bibitem{BasuLinManohar2026}
+Basu, Lin, and Manohar.
+\newblock Sum-of-Squares refutation implies planted recovery for semirandom CSPs.
+\newblock Preprint, arXiv:2611.08114, November 2026.
+
+\bibitem{CohenAddadEtAl2024}
+V.~Cohen-Addad, T.~d'Orsi, A.~Epasto, V.~Mirrokni, and P.~Zhong.
+\newblock Perturb-and-project: Differentially private similarities and marginals.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024. arXiv:2406.04868.
+
+\bibitem{DworkNikolovTalwar2015}
+C.~Dwork, A.~Nikolov, and K.~Talwar.
+\newblock Efficient algorithms for privately releasing marginals via convex relaxations.
+\newblock \emph{Discrete \& Computational Geometry}, 53(3):650--673, 2015. arXiv:1308.1385.
+
+\bibitem{FGRVX2017}
+V.~Feldman, E.~Grigorescu, L.~Reyzin, S.~S.~Vempala, and Y.~Xiao.
+\newblock Statistical algorithms and a lower bound for detecting planted cliques.
+\newblock \emph{Journal of the ACM}, 64(2):8:1--8:37, 2017.
+
+\bibitem{Grigoriev2001}
+D.~Grigoriev.
+\newblock Linear lower bound on degrees of Positivstellensatz calculus proofs for the parity.
+\newblock \emph{Theoretical Computer Science}, 259(1--2):613--622, 2001.
+
+\bibitem{HardtRothblum2010}
+M.~Hardt and G.~N.~Rothblum.
+\newblock A multiplicative weights mechanism for privacy-preserving data analysis.
+\newblock In \emph{Proceedings of the 51st Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 61--70, 2010.
+
+\bibitem{HsiehKothariMohanty2023}
+J.-T.~Hsieh, P.~K.~Kothari, and S.~Mohanty.
+\newblock A simple and sharper proof of the hypergraph Moore bound.
+\newblock In \emph{Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 2324--2344, 2023. arXiv:2207.10850.
+
+\bibitem{KLNRS2011}
+S.~P.~Kasiviswanathan, H.~K.~Lee, K.~Nissim, S.~Raskhodnikova, and A.~Smith.
+\newblock What can we learn privately?
+\newblock \emph{SIAM Journal on Computing}, 40(3):793--826, 2011. (Preliminary version in FOCS 2008.)
+
+\bibitem{Kearns1998}
+M.~Kearns.
+\newblock Efficient noise-tolerant learning from statistical queries.
+\newblock \emph{Journal of the ACM}, 45(6):983--1006, 1998.
+
+\bibitem{KMOW2017}
+P.~K.~Kothari, R.~Mori, R.~O'Donnell, and D.~Witmer.
+\newblock Sum of squares lower bounds for refuting any CSP.
+\newblock In \emph{Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 132--145, 2017. arXiv:1701.04521.
+
+\bibitem{LebedaNikolovTang2026}
+Lebeda, Nikolov, and Tang.
+\newblock Weighted Fourier factorizations: Optimal Gaussian noise for differentially private marginal and product queries.
+\newblock In \emph{Proceedings of the ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems (PODS)}, 2026. arXiv:2512.21499.
+
+\bibitem{Paper1}
+Companion Manuscript (Paper~1).
+\newblock Uniform weighted SoS width via two matrix Gaussian series: Optimal semi-random odd $k$-XOR refutation and Vadhan's Open Problem~7.9.
+\newblock Supplied manuscript.
+
+\bibitem{SchmidhuberHastings2026}
+Schmidhuber and Hastings.
+\newblock The Kikuchi hierarchy is sharp for $k$XOR.
+\newblock Preprint, arXiv:2607.29672, July 2026.
+
+\bibitem{Schoenebeck2008}
+G.~Schoenebeck.
+\newblock Linear level Lasserre lower bounds for certain $k$-CSPs.
+\newblock In \emph{Proceedings of the 49th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 593--602, 2008.
+
+\bibitem{UllmanVadhan2020}
+J.~Ullman and S.~Vadhan.
+\newblock PCPs and the hardness of generating synthetic data.
+\newblock \emph{Journal of Cryptology}, 33(4):2078--2112, 2020. (Preliminary version in TCC 2011.)
+
+\bibitem{Vadhan2017}
+S.~Vadhan.
+\newblock The complexity of differential privacy.
+\newblock In Y.~Lindell, editor, \emph{Tutorials on the Foundations of Cryptography}, pages 347--450. Springer, 2017.
+
+\end{thebibliography}
+}
+
+\end{document}
