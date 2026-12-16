@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import DPTheory
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -23,6 +24,12 @@ Formalization of `sources/prob12_book.tex` on top of the verified `DPTheory` sta
 (`DPTheory.Defs`, `DPTheory.Composition`, `DPTheory.Mechanisms`, `DPTheory.Information`).
 
 ## Formalization Scope & Not Formalized
+
+The end-to-end 1D phased-SGD privacy and i.i.d. population-risk guarantee, the 2D
+zigzag stability barrier and the subsampling noise-floor violation are unconditional
+under their stated problem and parameter assumptions. The multidimensional algorithms
+in Theorems 1 and 2 (minibatch DP-AC-SA and ReSQue) remain paper-only as end-to-end
+guarantees. Sections 4 and 5 describe their formalized components.
 
 Every theorem, lemma, proposition, corollary, and remark in `sources/prob12_book.tex` is accounted
 for honestly below, clearly distinguishing proved mechanism/geometric results from conditional
@@ -118,8 +125,18 @@ postulated as an `axiom`.
       scheduled slice-size sum), `phasedSGD1d_telescoping_risk` (conditional scalar risk
       telescoping), and `phasedSGD1d_optimized_risk_and_queries` (conditional scalar risk
       optimization at `η = (R / L) / (√n + c_priv)` on arbitrary scalar phase risks `Fbar, Fw, Fstar`
-      and slice lower bounds `n_i`, paired with the scheduled slice-size sum `< n_nat`; not linked
-      to `phasedSGD1dTranscript`, its output law, or executed oracle calls).
+      and slice lower bounds `n_i`, paired with the scheduled slice-size sum `< n_nat`).
+  - **End-to-end i.i.d. privacy and population risk**:
+    - `phasedSGD1d_iid_privacy_risk` proves privacy for the transcript and its last coordinate
+      and bounds that coordinate's expected excess risk for any comparator by
+      `4 R L / √n + 136 R L √(log (2 / δ)) / (ε n)`, where `R = b - a`. The hypotheses specify
+      jointly measurable bounded convex Lipschitz losses and a measurable bounded subgradient
+      oracle on the interval. Centering losses at the left endpoint suffices for boundedness.
+    - The proof splits fresh coordinates from `Measure.pi`, integrates regret over the joint
+      data and history law, controls projected Gaussian moments and verifies the dyadic
+      schedule at `k = ⌊log₂ n⌋`. No phase risk or independence inequality is assumed.
+    - `witness_phasedSGD1d_iid` beats every common constant in average risk across two
+      nondegenerate Bernoulli populations. A fixed population's best constant is optimal.
 - **Theorem 3 Part 2 ($d = 2$ Zig-Zag Stability Barrier — novel centerpiece, proved from first principles)**:
   - Explicit 2D convex `L`-Lipschitz construction on `Vec2 := EuclideanSpace ℝ (Fin 2)`:
     `d2_zigzag_stability_barrier` (convexity, `L`-Lipschitzness, inactive ball projection, exact
@@ -132,17 +149,9 @@ postulated as an `axiom`.
     unit hinge lengths `‖u_t‖ = 1`, Fréchet differentiability and subgradient uniqueness at every
     visited iterate, exact trajectory equivalence, and both divergence bounds.
 - **Not formalized in Theorem 3**:
-  - Instantiating the schedule `k = ⌊log₂ n⌋` and simultaneously proving both the depth constraint
-    `√n ≤ 4^(k - 1)` and the positive slice lower bounds `n / 2^(i+2) ≤ ⌊n / 2^(i+1)⌋` for all
-    `i < k`;
   - A counted streaming fold / execution cost semantics equating executed subgradient oracle calls
     to the scheduled slice-size sum `∑_{i=0}^{k-1} ⌊n / 2^(i+1)⌋` (since `sgd1dPreAvg` sums
-    separately indexed iterates and a singleton pre-average makes no oracle call);
-  - Data measurability/integrability over `S ~ P^n`, the conditional fresh-sample online-to-batch
-    step connecting `sgd1dPreAvg` to per-phase expected excess population risk, projected Gaussian
-    first/second moment bounds, and linking `phasedSGD1dTranscript`'s final expected population
-    loss to the scalar inputs `Fbar, Fw, Fstar` of `phasedSGD1d_telescoping_risk` /
-    `phasedSGD1d_optimized_risk_and_queries`.
+    separately indexed iterates and a singleton pre-average makes no oracle call).
 
 ### 4. Component Theorems for Theorem 1 (`thm:dp-ac-sa`) & Remark 1 (`rem:dp-ac-sa-comp`)
 - **Proved from first principles (component geometric, schedule, composition, & algebraic lemmas)**:
@@ -3421,6 +3430,735 @@ theorem phasedSGD1d_optimized_risk_and_queries {n_nat k : ℕ} (hn_nat : 4 ≤ n
       34 * R * L * c_priv / (n_nat : ℝ) by ring]
 
 end Stability1D
+
+/-! ### Population risk of the adaptive transcript -/
+
+noncomputable section
+namespace IID1d
+
+variable {Z : Type*} [MeasurableSpace Z] {n : ℕ}
+
+private lemma boundedInt {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    [IsFiniteMeasure μ] {f : X → ℝ} (hf : Measurable f) {B : ℝ} (hb : ∀ x, |f x| ≤ B) :
+    Integrable f μ :=
+  Integrable.of_bound hf.aestronglyMeasurable B
+    (.of_forall fun x => by rw [Real.norm_eq_abs]; exact hb x)
+
+/-- Split off one coordinate of the training sample, keeping the conditional history law fixed. -/
+private lemma fresh {H : Type*} [MeasurableSpace H] (P : Measure Z) [IsProbabilityMeasure P]
+    (K : Kernel (Fin n → Z) H) [IsMarkovKernel K] (i : Fin n)
+    (X : (Fin n → Z) × H → ℝ) (hX : Measurable X)
+    (f : Z → ℝ → ℝ) (hf : Measurable (Function.uncurry f))
+    {B : ℝ} (hb : ∀ p z, |f z (X p)| ≤ B)
+    (hind : ∀ S T : Fin n → Z, (∀ l, l ≠ i → S l = T l) →
+      K S = K T ∧ ∀ h, X (S,h) = X (T,h)) :
+    let M := (Measure.pi fun _ : Fin n => P).compProd K
+    (∫ p, f (p.1 i) (X p) ∂M) = ∫ p, (∫ z, f z (X p) ∂P) ∂M := by
+  cases n with
+  | zero => exact Fin.elim0 i
+  | succ n =>
+    intro M
+    have hm : Measurable (fun x => ∫ z, f z x ∂P) :=
+      (StronglyMeasurable.integral_prod_right (f := fun x z => f z x)
+        (hf.comp measurable_swap).stronglyMeasurable).measurable
+    have ha : Integrable (fun p => f (p.1 i) (X p)) M :=
+      boundedInt (hf.comp (((measurable_pi_apply i).comp measurable_fst).prodMk hX))
+        (fun p => hb p _)
+    have hc : Integrable (fun p => ∫ z, f z (X p) ∂P) M := by
+      refine boundedInt (hm.comp hX) (B := B) fun p => ?_
+      simpa using norm_integral_le_of_norm_le_const (μ := P) (f := fun z => f z (X p))
+        (C := B) (.of_forall fun z => by rw [Real.norm_eq_abs]; exact hb p z)
+    let e := (MeasurableEquiv.piFinSuccAbove (fun _ => Z) i).symm
+    have he := (measurePreserving_piFinSuccAbove (fun _ => P) i).symm
+    rw [Measure.integral_compProd ha, Measure.integral_compProd hc,
+      ← he.integral_comp e.measurableEmbedding, ← he.integral_comp e.measurableEmbedding]
+    erw [integral_prod_symm _ ((he.integrable_comp_emb e.measurableEmbedding).mpr ha.integral_compProd),
+      integral_prod_symm _ ((he.integrable_comp_emb e.measurableEmbedding).mpr hc.integral_compProd)]
+    apply integral_congr_ae
+    filter_upwards with r
+    obtain ⟨z₀⟩ := nonempty_of_isProbabilityMeasure P
+    let T := e (z₀,r)
+    have hi (z : Z) := hind (e (z,r)) T (by
+      intro l hl
+      obtain ⟨j,rfl⟩ := Fin.exists_succAbove_eq hl
+      change i.insertNth (α := fun _ => Z) z r _ = i.insertNth (α := fun _ => Z) z₀ r _
+      rw [Fin.insertNth_apply_succAbove, Fin.insertNth_apply_succAbove])
+    have hi' (z : Z) : e (z,r) i = z := Fin.insertNth_apply_same (α := fun _ => Z) i z r
+    change (∫ z, ∫ h, f (e (z,r) i) (X (e (z,r),h)) ∂K (e (z,r)) ∂P) =
+      ∫ z, ∫ h, (∫ y, f y (X (e (z,r),h)) ∂P) ∂K (e (z,r)) ∂P
+    simp_rw [hi', fun z => (hi z).1, fun z => (hi z).2]
+    rw [integral_const, probReal_univ, one_smul]
+    exact integral_integral_swap (boundedInt
+      (hf.comp (measurable_fst.prodMk (hX.comp (measurable_const.prodMk measurable_snd))))
+      (fun p => hb (T,p.2) p.1))
+
+/-- A measurable bounded subgradient selection on a compact decision interval.
+The bound on loss values can be obtained by centering each loss at the left endpoint. -/
+structure Problem (Z : Type*) [MeasurableSpace Z] where
+  a : ℝ
+  b : ℝ
+  L : ℝ
+  B : ℝ
+  hab : a < b
+  hL : 0 < L
+  f : Z → ℝ → ℝ
+  g : Z → ℝ → ℝ
+  hf : Measurable (Function.uncurry f)
+  hg : Measurable (Function.uncurry g)
+  bound : ∀ z, ∀ x ∈ Icc a b, |f z x| ≤ B
+  lip : ∀ z, IsLipschitzOn (f z) (Icc a b) L
+  convex : ∀ z, ConvexOn ℝ (Icc a b) (f z)
+  sub : ∀ z, ∀ x ∈ Icc a b, IsSubgradientOn (f z) (Icc a b) x (g z x)
+  slope : ∀ z, ∀ x ∈ Icc a b, |g z x| ≤ L
+
+namespace Problem
+variable (D : Problem Z)
+
+def pop (P : Measure Z) (x : ℝ) := ∫ z, D.f z x ∂P
+
+lemma mg (z : Z) : Measurable (D.g z) :=
+  D.hg.comp (measurable_const.prodMk measurable_id)
+
+end Problem
+
+structure Run (Z : Type*) [MeasurableSpace Z] (n : ℕ) extends Problem Z where
+  hn : 1 ≤ n
+  η : ℝ
+  ε : ℝ
+  δ : ℝ
+  x₀ : ℝ
+  hη : 0 < η
+  hε : 0 < ε
+
+namespace Run
+variable (d : Run Z n)
+
+abbrev size (n j : ℕ) := n / 2 ^ (j + 1)
+abbrev State (Z : Type*) (n j : ℕ) := (Fin n → Z) × (Fin j → ℝ)
+def idx (j : ℕ) := dyadicSliceIdx d.hn (Fin.last j)
+def step (j : ℕ) := (4 : ℝ) ^ (-(j : ℤ)) * d.η
+def sd (j : ℕ) := 4 * d.step j * d.L * √(log (2 / d.δ)) / d.ε
+def noiseVar (j : ℕ) : ℝ≥0 := ⟨d.sd j ^ 2, sq_nonneg _⟩
+def start (j : ℕ) (p : State Z n j) := prevIterate d.a d.b d.x₀ j p.2
+def iter (j t : ℕ) (p : State Z n j) :=
+  sgd1dIter d.a d.b (d.step j) d.g (d.start j p) (p.1 ∘ d.idx j) t
+def avg (j : ℕ) (p : State Z n j) :=
+  sgd1dPreAvg d.a d.b (d.step j) d.g (d.start j p) (p.1 ∘ d.idx j)
+def phase (j : ℕ) (S : Fin n → Z) :=
+  phasedSGD1dPhaseKernel d.a d.b d.η d.L d.ε d.δ d.x₀ d.g d.mg j _ (S ∘ d.idx j)
+
+instance (j : ℕ) (S : Fin n → Z) : IsMarkovKernel (d.phase j S) := by
+  unfold phase
+  infer_instance
+
+lemma start_mem (j) (p : State Z n j) : d.start j p ∈ Icc d.a d.b :=
+  prevIterate_mem d.hab.le _ _ _
+lemma iter_mem (j t) (p : State Z n j) : d.iter j t p ∈ Icc d.a d.b :=
+  sgd1dIter_mem d.hab.le _ (d.start_mem j p) _ _
+lemma avg_mem (j) (p : State Z n j) : d.avg j p ∈ Icc d.a d.b :=
+  sgd1dPreAvg_mem d.hab.le _ (d.start_mem j p) _
+
+lemma mstart (j) : Measurable (d.start j) :=
+  (measurable_prevIterate _ _ _ _).comp measurable_snd
+
+lemma miter (j t) : Measurable (d.iter j t) := by
+  induction t with
+  | zero => exact d.mstart j
+  | succ t ih =>
+    unfold iter
+    simp only [sgd1dIter]
+    split_ifs
+    · exact (measurable_projIcc _ _).comp (ih.sub (measurable_const.mul
+        (d.hg.comp (((measurable_pi_apply _).comp measurable_fst).prodMk ih))))
+    · exact ih
+
+lemma mavg (j) : Measurable (d.avg j) := by
+  unfold avg sgd1dPreAvg
+  split_ifs
+  · exact d.mstart j
+  · exact measurable_const.mul (Finset.measurable_sum Finset.univ fun (t : Fin (size n j)) _ => d.miter j t.val)
+
+lemma mprefix (j) : Measurable (adaptivePi d.phase j) := by
+  induction j with
+  | zero => exact measurable_const
+  | succ j ih =>
+    let K : Kernel (Fin n → Z) (Fin j → ℝ) := ⟨_, ih⟩
+    have : IsMarkovKernel K := ⟨fun S => inferInstanceAs
+      (IsProbabilityMeasure (adaptivePi d.phase j S))⟩
+    let Q := projGaussianKernel d.a d.b ⟨d.sd j ^ 2, sq_nonneg _⟩ (d.avg j) (d.mavg j)
+    have : IsMarkovKernel Q := instIsMarkovKernelProjGaussianKernel _ _ _ _ _
+    apply (Measure.measurable_map _ measurable_finSnoc).comp
+    convert (K.compProd Q).measurable using 1
+    funext S
+    ext s hs
+    rw [Measure.compProd_apply hs, Kernel.compProd_apply hs]
+    rfl
+
+def history (j) : Kernel (Fin n → Z) (Fin j → ℝ) := ⟨_, d.mprefix j⟩
+instance (j) : IsMarkovKernel (d.history j) :=
+  ⟨fun S => inferInstanceAs (IsProbabilityMeasure (adaptivePi d.phase j S))⟩
+
+def joint (P : Measure Z) (j : ℕ) := (Measure.pi fun _ : Fin n => P).compProd (d.history j)
+instance (P : Measure Z) [IsProbabilityMeasure P] (j) : IsProbabilityMeasure (d.joint P j) := by
+  unfold joint
+  infer_instance
+
+def before (j : ℕ) (p : State Z n (j+1)) : State Z n j :=
+  (p.1, fun i => p.2 i.castSucc)
+
+lemma mbefore (j) : Measurable (before (Z := Z) (n := n) j) :=
+  measurable_fst.prodMk (Measurable.of_eval fun i : Fin j =>
+    (measurable_pi_apply i.castSucc).comp measurable_snd)
+
+def comp (u : ℝ) : (j : ℕ) → State Z n j → ℝ
+  | 0, _ => u
+  | j+1, p => d.avg j (before j p)
+
+lemma mcomp (u j) : Measurable (d.comp u j) := by
+  cases j with
+  | zero => exact measurable_const
+  | succ j => exact (d.mavg j).comp (mbefore j)
+
+lemma comp_mem {u} (hu : u ∈ Icc d.a d.b) (j) (p : State Z n j) :
+    d.comp u j p ∈ Icc d.a d.b := by
+  cases j with
+  | zero => exact hu
+  | succ j => exact d.avg_mem j _
+
+lemma independent (j) (t : Fin (size n j)) (S T : Fin n → Z)
+    (h : ∀ l, l ≠ d.idx j t → S l = T l) :
+    d.history j S = d.history j T ∧
+    (∀ y, d.iter j t.val (S,y) = d.iter j t.val (T,y)) ∧
+    ∀ u y, d.comp u j (S,y) = d.comp u j (T,y) := by
+  have he (i) (hi : i < j) : S ∘ d.idx i = T ∘ d.idx i := by
+    funext l
+    exact h _ (dyadicSliceIdx_disjoint (k := j+1) d.hn ⟨i, by omega⟩ (Fin.last j)
+      (by intro e; have := congrArg Fin.val e; simp at this; omega) l t)
+  refine ⟨?_, ?_, ?_⟩
+  · change adaptivePi d.phase j S = adaptivePi d.phase j T
+    suffices ∀ i ≤ j, adaptivePi d.phase i S = adaptivePi d.phase i T from this j le_rfl
+    intro i
+    induction i with
+    | zero => intro; rfl
+    | succ i ih =>
+      intro hi
+      have hp : d.phase i S = d.phase i T := by unfold phase; rw [he i hi]
+      simp only [adaptivePi, hp, ih (by omega)]
+  · intro y
+    suffices ∀ i ≤ t.val, d.iter j i (S,y) = d.iter j i (T,y) from this _ le_rfl
+    intro i
+    induction i with
+    | zero => intro; rfl
+    | succ i ih =>
+      intro hi
+      have hh := ih (by omega)
+      have il : i < size n j := lt_of_lt_of_le hi t.isLt.le
+      have hs := h (d.idx j ⟨i,il⟩) (fun e => by
+        have := congrArg Fin.val (dyadicSliceIdx_injective d.hn (Fin.last j) e)
+        exact (Nat.ne_of_lt hi) this)
+      unfold iter at *
+      simp only [sgd1dIter, hh, Function.comp_apply]
+      split_ifs
+      · rw [hs]
+      · rfl
+  · intro u y
+    cases j with
+    | zero => rfl
+    | succ j =>
+      simp only [comp, avg, before, he j (Nat.lt_succ_self j)]
+      rfl
+
+variable (P : Measure Z) [IsProbabilityMeasure P]
+
+lemma mpop : Measurable (d.pop P) :=
+  (StronglyMeasurable.integral_prod_right (f := fun x z => d.f z x)
+    (d.hf.comp measurable_swap).stronglyMeasurable).measurable
+
+lemma pop_bound {x} (hx : x ∈ Icc d.a d.b) : |d.pop P x| ≤ d.B := by
+  simpa [Problem.pop] using norm_integral_le_of_norm_le_const (μ := P)
+    (f := fun z => d.f z x) (C := d.B)
+    (.of_forall fun z => by rw [Real.norm_eq_abs]; exact d.bound z x hx)
+
+lemma lossInt {x} (hx : x ∈ Icc d.a d.b) : Integrable (fun z => d.f z x) P :=
+  boundedInt (d.hf.comp (measurable_id.prodMk measurable_const)) (fun z => d.bound z x hx)
+
+lemma popInt {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+    {v : X → ℝ} (hm : Measurable v) (hv : ∀ p, v p ∈ Icc d.a d.b) :
+    Integrable (fun p => d.pop P (v p)) μ :=
+  boundedInt ((d.mpop P).comp hm) (fun p => d.pop_bound P (hv p))
+
+lemma jensen (j) (hm : 1 ≤ size n j) (p : State Z n j) :
+    d.pop P (d.avg j p) ≤ (1 / (size n j : ℝ)) *
+      ∑ t : Fin (size n j), d.pop P (d.iter j t.val p) := by
+  have hp : (0 : ℝ) < size n j := Nat.cast_pos.mpr hm
+  have h (z : Z) := (d.convex z).map_sum_le (t := Finset.univ)
+    (w := fun _ : Fin (size n j) => 1 / (size n j : ℝ))
+    (p := fun t => d.iter j t.val p) (fun _ _ => by positivity)
+    (by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      mul_one_div_cancel hp.ne']) (fun t _ => d.iter_mem j t.val p)
+  unfold Problem.pop
+  rw [← integral_finsetSum _ (fun t _ => d.lossInt P (d.iter_mem j t.val p)),
+    ← integral_const_mul]
+  refine integral_mono (d.lossInt P (d.avg_mem j p))
+    ((integrable_finsetSum _ (fun t _ => d.lossInt P (d.iter_mem j t.val p))).const_mul _) ?_
+  intro z
+  have hh := h z
+  simp only [smul_eq_mul, ← Finset.mul_sum] at hh
+  change d.f z (if size n j = 0 then d.start j p else
+    (1 / (size n j : ℝ)) * ∑ t : Fin (size n j), d.iter j t.val p) ≤ _
+  rw [ite_eq_right (Nat.ne_of_gt hm)]
+  exact hh
+
+lemma dist_bound {x y} (hx : x ∈ Icc d.a d.b) (hy : y ∈ Icc d.a d.b) :
+    |(x-y)^2| ≤ (d.b-d.a)^2 := by
+  rw [abs_of_nonneg (sq_nonneg _), ← sq_abs (x-y)]
+  exact pow_le_pow_left₀ (abs_nonneg _) (abs_le.mpr
+    ⟨by linarith [hx.1,hy.2], by linarith [hx.2,hy.1]⟩) _
+
+def risk (j) := ∫ p, d.pop P (d.avg j p) ∂d.joint P j
+
+lemma batch {u} (hu : u ∈ Icc d.a d.b) (j) (hm : 1 ≤ size n j) :
+    d.risk P j - (∫ p, d.pop P (d.comp u j p) ∂d.joint P j) ≤
+      (∫ p, (d.start j p - d.comp u j p)^2 ∂d.joint P j) /
+        (2 * d.step j * (size n j : ℝ)) + d.step j * d.L ^ 2 / 2 := by
+  let M := d.joint P j
+  let U := d.comp u j
+  let X := fun t : Fin (size n j) => d.iter j t.val
+  let A := fun (t : Fin (size n j)) (p : State Z n j) =>
+    d.f (p.1 (d.idx j t)) (X t p) - d.f (p.1 (d.idx j t)) (U p)
+  have hi (t : Fin (size n j)) (v : State Z n j → ℝ) (hv : Measurable v)
+      (hv' : ∀ p, v p ∈ Icc d.a d.b) :
+      Integrable (fun p => d.f (p.1 (d.idx j t)) (v p)) M :=
+    boundedInt (d.hf.comp (((measurable_pi_apply _).comp measurable_fst).prodMk hv))
+      (fun p => d.bound _ _ (hv' p))
+  have ix t := hi t (X t) (d.miter j _) (d.iter_mem j _)
+  have iu t := hi t U (d.mcomp u j) (d.comp_mem hu j)
+  have ia (t) : Integrable (A t) M := (ix t).sub (iu t)
+  have he (t : Fin (size n j)) :
+      (∫ p, A t p ∂M) = (∫ p, d.pop P (X t p) ∂M) - ∫ p, d.pop P (U p) ∂M := by
+    unfold A
+    rw [integral_sub (ix t) (iu t)]
+    exact congrArg₂ (· - ·)
+      (fresh P (d.history j) (d.idx j t) (X t) (d.miter j _) d.f d.hf
+        (fun p z => d.bound z _ (d.iter_mem j _ p)) (fun S T h =>
+          ⟨(d.independent j t S T h).1, (d.independent j t S T h).2.1⟩))
+      (fresh P (d.history j) (d.idx j t) U (d.mcomp u j) d.f d.hf
+        (fun p z => d.bound z _ (d.comp_mem hu j p)) (fun S T h =>
+          ⟨(d.independent j t S T h).1, (d.independent j t S T h).2.2 u⟩))
+  have hd : Integrable (fun p => (d.start j p - U p)^2) M :=
+    boundedInt (((d.mstart j).sub (d.mcomp u j)).pow_const _)
+      (fun p => d.dist_bound (d.start_mem j p) (d.comp_mem hu j p))
+  have hs : 0 < d.step j := mul_pos (by positivity) d.hη
+  have hr := integral_mono (integrable_finsetSum Finset.univ (fun t _ => ia t))
+    ((hd.div_const (2 * d.step j)).add
+      (integrable_const ((size n j : ℝ) * (d.step j * d.L ^ 2 / 2))))
+    (fun p => online_subgrad_regret_1d d.hab.le hs d.hL.le d.f d.g d.sub d.slope
+      (d.start_mem j p) (d.comp_mem hu j p) (p.1 ∘ d.idx j))
+  simp only [Pi.add_apply, integral_finsetSum _ (fun t _ => ia t), he,
+    Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    integral_add (hd.div_const _) (integrable_const _), integral_div, integral_const,
+    probReal_univ, one_smul] at hr
+  have ii (t : Fin (size n j)) : Integrable (fun p => d.pop P (X t p)) M :=
+    d.popInt P (d.miter j _) (d.iter_mem j _)
+  have hj := integral_mono (d.popInt P (μ := M) (d.mavg j) (d.avg_mem j))
+    ((integrable_finsetSum Finset.univ (fun t _ => ii t)).const_mul (1 / (size n j : ℝ)))
+    (d.jensen P j hm)
+  rw [integral_const_mul, integral_finsetSum _ (fun t _ => ii t)] at hj
+  apply le_trans (sub_le_sub_right hj _)
+  have hp : (0 : ℝ) < size n j := Nat.cast_pos.mpr hm
+  rw [one_div, inv_mul_eq_div, div_mul_eq_div_div]
+  exact (sub_le_iff_le_add.mpr ((div_le_iff₀ hp).mpr (by
+    rw [add_mul, add_mul, div_mul_cancel₀ _ hp.ne']
+    linarith only [hr])))
+
+def push (j : ℕ) (p : State Z n j) (x : ℝ) : State Z n (j+1) :=
+  (p.1, Fin.snoc (α := fun _ => ℝ) p.2 (projIcc d.a d.b x))
+
+lemma previous (j) (p : State Z n j) (x u) :
+    d.comp u (j+1) (d.push j p x) = d.avg j p := by
+  rw [comp]
+  have h : before j (d.push j p x) = p :=
+    Prod.ext rfl (Fin.init_snoc (α := fun _ => ℝ) _ _)
+  rw [h]
+
+lemma pushed (j) (p : State Z n j) (x) :
+    d.start (j+1) (d.push j p x) = projIcc d.a d.b x := by
+  change projIcc d.a d.b (Fin.snoc (α := fun _ => ℝ) p.2 (projIcc d.a d.b x)
+    (Fin.last j)) = _
+  rw [Fin.snoc_last, projIcc_eq_self (projIcc_mem d.hab.le x)]
+
+lemma transition (j) (F : State Z n (j+1) → ℝ) (hf : Measurable F)
+    {B : ℝ} (hb : ∀ p, |F p| ≤ B) :
+    (∫ p, F p ∂d.joint P (j+1)) =
+      ∫ S, ∫ h, ∫ x, F (d.push j (S,h) x)
+        ∂gaussianReal (d.avg j (S,h)) (d.noiseVar j)
+          ∂d.history j S ∂Measure.pi (fun _ : Fin n => P) := by
+  rw [joint, Measure.integral_compProd (boundedInt hf hb)]
+  apply integral_congr_ae
+  filter_upwards with S
+  have hm : Measurable (fun h => F (S,h)) := hf.comp (measurable_const.prodMk measurable_id)
+  change (∫ h, F (S,h) ∂((d.history j S).compProd (d.phase j S)).map
+    (fun p => Fin.snoc (α := fun _ => ℝ) p.1 p.2)) = _
+  rw [integral_map measurable_finSnoc.aemeasurable hm.aestronglyMeasurable]
+  erw [Measure.integral_compProd (boundedInt (hm.comp measurable_finSnoc) (fun _ => hb _))]
+  apply integral_congr_ae
+  filter_upwards with h
+  have hg := hm.comp (measurable_finSnoc.comp (measurable_const (a := h) |>.prodMk measurable_id))
+  exact integral_map (measurable_projIcc d.a d.b).aemeasurable hg.aestronglyMeasurable
+
+lemma prior (u : ℝ) (hu : u ∈ Icc d.a d.b) (j) :
+    (∫ p, d.pop P (d.comp u (j+1) p) ∂d.joint P (j+1)) = d.risk P j := by
+  rw [d.transition P j (fun p => d.pop P (d.comp u (j+1) p)) ((d.mpop P).comp (d.mcomp u _))
+    (fun p => d.pop_bound P (d.comp_mem hu _ p)), risk, joint,
+    Measure.integral_compProd (d.popInt P (d.mavg j) (d.avg_mem j))]
+  simp only [previous, integral_const, probReal_univ, one_smul]
+
+private lemma cap {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
+    {f : X → ℝ} {c : ℝ} (hc : 0 ≤ c) (h : ∀ x, f x ≤ c) :
+    (∫ x, f x ∂μ) ≤ c := by
+  by_cases hi : Integrable f μ
+  · simpa using integral_mono hi (integrable_const c) h
+  · rwa [integral_undef hi]
+
+private lemma projected {a b m σ : ℝ} (hm : m ∈ Icc a b) :
+    (∫ x, (projIcc a b x - m)^2 ∂gaussianReal m ⟨σ^2, sq_nonneg _⟩) ≤ σ^2 := by
+  let v : ℝ≥0 := ⟨σ^2, sq_nonneg _⟩
+  have he := variance_fun_id_gaussianReal (μ := m) (v := v)
+  rw [variance_eq_integral measurable_id'.aemeasurable, integral_id_gaussianReal] at he
+  have hi : MemLp id 2 (gaussianReal m v) := by
+    simpa using memLp_id_gaussianReal (μ := m) (v := v) 2
+  refine le_trans ?_ he.le
+  refine integral_mono_of_nonneg (.of_forall fun x => sq_nonneg _)
+    ((hi.sub (memLp_const m)).integrable_sq) (.of_forall fun x => ?_)
+  change (projIcc a b x - m)^2 ≤ (x-m)^2
+  rw [← sq_abs, ← sq_abs (x-m)]
+  have h := projIcc_nonexpansive a b x m
+  rw [projIcc_eq_self hm] at h
+  exact pow_le_pow_left₀ (abs_nonneg _) h _
+
+lemma second {u} (hu : u ∈ Icc d.a d.b) (j) :
+    (∫ p, (d.start (j+1) p - d.comp u (j+1) p)^2 ∂d.joint P (j+1)) ≤ d.sd j ^ 2 := by
+  rw [d.transition P j (fun p => (d.start (j+1) p - d.comp u (j+1) p)^2)
+    (((d.mstart _).sub (d.mcomp u _)).pow_const _)
+    (fun p => d.dist_bound (d.start_mem _ p) (d.comp_mem hu _ p))]
+  simp only [pushed, previous]
+  exact cap (sq_nonneg _) fun S => cap (sq_nonneg _) fun h => projected (d.avg_mem j (S,h))
+
+def released (j) := ∫ p, d.pop P (d.start (j+1) p) ∂d.joint P (j+1)
+
+lemma perturb (j) : d.released P j - d.risk P j ≤ d.L * d.sd j := by
+  let M := d.joint P (j+1)
+  let X := d.start (j+1)
+  let U := d.comp d.a (j+1)
+  have hu : d.a ∈ Icc d.a d.b := ⟨le_rfl, d.hab.le⟩
+  let Y := fun p => |X p - U p|
+  have hm : Measurable Y := continuous_abs.measurable.comp ((d.mstart (j+1)).sub (d.mcomp d.a (j+1)))
+  have hy : MemLp Y 2 M := MemLp.of_bound hm.aestronglyMeasurable (d.b-d.a)
+    (.of_forall fun p => by
+      have h := d.start_mem (j+1) p
+      have g := d.comp_mem hu (j+1) p
+      rw [Real.norm_eq_abs, show Y p = |d.start (j+1) p - d.comp d.a (j+1) p| from rfl, abs_abs]
+      exact abs_le.mpr ⟨by linarith [h.1,g.2], by linarith [h.2,g.1]⟩)
+  have hv := variance_nonneg Y M
+  rw [variance_eq_sub hy] at hv
+  have he : (∫ p, Y p ∂M)^2 ≤ d.sd j ^ 2 := by
+    refine le_trans (sub_nonneg.mp hv) ?_
+    simp only [Pi.pow_apply, Y, sq_abs]
+    exact d.second P hu j
+  have hs : 0 ≤ d.sd j := by
+    have := d.hL
+    have := d.hε
+    have := d.hη
+    unfold sd step
+    positivity
+  have hmean := le_of_sq_le_sq he hs
+  rw [released, ← d.prior P d.a hu j, ← integral_sub
+    (d.popInt P (d.mstart _) (d.start_mem _)) (d.popInt P (d.mcomp _ _) (d.comp_mem hu _))]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hmean d.hL.le)
+  rw [← integral_const_mul]
+  refine integral_mono ((d.popInt P (d.mstart _) (d.start_mem _)).sub
+    (d.popInt P (d.mcomp _ _) (d.comp_mem hu _))) ((hy.integrable (by norm_num)).const_mul _) ?_
+  intro p
+  have hx := d.start_mem (j+1) p
+  have hc := d.comp_mem hu (j+1) p
+  change d.pop P (X p) - d.pop P (U p) ≤ d.L * Y p
+  unfold Problem.pop
+  rw [← integral_sub (d.lossInt P hx) (d.lossInt P hc)]
+  exact cap (mul_nonneg d.hL.le (abs_nonneg _)) fun z =>
+    (le_abs_self _).trans (by simpa only [Real.norm_eq_abs] using d.lip z _ hx _ hc)
+
+lemma transcript (k) (S : Fin n → Z) :
+    phasedSGD1dTranscript d.hn k d.a d.b d.η d.L d.ε d.δ d.x₀ d.g d.mg S =
+      d.history k S := by
+  have aux (κ : ∀ i, (Fin n → Z) → Kernel (Fin i → ℝ) ℝ)
+      (h : ∀ i < k, κ i S = d.phase i S) :
+      adaptivePi κ k S = adaptivePi d.phase k S := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      simp only [adaptivePi, h k (Nat.lt_succ_self k), ih (fun i hi => h i (by omega))]
+  unfold phasedSGD1dTranscript
+  apply aux
+  intro i hi
+  rw [dite_eq_left hi]
+  rfl
+
+lemma next_history (j) (S : Fin n → Z) :
+    d.history (j+1) S = ((d.history j S).compProd (d.phase j S)).map
+      (fun p => Fin.snoc (α := fun _ => ℝ) p.1 p.2) := by
+  change adaptivePi d.phase (j+1) S = _
+  rw [adaptivePi]
+  rfl
+
+lemma last_mem (j) (S : Fin n → Z) :
+    ∀ᵐ h ∂d.history (j+1) S, h (Fin.last j) ∈ Icc d.a d.b := by
+  rw [d.next_history, ae_map_iff measurable_finSnoc.aemeasurable
+    (measurableSet_Icc.preimage (measurable_pi_apply _))]
+  simp only [Fin.snoc_last]
+  apply Measure.ae_compProd_of_ae_ae (measurableSet_Icc.preimage measurable_snd)
+  filter_upwards with h
+  change ∀ᵐ x ∂(gaussianReal (d.avg j (S,h)) (d.noiseVar j)).map (projIcc d.a d.b),
+    x ∈ Icc d.a d.b
+  exact (ae_map_iff (measurable_projIcc _ _).aemeasurable measurableSet_Icc).mpr
+    (.of_forall (projIcc_mem d.hab.le))
+
+lemma output (j) :
+    (∫ S, ∫ x, d.pop P x ∂(phasedSGD1dTranscript d.hn (j+1) d.a d.b d.η d.L d.ε d.δ
+      d.x₀ d.g d.mg S).map (fun h => h (Fin.last j)) ∂Measure.pi (fun _ : Fin n => P)) =
+      d.released P j := by
+  rw [released, joint, Measure.integral_compProd (d.popInt P (d.mstart _) (d.start_mem _))]
+  apply integral_congr_ae
+  filter_upwards with S
+  rw [d.transcript, integral_map (measurable_pi_apply _).aemeasurable
+    (d.mpop P).aestronglyMeasurable]
+  apply integral_congr_ae
+  filter_upwards [d.last_mem j S] with h hh
+  exact congrArg (d.pop P) (projIcc_eq_self hh).symm
+
+lemma first {u} (hu : u ∈ Icc d.a d.b) (hm : 1 ≤ size n 0) :
+    d.risk P 0 - d.pop P u ≤ (d.b-d.a)^2 / (2*d.η*(size n 0 : ℝ)) + d.η*d.L^2/2 := by
+  have h := d.batch P hu 0 hm
+  have he : d.comp u 0 = fun _ => u := rfl
+  have hs : d.step 0 = d.η := by simp [step]
+  rw [he, integral_const, probReal_univ, one_smul, hs] at h
+  have := d.hη
+  refine h.trans (add_le_add_left
+    (div_le_div_of_nonneg_right ?_ (by positivity)) _)
+  exact cap (sq_nonneg _) fun p =>
+    (le_abs_self _).trans (d.dist_bound (d.start_mem 0 p) hu)
+
+lemma later {u} (hu : u ∈ Icc d.a d.b) (i) (hm : 1 ≤ size n (i+1)) :
+    d.risk P (i+1) - d.risk P i ≤ (d.sd i)^2 /
+      (2*d.step (i+1)*(size n (i+1) : ℝ)) + d.step (i+1)*d.L^2/2 := by
+  have h := d.batch P hu (i+1) hm
+  rw [d.prior P u hu i] at h
+  have := d.hη
+  exact h.trans (add_le_add_left (div_le_div_of_nonneg_right (d.second P hu i)
+    (by unfold step; positivity)) _)
+
+end Run
+
+def cost (ε δ : ℝ) := 4 * √(log (2 / δ)) / ε
+
+lemma schedule (hn : 4 ≤ n) :
+    1 ≤ Nat.log 2 n ∧ √(n : ℝ) ≤ (4 : ℝ) ^ (Nat.log 2 n - 1) ∧
+    ∀ i < Nat.log 2 n, 1 ≤ Run.size n i ∧
+      (n : ℝ) / 2 ^ (i + 2) ≤ (Run.size n i : ℝ) := by
+  have hk : 2 ≤ Nat.log 2 n := Nat.log_mono_right (b := 2) hn
+  refine ⟨by omega, Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩, ?_⟩
+  · have h : n ≤ (4 ^ (Nat.log 2 n - 1)) ^ 2 := by
+      refine (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).le.trans ?_
+      rw [show (4 : ℕ) = 2^2 from rfl, ← pow_mul, ← pow_mul]
+      exact Nat.pow_le_pow_right (by decide) (by omega)
+    exact_mod_cast h
+  · intro i hi
+    have hl := (Nat.pow_le_pow_right (by decide : 0 < 2) hi).trans
+      (Nat.pow_log_le_self 2 (show n ≠ 0 by omega))
+    have hm : 1 ≤ Run.size n i := Nat.div_pos hl (by positivity)
+    refine ⟨hm, (div_le_iff₀ (by positivity)).mpr ?_⟩
+    have hh := Nat.lt_div_mul_add (a := n) (b := 2^(i+1)) (by positivity)
+    have h : n ≤ Run.size n i * 2^(i+2) := by
+      rw [pow_succ, ← mul_assoc]
+      have h' := Nat.mul_le_mul_right (2^(i+1)) hm
+      unfold Run.size at *
+      omega
+    exact_mod_cast h
+
+lemma Run.sd_eq (d : Run Z n) (i) :
+    d.sd i = cost d.ε d.δ * (4 : ℝ) ^ (-(i : ℤ)) * d.η * d.L := by
+  unfold Run.sd Run.step cost
+  ring
+
+def rate (n : ℕ) (R L ε δ : ℝ) :=
+  4 * R * L / √(n : ℝ) + 34 * R * L * cost ε δ / (n : ℝ)
+
+def learningRate (n : ℕ) (R L ε δ : ℝ) :=
+  (R / L) / (√(n : ℝ) + cost ε δ)
+
+lemma Run.boundRisk (d : Run Z n) (P : Measure Z) [IsProbabilityMeasure P]
+    (hn : 4 ≤ n) (he : d.η = learningRate n (d.b-d.a) d.L d.ε d.δ)
+    {u} (hu : u ∈ Icc d.a d.b) :
+    d.released P (Nat.log 2 n - 1) - d.pop P u ≤ rate n (d.b-d.a) d.L d.ε d.δ := by
+  obtain ⟨hk,hd,hm⟩ := schedule hn
+  have hc : 0 ≤ cost d.ε d.δ := by
+    have := d.hε
+    unfold cost
+    positivity
+  refine (phasedSGD1d_optimized_risk_and_queries hn hk (sub_pos.mpr d.hab) d.hL hc hd
+    (fun i => (Run.size n i : ℝ)) (fun i hi => (hm i hi).2) (d.risk P) (d.released P)
+    (d.pop P u) ?_ ?_ ?_).1
+  · have h := d.first P hu (hm 0 hk).1
+    rw [he] at h
+    exact h
+  · intro η i hi hi'
+    cases i with
+    | zero => omega
+    | succ i =>
+      have h := d.later P hu i (hm _ hi').1
+      rw [d.sd_eq, Run.step, he] at h
+      simpa only [η, learningRate, Nat.cast_succ, Nat.add_sub_cancel, add_sub_cancel_right] using h
+  · have h := d.perturb P (Nat.log 2 n - 1)
+    rw [d.sd_eq, he, Nat.cast_sub hk, Nat.cast_one] at h
+    exact h
+
+lemma Run.output_eq (d : Run Z n) (P : Measure Z) [IsProbabilityMeasure P]
+    (k : ℕ) (hk : 1 ≤ k) :
+    (∫ S, ∫ x, d.pop P x ∂(phasedSGD1dTranscript d.hn k d.a d.b d.η d.L d.ε d.δ
+      d.x₀ d.g d.mg S).map (fun h => h ⟨k-1, by omega⟩) ∂Measure.pi (fun _ : Fin n => P)) =
+      d.released P (k-1) := by
+  cases k with
+  | zero => omega
+  | succ k => exact d.output P k
+
+end IID1d
+
+open IID1d
+
+/-- End-to-end privacy and expected excess population risk of the very same final release.
+The comparator is arbitrary, so it can in particular be a population minimizer.
+The explicit bound is 4 R L / √n + 136 R L √(log (2 / δ)) / (ε n), with R = b - a. -/
+theorem phasedSGD1d_iid_privacy_risk {Z : Type*} [MeasurableSpace Z] [DecidableEq Z]
+    (D : Problem Z) (P : Measure Z) [IsProbabilityMeasure P]
+    {n : ℕ} (hn : 4 ≤ n) {ε δ : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1)
+    (hδ : 0 < δ) (hδ' : δ < 1 / 2) (x₀ : ℝ) :
+    let k := Nat.log 2 n
+    let η := learningRate n (D.b-D.a) D.L ε δ
+    let M := phasedSGD1dTranscript (n := n) (by omega) k D.a D.b η D.L ε δ x₀ D.g D.mg
+    let out := fun S => (M S).map (fun h => h ⟨k-1, Nat.sub_lt (schedule hn).1 (by decide)⟩)
+    ProbApproxDP M HammingAdj ε δ ∧ ProbApproxDP out HammingAdj ε δ ∧
+    ∀ u ∈ Icc D.a D.b,
+      (∫ S, ∫ x, D.pop P x ∂out S ∂Measure.pi (fun _ : Fin n => P)) - D.pop P u ≤
+        rate n (D.b-D.a) D.L ε δ := by
+  intro k η M out
+  have hk : 1 ≤ k := (schedule hn).1
+  have hη : 0 < η := by
+    have := sub_pos.mpr D.hab
+    have := D.hL
+    have : 0 < n := by omega
+    unfold η learningRate cost
+    positivity
+  have hp := phasedSGD1d_adaptive_privacy (n := n) (k := k) (x₀ := x₀)
+    (by omega) D.hab.le hη D.hL hε hε' hδ hδ' D.f D.g D.mg D.sub D.slope
+  refine ⟨hp.1, hp.2.1 hk, fun u hu => ?_⟩
+  let d : Run Z n := ⟨D, by omega, η, ε, δ, x₀, hη, hε⟩
+  exact le_trans (le_of_eq (congrArg (· - D.pop P u) (d.output_eq P k hk)))
+    (d.boundRisk P hn rfl hu)
+
+/-- Absolute prediction error for Boolean responses on the unit interval. -/
+def boolPrediction1d : Problem Bool where
+  a := 0
+  b := 1
+  L := 1
+  B := 1
+  hab := zero_lt_one
+  hL := zero_lt_one
+  f z x := if z then 1-x else x
+  g z _ := if z then -1 else 1
+  hf := by
+    change Measurable (fun p : Bool × ℝ => if p.1 then 1-p.2 else p.2)
+    exact Measurable.ite (measurableSet_singleton true |>.preimage measurable_fst)
+      (measurable_const.sub measurable_snd) measurable_snd
+  hg := by
+    exact (measurable_of_finite (fun z : Bool => if z then (-1 : ℝ) else 1)).comp measurable_fst
+  bound := by
+    intro z x hx
+    cases z <;> simp only [Bool.false_eq_true, ↓reduceIte] <;>
+      exact abs_le.mpr ⟨by linarith [hx.1,hx.2], by linarith [hx.1,hx.2]⟩
+  lip := by
+    intro z x _ y _
+    cases z <;> simp [Real.norm_eq_abs, abs_sub_comm]
+  convex := by
+    intro z
+    refine ⟨convex_Icc _ _, ?_⟩
+    intro x _ y _ a b _ _ h
+    cases z <;> simp [smul_eq_mul]
+    linarith
+  sub := by
+    intro z x _ y _
+    cases z <;> simp
+  slope := by
+    intro z x _
+    cases z <;> norm_num
+
+lemma boolPrediction1d_pop {q : ℝ} (h : 0 ≤ q) (h' : q ≤ 1) (x : ℝ) :
+    boolPrediction1d.pop (bernoulliBool q) x = (1-q)*x + q*(1-x) := by
+  unfold Problem.pop bernoulliBool
+  rw [integral_add_measure, integral_smul_measure, integral_smul_measure,
+    integral_dirac, integral_dirac]
+  · simp [boolPrediction1d, ENNReal.toReal_ofReal h, ENNReal.toReal_ofReal (sub_nonneg.mpr h')]
+  all_goals exact (integrable_dirac (by finiteness)).smul_measure ENNReal.ofReal_ne_top
+
+private lemma unit_rate : rate 4096 (1-0) 1 1 (1/4) < 1/4 := by
+  have h : log (2 / (1 / 4)) ≤ 9 :=
+    (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
+  have he : √(log (2 / (1 / 4))) ≤ 3 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith⟩
+  have hs : √(4096 : ℝ) = 64 := by
+    rw [show (4096 : ℝ) = 64^2 by norm_num, Real.sqrt_sq (by norm_num)]
+  unfold rate cost
+  push_cast
+  rw [hs]
+  linarith
+
+/-- Two-population comparison with every data-independent constant. For a single fixed
+population the optimal constant is itself a minimizer, so strict improvement over all
+constants is impossible. Here one estimator beats every common constant in average
+risk, and its risk on each population is below the minimax constant risk. -/
+theorem witness_phasedSGD1d_iid :
+    let D := boolPrediction1d
+    let k := Nat.log 2 4096
+    let M := phasedSGD1dTranscript (n := 4096) (by decide) k 0 1
+      (learningRate 4096 (1-0) 1 1 (1/4)) 1 1 (1/4) (1/2) D.g D.mg
+    let out := fun S => (M S).map (fun h => h ⟨k-1, Nat.sub_lt
+      (schedule (n := 4096) (by decide)).1 (by decide)⟩)
+    let risk := fun q => ∫ S, ∫ x, D.pop (bernoulliBool q) x ∂out S
+      ∂Measure.pi (fun _ : Fin 4096 => bernoulliBool q)
+    ProbApproxDP M HammingAdj 1 (1/4) ∧ ProbApproxDP out HammingAdj 1 (1/4) ∧
+    risk (1/4) < 1/2 ∧ risk (3/4) < 1/2 ∧
+    ∀ c ∈ Icc (0 : ℝ) 1, (risk (1/4) + risk (3/4))/2 <
+      (D.pop (bernoulliBool (1/4)) c + D.pop (bernoulliBool (3/4)) c)/2 := by
+  intro D k M out risk
+  have h (q : ℝ) (hq : 0 ≤ q) (hq' : q ≤ 1) :
+      ProbApproxDP M HammingAdj 1 (1/4) ∧ ProbApproxDP out HammingAdj 1 (1/4) ∧
+      ∀ c ∈ Icc (0 : ℝ) 1, risk q - ((1-q)*c + q*(1-c)) ≤ rate 4096 (1-0) 1 1 (1/4) := by
+    have := bernoulliBool_isProb hq hq'
+    have hp := phasedSGD1d_iid_privacy_risk D (bernoulliBool q) (n := 4096)
+      (by decide) (ε := 1) (δ := 1/4) (by norm_num) le_rfl (by norm_num) (by norm_num) (1/2)
+    refine ⟨hp.1, hp.2.1, fun c hc => ?_⟩
+    rw [← boolPrediction1d_pop hq hq']
+    exact hp.2.2 c hc
+  obtain ⟨hp,ho,hl⟩ := h (1/4) (by norm_num) (by norm_num)
+  have hr := (h (3/4) (by norm_num) (by norm_num)).2.2
+  have h₀ : risk (1/4) < 1/2 := by
+    linarith only [unit_rate, hl 0 (by norm_num)]
+  have h₁ : risk (3/4) < 1/2 := by
+    linarith only [unit_rate, hr 1 (by norm_num)]
+  refine ⟨hp,ho,h₀,h₁,fun c _ => ?_⟩
+  unfold D
+  rw [boolPrediction1d_pop (by norm_num) (by norm_num),
+    boolPrediction1d_pop (by norm_num) (by norm_num)]
+  linarith only [h₀,h₁]
+
+end
 
 /-!
 ### Section 3B: Theorem 3 Part 2 (`thm:stability`(2)) — The Novel $d = 2$ Tight Finite-$T$ $\Theta(\eta L \sqrt{T})$ Zig-Zag Instability Barrier
@@ -6937,6 +7675,8 @@ declared after this gate.
 #print axioms DPTheory.Paper10.adaptive_disjoint_blocks_approxDP
 #print axioms DPTheory.Paper10.adaptive_disjoint_slices_approxDP
 #print axioms DPTheory.Paper10.phasedSGD1d_adaptive_privacy
+#print axioms DPTheory.Paper10.phasedSGD1d_iid_privacy_risk
+#print axioms DPTheory.Paper10.witness_phasedSGD1d_iid
 #print axioms DPTheory.Paper10.sgd1dPreAvg_excess_loss_1d
 #print axioms DPTheory.Paper10.online_subgrad_regret_1d_postupdate
 #print axioms DPTheory.Paper10.phasedSGD1d_optimized_risk_and_queries
