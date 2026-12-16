@@ -5,6 +5,7 @@ public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 meta import Lean.Util.CollectAxioms
 
@@ -27,17 +28,27 @@ operations. The proofs do not model floating point execution.
   load plus insertions into that shard. Deletions require no balance hypothesis.
   `adaptive_quadratic_risk` proves 1/n + (2m/n)² for scalar quadratic mean
   estimation, finite iid populations and equal initial shard sizes.
-* Storage. `storage_bits` proves the randomized side-information coding bound
-  via a sign-cap estimate and exponential moments. `storage_risk` derives it
-  for the post-deletion selector population objective with 3840 T α ≤ 1 and
-  d = 2k ≥ 40 exp ε. It takes the average risk guarantee on these experiments.
-  Constructing the selector packing, smoothness proof, and deriving these
-  experiments from iid training with a bounded deletion budget remain open here.
+* Storage. `StorageProblem.unlearning_storage_lower` proves the end-to-end
+  data-free lower bound for finite release alphabets in the product of two
+  Euclidean balls. The loss uses the paper's quartic gate and linear selectors.
+  `smooth_convex_loss` checks convexity and the 1, 1, 14 bounds by directional
+  differentiation. The 8:1:1 iid experiment deletes positive selectors in ID
+  order. `survivors_iid`, `deletion_tail` and `projection_bridge` derive the
+  input to `storage_risk` from expected excess risk on fresh iid survivors.
+  The certificate is marginal for each fixed sample and sorted deletion list.
+  For n ≥ 1600, m ≥ 10√n, 160T ≤ n ≤ 8Tm and 1/6400 ≤ Tα ≤ 1/3200,
+  B ≥ exp(-ε)dT/40 ≥ exp(-ε)d/(256000α). This uses coordinate selectors
+  T ≤ k and the coding bound's d = 2k ≥ 40 exp ε. The paper's logarithmic
+  packing, weaker dimension threshold, feasibility argument and sharper
+  choice of T are outside this result. `storage_floor` takes T = ⌊1/(3200α)⌋
+  when 1/(20n) ≤ α ≤ m/(800n) and 4m ≤ n. `witness_unlearning_storage_lower`
+  realizes the assumptions with a full-storage retrainer at d = 80.
 * Joint privacy. `transfer_joint` proves the triangle step given a comparison
   of entire transcript laws. `conditional_product`, `joint_sqrt_penalty` and
   `joint_scalar_risk` prove the pure-DP, exact-conditional square-root testing
   and scalar risk bounds using tensorized KL. The two sparse laws have masses
-  η at ±1 respectively and the remaining mass at zero.
+  η at ±1 respectively and the remaining mass at zero. The multidimensional
+  √m transcript separation remains open here.
 * Tree. `padded_tree_private` and `padded_tree_marginal` cover arbitrary-height
   integer trees with discrete Laplace nodes and prefix sums. The leaf map puts
   survivors in leaf zero and scheduled deletions in reverse order. Each level
@@ -1616,6 +1627,878 @@ theorem max_shard_load (x : ℕ → X) {n q b : ℕ} (hn : n ≤ K*q)
 
 end MaxShard
 
+
+namespace StorageProblem
+open Real
+variable {n m k T B : ℕ}
+
+def slope (x : ℝ) := if x ≤ 0 then 0 else
+  if x < 1/4 then 48*x^2 - 128*x^3 else 1
+
+def curve (x : ℝ) := if x ≤ 0 then 0 else
+  if x < 1/4 then 96*x*(1-4*x) else 0
+
+private theorem joinPieces {f g : ℝ → ℝ} {a b c : ℝ}
+    (hf : HasDerivAt f c a) (hg : HasDerivAt g c a)
+    (he : a = b → f a = g a) :
+    HasDerivAt (fun x => if x ≤ b then f x else g x) c a := by
+  rcases lt_trichotomy a b with h|h|h
+  · exact hf.congr_of_eventuallyEq ((gt_mem_nhds h).mono fun x hx => ite_eq_left (le_of_lt hx))
+  · subst b
+    rw [← hasDerivWithinAt_univ, ← Set.Iic_union_Ici (a := a)]
+    apply HasDerivWithinAt.union
+    · exact hf.hasDerivWithinAt.congr (fun _ hx => ite_eq_left hx) (ite_eq_left le_rfl)
+    · apply hg.hasDerivWithinAt.congr
+      · intro x hx
+        split
+        · rw [le_antisymm ‹x ≤ a› hx, he rfl]
+        · rfl
+      · simp [he rfl]
+  · exact hg.congr_of_eventuallyEq ((lt_mem_nhds h).mono fun x hx => ite_eq_right (not_le.mpr hx))
+
+private theorem glue {f g h f' g' h' : ℝ → ℝ}
+    (df : ∀ x, HasDerivAt f (f' x) x)
+    (dg : ∀ x, HasDerivAt g (g' x) x)
+    (dh : ∀ x, HasDerivAt h (h' x) x)
+    (e : f 0 = g 0) (e' : f' 0 = g' 0)
+    (d : g (1/4) = h (1/4)) (d' : g' (1/4) = h' (1/4)) (a : ℝ) :
+    HasDerivAt (fun x => if x ≤ 0 then f x else if x < 1/4 then g x else h x)
+      (if a ≤ 0 then f' a else if a < 1/4 then g' a else h' a) a := by
+  have mid (x : ℝ) : HasDerivAt (fun t => if t < 1/4 then g t else h t)
+      (if x < 1/4 then g' x else h' x) x := by
+    rcases lt_trichotomy x (1/4) with hx|hx|hx
+    · rw [ite_eq_left hx]
+      exact (dg x).congr_of_eventuallyEq ((gt_mem_nhds hx).mono fun _ ht => ite_eq_left ht)
+    · subst x
+      rw [ite_eq_right (lt_irrefl _), ← d']
+      have q := joinPieces (b := 1/4) (dg (1/4)) ((dh (1/4)).congr_deriv d'.symm) (fun _ => d)
+      convert q using 1
+      funext t
+      rcases lt_trichotomy t (1/4) with ht|ht|ht
+      · simp only [ite_eq_left, ht, ht.le]
+      · subst t; rw [ite_eq_right (lt_irrefl _), ite_eq_left le_rfl, d]
+      · simp only [ht.not_ge, ht.not_gt]
+    · rw [ite_eq_right hx.not_gt]
+      exact (dh x).congr_of_eventuallyEq ((lt_mem_nhds hx).mono fun _ ht =>
+        ite_eq_right (not_lt.mpr (le_of_lt ht)))
+  rcases lt_trichotomy a 0 with ha|ha|ha
+  · rw [ite_eq_left ha.le]
+    exact (df a).congr_of_eventuallyEq ((gt_mem_nhds ha).mono fun _ ht => ite_eq_left (le_of_lt ht))
+  · subst a
+    rw [ite_eq_left le_rfl]
+    apply joinPieces (df 0) ((mid 0).congr_deriv (by norm_num [e']))
+    norm_num [e]
+  · rw [ite_eq_right ha.not_ge]
+    exact (mid a).congr_of_eventuallyEq ((lt_mem_nhds ha).mono fun _ ht => ite_eq_right (not_le.mpr ht))
+
+theorem gate_deriv (x : ℝ) : HasDerivAt gate (slope x) x := by
+  refine glue (f' := fun _ => 0) (g' := fun t => 48*t^2 - 128*t^3) (h' := fun _ => 1)
+    (fun t => hasDerivAt_const t 0) (g := fun t => 16*t^3 - 32*t^4)
+    (fun t => ?_) (fun t => (hasDerivAt_id' t).sub_const (1/8)) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) x
+  convert (((hasDerivAt_id' t).fun_pow 3).const_mul 16).fun_sub
+    (((hasDerivAt_id' t).fun_pow 4).const_mul 32) using 1
+  norm_num
+  ring
+
+theorem slope_deriv (x : ℝ) : HasDerivAt slope (curve x) x := by
+  refine glue (f' := fun _ => 0) (g' := fun t => 96*t*(1-4*t)) (h' := fun _ => 0)
+    (fun t => hasDerivAt_const t 0) (g := fun t => 48*t^2 - 128*t^3)
+    (fun t => ?_) (fun t => hasDerivAt_const t 1) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) x
+  convert (((hasDerivAt_id' t).fun_pow 2).const_mul 48).fun_sub
+    (((hasDerivAt_id' t).fun_pow 3).const_mul 128) using 1
+  norm_num
+  ring
+
+theorem curve_bounds (x : ℝ) : 0 ≤ curve x ∧ curve x ≤ 6 := by
+  unfold curve
+  split
+  · norm_num
+  split
+  · constructor <;> nlinarith [sq_nonneg (8*x-1)]
+  · norm_num
+
+theorem gate_convex : ConvexOn ℝ Set.univ gate := by
+  have e : deriv gate = slope := funext fun x => (gate_deriv x).deriv
+  apply convexOn_univ_of_deriv2_nonneg (fun x => (gate_deriv x).differentiableAt)
+  · rw [e]; exact fun x => (slope_deriv x).differentiableAt
+  · intro x
+    rw [Function.iterate_succ_apply, Function.iterate_one, e, (slope_deriv x).deriv]
+    exact (curve_bounds x).1
+
+theorem curve_lip (x y : ℝ) : |curve x - curve y| ≤ 96 * |x-y| := by
+  let c (t : ℝ) := max (1/4 - max t 0) 0
+  have eq (t : ℝ) : curve t = 96*c t*(1-4*c t) := by
+    unfold curve c
+    split
+    · rw [max_eq_right ‹t ≤ 0›, max_eq_left (by norm_num)]; ring
+    · rw [max_eq_left (show 0 ≤ t by linarith)]
+      split
+      · rw [max_eq_left (by linarith)]; ring
+      · rw [max_eq_right (by linarith)]; ring
+  have b (t : ℝ) : 0 ≤ c t ∧ c t ≤ 1/4 :=
+    ⟨le_max_right _ _, max_le (sub_le_self _ (le_max_right _ _)) (by norm_num)⟩
+  have h : |c x-c y| ≤ |x-y| := by
+    refine (abs_max_sub_max_le_abs _ _ _).trans ?_
+    rw [sub_sub_sub_cancel_left, abs_sub_comm]
+    exact abs_max_sub_max_le_abs _ _ _
+  rw [eq, eq, show 96*c x*(1-4*c x)-96*c y*(1-4*c y) =
+    96*(c x-c y)*(1-4*(c x+c y)) by ring, abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ)<96)]
+  exact (mul_le_of_le_one_right (by positivity) (abs_le.mpr (by constructor <;>
+    linarith [(b x).1,(b x).2,(b y).1,(b y).2]))).trans (by gcongr)
+
+abbrev Vec (k : ℕ) := Fin k → ℝ
+abbrev Plane (k : ℕ) := Vec k × Vec k
+def energy (x : Vec k) := ∑ j, x j ^ 2
+abbrev Point (k : ℕ) := {p : Plane k // energy p.1 ≤ 1 ∧ energy p.2 ≤ 1}
+abbrev Tag (T : ℕ) := Fin T × Option (Option (Fin 8))
+abbrev Record (k T : ℕ) := Fin T × Option (Option (Signs k))
+
+def positive (i : Fin T) : Tag T := (i, none)
+abbrev Other (i : Fin T) := {a : Tag T // a ≠ positive i}
+
+instance (i : Fin T) : Nonempty (Other i) := ⟨⟨(i,some none), by simp [positive]⟩⟩
+
+def recordOf (w : Blocks k T) (a : Tag T) : Record k T :=
+  (a.1, a.2.map (Option.map fun _ => w a.1))
+
+def dotSign (w : Signs k) (v : Vec k) := correlation id w v
+
+def loss (h : T ≤ k) (z : Record k T) (p : Plane k) : ℝ :=
+  let x := p.1 (Fin.castLE h z.1)
+  match z.2 with
+  | none => x
+  | some none => -x
+  | some (some w) => gate (x - 1/2 - dotSign w p.2 / 4) / 8
+
+theorem dot_bound (hk : 0 < k) (w : Signs k) (v : Vec k) :
+    dotSign w v ^ 2 ≤ energy v := by
+  have h := sum_mul_sq_le_sq_mul_sq univ (fun _ : Fin k => (1 : ℝ))
+    (fun j => signed (v j) (w j))
+  have hs (j : Fin k) : signed (v j) (w j) ^ 2 = v j ^ 2 := by
+    unfold signed; split <;> ring
+  simp only [one_mul, one_pow, sum_const, card_univ, Fintype.card_fin,
+    nsmul_eq_mul, mul_one, hs] at h
+  unfold dotSign correlation energy
+  rw [div_pow, sq_sqrt (Nat.cast_nonneg _), div_le_iff₀ (by positivity), mul_comm]
+  exact h
+
+theorem dot_range (hk : 0 < k) (w : Signs k) (p : Point k) :
+    -1 ≤ dotSign w p.val.2 ∧ dotSign w p.val.2 ≤ 1 := by
+  have h := (dot_bound hk w _).trans p.property.2
+  constructor <;> nlinarith
+
+def unitSign (w : Signs k) (j : Fin k) := signed (1 / √(k : ℝ)) (w j)
+
+theorem unitSign_spec (hk : 0 < k) (w : Signs k) :
+    energy (unitSign w) = 1 ∧ dotSign w (unitSign w) = 1 := by
+  have a (j : Fin k) : unitSign w j ^ 2 = 1 / (k : ℝ) := by
+    unfold unitSign signed
+    split <;> simp [sq_sqrt]
+  have b (j : Fin k) : signed (unitSign w j) (w j) = 1 / √(k : ℝ) := by
+    simp [unitSign, signed]; split <;> simp
+  simp only [energy, dotSign, correlation, id_eq, a, b, sum_const, card_univ,
+    Fintype.card_fin, nsmul_eq_mul, ← mul_div_assoc, mul_one, div_div, mul_self_sqrt
+    (Nat.cast_nonneg _), div_self (by positivity : (k : ℝ) ≠ 0), and_self]
+
+def best (h : T ≤ k) (i : Fin T) (w : Signs k) : Point k :=
+  ⟨(fun j => if j = i.castLE h then 1 else 0, unitSign w), by
+    constructor
+    · simp [energy, ite_pow]
+    · exact (unitSign_spec (by have := i.isLt; omega) w).1.le⟩
+
+def uniform (A : Type) [Fintype A] [Nonempty A] : PMF A :=
+  PMF.ofFintype (fun _ => (Fintype.card A : ℝ≥0∞)⁻¹) (by
+    simp [ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_pos.ne')
+      (ENNReal.natCast_ne_top _)])
+
+theorem uniform_avg {A : Type} [Fintype A] [Nonempty A] (f : A → ℝ) :
+    avg (uniform A) f = (∑ x, f x) / Fintype.card A := by
+  simp [avg, uniform, ← mul_sum, div_eq_inv_mul]
+
+def population (h : T ≤ k) (w : Blocks k T) (i : Fin T) (p : Point k) :=
+  avg (uniform (Other i)) fun a => loss h (recordOf w a.val) p.val
+
+theorem population_eq (h : T ≤ k) (w : Blocks k T) (i : Fin T) (p : Point k) :
+    population h w i p =
+      (-p.val.1 (i.castLE h) + ∑ j, gate (p.val.1 (j.castLE h) - 1/2 -
+        dotSign (w j) p.val.2 / 4)) / (10*T-1 : ℝ) := by
+  let f (a : Tag T) := loss h (recordOf w a) p.val
+  have card : (Fintype.card (Other i) : ℝ) = 10*T-1 := by
+    change (Fintype.card {a : Tag T // ¬ a = positive i} : ℝ) = _
+    rw [Fintype.card_subtype_compl]
+    simp [Tag]
+    rw [Nat.cast_sub (by have := i.isLt; omega)]
+    push_cast
+    ring
+  have s := Fintype.sum_subtype_add_sum_subtype (fun a => a = positive i) f
+  simp only [Fintype.sum_prod_type] at s
+  have a : (∑ x : Other i, f x.val) = (∑ j, ∑ t, f (j,t)) - f (positive i) := by
+    apply eq_sub_of_add_eq'
+    convert s using 2
+    simp
+  rw [population, uniform_avg, card]
+  congr 1
+  change (∑ x : Other i, f x.val) = _
+  rw [a, sub_eq_neg_add]
+  congr 1
+  refine sum_congr rfl fun j _ => ?_
+  simp [Fintype.sum_option, f, loss, recordOf]
+  ring
+
+/-- Unit directions for the Euclidean product metric. -/
+def short (p : Plane k) := energy p.1 + energy p.2 ≤ 1
+
+/-- Operator bounds written on arbitrary unit directions. The first and
+second variations are differentiated along independent affine lines. -/
+def Regular (f : Plane k → ℝ) :=
+  ConvexOn ℝ Set.univ f ∧
+  ∃ (G : Plane k → Plane k → ℝ) (H : Plane k → Plane k → Plane k → ℝ),
+    (∀ p u, HasDerivAt (fun t : ℝ => f (p + t • u)) (G p u) 0) ∧
+    (∀ p u v, HasDerivAt (fun t : ℝ => G (p + t • v) u) (H p u v) 0) ∧
+    (∀ p u, short u → |G p u| ≤ 1) ∧
+    (∀ p u v, short u → short v → |H p u v| ≤ 1) ∧
+    (∀ p u v z (t : ℝ), short u → short v → short z →
+      |H (p + t • z) u v - H p u v| ≤ 14 * |t|)
+
+theorem slope_bound (x : ℝ) : |slope x| ≤ 1 := by
+  unfold slope
+  split
+  · norm_num
+  split
+  · rw [abs_le]
+    constructor
+    · nlinarith [mul_nonneg (sq_nonneg x) (show 0 ≤ 48-128*x by linarith)]
+    · nlinarith [mul_nonneg (sq_nonneg (1-4*x)) (show 0 ≤ 1+8*x by linarith)]
+  · norm_num
+
+theorem coord_bound (v : Plane k) (hv : short v) (j : Fin k) : |v.1 j| ≤ 1 := by
+  have b : v.1 j ^ 2 ≤ energy v.1 :=
+    single_le_sum (f := fun i => v.1 i ^ 2) (fun _ _ => sq_nonneg _) (mem_univ _)
+  have e : 0 ≤ energy v.2 := sum_nonneg fun _ _ => sq_nonneg _
+  unfold short at hv
+  rw [abs_le]; constructor <;> nlinarith
+
+private theorem selector_regular (j : Fin k) (c : ℝ) (hc : |c| ≤ 1) :
+    Regular (fun p : Plane k => c * p.1 j) := by
+  refine ⟨⟨convex_univ, ?_⟩, fun _ u => c*u.1 j, fun _ _ _ => 0, ?_, ?_, ?_, ?_, ?_⟩
+  · intro p _ q _ a b _ _ _
+    simp only [Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    exact le_of_eq (by ring)
+  · intro p u
+    simpa [mul_one] using ((((hasDerivAt_id' (0:ℝ)).mul_const (u.1 j)).const_add
+      (p.1 j)).const_mul c)
+  · intro p u v; exact hasDerivAt_const _ _
+  · intro p u hu
+    rw [abs_mul]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hc).trans (coord_bound u hu j)
+  · intros; norm_num
+  · intros; simp
+
+def linearPart (j : Fin k) (w : Signs k) (p : Plane k) := p.1 j - dotSign w p.2 / 4
+
+theorem linearPart_add (j : Fin k) (w : Signs k) (x y : Plane k) (a b : ℝ) :
+    linearPart j w (a • x + b • y) = a * linearPart j w x + b * linearPart j w y := by
+  have e (i : Fin k) : signed (a*x.2 i+b*y.2 i) (w i) =
+      a*signed (x.2 i) (w i) + b*signed (y.2 i) (w i) := by
+    unfold signed; split <;> ring
+  simp only [linearPart, dotSign, correlation, id_eq, Prod.fst_add, Prod.snd_add,
+    Prod.smul_fst, Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul, e,
+    sum_add_distrib, ← mul_sum]
+  ring
+
+theorem linearPart_bound (j : Fin k) (w : Signs k) (p : Plane k) (hp : short p) :
+    |linearPart j w p| ≤ 1.04 := by
+  have b : p.1 j ^ 2 ≤ energy p.1 :=
+    single_le_sum (f := fun i => p.1 i ^ 2) (fun _ _ => sq_nonneg _) (mem_univ _)
+  have a := dot_bound (Nat.zero_lt_of_lt j.isLt) w p.2
+  unfold short at hp
+  unfold linearPart
+  have q : (p.1 j - dotSign w p.2 / 4)^2 ≤ 17/16 := by
+    nlinarith [sq_nonneg (p.1 j + 4*dotSign w p.2)]
+  rw [abs_le]; constructor <;> nlinarith
+
+theorem payload_regular (j : Fin k) (w : Signs k) :
+    Regular (fun p => gate (linearPart j w p - 1/2) / 8) := by
+  let l := linearPart j w
+  have step (p u : Plane k) (t : ℝ) : l (p + t • u) = l p + t*l u := by
+    simpa [l] using linearPart_add j w p u 1 t
+  have der (p u : Plane k) : HasDerivAt (fun t : ℝ => l (p + t • u) - 1/2) (l u) 0 := by
+    simp_rw [step]
+    simpa using ((((hasDerivAt_id' (0:ℝ)).mul_const (l u)).const_add (l p)).sub_const (1/2))
+  refine ⟨⟨convex_univ, ?_⟩, fun p u => slope (l p-1/2)*l u/8,
+    fun p u v => curve (l p-1/2)*l v*l u/8, ?_, ?_, ?_, ?_, ?_⟩
+  · intro p _ q _ a b ha hb hab
+    have g := gate_convex.2 (Set.mem_univ (l p-1/2)) (Set.mem_univ (l q-1/2)) ha hb hab
+    simp only [smul_eq_mul] at g ⊢
+    rw [linearPart_add, show a * linearPart j w p + b * linearPart j w q - 1/2 =
+      a*(l p-1/2)+b*(l q-1/2) by unfold l; linarith]
+    linarith
+  · intro p u
+    simpa [Function.comp_def, l] using ((gate_deriv _).comp 0 (der p u)).div_const 8
+  · intro p u v
+    simpa [Function.comp_def] using (((slope_deriv _).comp 0 (der p v)).mul_const (l u)).div_const 8
+  · intro p u hu
+    rw [abs_div, abs_mul]
+    exact (div_le_div_of_nonneg_right (mul_le_mul (slope_bound _) (linearPart_bound j w u hu)
+      (abs_nonneg _) (by norm_num)) (abs_nonneg _)).trans (by norm_num)
+  · intro p u v hu hv
+    rw [abs_div, abs_mul, abs_mul, abs_of_nonneg (curve_bounds _).1]
+    have h := (curve_bounds (l p-1/2)).2
+    calc
+      _ ≤ 6 * 1.04 * 1.04 / |(8:ℝ)| := by
+        gcongr
+        · exact linearPart_bound j w v hv
+        · exact linearPart_bound j w u hu
+      _ ≤ _ := by norm_num
+  · intro p u v z t hu hv hz
+    rw [← sub_div, ← sub_mul, ← sub_mul, abs_div, abs_mul, abs_mul]
+    have r := curve_lip (l (p+t • z)-1/2) (l p-1/2)
+    rw [sub_sub_sub_cancel_right, step, add_sub_cancel_left, abs_mul] at r
+    calc
+      _ ≤ 96 * (|t| * 1.04) * 1.04 * 1.04 / |(8:ℝ)| := by
+        have r' := r.trans (mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (linearPart_bound j w z hz) (abs_nonneg t)) (by norm_num))
+        rw [step]
+        gcongr
+        · exact linearPart_bound j w v hv
+        · exact linearPart_bound j w u hu
+      _ ≤ _ := by rw [abs_of_pos (by norm_num : (0:ℝ)<8)]; linarith [abs_nonneg t]
+
+theorem smooth_convex_loss (h : T ≤ k) (z : Record k T) : Regular (loss h z) := by
+  obtain ⟨i, _ | (_ | w)⟩ := z
+  · unfold loss; simpa using selector_regular (i.castLE h) 1 (by norm_num)
+  · unfold loss; simpa using selector_regular (i.castLE h) (-1) (by norm_num)
+  · unfold loss; simpa [linearPart, sub_right_comm] using payload_regular (i.castLE h) w
+
+theorem projected_sum (hk : 0 < k) (w : Blocks k T) (i : Fin T) (v : Vec k)
+    (hv : energy v ≤ 1) :
+    (∑ j, gate ((if j = i then 1 else 0) - 1/2 - dotSign (w j) v / 4)) =
+    1/8 + (1 - dotSign (w i) v)/4 := by
+  have b (j : Fin T) := (dot_bound hk (w j) v).trans hv
+  rw [sum_eq_single i]
+  · rw [ite_eq_left rfl, gate, ite_eq_right (by nlinarith [b i]),
+      ite_eq_right (by nlinarith [b i])]
+    ring
+  · intro j _ hj
+    rw [ite_eq_right hj, gate, ite_eq_left (by nlinarith [b j])]
+  · simp
+
+theorem population_min (h : T ≤ k) (w : Blocks k T) (i : Fin T) :
+    population h w i (best h i (w i)) = (-7/8) / (10*T-1 : ℝ) := by
+  have hk : 0 < k := (Nat.zero_lt_of_lt i.isLt).trans_le h
+  rw [population_eq]
+  have e (j : Fin T) : (best h i (w i)).val.1 (j.castLE h) =
+      if j = i then 1 else 0 := by simp [best, Fin.ext_iff]
+  simp only [e, ite_eq_left, projected_sum hk w i _ (best h i (w i)).property.2]
+  change (-1 + (1/8 + (1 - dotSign (w i) (unitSign (w i)))/4)) / _ = _
+  rw [(unitSign_spec hk _).2]
+  ring
+
+def excess (h : T ≤ k) (w : Blocks k T) (i : Fin T) (p : Point k) :=
+  population h w i p - population h w i (best h i (w i))
+
+theorem population_gap (h : T ≤ k) (w : Blocks k T) (i : Fin T) (p : Point k) :
+    0 ≤ excess h w i p ∧
+    (1-dotSign (w i) p.val.2)/4 ≤ excess h w i p * (10*T-1 : ℝ) := by
+  have ht : (1:ℝ) ≤ T := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
+  have hd : (0:ℝ) < 10*T-1 := by linarith
+  have s := (gate_support (p.val.1 (i.castLE h) - 1/2 - dotSign (w i) p.val.2 / 4)).2.trans
+    (single_le_sum (f := fun j => gate (p.val.1 (j.castLE h) - 1/2 -
+      dotSign (w j) p.val.2 / 4)) (fun _ _ => (gate_support _).1) (mem_univ i))
+  have g : (1-dotSign (w i) p.val.2)/4 ≤ excess h w i p * (10*T-1 : ℝ) := by
+    rw [excess, population_min, population_eq, ← sub_div, div_mul_cancel₀ _ hd.ne']
+    linarith
+  exact ⟨nonneg_of_mul_nonneg_left ((show 0 ≤ (1-dotSign (w i) p.val.2)/4 by
+    linarith [(dot_range ((Nat.zero_lt_of_lt i.isLt).trans_le h) (w i) p).2]).trans g) hd, g⟩
+
+variable {A : Type}
+
+def axis (q : Fin T × A) (j : Fin T) : ℝ := if j = q.1 then 1 else 0
+def readY (out : A → Point k) (q : Fin T × A) := (out q.2).val.2
+
+theorem projection_bridge (h : T ≤ k) (w : Blocks k T) (i : Fin T)
+    (out : A → Point k) (y : A) :
+    selectorRisk axis (readY out) w i (i,y) ≤ 9/16 * excess h w i (out y) ∧
+    T * selectorRisk axis (readY out) w i (i,y) ≤ 1/32 := by
+  have hk := (Nat.zero_lt_of_lt i.isLt).trans_le h
+  have ht : (1:ℝ) ≤ T := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
+  have hd : (0:ℝ) < 3*T-1 := by linarith
+  have g := population_gap h w i (out y)
+  have e : selectorRisk axis (readY out) w i (i,y) =
+      ((1-dotSign (w i) (out y).val.2)/32) / (3*T-1 : ℝ) := by
+    unfold selectorRisk
+    change (-(if i = i then (1:ℝ) else 0) + (∑ j, gate ((if j = i then 1 else 0) -
+      1/2 - dotSign (w j) (out y).val.2 / 4)) / 8 + 63/64) / _ = _
+    rw [projected_sum hk w i _ (out y).property.2, ite_eq_left rfl]
+    ring
+  rw [e, div_le_iff₀ hd, ← mul_div_assoc, div_le_iff₀ hd]
+  constructor
+  · nlinarith [g.2, mul_nonneg g.1 (sub_nonneg.mpr ht)]
+  · nlinarith [mul_le_mul_of_nonneg_left (dot_range hk (w i) (out y)).1 (Nat.cast_nonneg T)]
+
+theorem iid_product [Fintype A] [Nonempty A] (f : Fin n → A → ℝ) :
+    avg (uniform (Fin n → A)) (fun s => ∏ j, f j (s j)) =
+      ∏ j, avg (uniform A) (f j) := by
+  simp only [uniform_avg, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow,
+    prod_div_distrib, prod_const, card_univ, Fintype.prod_sum]
+
+def deleted [DecidableEq A] (a : A) (s : Fin n → A) := univ.filter fun j => s j = a
+
+def bad (m : ℕ) (D : Finset (Fin n)) : ℝ := if 1 ≤ D.card ∧ D.card ≤ m then 0 else 1
+
+theorem count_mgf [Fintype A] [Nonempty A] [DecidableEq A] (n : ℕ) (a : A) (t : ℝ) :
+    avg (uniform (Fin n → A)) (fun s => exp (t * (deleted a s).card)) ≤
+      exp (n / (Fintype.card A : ℝ) * (exp t - 1)) := by
+  let f (x : A) := if x = a then exp t else 1
+  have eq (s : Fin n → A) : exp (t * (deleted a s).card) = ∏ j, f (s j) := by
+    rw [mul_comm, exp_natCast_mul]
+    simp [f, prod_ite, deleted]
+  have e : avg (uniform A) f = (exp t - 1) / Fintype.card A + 1 := by
+    have r (x : A) : f x = (if x = a then exp t - 1 else 0) + 1 := by
+      unfold f; split <;> ring
+    simp only [uniform_avg, r, sum_add_distrib, sum_ite_eq', mem_univ, ite_true,
+      sum_const, card_univ, nsmul_eq_mul, mul_one, add_div,
+      div_self (by positivity : (Fintype.card A : ℝ) ≠ 0)]
+  simp_rw [eq]
+  rw [iid_product (fun _ => f), prod_const, card_univ, Fintype.card_fin,
+    show (n : ℝ) / Fintype.card A * (exp t - 1) = n * ((exp t - 1)/Fintype.card A) by ring,
+    exp_natCast_mul]
+  apply pow_le_pow_left₀
+  · unfold avg; exact sum_nonneg fun _ _ => mul_nonneg ENNReal.toReal_nonneg
+      (by unfold f; split <;> positivity)
+  · rw [e]; exact add_one_le_exp _
+
+theorem deletion_tail [Fintype A] [Nonempty A] [DecidableEq A] (a : A)
+    (hm : 400 ≤ m) (lo : 16 ≤ n / (Fintype.card A : ℝ))
+    (hi : n / (Fintype.card A : ℝ) ≤ 4*m/5) :
+    avg (uniform (Fin n → A)) (fun s => bad m (deleted a s)) ≤ 1/500 := by
+  let p := uniform (Fin n → A)
+  let N (s : Fin n → A) : ℝ := (deleted a s).card
+  have upper (s : Fin n → A) : bad m (deleted a s) ≤
+      exp (-1 * N s) + exp (0.22 * N s) * exp (-(0.22 * m)) := by
+    unfold bad
+    split
+    · positivity
+    · by_cases h : (deleted a s).card = 0
+      · simp [N, h, (exp_pos _).le]
+      · have hx : (m:ℝ) ≤ N s := by unfold N; exact_mod_cast (show m ≤ (deleted a s).card by omega)
+        rw [← exp_add]
+        exact le_add_of_nonneg_of_le (exp_pos _).le (one_le_exp_iff.mpr (by linarith))
+  have small : exp (-8) ≤ 1/1000 := by
+    rw [exp_neg, inv_eq_one_div, show (8:ℝ) = (8:ℕ)*1 by norm_num, exp_natCast_mul]
+    have := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2.7)
+      (show 2.7 ≤ exp 1 by linarith [exp_one_gt_d9]) 8
+    apply one_div_le_one_div_of_le (by norm_num)
+    linarith
+  have h1 : exp (-1) ≤ 1/2 := by
+    rw [exp_neg, inv_eq_one_div]
+    exact one_div_le_one_div_of_le (by norm_num) (by linarith [exp_one_gt_d9])
+  have h2 : exp 0.22 ≤ 1.25 := by
+    rw [show (0.22:ℝ) = (20:ℕ)*0.011 by norm_num, exp_natCast_mul]
+    exact (pow_le_pow_left₀ (exp_pos _).le
+      (exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)) 20).trans (by norm_num)
+  have left := (count_mgf n a (-1)).trans ((exp_le_exp.mpr
+    (show (n:ℝ) / Fintype.card A * (exp (-1) - 1) ≤ -8 by nlinarith)).trans small)
+  have right := mul_le_mul_of_nonneg_right (count_mgf n a 0.22) (exp_pos (-(0.22*m))).le
+  rw [← exp_add] at right
+  have hm' : (400:ℝ) ≤ m := by exact_mod_cast hm
+  have r := right.trans ((exp_le_exp.mpr (show (n:ℝ) / Fintype.card A * (exp 0.22 - 1) +
+      -(0.22*m) ≤ -8 by nlinarith)).trans small)
+  refine (avg_mono p upper).trans ?_
+  simp only [avg, mul_add, sum_add_distrib, ← mul_assoc, ← sum_mul, p, N] at left r ⊢
+  linarith
+
+def retain {X : Type} (D : Finset (Fin n)) (s : Fin n → X) (j : Fin n) :=
+  if j ∈ D then none else some (s j)
+
+/-- Exchange every survivor with an independent non-target tag. This involution
+preserves the full product law and leaves the set of deletion IDs unchanged. -/
+theorem survivors_iid [Fintype A] [Nonempty A] [DecidableEq A] (a : A)
+    [Nonempty {x : A // x ≠ a}]
+    (F : Finset (Fin n) → (Fin n → Option A) → ℝ) :
+    avg (uniform (Fin n → A)) (fun s => F (deleted a s) (retain (deleted a s) s)) =
+    avg (uniform (Fin n → A)) (fun s =>
+      avg (uniform (Fin n → {x : A // x ≠ a})) fun t =>
+        F (deleted a s) (retain (deleted a s) fun j => (t j).val)) := by
+  let C := {x : A // x ≠ a}
+  let swap (z : (Fin n → A) × (Fin n → C)) : (Fin n → A) × (Fin n → C) :=
+    (fun j => if z.1 j = a then a else (z.2 j).val,
+     fun j => if h : z.1 j = a then z.2 j else ⟨z.1 j, h⟩)
+  have inv : Function.Involutive swap := by
+    intro z
+    apply Prod.ext
+    · funext j
+      by_cases h : z.1 j = a <;> simp [swap, h, (z.2 j).property]
+    · funext j
+      by_cases h : z.1 j = a <;> simp [swap, h, (z.2 j).property]
+  let g (s : Fin n → A) := F (deleted a s) (retain (deleted a s) s)
+  let f (z : (Fin n → A) × (Fin n → C)) :=
+    F (deleted a z.1) (retain (deleted a z.1) fun j => (z.2 j).val)
+  have eq (z : (Fin n → A) × (Fin n → C)) : f z = g (swap z).1 := by
+    have d : deleted a (swap z).1 = deleted a z.1 := by
+      ext j; by_cases h : z.1 j = a <;> simp [deleted, swap, h, (z.2 j).property]
+    unfold g f
+    rw [d]
+    congr 1
+    funext j
+    by_cases h : z.1 j = a <;> simp [retain, deleted, h, swap]
+  have s := Fintype.sum_equiv inv.toPerm f (fun z => g z.1) eq
+  rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at s
+  change avg _ g = avg _ (fun x => avg (uniform (Fin n → C)) fun t => f (x,t))
+  simp only [uniform_avg, ← sum_div, s, sum_const, card_univ, nsmul_eq_mul, ← mul_sum]
+  field_simp
+
+abbrev Sample (n k T : ℕ) := Fin n → Record k T
+abbrev Batch (n k T : ℕ) := Fin n → Option (Record k T)
+abbrev Requests (n k T : ℕ) := List (Fin n × Record k T)
+
+def requests (s : Sample n k T) (D : Finset (Fin n)) : Requests n k T :=
+  (D.sort (· ≤ ·)).map fun j => (j,s j)
+
+theorem deletion_list (s : Sample n k T) (D : Finset (Fin n)) :
+    (requests s D).length = D.card ∧ ((requests s D).map Prod.fst).Nodup ∧
+    ∀ j, j ∈ (requests s D).map Prod.fst ↔ j ∈ D := by
+  simp [requests, Function.comp_def]
+
+def query (i : Fin T) (s : Fin n → Tag T) : Requests n k T :=
+  requests (fun _ => (i,none)) (deleted (positive i) s)
+
+theorem query_eq (i : Fin T) (s : Fin n → Tag T) (w : Blocks k T) :
+    query i s = requests (recordOf w ∘ s) (deleted (positive i) s) := by
+  apply List.map_congr_left
+  intro j hj
+  have h : s j = positive i := by simpa [deleted] using hj
+  simp [h, recordOf, positive]
+
+/-- Initial information available to the updater, its release for a request
+prefix, and the published component of a fresh run on arbitrary survivors. -/
+structure Learner (n k T B : ℕ) (A : Type) where
+  out : A → Point k
+  encode : Sample n k T → PMF (Bits B)
+  update : Bits B → Requests n k T → PMF A
+  fresh : Batch n k T → PMF A
+
+def Marginal [MeasurableSpace A] (L : Learner n k T B A) (m : ℕ) (ε δ : ℝ) :=
+  ∀ (s : Sample n k T) (D : Finset (Fin n)), 1 ≤ D.card → D.card ≤ m →
+    Certified ((L.encode s).bind fun b => L.update b (requests s D)).toMeasure
+      (L.fresh (retain D s)).toMeasure ε δ
+
+/-- Only the hard family of i.i.d. populations is required. All undeleted IDs
+are filled independently, with the original ID space retained. -/
+def Accurate [Fintype A] (h : T ≤ k) (L : Learner n k T B A) (m : ℕ) (α : ℝ) :=
+  ∀ (w : Blocks k T) (i : Fin T) (D : Finset (Fin n)), D.card ≤ m →
+    avg (uniform (Fin n → Other i)) (fun t =>
+      avg (L.fresh (retain D fun j => recordOf w (t j).val)) fun y =>
+        excess h w i (L.out y)) ≤ α
+
+variable [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
+
+def trial (L : Learner n k T B A) (m : ℕ) (D : Finset (Fin n)) (s : Batch n k T) :=
+  if 1 ≤ D.card ∧ D.card ≤ m then L.fresh s else L.fresh (fun _ => none)
+
+def decoder (L : Learner n k T B A) (m : ℕ) (s : Fin n → Tag T) (b : Bits B) (i : Fin T) :=
+  let D := deleted (positive i) s
+  (if 1 ≤ D.card ∧ D.card ≤ m then L.update b (query i s)
+   else L.fresh (fun _ => none)).map (Prod.mk i)
+
+def benchmark (L : Learner n k T B A) (m : ℕ) (w : Blocks k T) (i : Fin T)
+    (s : Fin n → Tag T) :=
+  let D := deleted (positive i) s
+  ((trial L m D (retain D (recordOf w ∘ s))).map (Prod.mk i)).toMeasure
+
+private theorem map_cert {p q : PMF A} {ε δ : ℝ} (i : Fin T)
+    (h : Certified p.toMeasure q.toMeasure ε δ) :
+    Certified (p.map (Prod.mk i)).toMeasure (q.map (Prod.mk i)).toMeasure ε δ := by
+  refine ⟨by intro b; cases b <;> infer_instance, h.2.1, h.2.2.1, ?_⟩
+  intro b c _ E he
+  have hm : Measurable (Prod.mk (β := A) i) := measurable_of_finite _
+  have g := h.2.2.2 b c trivial _ (hm he)
+  cases b <;> cases c <;> simpa only [Bool.false_eq_true, ite_false, ite_true,
+    PMF.toMeasure_map_apply _ _ _ hm he] using g
+
+theorem experiment_cert {L : Learner n k T B A} {ε δ : ℝ}
+    (he : 0 ≤ ε) (hd : 0 ≤ δ) (hc : Marginal L m ε δ)
+    (w : Blocks k T) (i : Fin T) :
+    Conditional (fun s => ((L.encode (recordOf w ∘ s)).bind fun b => decoder L m s b i).toMeasure)
+      (benchmark L m w i) ε δ := by
+  intro s
+  let D := deleted (positive i) s
+  by_cases h : 1 ≤ D.card ∧ D.card ≤ m
+  · simp only [decoder, benchmark, trial, ite_eq_left (show 1 ≤ (deleted (positive i) s).card ∧
+        (deleted (positive i) s).card ≤ m from h), query_eq i s w, ← PMF.map_bind]
+    exact map_cert i (hc _ D h.1 h.2)
+  · simp only [decoder, benchmark, trial, ite_eq_right (show ¬(1 ≤ (deleted (positive i) s).card ∧
+        (deleted (positive i) s).card ≤ m) from h), PMF.bind_const]
+    refine ⟨by intro b; simp; infer_instance, he, hd, ?_⟩
+    intro b c _ E _
+    simp only [ite_self]
+    exact le_add_right (le_mul_of_one_le_left (by positivity)
+      (ENNReal.one_le_ofReal.mpr (one_le_exp_iff.mpr he)))
+
+omit [MeasurableSpace A] [MeasurableSingletonClass A] in
+theorem fixed_ids {L : Learner n k T B A} {h : T ≤ k} {α : ℝ}
+    (ha : 0 ≤ α) (hr : Accurate h L m α) (w : Blocks k T) (i : Fin T) (D : Finset (Fin n)) :
+    avg (uniform (Fin n → Other i)) (fun t =>
+      avg (trial L m D (retain D fun j => recordOf w (t j).val)) fun y =>
+        T * selectorRisk axis (readY L.out) w i (i,y)) ≤
+      T * (9/16) * α + bad m D / 32 := by
+  unfold trial bad
+  split
+  · rename_i hD
+    refine (avg_mono _ fun t => avg_mono _ fun y =>
+      mul_le_mul_of_nonneg_left (projection_bridge h w i L.out y).1 (Nat.cast_nonneg T)).trans ?_
+    have g := mul_le_mul_of_nonneg_left (hr w i D hD.2) (by positivity : (0:ℝ) ≤ T*(9/16))
+    have scale {X : Type} [Fintype X] (p : PMF X) (f : X → ℝ) (c : ℝ) :
+        avg p (fun x => c * f x) = c * avg p f := by
+      simp only [avg, mul_sum]; exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
+    simp only [scale, zero_div, add_zero, mul_assoc] at g ⊢
+    exact g
+  · refine (avg_mono _ fun t => avg_mono _ fun y =>
+      (projection_bridge h w i L.out y).2).trans ?_
+    rw [avg_const, avg_const]
+    exact le_add_of_nonneg_left (by positivity)
+
+theorem iid_selector_risk [NeZero T] {L : Learner n k T B A} {h : T ≤ k} {α : ℝ}
+    (ha : 0 ≤ α) (hr : Accurate h L m α) (hm : 400 ≤ m)
+    (lo : 16 ≤ n / (10*T : ℝ)) (hi : n / (10*T : ℝ) ≤ 4*m/5)
+    (w : Blocks k T) (i : Fin T) :
+    avg (uniform (Fin n → Tag T)) (fun s =>
+      ∫ y, selectorRisk axis (readY L.out) w i y ∂benchmark L m w i s) ≤
+      (T * (9/16) * α + 1/500 / 32) / T := by
+  let F (D : Finset (Fin n)) (x : Fin n → Option (Tag T)) :=
+    avg (trial L m D fun j => (x j).map (recordOf w)) fun y =>
+      T * selectorRisk axis (readY L.out) w i (i,y)
+  have eq (D : Finset (Fin n)) (s : Fin n → Tag T) :
+      (fun j => (retain D s j).map (recordOf w)) = retain D (recordOf w ∘ s) := by
+    funext j; simp [retain, apply_ite]
+  have b (s : Fin n → Tag T) :
+      T * (∫ y, selectorRisk axis (readY L.out) w i y ∂benchmark L m w i s) =
+      F (deleted (positive i) s) (retain (deleted (positive i) s) s) := by
+    have hm' : Measurable (Prod.mk (β := A) i) := measurable_of_finite _
+    unfold benchmark F
+    simp only [eq, ← PMF.toMeasure_map _ _ hm', integral_map hm'.aemeasurable
+      (measurable_of_finite _).aestronglyMeasurable, PMF.integral_eq_sum, smul_eq_mul, avg, mul_sum]
+    exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
+  have ht := NeZero.pos T
+  rw [le_div_iff₀ (by positivity), mul_comm]
+  have scale {X : Type} [Fintype X] (p : PMF X) (f : X → ℝ) :
+      T * avg p f = avg p (fun x => T * f x) := by
+    simp only [avg, mul_sum]; exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
+  rw [scale]
+  simp_rw [b]
+  rw [survivors_iid]
+  have aux (s : Fin n → Tag T) := fixed_ids ha hr w i (deleted (positive i) s)
+  simp only [F, eq, Function.comp_def]
+  refine (avg_mono _ aux).trans ?_
+  have card : (Fintype.card (Tag T) : ℝ) = 10*T := by simp [Tag]; ring
+  have tail := deletion_tail (n := n) (positive i) hm (by rw [card]; exact lo)
+    (by rw [card]; exact hi)
+  simp only [avg, mul_add, sum_add_distrib, ← sum_mul, mass_one, one_mul, ← mul_div_assoc,
+    ← sum_div] at tail ⊢
+  linarith
+
+/-- Data-free storage for the coordinate packing. The two inequalities on
+Tα allow integer rounding. The two on n/T put the deletion mean in range. -/
+theorem unlearning_storage_lower [NeZero T] {L : Learner n k T B A}
+    {d : ℕ} {α ε δ : ℝ} (h : T ≤ k) (hdim : d = 2*k)
+    (hn : 1600 ≤ n) (hm : 10 * √(n : ℝ) ≤ m)
+    (lo : 160*T ≤ n) (hi : n ≤ 8*T*m)
+    (he : 0 ≤ ε) (hd : 0 ≤ δ) (hd' : δ ≤ 1/4) (dim : 40 * exp ε ≤ d)
+    (low : 1 ≤ 6400*T*α) (high : 3200*T*α ≤ 1)
+    (hc : Marginal L m ε δ) (hr : Accurate h L m α) :
+    exp (-ε) * d / 40 * T ≤ B ∧ exp (-ε) * d / (256000*α) ≤ B := by
+  have ht := NeZero.pos T
+  have hk := ht.trans_le h
+  have ha : 0 < α := by
+    by_contra! hα
+    linarith [mul_nonpos_of_nonneg_of_nonpos (by positivity : 0 ≤ 6400*(T:ℝ)) hα]
+  have hm' : 400 ≤ m := by
+    have hn' : (1600:ℝ) ≤ n := by exact_mod_cast hn
+    have : (400:ℝ) ≤ m := by nlinarith [sq_sqrt (Nat.cast_nonneg n), sqrt_nonneg (n:ℝ)]
+    exact_mod_cast this
+  have a : 16 ≤ n / (10*T : ℝ) := by
+    rw [le_div_iff₀ (by positivity)]
+    linarith [show (160:ℝ)*T ≤ n by exact_mod_cast lo]
+  have b : n / (10*T : ℝ) ≤ 4*m/5 := by
+    rw [div_le_iff₀ (by positivity)]
+    linarith [show (n:ℝ) ≤ 8*T*m by exact_mod_cast hi]
+  have e : (d:ℝ) = 2*k := by exact_mod_cast hdim
+  have bound : exp (-ε) * d / 40 * T ≤ B := by
+    rw [e]
+    let : ∀ w i s, IsProbabilityMeasure (benchmark L m w i s) := fun _ _ _ =>
+      by unfold benchmark; infer_instance
+    apply storage_risk hk axis (readY L.out) (by intro y i; unfold axis; split <;> norm_num)
+      (fun y => (L.out y.2).property.2) (fun _ => Set.Finite.measurableSet (Set.toFinite _))
+      (uniform (Fin n → Tag T)) (fun w s => L.encode (recordOf w ∘ s)) (decoder L m)
+      (benchmark L m) hd' (by rwa [← e]) (experiment_cert he hd hc)
+      (fun _ _ _ => Integrable.of_finite) (iid_selector_risk ha.le hr hm' a b)
+    rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left high (Nat.cast_nonneg T)]
+  refine ⟨bound, le_trans ?_ bound⟩
+  rw [div_le_iff₀ (by positivity)]
+  linarith [mul_le_mul_of_nonneg_left low (by positivity : 0 ≤ exp (-ε) * d)]
+
+/-- Parameter choice in terms of risk and deletion budget alone. -/
+theorem storage_floor {d : ℕ} {α ε δ : ℝ} (hn : 1600 ≤ n)
+    (hm : 10 * √(n : ℝ) ≤ m) (budget : 4*m ≤ n)
+    (ha : 1 ≤ 20*n*α) (small : 800*n*α ≤ m)
+    (he : 0 ≤ ε) (hd : 0 ≤ δ) (hd' : δ ≤ 1/4) (dim : 40 * exp ε ≤ d)
+    (hdim : d = 2*k) (h : ⌊1/(3200*α)⌋₊ ≤ k)
+    (L : Learner n k ⌊1/(3200*α)⌋₊ B A)
+    (hc : Marginal L m ε δ) (hr : Accurate h L m α) :
+    exp (-ε) * d / 40 * ⌊1/(3200*α)⌋₊ ≤ B ∧ exp (-ε) * d / (256000*α) ≤ B := by
+  let T := ⌊1/(3200*α)⌋₊
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have ha' : 0 < α := by
+    by_contra! hα
+    linarith [mul_nonpos_of_nonneg_of_nonpos (by positivity : 0 ≤ 20*(n:ℝ)) hα]
+  have hx : 1 ≤ 1/(3200*α) := by
+    rw [le_div_iff₀ (by positivity)]
+    apply le_of_mul_le_mul_left _ hn'
+    linarith [show (4:ℝ)*m ≤ n by exact_mod_cast budget]
+  have ht : 1 ≤ T := (Nat.le_floor (by simpa using hx : ((1:ℕ):ℝ) ≤ 1/(3200*α)))
+  let : NeZero ⌊1/(3200*α)⌋₊ := ⟨Nat.ne_of_gt ht⟩
+  have low : 1 ≤ 6400*T*α := by
+    have e : 1/(3200*α) ≤ 2*T := by
+      have g : 1/(3200*α) < T + 1 := Nat.lt_floor_add_one _
+      linarith [show (1:ℝ) ≤ T by exact_mod_cast ht]
+    linarith [(div_le_iff₀ (by positivity : 0 < 3200*α)).mp e]
+  have high : 3200*T*α ≤ 1 := by
+    have g : (T:ℝ) ≤ 1/(3200*α) := Nat.floor_le (by positivity)
+    linarith [(le_div_iff₀ (by positivity : 0 < 3200*α)).mp g]
+  have lo : 160*T ≤ n := by
+    have g : (160:ℝ)*T ≤ n := by apply le_of_mul_le_mul_right _ ha'; linarith
+    exact_mod_cast g
+  have hi : n ≤ 8*T*m := by
+    have g : (n:ℝ) ≤ 8*T*m := by
+      linarith [mul_le_mul_of_nonneg_left low hn'.le,
+        mul_le_mul_of_nonneg_left small (Nat.cast_nonneg T)]
+    exact_mod_cast g
+  exact unlearning_storage_lower h hdim hn hm lo hi he hd hd' dim low high hc hr
+
+section Witness
+
+def revealed (s : Batch n k 1) (v : Signs k) :=
+  ∃ j, s j = some (0, some (some v))
+
+open Classical in
+def recover (s : Batch n k 1) :=
+  if h : ∃ v, revealed s v then Classical.choose h else fun _ => false
+
+def archive (hk : 1 ≤ k) (e : Sample n k 1 ↪ Bits B) : Learner n k 1 B (Signs k) where
+  out := best hk 0
+  encode s := PMF.pure (e s)
+  update b l := PMF.pure (recover (retain (l.map Prod.fst).toFinset (Function.invFun e b)))
+  fresh s := PMF.pure (recover s)
+
+theorem archive_exact (hk : 1 ≤ k) (e : Sample n k 1 ↪ Bits B) (m : ℕ) :
+    Marginal (archive hk e) m 0 0 := by
+  intro s D _ _
+  have eq : ((requests s D).map Prod.fst).toFinset = D := by
+    ext j; rw [List.mem_toFinset, (deletion_list s D).2.2]
+  simp only [archive, PMF.pure_bind, eq, Function.leftInverse_invFun e.injective s]
+  exact certified_self _
+
+def minus (i : Fin 1) : Other i := ⟨(i,some none), by simp [positive]⟩
+
+theorem recover_payload (w : Blocks k 1) (D : Finset (Fin n)) (t : Fin n → Other (0 : Fin 1))
+    (j : Fin n) (hj : j ∉ D) (ht : t j ≠ minus 0) :
+    recover (retain D fun r => recordOf w (t r).val) = w 0 := by
+  let s := retain D fun r => recordOf w (t r).val
+  have payload : recordOf w (t j).val = (0,some (some (w 0))) := by
+    generalize t j = a at ht ⊢
+    obtain ⟨⟨i, _ | (_ | l)⟩, ha⟩ := a <;> (have hi : i = 0 := Subsingleton.elim _ _; subst i)
+    · exact (ha rfl).elim
+    · exact (ht rfl).elim
+    · rfl
+  have existsV : ∃ v, revealed s v := ⟨w 0, j, by simp [s, retain, hj, payload]⟩
+  have unique (v : Signs k) (hv : revealed s v) : v = w 0 := by
+    obtain ⟨r, hr⟩ := hv
+    by_cases h : r ∈ D
+    · simp [s, retain, h] at hr
+    · simp only [s, retain, ite_eq_right h, Option.some.injEq] at hr
+      generalize t r = a at hr
+      obtain ⟨⟨i, _ | (_ | l)⟩, ha⟩ := a <;> simp [recordOf, Subsingleton.elim i 0] at hr
+      exact hr.symm
+  change recover s = _
+  rw [recover, dite_eq_left existsV]
+  exact unique _ (Classical.choose_spec existsV)
+
+theorem archive_risk (hk : 1 ≤ k) (e : Sample n k 1 ↪ Bits B)
+    (hm : m + 4 ≤ n) : Accurate hk (archive hk e) m (1/3200) := by
+  classical
+  intro w i D hd
+  rw [Subsingleton.elim i 0]
+  let f (j : Fin n) (a : Other (0 : Fin 1)) : ℝ := if j ∈ D then 1 else if a = minus 0 then 1 else 0
+  have upper (t : Fin n → Other (0 : Fin 1)) :
+      avg ((archive hk e).fresh (retain D fun j => recordOf w (t j).val))
+        (fun y => excess hk w 0 ((archive hk e).out y)) ≤ ∏ j, f j (t j) := by
+    simp only [archive, avg, PMF.pure_apply, apply_ite ENNReal.toReal, ENNReal.toReal_one,
+      ENNReal.toReal_zero, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ite_true]
+    by_cases good : ∃ j, j ∉ D ∧ t j ≠ minus 0
+    · obtain ⟨j,hj,ht⟩ := good
+      rw [recover_payload w D t j hj ht, excess, sub_self]
+      exact prod_nonneg fun _ _ => by unfold f; split_ifs <;> norm_num
+    · push Not at good
+      have all (j : Fin n) : f j (t j) = 1 := by
+        unfold f; split
+        · rfl
+        · rw [ite_eq_left (good j (by assumption))]
+      rw [prod_congr rfl (fun j _ => all j), prod_const_one]
+      generalize recover _ = v
+      rw [excess, population_min, population_eq]
+      have r := dot_range (show 0 < k from hk) (w 0) (best hk 0 v)
+      have x : (best hk 0 v).val.1 (Fin.castLE hk 0) = 1 := by simp [best]
+      rw [Fintype.sum_unique, show (default : Fin 1) = 0 from rfl, x, gate]
+      split_ifs <;> norm_num <;> linarith
+  refine (avg_mono _ upper).trans ?_
+  rw [iid_product f]
+  have single (j : Fin n) : avg (uniform (Other (0 : Fin 1))) (f j) = if j ∈ D then 1 else 1/9 := by
+    by_cases h : j ∈ D
+    · simp only [f, ite_eq_left h, avg_const]
+    · have c : Fintype.card (Other (0 : Fin 1)) = 9 := by
+        change Fintype.card {a : Tag 1 // ¬ a = positive 0} = 9
+        rw [Fintype.card_subtype_compl]
+        simp [Tag]
+      rw [uniform_avg]
+      simp [f, h, c]
+  simp_rw [single]
+  rw [prod_ite, prod_const_one, one_mul, prod_const]
+  have count : 4 ≤ (univ.filter fun j : Fin n => j ∉ D).card := by
+    have := card_filter_add_card_filter_not (s := univ) (fun j => j ∈ D)
+    simp at this
+    omega
+  exact (pow_le_pow_of_le_one (by norm_num : (0:ℝ) ≤ 1/9) (by norm_num) count).trans (by norm_num)
+
+theorem archive_exists (n k : ℕ) :
+    ∃ B, Nonempty (Sample n k 1 ↪ Bits B) := by
+  refine ⟨Fintype.card (Sample n k 1), Function.Embedding.nonempty_of_card_le ?_⟩
+  simp only [Bits, Fintype.card_fun, Fintype.card_fin, Fintype.card_bool]
+  exact (Nat.lt_two_pow_self).le
+
+end Witness
+
+end StorageProblem
+
+open StorageProblem in
+/-- The assumptions are realized by an exact retrainer. Even at one block
+the state lower bound is two bits (n = 1600, m = 400, d = 80). -/
+theorem witness_unlearning_storage_lower :
+    ∃ (B : ℕ) (L : Learner 1600 40 1 B (Signs 40)),
+      Marginal L 400 0 0 ∧ Accurate (by decide) L 400 (1/3200) ∧ 2 ≤ B := by
+  obtain ⟨B, ⟨e⟩⟩ := archive_exists 1600 40
+  have hc := archive_exact (by decide : 1 ≤ 40) e 400
+  have hr := archive_risk (m := 400) (by decide : 1 ≤ 40) e (by decide)
+  refine ⟨B, archive (by decide) e, hc, hr, ?_⟩
+  have hs : Real.sqrt 1600 = 40 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
+  have b := (unlearning_storage_lower (d := 80) (by decide : 1 ≤ 40) rfl
+    (by decide) (by norm_num [hs]) (by decide) (by decide) le_rfl le_rfl
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hc hr).1
+  norm_num at b
+  exact_mod_cast b
+
 end DPTheory.AdaptiveMachineUnlearning
 end
 end
@@ -1702,6 +2585,43 @@ end
 #print axioms DPTheory.AdaptiveMachineUnlearning.largest_size
 #print axioms DPTheory.AdaptiveMachineUnlearning.max_shard_exact
 #print axioms DPTheory.AdaptiveMachineUnlearning.max_shard_load
+
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.gate_deriv
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.slope_deriv
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.curve_bounds
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.gate_convex
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.curve_lip
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.dot_bound
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.dot_range
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.unitSign_spec
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.uniform_avg
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.population_eq
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.slope_bound
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.coord_bound
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.linearPart_add
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.linearPart_bound
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.payload_regular
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.smooth_convex_loss
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.projected_sum
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.population_min
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.population_gap
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.projection_bridge
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.iid_product
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.count_mgf
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.deletion_tail
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.survivors_iid
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.deletion_list
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.query_eq
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.experiment_cert
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.fixed_ids
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.iid_selector_risk
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.unlearning_storage_lower
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.storage_floor
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.archive_exact
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.recover_payload
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.archive_risk
+#print axioms DPTheory.AdaptiveMachineUnlearning.StorageProblem.archive_exists
+#print axioms DPTheory.AdaptiveMachineUnlearning.witness_unlearning_storage_lower
 
 open Lean Elab Command in
 run_cmd do
