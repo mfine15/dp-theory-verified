@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import DPTheory
+public import DPTheory.Papers.Paper11_NonConvexSCO
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -56,25 +57,18 @@ from explicit `Prop` interfaces (never custom axioms), and what remains outside 
   decomposition (`exists_tv_maximal_coupling_decomp`), Markov-kernel pushforward convexity of
   `renyiIntegral` (`renyiIntegral_bind_le`), and finite uniform-mixture joint convexity of both
   `renyiIntegral` (`renyiIntegral_finAvg_le`) and `klDiv` (`klDiv_finAvg_le`).
-- **Proposition 2.1 (`prop:pabi`, FMTT18) — Shifted-Divergence PABI**: **Passed as an explicit
-  domain-guarded `Prop` certificate** (`PABIChainBound`, which enforces `IsProbabilityMeasure P`,
-  `IsProbabilityMeasure Q`, `0 ≤ z₀`, `0 < σ_tilde`, and `∀ t, 0 ≤ s t` in addition to the
-  schedule-quantified Rényi/KL inequalities), paired with a repaired Euclidean recursive-chain
-  interface (`noisyProjChain`, `isoGaussian`, `HasWInfCoupling`, `oneStepNoisyProjKernel`,
-  `FMTT18Prop21`) whose endpoints are generated recursively from initial laws coupled within
-  `W_∞`-radius `z₀` under isotropic Gaussian noise `isoGaussian d σ_tilde`, plus a direct bridge
-  (`thm_unbounded_cyclic_upper_of_FMTT18`) and an unconditional compiled non-vacuity witness
-  (`noisyProjChain_1d_linear_pabiChainBound`, instantiated in `witness_repaired_pabi_and_poincare`)
-  certifying `PABIChainBound` on actual multi-step recursive noisy chains with nonzero `z₀` and
-  drifts. We also prove 1-Lipschitz contractivity of 1D convex gradient steps
-  (`gradStep_oneLipschitz_1d`). The full multidimensional Wasserstein-infinity shifted-Rényi
-  induction of Feldman–Mironov–Talwar–Thakurta (FOCS 2018) is NOT re-proved from scratch; it is
-  assumed explicitly as a `Prop` interface wherever invoked.
+- **Proposition 2.1 (`prop:pabi`, FMTT18)** is proved by `FMTT18Prop21_unconditional`.
+  Starting with a coupling at radius `z₀`, each step clips a deterministic correction to
+  length `a t`. The two laws on paired states satisfy the schedule's distance and divergence
+  bounds. The proof uses Paper 11's product, adaptive composition, postprocessing, and KL
+  lemmas. The final radius vanishes, giving the endpoint certificate `PABIChainBound`.
+  The `*_unconditional` results derive block certificates from `GeneratedPair` descriptions.
+  The original certificate interfaces and the direct linear witness remain available.
 
 ### Part 1: Convex Losses — Exact Regimes & the $\theta^2$ Rényi Bound
 - **Theorem 3.1 (`thm:unbounded`) — Unbounded General Convex**:
-  - *Part (1) Cyclic upper bound (including audited `1/r` final-epoch term)*: **Proved conditional
-    on `PABIChainBound` / `FMTT18Prop21`** (`cyclicPayoffSchedule_admissible`,
+  - *Part (1) Cyclic upper bound (including audited `1/r` final-epoch term)*: **Proved for generated chains**
+    (`cyclicPayoffSchedule_admissible`,
     `cyclicPayoffSchedule_sum_sq`, `thm_unbounded_cyclic_upper`,
     `thm_unbounded_cyclic_upper_of_FMTT18`, fixed-position `thm_unbounded_cyclic_probZCDP`, and
     varying-position worst-case `thm_unbounded_cyclic_probZCDP_worstCase` at `r = 1`).
@@ -88,8 +82,8 @@ from explicit `Prop` interfaces (never custom axioms), and what remains outside 
     (`thm_unbounded_linear_approxDP_lower_bound`; note that this formalizes eventual failure
     `ε(E, δ) → ∞` for all sufficiently large `E` at every `δ < 1/4`, while the paper's `Θ`-rate
     notation is left informal).
-- **Lemma 3.2 (`lem:dobrushin`) — Dimension-Free Dobrushin Mixing Block**: **Proved conditional on
-  1-block `PABIChainBound`** (`uniformPayoffSchedule_admissible`, `uniformPayoffSchedule_pabiCost`,
+- **Lemma 3.2 (`lem:dobrushin`) — Dimension-Free Dobrushin Mixing Block**: **Proved for generated
+  blocks** (`uniformPayoffSchedule_admissible`, `uniformPayoffSchedule_pabiCost`,
   `dobrushin_one_block` via KL ≤ `1/2` + Pinsker `tvProb ≤ 1/2`, full measure-theoretic Dobrushin
   TV contraction `tvProb_bind_le_dobrushin`, and `k`-block geometric contraction
   `dobrushin_k_blocks` yielding `(1/2)^k` for `M₀ ≥ 1`; the `R = 0` singleton case is separate).
@@ -110,8 +104,8 @@ from explicit `Prop` interfaces (never custom axioms), and what remains outside 
     Langevin dynamics, the KL closed form `2 θ coth θ - 2`, and small- and large-`θ` asymptotic
     expansions.
 - **Theorem 3.4 (`thm:bounded-rdp`) & Appendix A Proposition A.2 (`prop:real-alpha`) — Zero-Burn-In
-  Pure RDP (`θ²` Rényi Bound)**: **Full chain-level assembly proved from aligned-block Dobrushin +
-  PABI hypotheses**:
+  Pure RDP (`θ²` Rényi Bound)**: **Full chain-level assembly proved for generated
+  aligned blocks**:
   - Step 1 aligned-block checkpoint TV derivation (`aligned_block_tv_recursion`,
     `aligned_block_tv_param_bounds`, `alignedBlock_pabi_tv_le`, `prefixAligned_pabi_tv_le`,
     `aligned_checkpoint_tv_bound`) deriving `tvProb (P_ckpt m) (Q_ckpt m) ≤ 2 b ≤ 2 √2 (θ + L / (σ √n))`
@@ -147,10 +141,9 @@ from explicit `Prop` interfaces (never custom axioms), and what remains outside 
     `cor_shuffling_rdp_final_block`, `cor_shuffling_probRDP`), enforcing
     `2 (2α - 1)(2α - 2) L² / σ² ≤ 1`, deriving prefix TV via `shuffled_prefix_tv_bound`, and
     deriving the averaged final-block divergence via `renyiIntegral_finAvg_le`.
-  - *Conditional scope*: Both wrappers remain conditional on the abstract finite-family shuffled
-    block/final-block `PABIChainBound` and checkpoint-factorization hypotheses (full construction of
-    the product space of `E` independent uniform `Equiv.Perm (Fin n)` permutations and external
-    FMTT18 PABI proofs remain outside).
+  - The generated-chain versions retain the finite-family checkpoint factorizations and
+    visit-offset identities. Constructing the full product of independent uniform permutations
+    remains outside their scope.
 
 ### Part 2: Non-Convex Separations & the "Entropic Neck" Construction
 - **Theorem 4.1 (`thm:double-well`) — 1D Smooth Dissipative Double-Well**: **Fully proved
@@ -2844,7 +2837,7 @@ theorem thm_unbounded_cyclic_upper {β : Type*} [MeasurableSpace β]
   · simpa [hcost 1] using hbound.2
 
 /-- **Explicit `FMTT18Prop21` Bridge to Theorem 3.1(1)**:
-Directly passes the repaired external proposition `FMTT18Prop21 d id (η * σ)` on the actual
+Directly passes the proposition `FMTT18Prop21 d id (η * σ)` on the actual
 recursively generated Euclidean noisy SGD chains `noisyProjChain id (isoGaussian d (η * σ))`
 (starting from any common probability law `P₀`, with `1`-Lipschitz step maps differing by at most
 `2 η L` on visits `t % n = k - 1` and agreeing elsewhere) to obtain `thm_unbounded_cyclic_upper`. -/
@@ -7937,6 +7930,765 @@ theorem cor_shuffling_probRDP {α_in ι_prev β : Type*} [Fintype ι_prev] [None
     exact (add_le_add hpart1 le_rfl).trans htot
 
 end Part1QuadraticRDPAndShuffling
+
+section GaussianCoupling
+
+private abbrev Space (d : ℕ) := EuclideanSpace ℝ (Fin d)
+
+variable {d : ℕ} {σ α : ℝ}
+
+-- Translate in coordinates, apply the scalar Gaussian formula, and sum the costs.
+private lemma translated_noise (hσ : 0 < σ) (hα : 1 < α) (u : Space d) :
+    renyiDiv α ((isoGaussian d σ).map (fun z => z + u)) (isoGaussian d σ) ≤
+      ENNReal.ofReal (α / (2 * σ ^ 2) * ‖u‖ ^ 2) := by
+  let v : ℝ≥0 := ⟨σ ^ 2, sq_nonneg σ⟩
+  have hv : v ≠ 0 := by
+    exact ne_of_gt (show 0 < σ ^ 2 from by positivity : (0 : ℝ) < v)
+  let e := MeasurableEquiv.toLp 2 (Fin d → ℝ)
+  let G := Measure.pi fun _ : Fin d => gaussianReal 0 v
+  have hm : Measurable (fun z : Fin d → ℝ => fun i => z i + u i) :=
+    Measurable.of_eval fun i => (measurable_pi_apply i).add measurable_const
+  have he : (isoGaussian d σ).map (fun z => z + u) =
+      (Measure.pi fun i => gaussianReal (u i) v).map e := by
+    change (G.map e).map _ = _
+    rw [Measure.map_map (show Measurable (fun z => z + u) by fun_prop) e.measurable]
+    change G.map (e ∘ (fun z i => z i + u i)) = _
+    rw [← Measure.map_map e.measurable hm]
+    unfold G
+    have hc : ∀ i, Measurable (fun x : ℝ => x + u i) := by intro i; fun_prop
+    rw [Measure.pi_map_pi (fun i => (hc i).aemeasurable)]
+    simp only [gaussianReal_map_add_const, zero_add]
+  rw [he, Paper11.vec_norm_sq_eq_sum, Finset.mul_sum]
+  refine (Paper11.renyiDiv_map_le hα _ G e.measurable).trans
+    (Paper11.renyiDiv_pi_le_sum hα (fun i => by have : 0 < α := lt_trans zero_lt_one hα; positivity) ?_)
+  intro i
+  rw [renyiDiv_gaussianReal hα _ _ hv, sub_zero]
+  change ENNReal.ofReal (α * _ / (2 * σ ^ 2)) ≤ _
+  exact le_of_eq (congrArg ENNReal.ofReal (by ring))
+
+private noncomputable def clipDrift (a : ℝ) (u : Space d) : Space d :=
+  if ‖u‖ ≤ a then u else (a / ‖u‖) • u
+
+private lemma clipDrift_bounds {a : ℝ} (ha : 0 ≤ a) (u : Space d) :
+    ‖clipDrift a u‖ ≤ a ∧ ‖u - clipDrift a u‖ = max (‖u‖ - a) 0 := by
+  unfold clipDrift
+  split
+  · next h => simp [h]
+  · next h =>
+      have hp := lt_of_le_of_lt ha (lt_of_not_ge h)
+      have hq : a / ‖u‖ ≤ 1 := (div_le_one hp).mpr (le_of_not_ge h)
+      have hsub : u - (a / ‖u‖) • u = (1 - a / ‖u‖) • u := by rw [sub_smul, one_smul]
+      rw [hsub, norm_smul, norm_smul, Real.norm_of_nonneg (div_nonneg ha hp.le),
+        Real.norm_of_nonneg (sub_nonneg.mpr hq), sub_mul, one_mul, div_mul_cancel₀ _ hp.ne',
+        max_eq_left (sub_nonneg.mpr (le_of_not_ge h))]
+      exact ⟨le_rfl, rfl⟩
+
+private lemma continuous_step {f : Space d → Space d}
+    (h : ∀ x y, ‖f x - f y‖ ≤ ‖x - y‖) : Continuous f :=
+  (LipschitzWith.of_dist_le_mul (K := 1) (f := f) fun x y => by
+    simpa [dist_eq_norm] using h x y).continuous
+
+private lemma marginal_step {X : Type} [MeasurableSpace X] (μ : Measure X)
+    [IsProbabilityMeasure μ] (K : Kernel X (Space d)) [IsMarkovKernel K]
+    (g : X → Space d) (hg : Measurable g)
+    (F : X × Space d → Space d) (hF : Measurable F)
+    (B : Space d → Measure (Space d)) (hB : Measurable B)
+    (h : ∀ x, (K x).map (fun z => F (x,z)) = B (g x)) :
+    (μ.compProd K).map F = (μ.map g).bind B := by
+  ext S hS
+  rw [Measure.map_apply hF hS, Measure.compProd_apply (hF hS),
+    Measure.bind_apply hS hB.aemeasurable,
+    lintegral_map (show Measurable (fun x => B x S) from (Measure.measurable_coe hS).comp hB) hg]
+  refine lintegral_congr fun x => ?_
+  rw [← h x, Measure.map_apply (show Measurable (fun z => F (x,z)) from
+    hF.comp (measurable_const.prodMk measurable_id)) hS]
+  rfl
+
+-- Only the shifted law needs the distance invariant. The reference law supplies
+-- the undisturbed second marginal for the final data-processing step.
+private def Paired (α r c : ℝ) (P Q : Measure (Space d)) : Prop :=
+  ∃ μ ν : Measure (Space d × Space d), IsProbabilityMeasure μ ∧ IsProbabilityMeasure ν ∧
+    μ.map Prod.fst = P ∧ ν.map Prod.snd = Q ∧
+    (∀ᵐ p ∂μ, ‖p.1 - p.2‖ ≤ r) ∧ renyiDiv α μ ν ≤ ENNReal.ofReal c
+
+private lemma paired_step {r c a s : ℝ} {P Q : Measure (Space d)}
+    {proj f g : Space d → Space d}
+    (hσ : 0 < σ) (hα : 1 < α) (hc : 0 ≤ c) (ha : 0 ≤ a) (hr : 0 ≤ r + (s - a))
+    (hp : ∀ x y, ‖proj x - proj y‖ ≤ ‖x - y‖)
+    (hf : ∀ x y, ‖f x - f y‖ ≤ ‖x - y‖)
+    (hg : ∀ x y, ‖g x - g y‖ ≤ ‖x - y‖)
+    (hd : ∀ x, ‖f x - g x‖ ≤ s) (h : Paired α r c P Q) :
+    Paired α (r + (s - a)) (c + α / (2 * σ ^ 2) * a ^ 2)
+      (P.bind (oneStepNoisyProjKernel proj f (isoGaussian d σ)))
+      (Q.bind (oneStepNoisyProjKernel proj g (isoGaussian d σ))) := by
+  obtain ⟨μ, ν, hμ, hν, rfl, rfl, hdist, hcost⟩ := h
+  let ξ := isoGaussian d σ
+  have : IsProbabilityMeasure ξ := isoGaussian_isProbabilityMeasure d σ
+  have cp := continuous_step hp
+  have cf := continuous_step hf
+  have cg := continuous_step hg
+  let u := fun p : Space d × Space d => clipDrift a (f p.1 - g p.2)
+  have hu : Measurable u := by
+    unfold u clipDrift
+    apply Measurable.ite (measurableSet_le (by fun_prop) measurable_const) <;> fun_prop
+  let K : Kernel (Space d × Space d) (Space d) :=
+    ⟨fun p => ξ.map (fun z => u p + z),
+      (oneStepNoisyProjKernel_measurable continuous_id continuous_id ξ).comp hu⟩
+  have : IsMarkovKernel K := ⟨fun p =>
+    (Measure.isProbabilityMeasure_map_iff
+      (show Measurable (fun z => u p + z) by fun_prop).aemeasurable).mpr ‹IsProbabilityMeasure ξ›⟩
+  let L := Kernel.const (Space d × Space d) ξ
+  -- Under K the observation is z + u, so subtracting u recovers fresh noise
+  -- for the first chain. Under L the second chain sees fresh noise directly.
+  let F := fun w : (Space d × Space d) × Space d =>
+    (proj (f w.1.1 + (w.2 - u w.1)), proj (g w.1.2 + w.2))
+  have hF : Measurable F := by unfold F; fun_prop
+  refine ⟨(μ.compProd K).map F, (ν.compProd L).map F,
+    (Measure.isProbabilityMeasure_map_iff hF.aemeasurable).mpr inferInstance,
+    (Measure.isProbabilityMeasure_map_iff hF.aemeasurable).mpr inferInstance, ?_, ?_, ?_, ?_⟩
+  · rw [Measure.map_map measurable_fst hF]
+    refine marginal_step μ K _ measurable_fst _ (measurable_fst.comp hF) _
+      (oneStepNoisyProjKernel_measurable cp cf ξ) ?_
+    intro p
+    change (ξ.map (fun z => u p + z)).map (fun z => proj (f p.1 + (z - u p))) = _
+    rw [Measure.map_map (by fun_prop) (by fun_prop)]
+    simp [Function.comp_def, oneStepNoisyProjKernel, ξ]
+  · rw [Measure.map_map measurable_snd hF]
+    exact marginal_step ν L _ measurable_snd _ (measurable_snd.comp hF) _
+      (oneStepNoisyProjKernel_measurable cp cg ξ) (fun _ => rfl)
+  · apply (ae_map_iff hF.aemeasurable (measurableSet_le (by fun_prop) measurable_const)).mpr
+    filter_upwards [Measure.ae_compProd_of_ae_fst K
+      (measurableSet_le (by fun_prop) measurable_const) hdist] with w hw
+    refine (hp _ _).trans ?_
+    change ‖f w.1.1 + (w.2 - u w.1) - (g w.1.2 + w.2)‖ ≤ _
+    rw [show f w.1.1 + (w.2 - u w.1) - (g w.1.2 + w.2) =
+      f w.1.1 - g w.1.2 - u w.1 by abel, (clipDrift_bounds ha _).2]
+    have ht := norm_sub_le_norm_sub_add_norm_sub (f w.1.1) (f w.1.2) (g w.1.2)
+    exact max_le (by linarith [hf w.1.1 w.1.2, hd w.1.2]) hr
+  · have hpos : 0 < α := lt_trans zero_lt_one hα
+    refine (Paper11.renyiDiv_map_le hα _ _ hF).trans
+      (Paper11.renyiDiv_compProd_le hα hc (by positivity) hcost ?_)
+    intro p
+    change renyiDiv α (ξ.map (fun z => u p + z)) ξ ≤ _
+    rw [show (fun z => u p + z) = (fun z => z + u p) by funext z; exact add_comm _ _]
+    exact (translated_noise hσ hα (u p)).trans (ENNReal.ofReal_le_ofReal
+      (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (clipDrift_bounds ha _).1 2)
+        (by positivity)))
+
+private lemma paired_chain {proj : Space d → Space d}
+    (hp : ∀ x y, ‖proj x - proj y‖ ≤ ‖x - y‖) (hσ : 0 < σ) (hα : 1 < α)
+    {P Q : Measure (Space d)} {z : ℝ} (hinit : HasWInfCoupling P Q z)
+    {m : ℕ} (f g : Fin m → Space d → Space d) (s a : Fin m → ℝ)
+    (hf : ∀ t x y, ‖f t x - f t y‖ ≤ ‖x - y‖)
+    (hg : ∀ t x y, ‖g t x - g t y‖ ≤ ‖x - y‖)
+    (hd : ∀ t x, ‖f t x - g t x‖ ≤ s t) (ha : ∀ t, 0 ≤ a t)
+    (hr : ∀ k : ℕ, k ≤ m → 0 ≤ z + ∑ t : Fin m, if t.val < k then s t - a t else 0) :
+    Paired α (z + ∑ t, (s t - a t)) (pabiCost α σ a)
+      (noisyProjChain proj (isoGaussian d σ) f P)
+      (noisyProjChain proj (isoGaussian d σ) g Q) := by
+  induction m with
+  | zero =>
+    obtain ⟨γ, hγ, rfl, rfl, hdist⟩ := hinit
+    simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero, noisyProjChain]
+    exact ⟨γ, γ, hγ, hγ, rfl, rfl, hdist, by rw [renyiDiv_self]; exact bot_le⟩
+  | succ n ih =>
+    have hpre := ih (fun i => f i.castSucc) (fun i => g i.castSucc)
+      (fun i => s i.castSucc) (fun i => a i.castSucc)
+      (fun i => hf i.castSucc) (fun i => hg i.castSucc)
+      (fun i => hd i.castSucc) (fun i => ha i.castSucc) (by
+        intro k hk
+        have h := hr k (by omega)
+        rw [Fin.sum_univ_castSucc] at h
+        simpa [Nat.not_lt.mpr hk] using h)
+    have hlast := hr (n+1) le_rfl
+    simp only [Fin.isLt, ite_true] at hlast
+    rw [Fin.sum_univ_castSucc, ← add_assoc] at hlast
+    rw [noisyProjChain, noisyProjChain, Fin.sum_univ_castSucc, ← add_assoc,
+      pabiCost, Fin.sum_univ_castSucc, mul_add]
+    have hpos : 0 < α := lt_trans zero_lt_one hα
+    exact paired_step hσ hα (by positivity) (ha _) hlast hp
+      (hf _) (hg _) (hd _) hpre
+
+private lemma chain_probability {proj : Space d → Space d}
+    (hp : ∀ x y, ‖proj x - proj y‖ ≤ ‖x - y‖) (σ : ℝ)
+    {P : Measure (Space d)} (hP : IsProbabilityMeasure P)
+    {m : ℕ} (f : Fin m → Space d → Space d)
+    (hf : ∀ t x y, ‖f t x - f t y‖ ≤ ‖x - y‖) :
+    IsProbabilityMeasure (noisyProjChain proj (isoGaussian d σ) f P) := by
+  induction m with
+  | zero => exact hP
+  | succ n ih =>
+    have := ih (fun i => f i.castSucc) (fun i => hf i.castSucc)
+    have hξ := isoGaussian_isProbabilityMeasure d σ
+    constructor
+    rw [noisyProjChain, Measure.bind_apply MeasurableSet.univ
+      (oneStepNoisyProjKernel_measurable (continuous_step hp)
+        (continuous_step (hf _)) _).aemeasurable]
+    have cp := continuous_step hp
+    have H (x : Space d) : (isoGaussian d σ).map (fun z => proj (x + z)) univ = 1 := by
+      rw [Measure.map_apply (by fun_prop) MeasurableSet.univ, preimage_univ, measure_univ]
+    simp [oneStepNoisyProjKernel, H]
+
+/-- Gaussian privacy amplification by iteration. The first marginal under the shifted
+law and the second marginal under the reference law follow their original chains.
+At zero residual radius both coordinates agree under the shifted law. -/
+theorem FMTT18Prop21_unconditional (d : ℕ) (proj : EuclideanSpace ℝ (Fin d) →
+    EuclideanSpace ℝ (Fin d)) (σ : ℝ) : FMTT18Prop21 d proj σ := by
+  intro hp hσ m f g s z P Q hP hQ hz hinit hs hf hg hd
+  have h₁ := chain_probability hp σ hP f hf
+  have h₂ := chain_probability hp σ hQ g hg
+  refine ⟨h₁, h₂, hz, hσ, hs, ?_⟩
+  intro a ha
+  have bound : ∀ α : ℝ, 1 < α → renyiDiv α
+      (noisyProjChain proj (isoGaussian d σ) f P)
+      (noisyProjChain proj (isoGaussian d σ) g Q) ≤ ENNReal.ofReal (pabiCost α σ a) := by
+    intro α hα
+    have H := paired_chain hp hσ hα hinit f g s a hf hg hd ha.1 ha.2.1
+    rw [ha.2.2] at H
+    obtain ⟨μ, ν, hμ, hν, hfst, hsnd, heq, hcost⟩ := H
+    have he : μ.map Prod.fst = μ.map Prod.snd := Measure.map_congr (by
+      filter_upwards [heq] with p h
+      exact sub_eq_zero.mp (norm_le_zero_iff.mp h))
+    rw [← hfst, ← hsnd, he]
+    exact (Paper11.renyiDiv_map_le hα μ ν measurable_snd).trans hcost
+  refine ⟨bound, Paper11.klDiv_le_of_forall_renyiDiv_le (by unfold pabiCost; positivity) ?_⟩
+  intro α hα
+  rw [show α * pabiCost 1 σ a = pabiCost α σ a by unfold pabiCost; ring]
+  exact bound α hα
+
+end GaussianCoupling
+
+/-! ### Upper bounds for generated Gaussian chains
+
+A block may be observed through a common measurable map, for example when the
+checkpoint state space is a subtype. The description below contains only the
+generating data, the initial coupling, and deterministic metric bounds. -/
+
+def GeneratedPair {β : Type*} [MeasurableSpace β] {m : ℕ} (P Q : Measure β)
+    (z σ : ℝ) (s : Fin m → ℝ) : Prop :=
+  0 ≤ z ∧ 0 < σ ∧ (∀ t, 0 ≤ s t) ∧
+  ∃ (d : ℕ) (proj : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (f g : Fin m → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (U V : Measure (EuclideanSpace ℝ (Fin d))) (out : EuclideanSpace ℝ (Fin d) → β),
+    Measurable out ∧ HasWInfCoupling U V z ∧
+    (∀ x y, ‖proj x - proj y‖ ≤ ‖x - y‖) ∧
+    (∀ t x y, ‖f t x - f t y‖ ≤ ‖x - y‖) ∧
+    (∀ t x y, ‖g t x - g t y‖ ≤ ‖x - y‖) ∧
+    (∀ t x, ‖f t x - g t x‖ ≤ s t) ∧
+    P = (noisyProjChain proj (isoGaussian d σ) f U).map out ∧
+    Q = (noisyProjChain proj (isoGaussian d σ) g V).map out
+
+theorem GeneratedPair.bound {β : Type*} [MeasurableSpace β] {m : ℕ} {P Q : Measure β}
+    {z σ : ℝ} {s : Fin m → ℝ} (h : GeneratedPair P Q z σ s) :
+    PABIChainBound P Q z σ s := by
+  obtain ⟨hz, hσ, hs, d, proj, f, g, U, V, out, ho, hc, hp, hf, hg, hd, rfl, rfl⟩ := h
+  obtain ⟨γ, hγ, rfl, rfl, hd₀⟩ := hc
+  have H := FMTT18Prop21_unconditional d proj σ hp hσ f g s z _ _
+    ((Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).mpr hγ)
+    ((Measure.isProbabilityMeasure_map_iff measurable_snd.aemeasurable).mpr hγ)
+    hz ⟨γ, hγ, rfl, rfl, hd₀⟩ hs hf hg hd
+  obtain ⟨hP, hQ, _, _, _, hcost⟩ := H
+  have hP' := (Measure.isProbabilityMeasure_map_iff ho.aemeasurable).mpr hP
+  have hQ' := (Measure.isProbabilityMeasure_map_iff ho.aemeasurable).mpr hQ
+  refine ⟨hP', hQ', hz, hσ, hs, fun a ha => ?_⟩
+  have hdiv := fun α hα => (Paper11.renyiDiv_map_le hα _ _ ho).trans ((hcost a ha).1 α hα)
+  refine ⟨hdiv, Paper11.klDiv_le_of_forall_renyiDiv_le (by unfold pabiCost; positivity) ?_⟩
+  intro α hα
+  rw [show α * pabiCost 1 σ a = pabiCost α σ a by unfold pabiCost; ring]
+  exact hdiv α hα
+
+theorem thm_unbounded_cyclic_upper_unconditional {β : Type*} [MeasurableSpace β]
+    {E n k : ℕ} {η L σ : ℝ}
+    (hE : 1 ≤ E) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hη : 0 < η) (hL : 0 ≤ L) (hσ : 0 < σ)
+    {P_T Q_T : Measure β}
+    (hGenerated : GeneratedPair P_T Q_T 0 (η * σ) (cyclicSensitivity E n k (2 * η * L))) :
+    (∀ α : ℝ, 1 < α →
+      renyiDiv α P_T Q_T ≤
+        ENNReal.ofReal ((2 * α * L ^ 2 / σ ^ 2) *
+          (((E - 1 : ℕ) : ℝ) / (n : ℝ) + 1 / ((n - k + 1 : ℕ) : ℝ)))) ∧
+    klDiv P_T Q_T ≤
+      ENNReal.ofReal ((2 * L ^ 2 / σ ^ 2) *
+        (((E - 1 : ℕ) : ℝ) / (n : ℝ) + 1 / ((n - k + 1 : ℕ) : ℝ))) := by
+  exact thm_unbounded_cyclic_upper hE hk1 hkn hη hL hσ hGenerated.bound
+
+theorem thm_unbounded_cyclic_upper_of_FMTT18_unconditional {d E n k : ℕ} {η L σ : ℝ}
+    (hE : 1 ≤ E) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hη : 0 < η) (hL : 0 ≤ L) (hσ : 0 < σ)
+    (P₀ : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure P₀]
+    (φ φ' : Fin (E * n) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (hφ : ∀ t x y, ‖φ t x - φ t y‖ ≤ ‖x - y‖)
+    (hφ' : ∀ t x y, ‖φ' t x - φ' t y‖ ≤ ‖x - y‖)
+    (hdiff : ∀ t w, ‖φ t w - φ' t w‖ ≤ cyclicSensitivity E n k (2 * η * L) t) :
+    let P_T := noisyProjChain id (isoGaussian d (η * σ)) φ P₀
+    let Q_T := noisyProjChain id (isoGaussian d (η * σ)) φ' P₀
+    (∀ α : ℝ, 1 < α →
+      renyiDiv α P_T Q_T ≤
+        ENNReal.ofReal ((2 * α * L ^ 2 / σ ^ 2) *
+          (((E - 1 : ℕ) : ℝ) / (n : ℝ) + 1 / ((n - k + 1 : ℕ) : ℝ)))) ∧
+    klDiv P_T Q_T ≤
+      ENNReal.ofReal ((2 * L ^ 2 / σ ^ 2) *
+        (((E - 1 : ℕ) : ℝ) / (n : ℝ) + 1 / ((n - k + 1 : ℕ) : ℝ))) := by
+  exact thm_unbounded_cyclic_upper_of_FMTT18 hE hk1 hkn hη hL hσ
+    (FMTT18Prop21_unconditional d id (η * σ)) P₀ φ φ' hφ hφ' hdiff
+
+theorem thm_unbounded_cyclic_probZCDP_unconditional {α_in β : Type*} [MeasurableSpace β]
+    {M : α_in → Measure β} {Adj : α_in → α_in → Prop}
+    {E n k : ℕ} {η L σ : ℝ}
+    (hE : 1 ≤ E) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hη : 0 < η) (hL : 0 ≤ L) (hσ : 0 < σ)
+    (hprob : ∀ x, IsProbabilityMeasure (M x))
+    (hGenerated : ∀ x y, Adj x y →
+      GeneratedPair (M x) (M y) 0 (η * σ) (cyclicSensitivity E n k (2 * η * L))) :
+    ProbZCDP M Adj
+      ((2 * L ^ 2 / σ ^ 2) * (((E - 1 : ℕ) : ℝ) / (n : ℝ) + 1 / ((n - k + 1 : ℕ) : ℝ))) := by
+  refine thm_unbounded_cyclic_probZCDP hE hk1 hkn hη hL hσ hprob ?_
+  revert hGenerated
+  gcongr; exact GeneratedPair.bound
+
+theorem thm_unbounded_cyclic_probZCDP_worstCase_unconditional {α_in β : Type*} [MeasurableSpace β]
+    {M : α_in → Measure β} {Adj : α_in → α_in → Prop}
+    {E n : ℕ} {η L σ : ℝ}
+    (hE : 1 ≤ E) (hn : 1 ≤ n) (hη : 0 < η) (hL : 0 ≤ L) (hσ : 0 < σ)
+    (hprob : ∀ x, IsProbabilityMeasure (M x))
+    (hGenerated : ∀ x y, Adj x y →
+      ∃ k : ℕ, 1 ≤ k ∧ k ≤ n ∧
+        GeneratedPair (M x) (M y) 0 (η * σ) (cyclicSensitivity E n k (2 * η * L))) :
+    ProbZCDP M Adj ((2 * L ^ 2 / σ ^ 2) * (((E - 1 : ℕ) : ℝ) / (n : ℝ) + 1)) := by
+  refine thm_unbounded_cyclic_probZCDP_worstCase hE hn hη hL hσ hprob ?_
+  revert hGenerated
+  gcongr; exact GeneratedPair.bound
+
+theorem dobrushin_one_block_unconditional {β : Type*} [MeasurableSpace β]
+    {M₀ : ℕ} {R σ_tilde : ℝ} (hM₀ : 1 ≤ M₀) (hR : 0 ≤ R) (hσ : 0 < σ_tilde)
+    (hM₀_ge : R ^ 2 / σ_tilde ^ 2 ≤ (M₀ : ℝ))
+    {Kx Ky : Measure β} [IsProbabilityMeasure Kx] [IsProbabilityMeasure Ky]
+    (hGenerated : GeneratedPair Kx Ky R σ_tilde (fun _ : Fin M₀ => 0)) :
+    klDiv Kx Ky ≤ ENNReal.ofReal (1 / 2) ∧ tvProb Kx Ky ≤ 1 / 2 := by
+  exact dobrushin_one_block hM₀ hR hσ hM₀_ge hGenerated.bound
+
+theorem thm_bounded_eps_delta_full_unconditional {β : Type*} [MeasurableSpace β]
+    {E n k M₀ : ℕ} {R L η σ δ : ℝ}
+    (hE : 1 ≤ E) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hM₀ : 1 ≤ M₀)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1 / 2)
+    (hM₀_ge : R ^ 2 / (η * σ) ^ 2 ≤ (M₀ : ℝ))
+    (P_T Q_T : Measure β) [IsProbabilityMeasure P_T] [IsProbabilityMeasure Q_T]
+    (hChain :
+      let kδ := Nat.ceil (Real.log (2 / δ) / Real.log 2)
+      let M := kδ * M₀
+      (E * n ≤ M → GeneratedPair P_T Q_T 0 (η * σ) (suffixCyclicSensitivity E n k (E * n) (2 * η * L))) ∧
+      (M < E * n →
+        ∃ (P_pre Q_pre : Measure β) (K_blocks : ℕ → β → Measure β),
+          IsProbabilityMeasure P_pre ∧ IsProbabilityMeasure Q_pre ∧
+          (∀ j, Measurable (K_blocks j)) ∧ (∀ j x, IsProbabilityMeasure (K_blocks j x)) ∧
+          (∀ j x y, GeneratedPair (K_blocks j x) (K_blocks j y) R (η * σ) (fun _ : Fin M₀ => 0)) ∧
+          P_T = bindChain K_blocks kδ P_pre ∧
+          GeneratedPair (bindChain K_blocks kδ Q_pre) Q_T 0 (η * σ)
+            (suffixCyclicSensitivity E n k M (2 * η * L)))) :
+    let kδ := Nat.ceil (Real.log (2 / δ) / Real.log 2)
+    let μ_eff := Real.sqrt (muEffSq L σ (E * n) (kδ * M₀) n (n - k + 1))
+    EpsDeltaClose P_T Q_T (μ_eff * Real.sqrt (2 * Real.log (2 / δ)) + μ_eff ^ 2 / 2) δ := by
+  refine thm_bounded_eps_delta_full hE hk1 hkn hM₀ hR hL hη hσ hδ0 hδ1
+    hM₀_ge P_T Q_T ?_
+  revert hChain
+  gcongr <;> exact GeneratedPair.bound
+
+theorem thm_bounded_eps_delta_full_probApproxDP_unconditional {α_in β : Type*} [MeasurableSpace β]
+    {M_mech : α_in → Measure β} {Adj : α_in → α_in → Prop}
+    {E n k M₀ : ℕ} {R L η σ δ : ℝ}
+    (hE : 1 ≤ E) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hM₀ : 1 ≤ M₀)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1 / 2)
+    (hM₀_ge : R ^ 2 / (η * σ) ^ 2 ≤ (M₀ : ℝ))
+    (hprob : ∀ x, IsProbabilityMeasure (M_mech x))
+    (hChain : ∀ x y, Adj x y →
+      let kδ := Nat.ceil (Real.log (2 / δ) / Real.log 2)
+      let M := kδ * M₀
+      (E * n ≤ M → GeneratedPair (M_mech x) (M_mech y) 0 (η * σ)
+        (suffixCyclicSensitivity E n k (E * n) (2 * η * L))) ∧
+      (M < E * n →
+        ∃ (P_pre Q_pre : Measure β) (K_blocks : ℕ → β → Measure β),
+          IsProbabilityMeasure P_pre ∧ IsProbabilityMeasure Q_pre ∧
+          (∀ j, Measurable (K_blocks j)) ∧ (∀ j x, IsProbabilityMeasure (K_blocks j x)) ∧
+          (∀ j x y, GeneratedPair (K_blocks j x) (K_blocks j y) R (η * σ) (fun _ : Fin M₀ => 0)) ∧
+          M_mech x = bindChain K_blocks kδ P_pre ∧
+          GeneratedPair (bindChain K_blocks kδ Q_pre) (M_mech y) 0 (η * σ)
+            (suffixCyclicSensitivity E n k M (2 * η * L)))) :
+    let kδ := Nat.ceil (Real.log (2 / δ) / Real.log 2)
+    let μ_eff := Real.sqrt (muEffSq L σ (E * n) (kδ * M₀) n (n - k + 1))
+    ProbApproxDP M_mech Adj (μ_eff * Real.sqrt (2 * Real.log (2 / δ)) + μ_eff ^ 2 / 2) δ := by
+  refine thm_bounded_eps_delta_full_probApproxDP hE hk1 hkn hM₀ hR hL hη hσ hδ0 hδ1
+    hM₀_ge hprob ?_
+  revert hChain
+  gcongr <;> exact GeneratedPair.bound
+
+theorem aligned_checkpoint_tv_bound_unconditional {β : Type*} [MeasurableSpace β]
+    {E n k K₀ K_last : ℕ} {R L η σ : ℝ}
+    (_hE : 1 ≤ E) (hn : 1 ≤ n) (hk1 : 1 ≤ k) (hkn : k ≤ n)
+    (hK₀ : 1 ≤ K₀) (_hKlast_le : K_last ≤ E - 1)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (P_ckpt Q_ckpt : ℕ → Measure β)
+    (hP_prob : ∀ j ≤ (E - 1 - K_last) / K₀, IsProbabilityMeasure (P_ckpt j))
+    (hQ_prob : ∀ j ≤ (E - 1 - K_last) / K₀, IsProbabilityMeasure (Q_ckpt j))
+    (K_blk K_blk' : Fin ((E - 1 - K_last) / K₀) → β → Measure β)
+    (hK_meas : ∀ j, Measurable (K_blk j)) (hK_prob : ∀ j x, IsProbabilityMeasure (K_blk j x))
+    (hK'_meas : ∀ j, Measurable (K_blk' j)) (hK'_prob : ∀ j x, IsProbabilityMeasure (K_blk' j x))
+    (hBase0 : (E - 1 - K_last) % K₀ = 0 → P_ckpt 0 = Q_ckpt 0)
+    (hBasePos : 1 ≤ (E - 1 - K_last) % K₀ →
+      GeneratedPair (P_ckpt 0) (Q_ckpt 0) 0 (η * σ)
+        (prefixAlignedSensitivity ((E - 1 - K_last) % K₀) n k (2 * η * L)))
+    (hStepEq : ∀ j : Fin ((E - 1 - K_last) / K₀),
+      P_ckpt (j.1 + 1) = (P_ckpt j.1).bind (K_blk j) ∧
+      Q_ckpt (j.1 + 1) = (Q_ckpt j.1).bind (K_blk' j))
+    (hDobrGenerated : ∀ j : Fin ((E - 1 - K_last) / K₀), ∀ x y : β,
+      GeneratedPair (K_blk j x) (K_blk j y) R (η * σ) (fun _ : Fin (K₀ * n) => 0))
+    (hDriftGenerated : ∀ j : Fin ((E - 1 - K_last) / K₀),
+      GeneratedPair ((Q_ckpt j.1).bind (K_blk j)) ((Q_ckpt j.1).bind (K_blk' j)) 0 (η * σ)
+        (alignedBlockSensitivity K₀ n (2 * η * L))) :
+    tvProb (P_ckpt ((E - 1 - K_last) / K₀)) (Q_ckpt ((E - 1 - K_last) / K₀)) ≤
+      2 * (L / σ * Real.sqrt ((K₀ : ℝ) / (n : ℝ))) := by
+  refine aligned_checkpoint_tv_bound _hE hn hk1 hkn hK₀ _hKlast_le hR hL hη hσ hK₀_ge
+    P_ckpt Q_ckpt hP_prob hQ_prob K_blk K_blk' hK_meas hK_prob hK'_meas hK'_prob
+    hBase0 ?_ hStepEq ?_ ?_
+  · revert hBasePos
+    gcongr; exact GeneratedPair.bound
+  · revert hDobrGenerated
+    gcongr; exact GeneratedPair.bound
+  · revert hDriftGenerated
+    gcongr; exact GeneratedPair.bound
+
+theorem thm_bounded_rdp_chain_kl_unconditional {β : Type*} [MeasurableSpace β]
+    {E n k K₀ : ℕ} {R L η σ : ℝ}
+    (hE : 1 ≤ E) (hn : 1 ≤ n) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hK₀ : 1 ≤ K₀)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (hK₀_le : (K₀ : ℝ) ≤ R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) + 2)
+    (hsmall : thetaParam R L η σ n + L / (σ * Real.sqrt (n : ℝ)) ≤ 1 / (24 * Real.sqrt 2))
+    (P_T Q_T : Measure β) [IsProbabilityMeasure P_T] [IsProbabilityMeasure Q_T]
+    (hShort : E - 1 < max 1 (Nat.ceil (4 * R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2))) →
+      GeneratedPair P_T Q_T 0 (η * σ) (cyclicSensitivity E n k (2 * η * L)))
+    (hLong : max 1 (Nat.ceil (4 * R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2))) ≤ E - 1 →
+      let K_last : ℕ := max 1 (Nat.ceil (4 * R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2)))
+      let m : ℕ := (E - 1 - K_last) / K₀
+      let e₀ : ℕ := (E - 1 - K_last) % K₀
+      let r : ℕ := n - k + 1
+      ∃ (P_ckpt Q_ckpt : ℕ → Measure β) (K_blk K_blk' : Fin m → β → Measure β) (K_D : β → Measure β),
+        (∀ j ≤ m, IsProbabilityMeasure (P_ckpt j)) ∧
+        (∀ j ≤ m, IsProbabilityMeasure (Q_ckpt j)) ∧
+        (∀ j, Measurable (K_blk j)) ∧ (∀ j x, IsProbabilityMeasure (K_blk j x)) ∧
+        (∀ j, Measurable (K_blk' j)) ∧ (∀ j x, IsProbabilityMeasure (K_blk' j x)) ∧
+        Measurable K_D ∧ (∀ x, IsProbabilityMeasure (K_D x)) ∧
+        (e₀ = 0 → P_ckpt 0 = Q_ckpt 0) ∧
+        (1 ≤ e₀ → GeneratedPair (P_ckpt 0) (Q_ckpt 0) 0 (η * σ)
+          (prefixAlignedSensitivity e₀ n k (2 * η * L))) ∧
+        (∀ j : Fin m, P_ckpt (j.1 + 1) = (P_ckpt j.1).bind (K_blk j) ∧
+          Q_ckpt (j.1 + 1) = (Q_ckpt j.1).bind (K_blk' j)) ∧
+        (∀ j : Fin m, ∀ x y : β, GeneratedPair (K_blk j x) (K_blk j y) R (η * σ) (fun _ : Fin (K₀ * n) => 0)) ∧
+        (∀ j : Fin m, GeneratedPair ((Q_ckpt j.1).bind (K_blk j)) ((Q_ckpt j.1).bind (K_blk' j)) 0 (η * σ)
+          (alignedBlockSensitivity K₀ n (2 * η * L))) ∧
+        P_T = (P_ckpt m).bind K_D ∧
+        (∀ x y : β, GeneratedPair (K_D x) (K_D y) R (η * σ) (fun _ : Fin (K_last * n + r) => 0)) ∧
+        GeneratedPair ((Q_ckpt m).bind K_D) Q_T 0 (η * σ)
+          (suffixCyclicSensitivity E n k (K_last * n + r) (2 * η * L))) :
+    klDiv P_T Q_T ≤
+      ENNReal.ofReal (96 * (thetaParam R L η σ n) ^ 2 +
+        180 * L ^ 2 / (σ ^ 2 * ((n - k + 1 : ℕ) : ℝ))) ∧
+    ∀ α : ℝ, 1 < α → α ≤ 2 →
+      renyiDiv α P_T Q_T ≤
+        ENNReal.ofReal (96 * (thetaParam R L η σ n) ^ 2 +
+          180 * L ^ 2 / (σ ^ 2 * ((n - k + 1 : ℕ) : ℝ))) := by
+  refine thm_bounded_rdp_chain_kl hE hn hk1 hkn hK₀ hR hL hη hσ
+    hK₀_ge hK₀_le hsmall P_T Q_T ?_ ?_
+  · revert hShort
+    gcongr; exact GeneratedPair.bound
+  · revert hLong
+    gcongr <;> exact GeneratedPair.bound
+
+theorem thm_bounded_rdp_chain_unconditional {β : Type*} [MeasurableSpace β]
+    {E n k K₀ : ℕ} {α R L η σ : ℝ}
+    (hE : 1 ≤ E) (hn : 1 ≤ n) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hK₀ : 1 ≤ K₀)
+    (hα1 : 1 < α) (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (hK₀_le : (K₀ : ℝ) ≤ R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) + 2)
+    (hsmall : α * (thetaParam R L η σ n + L / (σ * Real.sqrt (n : ℝ))) ≤ 1 / (24 * Real.sqrt 2))
+    (P_T Q_T : Measure β) [IsProbabilityMeasure P_T] [IsProbabilityMeasure Q_T]
+    (hShort : E - 1 < max 1 (Nat.ceil (((if 2 ≤ α then (Nat.ceil (2 * α) : ℕ) else 4 : ℕ) : ℝ) *
+        R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2))) →
+      GeneratedPair P_T Q_T 0 (η * σ) (cyclicSensitivity E n k (2 * η * L)))
+    (hLong : max 1 (Nat.ceil (((if 2 ≤ α then (Nat.ceil (2 * α) : ℕ) else 4 : ℕ) : ℝ) *
+        R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2))) ≤ E - 1 →
+      let K_last : ℕ := max 1 (Nat.ceil (((if 2 ≤ α then (Nat.ceil (2 * α) : ℕ) else 4 : ℕ) : ℝ) *
+        R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2)))
+      let m : ℕ := (E - 1 - K_last) / K₀
+      let e₀ : ℕ := (E - 1 - K_last) % K₀
+      let r : ℕ := n - k + 1
+      ∃ (P_ckpt Q_ckpt : ℕ → Measure β) (K_blk K_blk' : Fin m → β → Measure β) (K_D : β → Measure β),
+        (∀ j ≤ m, IsProbabilityMeasure (P_ckpt j)) ∧
+        (∀ j ≤ m, IsProbabilityMeasure (Q_ckpt j)) ∧
+        (∀ j, Measurable (K_blk j)) ∧ (∀ j x, IsProbabilityMeasure (K_blk j x)) ∧
+        (∀ j, Measurable (K_blk' j)) ∧ (∀ j x, IsProbabilityMeasure (K_blk' j x)) ∧
+        Measurable K_D ∧ (∀ x, IsProbabilityMeasure (K_D x)) ∧
+        (e₀ = 0 → P_ckpt 0 = Q_ckpt 0) ∧
+        (1 ≤ e₀ → GeneratedPair (P_ckpt 0) (Q_ckpt 0) 0 (η * σ)
+          (prefixAlignedSensitivity e₀ n k (2 * η * L))) ∧
+        (∀ j : Fin m, P_ckpt (j.1 + 1) = (P_ckpt j.1).bind (K_blk j) ∧
+          Q_ckpt (j.1 + 1) = (Q_ckpt j.1).bind (K_blk' j)) ∧
+        (∀ j : Fin m, ∀ x y : β, GeneratedPair (K_blk j x) (K_blk j y) R (η * σ) (fun _ : Fin (K₀ * n) => 0)) ∧
+        (∀ j : Fin m, GeneratedPair ((Q_ckpt j.1).bind (K_blk j)) ((Q_ckpt j.1).bind (K_blk' j)) 0 (η * σ)
+          (alignedBlockSensitivity K₀ n (2 * η * L))) ∧
+        P_T = (P_ckpt m).bind K_D ∧
+        (∀ x y : β, GeneratedPair (K_D x) (K_D y) R (η * σ) (fun _ : Fin (K_last * n + r) => 0)) ∧
+        GeneratedPair ((Q_ckpt m).bind K_D) Q_T 0 (η * σ)
+          (suffixCyclicSensitivity E n k (K_last * n + r) (2 * η * L))) :
+    renyiDiv α P_T Q_T ≤
+      ENNReal.ofReal (96 * α ^ 2 * (thetaParam R L η σ n) ^ 2 +
+        198 * α * L ^ 2 / (σ ^ 2 * ((n - k + 1 : ℕ) : ℝ))) := by
+  refine thm_bounded_rdp_chain hE hn hk1 hkn hK₀ hα1 hR hL hη hσ
+    hK₀_ge hK₀_le hsmall P_T Q_T ?_ ?_
+  · revert hShort
+    gcongr; exact GeneratedPair.bound
+  · revert hLong
+    gcongr <;> exact GeneratedPair.bound
+
+theorem thm_bounded_rdp_chain_probRDP_unconditional {α_in β : Type*} [MeasurableSpace β]
+    {M : α_in → Measure β} {Adj : α_in → α_in → Prop}
+    {E n k K₀ : ℕ} {α R L η σ : ℝ}
+    (hE : 1 ≤ E) (hn : 1 ≤ n) (hk1 : 1 ≤ k) (hkn : k ≤ n) (hK₀ : 1 ≤ K₀)
+    (hα1 : 1 < α) (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (hK₀_le : (K₀ : ℝ) ≤ R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) + 2)
+    (hsmall : α * (thetaParam R L η σ n + L / (σ * Real.sqrt (n : ℝ))) ≤ 1 / (24 * Real.sqrt 2))
+    (hprob : ∀ x, IsProbabilityMeasure (M x))
+    (hShort : ∀ x y, Adj x y →
+      E - 1 < max 1 (Nat.ceil (((if 2 ≤ α then (Nat.ceil (2 * α) : ℕ) else 4 : ℕ) : ℝ) *
+        R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2))) →
+      GeneratedPair (M x) (M y) 0 (η * σ) (cyclicSensitivity E n k (2 * η * L)))
+    (hLong : ∀ x y, Adj x y →
+      max 1 (Nat.ceil (((if 2 ≤ α then (Nat.ceil (2 * α) : ℕ) else 4 : ℕ) : ℝ) *
+        R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2))) ≤ E - 1 →
+      let K_last : ℕ := max 1 (Nat.ceil (((if 2 ≤ α then (Nat.ceil (2 * α) : ℕ) else 4 : ℕ) : ℝ) *
+        R ^ 2 / (2 * (n : ℝ) * (η * σ) ^ 2)))
+      let m : ℕ := (E - 1 - K_last) / K₀
+      let e₀ : ℕ := (E - 1 - K_last) % K₀
+      let r : ℕ := n - k + 1
+      ∃ (P_ckpt Q_ckpt : ℕ → Measure β) (K_blk K_blk' : Fin m → β → Measure β) (K_D : β → Measure β),
+        (∀ j ≤ m, IsProbabilityMeasure (P_ckpt j)) ∧
+        (∀ j ≤ m, IsProbabilityMeasure (Q_ckpt j)) ∧
+        (∀ j, Measurable (K_blk j)) ∧ (∀ j z, IsProbabilityMeasure (K_blk j z)) ∧
+        (∀ j, Measurable (K_blk' j)) ∧ (∀ j z, IsProbabilityMeasure (K_blk' j z)) ∧
+        Measurable K_D ∧ (∀ z, IsProbabilityMeasure (K_D z)) ∧
+        (e₀ = 0 → P_ckpt 0 = Q_ckpt 0) ∧
+        (1 ≤ e₀ → GeneratedPair (P_ckpt 0) (Q_ckpt 0) 0 (η * σ)
+          (prefixAlignedSensitivity e₀ n k (2 * η * L))) ∧
+        (∀ j : Fin m, P_ckpt (j.1 + 1) = (P_ckpt j.1).bind (K_blk j) ∧
+          Q_ckpt (j.1 + 1) = (Q_ckpt j.1).bind (K_blk' j)) ∧
+        (∀ j : Fin m, ∀ u v : β, GeneratedPair (K_blk j u) (K_blk j v) R (η * σ) (fun _ : Fin (K₀ * n) => 0)) ∧
+        (∀ j : Fin m, GeneratedPair ((Q_ckpt j.1).bind (K_blk j)) ((Q_ckpt j.1).bind (K_blk' j)) 0 (η * σ)
+          (alignedBlockSensitivity K₀ n (2 * η * L))) ∧
+        M x = (P_ckpt m).bind K_D ∧
+        (∀ u v : β, GeneratedPair (K_D u) (K_D v) R (η * σ) (fun _ : Fin (K_last * n + r) => 0)) ∧
+        GeneratedPair ((Q_ckpt m).bind K_D) (M y) 0 (η * σ)
+          (suffixCyclicSensitivity E n k (K_last * n + r) (2 * η * L))) :
+    ProbRDP M Adj α (96 * α ^ 2 * (thetaParam R L η σ n) ^ 2 +
+      198 * α * L ^ 2 / (σ ^ 2 * ((n - k + 1 : ℕ) : ℝ))) := by
+  refine thm_bounded_rdp_chain_probRDP hE hn hk1 hkn hK₀ hα1 hR hL hη hσ
+    hK₀_ge hK₀_le hsmall hprob ?_ ?_
+  · revert hShort
+    gcongr; exact GeneratedPair.bound
+  · revert hLong
+    gcongr <;> exact GeneratedPair.bound
+
+theorem epochShifted_pabi_all_B_unconditional {β : Type*} [MeasurableSpace β]
+    {B n : ℕ} {η L σ : ℝ}
+    (hB : 1 ≤ B) (hn : 1 ≤ n) (hη : 0 < η) (hL : 0 ≤ L) (hσ : 0 < σ)
+    (v : Fin B → Fin n)
+    {P Q : Measure β}
+    (hGenerated : GeneratedPair P Q 0 (η * σ) (shuffledSensitivity v (2 * η * L))) :
+    let rB : ℕ := n - (v ⟨B - 1, by omega⟩).1
+    (∀ α : ℝ, 1 < α →
+      renyiDiv α P Q ≤
+        ENNReal.ofReal ((2 * α * L ^ 2 / σ ^ 2) * (((B : ℝ) + 1) / (n : ℝ) + 1 / (rB : ℝ)))) ∧
+    klDiv P Q ≤
+      ENNReal.ofReal ((2 * L ^ 2 / σ ^ 2) * (((B : ℝ) + 1) / (n : ℝ) + 1 / (rB : ℝ))) := by
+  exact epochShifted_pabi_all_B hB hn hη hL hσ v hGenerated.bound
+
+theorem shuffled_prefix_tv_bound_unconditional {ι_blk β : Type*} [Fintype ι_blk] [Nonempty ι_blk]
+    [MeasurableSpace β]
+    {E n K₀ K_last : ℕ} {R L η σ : ℝ}
+    (_hE : 1 ≤ E) (hn : 1 ≤ n) (hK₀ : 1 ≤ K₀) (_hKlast_lt : K_last < E)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (hK₀_le : (K₀ : ℝ) ≤ R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) + 2)
+    (P_ckpt Q_ckpt : ℕ → Measure β)
+    (hP_prob : ∀ j ≤ (E - K_last) / K₀, IsProbabilityMeasure (P_ckpt j))
+    (hQ_prob : ∀ j ≤ (E - K_last) / K₀, IsProbabilityMeasure (Q_ckpt j))
+    (hBase0 : (E - K_last) % K₀ = 0 → P_ckpt 0 = Q_ckpt 0)
+    (hBasePos : ∀ (he0 : 1 ≤ (E - K_last) % K₀),
+      ∃ (P0_π Q0_π : ι_blk × Fin n → Measure β) (v0 : ι_blk × Fin n → Fin ((E - K_last) % K₀) → Fin n),
+        (∀ perm, IsProbabilityMeasure (P0_π perm)) ∧ (∀ perm, IsProbabilityMeasure (Q0_π perm)) ∧
+        P_ckpt 0 = finAvgMeasure P0_π ∧ Q_ckpt 0 = finAvgMeasure Q0_π ∧
+        (∀ perm : ι_blk × Fin n, v0 perm ⟨(E - K_last) % K₀ - 1, by omega⟩ = perm.2) ∧
+        (∀ perm : ι_blk × Fin n,
+          GeneratedPair (P0_π perm) (Q0_π perm) 0 (η * σ) (shuffledSensitivity (v0 perm) (2 * η * L))))
+    (K_blk K_blk' : Fin ((E - K_last) / K₀) → ι_blk × Fin n → β → Measure β)
+    (v_blk : Fin ((E - K_last) / K₀) → ι_blk × Fin n → Fin K₀ → Fin n)
+    (hKb_m : ∀ j perm, Measurable (K_blk j perm))
+    (hKb_p : ∀ j perm x, IsProbabilityMeasure (K_blk j perm x))
+    (hKb'_m : ∀ j perm, Measurable (K_blk' j perm))
+    (hKb'_p : ∀ j perm x, IsProbabilityMeasure (K_blk' j perm x))
+    (hv_last : ∀ j (perm : ι_blk × Fin n), v_blk j perm ⟨K₀ - 1, by omega⟩ = perm.2)
+    (hStepEq : ∀ j : Fin ((E - K_last) / K₀),
+      P_ckpt (j.1 + 1) = finAvgMeasure (fun perm => (P_ckpt j.1).bind (K_blk j perm)) ∧
+      Q_ckpt (j.1 + 1) = finAvgMeasure (fun perm => (Q_ckpt j.1).bind (K_blk' j perm)))
+    (hDobrGenerated : ∀ j : Fin ((E - K_last) / K₀), ∀ perm x y,
+      GeneratedPair (K_blk j perm x) (K_blk j perm y) R (η * σ) (fun _ : Fin (K₀ * n) => 0))
+    (hDriftGenerated : ∀ j : Fin ((E - K_last) / K₀), ∀ perm,
+      GeneratedPair ((Q_ckpt j.1).bind (K_blk j perm)) ((Q_ckpt j.1).bind (K_blk' j perm))
+        0 (η * σ) (shuffledSensitivity (v_blk j perm) (2 * η * L))) :
+    tvProb (P_ckpt ((E - K_last) / K₀)) (Q_ckpt ((E - K_last) / K₀)) ≤
+      2 * thetaParam R L η σ n +
+        4 * L * Real.sqrt (1 + Real.log (n : ℝ)) / (σ * Real.sqrt (n : ℝ)) := by
+  refine shuffled_prefix_tv_bound _hE hn hK₀ _hKlast_lt hR hL hη hσ hK₀_ge hK₀_le
+    P_ckpt Q_ckpt hP_prob hQ_prob hBase0 ?_ K_blk K_blk' v_blk hKb_m hKb_p hKb'_m hKb'_p
+    hv_last hStepEq ?_ ?_
+  · revert hBasePos
+    gcongr; exact GeneratedPair.bound
+  · revert hDobrGenerated
+    gcongr; exact GeneratedPair.bound
+  · revert hDriftGenerated
+    gcongr; exact GeneratedPair.bound
+
+theorem cor_shuffling_kl_unrestricted_unconditional {ι_prev β : Type*} [Fintype ι_prev] [Nonempty ι_prev]
+    [MeasurableSpace β]
+    {E n K₀ : ℕ} {R L η σ : ℝ}
+    (hE : 1 ≤ E) (hn : 1 ≤ n) (hK₀ : 1 ≤ K₀) (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (hK₀_le : (K₀ : ℝ) ≤ R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) + 2)
+    (hsmall : thetaParam R L η σ n +
+      L * Real.sqrt (1 + Real.log (n : ℝ)) / (σ * Real.sqrt (n : ℝ)) ≤ 1 / 48)
+    (P_T Q_T : Measure β) [IsProbabilityMeasure P_T] [IsProbabilityMeasure Q_T]
+    (hShort : E ≤ max 1 (Nat.ceil (2 * R ^ 2 / ((n : ℝ) * (η * σ) ^ 2))) →
+      ∃ (P_π Q_π : ι_prev × Fin n → Measure β) (v : ι_prev × Fin n → Fin E → Fin n),
+        (∀ perm, IsProbabilityMeasure (P_π perm)) ∧ (∀ perm, IsProbabilityMeasure (Q_π perm)) ∧
+        P_T = finAvgMeasure P_π ∧ Q_T = finAvgMeasure Q_π ∧
+        (∀ perm : ι_prev × Fin n, v perm ⟨E - 1, by omega⟩ = perm.2) ∧
+        (∀ perm : ι_prev × Fin n,
+          GeneratedPair (P_π perm) (Q_π perm) 0 (η * σ) (shuffledSensitivity (v perm) (2 * η * L))))
+    (hLong : max 1 (Nat.ceil (2 * R ^ 2 / ((n : ℝ) * (η * σ) ^ 2))) < E →
+      let K_last : ℕ := max 1 (Nat.ceil (2 * R ^ 2 / ((n : ℝ) * (η * σ) ^ 2)))
+      let m : ℕ := (E - K_last) / K₀
+      let e₀ : ℕ := (E - K_last) % K₀
+      ∃ (P_ckpt Q_ckpt : ℕ → Measure β)
+        (K_blk K_blk' : Fin m → ι_prev × Fin n → β → Measure β)
+        (v_blk : Fin m → ι_prev × Fin n → Fin K₀ → Fin n)
+        (K_D K_D' : ι_prev × Fin n → β → Measure β)
+        (v : ι_prev × Fin n → Fin K_last → Fin n),
+        (∀ j ≤ m, IsProbabilityMeasure (P_ckpt j)) ∧
+        (∀ j ≤ m, IsProbabilityMeasure (Q_ckpt j)) ∧
+        (e₀ = 0 → P_ckpt 0 = Q_ckpt 0) ∧
+        (∀ (he0 : 1 ≤ e₀),
+          ∃ (P0_π Q0_π : ι_prev × Fin n → Measure β) (v0 : ι_prev × Fin n → Fin e₀ → Fin n),
+            (∀ perm, IsProbabilityMeasure (P0_π perm)) ∧ (∀ perm, IsProbabilityMeasure (Q0_π perm)) ∧
+            P_ckpt 0 = finAvgMeasure P0_π ∧ Q_ckpt 0 = finAvgMeasure Q0_π ∧
+            (∀ perm : ι_prev × Fin n, v0 perm ⟨e₀ - 1, by omega⟩ = perm.2) ∧
+            (∀ perm : ι_prev × Fin n,
+              GeneratedPair (P0_π perm) (Q0_π perm) 0 (η * σ) (shuffledSensitivity (v0 perm) (2 * η * L)))) ∧
+        (∀ j perm, Measurable (K_blk j perm)) ∧ (∀ j perm x, IsProbabilityMeasure (K_blk j perm x)) ∧
+        (∀ j perm, Measurable (K_blk' j perm)) ∧ (∀ j perm x, IsProbabilityMeasure (K_blk' j perm x)) ∧
+        (∀ j (perm : ι_prev × Fin n), v_blk j perm ⟨K₀ - 1, by omega⟩ = perm.2) ∧
+        (∀ j : Fin m,
+          P_ckpt (j.1 + 1) = finAvgMeasure (fun perm => (P_ckpt j.1).bind (K_blk j perm)) ∧
+          Q_ckpt (j.1 + 1) = finAvgMeasure (fun perm => (Q_ckpt j.1).bind (K_blk' j perm))) ∧
+        (∀ j : Fin m, ∀ perm x y,
+          GeneratedPair (K_blk j perm x) (K_blk j perm y) R (η * σ) (fun _ : Fin (K₀ * n) => 0)) ∧
+        (∀ j : Fin m, ∀ perm,
+          GeneratedPair ((Q_ckpt j.1).bind (K_blk j perm)) ((Q_ckpt j.1).bind (K_blk' j perm))
+            0 (η * σ) (shuffledSensitivity (v_blk j perm) (2 * η * L))) ∧
+        (∀ perm, Measurable (K_D perm)) ∧ (∀ perm x, IsProbabilityMeasure (K_D perm x)) ∧
+        (∀ perm, Measurable (K_D' perm)) ∧ (∀ perm x, IsProbabilityMeasure (K_D' perm x)) ∧
+        P_T = finAvgMeasure (fun perm => (P_ckpt m).bind (K_D perm)) ∧
+        Q_T = finAvgMeasure (fun perm => (Q_ckpt m).bind (K_D' perm)) ∧
+        (∀ perm : ι_prev × Fin n, v perm ⟨K_last - 1, by omega⟩ = perm.2) ∧
+        (∀ perm x y, GeneratedPair (K_D perm x) (K_D perm y) R (η * σ) (fun _ : Fin (K_last * n) => 0)) ∧
+        (∀ perm, GeneratedPair ((Q_ckpt m).bind (K_D perm)) ((Q_ckpt m).bind (K_D' perm)) 0 (η * σ)
+          (shuffledSensitivity (v perm) (2 * η * L)))) :
+    klDiv P_T Q_T ≤
+      ENNReal.ofReal (180 * (thetaParam R L η σ n) ^ 2 +
+        690 * L ^ 2 * (1 + Real.log (n : ℝ)) / ((n : ℝ) * σ ^ 2)) := by
+  refine cor_shuffling_kl_unrestricted (ι_prev := ι_prev) hE hn hK₀ hR hL hη hσ
+    hK₀_ge hK₀_le hsmall P_T Q_T ?_ ?_
+  · revert hShort
+    gcongr; exact GeneratedPair.bound
+  · revert hLong
+    gcongr <;> exact GeneratedPair.bound
+
+theorem cor_shuffling_probRDP_unconditional {α_in ι_prev β : Type*} [Fintype ι_prev] [Nonempty ι_prev]
+    [MeasurableSpace β]
+    {M : α_in → Measure β} {Adj : α_in → α_in → Prop}
+    {α E n K₀ : ℕ} {R L η σ : ℝ}
+    (hα : 2 ≤ α) (hE : 1 ≤ E) (hn : 1 ≤ n) (hK₀ : 1 ≤ K₀)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hη : 0 < η) (hσ : 0 < σ)
+    (hK₀_ge : R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) ≤ (K₀ : ℝ))
+    (hK₀_le : (K₀ : ℝ) ≤ R ^ 2 / ((n : ℝ) * (η * σ) ^ 2) + 2)
+    (hcond : 2 * (2 * (α : ℝ) - 1) * (2 * (α : ℝ) - 2) * L ^ 2 / σ ^ 2 ≤ 1)
+    (hsmall : (α : ℝ) * (thetaParam R L η σ n +
+      L * Real.sqrt (1 + Real.log (n : ℝ)) / (σ * Real.sqrt (n : ℝ))) ≤ 1 / 24)
+    (hprob : ∀ x, IsProbabilityMeasure (M x))
+    (hShort : ∀ x y, Adj x y →
+      E ≤ max 1 (Nat.ceil ((α : ℝ) * R ^ 2 / ((n : ℝ) * (η * σ) ^ 2))) →
+      ∃ (P_π Q_π : ι_prev × Fin n → Measure β) (v : ι_prev × Fin n → Fin E → Fin n),
+        (∀ perm, IsProbabilityMeasure (P_π perm)) ∧ (∀ perm, IsProbabilityMeasure (Q_π perm)) ∧
+        M x = finAvgMeasure P_π ∧ M y = finAvgMeasure Q_π ∧
+        (∀ perm : ι_prev × Fin n, v perm ⟨E - 1, by omega⟩ = perm.2) ∧
+        (∀ perm : ι_prev × Fin n,
+          GeneratedPair (P_π perm) (Q_π perm) 0 (η * σ) (shuffledSensitivity (v perm) (2 * η * L))))
+    (hLong : ∀ x y, Adj x y →
+      max 1 (Nat.ceil ((α : ℝ) * R ^ 2 / ((n : ℝ) * (η * σ) ^ 2))) < E →
+      let K_last : ℕ := max 1 (Nat.ceil ((α : ℝ) * R ^ 2 / ((n : ℝ) * (η * σ) ^ 2)))
+      let m : ℕ := (E - K_last) / K₀
+      let e₀ : ℕ := (E - K_last) % K₀
+      ∃ (P_ckpt Q_ckpt : ℕ → Measure β)
+        (K_blk K_blk' : Fin m → ι_prev × Fin n → β → Measure β)
+        (v_blk : Fin m → ι_prev × Fin n → Fin K₀ → Fin n)
+        (K_D K_D' : ι_prev × Fin n → β → Measure β)
+        (v : ι_prev × Fin n → Fin K_last → Fin n),
+        (∀ j ≤ m, IsProbabilityMeasure (P_ckpt j)) ∧
+        (∀ j ≤ m, IsProbabilityMeasure (Q_ckpt j)) ∧
+        (e₀ = 0 → P_ckpt 0 = Q_ckpt 0) ∧
+        (∀ (he0 : 1 ≤ e₀),
+          ∃ (P0_π Q0_π : ι_prev × Fin n → Measure β) (v0 : ι_prev × Fin n → Fin e₀ → Fin n),
+            (∀ perm, IsProbabilityMeasure (P0_π perm)) ∧ (∀ perm, IsProbabilityMeasure (Q0_π perm)) ∧
+            P_ckpt 0 = finAvgMeasure P0_π ∧ Q_ckpt 0 = finAvgMeasure Q0_π ∧
+            (∀ perm : ι_prev × Fin n, v0 perm ⟨e₀ - 1, by omega⟩ = perm.2) ∧
+            (∀ perm : ι_prev × Fin n,
+              GeneratedPair (P0_π perm) (Q0_π perm) 0 (η * σ) (shuffledSensitivity (v0 perm) (2 * η * L)))) ∧
+        (∀ j perm, Measurable (K_blk j perm)) ∧ (∀ j perm z, IsProbabilityMeasure (K_blk j perm z)) ∧
+        (∀ j perm, Measurable (K_blk' j perm)) ∧ (∀ j perm z, IsProbabilityMeasure (K_blk' j perm z)) ∧
+        (∀ j (perm : ι_prev × Fin n), v_blk j perm ⟨K₀ - 1, by omega⟩ = perm.2) ∧
+        (∀ j : Fin m,
+          P_ckpt (j.1 + 1) = finAvgMeasure (fun perm => (P_ckpt j.1).bind (K_blk j perm)) ∧
+          Q_ckpt (j.1 + 1) = finAvgMeasure (fun perm => (Q_ckpt j.1).bind (K_blk' j perm))) ∧
+        (∀ j : Fin m, ∀ perm u w,
+          GeneratedPair (K_blk j perm u) (K_blk j perm w) R (η * σ) (fun _ : Fin (K₀ * n) => 0)) ∧
+        (∀ j : Fin m, ∀ perm,
+          GeneratedPair ((Q_ckpt j.1).bind (K_blk j perm)) ((Q_ckpt j.1).bind (K_blk' j perm))
+            0 (η * σ) (shuffledSensitivity (v_blk j perm) (2 * η * L))) ∧
+        (∀ perm, Measurable (K_D perm)) ∧ (∀ perm z, IsProbabilityMeasure (K_D perm z)) ∧
+        (∀ perm, Measurable (K_D' perm)) ∧ (∀ perm z, IsProbabilityMeasure (K_D' perm z)) ∧
+        M x = finAvgMeasure (fun perm => (P_ckpt m).bind (K_D perm)) ∧
+        M y = finAvgMeasure (fun perm => (Q_ckpt m).bind (K_D' perm)) ∧
+        (∀ perm : ι_prev × Fin n, v perm ⟨K_last - 1, by omega⟩ = perm.2) ∧
+        (∀ perm u w, GeneratedPair (K_D perm u) (K_D perm w) R (η * σ) (fun _ : Fin (K_last * n) => 0)) ∧
+        (∀ perm, GeneratedPair ((Q_ckpt m).bind (K_D perm)) ((Q_ckpt m).bind (K_D' perm)) 0 (η * σ)
+          (shuffledSensitivity (v perm) (2 * η * L)))) :
+    ProbRDP M Adj (α : ℝ)
+      (141 * (α : ℝ) ^ 2 * (thetaParam R L η σ n) ^ 2 +
+        562 * (α : ℝ) * L ^ 2 * (1 + Real.log (n : ℝ)) / ((n : ℝ) * σ ^ 2)) := by
+  refine cor_shuffling_probRDP (ι_prev := ι_prev) hα hE hn hK₀ hR hL hη hσ
+    hK₀_ge hK₀_le hcond hsmall hprob ?_ ?_
+  · revert hShort
+    gcongr; exact GeneratedPair.bound
+  · revert hLong
+    gcongr <;> exact GeneratedPair.bound
 
 /-!
 ## Section 4: Part 2A — 1D Smooth Dissipative Double-Well & Clock-Locked Multi-Well Separations (Theorems 4.1 & 4.2, Appendix C)
@@ -19533,6 +20285,23 @@ axioms `{propext, Classical.choice, Quot.sound}` and introduces zero user-writte
 declared after this gate.
 -/
 
+#print axioms DPTheory.Paper12.FMTT18Prop21_unconditional
+#print axioms DPTheory.Paper12.GeneratedPair.bound
+#print axioms DPTheory.Paper12.thm_unbounded_cyclic_upper_unconditional
+#print axioms DPTheory.Paper12.thm_unbounded_cyclic_upper_of_FMTT18_unconditional
+#print axioms DPTheory.Paper12.thm_unbounded_cyclic_probZCDP_unconditional
+#print axioms DPTheory.Paper12.thm_unbounded_cyclic_probZCDP_worstCase_unconditional
+#print axioms DPTheory.Paper12.dobrushin_one_block_unconditional
+#print axioms DPTheory.Paper12.thm_bounded_eps_delta_full_unconditional
+#print axioms DPTheory.Paper12.thm_bounded_eps_delta_full_probApproxDP_unconditional
+#print axioms DPTheory.Paper12.aligned_checkpoint_tv_bound_unconditional
+#print axioms DPTheory.Paper12.thm_bounded_rdp_chain_kl_unconditional
+#print axioms DPTheory.Paper12.thm_bounded_rdp_chain_unconditional
+#print axioms DPTheory.Paper12.thm_bounded_rdp_chain_probRDP_unconditional
+#print axioms DPTheory.Paper12.epochShifted_pabi_all_B_unconditional
+#print axioms DPTheory.Paper12.shuffled_prefix_tv_bound_unconditional
+#print axioms DPTheory.Paper12.cor_shuffling_kl_unrestricted_unconditional
+#print axioms DPTheory.Paper12.cor_shuffling_probRDP_unconditional
 #print axioms DPTheory.Paper12.renyiDiv_gen_weak_triangle
 #print axioms DPTheory.Paper12.renyiDiv_mono_order
 #print axioms DPTheory.Paper12.klDiv_le_renyiDiv
