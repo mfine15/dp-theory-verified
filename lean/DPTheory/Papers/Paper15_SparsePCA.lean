@@ -41,7 +41,7 @@ rules; this file compiles standalone via `lake env lean DPTheory/Papers/Paper15_
 ## Honest Formalization Scope Inventory
 
 This file formalizes the privacy mechanisms, geometric/combinatorial lemmas, and end-to-end
-conditional accuracy / lower-bound reductions for `sources/prob21_book.tex`. All privacy
+accuracy results and conditional lower-bound reductions for `sources/prob21_book.tex`. All privacy
 conclusions use probability-guarded predicates (`ProbPureDP`, `ProbApproxDP`, `ProbZCDP`) so
 zero-measure vacuity is impossible. No custom `axiom`, `sorry`, `admit`, `native_decide`, `opaque`,
 `unsafe`, authored `partial`, `@[extern]`, or `@[implemented_by]` is used.
@@ -51,6 +51,23 @@ Below is an exact four-part classification separating (1) unconditionally proved
 not-formalized results, and (4) budget-boundary semantics.
 
 ### 1. Unconditionally Proved from First Principles (No External Assumptions)
+
+Privacy for the approximate, pure and hybrid GSPPM variants, the quarter-net detector
+and the tournament does not depend on a sampling law. The quarter-net and tournament
+utility results still use covering or concentration assumptions, as detailed below.
+The Gaussian Hermite low-degree bound and the following GSPPM accuracy result apply
+directly to their Gaussian laws.
+
+- **Spiked Gaussian GSPPM**. `theorem_gsppm_spiked_gaussian_unconditional` proves
+  unit output almost surely and failure probability at most β for independent rows
+  `Z + √θ G v` with covariance `I + θ vvᵀ`. It uses the floor batches and eight sample
+  inequalities of the full-rate theorem with C₁ = 80. For H = (T + 2)d/β the common
+  clipping level satisfies B ≥ 16(4 log H + log n). This lower bound matters because
+  the diagonal score is capped at B. No concentration hypothesis is required.
+  `spiked_gaussian_step0_conc` and `spiked_gaussian_round_stat` use polarization,
+  Gaussian square tails and a bound on the chance of clipping.
+  `spiked_gaussian_round_gauss` gives the Euclidean noise tail by exponential tilting.
+  `witness_gsppm_spiked_gaussian` instantiates privacy and accuracy together.
 
 - **Section 2 — Spiked Sparse PCA Geometry, Projective Metric `sin∠`, SDP Set `𝒦_s`, and Clipping**:
   - `dot`, `normSq`, `l2Norm`, `l1Norm`, `supportCard`, `IsUnitVec`, `IsSparseUnit`, Cauchy–Schwarz,
@@ -185,7 +202,8 @@ not-formalized results, and (4) budget-boundary semantics.
 
 The following theorems prove the full probabilistic/estimator-level implication from explicitly
 named distributional, concentration, Stein, coupling, covering, or abstract basis hypotheses.
-In particular, GSPPM accuracy still requires the stated single-batch concentration bounds.
+The distribution-generic GSPPM reductions retain explicit inputs. The spiked Gaussian
+specialization above supplies all three.
 
 - `thm_1_truncSDP_detect_accuracy`: event-level Type I error `≤ β` and Type II error `≤ β`
   (separately) for the actual `truncSDPDetectMech` via `Measure.bind`, parameterized by solver
@@ -265,7 +283,7 @@ The following items from `sources/prob21_book.tex` are **not** formalized in Lea
    corrupted-data probabilistic risk guarantee (`T432`, beyond deterministic `k B / n` sensitivity).
 3. **Section 5 Fourth-Moment Sketch** (`T733–742`, informal comparison of fourth-moment vs SDP/power methods).
 4. **Textbook Concentration & Random-Matrix Proofs**: Bousquet's inequality `[Bousquet02]`,
-   Bernstein's inequality, Laurent–Massart `χ²` tails `[LM00]`, sub-exponential / Gumbel-max
+   general Bernstein inequalities, the full Laurent–Massart `χ²` inequalities `[LM00]`, sub-exponential / Gumbel-max
    concentration, and Gaussian matrix spectral norms `[Ver18]`.
 5. **Multivariate Analytic and Coding Constructions**: multivariate Gaussian Stein
    integration by parts on `ℝ^{n×d}`; explicit Gilbert–Varshamov code existence of size
@@ -19704,6 +19722,559 @@ theorem neg_control_unnoised_powerIterate_not_zcdp :
   · intro ε hpure
     exact deterministic_not_pureDP hadj hne ε hpure.2.2
 
+
+noncomputable section
+open GaussianHermite
+
+namespace SpikeTail
+
+variable {d m : ℕ} {θ : ℝ} {v : Fin d → ℝ}
+
+def q (θ : ℝ) (v u : Fin d → ℝ) := normSq u + θ * dot v u ^ 2
+
+/-- Every projection is Gaussian with the variance of the rank-one covariance update. -/
+lemma projection (ht : 0 ≤ θ) (u : Fin d → ℝ) :
+    (spike θ v).map (fun x => dot x u) =
+      gaussianReal 0 ⟨q θ v u, add_nonneg (normSq_nonneg _) (by positivity)⟩ := by
+  have hc : Continuous (fun x => dot x u) := by unfold dot; fun_prop
+  rw [spike, Measure.map_map hc.measurable (sample_cont θ v).measurable]
+  let b : ℝ≥0 := ⟨q θ v u, add_nonneg (normSq_nonneg _) (by positivity)⟩
+  refine (Measure.ext_of_complexMGF_eq (μ' := gaussianReal 0 b)
+    (hc.comp (sample_cont θ v)).measurable.aemeasurable aemeasurable_id ?_).trans Measure.map_id
+  funext z
+  rw [complexMGF_id_gaussianReal]
+  let f := fun (c x : ℝ) => Complex.exp (z * c * x)
+  have hf (c : ℝ) : ∫ x, f c x ∂γ = Complex.exp ((z * c) ^ 2 / 2) := by
+    simpa [complexMGF, γ, f] using
+      (complexMGF_id_gaussianReal (μ := 0) (v := 1) (z * c))
+  have he (x : ℝ × (Fin d → ℝ)) :
+      Complex.exp (z * ↑(dot (sample θ v x) u)) =
+        f (√θ * dot v u) x.1 * ∏ j, f (u j) (x.2 j) := by
+    unfold f
+    rw [← Complex.exp_sum, ← Complex.exp_add]
+    congr 1
+    simp only [dot, sample, Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_add,
+      Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  change (∫ x, Complex.exp (z * ↑(dot (sample θ v x) u)) ∂latent d) = _
+  simp_rw [he]
+  unfold latent
+  rw [integral_prod_mul (f (√θ * dot v u)) (fun x : Fin d → ℝ => ∏ j, f (u j) (x j)),
+    integral_fintype_prod_eq_prod (fun j => f (u j))]
+  simp_rw [hf]
+  rw [← Complex.exp_sum, ← Complex.exp_add]
+  congr 1
+  simp only [show (b : ℝ) = q θ v u from rfl, q, normSq, Complex.ofReal_zero, Complex.ofReal_add, Complex.ofReal_mul,
+    Complex.ofReal_pow, Complex.ofReal_sum, mul_pow, ← Finset.sum_div, ← Finset.mul_sum,
+    show (↑(√θ) : ℂ) ^ 2 = θ by exact_mod_cast Real.sq_sqrt ht]
+  ring
+
+/-- Changing the standard deviation by a factor a gives the square exponential moment. -/
+lemma tilt {b : ℝ≥0} (hb : 0 < (b : ℝ)) {a : ℝ} (ha : 0 < a) :
+    ∫ x, exp (((a ^ 2 - 1) / (2 * b * a ^ 2)) * x ^ 2) ∂gaussianReal 0 b = a := by
+  let c : ℝ≥0 := ⟨b * a ^ 2, by positivity⟩
+  have hc : c ≠ 0 := by
+    have : 0 < (c : ℝ) := by change 0 < (b : ℝ) * a ^ 2; positivity
+    exact_mod_cast this.ne'
+  rw [integral_gaussianReal_eq_integral_smul (by exact_mod_cast hb.ne' : b ≠ 0)]
+  have he (x : ℝ) : gaussianPDFReal 0 b x • exp (((a ^ 2 - 1) / (2 * b * a ^ 2)) * x ^ 2) =
+      a * gaussianPDFReal 0 c x := by
+    simp only [smul_eq_mul, gaussianPDFReal, show (c : ℝ) = b * a ^ 2 from rfl, sub_zero, mul_assoc, ← exp_add]
+    rw [show -(x ^ 2) / (2 * b) + (a ^ 2 - 1) / (2 * (b * a ^ 2)) * x ^ 2 =
+        -(x ^ 2) / (2 * (b * a ^ 2)) by field_simp; ring,
+      ← mul_assoc (π : ℝ) (b : ℝ), ← mul_assoc 2 (π * b : ℝ),
+      Real.sqrt_mul (x := 2 * (π * b : ℝ)) (by positivity), Real.sqrt_sq ha.le]
+    field_simp
+  simp_rw [he]
+  rw [integral_const_mul, integral_gaussianPDFReal_eq_one _ hc, mul_one]
+
+variable {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+  {X : Ω → ℝ} {b : ℝ≥0} {L : ℝ}
+
+lemma markov {f : Ω → ℝ} {c : ℝ} (hf : ∫ x, exp (f x) ∂P = exp c)
+    {E : Set Ω} (h : ∀ x ∈ E, L + c ≤ f x) : P.real E ≤ exp (-L) := by
+  have hi : Integrable (fun x => exp (f x)) P := by
+    by_contra hn
+    rw [integral_undef hn] at hf
+    exact (exp_pos c).ne hf
+  apply le_of_mul_le_mul_left _ (exp_pos (L + c))
+  rw [← exp_add, show L + c + -L = c by ring, ← hf]
+  refine le_trans (mul_le_mul_of_nonneg_left (measureReal_mono ?_) (exp_pos _).le)
+    (mul_meas_ge_le_integral_of_nonneg
+      (Filter.Eventually.of_forall fun x => (exp_pos (f x)).le) hi _)
+  exact fun x hx => exp_le_exp.mpr (h x hx)
+
+/-- A single Chernoff argument handles both sides of the typical radius. For a < 1
+the sign of the tilt reverses the comparison with the sum of squares. -/
+lemma chi (hX : Measurable X) (hlaw : P.map X = gaussianReal 0 b) (hb : 0 < (b : ℝ))
+    {a : ℝ} (ha : 0 < a) (hL : 2 * L ≤ m * (a - 1) ^ 2)
+    {E : Set (Fin m → Ω)}
+    (h : ∀ D ∈ E, (a ^ 2 - 1) * ((m : ℝ) * b * a ^ 2) ≤
+      (a ^ 2 - 1) * ∑ i, X (D i) ^ 2) :
+    (Measure.pi fun _ : Fin m => P).real E ≤ exp (-L) := by
+  let t := (a ^ 2 - 1) / (2 * b * a ^ 2)
+  have he : ∫ y, exp (t * X y ^ 2) ∂P = a := by
+    rw [← integral_map hX.aemeasurable
+      (f := fun x : ℝ => exp (t * x ^ 2)) (by fun_prop), hlaw]
+    exact tilt hb ha
+  apply markov (f := fun D => ∑ i, t * X (D i) ^ 2) (c := m * log a)
+  · simp_rw [Real.exp_sum]
+    rw [integral_fintype_prod_eq_pow (fun y => exp (t * X y ^ 2)), he,
+      Fintype.card_fin, Real.exp_natCast_mul, Real.exp_log ha]
+  intro D hD
+  rw [← Finset.mul_sum, show t = (a ^ 2 - 1) / (2 * b * a ^ 2) from rfl, div_mul_eq_mul_div]
+  apply (le_div_iff₀ (by positivity)).mpr
+  refine le_trans ?_ (h D hD)
+  have hl := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos ha)
+    (Nat.cast_nonneg (α := ℝ) m)
+  have hr : L + m * log a ≤ m * (a ^ 2 - 1) / 2 := by linarith
+  exact (mul_le_mul_of_nonneg_right hr (by positivity : 0 ≤ 2 * (b : ℝ) * a ^ 2)).trans_eq
+    (by ring)
+
+lemma union {E F G : Set Ω} {r s : ℝ} (he : P.real E ≤ r) (hf : P.real F ≤ s)
+    (h : ∀ x ∈ G, x ∈ E ∨ x ∈ F) : P.real G ≤ r + s :=
+  (measureReal_mono (show G ⊆ E ∪ F from fun x hx => h x hx)).trans
+    ((measureReal_union_le E F).trans (add_le_add he hf))
+
+lemma many {E : Fin m → Set Ω} {G : Set Ω} {r : ℝ}
+    (he : ∀ i, P.real (E i) ≤ r) (h : ∀ x ∈ G, ∃ i, x ∈ E i) :
+    P.real G ≤ m * r := by
+  refine (measureReal_mono (show G ⊆ ⋃ i, E i from fun x hx => mem_iUnion.mpr (h x hx))).trans
+    ((measureReal_iUnion_fintype_le E).trans ?_)
+  simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ => he i)
+
+def rate (m : ℕ) (L : ℝ) := √(L / m) + L / m
+
+lemma square (hm : 0 < m) (hL : 0 ≤ L)
+    (hX : Measurable X) (hlaw : P.map X = gaussianReal 0 b)
+    (hb : 0 < (b : ℝ)) (hb' : (b : ℝ) ≤ 8) :
+    (Measure.pi fun _ : Fin m => P).real
+      {D | ¬ |(m : ℝ)⁻¹ * ∑ i, X (D i) ^ 2 - b| ≤ 80 * rate m L} ≤
+      exp (-(4 * L)) + exp (-(4 * L)) := by
+  let r := √(L / m)
+  have hr : r ^ 2 = L / m := Real.sq_sqrt (by positivity)
+  have hr0 : 0 ≤ r := Real.sqrt_nonneg _
+  have hm' : (0 : ℝ) < m := by positivity
+  have he : (m : ℝ) * r ^ 2 = L := by rw [hr, mul_div_cancel₀ _ hm'.ne']
+  have hu : (b : ℝ) * (1 + 3*r) ^ 2 ≤ b + 80 * rate m L := by
+    change _ ≤ (b : ℝ) + 80 * (r + L / m)
+    rw [← hr]
+    nlinarith [mul_le_mul_of_nonneg_right hb' (show 0 ≤ 6*r + 9*r^2 by positivity)]
+  let Y := fun D : Fin m → Ω => (m : ℝ)⁻¹ * ∑ i, X (D i) ^ 2
+  refine union (E := {D | (b : ℝ) + 80 * rate m L < Y D})
+    (F := {D | Y D < (b : ℝ) - 80 * rate m L}) ?_ ?_ ?_
+  · apply chi hX hlaw hb (a := 1 + 3*r) (by positivity) (by nlinarith)
+    intro D hD
+    apply mul_le_mul_of_nonneg_left _ (by nlinarith)
+    rw [mul_assoc]
+    exact (le_inv_mul_iff₀ hm').mp (hu.trans (le_of_lt hD))
+  · by_cases ha : 0 < 1 - 3*r
+    · apply chi hX hlaw hb ha (by nlinarith)
+      intro D hD
+      apply mul_le_mul_of_nonpos_left _ (by nlinarith)
+      rw [mul_assoc]
+      apply (inv_mul_le_iff₀ hm').mp
+      refine (le_of_lt (show Y D < _ from hD)).trans ?_
+      change (b : ℝ) - 80 * (r + L / m) ≤ _
+      rw [← hr]
+      nlinarith [mul_le_mul_of_nonneg_right hb' hr0, mul_nonneg hb.le (sq_nonneg r)]
+    · have hzero : {D | Y D < (b : ℝ) - 80 * rate m L} = ∅ := by
+        ext D
+        have hY : 0 ≤ Y D := by unfold Y; positivity
+        simp only [Set.mem_ofPred_eq, Set.notMem_empty, iff_false, not_lt]
+        change (b : ℝ) - 80 * (r + L / m) ≤ _
+        rw [← hr]
+        nlinarith
+      rw [hzero, measureReal_empty]
+      positivity
+  · intro D hD
+    change ¬ |Y D - b| ≤ _ at hD
+    simp only [Set.mem_ofPred_eq]
+    rw [abs_le] at hD
+    contrapose! hD
+    constructor <;> linarith
+
+variable {B : ℝ}
+
+lemma maximum (hm : 0 < m) (hL : 0 ≤ L)
+    (hX : Measurable X) (hlaw : P.map X = gaussianReal 0 b)
+    (hb : 0 < (b : ℝ)) (hb' : (b : ℝ) ≤ 8)
+    (hB : 16 * (4 * L + log m) ≤ B) :
+    (Measure.pi fun _ : Fin m => P).real {D | ¬ ∀ i, X (D i) ^ 2 ≤ 4 * B} ≤
+      2 * exp (-(4 * L)) := by
+  have hm' : (0 : ℝ) < m := by positivity
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  let t := ((2 : ℝ) ^ 2 - 1) / (2 * b * (2 : ℝ) ^ 2)
+  have he : ∫ y, exp (t * X y ^ 2) ∂P = exp (log 2) := by
+    rw [← integral_map hX.aemeasurable
+      (f := fun x : ℝ => exp (t * x ^ 2)) (by fun_prop), hlaw, exp_log (by norm_num)]
+    exact tilt hb (by norm_num)
+  have htail : P.real {y | 4 * B < X y ^ 2} ≤ 2 * exp (-(4 * L)) / m := by
+    rw [← exp_log (by norm_num : (0 : ℝ) < 2), ← exp_add,
+      show exp (log 2 + -(4 * L)) / m = exp (-(4 * L + log m - log 2)) by
+        rw [show -(4 * L + log m - log 2) = log 2 + -(4 * L) - log m by ring,
+          exp_sub, exp_log hm']]
+    apply markov he
+    intro y hy
+    change 4 * B < X y ^ 2 at hy
+    unfold t
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_right hb' (show 0 ≤ 4 * L + log m from
+      add_nonneg (by positivity) (log_nonneg hm1))]
+  refine le_trans (many (P := Measure.pi fun _ : Fin m => P) (E := fun i : Fin m => {D : Fin m → Ω | 4 * B < X (D i) ^ 2})
+    (r := 2 * exp (-(4 * L)) / m) ?_ ?_) (mul_div_cancel₀ _ hm'.ne').le
+  · intro i
+    have hs : MeasurableSet {y | 4 * B < X y ^ 2} := measurableSet_lt measurable_const (by fun_prop)
+    have hpre := (measurePreserving_eval (α := fun _ : Fin m => Ω)
+      (fun _ => P) i).measureReal_preimage hs.nullMeasurableSet
+    exact hpre.le.trans htail
+  · intro D hD
+    simpa only [Set.mem_ofPred_eq, not_forall, not_le] using hD
+
+def regular (θ : ℝ) (v u : Fin d → ℝ) (B L : ℝ) (D : Fin m → Fin d → ℝ) :=
+  |(m : ℝ)⁻¹ * ∑ i, dot (D i) u ^ 2 - q θ v u| ≤ 80 * rate m L ∧
+  ∀ i, dot (D i) u ^ 2 ≤ 4 * B
+
+lemma regular_tail (hm : 0 < m) (hL : 0 ≤ L) (ht : 0 ≤ θ)
+    (hB : 16 * (4 * L + log m) ≤ B) {u : Fin d → ℝ} (hu : q θ v u ≤ 8) :
+    (alternative m θ v).real {D | ¬ regular θ v u B L D} ≤ 4 * exp (-(4 * L)) := by
+  have hq : normSq u ≤ q θ v u := le_add_of_nonneg_right (by positivity)
+  have hX : Measurable (fun x => dot x u) := by unfold dot; fun_prop
+  by_cases hp : 0 < q θ v u
+  · have hl := projection (v := v) ht u
+    rw [show 4 * exp (-(4 * L)) = exp (-(4 * L)) + exp (-(4 * L)) + 2 * exp (-(4 * L)) by ring]
+    exact union (square hm hL hX hl hp hu) (maximum hm hL hX hl hp hu hB)
+      (fun _ hx => not_and_or.mp hx)
+  · have hz : q θ v u = 0 := le_antisymm (not_lt.mp hp) ((normSq_nonneg _).trans hq)
+    have hzero (x : Fin d → ℝ) : dot x u = 0 := by
+      have h := dot_sq_le_normSq_mul x u
+      rw [show normSq u = 0 by linarith [normSq_nonneg u], mul_zero] at h
+      nlinarith
+    have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    have hg : 0 ≤ B := by linarith [log_nonneg hm1]
+    have hall (D : Fin m → Fin d → ℝ) : regular θ v u B L D := by
+      simp only [regular, hzero, hz, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+        zero_pow, Finset.sum_const_zero, mul_zero, sub_zero, abs_zero]
+      unfold rate
+      exact ⟨by positivity, fun _ => by positivity⟩
+    simp [hall, (exp_pos _).le]
+
+def coord (j : Fin d) : Fin d → ℝ := fun i => if i = j then 1 else 0
+
+lemma coord_dot (j : Fin d) (x : Fin d → ℝ) : dot (coord j) x = x j := by
+  simp [coord, dot]
+
+lemma coord_unit (j : Fin d) : IsUnitVec (coord j) := by
+  rw [IsUnitVec, ← dot_self, coord_dot]
+  simp [coord]
+
+lemma q_le (ht : θ ≤ 1) (hv : IsUnitVec v) {u : Fin d → ℝ} (hu : normSq u ≤ 4) :
+    q θ v u ≤ 8 := by
+  have h := dot_sq_le_normSq_mul v u
+  rw [show normSq v = 1 from hv] at h
+  unfold q
+  nlinarith [mul_le_mul_of_nonneg_right ht (sq_nonneg (dot v u))]
+
+/-- Polarize the two projections along eⱼ ± w. If their squares are at most 4B,
+the product lies in the clipping interval. -/
+lemma product_tail (hm : 0 < m) (hL : 0 ≤ L) (ht : 0 ≤ θ) (ht' : θ ≤ 1)
+    (hB : 16 * (4 * L + log m) ≤ B) (hv : IsUnitVec v)
+    (j : Fin d) (w : Fin d → ℝ) (hw : IsUnitVec w) :
+    (alternative m θ v).real {D | ¬ |powerIterate B w D j - θ * dot w v * v j| ≤
+      80 * rate m L} ≤ 8 * exp (-(4 * L)) := by
+  have hd := dot_sq_le_normSq_mul (coord j) w
+  have hj : normSq (coord j) = 1 := coord_unit j
+  change normSq w = 1 at hw
+  rw [hj, hw] at hd
+  have h₁ := q_le ht' hv (u := coord j + w) (by rw [normSq_add, hj, hw]; nlinarith)
+  have h₂ := q_le ht' hv (u := coord j - w) (by rw [normSq_sub, hj, hw]; nlinarith)
+  rw [show 8 * exp (-(4 * L)) = 4 * exp (-(4 * L)) + 4 * exp (-(4 * L)) by ring]
+  refine union (regular_tail hm hL ht hB h₁) (regular_tail hm hL ht hB h₂) ?_
+  intro D hD
+  by_contra! h
+  obtain ⟨hp, hp'⟩ : regular θ v (coord j + w) B L D := not_not.mp h.1
+  obtain ⟨hn, hn'⟩ : regular θ v (coord j - w) B L D := not_not.mp h.2
+  have pol (x : Fin d → ℝ) :
+      dot x (coord j + w) ^ 2 - dot x (coord j - w) ^ 2 = 4 * (x j * dot x w) := by
+    rw [dot_comm x, dot_add_left, dot_comm x, dot_sub_left, coord_dot, dot_comm w]
+    ring
+  have hs : ∑ i, dot (D i) (coord j + w) ^ 2 - ∑ i, dot (D i) (coord j - w) ^ 2 =
+      4 * ∑ i, clipScalar B (D i j * dot (D i) w) := by
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hi := pol (D i)
+    unfold clipScalar
+    rw [min_eq_left (by linarith [hp' i, sq_nonneg (dot (D i) (coord j - w))] :
+      D i j * dot (D i) w ≤ B), max_eq_right (by
+        linarith [hn' i, sq_nonneg (dot (D i) (coord j + w))])]
+    exact hi
+  have hq : q θ v (coord j + w) - q θ v (coord j - w) =
+      4 * (w j + θ * dot w v * v j) := by
+    unfold q
+    rw [normSq_add, normSq_sub, coord_dot, dot_comm w v]
+    linarith [congrArg (fun y => θ * y) (pol v)]
+  apply hD
+  unfold powerIterate
+  rw [abs_le] at hp hn ⊢
+  have hr : 0 ≤ rate m L := by unfold rate; positivity
+  have hmuls := congrArg (fun y => (m : ℝ)⁻¹ * y) hs
+  constructor <;> linarith
+
+variable {R β : ℝ}
+
+lemma ratio {d : ℕ} [NeZero d] (hR : 3 ≤ R) (hβ : 0 < β) (hβ' : β < 1 / 3) :
+    9 ≤ R * (d : ℝ) / β := by
+  have hd : (1 : ℝ) ≤ d := by exact_mod_cast (NeZero.one_le : 1 ≤ d)
+  rw [le_div_iff₀ hβ]
+  nlinarith
+
+/-- Union over the coordinates after choosing one fixed direction per coordinate. -/
+lemma family [NeZero d] (hm : 0 < m) (hR : 3 ≤ R) (hβ : 0 < β) (hβ' : β < 1 / 3)
+    (ht : 0 ≤ θ) (ht' : θ ≤ 1) (hv : IsUnitVec v)
+    (hB : 16 * (4 * log (R * d / β) + log m) ≤ B)
+    (w : Fin d → Fin d → ℝ) (hw : ∀ j, IsUnitVec (w j)) :
+    (alternative m θ v).real {D | ¬ ∀ j, |powerIterate B (w j) D j - θ * dot (w j) v * v j| ≤
+      80 * rate m (log (R * d / β))} ≤ β / (5 * R) := by
+  let H := R * d / β
+  have hH : 9 ≤ H := ratio (d := d) hR hβ hβ'
+  have hp : 0 < H := by linarith
+  have hL : 0 ≤ log H := log_nonneg (by linarith)
+  refine (many (fun j => product_tail hm hL ht ht' hB hv j (w j) (hw j)) ?_).trans ?_
+  · intro D hD
+    exact not_forall.mp hD
+  have hR0 : 0 < R := by linarith
+  have hd : (0 : ℝ) < d := by exact_mod_cast (NeZero.pos d)
+  rw [exp_neg, show 4 * log H = ((4 : ℕ) : ℝ) * log H by norm_num,
+    exp_natCast_mul, exp_log hp, ← div_eq_mul_inv, ← mul_div_assoc]
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  have he : H * β = R * d := div_mul_cancel₀ _ hβ.ne'
+  have h3 : 40 ≤ H ^ 3 := by nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 9) hH 3]
+  calc
+    _ = β * H * 40 := by linarith
+    _ ≤ β * H * H ^ 3 := by gcongr
+    _ = _ := by ring
+
+
+end SpikeTail
+
+open SpikeTail
+
+/-- Gaussian privacy noise at the exact Euclidean threshold used by GSPPM. -/
+theorem spiked_gaussian_round_gauss {k : ℕ} (hk : 0 < k) {σ A : ℝ} (hs : 0 < σ)
+    (hA : 1 ≤ A) :
+    Measure.pi (fun _ : Fin k => gaussianReal 0 ⟨σ ^ 2, sq_nonneg σ⟩)
+      {ξ | σ * (√(k : ℝ) + √(2 * log A)) < l2Norm ξ} ≤ ENNReal.ofReal (1 / A) := by
+  have hA0 : 0 < A := by linarith
+  have hl := log_nonneg hA
+  have hk' : (0 : ℝ) < k := by positivity
+  have hsqrt : 0 < √(k : ℝ) := by positivity
+  let a := 1 + √(2 * log A) / √(k : ℝ)
+  have ha : 1 ≤ a := le_add_of_nonneg_right (by positivity)
+  have he : √(k : ℝ) * a = √(k : ℝ) + √(2 * log A) := by
+    unfold a
+    rw [mul_add, mul_one, mul_div_cancel₀ _ hsqrt.ne']
+  have hl' : 2 * log A ≤ (k : ℝ) * (a - 1) ^ 2 := by
+    unfold a
+    rw [add_sub_cancel_left, div_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt hk'.le,
+      mul_div_cancel₀ _ hk'.ne']
+  let b : ℝ≥0 := ⟨σ ^ 2, sq_nonneg σ⟩
+  apply (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top (Measure.pi fun _ : Fin k => gaussianReal 0 b) _) (by positivity)).mpr
+  rw [one_div, ← exp_log hA0, ← exp_neg]
+  simp only [log_exp]
+  apply chi (P := gaussianReal 0 b) (b := b) measurable_id Measure.map_id
+    (show 0 < σ ^ 2 by positivity) (by linarith : 0 < a) hl'
+  intro D hD
+  apply mul_le_mul_of_nonneg_left _ (by nlinarith)
+  change σ * (√(k : ℝ) + √(2 * log A)) < l2Norm D at hD
+  rw [← he] at hD
+  have hd := pow_le_pow_left₀ (by positivity) hD.le 2
+  rw [l2Norm_sq, mul_pow, mul_pow, Real.sq_sqrt hk'.le] at hd
+  change (k : ℝ) * σ ^ 2 * a ^ 2 ≤ normSq D
+  linarith
+
+section
+variable {m d s : ℕ} [NeZero d] {θ R β B : ℝ} {v : Fin d → ℝ}
+
+/-- The fixed-direction bound, uniform in the choice of direction before sampling the batch. -/
+theorem spiked_gaussian_round_stat (hm : 0 < m) (hR : 3 ≤ R) (hβ : 0 < β) (hβ' : β < 1 / 3)
+    (ht : 0 ≤ θ) (ht' : θ ≤ 1) (hv : IsUnitVec v)
+    (hB : 16 * (4 * log (R * d / β) + log m) ≤ B)
+    (w : Fin d → ℝ) (hw : IsUnitVec w) :
+    alternative m θ v {D | ¬ ∀ j, |powerIterate B w D j - θ * dot w v * v j| ≤
+      80 * (√(log (R * d / β) / m) + log (R * d / β) / m)} ≤ ENNReal.ofReal (β / (5 * R)) := by
+  have : 0 < R := by linarith
+  exact (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top (alternative m θ v) _) (by positivity)).mpr
+    (family hm hR hβ hβ' ht ht' hv hB (fun _ => w) (fun _ => hw))
+
+/-- The diagonal is the power statistic in the matching coordinate direction, before
+subtracting the identity. -/
+theorem spiked_gaussian_step0_conc (hm : 0 < m) (hs : 1 ≤ s)
+    (hR : 3 ≤ R) (hβ : 0 < β) (hβ' : β < 1 / 3)
+    (ht : 0 < θ) (ht' : θ ≤ 1) (hv : IsUnitVec v)
+    (hB : 16 * (4 * log (R * d / β) + log m) ≤ B)
+    (hn : 6144 * (80 : ℝ) ^ 2 * s ^ 2 * log (R * d / β) / θ ^ 2 ≤ m) :
+    alternative m θ v {D | ¬ ∀ j, |gsppmInitScore B D j - (1 + θ * v j ^ 2)| ≤
+      θ / (8 * s)} ≤ ENNReal.ofReal (β / 10) := by
+  have hH := ratio (d := d) hR hβ hβ'
+  have hL : 0 ≤ log (R * d / β) := log_nonneg (by linarith)
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hs1 : (1 : ℝ) ≤ s := by exact_mod_cast hs
+  have hs0 : (0 : ℝ) < s := by linarith
+  have hB0 : 0 ≤ B := by linarith [log_nonneg hm1]
+  have hr : √(log (R * d / β) / m) ≤ θ / (1280 * s) := by
+    rw [Real.sqrt_le_iff, div_pow]
+    refine ⟨by positivity, ?_⟩
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    rw [div_le_iff₀ (by positivity)] at hn
+    linarith [mul_nonneg (sq_nonneg (s : ℝ)) hL]
+  have hr1 : √(log (R * d / β) / m) ≤ 1 := hr.trans
+    ((div_le_iff₀ (by positivity)).mpr (by linarith))
+  have hr2 : log (R * d / β) / m ≤ √(log (R * d / β) / m) := by
+    nlinarith [Real.sq_sqrt (div_nonneg hL (Nat.cast_nonneg m)),
+      Real.sqrt_nonneg (log (R * d / β) / m)]
+  have he : 80 * rate m (log (R * d / β)) ≤ θ / (8 * s) := by
+    unfold rate
+    linarith [show θ / (8 * s) = 160 * (θ / (1280 * s)) by ring]
+  apply (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top (alternative m θ v) _) (by positivity)).mpr
+  refine (measureReal_mono ?_).trans ((family hm hR hβ hβ' ht.le ht' hv hB coord coord_unit).trans
+    (div_le_div_of_nonneg_left hβ.le (by norm_num) (by linarith)))
+  intro D hD h
+  apply hD
+  intro j
+  have hi := (h j).trans he
+  have hc (i : Fin m) : clipScalar B (D i j * dot (D i) (coord j)) = min (D i j ^ 2) B := by
+    rw [dot_comm, coord_dot, ← sq, clipScalar, max_eq_right (le_min (by nlinarith) (by linarith))]
+  unfold powerIterate at hi
+  simp_rw [hc, coord_dot] at hi
+  have hj : coord j j = 1 := by simp [coord]
+  rw [hj] at hi
+  unfold gsppmInitScore
+  convert hi using 2
+  ring
+end
+
+/-- Full-rate GSPPM for independent spiked Gaussian rows. The logarithmic lower bound
+on the clipping level controls clipping in every batch. The statistical constant is 80. -/
+theorem theorem_gsppm_spiked_gaussian_unconditional {n d s T : ℕ} [NeZero d]
+    (hs1 : 1 ≤ s) (hsd : s ≤ d) (hT1 : 1 ≤ T) (hT_cover : s ≤ 2 * 4 ^ T)
+    (hn8T : 8 * T ≤ n)
+    (slot : (r : Fin (T + 2)) × Fin (gsppmFloorBatchSizes n T r) ↪ Fin n)
+    {B ε δ θ α β : ℝ}
+    (hε0 : 0 < ε) (hδ0 : 0 < δ) (hδ1 : δ < 1 / 2)
+    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hα0 : 0 < α) (hα1 : α < 1)
+    (hβ0 : 0 < β) (hβ1 : β < 1 / 3)
+    (hclip : 16 * (4 * log (((T + 2 : ℕ) : ℝ) * d / β) + log n) ≤ B)
+    {v : Fin d → ℝ} (hv : IsSparseUnit s v)
+    -- Paper-rate sample-size lower bounds (Eq. (1), T476–478; NO extra T on s²/θ²)
+    (hn_doub_stat1 :
+      49152 * (80 : ℝ) ^ 2 * (s : ℝ) ^ 2 * Real.log (((T + 2 : ℕ) : ℝ) * (d : ℝ) / β) / θ ^ 2 ≤ (n : ℝ))
+    (hn_doub_stat2 :
+      73728 * (80 : ℝ) ^ 2 * (s : ℝ) * (T : ℝ) * Real.log (((T + 2 : ℕ) : ℝ) * (d : ℝ) / β) / θ ^ 2 ≤ (n : ℝ))
+    (hn_step0_priv :
+      64 * (s : ℝ) * B * Real.log (20 * (d : ℝ) * ((T + 2 : ℕ) : ℝ) / β) / (θ * ε) ≤ (n : ℝ))
+    (hn_doub_peel :
+      6144 * (s : ℝ) * (T : ℝ) * B * Real.sqrt (Real.log (1 / δ)) *
+        Real.log (20 * (d : ℝ) * ((T + 2 : ℕ) : ℝ) / β) / (θ * ε) ≤ (n : ℝ))
+    (hn_doub_gauss :
+      768 * (s : ℝ) * (T : ℝ) * B * Real.sqrt (Real.log (1 / δ)) *
+        (4 + 2 * Real.sqrt (2 * Real.log (10 * ((T + 2 : ℕ) : ℝ) / β))) / (θ * ε) ≤ (n : ℝ))
+    (hn_final_stat :
+      10368 * (80 : ℝ) ^ 2 * (s : ℝ) * Real.log (((T + 2 : ℕ) : ℝ) * (d : ℝ) / β) / (θ ^ 2 * α ^ 2) ≤ (n : ℝ))
+    (hn_final_peel :
+      1536 * (s : ℝ) * B * Real.sqrt (Real.log (1 / δ)) *
+        Real.log (20 * (d : ℝ) * ((T + 2 : ℕ) : ℝ) / β) / (θ * α * ε) ≤ (n : ℝ))
+    (hn_final_gauss :
+      384 * B * Real.sqrt ((s : ℝ) * Real.log (1 / δ)) *
+        (Real.sqrt (s : ℝ) + Real.sqrt (2 * Real.log (10 * ((T + 2 : ℕ) : ℝ) / β))) /
+          (θ * α * ε) ≤ (n : ℝ)) :
+    let sz := gsppmFloorBatchSizes n T
+    let P_data : Measure (Fin n → Fin d → ℝ) := Measure.pi (fun _ : Fin n => spike θ v)
+    (∀ᵐ vhat ∂(P_data.bind (gsppmEstimator s T hs1 hsd sz slot (fun _ => B) ε δ)), IsUnitVec vhat) ∧
+    (P_data.bind (gsppmEstimator s T hs1 hsd sz slot (fun _ => B) ε δ)) {vhat | α < sinAngle vhat v} ≤
+      ENNReal.ofReal β := by
+  have hp := gsppm_floor_batch_partition_valid hT1 hn8T
+  have hR : (3 : ℝ) ≤ ((T + 2 : ℕ) : ℝ) := by exact_mod_cast (show 3 ≤ T + 2 by omega)
+  have hc (r : Fin (T + 2)) :
+      16 * (4 * log (((T + 2 : ℕ) : ℝ) * d / β) + log (gsppmFloorBatchSizes n T r)) ≤ B := by
+    have hm := hp.2.1 r
+    have hmn : gsppmFloorBatchSizes n T r ≤ n :=
+      (Finset.single_le_sum (f := fun i : Fin (T + 2) => gsppmFloorBatchSizes n T i)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ r)).trans hp.1
+    exact le_trans (by gcongr) hclip
+  have hB : 0 < B := by
+    have hh := ratio (d := d) hR hβ0 hβ1
+    have hn : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+    linarith [log_nonneg hn, log_pos (show 1 < ((T + 2 : ℕ) : ℝ) * d / β by linarith)]
+  refine thm_2_gsppm_full_rate_estimator_accuracy hs1 hsd hT1 hT_cover hn8T slot
+    (fun _ => B) B (fun _ => hB) (fun _ => le_rfl) hε0 hδ0 hδ1 hθ0 hθ1 hα0 hα1 hβ0 hβ1
+    (by norm_num : (1 : ℝ) ≤ 80) (spike θ v) hv hn_doub_stat1 hn_doub_stat2 hn_step0_priv
+    hn_doub_peel hn_doub_gauss hn_final_stat hn_final_peel hn_final_gauss ?_ ?_ ?_
+  · exact spiked_gaussian_step0_conc (hp.2.1 0) hs1 hR hβ0 hβ1 hθ0 hθ1 hv.1 (hc 0)
+      (by
+        apply le_trans _ hp.2.2.1
+        rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+        rw [div_le_iff₀ (by positivity)] at hn_doub_stat1
+        linarith only [hn_doub_stat1])
+  · intro r w hw
+    let i : Fin (T + 2) := r.succ
+    exact spiked_gaussian_round_stat (hp.2.1 i) hR hβ0 hβ1 hθ0.le hθ1 hv.1 (hc i) w hw
+  · intro r m k σ η
+    have hm : 0 < m := hp.2.1 r.succ
+    have hk : 0 < k := by
+      unfold k gsppmScheduleK
+      split_ifs <;> first | omega | exact lt_min (by omega) (by positivity)
+    have hl : 0 < log (1 / δ) := log_pos ((one_lt_div hδ0).mpr (by linarith))
+    have hσ : 0 < σ := by unfold σ; positivity
+    have hA : 1 ≤ 10 * ((T + 2 : ℕ) : ℝ) / β :=
+      (le_div_iff₀ hβ0).mpr (by linarith)
+    simpa only [one_div, inv_div] using spiked_gaussian_round_gauss hk hσ hA
+
+/-- A common batch injection witnesses both guarantees on the same mechanism. Here
+n = 10¹⁴, d = 2, s = T = 1, θ = ε = 1, δ = β = 1/4 and α = 1/2. -/
+theorem witness_gsppm_spiked_gaussian :
+    let n : ℕ := 100000000000000
+    let sz := gsppmFloorBatchSizes n 1
+    ∃ slot : ((r : Fin 3) × Fin (sz r)) ↪ Fin n,
+      let M := gsppmEstimator (d := 2) 1 1 (by decide) (by decide) sz slot
+        (fun _ => 10000) 1 (1 / 4)
+      let Q := (alternative n 1 basisE0).bind M
+      ProbApproxDP M HammingAdj 1 (1 / 4) ∧
+      (∀ᵐ w ∂Q, IsUnitVec w) ∧ Q {w | 1 / 2 < sinAngle w basisE0} ≤ ENNReal.ofReal (1 / 4) := by
+  intro n sz
+  have hp := gsppm_floor_batch_partition_valid (n := n) (T := 1) (by decide) (by norm_num [n])
+  have hc : Fintype.card ((r : Fin 3) × Fin (sz r)) ≤ Fintype.card (Fin n) := by
+    simp only [Fintype.card_sigma, Fintype.card_fin]
+    exact hp.1
+  obtain ⟨slot⟩ := Function.Embedding.nonempty_of_card_le hc
+  refine ⟨slot, thm_2_gsppm_end_to_end_probApproxDP 1 1 (by decide) (by decide) sz hp.2.1
+    slot (fun _ => 10000) (fun _ => by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num), ?_⟩
+  have hlog (x : ℝ) (hx : 0 < x) := Real.log_le_sub_one_of_pos hx
+  have hn : log (n : ℝ) ≤ 126 := by
+    rw [show (n : ℝ) = 10 ^ 14 by norm_num [n], log_pow]
+    norm_num
+    linarith [hlog 10 (by norm_num)]
+  have hs : √(log 4) ≤ 2 := Real.sqrt_le_iff.mpr
+    ⟨by norm_num, by linarith [hlog 4 (by norm_num)]⟩
+  have ht : √(2 * log 120) ≤ 16 := Real.sqrt_le_iff.mpr
+    ⟨by norm_num, by linarith [hlog 120 (by norm_num)]⟩
+  have h₁ := mul_le_mul hs (hlog 480 (by norm_num)) (log_nonneg (by norm_num)) (by norm_num)
+  have h₂ := mul_le_mul hs ht (Real.sqrt_nonneg _) (by norm_num)
+  rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)] at h₂
+  have h₃ := hlog 24 (by norm_num)
+  have h₄ := hlog 480 (by norm_num)
+  refine theorem_gsppm_spiked_gaussian_unconditional (n := n) (T := 1)
+    (B := 10000) (θ := 1) (ε := 1) (δ := 1/4) (α := 1/2) (β := 1/4)
+    (by decide) (by decide) (by decide) (by decide) (by norm_num [n]) slot
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ basisE0_isSparseUnit
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  all_goals (norm_num [n] at hn ⊢; linarith)
+
+end
+
 end NonVacuityAndNegativeControls
 
 end Paper15
@@ -19786,6 +20357,12 @@ end DPTheory
 #print axioms DPTheory.Paper15.nonvac_thm_3c_low_degree_poly_complete_span
 #print axioms DPTheory.Paper15.neg_control_unnoised_truncDetect_not_dp
 #print axioms DPTheory.Paper15.neg_control_unnoised_powerIterate_not_zcdp
+
+#print axioms DPTheory.Paper15.spiked_gaussian_step0_conc
+#print axioms DPTheory.Paper15.spiked_gaussian_round_stat
+#print axioms DPTheory.Paper15.spiked_gaussian_round_gauss
+#print axioms DPTheory.Paper15.theorem_gsppm_spiked_gaussian_unconditional
+#print axioms DPTheory.Paper15.witness_gsppm_spiked_gaussian
 
 open Lean Elab Command in
 run_cmd do
