@@ -96,7 +96,7 @@ fun {n} z i b => Function.update z i b
 def DPTheory.Papers.Paper02.maskWeight :
 {n : ℕ} → DPTheory.Papers.Paper02.Mask n → ℕ
 :=
-fun {n} r => #{j | r j = true}
+fun {n} r => {j | r j = true}.card
 ```
 
 ### `DPTheory.Papers.Paper02.innerProdInt` (`def`, L121)
@@ -896,7 +896,7 @@ fun {n} r => {j | r j = false}
 def DPTheory.Papers.Paper02.hiddenCount :
 {n : ℕ} → DPTheory.Papers.Paper02.Mask n → ℕ
 :=
-fun {n} r => #(DPTheory.Papers.Paper02.hiddenSet r)
+fun {n} r => (DPTheory.Papers.Paper02.hiddenSet r).card
 ```
 
 ### `DPTheory.Papers.Paper02.RevealedView` (`abbrev`, L6295)
@@ -947,7 +947,7 @@ def DPTheory.Papers.Paper02.pertCount :
   (r : DPTheory.Papers.Paper02.Mask n) →
     DPTheory.Papers.Paper02.SignVec n → DPTheory.Papers.Paper02.HiddenView r → ℕ
 :=
-fun {n} r y yHat => #{j | yHat j ≠ y ↑j}
+fun {n} r y yHat => {j | yHat j ≠ y ↑j}.card
 ```
 
 ### `DPTheory.Papers.Paper02.aliceOutput` (`def`, L6326)
@@ -1507,13 +1507,13 @@ theorem DPTheory.Papers.Paper02.barrier_bob_chebyshev_error_le :
               ∀ (W : ℤ),
                 (DPTheory.Papers.Paper02.fixedSumSet m W).Nonempty →
                   ∀ (S : Finset (Fin m)),
-                    ↑(#S) ≤ 8 / √η * √↑n / ε →
-                      ↑(#({v ∈ DPTheory.Papers.Paper02.fixedSumSet m W |
+                    ↑S.card ≤ 8 / √η * √↑n / ε →
+                      ↑{v ∈ DPTheory.Papers.Paper02.fixedSumSet m W |
                                 999 * ℓ <
                                   |2 *
                                       (∑ i ∈ S, DPTheory.Papers.Paper02.signReal (v i) -
-                                        ↑(#S) / ↑m * ↑W)|})) /
-                          ↑(#(DPTheory.Papers.Paper02.fixedSumSet m W)) ≤
+                                        ↑S.card / ↑m * ↑W)|}.card /
+                          ↑(DPTheory.Papers.Paper02.fixedSumSet m W).card ≤
                         η / 4
 ```
 
@@ -1694,13 +1694,13 @@ theorem DPTheory.Papers.Paper02.theorem3B_perturbed_reveal_barrier_components :
                     ∀ (W : ℤ),
                       (DPTheory.Papers.Paper02.fixedSumSet m W).Nonempty →
                         ∀ (S : Finset (Fin m)),
-                          ↑(#S) ≤ 8 / √η * √↑n / ε →
-                            ↑(#({v ∈ DPTheory.Papers.Paper02.fixedSumSet m W |
+                          ↑S.card ≤ 8 / √η * √↑n / ε →
+                            ↑{v ∈ DPTheory.Papers.Paper02.fixedSumSet m W |
                                       999 * ℓ <
                                         |2 *
                                             (∑ i ∈ S, DPTheory.Papers.Paper02.signReal (v i) -
-                                              ↑(#S) / ↑m * ↑W)|})) /
-                                ↑(#(DPTheory.Papers.Paper02.fixedSumSet m W)) ≤
+                                              ↑S.card / ↑m * ↑W)|}.card /
+                                ↑(DPTheory.Papers.Paper02.fixedSumSet m W).card ≤
                               η / 4
 ```
 
@@ -1767,7 +1767,7 @@ theorem DPTheory.Papers.Paper02.negative_control_illegal_adaptive_subset :
 ∀ (v : DPTheory.Papers.Paper02.SignVec 4),
   ∑ i, DPTheory.Papers.Paper02.signInt (v i) = 0 →
     have S := {i | v i = true};
-    #S = 2 ∧ (∑ i ∈ S, DPTheory.Papers.Paper02.signInt (v i)) ^ 2 = 4
+    S.card = 2 ∧ (∑ i ∈ S, DPTheory.Papers.Paper02.signInt (v i)) ^ 2 = 4
 ```
 
 ## 5. Index of Remaining Public Declarations (235)

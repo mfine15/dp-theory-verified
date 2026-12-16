@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper16_Waterfilling.lean` |
 | Module | `DPTheory.Papers.Paper16_Waterfilling` |
-| SHA-256 | `c0e9340ad1dba9a537da1ed542c3a75522ddb443bdf00d562a28d6f764bffd37` |
-| Line Count | 20,136 |
-| Total Local Kernel Declarations | 1,143 |
-| User-Visible Declarations | 450 (439 public, 11 private) |
+| SHA-256 | `d94e3a702cda243b85d9f3b668702fc7957edc4473d7a8c837431737ea3f0b0e` |
+| Line Count | 21,054 |
+| Total Local Kernel Declarations | 1,212 |
+| User-Visible Declarations | 496 (485 public, 11 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,14 +20,14 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 102 / 102 (0 omitted) |
-| Compiled Non-Vacuity Witnesses | 9 |
+| Headline Transitive Local Defs Included | 104 / 104 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 10 |
 | Negative-Control / Anti-Gaming Theorems | 6 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (109)
+## 1. Key Definitions & Transitive Headline Dependencies (119)
 
-### `DPTheory.Paper16.SpectralModel` (`structure`, L163)
+### `DPTheory.Paper16.SpectralModel` (`structure`, L173)
 
 ```lean
 structure DPTheory.Paper16.SpectralModel : ℕ → ℕ → Type where
@@ -41,7 +41,7 @@ structure DPTheory.Paper16.SpectralModel : ℕ → ℕ → Type where
   .hw : ∀ {d n : ℕ} (self : DPTheory.Paper16.SpectralModel d n) (j : Fin d), 0 < self.w j
 ```
 
-### `DPTheory.Paper16.SpectralModel.postVar` (`def`, L191)
+### `DPTheory.Paper16.SpectralModel.postVar` (`def`, L201)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.postVar :
@@ -50,7 +50,7 @@ def DPTheory.Paper16.SpectralModel.postVar :
 fun {d n} M k j => ((M.tauSq j)⁻¹ + ↑k * M.lam j)⁻¹
 ```
 
-### `DPTheory.Paper16.SpectralModel.nonDPRisk` (`def`, L242)
+### `DPTheory.Paper16.SpectralModel.nonDPRisk` (`def`, L252)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.nonDPRisk :
@@ -59,7 +59,7 @@ def DPTheory.Paper16.SpectralModel.nonDPRisk :
 fun {d n} M => ∑ j, M.w j * M.postVar n j
 ```
 
-### `DPTheory.Paper16.SpectralModel.priorRisk` (`def`, L245)
+### `DPTheory.Paper16.SpectralModel.priorRisk` (`def`, L255)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.priorRisk :
@@ -68,7 +68,7 @@ def DPTheory.Paper16.SpectralModel.priorRisk :
 fun {d n} M => ∑ j, M.w j * M.tauSq j
 ```
 
-### `DPTheory.Paper16.SpectralModel.effSampleSize` (`def`, L258)
+### `DPTheory.Paper16.SpectralModel.effSampleSize` (`def`, L268)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.effSampleSize :
@@ -77,7 +77,7 @@ def DPTheory.Paper16.SpectralModel.effSampleSize :
 fun {d n} M j r => ((min r (M.tauSq j))⁻¹ - (M.tauSq j)⁻¹) / M.lam j
 ```
 
-### `DPTheory.Paper16.SpectralModel.looSNR` (`def`, L262)
+### `DPTheory.Paper16.SpectralModel.looSNR` (`def`, L272)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.looSNR :
@@ -86,7 +86,7 @@ def DPTheory.Paper16.SpectralModel.looSNR :
 fun n a => a / (↑n * (↑n - a))
 ```
 
-### `DPTheory.Paper16.SpectralModel.effFromSNR` (`def`, L266)
+### `DPTheory.Paper16.SpectralModel.effFromSNR` (`def`, L276)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.effFromSNR :
@@ -95,7 +95,7 @@ def DPTheory.Paper16.SpectralModel.effFromSNR :
 fun n q => ↑n ^ 2 * q / (1 + ↑n * q)
 ```
 
-### `DPTheory.Paper16.SpectralModel.coordRisk` (`def`, L270)
+### `DPTheory.Paper16.SpectralModel.coordRisk` (`def`, L280)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.coordRisk :
@@ -104,7 +104,7 @@ def DPTheory.Paper16.SpectralModel.coordRisk :
 fun {d n} M j a => ((M.tauSq j)⁻¹ + M.lam j * a)⁻¹
 ```
 
-### `DPTheory.Paper16.SpectralModel.weightedRisk` (`def`, L274)
+### `DPTheory.Paper16.SpectralModel.weightedRisk` (`def`, L284)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.weightedRisk :
@@ -113,16 +113,17 @@ def DPTheory.Paper16.SpectralModel.weightedRisk :
 fun {d n} M a => ∑ j, M.w j * M.coordRisk j (a j)
 ```
 
-### `DPTheory.Paper16.gaussianVecMech` (`def`, L1357)
+### `DPTheory.Paper16.gaussianVecMech` (`def`, L1367)
 
 ```lean
 def DPTheory.Paper16.gaussianVecMech :
-{α : Type u_1} → {k : ℕ} → (α → Fin k → ℝ) → (Fin k → ℝ≥0) → α → MeasureTheory.Measure (Fin k → ℝ)
+{α : Type u_1} →
+  {k : ℕ} → (α → Fin k → ℝ) → (Fin k → NNReal) → α → MeasureTheory.Measure (Fin k → ℝ)
 :=
 fun {α} {k} q v x => MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (q x j) (v j)
 ```
 
-### `DPTheory.Paper16.condMI` (`def`, L1422)
+### `DPTheory.Paper16.condMI` (`def`, L1432)
 
 ```lean
 def DPTheory.Paper16.condMI :
@@ -133,17 +134,18 @@ def DPTheory.Paper16.condMI :
         [inst_1 : MeasurableSpace 𝓩] →
           [inst_2 : MeasurableSpace 𝓜] →
             MeasureTheory.Measure 𝓨 →
-              ProbabilityTheory.Kernel 𝓨 𝓩 → ProbabilityTheory.Kernel (𝓨 × 𝓩) 𝓜 → ℝ≥0∞
+              ProbabilityTheory.Kernel 𝓨 𝓩 → ProbabilityTheory.Kernel (𝓨 × 𝓩) 𝓜 → ENNReal
 :=
 fun {𝓨} {𝓩} {𝓜} [MeasurableSpace 𝓨] [MeasurableSpace 𝓩] [MeasurableSpace 𝓜] μY κZ κM =>
-  have μYZZ' := μY ⊗ₘ κZ ⊗ₘ κZ.comap Prod.fst ⋯;
-  have P_true := μY ⊗ₘ κZ ⊗ₘ κM;
+  have μYZZ' := (μY.compProd κZ).compProd (κZ.comap Prod.fst ⋯);
+  have P_true := (μY.compProd κZ).compProd κM;
   have P_indep :=
-    MeasureTheory.Measure.map (fun p => (p.1.1, p.2)) (μYZZ' ⊗ₘ κM.comap (fun p => (p.1.1, p.2)) ⋯);
+    MeasureTheory.Measure.map (fun p => (p.1.1, p.2))
+      (μYZZ'.compProd (κM.comap (fun p => (p.1.1, p.2)) ⋯));
   InformationTheory.klDiv P_true P_indep
 ```
 
-### `DPTheory.Paper16.SpectralModel.priorMeasure` (`def`, L1951)
+### `DPTheory.Paper16.SpectralModel.priorMeasure` (`def`, L1961)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.priorMeasure :
@@ -153,7 +155,7 @@ fun {d n} M =>
   MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal 0 (M.tauSq j).toNNReal
 ```
 
-### `DPTheory.Paper16.SpectralModel.sampleLaw` (`def`, L1960)
+### `DPTheory.Paper16.SpectralModel.sampleLaw` (`def`, L1970)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.sampleLaw :
@@ -163,7 +165,7 @@ fun {d n} M θ =>
   MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (θ j) (M.lam j)⁻¹.toNNReal
 ```
 
-### `DPTheory.Paper16.SpectralModel.sampleKernel` (`def`, L2011)
+### `DPTheory.Paper16.SpectralModel.sampleKernel` (`def`, L2021)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.sampleKernel :
@@ -172,7 +174,7 @@ def DPTheory.Paper16.SpectralModel.sampleKernel :
 fun {d n} M => { toFun := M.sampleLaw, measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.datasetLaw` (`def`, L2020)
+### `DPTheory.Paper16.SpectralModel.datasetLaw` (`def`, L2030)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.datasetLaw :
@@ -182,7 +184,7 @@ def DPTheory.Paper16.SpectralModel.datasetLaw :
 fun {d n} M θ => MeasureTheory.Measure.pi fun x => M.sampleLaw θ
 ```
 
-### `DPTheory.Paper16.SpectralModel.datasetKernel` (`def`, L2037)
+### `DPTheory.Paper16.SpectralModel.datasetKernel` (`def`, L2047)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.datasetKernel :
@@ -192,17 +194,17 @@ def DPTheory.Paper16.SpectralModel.datasetKernel :
 fun {d n} M => { toFun := M.datasetLaw, measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.priorDatasetLaw` (`def`, L2046)
+### `DPTheory.Paper16.SpectralModel.priorDatasetLaw` (`def`, L2056)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.priorDatasetLaw :
 {d n : ℕ} →
   DPTheory.Paper16.SpectralModel d n → MeasureTheory.Measure ((Fin d → ℝ) × (Fin n → Fin d → ℝ))
 :=
-fun {d n} M => M.priorMeasure ⊗ₘ M.datasetKernel
+fun {d n} M => M.priorMeasure.compProd M.datasetKernel
 ```
 
-### `DPTheory.Paper16.SpectralModel.jointLaw` (`def`, L2055)
+### `DPTheory.Paper16.SpectralModel.jointLaw` (`def`, L2065)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.jointLaw :
@@ -213,10 +215,10 @@ def DPTheory.Paper16.SpectralModel.jointLaw :
         ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 →
           MeasureTheory.Measure (((Fin d → ℝ) × (Fin n → Fin d → ℝ)) × 𝓜)
 :=
-fun {d n} M {𝓜} [MeasurableSpace 𝓜] K => M.priorDatasetLaw ⊗ₘ K.comap Prod.snd ⋯
+fun {d n} M {𝓜} [MeasurableSpace 𝓜] K => M.priorDatasetLaw.compProd (K.comap Prod.snd ⋯)
 ```
 
-### `DPTheory.Paper16.SpectralModel.estimatorCoordRisk` (`def`, L2068)
+### `DPTheory.Paper16.SpectralModel.estimatorCoordRisk` (`def`, L2078)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.estimatorCoordRisk :
@@ -230,7 +232,7 @@ fun {d n} M {𝓜} [MeasurableSpace 𝓜] K θhat j =>
   ∫ (ω : ((Fin d → ℝ) × (Fin n → Fin d → ℝ)) × 𝓜), (θhat ω.2 j - ω.1.1 j) ^ 2 ∂M.jointLaw K
 ```
 
-### `DPTheory.Paper16.SpectralModel.estimatorWeightedRisk` (`def`, L2077)
+### `DPTheory.Paper16.SpectralModel.estimatorWeightedRisk` (`def`, L2087)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.estimatorWeightedRisk :
@@ -243,7 +245,7 @@ def DPTheory.Paper16.SpectralModel.estimatorWeightedRisk :
 fun {d n} M {𝓜} [MeasurableSpace 𝓜] K θhat => ∑ j, M.w j * M.estimatorCoordRisk K θhat j
 ```
 
-### `DPTheory.Paper16.insertAt` (`def`, L2084)
+### `DPTheory.Paper16.insertAt` (`def`, L2094)
 
 ```lean
 def DPTheory.Paper16.insertAt :
@@ -252,25 +254,25 @@ def DPTheory.Paper16.insertAt :
 fun {d n} i D_minus x k => if h : k = i then x else D_minus ⟨k, h⟩
 ```
 
-### `DPTheory.Paper16.SpectralModel.condLOOCMI` (`def`, L2110)
+### `DPTheory.Paper16.SpectralModel.condLOOCMI` (`def`, L2120)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.condLOOCMI :
 {d n : ℕ} →
   DPTheory.Paper16.SpectralModel d n →
     {𝓜 : Type u_1} →
-      [inst : MeasurableSpace 𝓜] → ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → Fin n → ℝ≥0∞
+      [inst : MeasurableSpace 𝓜] → ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → Fin n → ENNReal
 :=
 fun {d n} M {𝓜} [MeasurableSpace 𝓜] K i =>
   have μY :=
-    M.priorMeasure ⊗ₘ
+    M.priorMeasure.compProd
       { toFun := fun θ => MeasureTheory.Measure.pi fun x => M.sampleLaw θ, measurable' := ⋯ };
   have κZ := M.sampleKernel.comap Prod.fst ⋯;
   have κM := K.comap (fun p => DPTheory.Paper16.insertAt i p.1.2 p.2) ⋯;
   DPTheory.Paper16.condMI μY κZ κM
 ```
 
-### `DPTheory.Paper16.SpectralModel.InAvgCondCMI` (`def`, L2127)
+### `DPTheory.Paper16.SpectralModel.InAvgCondCMI` (`def`, L2137)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.InAvgCondCMI :
@@ -282,7 +284,7 @@ def DPTheory.Paper16.SpectralModel.InAvgCondCMI :
 fun {d n} M {𝓜} [MeasurableSpace 𝓜] K ρ => ∑ i, M.condLOOCMI K i ≤ ENNReal.ofReal (↑n * ρ)
 ```
 
-### `DPTheory.Paper16.SpectralModel.AdmissibleCondCMI` (`def`, L2138)
+### `DPTheory.Paper16.SpectralModel.AdmissibleCondCMI` (`def`, L2148)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.AdmissibleCondCMI :
@@ -298,7 +300,7 @@ fun {d n} M {𝓜} [MeasurableSpace 𝓜] K θhat ρ =>
       M.InAvgCondCMI K ρ ∧ ∀ (j : Fin d), MeasureTheory.MemLp (fun ω => θhat ω.2 j) 2 (M.jointLaw K)
 ```
 
-### `DPTheory.Paper16.insertBlock` (`def`, L2149)
+### `DPTheory.Paper16.insertBlock` (`def`, L2159)
 
 ```lean
 def DPTheory.Paper16.insertBlock :
@@ -308,7 +310,7 @@ def DPTheory.Paper16.insertBlock :
 fun {d n} S D_compl D_S k => if h : k ∈ S then D_S ⟨k, h⟩ else D_compl ⟨k, h⟩
 ```
 
-### `DPTheory.Paper16.SpectralModel.groupSubsetCMI` (`def`, L2178)
+### `DPTheory.Paper16.SpectralModel.groupSubsetCMI` (`def`, L2188)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.groupSubsetCMI :
@@ -316,7 +318,7 @@ def DPTheory.Paper16.SpectralModel.groupSubsetCMI :
   DPTheory.Paper16.SpectralModel d n →
     {𝓜 : Type u_1} →
       [inst : MeasurableSpace 𝓜] →
-        ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → Finset (Fin n) → ℝ≥0∞
+        ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → Finset (Fin n) → ENNReal
 :=
 fun {d n} M {𝓜} [MeasurableSpace 𝓜] K S =>
   let P_split :=
@@ -326,7 +328,7 @@ fun {d n} M {𝓜} [MeasurableSpace 𝓜] K S =>
   DPTheory.Paper16.condMI P_split.fst P_split.condKernel κM
 ```
 
-### `DPTheory.Paper16.phiCost` (`def`, L2264)
+### `DPTheory.Paper16.phiCost` (`def`, L2274)
 
 ```lean
 def DPTheory.Paper16.phiCost :
@@ -335,7 +337,7 @@ def DPTheory.Paper16.phiCost :
 fun n a => 1 / 2 * Real.log (1 + a / (↑n * (↑n - a)))
 ```
 
-### `DPTheory.Paper16.SpectralModel.kktB` (`def`, L2494)
+### `DPTheory.Paper16.SpectralModel.kktB` (`def`, L2504)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.kktB :
@@ -344,7 +346,7 @@ def DPTheory.Paper16.SpectralModel.kktB :
 fun {d n} M j => (M.tauSq j)⁻¹
 ```
 
-### `DPTheory.Paper16.SpectralModel.kktS` (`def`, L2497)
+### `DPTheory.Paper16.SpectralModel.kktS` (`def`, L2507)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.kktS :
@@ -353,7 +355,7 @@ def DPTheory.Paper16.SpectralModel.kktS :
 fun {d n} M j => ↑n * ((M.tauSq j)⁻¹ + ↑n * M.lam j)
 ```
 
-### `DPTheory.Paper16.SpectralModel.kktK` (`def`, L2501)
+### `DPTheory.Paper16.SpectralModel.kktK` (`def`, L2511)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.kktK :
@@ -362,7 +364,7 @@ def DPTheory.Paper16.SpectralModel.kktK :
 fun {d n} M ν j => M.w j * M.lam j / ν
 ```
 
-### `DPTheory.Paper16.SpectralModel.optSNR` (`def`, L2522)
+### `DPTheory.Paper16.SpectralModel.optSNR` (`def`, L2532)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.optSNR :
@@ -375,7 +377,7 @@ fun {d n} M ν j =>
   if K ≤ B ^ 2 then 0 else (K - 2 * B * S + √(K * (K + 4 * S * (S - B)))) / (2 * S ^ 2)
 ```
 
-### `DPTheory.Paper16.SpectralModel.optEffSample` (`def`, L2530)
+### `DPTheory.Paper16.SpectralModel.optEffSample` (`def`, L2540)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.optEffSample :
@@ -384,7 +386,7 @@ def DPTheory.Paper16.SpectralModel.optEffSample :
 fun {d n} M ν j => DPTheory.Paper16.SpectralModel.effFromSNR n (M.optSNR ν j)
 ```
 
-### `DPTheory.Paper16.SpectralModel.totalCostAt` (`def`, L2534)
+### `DPTheory.Paper16.SpectralModel.totalCostAt` (`def`, L2544)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.totalCostAt :
@@ -393,7 +395,7 @@ def DPTheory.Paper16.SpectralModel.totalCostAt :
 fun {d n} M ν => 1 / 2 * ∑ j, Real.log (1 + M.optSNR ν j)
 ```
 
-### `DPTheory.Paper16.SpectralModel.maxWaterLevel` (`def`, L2768)
+### `DPTheory.Paper16.SpectralModel.maxWaterLevel` (`def`, L2778)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.maxWaterLevel :
@@ -402,7 +404,7 @@ def DPTheory.Paper16.SpectralModel.maxWaterLevel :
 fun {d n} M => Finset.univ.sup' ⋯ fun j => M.w j * M.lam j * M.tauSq j ^ 2
 ```
 
-### `DPTheory.Paper16.SpectralModel.exactWaterLevel` (`def`, L2932)
+### `DPTheory.Paper16.SpectralModel.exactWaterLevel` (`def`, L2942)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.exactWaterLevel :
@@ -411,7 +413,7 @@ def DPTheory.Paper16.SpectralModel.exactWaterLevel :
 fun {d n} M ρ hρ => Classical.choose ⋯
 ```
 
-### `DPTheory.Paper16.SpectralModel.exactOptAlloc` (`def`, L2942)
+### `DPTheory.Paper16.SpectralModel.exactOptAlloc` (`def`, L2952)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.exactOptAlloc :
@@ -420,7 +422,7 @@ def DPTheory.Paper16.SpectralModel.exactOptAlloc :
 fun {d n} M ρ hρ j => M.optEffSample (M.exactWaterLevel ρ hρ) j
 ```
 
-### `DPTheory.Paper16.SpectralModel.exactFrontier` (`def`, L2946)
+### `DPTheory.Paper16.SpectralModel.exactFrontier` (`def`, L2956)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.exactFrontier :
@@ -429,7 +431,7 @@ def DPTheory.Paper16.SpectralModel.exactFrontier :
 fun {d n} M ρ hρ => M.weightedRisk (M.exactOptAlloc ρ hρ)
 ```
 
-### `DPTheory.Paper16.SpectralModel.locCoordRiskAt` (`def`, L3078)
+### `DPTheory.Paper16.SpectralModel.locCoordRiskAt` (`def`, L3088)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.locCoordRiskAt :
@@ -438,7 +440,7 @@ def DPTheory.Paper16.SpectralModel.locCoordRiskAt :
 fun {d n} M ν j => max (M.postVar n j) (min (M.tauSq j) √(ν / (M.w j * M.lam j)))
 ```
 
-### `DPTheory.Paper16.SpectralModel.locAllocAt` (`def`, L3083)
+### `DPTheory.Paper16.SpectralModel.locAllocAt` (`def`, L3093)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.locAllocAt :
@@ -447,7 +449,7 @@ def DPTheory.Paper16.SpectralModel.locAllocAt :
 fun {d n} M ν j => ((M.locCoordRiskAt ν j)⁻¹ - (M.tauSq j)⁻¹) / M.lam j
 ```
 
-### `DPTheory.Paper16.SpectralModel.locBudgetAt` (`def`, L3116)
+### `DPTheory.Paper16.SpectralModel.locBudgetAt` (`def`, L3126)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.locBudgetAt :
@@ -456,7 +458,7 @@ def DPTheory.Paper16.SpectralModel.locBudgetAt :
 fun {d n} M ν => ∑ j, M.locAllocAt ν j
 ```
 
-### `DPTheory.Paper16.SpectralModel.locWaterLevel` (`def`, L3191)
+### `DPTheory.Paper16.SpectralModel.locWaterLevel` (`def`, L3201)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.locWaterLevel :
@@ -465,7 +467,7 @@ def DPTheory.Paper16.SpectralModel.locWaterLevel :
 fun {d n} M ρ hρ => Classical.choose ⋯
 ```
 
-### `DPTheory.Paper16.SpectralModel.locOptAlloc` (`def`, L3195)
+### `DPTheory.Paper16.SpectralModel.locOptAlloc` (`def`, L3205)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.locOptAlloc :
@@ -474,7 +476,7 @@ def DPTheory.Paper16.SpectralModel.locOptAlloc :
 fun {d n} M ρ hρ j => M.locAllocAt (M.locWaterLevel ρ hρ) j
 ```
 
-### `DPTheory.Paper16.SpectralModel.locFrontier` (`def`, L3199)
+### `DPTheory.Paper16.SpectralModel.locFrontier` (`def`, L3209)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.locFrontier :
@@ -483,7 +485,7 @@ def DPTheory.Paper16.SpectralModel.locFrontier :
 fun {d n} M ρ hρ => M.weightedRisk (M.locOptAlloc ρ hρ)
 ```
 
-### `DPTheory.Paper16.sampleMean` (`def`, L4176)
+### `DPTheory.Paper16.sampleMean` (`def`, L4186)
 
 ```lean
 def DPTheory.Paper16.sampleMean :
@@ -492,7 +494,7 @@ def DPTheory.Paper16.sampleMean :
 fun {d n} D j => (↑n)⁻¹ * ∑ i, D i j
 ```
 
-### `DPTheory.Paper16.SpectralModel.fisherNoiseVar` (`def`, L4189)
+### `DPTheory.Paper16.SpectralModel.fisherNoiseVar` (`def`, L4199)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.fisherNoiseVar :
@@ -501,7 +503,7 @@ def DPTheory.Paper16.SpectralModel.fisherNoiseVar :
 fun {d n} M a j => if 0 < a j then (↑n - a j) / (↑n * M.lam j * a j) else 0
 ```
 
-### `DPTheory.Paper16.SpectralModel.fisherGaussianCoordLaw` (`def`, L4203)
+### `DPTheory.Paper16.SpectralModel.fisherGaussianCoordLaw` (`def`, L4213)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.fisherGaussianCoordLaw :
@@ -515,7 +517,7 @@ fun {d n} M a j D =>
   else ProbabilityTheory.gaussianReal 0 0
 ```
 
-### `DPTheory.Paper16.SpectralModel.fisherGaussianLaw` (`def`, L4225)
+### `DPTheory.Paper16.SpectralModel.fisherGaussianLaw` (`def`, L4235)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.fisherGaussianLaw :
@@ -526,7 +528,7 @@ def DPTheory.Paper16.SpectralModel.fisherGaussianLaw :
 fun {d n} M a D => MeasureTheory.Measure.pi fun j => M.fisherGaussianCoordLaw a j D
 ```
 
-### `DPTheory.Paper16.SpectralModel.fisherGaussianKernel` (`def`, L4235)
+### `DPTheory.Paper16.SpectralModel.fisherGaussianKernel` (`def`, L4245)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.fisherGaussianKernel :
@@ -537,7 +539,7 @@ def DPTheory.Paper16.SpectralModel.fisherGaussianKernel :
 fun {d n} M a => { toFun := M.fisherGaussianLaw a, measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.fisherBayesEstimator` (`def`, L4247)
+### `DPTheory.Paper16.SpectralModel.fisherBayesEstimator` (`def`, L4257)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.fisherBayesEstimator :
@@ -546,7 +548,7 @@ def DPTheory.Paper16.SpectralModel.fisherBayesEstimator :
 fun {d n} M a m j => M.lam j * a j / ((M.tauSq j)⁻¹ + M.lam j * a j) * m j
 ```
 
-### `DPTheory.Paper16.SpectralModel.bayesEstimator` (`def`, L5745)
+### `DPTheory.Paper16.SpectralModel.bayesEstimator` (`def`, L5755)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.bayesEstimator :
@@ -562,7 +564,7 @@ fun {d n} M {𝓜} [MeasurableSpace 𝓜] K [ProbabilityTheory.IsMarkovKernel K]
     p.1 j ∂(MeasureTheory.Measure.map Prod.swap (M.jointLaw K)).condKernel m
 ```
 
-### `DPTheory.Paper16.SpectralModel.groupCost` (`def`, L7379)
+### `DPTheory.Paper16.SpectralModel.groupCost` (`def`, L7389)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.groupCost :
@@ -572,7 +574,7 @@ fun {d n} M b j a =>
   1 / 2 * Real.log (1 + ↑b * (1 + ↑b * M.lam j * M.postVar (n - b) j) * a / (↑n * (↑n - a)))
 ```
 
-### `DPTheory.Paper16.SpectralModel.groupFrontierCost` (`def`, L7389)
+### `DPTheory.Paper16.SpectralModel.groupFrontierCost` (`def`, L7399)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.groupFrontierCost :
@@ -581,20 +583,20 @@ def DPTheory.Paper16.SpectralModel.groupFrontierCost :
 fun {d n} M b a => ∑ j, M.groupCost b j (a j)
 ```
 
-### `DPTheory.Paper16.SpectralModel.avgGroupCMI` (`def`, L7393)
+### `DPTheory.Paper16.SpectralModel.avgGroupCMI` (`def`, L7403)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.avgGroupCMI :
 {d n : ℕ} →
   DPTheory.Paper16.SpectralModel d n →
     {𝓜 : Type u_1} →
-      [inst : MeasurableSpace 𝓜] → ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → ℕ → ℝ≥0∞
+      [inst : MeasurableSpace 𝓜] → ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → ℕ → ENNReal
 :=
 fun {d n} M {𝓜} [MeasurableSpace 𝓜] K b =>
   (↑(n.choose b))⁻¹ * ∑ S ∈ Finset.powersetCard b Finset.univ, M.groupSubsetCMI K S
 ```
 
-### `DPTheory.Paper16.SpectralModel.normalizedGroupBound` (`def`, L10369)
+### `DPTheory.Paper16.SpectralModel.normalizedGroupBound` (`def`, L10395)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.normalizedGroupBound :
@@ -608,7 +610,7 @@ fun {d n} M a b =>
           (1 - b * (M.lam j * M.postVar n j)))
 ```
 
-### `DPTheory.Paper16.SpectralModel.prop2RateFn` (`def`, L11087)
+### `DPTheory.Paper16.SpectralModel.prop2RateFn` (`def`, L11113)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.prop2RateFn :
@@ -617,7 +619,7 @@ def DPTheory.Paper16.SpectralModel.prop2RateFn :
 fun h => -(1 / 2) * Real.log (1 - h) + h ^ 4 / 32
 ```
 
-### `DPTheory.Paper16.SpectralModel.prop2HMax` (`def`, L11139)
+### `DPTheory.Paper16.SpectralModel.prop2HMax` (`def`, L11165)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.prop2HMax :
@@ -626,7 +628,7 @@ def DPTheory.Paper16.SpectralModel.prop2HMax :
 fun ρ => if hρ : 0 < ρ then Classical.choose ⋯ else 0
 ```
 
-### `DPTheory.Paper16.gibbsPMF` (`def`, L12204)
+### `DPTheory.Paper16.gibbsPMF` (`def`, L12230)
 
 ```lean
 def DPTheory.Paper16.gibbsPMF :
@@ -638,7 +640,7 @@ fun {n} {𝒳} {𝓤} [Fintype 𝓤] [Nonempty 𝓤] s η D =>
   DPTheory.boltzmannPMF (η / ↑n) (fun D u => ∑ i, s (D i) u) D
 ```
 
-### `DPTheory.Paper16.stdNormalPDF` (`def`, L12434)
+### `DPTheory.Paper16.stdNormalPDF` (`def`, L12460)
 
 ```lean
 def DPTheory.Paper16.stdNormalPDF :
@@ -647,7 +649,7 @@ def DPTheory.Paper16.stdNormalPDF :
 fun z => (√(2 * Real.pi))⁻¹ * Real.exp (-z ^ 2 / 2)
 ```
 
-### `DPTheory.Paper16.stdNormalCDF` (`def`, L12438)
+### `DPTheory.Paper16.stdNormalCDF` (`def`, L12464)
 
 ```lean
 def DPTheory.Paper16.stdNormalCDF :
@@ -656,7 +658,7 @@ def DPTheory.Paper16.stdNormalCDF :
 fun z => ((ProbabilityTheory.gaussianReal 0 1) (Set.Iic z)).toReal
 ```
 
-### `DPTheory.Paper16.boxProj` (`def`, L12442)
+### `DPTheory.Paper16.boxProj` (`def`, L12468)
 
 ```lean
 def DPTheory.Paper16.boxProj :
@@ -665,7 +667,7 @@ def DPTheory.Paper16.boxProj :
 fun a b x => max a (min b x)
 ```
 
-### `DPTheory.Paper16.clipBall` (`def`, L12445)
+### `DPTheory.Paper16.clipBall` (`def`, L12471)
 
 ```lean
 def DPTheory.Paper16.clipBall :
@@ -676,7 +678,7 @@ fun {m} C z =>
   if r ≤ C then z else fun j => C / r * z j
 ```
 
-### `DPTheory.Paper16.gaussianVecKernel` (`def`, L12664)
+### `DPTheory.Paper16.gaussianVecKernel` (`def`, L12690)
 
 ```lean
 def DPTheory.Paper16.gaussianVecKernel :
@@ -684,14 +686,14 @@ def DPTheory.Paper16.gaussianVecKernel :
   {k : ℕ} →
     [inst : MeasurableSpace α] →
       (q : α → Fin k → ℝ) →
-        (Fin k → ℝ≥0) →
+        (Fin k → NNReal) →
           (∀ (j : Fin k), Measurable fun x => q x j) → ProbabilityTheory.Kernel α (Fin k → ℝ)
 :=
 fun {α} {k} [MeasurableSpace α] q v hq =>
   { toFun := DPTheory.Paper16.gaussianVecMech q v, measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.idealEffSize` (`def`, L13319)
+### `DPTheory.Paper16.SpectralModel.idealEffSize` (`def`, L13345)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.idealEffSize :
@@ -700,7 +702,7 @@ def DPTheory.Paper16.SpectralModel.idealEffSize :
 fun {d n} _M u j => ↑n * u j / (↑n + u j)
 ```
 
-### `DPTheory.Paper16.SpectralModel.shrinkageWeight` (`def`, L13323)
+### `DPTheory.Paper16.SpectralModel.shrinkageWeight` (`def`, L13349)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.shrinkageWeight :
@@ -711,7 +713,7 @@ fun {d n} M u j =>
   M.lam j * aid / ((M.tauSq j)⁻¹ + M.lam j * aid)
 ```
 
-### `DPTheory.Paper16.SpectralModel.precondVec` (`def`, L13328)
+### `DPTheory.Paper16.SpectralModel.precondVec` (`def`, L13354)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.precondVec :
@@ -720,7 +722,7 @@ def DPTheory.Paper16.SpectralModel.precondVec :
 fun {d n} M u θ₀ x j => if 0 < u j then √(M.lam j * u j) * (x j - θ₀ j) else 0
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage2Query` (`def`, L13332)
+### `DPTheory.Paper16.SpectralModel.stage2Query` (`def`, L13358)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage2Query :
@@ -731,7 +733,7 @@ def DPTheory.Paper16.SpectralModel.stage2Query :
 fun {d n} M u θ₀ C D j => (↑n)⁻¹ * ∑ i, DPTheory.Paper16.clipBall C (M.precondVec u θ₀ (D i)) j
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage2RawMech` (`def`, L13337)
+### `DPTheory.Paper16.SpectralModel.stage2RawMech` (`def`, L13363)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage2RawMech :
@@ -742,7 +744,7 @@ def DPTheory.Paper16.SpectralModel.stage2RawMech :
 fun {d n} M u θ₀ C D => DPTheory.Paper16.gaussianVecMech (M.stage2Query u θ₀ C) (fun x => 1) D
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage2Postprocess` (`def`, L13342)
+### `DPTheory.Paper16.SpectralModel.stage2Postprocess` (`def`, L13368)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage2Postprocess :
@@ -756,7 +758,7 @@ fun {d n} M u θ₀ B z j =>
   else 0
 ```
 
-### `DPTheory.Paper16.SpectralModel.wellClipFactor` (`def`, L14197)
+### `DPTheory.Paper16.SpectralModel.wellClipFactor` (`def`, L14223)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wellClipFactor :
@@ -765,7 +767,7 @@ def DPTheory.Paper16.SpectralModel.wellClipFactor :
 fun n β₀ => (2 + 2 * √(2 * Real.log (2 * ↑n / β₀))) ^ 2
 ```
 
-### `DPTheory.Paper16.SpectralModel.wellEffBudget` (`def`, L14211)
+### `DPTheory.Paper16.SpectralModel.wellEffBudget` (`def`, L14237)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wellEffBudget :
@@ -774,7 +776,7 @@ def DPTheory.Paper16.SpectralModel.wellEffBudget :
 fun n ρ β₀ => ρ / (4 * DPTheory.Paper16.SpectralModel.wellClipFactor n β₀)
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage2RawKernel` (`def`, L14220)
+### `DPTheory.Paper16.SpectralModel.stage2RawKernel` (`def`, L14246)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage2RawKernel :
@@ -785,7 +787,7 @@ def DPTheory.Paper16.SpectralModel.stage2RawKernel :
 fun {d n} M u θ₀ C => { toFun := M.stage2RawMech u θ₀ C, measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage2AdaptiveRawKernel` (`def`, L14249)
+### `DPTheory.Paper16.SpectralModel.stage2AdaptiveRawKernel` (`def`, L14275)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage2AdaptiveRawKernel :
@@ -801,7 +803,7 @@ fun {d n} M {Ω} [MeasurableSpace Ω] u θ₀_fn hθ₀_m C =>
   DPTheory.Paper16.gaussianVecKernel (fun p => M.stage2Query u (θ₀_fn p.2) C p.1) (fun x => 1) ⋯
 ```
 
-### `DPTheory.Paper16.SpectralModel.wellLocalizedKernel` (`def`, L14261)
+### `DPTheory.Paper16.SpectralModel.wellLocalizedKernel` (`def`, L14287)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wellLocalizedKernel :
@@ -816,7 +818,7 @@ fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B =>
   (M.stage2RawKernel u 0 C).map (M.stage2Postprocess u 0 B)
 ```
 
-### `DPTheory.Paper16.SpectralModel.wellLocalizedAllocKernel` (`def`, L14522)
+### `DPTheory.Paper16.SpectralModel.wellLocalizedAllocKernel` (`def`, L14548)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wellLocalizedAllocKernel :
@@ -829,7 +831,7 @@ fun {d n} M u ρ B =>
   (M.stage2RawKernel u 0 C).map (M.stage2Postprocess u 0 B)
 ```
 
-### `DPTheory.Paper16.SpectralModel.wideAllSet` (`def`, L14741)
+### `DPTheory.Paper16.SpectralModel.wideAllSet` (`def`, L14767)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wideAllSet :
@@ -838,16 +840,16 @@ def DPTheory.Paper16.SpectralModel.wideAllSet :
 fun {d n} M => {j | (M.lam j)⁻¹ < M.tauSq j}
 ```
 
-### `DPTheory.Paper16.SpectralModel.KWide` (`def`, L14745)
+### `DPTheory.Paper16.SpectralModel.KWide` (`def`, L14771)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.KWide :
 {d n : ℕ} → DPTheory.Paper16.SpectralModel d n → ℕ
 :=
-fun {d n} M => max 1 #M.wideAllSet
+fun {d n} M => max 1 M.wideAllSet.card
 ```
 
-### `DPTheory.Paper16.SpectralModel.twoStageClipFactor` (`def`, L14749)
+### `DPTheory.Paper16.SpectralModel.twoStageClipFactor` (`def`, L14775)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.twoStageClipFactor :
@@ -856,7 +858,7 @@ def DPTheory.Paper16.SpectralModel.twoStageClipFactor :
 fun n β₀ => (4 + 2 * √(2 * Real.log (2 * ↑n / β₀))) ^ 2
 ```
 
-### `DPTheory.Paper16.SpectralModel.twoStageEffBudget` (`def`, L14763)
+### `DPTheory.Paper16.SpectralModel.twoStageEffBudget` (`def`, L14789)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.twoStageEffBudget :
@@ -865,7 +867,7 @@ def DPTheory.Paper16.SpectralModel.twoStageEffBudget :
 fun n ρ β₀ => ρ / (8 * DPTheory.Paper16.SpectralModel.twoStageClipFactor n β₀)
 ```
 
-### `DPTheory.Paper16.SpectralModel.wideActiveSet` (`def`, L14772)
+### `DPTheory.Paper16.SpectralModel.wideActiveSet` (`def`, L14798)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wideActiveSet :
@@ -877,7 +879,7 @@ fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ =>
   {j | 0 < u j ∧ (M.lam j)⁻¹ < M.tauSq j}
 ```
 
-### `DPTheory.Paper16.SpectralModel.wideHalfBins` (`def`, L14778)
+### `DPTheory.Paper16.SpectralModel.wideHalfBins` (`def`, L14804)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.wideHalfBins :
@@ -886,7 +888,7 @@ def DPTheory.Paper16.SpectralModel.wideHalfBins :
 fun {d n} M B j => max 2 ⌈B * √(M.tauSq j * M.lam j)⌉₊
 ```
 
-### `DPTheory.Paper16.SpectralModel.totalHistBins` (`def`, L14782)
+### `DPTheory.Paper16.SpectralModel.totalHistBins` (`def`, L14808)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.totalHistBins :
@@ -895,7 +897,7 @@ def DPTheory.Paper16.SpectralModel.totalHistBins :
 fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B => ∑ j ∈ M.wideActiveSet hρ hβ₀ hβ₁, 2 * M.wideHalfBins B j
 ```
 
-### `DPTheory.Paper16.SpectralModel.binLeft` (`def`, L14787)
+### `DPTheory.Paper16.SpectralModel.binLeft` (`def`, L14813)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.binLeft :
@@ -904,7 +906,7 @@ def DPTheory.Paper16.SpectralModel.binLeft :
 fun {d n} M B j m => (↑m - ↑(M.wideHalfBins B j)) * (√(M.lam j))⁻¹
 ```
 
-### `DPTheory.Paper16.SpectralModel.binCenter` (`def`, L14792)
+### `DPTheory.Paper16.SpectralModel.binCenter` (`def`, L14818)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.binCenter :
@@ -913,7 +915,7 @@ def DPTheory.Paper16.SpectralModel.binCenter :
 fun {d n} M B j m => (↑m - ↑(M.wideHalfBins B j) + 1 / 2) * (√(M.lam j))⁻¹
 ```
 
-### `DPTheory.Paper16.SpectralModel.binInterval` (`def`, L14796)
+### `DPTheory.Paper16.SpectralModel.binInterval` (`def`, L14822)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.binInterval :
@@ -922,7 +924,7 @@ def DPTheory.Paper16.SpectralModel.binInterval :
 fun {d n} M B j m => Set.Ico (M.binLeft B j m) (M.binLeft B j m + (√(M.lam j))⁻¹)
 ```
 
-### `DPTheory.Paper16.SpectralModel.histBinEquiv` (`def`, L14800)
+### `DPTheory.Paper16.SpectralModel.histBinEquiv` (`def`, L14826)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.histBinEquiv :
@@ -939,7 +941,7 @@ def DPTheory.Paper16.SpectralModel.histBinEquiv :
 fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B => Fintype.equivFinOfCardEq ⋯
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage1HistQuery` (`def`, L14811)
+### `DPTheory.Paper16.SpectralModel.stage1HistQuery` (`def`, L14837)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage1HistQuery :
@@ -955,7 +957,7 @@ fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B D idx =>
   ∑ i, if D i ↑jm.fst ∈ M.binInterval B ↑jm.fst ↑jm.snd then 1 else 0
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage1Decode` (`def`, L14916)
+### `DPTheory.Paper16.SpectralModel.stage1Decode` (`def`, L14942)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage1Decode :
@@ -977,7 +979,7 @@ fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B h j =>
   else 0
 ```
 
-### `DPTheory.Paper16.SpectralModel.stage1RawKernel` (`def`, L15006)
+### `DPTheory.Paper16.SpectralModel.stage1RawKernel` (`def`, L15032)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.stage1RawKernel :
@@ -988,7 +990,7 @@ def DPTheory.Paper16.SpectralModel.stage1RawKernel :
         (hβ₀ : 0 < β₀) →
           (hβ₁ : β₀ < 1) →
             (B : ℝ) →
-              ℝ≥0 →
+              NNReal →
                 ProbabilityTheory.Kernel (Fin n → Fin d → ℝ)
                   (Fin (M.totalHistBins hρ hβ₀ hβ₁ B) → ℝ)
 :=
@@ -997,7 +999,7 @@ fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B v1 =>
     measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.twoStageKernel` (`def`, L15022)
+### `DPTheory.Paper16.SpectralModel.twoStageKernel` (`def`, L15048)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.twoStageKernel :
@@ -1009,17 +1011,17 @@ def DPTheory.Paper16.SpectralModel.twoStageKernel :
 fun {d n} M {ρ β₀} hρ hβ₀ hβ₁ B =>
   have hρ_eff := ⋯;
   have u := M.locOptAlloc (DPTheory.Paper16.SpectralModel.twoStageEffBudget n ρ β₀) hρ_eff;
-  if _hk : #(M.wideActiveSet hρ hβ₀ hβ₁) = 0 then
+  if _hk : (M.wideActiveSet hρ hβ₀ hβ₁).card = 0 then
     (M.stage2RawKernel u 0 (↑n * √(ρ / 2))).map (M.stage2Postprocess u 0 B)
   else
-    have v1 := (2 * ↑(#(M.wideActiveSet hρ hβ₀ hβ₁)) / ρ).toNNReal;
+    have v1 := (2 * ↑(M.wideActiveSet hρ hβ₀ hβ₁).card / ρ).toNNReal;
     have κS1 := M.stage1RawKernel hρ hβ₀ hβ₁ B v1;
     have κS2 := M.stage2AdaptiveRawKernel u (M.stage1Decode hρ hβ₀ hβ₁ B) ⋯ (↑n * √ρ / 2);
     have post := fun q => M.stage2Postprocess u (M.stage1Decode hρ hβ₀ hβ₁ B q.1) B q.2;
-    (κS1 ⊗ₖ κS2).map post
+    (κS1.compProd κS2).map post
 ```
 
-### `DPTheory.Paper16.harmonicMean` (`def`, L16348)
+### `DPTheory.Paper16.harmonicMean` (`def`, L16374)
 
 ```lean
 def DPTheory.Paper16.harmonicMean :
@@ -1028,7 +1030,7 @@ def DPTheory.Paper16.harmonicMean :
 fun {d} lam => ((↑d)⁻¹ * ∑ j, (lam j)⁻¹)⁻¹
 ```
 
-### `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel` (`def`, L16365)
+### `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel` (`def`, L16391)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.sphericalGaussianKernel :
@@ -1039,7 +1041,7 @@ fun {d n} _M ηSq =>
   DPTheory.Paper16.gaussianVecKernel DPTheory.Paper16.sampleMean (fun x => ηSq.toNNReal) ⋯
 ```
 
-### `DPTheory.Paper16.SpectralModel.orthogMeasEquiv` (`def`, L16657)
+### `DPTheory.Paper16.SpectralModel.orthogMeasEquiv` (`def`, L16683)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.orthogMeasEquiv :
@@ -1050,7 +1052,7 @@ fun {d} U hU =>
     measurable_toFun := ⋯, measurable_invFun := ⋯ }
 ```
 
-### `DPTheory.Paper16.SpectralModel.rotatedCondLOOCMI` (`def`, L16790)
+### `DPTheory.Paper16.SpectralModel.rotatedCondLOOCMI` (`def`, L16816)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.rotatedCondLOOCMI :
@@ -1059,13 +1061,14 @@ def DPTheory.Paper16.SpectralModel.rotatedCondLOOCMI :
     (U : Matrix (Fin d) (Fin d) ℝ) →
       U.transpose * U = 1 →
         {𝓜 : Type u_1} →
-          [inst : MeasurableSpace 𝓜] → ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → Fin n → ℝ≥0∞
+          [inst : MeasurableSpace 𝓜] →
+            ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜 → Fin n → ENNReal
 :=
 fun {d n} M U hU {𝓜} [MeasurableSpace 𝓜] K i =>
   let eU := DPTheory.Paper16.SpectralModel.orthogMeasEquiv U hU;
   let eDminus := MeasurableEquiv.piCongrRight fun x => eU;
   have μY_base :=
-    M.priorMeasure ⊗ₘ
+    M.priorMeasure.compProd
       { toFun := fun θ => MeasureTheory.Measure.pi fun x => M.sampleLaw θ, measurable' := ⋯ };
   have μY_rot := MeasureTheory.Measure.map (⇑(eU.prodCongr eDminus)) μY_base;
   have κZ_rot := ((M.sampleKernel.comap Prod.fst ⋯).comap ⇑(eU.prodCongr eDminus).symm ⋯).map ⇑eU;
@@ -1073,7 +1076,7 @@ fun {d n} M U hU {𝓜} [MeasurableSpace 𝓜] K i =>
   DPTheory.Paper16.condMI μY_rot κZ_rot κM_rot
 ```
 
-### `DPTheory.Paper16.SpectralModel.RotatedInAvgCondCMI` (`def`, L16813)
+### `DPTheory.Paper16.SpectralModel.RotatedInAvgCondCMI` (`def`, L16839)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.RotatedInAvgCondCMI :
@@ -1088,7 +1091,7 @@ fun {d n} M U hU {𝓜} [MeasurableSpace 𝓜] K ρ =>
   ∑ i, M.rotatedCondLOOCMI U hU K i ≤ ENNReal.ofReal (↑n * ρ)
 ```
 
-### `DPTheory.Paper16.sparsePCAGibbsScore` (`def`, L16901)
+### `DPTheory.Paper16.sparsePCAGibbsScore` (`def`, L16927)
 
 ```lean
 def DPTheory.Paper16.sparsePCAGibbsScore :
@@ -1097,7 +1100,7 @@ def DPTheory.Paper16.sparsePCAGibbsScore :
 fun {d} {𝒩₀} embed B_tr x u => B_tr⁻¹ * min ((∑ j, embed u j * x j) ^ 2) B_tr
 ```
 
-### `DPTheory.Paper16.sparsePCAGibbsPMF` (`def`, L16907)
+### `DPTheory.Paper16.sparsePCAGibbsPMF` (`def`, L16933)
 
 ```lean
 def DPTheory.Paper16.sparsePCAGibbsPMF :
@@ -1109,7 +1112,7 @@ fun {d n} {𝒩₀} [Fintype 𝒩₀] [Nonempty 𝒩₀] embed B_tr ρ D =>
   DPTheory.Paper16.gibbsPMF (DPTheory.Paper16.sparsePCAGibbsScore embed B_tr) (↑n * √(2 * ρ)) D
 ```
 
-### `DPTheory.Paper16.sparsePCADiagScore` (`def`, L16935)
+### `DPTheory.Paper16.sparsePCADiagScore` (`def`, L16961)
 
 ```lean
 def DPTheory.Paper16.sparsePCADiagScore :
@@ -1118,7 +1121,7 @@ def DPTheory.Paper16.sparsePCADiagScore :
 fun {d} B_diag x j => B_diag⁻¹ * min (x j ^ 2) B_diag
 ```
 
-### `DPTheory.Paper16.SparsePCARemaining` (`abbrev`, L16940)
+### `DPTheory.Paper16.SparsePCARemaining` (`abbrev`, L16966)
 
 ```lean
 abbrev DPTheory.Paper16.SparsePCARemaining :
@@ -1127,7 +1130,7 @@ abbrev DPTheory.Paper16.SparsePCARemaining :
 fun {d r} S => { j // j ∉ Finset.image S Finset.univ }
 ```
 
-### `DPTheory.Paper16.sparsePCAPeelStepKernel` (`def`, L16956)
+### `DPTheory.Paper16.sparsePCAPeelStepKernel` (`def`, L16982)
 
 ```lean
 def DPTheory.Paper16.sparsePCAPeelStepKernel :
@@ -1143,7 +1146,7 @@ fun {d n₁ r} hrd B_diag η_peel =>
     measurable' := ⋯ }
 ```
 
-### `DPTheory.Paper16.sparsePCAPeelKernel` (`def`, L17055)
+### `DPTheory.Paper16.sparsePCAPeelKernel` (`def`, L17081)
 
 ```lean
 def DPTheory.Paper16.sparsePCAPeelKernel :
@@ -1155,7 +1158,7 @@ fun {d n₁} B_diag η_peel x x_1 =>
     (DPTheory.Paper16.sparsePCAPeelKernel._f B_diag η_peel) x_1
 ```
 
-### `DPTheory.Paper16.sparsePCACovQuery` (`def`, L17198)
+### `DPTheory.Paper16.sparsePCACovQuery` (`def`, L17224)
 
 ```lean
 def DPTheory.Paper16.sparsePCACovQuery :
@@ -1169,13 +1172,14 @@ fun {d n₂ k} S R D₂ idx =>
         DPTheory.Paper16.clipBall R (fun a => D₂ i (S a)) ab.2
 ```
 
-### `DPTheory.Paper16.sparsePCACovKernel` (`def`, L17283)
+### `DPTheory.Paper16.sparsePCACovKernel` (`def`, L17309)
 
 ```lean
 def DPTheory.Paper16.sparsePCACovKernel :
 {d n₁ n₂ k : ℕ} →
   ℝ →
-    ℝ≥0 → ProbabilityTheory.Kernel ((Fin (n₁ + n₂) → Fin d → ℝ) × (Fin k → Fin d)) (Fin (k * k) → ℝ)
+    NNReal →
+      ProbabilityTheory.Kernel ((Fin (n₁ + n₂) → Fin d → ℝ) × (Fin k → Fin d)) (Fin (k * k) → ℝ)
 :=
 fun {d n₁ n₂ k} R σSq_W =>
   DPTheory.Paper16.gaussianVecKernel
@@ -1183,7 +1187,7 @@ fun {d n₁ n₂ k} R σSq_W =>
     (fun x => σSq_W) ⋯
 ```
 
-### `DPTheory.Paper16.sparsePCAPolyMech` (`def`, L17295)
+### `DPTheory.Paper16.sparsePCAPolyMech` (`def`, L17321)
 
 ```lean
 def DPTheory.Paper16.sparsePCAPolyMech :
@@ -1202,10 +1206,113 @@ fun {d n₁ n₂ k} hkd B_diag R ρ D =>
   have symm := fun v a b => (v (finProdFinEquiv (a, b)) + v (finProdFinEquiv (b, a))) / 2;
   have κS1 := (DPTheory.Paper16.sparsePCAPeelKernel B_diag η_peel k hkd).comap split1 ⋯;
   have κS2 := DPTheory.Paper16.sparsePCACovKernel R σSq_W;
-  MeasureTheory.Measure.map (fun q => (q.1, symm q.2)) ((κS1 ⊗ₖ κS2) D)
+  MeasureTheory.Measure.map (fun q => (q.1, symm q.2)) ((κS1.compProd κS2) D)
 ```
 
-### `DPTheory.Paper16.powerLawModel` (`def`, L17444)
+### `DPTheory.Paper16.SparseRecovery.mistake` (`def`, L17524)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.mistake :
+{d k : ℕ} → (Fin d → Prop) → (Fin d → Prop) → (Fin k → Fin d) → Prop
+:=
+fun {d k} H Z S => (∃ j, H j ∧ j ∉ Finset.image S Finset.univ) ∧ ∃ i, Z (S i)
+```
+
+### `DPTheory.Paper16.SparseRecovery.unitVec` (`def`, L17568)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.unitVec :
+{d : ℕ} → (Fin d → ℝ) → Prop
+:=
+fun {d} v => ∑ i, v i ^ 2 = 1
+```
+
+### `DPTheory.Paper16.SparseRecovery.loss` (`def`, L17570)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.loss :
+{d : ℕ} → (Fin d → ℝ) → (Fin d → ℝ) → ℝ
+:=
+fun {d} v w => ∑ i, ∑ j, (v i * v j - w i * w j) ^ 2
+```
+
+### `DPTheory.Paper16.SparseRecovery.code` (`def`, L17606)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.code :
+{k : ℕ} → ℝ → (Fin k → Fin k → ℝ) → Fin k → Fin k → ℤ
+:=
+fun {k} e A i j => ⌊A i j / e⌋
+```
+
+### `DPTheory.Paper16.SparseRecovery.fits` (`def`, L17611)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.fits :
+{d k : ℕ} → ℝ → ℝ → (Fin k → Fin d) → (Fin k → Fin k → ℤ) → (Fin d → ℝ) → Prop
+:=
+fun {d k} L e S C w =>
+  DPTheory.Paper16.SparseRecovery.unitVec w ∧
+    (∀ j ∉ Finset.image S Finset.univ, w j ^ 2 ≤ e ^ 2) ∧
+      ∃ b ∈ Set.Icc L 1,
+        ∀ (i j : Fin k), |(if i = j then 1 else 0) + b * (w (S i) * w (S j)) - ↑(C i j) * e| ≤ 4 * e
+```
+
+### `DPTheory.Paper16.SparseRecovery.chooseVec` (`def`, L17616)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.chooseVec :
+{d k : ℕ} → (Fin d → ℝ) → ℝ → ℝ → (Fin k → Fin d) → (Fin k → Fin k → ℤ) → Fin d → ℝ
+:=
+fun {d k} z L e S C =>
+  if h : ∃ w, DPTheory.Paper16.SparseRecovery.fits L e S C w then h.choose else z
+```
+
+### `DPTheory.Paper16.SparseRecovery.decode` (`def`, L17620)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.decode :
+{d k : ℕ} → (Fin d → ℝ) → ℝ → ℝ → (Fin k → Fin d) × (Fin k → Fin k → ℝ) → Fin d → ℝ
+:=
+fun {d k} z L e q =>
+  DPTheory.Paper16.SparseRecovery.chooseVec z L e q.1 (DPTheory.Paper16.SparseRecovery.code e q.2)
+```
+
+### `DPTheory.Paper16.SparseRecovery.Spiked` (`structure`, L17850)
+
+```lean
+structure DPTheory.Paper16.SparseRecovery.Spiked : {d : ℕ} → MeasureTheory.Measure (Fin d → ℝ) → (Fin d → ℝ) → ℝ → Prop where
+  .second : ∀ {d : ℕ} {μ : MeasureTheory.Measure (Fin d → ℝ)} {v : Fin d → ℝ} {a : ℝ},
+  DPTheory.Paper16.SparseRecovery.Spiked μ v a →
+    ∀ (i j : Fin d), ∫ (x : Fin d → ℝ), x i * x j ∂μ = (if i = j then 1 else 0) + a * (v i * v j)
+  .fourth_int : ∀ {d : ℕ} {μ : MeasureTheory.Measure (Fin d → ℝ)} {v : Fin d → ℝ} {a : ℝ},
+  DPTheory.Paper16.SparseRecovery.Spiked μ v a →
+    ∀ (i : Fin d), MeasureTheory.Integrable (fun x => x i ^ 4) μ
+  .fourth : ∀ {d : ℕ} {μ : MeasureTheory.Measure (Fin d → ℝ)} {v : Fin d → ℝ} {a : ℝ},
+  DPTheory.Paper16.SparseRecovery.Spiked μ v a → ∀ (i : Fin d), ∫ (x : Fin d → ℝ), x i ^ 4 ∂μ ≤ 12
+```
+
+### `DPTheory.Paper16.SparseRecovery.axis` (`def`, L18147)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.axis :
+{d : ℕ} → Fin d → Fin d → ℝ
+:=
+fun {d} j i => if i = j then 1 else 0
+```
+
+### `DPTheory.Paper16.SparseRecovery.axisLaw` (`def`, L18151)
+
+```lean
+def DPTheory.Paper16.SparseRecovery.axisLaw :
+{d : ℕ} → Fin d → MeasureTheory.Measure (Fin d → ℝ)
+:=
+fun {d} j =>
+  MeasureTheory.Measure.pi fun i =>
+    ProbabilityTheory.gaussianReal 0 (1 + DPTheory.Paper16.SparseRecovery.axis j i ^ 2).toNNReal
+```
+
+### `DPTheory.Paper16.powerLawModel` (`def`, L18356)
 
 ```lean
 def DPTheory.Paper16.powerLawModel :
@@ -1216,7 +1323,7 @@ fun d n hd hn α β =>
     w := fun j => ↑(↑j + 1) ^ (-α), htauSq := ⋯, hlam := ⋯, hw := ⋯ }
 ```
 
-### `DPTheory.Paper16.powerLawZeta` (`def`, L17465)
+### `DPTheory.Paper16.powerLawZeta` (`def`, L18377)
 
 ```lean
 def DPTheory.Paper16.powerLawZeta :
@@ -1225,7 +1332,7 @@ def DPTheory.Paper16.powerLawZeta :
 fun d β => ∑ j, ↑(↑j + 1) ^ (-β)
 ```
 
-### `DPTheory.Paper16.SpectralModel.truncIsoAlloc` (`def`, L18678)
+### `DPTheory.Paper16.SpectralModel.truncIsoAlloc` (`def`, L19590)
 
 ```lean
 def DPTheory.Paper16.SpectralModel.truncIsoAlloc :
@@ -1234,7 +1341,7 @@ def DPTheory.Paper16.SpectralModel.truncIsoAlloc :
 fun {d n} M k ηSq j => if ↑j < k then ↑n / (1 + ↑n * M.lam j * ηSq) else 0
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.unitModel1D` (`def`, L19410)
+### `DPTheory.Paper16.CompiledWitnesses.unitModel1D` (`def`, L20322)
 
 ```lean
 def DPTheory.Paper16.CompiledWitnesses.unitModel1D :
@@ -1248,7 +1355,7 @@ DPTheory.Paper16.SpectralModel 1 1
   hw := DPTheory.Paper16.SpectralModel.unitScalarModel._proof_2 }
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.anisoModel2D` (`def`, L19421)
+### `DPTheory.Paper16.CompiledWitnesses.anisoModel2D` (`def`, L20333)
 
 ```lean
 def DPTheory.Paper16.CompiledWitnesses.anisoModel2D :
@@ -1261,7 +1368,7 @@ DPTheory.Paper16.SpectralModel 2 2
   hw := DPTheory.Paper16.CompiledWitnesses.anisoModel2D._proof_4 }
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.wideModelActive1D` (`def`, L19614)
+### `DPTheory.Paper16.CompiledWitnesses.wideModelActive1D` (`def`, L20526)
 
 ```lean
 def DPTheory.Paper16.CompiledWitnesses.wideModelActive1D :
@@ -1276,7 +1383,7 @@ DPTheory.Paper16.SpectralModel 1 20000
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (24)
 
-### `DPTheory.Paper16.SpectralModel.theorem1_distortion_vector_converse` (`theorem`, L6521)
+### `DPTheory.Paper16.SpectralModel.theorem1_distortion_vector_converse` (`theorem`, L6531)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem1_distortion_vector_converse :
@@ -1293,7 +1400,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem1_distortion_vector_converse :
                 ρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem1_exact_infimum` (`theorem`, L7217)
+### `DPTheory.Paper16.SpectralModel.theorem1_exact_infimum` (`theorem`, L7227)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem1_exact_infimum :
@@ -1311,7 +1418,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem1_exact_infimum :
           M.exactFrontier ρ hρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem1_exact_infimum_admissible` (`theorem`, L7243)
+### `DPTheory.Paper16.SpectralModel.theorem1_exact_infimum_admissible` (`theorem`, L7253)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem1_exact_infimum_admissible :
@@ -1326,39 +1433,26 @@ theorem DPTheory.Paper16.SpectralModel.theorem1_exact_infimum_admissible :
         M.exactFrontier ρ hρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem2_finite_group_cmi_strict_floor` (`theorem`, L8743)
+### `DPTheory.Paper16.SpectralModel.theorem2_simultaneous_all_subset_attainability` (`theorem`, L10098)
 
 ```lean
-theorem DPTheory.Paper16.SpectralModel.theorem2_finite_group_cmi_strict_floor :
-∀ {d n : ℕ} (M : DPTheory.Paper16.SpectralModel d n) {𝓜 : Type u_1} [inst : MeasurableSpace 𝓜]
-  (K : ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜) [ProbabilityTheory.IsMarkovKernel K]
-  (θhat : 𝓜 → Fin d → ℝ),
-  (∀ (j : Fin d), MeasureTheory.MemLp (fun ω => θhat ω.2 j) 2 (M.jointLaw K)) →
-    ∀ {b : ℕ},
-      1 ≤ b →
-        b ≤ n →
-          M.avgGroupCMI K b ≠ ∞ →
-            (∀ (j : Fin d), M.postVar n j < M.estimatorCoordRisk K θhat j) ∧
-              ∀ (j : Fin d), M.effSampleSize j (M.estimatorCoordRisk K θhat j) ∈ Set.Ico 0 ↑n
+theorem DPTheory.Paper16.SpectralModel.theorem2_simultaneous_all_subset_attainability :
+∀ {d n : ℕ} (M : DPTheory.Paper16.SpectralModel d n) (a : Fin d → ℝ),
+  (∀ (j : Fin d), a j ∈ Set.Ico 0 ↑n) →
+    (∀ (j : Fin d),
+        M.estimatorCoordRisk (M.fisherGaussianKernel a) (M.fisherBayesEstimator a) j =
+          M.coordRisk j (a j)) ∧
+      ∀ (b : ℕ),
+        1 ≤ b →
+          b ≤ n →
+            M.avgGroupCMI (M.fisherGaussianKernel a) b = ENNReal.ofReal (M.groupFrontierCost b a) ∧
+              ∀ (S : Finset (Fin n)),
+                S.card = b →
+                  M.groupSubsetCMI (M.fisherGaussianKernel a) S =
+                    ENNReal.ofReal (M.groupFrontierCost b a)
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem2_group_cmi_converse` (`theorem`, L8923)
-
-```lean
-theorem DPTheory.Paper16.SpectralModel.theorem2_group_cmi_converse :
-∀ {d n : ℕ} (M : DPTheory.Paper16.SpectralModel d n) {𝓜 : Type u_1} [inst : MeasurableSpace 𝓜]
-  (K : ProbabilityTheory.Kernel (Fin n → Fin d → ℝ) 𝓜) [ProbabilityTheory.IsMarkovKernel K]
-  (θhat : 𝓜 → Fin d → ℝ),
-  (∀ (j : Fin d), MeasureTheory.MemLp (fun ω => θhat ω.2 j) 2 (M.jointLaw K)) →
-    ∀ {b : ℕ},
-      1 ≤ b →
-        b ≤ n →
-          ENNReal.ofReal
-              (M.groupFrontierCost b fun j => M.effSampleSize j (M.estimatorCoordRisk K θhat j)) ≤
-            M.avgGroupCMI K b
-```
-
-### `DPTheory.Paper16.SpectralModel.corollary1_zcdp_group_hierarchy` (`theorem`, L10088)
+### `DPTheory.Paper16.SpectralModel.corollary1_zcdp_group_hierarchy` (`theorem`, L10114)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.corollary1_zcdp_group_hierarchy :
@@ -1381,7 +1475,7 @@ theorem DPTheory.Paper16.SpectralModel.corollary1_zcdp_group_hierarchy :
                   M.avgGroupCMI K b ≤ ENNReal.ofReal (↑b ^ 2 * ρ)
 ```
 
-### `DPTheory.Paper16.SpectralModel.corollary1_indirect_rd_floor` (`theorem`, L10158)
+### `DPTheory.Paper16.SpectralModel.corollary1_indirect_rd_floor` (`theorem`, L10184)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.corollary1_indirect_rd_floor :
@@ -1404,7 +1498,7 @@ theorem DPTheory.Paper16.SpectralModel.corollary1_indirect_rd_floor :
                 ↑n ^ 2 * ρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.proposition2_n1_strict_looseness` (`theorem`, L11820)
+### `DPTheory.Paper16.SpectralModel.proposition2_n1_strict_looseness` (`theorem`, L11846)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.proposition2_n1_strict_looseness :
@@ -1432,7 +1526,7 @@ theorem DPTheory.Paper16.SpectralModel.proposition2_n1_strict_looseness :
                           (M.tauSq 0 - M.postVar 1 0) * DPTheory.Paper16.SpectralModel.prop2HMax ρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part1_probZCDP` (`theorem`, L14276)
+### `DPTheory.Paper16.SpectralModel.theorem3_part1_probZCDP` (`theorem`, L14302)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part1_probZCDP :
@@ -1441,7 +1535,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part1_probZCDP :
   DPTheory.ProbZCDP (fun D => (M.wellLocalizedKernel hρ hβ₀ hβ₁ B) D) DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_probZCDP` (`theorem`, L14535)
+### `DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_probZCDP` (`theorem`, L14561)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_probZCDP :
@@ -1451,7 +1545,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_probZCDP :
       DPTheory.ProbZCDP (fun D => (M.wellLocalizedAllocKernel u ρ B) D) DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_risk_bound` (`theorem`, L14555)
+### `DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_risk_bound` (`theorem`, L14581)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_risk_bound :
@@ -1472,7 +1566,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part1_alloc_risk_bound :
                       ∑ j, M.w j * M.tauSq j
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part1_risk_bound` (`theorem`, L14719)
+### `DPTheory.Paper16.SpectralModel.theorem3_part1_risk_bound` (`theorem`, L14745)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part1_risk_bound :
@@ -1489,7 +1583,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part1_risk_bound :
             ∑ j, M.w j * M.tauSq j
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part2_probZCDP` (`theorem`, L15059)
+### `DPTheory.Paper16.SpectralModel.theorem3_part2_probZCDP` (`theorem`, L15085)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part2_probZCDP :
@@ -1498,7 +1592,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part2_probZCDP :
   DPTheory.ProbZCDP (fun D => (M.twoStageKernel hρ hβ₀ hβ₁ B) D) DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part2_risk_bound` (`theorem`, L15982)
+### `DPTheory.Paper16.SpectralModel.theorem3_part2_risk_bound` (`theorem`, L16008)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part2_risk_bound :
@@ -1507,14 +1601,14 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part2_risk_bound :
   0 < β₁ →
     β₁ < 1 / 2 →
       2 ≤ B →
-        #(M.wideActiveSet hρ hβ₀ ⋯) = 0 ∨
+        (M.wideActiveSet hρ hβ₀ ⋯).card = 0 ∨
             79 * Real.log (4 * ↑(M.totalHistBins hρ hβ₀ ⋯ B) / β₁) ≤ ↑n ∧
               40 *
-                  √(↑(#(M.wideActiveSet hρ hβ₀ ⋯)) / ρ *
+                  √(↑(M.wideActiveSet hρ hβ₀ ⋯).card / ρ *
                       Real.log (4 * ↑(M.totalHistBins hρ hβ₀ ⋯ B) / β₁)) ≤
                 ↑n →
           have hβ₀1 := ⋯;
-          have k_wide := #(M.wideActiveSet hρ hβ₀ hβ₀1);
+          have k_wide := (M.wideActiveSet hρ hβ₀ hβ₀1).card;
           have β_loc := if k_wide = 0 then 0 else 2 * ↑k_wide * Real.exp (-(B - 1) ^ 2 / 2) + β₁;
           M.estimatorWeightedRisk (M.twoStageKernel hρ hβ₀ hβ₀1 B) id ≤
             M.locFrontier (DPTheory.Paper16.SpectralModel.twoStageEffBudget n ρ β₀) ⋯ +
@@ -1525,7 +1619,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part2_risk_bound :
                 ∑ j, M.w j * M.tauSq j
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem3_part2_noncircular_tuning` (`theorem`, L16174)
+### `DPTheory.Paper16.SpectralModel.theorem3_part2_noncircular_tuning` (`theorem`, L16200)
 
 ```lean
 theorem DPTheory.Paper16.SpectralModel.theorem3_part2_noncircular_tuning :
@@ -1555,25 +1649,7 @@ theorem DPTheory.Paper16.SpectralModel.theorem3_part2_noncircular_tuning :
                         δ_tol * M.locFrontier ρ hρ
 ```
 
-### `DPTheory.Paper16.SpectralModel.theorem4_harmonic_mean_collapse_rotated` (`theorem`, L16871)
-
-```lean
-theorem DPTheory.Paper16.SpectralModel.theorem4_harmonic_mean_collapse_rotated :
-∀ {d n : ℕ} (M : DPTheory.Paper16.SpectralModel d n) (U : Matrix (Fin d) (Fin d) ℝ)
-  (hU : U.transpose * U = 1) {ρ : ℝ},
-  0 < ρ →
-    (∀ {ηSq : ℝ},
-        M.RotatedInAvgCondCMI U hU (M.sphericalGaussianKernel ηSq) ρ →
-          0 < ηSq ∧
-            ↑d / (↑n ^ 2 * (Real.exp (2 * ρ) - 1)) * (DPTheory.Paper16.harmonicMean M.lam)⁻¹ ≤
-              ηSq) ∧
-      M.RotatedInAvgCondCMI U hU
-        (M.sphericalGaussianKernel
-          (↑d / (2 * ↑n ^ 2 * ρ) * (DPTheory.Paper16.harmonicMean M.lam)⁻¹))
-        ρ
-```
-
-### `DPTheory.Paper16.theorem4_sparsePCA_gibbs_probZCDP` (`theorem`, L16912)
+### `DPTheory.Paper16.theorem4_sparsePCA_gibbs_probZCDP` (`theorem`, L16938)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_sparsePCA_gibbs_probZCDP :
@@ -1587,7 +1663,7 @@ theorem DPTheory.Paper16.theorem4_sparsePCA_gibbs_probZCDP :
             DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.theorem4_sparsePCA_poly_probZCDP` (`theorem`, L17351)
+### `DPTheory.Paper16.theorem4_sparsePCA_poly_probZCDP` (`theorem`, L17377)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_sparsePCA_poly_probZCDP :
@@ -1603,7 +1679,107 @@ theorem DPTheory.Paper16.theorem4_sparsePCA_poly_probZCDP :
                   DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.theorem4_power_law_wf` (`theorem`, L17791)
+### `DPTheory.Paper16.theorem4_sparsePCA_poly_projector_risk` (`theorem`, L18048)
+
+```lean
+theorem DPTheory.Paper16.theorem4_sparsePCA_poly_projector_risk :
+∀ {d k n m : ℕ} (hk : k ≤ d),
+  0 < k →
+    0 < n →
+      0 < m →
+        ∀ {z : Fin d → ℝ},
+          DPTheory.Paper16.SparseRecovery.unitVec z →
+            ∀ {B R ρ L e δ t : ℝ},
+              0 < B →
+                0 < R →
+                  0 < ρ →
+                    0 < L →
+                      0 < e →
+                        0 < δ →
+                          ↑d ^ 2 * (8 * e) ^ 2 ≤ L ^ 2 / 8 →
+                            24 * ↑d ^ 2 / B ≤ δ →
+                              24 * ↑d ^ 2 / R ^ 2 ≤ e →
+                                ↑d * (B ^ 2 / ↑n / δ ^ 2) ≤ 1 / 64 →
+                                  ↑(d ^ k * (k * k)) * ((R ^ 2) ^ 2 / ↑m / e ^ 2) ≤ 1 / 64 →
+                                    t ≤ ↑n * √(ρ / ↑k) * B⁻¹ * (L * e ^ 2 - 4 * δ) →
+                                      ↑k * (↑d * Real.exp (-t)) ≤ 1 / 64 →
+                                        ↑(k * k) * ((2 * R ^ 2 / ↑m) ^ 2 / ρ) / e ^ 2 ≤ 1 / 64 →
+                                          DPTheory.ProbZCDP
+                                              (DPTheory.Paper16.sparsePCAPolyMech hk B R ρ)
+                                              DPTheory.HammingAdj ρ ∧
+                                            ∀ (v : Fin d → ℝ) (a : ℝ)
+                                              (μ : MeasureTheory.Measure (Fin d → ℝ)),
+                                              MeasureTheory.IsProbabilityMeasure μ →
+                                                DPTheory.Paper16.SparseRecovery.unitVec v →
+                                                  {j | v j ≠ 0}.card ≤ k →
+                                                    a ∈ Set.Icc L 1 →
+                                                      DPTheory.Paper16.SparseRecovery.Spiked μ v a →
+                                                        (∫⁻ (X : Fin n → Fin d → ℝ),
+                                                            ∫⁻ (Y : Fin m → Fin d → ℝ),
+                                                              ∫⁻ (q :
+                                                                (Fin k → Fin d) ×
+                                                                  (Fin k → Fin k → ℝ)),
+                                                                ENNReal.ofReal
+                                                                  (DPTheory.Paper16.SparseRecovery.loss
+                                                                    v
+                                                                    (DPTheory.Paper16.SparseRecovery.decode
+                                                                      z L e
+                                                                      q)) ∂DPTheory.Paper16.sparsePCAPolyMech
+                                                                  hk B R ρ
+                                                                  (Fin.append X
+                                                                    Y) ∂MeasureTheory.Measure.pi
+                                                                fun x =>
+                                                                μ ∂MeasureTheory.Measure.pi fun x =>
+                                                              μ) ≤
+                                                          ENNReal.ofReal (1 / 4)
+```
+
+### `DPTheory.Paper16.theorem4_sparsePCA_gibbs_projector_risk` (`theorem`, L18267)
+
+```lean
+theorem DPTheory.Paper16.theorem4_sparsePCA_gibbs_projector_risk :
+∀ {d n k : ℕ} {U : Type u_1} [inst : Fintype U] [inst_1 : Nonempty U] [inst_2 : MeasurableSpace U]
+  [DiscreteMeasurableSpace U] (embed : U → Fin d → ℝ),
+  (∀ (u : U), DPTheory.Paper16.SparseRecovery.unitVec (embed u)) →
+    (∀ (v : Fin d → ℝ),
+        DPTheory.Paper16.SparseRecovery.unitVec v →
+          {j | v j ≠ 0}.card ≤ k → ∃ u, 63 / 64 ≤ (∑ i, v i * embed u i) ^ 2) →
+      ∀ {B ρ L δ t : ℝ},
+        0 < n →
+          0 < B →
+            0 < ρ →
+              0 < L →
+                0 < δ →
+                  12 / B ≤ δ →
+                    ↑(Fintype.card U) * (B ^ 2 / ↑n / δ ^ 2) ≤ 1 / 64 →
+                      t ≤ ↑n * √(2 * ρ) * B⁻¹ * (3 * L / 64 - 4 * δ) →
+                        ↑(Fintype.card U) * Real.exp (-t) ≤ 1 / 64 →
+                          DPTheory.ProbZCDP
+                              (fun D => (DPTheory.Paper16.sparsePCAGibbsPMF embed B ρ D).toMeasure)
+                              DPTheory.HammingAdj ρ ∧
+                            ∀ (v : Fin d → ℝ) (a : ℝ) (μ : MeasureTheory.Measure (Fin d → ℝ)),
+                              MeasureTheory.IsProbabilityMeasure μ →
+                                DPTheory.Paper16.SparseRecovery.unitVec v →
+                                  {j | v j ≠ 0}.card ≤ k →
+                                    a ∈ Set.Icc L 1 →
+                                      (∀ (u : U),
+                                          MeasureTheory.Measure.map (fun x => ∑ i, embed u i * x i)
+                                              μ =
+                                            ProbabilityTheory.gaussianReal 0
+                                              (1 + a * (∑ i, v i * embed u i) ^ 2).toNNReal) →
+                                        (∫⁻ (D : Fin n → Fin d → ℝ),
+                                            ∫⁻ (u : U),
+                                              ENNReal.ofReal
+                                                (DPTheory.Paper16.SparseRecovery.loss v
+                                                  (embed
+                                                    u)) ∂(DPTheory.Paper16.sparsePCAGibbsPMF embed B
+                                                  ρ
+                                                  D).toMeasure ∂MeasureTheory.Measure.pi fun x =>
+                                              μ) ≤
+                                          ENNReal.ofReal (1 / 4)
+```
+
+### `DPTheory.Paper16.theorem4_power_law_wf` (`theorem`, L18703)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_power_law_wf :
@@ -1621,7 +1797,7 @@ theorem DPTheory.Paper16.theorem4_power_law_wf :
                   M.locFrontier ρ hρ ≤ (1 + (β - 1)⁻¹) * tStar ^ (-(β - 1))
 ```
 
-### `DPTheory.Paper16.theorem4_power_law_iso_upper` (`theorem`, L18018)
+### `DPTheory.Paper16.theorem4_power_law_iso_upper` (`theorem`, L18930)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_power_law_iso_upper :
@@ -1640,7 +1816,7 @@ theorem DPTheory.Paper16.theorem4_power_law_iso_upper :
                 M.nonDPRisk + ((1 + (α - 1)⁻¹) / 2 + (β - 1)⁻¹) * ↑k ^ (-(β - 1))
 ```
 
-### `DPTheory.Paper16.theorem4_power_law_wf_all_regimes` (`theorem`, L18444)
+### `DPTheory.Paper16.theorem4_power_law_wf_all_regimes` (`theorem`, L19356)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_power_law_wf_all_regimes :
@@ -1662,7 +1838,7 @@ theorem DPTheory.Paper16.theorem4_power_law_wf_all_regimes :
                   M.exactFrontier ρ hρ ≤ DPTheory.Paper16.powerLawZeta d β
 ```
 
-### `DPTheory.Paper16.theorem4_power_law_iso_lower` (`theorem`, L18831)
+### `DPTheory.Paper16.theorem4_power_law_iso_lower` (`theorem`, L19743)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_power_law_iso_lower :
@@ -1691,7 +1867,7 @@ theorem DPTheory.Paper16.theorem4_power_law_iso_lower :
                     0 < c_iso_lo ∧ c_iso_lo * R_iso ≤ M.weightedRisk (M.truncIsoAlloc k ηSq)
 ```
 
-### `DPTheory.Paper16.theorem4_power_law_iso_upper_all_regimes` (`theorem`, L19098)
+### `DPTheory.Paper16.theorem4_power_law_iso_upper_all_regimes` (`theorem`, L20010)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_power_law_iso_upper_all_regimes :
@@ -1713,7 +1889,7 @@ theorem DPTheory.Paper16.theorem4_power_law_iso_upper_all_regimes :
               M.weightedRisk a_iso ≤ C_iso_hi * R_iso
 ```
 
-### `DPTheory.Paper16.theorem4_power_law_iso_strict_zcdp` (`theorem`, L19222)
+### `DPTheory.Paper16.theorem4_power_law_iso_strict_zcdp` (`theorem`, L20134)
 
 ```lean
 theorem DPTheory.Paper16.theorem4_power_law_iso_strict_zcdp :
@@ -1748,9 +1924,35 @@ theorem DPTheory.Paper16.theorem4_power_law_iso_strict_zcdp :
                         DPTheory.Paper16.powerLawZeta d β
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (9)
+## 3. Compiled Non-Vacuity Witnesses (10)
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_lemma1_zcdp_and_cmi` (`theorem`, L19434)
+### `DPTheory.Paper16.witness_sparsePCA_projector_recovery` (`theorem`, L18194)
+
+```lean
+theorem DPTheory.Paper16.witness_sparsePCA_projector_recovery :
+have n := 10 ^ 40;
+have v := DPTheory.Paper16.SparseRecovery.axis 1;
+have z := DPTheory.Paper16.SparseRecovery.axis 0;
+have μ := DPTheory.Paper16.SparseRecovery.axisLaw 1;
+have K :=
+  DPTheory.Paper16.sparsePCAPolyMech DPTheory.Paper16.witness_sparsePCA_projector_recovery._proof_1
+    20000000000 2048 2;
+DPTheory.Paper16.SparseRecovery.Spiked μ v 1 ∧
+  1 / 4 < DPTheory.Paper16.SparseRecovery.loss v z ∧
+    DPTheory.ProbZCDP K DPTheory.HammingAdj 2 ∧
+      (∫⁻ (X : Fin n → Fin 16 → ℝ),
+          ∫⁻ (Y : Fin n → Fin 16 → ℝ),
+            ∫⁻ (q : (Fin 2 → Fin 16) × (Fin 2 → Fin 2 → ℝ)),
+              ENNReal.ofReal
+                (DPTheory.Paper16.SparseRecovery.loss v
+                  (DPTheory.Paper16.SparseRecovery.decode z 1 (1 / 512)
+                    q)) ∂K
+                (Fin.append X
+                  Y) ∂MeasureTheory.Measure.pi fun x => μ ∂MeasureTheory.Measure.pi fun x => μ) ≤
+        ENNReal.ofReal (1 / 4)
+```
+
+### `DPTheory.Paper16.CompiledWitnesses.witness_lemma1_zcdp_and_cmi` (`theorem`, L20346)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_lemma1_zcdp_and_cmi :
@@ -1769,7 +1971,7 @@ DPTheory.ProbZCDP (fun D => K D) DPTheory.HammingAdj (1 / 2) ∧
         ENNReal.ofReal (↑2 ^ 2 * (1 / 2))
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_theorem1_exact_waterfilling` (`theorem`, L19455)
+### `DPTheory.Paper16.CompiledWitnesses.witness_theorem1_exact_waterfilling` (`theorem`, L20367)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_theorem1_exact_waterfilling :
@@ -1810,7 +2012,7 @@ have θStar := DPTheory.Paper16.CompiledWitnesses.anisoModel2D.fisherBayesEstima
                 DPTheory.Paper16.CompiledWitnesses.anisoModel2D.exactFrontier 1 ⋯
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_theorem2_and_corollary1` (`theorem`, L19489)
+### `DPTheory.Paper16.CompiledWitnesses.witness_theorem2_and_corollary1` (`theorem`, L20401)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_theorem2_and_corollary1 :
@@ -1859,7 +2061,7 @@ DPTheory.Paper16.CompiledWitnesses.anisoModel2D.avgGroupCMI KFish 1 =
           1 ^ 2 * (1 / 2)
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_propositions_1_and_2` (`theorem`, L19534)
+### `DPTheory.Paper16.CompiledWitnesses.witness_propositions_1_and_2` (`theorem`, L20446)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_propositions_1_and_2 :
@@ -1891,7 +2093,7 @@ DPTheory.Paper16.CompiledWitnesses.anisoModel2D.normalizedGroupBound (fun x => 1
           DPTheory.Paper16.CompiledWitnesses.unitModel1D.estimatorCoordRisk K id 0
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_appendixA_lemmas` (`theorem`, L19593)
+### `DPTheory.Paper16.CompiledWitnesses.witness_appendixA_lemmas` (`theorem`, L20505)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_appendixA_lemmas :
@@ -1904,7 +2106,7 @@ have s := fun x u => if u = 0 then min (x ^ 2) 1 else 1 - min (x ^ 2) 1;
       (1 ^ 2 / (2 * 2 ^ 2))
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_theorem3_strict_zcdp` (`theorem`, L19626)
+### `DPTheory.Paper16.CompiledWitnesses.witness_theorem3_strict_zcdp` (`theorem`, L20538)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_theorem3_strict_zcdp :
@@ -1932,7 +2134,7 @@ DPTheory.ProbZCDP
       DPTheory.Paper16.CompiledWitnesses.unitModel1D.locFrontier (1 / 2 / 2)
             DPTheory.Paper16.CompiledWitnesses.witness_theorem3_strict_zcdp._proof_2 ≤
           2 * DPTheory.Paper16.CompiledWitnesses.unitModel1D.locFrontier (1 / 2) hρ ∧
-        #(DPTheory.Paper16.CompiledWitnesses.unitModel1D.wideActiveSet hρ hβ₀ hβ₀1) = 0 ∧
+        (DPTheory.Paper16.CompiledWitnesses.unitModel1D.wideActiveSet hρ hβ₀ hβ₀1).card = 0 ∧
           DPTheory.Paper16.CompiledWitnesses.unitModel1D.estimatorWeightedRisk
                 (DPTheory.Paper16.CompiledWitnesses.unitModel1D.twoStageKernel hρ hβ₀ hβ₀1 2) id ≤
               DPTheory.Paper16.CompiledWitnesses.unitModel1D.locFrontier
@@ -1951,7 +2153,8 @@ DPTheory.ProbZCDP
                       2)
                     D)
                 DPTheory.HammingAdj ρWide ∧
-              #(DPTheory.Paper16.CompiledWitnesses.wideModelActive1D.wideActiveSet hρW hβ₀ hβ₀1) =
+              (DPTheory.Paper16.CompiledWitnesses.wideModelActive1D.wideActiveSet hρW hβ₀
+                      hβ₀1).card =
                   1 ∧
                 DPTheory.Paper16.CompiledWitnesses.wideModelActive1D.totalHistBins hρW hβ₀ hβ₀1 2 =
                     8 ∧
@@ -1971,7 +2174,7 @@ DPTheory.ProbZCDP
                             DPTheory.Paper16.CompiledWitnesses.wideModelActive1D.tauSq j
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_theorem3_noncircular_tuning` (`theorem`, L19719)
+### `DPTheory.Paper16.CompiledWitnesses.witness_theorem3_noncircular_tuning` (`theorem`, L20631)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_theorem3_noncircular_tuning :
@@ -2009,7 +2212,7 @@ have β₁ := β₀ / 2;
                       DPTheory.Paper16.CompiledWitnesses.witness_lemma1_zcdp_and_cmi._proof_1
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_sparsePCA_distinct_peeling` (`theorem`, L19740)
+### `DPTheory.Paper16.CompiledWitnesses.witness_sparsePCA_distinct_peeling` (`theorem`, L20652)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_sparsePCA_distinct_peeling :
@@ -2035,7 +2238,7 @@ theorem DPTheory.Paper16.CompiledWitnesses.witness_sparsePCA_distinct_peeling :
         1
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.witness_theorem4_unknown_basis` (`theorem`, L19764)
+### `DPTheory.Paper16.CompiledWitnesses.witness_theorem4_unknown_basis` (`theorem`, L20676)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.witness_theorem4_unknown_basis :
@@ -2135,21 +2338,21 @@ have R_iso_eff :=
 
 ## 4. Negative-Control / Anti-Gaming Theorems (6)
 
-### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_zero_measure_not_probZCDP` (`theorem`, L19906)
+### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_zero_measure_not_probZCDP` (`theorem`, L20818)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_zero_measure_not_probZCDP :
 ∀ (ρ : ℝ), ¬DPTheory.ProbZCDP (fun x => 0) DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_identity_not_probZCDP` (`theorem`, L19915)
+### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_identity_not_probZCDP` (`theorem`, L20827)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_identity_not_probZCDP :
 ∀ (ρ : ℝ), ¬DPTheory.ProbZCDP (fun D => MeasureTheory.Measure.dirac (D 0 0)) DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_unclipped_fisher_not_probZCDP` (`theorem`, L19942)
+### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_unclipped_fisher_not_probZCDP` (`theorem`, L20854)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_unclipped_fisher_not_probZCDP :
@@ -2160,7 +2363,7 @@ theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_unclipped_fisher_not_probZCD
       DPTheory.HammingAdj ρ
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_suboptimal_alloc_strictly_worse` (`theorem`, L19979)
+### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_suboptimal_alloc_strictly_worse` (`theorem`, L20891)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_suboptimal_alloc_strictly_worse :
@@ -2168,7 +2371,7 @@ DPTheory.Paper16.CompiledWitnesses.anisoModel2D.exactFrontier 1 ⋯ <
   DPTheory.Paper16.CompiledWitnesses.anisoModel2D.weightedRisk fun x => 0
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_classical_rd_vacuous_at_unit` (`theorem`, L19992)
+### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_classical_rd_vacuous_at_unit` (`theorem`, L20904)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_classical_rd_vacuous_at_unit :
@@ -2181,7 +2384,7 @@ DPTheory.Paper16.CompiledWitnesses.unitModel1D.tauSq 0 * Real.exp (-2 * (1 / 2))
         Real.exp (-2 * (1 / 2))
 ```
 
-### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_admissible_rejects_zero_and_negative` (`theorem`, L20013)
+### `DPTheory.Paper16.CompiledWitnesses.neg_ctrl_admissible_rejects_zero_and_negative` (`theorem`, L20925)
 
 ```lean
 theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_admissible_rejects_zero_and_negative :
@@ -2192,298 +2395,333 @@ theorem DPTheory.Paper16.CompiledWitnesses.neg_ctrl_admissible_rejects_zero_and_
       (fun x x_1 => 0) (-1)
 ```
 
-## 5. Index of Remaining Public Declarations (291)
+## 5. Index of Remaining Public Declarations (326)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L179 | `theorem` | `DPTheory.Paper16.SpectralModel.d_pos` |
-| L180 | `theorem` | `DPTheory.Paper16.SpectralModel.n_pos` |
-| L181 | `theorem` | `DPTheory.Paper16.SpectralModel.n_real_pos` |
-| L183 | `def` | `DPTheory.Paper16.SpectralModel.tau` |
-| L186 | `theorem` | `DPTheory.Paper16.SpectralModel.tau_pos` |
-| L188 | `theorem` | `DPTheory.Paper16.SpectralModel.tau_sq` |
-| L195 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_pos` |
-| L201 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_zero` |
-| L204 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_le_tauSq` |
-| L213 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_lt_tauSq` |
-| L224 | `theorem` | `DPTheory.Paper16.SpectralModel.precision_diff_identity` |
-| L248 | `theorem` | `DPTheory.Paper16.SpectralModel.nonDPRisk_pos` |
-| L253 | `theorem` | `DPTheory.Paper16.SpectralModel.priorRisk_pos` |
-| L278 | `theorem` | `DPTheory.Paper16.SpectralModel.effSampleSize_nonneg` |
-| L287 | `theorem` | `DPTheory.Paper16.SpectralModel.effSampleSize_lt_n` |
-| L298 | `theorem` | `DPTheory.Paper16.SpectralModel.coordRisk_effSampleSize` |
-| L304 | `theorem` | `DPTheory.Paper16.SpectralModel.effFromSNR_looSNR` |
-| L312 | `theorem` | `DPTheory.Paper16.SpectralModel.looSNR_effFromSNR` |
-| L320 | `theorem` | `DPTheory.Paper16.SpectralModel.effFromSNR_lt_n` |
-| L328 | `theorem` | `DPTheory.Paper16.SpectralModel.effFromSNR_nonneg` |
-| L344 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_two_step_renyi` |
-| L692 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_renyi_chain` |
-| L726 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_renyi` |
-| L735 | `theorem` | `DPTheory.Paper16.klDiv_le_renyiDiv` |
-| L870 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_kl` |
-| L910 | `theorem` | `DPTheory.Paper16.renyiDiv_map_le` |
-| L1013 | `theorem` | `DPTheory.Paper16.renyiDiv_map_equiv` |
-| L1029 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_postprocess_map` |
-| L1041 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_adaptive_comp` |
-| L1187 | `theorem` | `DPTheory.Paper16.one_le_toReal_lintegral_rnDeriv_rpow` |
-| L1220 | `theorem` | `DPTheory.Paper16.renyiDiv_prod_eq_add` |
-| L1281 | `theorem` | `DPTheory.Paper16.renyiDiv_pi_gaussianReal` |
-| L1362 | `theorem` | `DPTheory.Paper16.instIsProbabilityMeasureGaussianVecMech` |
-| L1367 | `theorem` | `DPTheory.Paper16.gaussianVecMech_probZCDP` |
-| L1387 | `theorem` | `DPTheory.Paper16.klDiv_compProd_right_le` |
-| L1437 | `theorem` | `DPTheory.Paper16.klDiv_map_equiv` |
-| L1450 | `theorem` | `DPTheory.Paper16.compProd_map_equiv` |
-| L1470 | `theorem` | `DPTheory.Paper16.condMI_map_equiv` |
-| L1544 | `theorem` | `DPTheory.Paper16.condMI_le_of_klDiv_le` |
-| L1583 | `theorem` | `DPTheory.Paper16.condMI_eq_klDiv_swap` |
-| L1723 | `theorem` | `DPTheory.Paper16.klDiv_gaussianReal_ge_quad` |
-| L1914 | `theorem` | `DPTheory.Paper16.measurable_measure_pi` |
-| L1955 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasurePrior` |
-| L1965 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureSample` |
-| L1970 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_sampleLaw` |
-| L2016 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelSample` |
-| L2025 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureDataset` |
-| L2030 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_datasetLaw` |
-| L2042 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelDataset` |
-| L2051 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasurePriorDataset` |
-| L2062 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureJoint` |
-| L2090 | `theorem` | `DPTheory.Paper16.measurable_insertAt` |
-| L2099 | `theorem` | `DPTheory.Paper16.hammingDist_insertAt_le_one` |
-| L2156 | `theorem` | `DPTheory.Paper16.measurable_insertBlock` |
-| L2165 | `theorem` | `DPTheory.Paper16.hammingDist_insertBlock_le_card` |
-| L2190 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_cond_cmi` |
-| L2213 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_avg_cond_cmi` |
-| L2229 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_cmi` |
-| L2272 | `def` | `DPTheory.Paper16.psiFactor` |
-| L2276 | `theorem` | `DPTheory.Paper16.phiCost_zero` |
-| L2279 | `theorem` | `DPTheory.Paper16.phiCost_eq_half_log_one_add_snr` |
-| L2282 | `theorem` | `DPTheory.Paper16.denom_n2_pos` |
-| L2287 | `theorem` | `DPTheory.Paper16.one_add_looSNR_pos` |
-| L2294 | `theorem` | `DPTheory.Paper16.phiCost_nonneg` |
-| L2303 | `theorem` | `DPTheory.Paper16.one_add_looSNR_eq` |
-| L2311 | `theorem` | `DPTheory.Paper16.hasDerivAt_phiCost` |
-| L2344 | `theorem` | `DPTheory.Paper16.phiCost_deriv_strictMonoOn` |
-| L2361 | `theorem` | `DPTheory.Paper16.phiCost_strictMonoOn` |
-| L2377 | `theorem` | `DPTheory.Paper16.phiCost_strict_subgrad` |
-| L2420 | `theorem` | `DPTheory.Paper16.phiCost_ge_linear` |
-| L2432 | `theorem` | `DPTheory.Paper16.psiFactor_eq_snr` |
-| L2447 | `theorem` | `DPTheory.Paper16.psiFactor_ge_one` |
-| L2461 | `theorem` | `DPTheory.Paper16.phiCost_deriv_eq_psiFactor` |
-| L2468 | `theorem` | `DPTheory.Paper16.coordRisk_strict_subgrad` |
-| L2505 | `theorem` | `DPTheory.Paper16.SpectralModel.kktB_pos` |
-| L2508 | `theorem` | `DPTheory.Paper16.SpectralModel.kktS_pos` |
-| L2515 | `theorem` | `DPTheory.Paper16.SpectralModel.kktS_gt_kktB` |
-| L2538 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_nonneg` |
-| L2563 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_pos_iff` |
-| L2589 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_kkt_active_eq` |
-| L2658 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_continuousOn` |
-| L2707 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_antitoneOn` |
-| L2747 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_strictAnti_of_active` |
-| L2772 | `theorem` | `DPTheory.Paper16.SpectralModel.maxWaterLevel_pos` |
-| L2780 | `theorem` | `DPTheory.Paper16.SpectralModel.totalCostAt_maxWaterLevel` |
-| L2800 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_water_level_exists_unique` |
-| L2936 | `theorem` | `DPTheory.Paper16.SpectralModel.exactWaterLevel_spec` |
-| L2950 | `theorem` | `DPTheory.Paper16.SpectralModel.exactOptAlloc_mem` |
-| L2955 | `theorem` | `DPTheory.Paper16.SpectralModel.exactOptAlloc_budget_eq` |
-| L3032 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_kkt_optimal` |
-| L3055 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_kkt_strict_optimal` |
-| L3087 | `theorem` | `DPTheory.Paper16.SpectralModel.locCoordRiskAt_bounds` |
-| L3092 | `theorem` | `DPTheory.Paper16.SpectralModel.locCoordRiskAt_pos` |
-| L3096 | `theorem` | `DPTheory.Paper16.SpectralModel.locAllocAt_mem` |
-| L3111 | `theorem` | `DPTheory.Paper16.SpectralModel.coordRisk_locAllocAt` |
-| L3120 | `theorem` | `DPTheory.Paper16.SpectralModel.locBudgetAt_zero` |
-| L3132 | `theorem` | `DPTheory.Paper16.SpectralModel.locBudgetAt_maxWaterLevel` |
-| L3150 | `theorem` | `DPTheory.Paper16.SpectralModel.locBudgetAt_continuousOn` |
-| L3174 | `theorem` | `DPTheory.Paper16.SpectralModel.locWaterLevel_exists` |
-| L3203 | `theorem` | `DPTheory.Paper16.SpectralModel.locOptAlloc_mem` |
-| L3207 | `theorem` | `DPTheory.Paper16.SpectralModel.locOptAlloc_sum_le` |
-| L3216 | `theorem` | `DPTheory.Paper16.SpectralModel.locFrontier_optimal` |
-| L3288 | `theorem` | `DPTheory.Paper16.SpectralModel.nonDPRisk_le_locFrontier` |
-| L3295 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_linear_relaxation_sandwich` |
-| L3409 | `def` | `DPTheory.Paper16.SpectralModel.unitScalarModel` |
-| L3420 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_factor_two_tight` |
-| L3571 | `theorem` | `DPTheory.Paper16.integral_sq_gaussianReal` |
-| L3580 | `theorem` | `DPTheory.Paper16.integral_sub_sq_gaussianReal` |
-| L3599 | `theorem` | `DPTheory.Paper16.integral_affine_sub_sq_gaussianReal` |
-| L3620 | `theorem` | `DPTheory.Paper16.klDiv_gaussianReal_eq` |
-| L3725 | `theorem` | `DPTheory.Paper16.klDiv_map_measurableEquiv` |
-| L3736 | `theorem` | `DPTheory.Paper16.klDiv_compProd_right_eq` |
-| L3766 | `theorem` | `DPTheory.Paper16.gaussianChannel_marginal` |
-| L3811 | `theorem` | `DPTheory.Paper16.gaussianReal_ac_gaussianReal` |
-| L3820 | `theorem` | `DPTheory.Paper16.gaussianChannel_klDiv_eq` |
-| L3887 | `theorem` | `DPTheory.Paper16.klDiv_prod_decoupling` |
-| L3943 | `def` | `DPTheory.Paper16.piKernel` |
-| L3952 | `theorem` | `DPTheory.Paper16.instIsMarkovKernelPiKernel` |
-| L3958 | `theorem` | `DPTheory.Paper16.klDiv_pi_decoupling` |
-| L4027 | `theorem` | `DPTheory.Paper16.lintegral_pi_prod` |
-| L4059 | `theorem` | `DPTheory.Paper16.integrable_finset_sum_real` |
-| L4073 | `theorem` | `DPTheory.Paper16.memLp_finset_sum_real` |
-| L4087 | `theorem` | `DPTheory.Paper16.integrable_of_measurePreserving` |
-| L4095 | `theorem` | `DPTheory.Paper16.measure_pi_map_eval` |
-| L4101 | `theorem` | `DPTheory.Paper16.gaussianReal_pi_map_sum` |
-| L4146 | `theorem` | `DPTheory.Paper16.integral_sampleMean_affine_sq` |
-| L4180 | `theorem` | `DPTheory.Paper16.measurable_sampleMean` |
-| L4194 | `theorem` | `DPTheory.Paper16.SpectralModel.fisherNoiseVar_pos` |
-| L4212 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureFisherCoord` |
-| L4218 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_fisherGaussianCoordLaw` |
-| L4230 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureFisherLaw` |
-| L4243 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelFisher` |
-| L4253 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_fisherBayesEstimator` |
-| L4257 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_attainability_mse` |
-| L4509 | `theorem` | `DPTheory.Paper16.SpectralModel.condMI_eq_compProd_klDiv` |
-| L4579 | `theorem` | `DPTheory.Paper16.SpectralModel.measure_prod_pi_ext` |
-| L4646 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_attainability_cmi` |
-| L4899 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_attainability_exactFrontier` |
-| L4925 | `theorem` | `DPTheory.Paper16.measure_pi_withDensity_volume` |
-| L4956 | `theorem` | `DPTheory.Paper16.gaussian_conjugate_pdf_factor` |
-| L5037 | `theorem` | `DPTheory.Paper16.conjugate_gaussian_posterior_1d` |
-| L5212 | `theorem` | `DPTheory.Paper16.measure_pi_transpose` |
-| L5267 | `def` | `DPTheory.Paper16.SpectralModel.postMean` |
-| L5272 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_postMean` |
-| L5276 | `theorem` | `DPTheory.Paper16.SpectralModel.postMean_eq_sum` |
-| L5283 | `def` | `DPTheory.Paper16.SpectralModel.fullPostKernel` |
-| L5294 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelFullPost` |
-| L5298 | `theorem` | `DPTheory.Paper16.SpectralModel.priorDatasetLaw_swap_eq_posterior` |
-| L5454 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_conjugate_orthog` |
-| L5605 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_conjugate_pythag` |
-| L5751 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_bayesEstimator` |
-| L5763 | `theorem` | `DPTheory.Paper16.SpectralModel.theta_memLp_and_sq` |
-| L5787 | `theorem` | `DPTheory.Paper16.SpectralModel.bayesEstimator_memLp_and_orthog` |
-| L5895 | `theorem` | `DPTheory.Paper16.SpectralModel.bayesEstimator_risk_identities` |
-| L5997 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_conjugate_stein` |
-| L6106 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_noise_moments` |
-| L6372 | `theorem` | `DPTheory.Paper16.SpectralModel.condLOOCMI_ge_sum_coord_kl` |
-| L7169 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_exact_converse` |
-| L7193 | `theorem` | `DPTheory.Paper16.SpectralModel.fisherBayesEstimator_memLp` |
-| L7269 | `theorem` | `DPTheory.Paper16.condMI_congr_disintegration` |
-| L7309 | `theorem` | `DPTheory.Paper16.sum_powersetCard_sum_mem` |
-| L7348 | `theorem` | `DPTheory.Paper16.mul_choose_eq_choose_pred` |
-| L7360 | `theorem` | `DPTheory.Paper16.sum_powersetCard_sum_compl` |
-| L7399 | `def` | `DPTheory.Paper16.SpectralModel.subsetPostMean` |
-| L7404 | `def` | `DPTheory.Paper16.SpectralModel.blockInnovation` |
-| L7409 | `def` | `DPTheory.Paper16.SpectralModel.blockInnovVar` |
-| L7414 | `theorem` | `DPTheory.Paper16.SpectralModel.one_add_mul_postVar_eq` |
-| L7430 | `theorem` | `DPTheory.Paper16.SpectralModel.blockInnovVar_eq_sum` |
-| L7439 | `theorem` | `DPTheory.Paper16.SpectralModel.blockInnovVar_eq_ratio` |
-| L7447 | `theorem` | `DPTheory.Paper16.SpectralModel.blockInnovVar_pos` |
-| L7455 | `theorem` | `DPTheory.Paper16.SpectralModel.groupCost_zero` |
-| L7459 | `theorem` | `DPTheory.Paper16.SpectralModel.groupCost_nonneg` |
-| L7470 | `theorem` | `DPTheory.Paper16.SpectralModel.groupCost_mono` |
-| L7496 | `def` | `DPTheory.Paper16.SpectralModel.coordCondBlockKernel` |
-| L7522 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelCoordCondBlock` |
-| L7546 | `theorem` | `DPTheory.Paper16.SpectralModel.coordCondBlockKernel_map_innovation` |
-| L7656 | `theorem` | `DPTheory.Paper16.SpectralModel.groupBlock_disintegration` |
-| L8202 | `theorem` | `DPTheory.Paper16.SpectralModel.groupSubsetCMI_ge_sum_innov_kl` |
-| L8400 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_block_moments` |
-| L9601 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem2_group_cmi_attainability` |
-| L10071 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem2_avg_group_cmi_attainability` |
-| L10121 | `theorem` | `DPTheory.Paper16.SpectralModel.corollary1_indirect_rd_identity` |
-| L10317 | `theorem` | `DPTheory.Paper16.SpectralModel.corollary1_strictly_dominates_classical_rd` |
-| L10378 | `theorem` | `DPTheory.Paper16.SpectralModel.mul_lam_postVar_lt_inv_n` |
-| L10389 | `theorem` | `DPTheory.Paper16.SpectralModel.one_sub_b_lam_postVar_pos` |
-| L10398 | `theorem` | `DPTheory.Paper16.SpectralModel.normalizedGroupBound_eq_nat` |
-| L10441 | `theorem` | `DPTheory.Paper16.SpectralModel.log_ratio_eq_integral` |
-| L10476 | `theorem` | `DPTheory.Paper16.SpectralModel.inv_mul_linear_strictConvexOn` |
-| L10544 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_endpoint_convex` |
-| L10624 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_endpoint_strictConvex` |
-| L10752 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_endpoint_dominance` |
-| L10785 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_F1_strictly_dominates_cond_cmi` |
-| L10827 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_linear_group_endpoint_dominance` |
-| L10980 | `theorem` | `DPTheory.Paper16.SpectralModel.gaussianReal_fourth_moment` |
-| L11090 | `theorem` | `DPTheory.Paper16.SpectralModel.prop2RateFn_strictMonoOn` |
-| L11102 | `theorem` | `DPTheory.Paper16.SpectralModel.prop2_hMax_exists_unique` |
-| L11143 | `theorem` | `DPTheory.Paper16.SpectralModel.prop2HMax_spec` |
-| L11149 | `theorem` | `DPTheory.Paper16.SpectralModel.scalar_priorDatasetLaw_map_Xtilde` |
-| L11219 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition2_symmetrized_kl_bound` |
-| L12009 | `theorem` | `DPTheory.Paper16.gaussianReal_exp_sq_mgf` |
-| L12039 | `theorem` | `DPTheory.Paper16.neg_half_log_one_sub_le` |
-| L12081 | `theorem` | `DPTheory.Paper16.lemmaA1_weighted_chi2_tail` |
-| L12210 | `theorem` | `DPTheory.Paper16.lemmaA2_gibbs_probZCDP` |
-| L12450 | `theorem` | `DPTheory.Paper16.stdNormalPDF_pos` |
-| L12453 | `theorem` | `DPTheory.Paper16.stdNormalPDF_eq_gaussianPDF_toReal` |
-| L12459 | `theorem` | `DPTheory.Paper16.one_sub_stdNormalCDF_eq` |
-| L12466 | `theorem` | `DPTheory.Paper16.boxProj_mem` |
-| L12470 | `theorem` | `DPTheory.Paper16.boxProj_abs_le` |
-| L12474 | `theorem` | `DPTheory.Paper16.boxProj_contraction` |
-| L12491 | `theorem` | `DPTheory.Paper16.measurable_boxProj` |
-| L12494 | `theorem` | `DPTheory.Paper16.measurable_clipBall` |
-| L12503 | `theorem` | `DPTheory.Paper16.clipBall_norm_sq_le` |
-| L12520 | `theorem` | `DPTheory.Paper16.clipBall_eq_self` |
-| L12529 | `theorem` | `DPTheory.Paper16.clipBall_sub_norm_sq_le` |
-| L12541 | `theorem` | `DPTheory.Paper16.gaussianReal_exp_mul_mgf` |
-| L12572 | `theorem` | `DPTheory.Paper16.gaussianReal_tail_ge_le_exp` |
-| L12596 | `theorem` | `DPTheory.Paper16.gaussianReal_abs_tail_le` |
-| L12658 | `theorem` | `DPTheory.Paper16.measurable_gaussianReal_comp` |
-| L12674 | `theorem` | `DPTheory.Paper16.gaussianVecKernel_isMarkov` |
-| L12680 | `theorem` | `DPTheory.Paper16.gaussianReal_tail_sq_identities` |
-| L12871 | `theorem` | `DPTheory.Paper16.hoeffding_bernoulli_mgf` |
-| L12938 | `theorem` | `DPTheory.Paper16.hoeffding_bernoulli_tail` |
-| L13060 | `theorem` | `DPTheory.Paper16.stdNormalCDF_one_sub_zero_gt` |
-| L13189 | `theorem` | `DPTheory.Paper16.stdNormalCDF_outer_lt` |
-| L13351 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage2Postprocess` |
-| L13361 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage2Query` |
-| L13373 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2Query_l2_sens` |
-| L13406 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2RawMech_probZCDP` |
-| L13420 | `theorem` | `DPTheory.Paper16.SpectralModel.weightedRisk_idealEffSize_le` |
-| L13469 | `theorem` | `DPTheory.Paper16.SpectralModel.measure_pi_map_coordwise` |
-| L13488 | `theorem` | `DPTheory.Paper16.SpectralModel.datasetLaw_map_sampleMean` |
-| L13566 | `theorem` | `DPTheory.Paper16.SpectralModel.idealEstimator_coord_mse` |
-| L13793 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2_three_event_risk_bound` |
-| L14201 | `theorem` | `DPTheory.Paper16.SpectralModel.wellClipFactor_pos` |
-| L14215 | `theorem` | `DPTheory.Paper16.SpectralModel.wellEffBudget_pos` |
-| L14230 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2RawKernel_isMarkov` |
-| L14234 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage2Query_comp` |
-| L14256 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2AdaptiveRawKernel_isMarkov` |
-| L14270 | `theorem` | `DPTheory.Paper16.SpectralModel.wellLocalizedKernel_isMarkov` |
-| L14298 | `theorem` | `DPTheory.Paper16.SpectralModel.priorDatasetLaw_Eclip_tail` |
-| L14422 | `theorem` | `DPTheory.Paper16.SpectralModel.priorDatasetLaw_Ewell_tail` |
-| L14530 | `theorem` | `DPTheory.Paper16.SpectralModel.wellLocalizedAllocKernel_isMarkov` |
-| L14753 | `theorem` | `DPTheory.Paper16.SpectralModel.twoStageClipFactor_pos` |
-| L14767 | `theorem` | `DPTheory.Paper16.SpectralModel.twoStageEffBudget_pos` |
-| L14819 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage1HistQuery` |
-| L14834 | `theorem` | `DPTheory.Paper16.SpectralModel.stage1HistQuery_l2_sens` |
-| L14933 | `theorem` | `DPTheory.Paper16.SpectralModel.stage1Decode_argmax_spec` |
-| L14959 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage1Decode` |
-| L15017 | `theorem` | `DPTheory.Paper16.SpectralModel.stage1RawKernel_isMarkov` |
-| L15040 | `theorem` | `DPTheory.Paper16.SpectralModel.twoStageKernel_isMarkov` |
-| L15138 | `theorem` | `DPTheory.Paper16.SpectralModel.locFrontier_scaling_le` |
-| L16352 | `theorem` | `DPTheory.Paper16.harmonicMean_pos` |
-| L16373 | `theorem` | `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel_isMarkov` |
-| L16377 | `theorem` | `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel_eq_fisher` |
-| L16416 | `theorem` | `DPTheory.Paper16.SpectralModel.log_one_add_ge_secant` |
-| L16438 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem4_harmonic_mean_collapse` |
-| L16543 | `theorem` | `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel_pos_of_inAvgCondCMI` |
-| L16634 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_mul_transpose` |
-| L16639 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_abs_det` |
-| L16650 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_sum_sq` |
-| L16675 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_volume_map` |
-| L16688 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_map_pi_gaussian` |
-| L16751 | `theorem` | `DPTheory.Paper16.SpectralModel.rotatedSphericalGaussian_eq` |
-| L16821 | `theorem` | `DPTheory.Paper16.SpectralModel.rotatedCondLOOCMI_spherical_eq` |
-| L16945 | `theorem` | `DPTheory.Paper16.sparsePCARemaining_nonempty` |
-| L17012 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_apply` |
-| L17019 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_isMarkov` |
-| L17026 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_apply_mem_history` |
-| L17039 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_apply_notMem_history_pos` |
-| L17066 | `theorem` | `DPTheory.Paper16.sparsePCAPeelKernel_isMarkov` |
-| L17077 | `theorem` | `DPTheory.Paper16.snoc_injective_of_notMem` |
-| L17092 | `theorem` | `DPTheory.Paper16.sparsePCAPeelKernel_injective_ae` |
-| L17150 | `theorem` | `DPTheory.Paper16.sparsePCAPeelKernel_probZCDP` |
-| L17207 | `theorem` | `DPTheory.Paper16.sparsePCACovQuery_l2_sens` |
-| L17261 | `theorem` | `DPTheory.Paper16.measurable_sparsePCACovQuery_comp` |
-| L17291 | `theorem` | `DPTheory.Paper16.sparsePCACovKernel_isMarkov` |
-| L17313 | `theorem` | `DPTheory.Paper16.theorem4_sparsePCA_poly_distinct_support` |
-| L17469 | `theorem` | `DPTheory.Paper16.powerLawModel_weighted_coordRisk` |
-| L17487 | `theorem` | `DPTheory.Paper16.powerLawModel_weightedRisk` |
-| L17494 | `theorem` | `DPTheory.Paper16.powerLaw_tail_sum_le` |
-| L17585 | `theorem` | `DPTheory.Paper16.theorem4_power_law_geom_mean_identity` |
-| L17616 | `theorem` | `DPTheory.Paper16.theorem4_power_law_exponent_flattening` |
-| L17631 | `theorem` | `DPTheory.Paper16.theorem4_power_law_nonDP` |
-| L18197 | `theorem` | `DPTheory.Paper16.powerLawModel_priorRisk` |
-| L18207 | `theorem` | `DPTheory.Paper16.powerLawModel_wellLocalized` |
-| L18218 | `theorem` | `DPTheory.Paper16.powerLawZeta_bounds` |
-| L18242 | `theorem` | `DPTheory.Paper16.powerLaw_sum_rpow_ge` |
-| L18293 | `theorem` | `DPTheory.Paper16.rpow_weighted_geom_le_max` |
-| L18310 | `theorem` | `DPTheory.Paper16.exp_two_sub_one_le_mul` |
-| L18685 | `theorem` | `DPTheory.Paper16.SpectralModel.truncIsoAlloc_fisherNoiseVar` |
-| L19338 | `theorem` | `DPTheory.Paper16.theorem4_harmonic_power_law_blowup` |
+| L189 | `theorem` | `DPTheory.Paper16.SpectralModel.d_pos` |
+| L190 | `theorem` | `DPTheory.Paper16.SpectralModel.n_pos` |
+| L191 | `theorem` | `DPTheory.Paper16.SpectralModel.n_real_pos` |
+| L193 | `def` | `DPTheory.Paper16.SpectralModel.tau` |
+| L196 | `theorem` | `DPTheory.Paper16.SpectralModel.tau_pos` |
+| L198 | `theorem` | `DPTheory.Paper16.SpectralModel.tau_sq` |
+| L205 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_pos` |
+| L211 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_zero` |
+| L214 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_le_tauSq` |
+| L223 | `theorem` | `DPTheory.Paper16.SpectralModel.postVar_lt_tauSq` |
+| L234 | `theorem` | `DPTheory.Paper16.SpectralModel.precision_diff_identity` |
+| L258 | `theorem` | `DPTheory.Paper16.SpectralModel.nonDPRisk_pos` |
+| L263 | `theorem` | `DPTheory.Paper16.SpectralModel.priorRisk_pos` |
+| L288 | `theorem` | `DPTheory.Paper16.SpectralModel.effSampleSize_nonneg` |
+| L297 | `theorem` | `DPTheory.Paper16.SpectralModel.effSampleSize_lt_n` |
+| L308 | `theorem` | `DPTheory.Paper16.SpectralModel.coordRisk_effSampleSize` |
+| L314 | `theorem` | `DPTheory.Paper16.SpectralModel.effFromSNR_looSNR` |
+| L322 | `theorem` | `DPTheory.Paper16.SpectralModel.looSNR_effFromSNR` |
+| L330 | `theorem` | `DPTheory.Paper16.SpectralModel.effFromSNR_lt_n` |
+| L338 | `theorem` | `DPTheory.Paper16.SpectralModel.effFromSNR_nonneg` |
+| L354 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_two_step_renyi` |
+| L702 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_renyi_chain` |
+| L736 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_renyi` |
+| L745 | `theorem` | `DPTheory.Paper16.klDiv_le_renyiDiv` |
+| L880 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_kl` |
+| L920 | `theorem` | `DPTheory.Paper16.renyiDiv_map_le` |
+| L1023 | `theorem` | `DPTheory.Paper16.renyiDiv_map_equiv` |
+| L1039 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_postprocess_map` |
+| L1051 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_adaptive_comp` |
+| L1197 | `theorem` | `DPTheory.Paper16.one_le_toReal_lintegral_rnDeriv_rpow` |
+| L1230 | `theorem` | `DPTheory.Paper16.renyiDiv_prod_eq_add` |
+| L1291 | `theorem` | `DPTheory.Paper16.renyiDiv_pi_gaussianReal` |
+| L1372 | `theorem` | `DPTheory.Paper16.instIsProbabilityMeasureGaussianVecMech` |
+| L1377 | `theorem` | `DPTheory.Paper16.gaussianVecMech_probZCDP` |
+| L1397 | `theorem` | `DPTheory.Paper16.klDiv_compProd_right_le` |
+| L1447 | `theorem` | `DPTheory.Paper16.klDiv_map_equiv` |
+| L1460 | `theorem` | `DPTheory.Paper16.compProd_map_equiv` |
+| L1480 | `theorem` | `DPTheory.Paper16.condMI_map_equiv` |
+| L1554 | `theorem` | `DPTheory.Paper16.condMI_le_of_klDiv_le` |
+| L1593 | `theorem` | `DPTheory.Paper16.condMI_eq_klDiv_swap` |
+| L1733 | `theorem` | `DPTheory.Paper16.klDiv_gaussianReal_ge_quad` |
+| L1924 | `theorem` | `DPTheory.Paper16.measurable_measure_pi` |
+| L1965 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasurePrior` |
+| L1975 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureSample` |
+| L1980 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_sampleLaw` |
+| L2026 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelSample` |
+| L2035 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureDataset` |
+| L2040 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_datasetLaw` |
+| L2052 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelDataset` |
+| L2061 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasurePriorDataset` |
+| L2072 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureJoint` |
+| L2100 | `theorem` | `DPTheory.Paper16.measurable_insertAt` |
+| L2109 | `theorem` | `DPTheory.Paper16.hammingDist_insertAt_le_one` |
+| L2166 | `theorem` | `DPTheory.Paper16.measurable_insertBlock` |
+| L2175 | `theorem` | `DPTheory.Paper16.hammingDist_insertBlock_le_card` |
+| L2200 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_cond_cmi` |
+| L2223 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_avg_cond_cmi` |
+| L2239 | `theorem` | `DPTheory.Paper16.lemma1_zcdp_group_cmi` |
+| L2282 | `def` | `DPTheory.Paper16.psiFactor` |
+| L2286 | `theorem` | `DPTheory.Paper16.phiCost_zero` |
+| L2289 | `theorem` | `DPTheory.Paper16.phiCost_eq_half_log_one_add_snr` |
+| L2292 | `theorem` | `DPTheory.Paper16.denom_n2_pos` |
+| L2297 | `theorem` | `DPTheory.Paper16.one_add_looSNR_pos` |
+| L2304 | `theorem` | `DPTheory.Paper16.phiCost_nonneg` |
+| L2313 | `theorem` | `DPTheory.Paper16.one_add_looSNR_eq` |
+| L2321 | `theorem` | `DPTheory.Paper16.hasDerivAt_phiCost` |
+| L2354 | `theorem` | `DPTheory.Paper16.phiCost_deriv_strictMonoOn` |
+| L2371 | `theorem` | `DPTheory.Paper16.phiCost_strictMonoOn` |
+| L2387 | `theorem` | `DPTheory.Paper16.phiCost_strict_subgrad` |
+| L2430 | `theorem` | `DPTheory.Paper16.phiCost_ge_linear` |
+| L2442 | `theorem` | `DPTheory.Paper16.psiFactor_eq_snr` |
+| L2457 | `theorem` | `DPTheory.Paper16.psiFactor_ge_one` |
+| L2471 | `theorem` | `DPTheory.Paper16.phiCost_deriv_eq_psiFactor` |
+| L2478 | `theorem` | `DPTheory.Paper16.coordRisk_strict_subgrad` |
+| L2515 | `theorem` | `DPTheory.Paper16.SpectralModel.kktB_pos` |
+| L2518 | `theorem` | `DPTheory.Paper16.SpectralModel.kktS_pos` |
+| L2525 | `theorem` | `DPTheory.Paper16.SpectralModel.kktS_gt_kktB` |
+| L2548 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_nonneg` |
+| L2573 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_pos_iff` |
+| L2599 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_kkt_active_eq` |
+| L2668 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_continuousOn` |
+| L2717 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_antitoneOn` |
+| L2757 | `theorem` | `DPTheory.Paper16.SpectralModel.optSNR_strictAnti_of_active` |
+| L2782 | `theorem` | `DPTheory.Paper16.SpectralModel.maxWaterLevel_pos` |
+| L2790 | `theorem` | `DPTheory.Paper16.SpectralModel.totalCostAt_maxWaterLevel` |
+| L2810 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_water_level_exists_unique` |
+| L2946 | `theorem` | `DPTheory.Paper16.SpectralModel.exactWaterLevel_spec` |
+| L2960 | `theorem` | `DPTheory.Paper16.SpectralModel.exactOptAlloc_mem` |
+| L2965 | `theorem` | `DPTheory.Paper16.SpectralModel.exactOptAlloc_budget_eq` |
+| L3042 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_kkt_optimal` |
+| L3065 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_kkt_strict_optimal` |
+| L3097 | `theorem` | `DPTheory.Paper16.SpectralModel.locCoordRiskAt_bounds` |
+| L3102 | `theorem` | `DPTheory.Paper16.SpectralModel.locCoordRiskAt_pos` |
+| L3106 | `theorem` | `DPTheory.Paper16.SpectralModel.locAllocAt_mem` |
+| L3121 | `theorem` | `DPTheory.Paper16.SpectralModel.coordRisk_locAllocAt` |
+| L3130 | `theorem` | `DPTheory.Paper16.SpectralModel.locBudgetAt_zero` |
+| L3142 | `theorem` | `DPTheory.Paper16.SpectralModel.locBudgetAt_maxWaterLevel` |
+| L3160 | `theorem` | `DPTheory.Paper16.SpectralModel.locBudgetAt_continuousOn` |
+| L3184 | `theorem` | `DPTheory.Paper16.SpectralModel.locWaterLevel_exists` |
+| L3213 | `theorem` | `DPTheory.Paper16.SpectralModel.locOptAlloc_mem` |
+| L3217 | `theorem` | `DPTheory.Paper16.SpectralModel.locOptAlloc_sum_le` |
+| L3226 | `theorem` | `DPTheory.Paper16.SpectralModel.locFrontier_optimal` |
+| L3298 | `theorem` | `DPTheory.Paper16.SpectralModel.nonDPRisk_le_locFrontier` |
+| L3305 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_linear_relaxation_sandwich` |
+| L3419 | `def` | `DPTheory.Paper16.SpectralModel.unitScalarModel` |
+| L3430 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_factor_two_tight` |
+| L3581 | `theorem` | `DPTheory.Paper16.integral_sq_gaussianReal` |
+| L3590 | `theorem` | `DPTheory.Paper16.integral_sub_sq_gaussianReal` |
+| L3609 | `theorem` | `DPTheory.Paper16.integral_affine_sub_sq_gaussianReal` |
+| L3630 | `theorem` | `DPTheory.Paper16.klDiv_gaussianReal_eq` |
+| L3735 | `theorem` | `DPTheory.Paper16.klDiv_map_measurableEquiv` |
+| L3746 | `theorem` | `DPTheory.Paper16.klDiv_compProd_right_eq` |
+| L3776 | `theorem` | `DPTheory.Paper16.gaussianChannel_marginal` |
+| L3821 | `theorem` | `DPTheory.Paper16.gaussianReal_ac_gaussianReal` |
+| L3830 | `theorem` | `DPTheory.Paper16.gaussianChannel_klDiv_eq` |
+| L3897 | `theorem` | `DPTheory.Paper16.klDiv_prod_decoupling` |
+| L3953 | `def` | `DPTheory.Paper16.piKernel` |
+| L3962 | `theorem` | `DPTheory.Paper16.instIsMarkovKernelPiKernel` |
+| L3968 | `theorem` | `DPTheory.Paper16.klDiv_pi_decoupling` |
+| L4037 | `theorem` | `DPTheory.Paper16.lintegral_pi_prod` |
+| L4069 | `theorem` | `DPTheory.Paper16.integrable_finset_sum_real` |
+| L4083 | `theorem` | `DPTheory.Paper16.memLp_finset_sum_real` |
+| L4097 | `theorem` | `DPTheory.Paper16.integrable_of_measurePreserving` |
+| L4105 | `theorem` | `DPTheory.Paper16.measure_pi_map_eval` |
+| L4111 | `theorem` | `DPTheory.Paper16.gaussianReal_pi_map_sum` |
+| L4156 | `theorem` | `DPTheory.Paper16.integral_sampleMean_affine_sq` |
+| L4190 | `theorem` | `DPTheory.Paper16.measurable_sampleMean` |
+| L4204 | `theorem` | `DPTheory.Paper16.SpectralModel.fisherNoiseVar_pos` |
+| L4222 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureFisherCoord` |
+| L4228 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_fisherGaussianCoordLaw` |
+| L4240 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsProbabilityMeasureFisherLaw` |
+| L4253 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelFisher` |
+| L4263 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_fisherBayesEstimator` |
+| L4267 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_attainability_mse` |
+| L4519 | `theorem` | `DPTheory.Paper16.SpectralModel.condMI_eq_compProd_klDiv` |
+| L4589 | `theorem` | `DPTheory.Paper16.SpectralModel.measure_prod_pi_ext` |
+| L4656 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_attainability_cmi` |
+| L4909 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_attainability_exactFrontier` |
+| L4935 | `theorem` | `DPTheory.Paper16.measure_pi_withDensity_volume` |
+| L4966 | `theorem` | `DPTheory.Paper16.gaussian_conjugate_pdf_factor` |
+| L5047 | `theorem` | `DPTheory.Paper16.conjugate_gaussian_posterior_1d` |
+| L5222 | `theorem` | `DPTheory.Paper16.measure_pi_transpose` |
+| L5277 | `def` | `DPTheory.Paper16.SpectralModel.postMean` |
+| L5282 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_postMean` |
+| L5286 | `theorem` | `DPTheory.Paper16.SpectralModel.postMean_eq_sum` |
+| L5293 | `def` | `DPTheory.Paper16.SpectralModel.fullPostKernel` |
+| L5304 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelFullPost` |
+| L5308 | `theorem` | `DPTheory.Paper16.SpectralModel.priorDatasetLaw_swap_eq_posterior` |
+| L5464 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_conjugate_orthog` |
+| L5615 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_conjugate_pythag` |
+| L5761 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_bayesEstimator` |
+| L5773 | `theorem` | `DPTheory.Paper16.SpectralModel.theta_memLp_and_sq` |
+| L5797 | `theorem` | `DPTheory.Paper16.SpectralModel.bayesEstimator_memLp_and_orthog` |
+| L5905 | `theorem` | `DPTheory.Paper16.SpectralModel.bayesEstimator_risk_identities` |
+| L6007 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_conjugate_stein` |
+| L6116 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_noise_moments` |
+| L6382 | `theorem` | `DPTheory.Paper16.SpectralModel.condLOOCMI_ge_sum_coord_kl` |
+| L7179 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem1_exact_converse` |
+| L7203 | `theorem` | `DPTheory.Paper16.SpectralModel.fisherBayesEstimator_memLp` |
+| L7279 | `theorem` | `DPTheory.Paper16.condMI_congr_disintegration` |
+| L7319 | `theorem` | `DPTheory.Paper16.sum_powersetCard_sum_mem` |
+| L7358 | `theorem` | `DPTheory.Paper16.mul_choose_eq_choose_pred` |
+| L7370 | `theorem` | `DPTheory.Paper16.sum_powersetCard_sum_compl` |
+| L7409 | `def` | `DPTheory.Paper16.SpectralModel.subsetPostMean` |
+| L7414 | `def` | `DPTheory.Paper16.SpectralModel.blockInnovation` |
+| L7419 | `def` | `DPTheory.Paper16.SpectralModel.blockInnovVar` |
+| L7424 | `theorem` | `DPTheory.Paper16.SpectralModel.one_add_mul_postVar_eq` |
+| L7440 | `theorem` | `DPTheory.Paper16.SpectralModel.blockInnovVar_eq_sum` |
+| L7449 | `theorem` | `DPTheory.Paper16.SpectralModel.blockInnovVar_eq_ratio` |
+| L7457 | `theorem` | `DPTheory.Paper16.SpectralModel.blockInnovVar_pos` |
+| L7465 | `theorem` | `DPTheory.Paper16.SpectralModel.groupCost_zero` |
+| L7469 | `theorem` | `DPTheory.Paper16.SpectralModel.groupCost_nonneg` |
+| L7480 | `theorem` | `DPTheory.Paper16.SpectralModel.groupCost_mono` |
+| L7506 | `def` | `DPTheory.Paper16.SpectralModel.coordCondBlockKernel` |
+| L7532 | `theorem` | `DPTheory.Paper16.SpectralModel.instIsMarkovKernelCoordCondBlock` |
+| L7556 | `theorem` | `DPTheory.Paper16.SpectralModel.coordCondBlockKernel_map_innovation` |
+| L7666 | `theorem` | `DPTheory.Paper16.SpectralModel.groupBlock_disintegration` |
+| L8212 | `theorem` | `DPTheory.Paper16.SpectralModel.groupSubsetCMI_ge_sum_innov_kl` |
+| L8410 | `theorem` | `DPTheory.Paper16.SpectralModel.jointLaw_block_moments` |
+| L8753 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem2_finite_group_cmi_strict_floor` |
+| L8933 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem2_group_cmi_converse` |
+| L9611 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem2_group_cmi_attainability` |
+| L10081 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem2_avg_group_cmi_attainability` |
+| L10147 | `theorem` | `DPTheory.Paper16.SpectralModel.corollary1_indirect_rd_identity` |
+| L10343 | `theorem` | `DPTheory.Paper16.SpectralModel.corollary1_strictly_dominates_classical_rd` |
+| L10404 | `theorem` | `DPTheory.Paper16.SpectralModel.mul_lam_postVar_lt_inv_n` |
+| L10415 | `theorem` | `DPTheory.Paper16.SpectralModel.one_sub_b_lam_postVar_pos` |
+| L10424 | `theorem` | `DPTheory.Paper16.SpectralModel.normalizedGroupBound_eq_nat` |
+| L10467 | `theorem` | `DPTheory.Paper16.SpectralModel.log_ratio_eq_integral` |
+| L10502 | `theorem` | `DPTheory.Paper16.SpectralModel.inv_mul_linear_strictConvexOn` |
+| L10570 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_endpoint_convex` |
+| L10650 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_endpoint_strictConvex` |
+| L10778 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_endpoint_dominance` |
+| L10811 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_F1_strictly_dominates_cond_cmi` |
+| L10853 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition1_linear_group_endpoint_dominance` |
+| L11006 | `theorem` | `DPTheory.Paper16.SpectralModel.gaussianReal_fourth_moment` |
+| L11116 | `theorem` | `DPTheory.Paper16.SpectralModel.prop2RateFn_strictMonoOn` |
+| L11128 | `theorem` | `DPTheory.Paper16.SpectralModel.prop2_hMax_exists_unique` |
+| L11169 | `theorem` | `DPTheory.Paper16.SpectralModel.prop2HMax_spec` |
+| L11175 | `theorem` | `DPTheory.Paper16.SpectralModel.scalar_priorDatasetLaw_map_Xtilde` |
+| L11245 | `theorem` | `DPTheory.Paper16.SpectralModel.proposition2_symmetrized_kl_bound` |
+| L12035 | `theorem` | `DPTheory.Paper16.gaussianReal_exp_sq_mgf` |
+| L12065 | `theorem` | `DPTheory.Paper16.neg_half_log_one_sub_le` |
+| L12107 | `theorem` | `DPTheory.Paper16.lemmaA1_weighted_chi2_tail` |
+| L12236 | `theorem` | `DPTheory.Paper16.lemmaA2_gibbs_probZCDP` |
+| L12476 | `theorem` | `DPTheory.Paper16.stdNormalPDF_pos` |
+| L12479 | `theorem` | `DPTheory.Paper16.stdNormalPDF_eq_gaussianPDF_toReal` |
+| L12485 | `theorem` | `DPTheory.Paper16.one_sub_stdNormalCDF_eq` |
+| L12492 | `theorem` | `DPTheory.Paper16.boxProj_mem` |
+| L12496 | `theorem` | `DPTheory.Paper16.boxProj_abs_le` |
+| L12500 | `theorem` | `DPTheory.Paper16.boxProj_contraction` |
+| L12517 | `theorem` | `DPTheory.Paper16.measurable_boxProj` |
+| L12520 | `theorem` | `DPTheory.Paper16.measurable_clipBall` |
+| L12529 | `theorem` | `DPTheory.Paper16.clipBall_norm_sq_le` |
+| L12546 | `theorem` | `DPTheory.Paper16.clipBall_eq_self` |
+| L12555 | `theorem` | `DPTheory.Paper16.clipBall_sub_norm_sq_le` |
+| L12567 | `theorem` | `DPTheory.Paper16.gaussianReal_exp_mul_mgf` |
+| L12598 | `theorem` | `DPTheory.Paper16.gaussianReal_tail_ge_le_exp` |
+| L12622 | `theorem` | `DPTheory.Paper16.gaussianReal_abs_tail_le` |
+| L12684 | `theorem` | `DPTheory.Paper16.measurable_gaussianReal_comp` |
+| L12700 | `theorem` | `DPTheory.Paper16.gaussianVecKernel_isMarkov` |
+| L12706 | `theorem` | `DPTheory.Paper16.gaussianReal_tail_sq_identities` |
+| L12897 | `theorem` | `DPTheory.Paper16.hoeffding_bernoulli_mgf` |
+| L12964 | `theorem` | `DPTheory.Paper16.hoeffding_bernoulli_tail` |
+| L13086 | `theorem` | `DPTheory.Paper16.stdNormalCDF_one_sub_zero_gt` |
+| L13215 | `theorem` | `DPTheory.Paper16.stdNormalCDF_outer_lt` |
+| L13377 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage2Postprocess` |
+| L13387 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage2Query` |
+| L13399 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2Query_l2_sens` |
+| L13432 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2RawMech_probZCDP` |
+| L13446 | `theorem` | `DPTheory.Paper16.SpectralModel.weightedRisk_idealEffSize_le` |
+| L13495 | `theorem` | `DPTheory.Paper16.SpectralModel.measure_pi_map_coordwise` |
+| L13514 | `theorem` | `DPTheory.Paper16.SpectralModel.datasetLaw_map_sampleMean` |
+| L13592 | `theorem` | `DPTheory.Paper16.SpectralModel.idealEstimator_coord_mse` |
+| L13819 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2_three_event_risk_bound` |
+| L14227 | `theorem` | `DPTheory.Paper16.SpectralModel.wellClipFactor_pos` |
+| L14241 | `theorem` | `DPTheory.Paper16.SpectralModel.wellEffBudget_pos` |
+| L14256 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2RawKernel_isMarkov` |
+| L14260 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage2Query_comp` |
+| L14282 | `theorem` | `DPTheory.Paper16.SpectralModel.stage2AdaptiveRawKernel_isMarkov` |
+| L14296 | `theorem` | `DPTheory.Paper16.SpectralModel.wellLocalizedKernel_isMarkov` |
+| L14324 | `theorem` | `DPTheory.Paper16.SpectralModel.priorDatasetLaw_Eclip_tail` |
+| L14448 | `theorem` | `DPTheory.Paper16.SpectralModel.priorDatasetLaw_Ewell_tail` |
+| L14556 | `theorem` | `DPTheory.Paper16.SpectralModel.wellLocalizedAllocKernel_isMarkov` |
+| L14779 | `theorem` | `DPTheory.Paper16.SpectralModel.twoStageClipFactor_pos` |
+| L14793 | `theorem` | `DPTheory.Paper16.SpectralModel.twoStageEffBudget_pos` |
+| L14845 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage1HistQuery` |
+| L14860 | `theorem` | `DPTheory.Paper16.SpectralModel.stage1HistQuery_l2_sens` |
+| L14959 | `theorem` | `DPTheory.Paper16.SpectralModel.stage1Decode_argmax_spec` |
+| L14985 | `theorem` | `DPTheory.Paper16.SpectralModel.measurable_stage1Decode` |
+| L15043 | `theorem` | `DPTheory.Paper16.SpectralModel.stage1RawKernel_isMarkov` |
+| L15066 | `theorem` | `DPTheory.Paper16.SpectralModel.twoStageKernel_isMarkov` |
+| L15164 | `theorem` | `DPTheory.Paper16.SpectralModel.locFrontier_scaling_le` |
+| L16378 | `theorem` | `DPTheory.Paper16.harmonicMean_pos` |
+| L16399 | `theorem` | `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel_isMarkov` |
+| L16403 | `theorem` | `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel_eq_fisher` |
+| L16442 | `theorem` | `DPTheory.Paper16.SpectralModel.log_one_add_ge_secant` |
+| L16464 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem4_harmonic_mean_collapse` |
+| L16569 | `theorem` | `DPTheory.Paper16.SpectralModel.sphericalGaussianKernel_pos_of_inAvgCondCMI` |
+| L16660 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_mul_transpose` |
+| L16665 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_abs_det` |
+| L16676 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_sum_sq` |
+| L16701 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_volume_map` |
+| L16714 | `theorem` | `DPTheory.Paper16.SpectralModel.orthog_map_pi_gaussian` |
+| L16777 | `theorem` | `DPTheory.Paper16.SpectralModel.rotatedSphericalGaussian_eq` |
+| L16847 | `theorem` | `DPTheory.Paper16.SpectralModel.rotatedCondLOOCMI_spherical_eq` |
+| L16897 | `theorem` | `DPTheory.Paper16.SpectralModel.theorem4_harmonic_mean_collapse_rotated` |
+| L16971 | `theorem` | `DPTheory.Paper16.sparsePCARemaining_nonempty` |
+| L17038 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_apply` |
+| L17045 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_isMarkov` |
+| L17052 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_apply_mem_history` |
+| L17065 | `theorem` | `DPTheory.Paper16.sparsePCAPeelStepKernel_apply_notMem_history_pos` |
+| L17092 | `theorem` | `DPTheory.Paper16.sparsePCAPeelKernel_isMarkov` |
+| L17103 | `theorem` | `DPTheory.Paper16.snoc_injective_of_notMem` |
+| L17118 | `theorem` | `DPTheory.Paper16.sparsePCAPeelKernel_injective_ae` |
+| L17176 | `theorem` | `DPTheory.Paper16.sparsePCAPeelKernel_probZCDP` |
+| L17233 | `theorem` | `DPTheory.Paper16.sparsePCACovQuery_l2_sens` |
+| L17287 | `theorem` | `DPTheory.Paper16.measurable_sparsePCACovQuery_comp` |
+| L17317 | `theorem` | `DPTheory.Paper16.sparsePCACovKernel_isMarkov` |
+| L17339 | `theorem` | `DPTheory.Paper16.theorem4_sparsePCA_poly_distinct_support` |
+| L17475 | `theorem` | `DPTheory.Paper16.SparseRecovery.finite_union_bound` |
+| L17483 | `theorem` | `DPTheory.Paper16.SparseRecovery.pay_exception` |
+| L17498 | `theorem` | `DPTheory.Paper16.SparseRecovery.gibbs_bad` |
+| L17528 | `theorem` | `DPTheory.Paper16.SparseRecovery.peel_error` |
+| L17573 | `theorem` | `DPTheory.Paper16.SparseRecovery.unit_sq` |
+| L17576 | `theorem` | `DPTheory.Paper16.SparseRecovery.loss_identity` |
+| L17586 | `theorem` | `DPTheory.Paper16.SparseRecovery.loss_eq` |
+| L17590 | `theorem` | `DPTheory.Paper16.SparseRecovery.loss_small` |
+| L17624 | `theorem` | `DPTheory.Paper16.SparseRecovery.decode_unit` |
+| L17631 | `theorem` | `DPTheory.Paper16.SparseRecovery.measurable_decode` |
+| L17638 | `theorem` | `DPTheory.Paper16.SparseRecovery.decode_good` |
+| L17687 | `def` | `DPTheory.Paper16.SparseRecovery.avg` |
+| L17690 | `theorem` | `DPTheory.Paper16.SparseRecovery.avg_tail` |
+| L17734 | `theorem` | `DPTheory.Paper16.SparseRecovery.support_ok` |
+| L17754 | `theorem` | `DPTheory.Paper16.SparseRecovery.noise_tail` |
+| L17769 | `def` | `DPTheory.Paper16.SparseRecovery.target` |
+| L17772 | `theorem` | `DPTheory.Paper16.SparseRecovery.poly_conditional` |
+| L17842 | `def` | `DPTheory.Paper16.SparseRecovery.energy` |
+| L17844 | `theorem` | `DPTheory.Paper16.SparseRecovery.product_bound` |
+| L17857 | `theorem` | `DPTheory.Paper16.SparseRecovery.clipping_bias` |
+| L17895 | `theorem` | `DPTheory.Paper16.SparseRecovery.family_tail` |
+| L17918 | `theorem` | `DPTheory.Paper16.SparseRecovery.risk_bound` |
+| L17941 | `theorem` | `DPTheory.Paper16.SparseRecovery.integrate_risk` |
+| L17960 | `def` | `DPTheory.Paper16.SparseRecovery.clippedEntry` |
+| L17965 | `theorem` | `DPTheory.Paper16.SparseRecovery.cov_tail` |
+| L18009 | `theorem` | `DPTheory.Paper16.SparseRecovery.diag_tail` |
+| L18106 | `theorem` | `DPTheory.Paper16.SparseRecovery.gaussian_fourth` |
+| L18133 | `theorem` | `DPTheory.Paper16.SparseRecovery.spiked_of_gaussian` |
+| L18149 | `theorem` | `DPTheory.Paper16.SparseRecovery.axis_unit` |
+| L18154 | `theorem` | `DPTheory.Paper16.SparseRecovery.instIsProbabilityMeasureForallFinRealAxisLaw` |
+| L18157 | `theorem` | `DPTheory.Paper16.SparseRecovery.axis_spiked` |
+| L18235 | `theorem` | `DPTheory.Paper16.SparseRecovery.truncated_gaussian` |
+| L18381 | `theorem` | `DPTheory.Paper16.powerLawModel_weighted_coordRisk` |
+| L18399 | `theorem` | `DPTheory.Paper16.powerLawModel_weightedRisk` |
+| L18406 | `theorem` | `DPTheory.Paper16.powerLaw_tail_sum_le` |
+| L18497 | `theorem` | `DPTheory.Paper16.theorem4_power_law_geom_mean_identity` |
+| L18528 | `theorem` | `DPTheory.Paper16.theorem4_power_law_exponent_flattening` |
+| L18543 | `theorem` | `DPTheory.Paper16.theorem4_power_law_nonDP` |
+| L19109 | `theorem` | `DPTheory.Paper16.powerLawModel_priorRisk` |
+| L19119 | `theorem` | `DPTheory.Paper16.powerLawModel_wellLocalized` |
+| L19130 | `theorem` | `DPTheory.Paper16.powerLawZeta_bounds` |
+| L19154 | `theorem` | `DPTheory.Paper16.powerLaw_sum_rpow_ge` |
+| L19205 | `theorem` | `DPTheory.Paper16.rpow_weighted_geom_le_max` |
+| L19222 | `theorem` | `DPTheory.Paper16.exp_two_sub_one_le_mul` |
+| L19597 | `theorem` | `DPTheory.Paper16.SpectralModel.truncIsoAlloc_fisherNoiseVar` |
+| L20250 | `theorem` | `DPTheory.Paper16.theorem4_harmonic_power_law_blowup` |

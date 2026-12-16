@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Defs.lean` |
 | Module | `DPTheory.Defs` |
-| SHA-256 | `9df817908b5a1088002f1b76ea2ea81876e3932a9575eb458f44dda5213755db` |
-| Line Count | 1,132 |
-| Total Local Kernel Declarations | 112 |
-| User-Visible Declarations | 78 (76 public, 2 private) |
+| SHA-256 | `bcb4d49b71dc350e8e76a624d29c9969e23de2c299cca59b3a9e1e7d0747c170` |
+| Line Count | 1,180 |
+| Total Local Kernel Declarations | 116 |
+| User-Visible Declarations | 82 (80 public, 2 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 11 / 11 (0 omitted) |
+| Headline Transitive Local Defs Included | 15 / 15 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
-| Negative-Control / Anti-Gaming Theorems | 0 |
-| Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
+| Negative-Control / Anti-Gaming Theorems | 1 |
+| Witness / Neg-Control Gate | **FLAG: MISSING WITNESSES** |
 
-### Key Definitions & Transitive Headline Dependencies (23)
+### Key Definitions & Transitive Headline Dependencies (25)
 
 ### `DPTheory.HammingDist` (`def`, L57)
 
@@ -168,7 +168,16 @@ fun f =>
   AntitoneOn f (Set.Icc 0 1) ∧ ConvexOn ℝ (Set.Icc 0 1) f ∧ ∀ t ∈ Set.Icc 0 1, 0 ≤ f t ∧ f t ≤ 1 - t
 ```
 
-### `DPTheory.epsDeltaTradeoff` (`def`, L559)
+### `DPTheory.IsContinuousTradeoff` (`def`, L559)
+
+```lean
+def DPTheory.IsContinuousTradeoff :
+(ℝ → ℝ) → Prop
+:=
+fun f => DPTheory.IsValidTradeoff f ∧ ContinuousOn f (Set.Icc 0 1)
+```
+
+### `DPTheory.epsDeltaTradeoff` (`def`, L599)
 
 ```lean
 def DPTheory.epsDeltaTradeoff :
@@ -177,7 +186,7 @@ def DPTheory.epsDeltaTradeoff :
 fun ε δ t => max 0 (1 - δ - Real.exp ε * t)
 ```
 
-### `DPTheory.epsDeltaSymTradeoff` (`def`, L563)
+### `DPTheory.epsDeltaSymTradeoff` (`def`, L603)
 
 ```lean
 def DPTheory.epsDeltaSymTradeoff :
@@ -186,7 +195,7 @@ def DPTheory.epsDeltaSymTradeoff :
 fun ε δ t => max (max 0 (1 - δ - Real.exp ε * t)) (Real.exp (-ε) * (1 - δ - t))
 ```
 
-### `DPTheory.FDP` (`def`, L568)
+### `DPTheory.FDP` (`def`, L608)
 
 ```lean
 def DPTheory.FDP :
@@ -198,7 +207,7 @@ fun {α} {β} [MeasurableSpace β] M Adj f =>
   ∀ (x y : α), Adj x y → ∀ t ∈ Set.Icc 0 1, f t ≤ DPTheory.tradeoffFn (M y) (M x) t
 ```
 
-### `DPTheory.ProbFDP` (`def`, L576)
+### `DPTheory.ProbFDP` (`def`, L616)
 
 ```lean
 def DPTheory.ProbFDP :
@@ -211,7 +220,20 @@ fun {α} {β} [MeasurableSpace β] M Adj f =>
     DPTheory.IsValidTradeoff f ∧ DPTheory.FDP M Adj f
 ```
 
-### `DPTheory.renyiDiv` (`def`, L982)
+### `DPTheory.ProbContinuousFDP` (`def`, L621)
+
+```lean
+def DPTheory.ProbContinuousFDP :
+{α : Type u_1} →
+  {β : Type u_2} →
+    [inst : MeasurableSpace β] → (α → MeasureTheory.Measure β) → (α → α → Prop) → (ℝ → ℝ) → Prop
+:=
+fun {α} {β} [MeasurableSpace β] M Adj f =>
+  (∀ (x : α), MeasureTheory.IsProbabilityMeasure (M x)) ∧
+    DPTheory.IsContinuousTradeoff f ∧ DPTheory.FDP M Adj f
+```
+
+### `DPTheory.renyiDiv` (`def`, L1030)
 
 ```lean
 def DPTheory.renyiDiv :
@@ -227,7 +249,7 @@ fun {β} [MeasurableSpace β] r μ ν =>
   else 0
 ```
 
-### `DPTheory.renyiDivPMF` (`def`, L1023)
+### `DPTheory.renyiDivPMF` (`def`, L1071)
 
 ```lean
 def DPTheory.renyiDivPMF :
@@ -242,7 +264,7 @@ fun {β} r p q =>
   else 0
 ```
 
-### `DPTheory.RDP` (`def`, L1098)
+### `DPTheory.RDP` (`def`, L1146)
 
 ```lean
 def DPTheory.RDP :
@@ -254,7 +276,7 @@ fun {α} {β} [MeasurableSpace β] M Adj r ε =>
   1 < r ∧ ∀ (x y : α), Adj x y → DPTheory.renyiDiv r (M x) (M y) ≤ ENNReal.ofReal ε
 ```
 
-### `DPTheory.ZCDP` (`def`, L1107)
+### `DPTheory.ZCDP` (`def`, L1155)
 
 ```lean
 def DPTheory.ZCDP :
@@ -266,7 +288,7 @@ fun {α} {β} [MeasurableSpace β] M Adj ρ =>
   ∀ (x y : α), Adj x y → ∀ (r : ℝ), 1 < r → DPTheory.renyiDiv r (M x) (M y) ≤ ENNReal.ofReal (r * ρ)
 ```
 
-### `DPTheory.ProbRDP` (`def`, L1116)
+### `DPTheory.ProbRDP` (`def`, L1164)
 
 ```lean
 def DPTheory.ProbRDP :
@@ -278,7 +300,7 @@ fun {α} {β} [MeasurableSpace β] M Adj r ε =>
   (∀ (x : α), MeasureTheory.IsProbabilityMeasure (M x)) ∧ 0 ≤ ε ∧ DPTheory.RDP M Adj r ε
 ```
 
-### `DPTheory.ProbZCDP` (`def`, L1120)
+### `DPTheory.ProbZCDP` (`def`, L1168)
 
 ```lean
 def DPTheory.ProbZCDP :
@@ -425,7 +447,15 @@ theorem DPTheory.pureDP_pmf_of_real :
     DPTheory.PureDP (fun x => (M x).toMeasure) Adj ε
 ```
 
-### `DPTheory.tradeoffFn_le_map` (`theorem`, L646)
+### `DPTheory.ProbContinuousFDP.toProbFDP` (`theorem`, L625)
+
+```lean
+theorem DPTheory.ProbContinuousFDP.toProbFDP :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {f : ℝ → ℝ}, DPTheory.ProbContinuousFDP M Adj f → DPTheory.ProbFDP M Adj f
+```
+
+### `DPTheory.tradeoffFn_le_map` (`theorem`, L694)
 
 ```lean
 theorem DPTheory.tradeoffFn_le_map :
@@ -439,16 +469,7 @@ theorem DPTheory.tradeoffFn_le_map :
           DPTheory.tradeoffFn (MeasureTheory.Measure.map g P) (MeasureTheory.Measure.map g Q) t
 ```
 
-### `DPTheory.tradeoffFn_le_one_sub` (`theorem`, L664)
-
-```lean
-theorem DPTheory.tradeoffFn_le_one_sub :
-∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
-  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q] {t : ℝ},
-  t ∈ Set.Icc 0 1 → DPTheory.tradeoffFn P Q t ≤ 1 - t
-```
-
-### `DPTheory.tradeoffFn_le_bind` (`theorem`, L756)
+### `DPTheory.tradeoffFn_le_bind` (`theorem`, L804)
 
 ```lean
 theorem DPTheory.tradeoffFn_le_bind :
@@ -460,7 +481,7 @@ theorem DPTheory.tradeoffFn_le_bind :
       0 ≤ t → DPTheory.tradeoffFn P Q t ≤ DPTheory.tradeoffFn (P.bind K) (Q.bind K) t
 ```
 
-### `DPTheory.tradeoffFn_convex_comb_ge` (`theorem`, L804)
+### `DPTheory.tradeoffFn_convex_comb_ge` (`theorem`, L852)
 
 ```lean
 theorem DPTheory.tradeoffFn_convex_comb_ge :
@@ -480,7 +501,7 @@ theorem DPTheory.tradeoffFn_convex_comb_ge :
                       (ENNReal.ofReal w • Q₁ + ENNReal.ofReal (1 - w) • Q₂) t
 ```
 
-### `DPTheory.approxDP_pair_iff_tradeoffFn` (`theorem`, L869)
+### `DPTheory.approxDP_pair_iff_tradeoffFn` (`theorem`, L917)
 
 ```lean
 theorem DPTheory.approxDP_pair_iff_tradeoffFn :
@@ -491,7 +512,7 @@ theorem DPTheory.approxDP_pair_iff_tradeoffFn :
       ∀ t ∈ Set.Icc 0 1, DPTheory.epsDeltaTradeoff ε δ t ≤ DPTheory.tradeoffFn P Q t)
 ```
 
-### `DPTheory.approxDP_iff_fdp` (`theorem`, L919)
+### `DPTheory.approxDP_iff_fdp` (`theorem`, L967)
 
 ```lean
 theorem DPTheory.approxDP_iff_fdp :
@@ -500,7 +521,7 @@ theorem DPTheory.approxDP_iff_fdp :
   0 ≤ δ → (DPTheory.ApproxDP M Adj ε δ ↔ DPTheory.FDP M Adj (DPTheory.epsDeltaTradeoff ε δ))
 ```
 
-### `DPTheory.approxDP_iff_sym_fdp` (`theorem`, L929)
+### `DPTheory.approxDP_iff_sym_fdp` (`theorem`, L977)
 
 ```lean
 theorem DPTheory.approxDP_iff_sym_fdp :
@@ -511,7 +532,7 @@ theorem DPTheory.approxDP_iff_sym_fdp :
       0 ≤ δ → (DPTheory.ApproxDP M Adj ε δ ↔ DPTheory.FDP M Adj (DPTheory.epsDeltaSymTradeoff ε δ))
 ```
 
-### `DPTheory.renyiDiv_of_ac` (`theorem`, L998)
+### `DPTheory.renyiDiv_of_ac` (`theorem`, L1046)
 
 ```lean
 theorem DPTheory.renyiDiv_of_ac :
@@ -522,6 +543,16 @@ theorem DPTheory.renyiDiv_of_ac :
         ∫⁻ (x : β), μ.rnDeriv ν x ^ r ∂ν ≠ ⊤ →
           DPTheory.renyiDiv r μ ν =
             ENNReal.ofReal ((r - 1)⁻¹ * Real.log (∫⁻ (x : β), μ.rnDeriv ν x ^ r ∂ν).toReal)
+```
+
+### Built-in Negative Controls (1)
+
+### `DPTheory.discontinuousZeroOne_valid_not_continuous` (`theorem`, L563)
+
+```lean
+theorem DPTheory.discontinuousZeroOne_valid_not_continuous :
+have f := fun t => if t = 0 then 1 else 0;
+DPTheory.IsValidTradeoff f ∧ ¬DPTheory.IsContinuousTradeoff f
 ```
 
 ## Module `DPTheory.Composition` (`DPTheory/Composition.lean`)

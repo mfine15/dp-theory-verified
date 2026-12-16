@@ -195,7 +195,7 @@ fun ε δ => (√(Real.log (1 / δ) + ε) - √(Real.log (1 / δ))) ^ 2
 def DPTheory.Paper06.gaussianRealKernel :
 {β : Type u_1} →
   [inst : MeasurableSpace β] →
-    (q : β → ℝ) → Measurable q → (v : ℝ≥0) → v ≠ 0 → ProbabilityTheory.Kernel β ℝ
+    (q : β → ℝ) → Measurable q → (v : NNReal) → v ≠ 0 → ProbabilityTheory.Kernel β ℝ
 :=
 fun {β} [MeasurableSpace β] q hq v hv =>
   { toFun := fun b => ProbabilityTheory.gaussianReal (q b) v, measurable' := ⋯ }
@@ -205,7 +205,7 @@ fun {β} [MeasurableSpace β] q hq v hv =>
 
 ```lean
 def DPTheory.Paper06.gaussianVecMeasure :
-{m : ℕ} → (Fin m → ℝ) → ℝ≥0 → MeasureTheory.Measure (Fin m → ℝ)
+{m : ℕ} → (Fin m → ℝ) → NNReal → MeasureTheory.Measure (Fin m → ℝ)
 :=
 fun {m} μ v => MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (μ j) v
 ```
@@ -218,7 +218,7 @@ def DPTheory.Paper06.gaussianVecKernel :
   [inst : MeasurableSpace β] →
     {m : ℕ} →
       (q : β → Fin m → ℝ) →
-        Measurable q → (v : ℝ≥0) → v ≠ 0 → ProbabilityTheory.Kernel β (Fin m → ℝ)
+        Measurable q → (v : NNReal) → v ≠ 0 → ProbabilityTheory.Kernel β (Fin m → ℝ)
 :=
 fun {β} [MeasurableSpace β] {m} q hq v hv =>
   { toFun := fun b => DPTheory.Paper06.gaussianVecMeasure (q b) v, measurable' := ⋯ }
@@ -230,7 +230,7 @@ fun {β} [MeasurableSpace β] {m} q hq v hv =>
 def DPTheory.Paper06.precondDataset :
 {D n : ℕ} → Matrix (Fin D) (Fin D) ℝ → (Fin n → Fin D → ℝ) → Fin n → Fin D → ℝ
 :=
-fun {D n} B S i => DPTheory.Paper06.normalizeVec (Bᵀ *ᵥ S i)
+fun {D n} B S i => DPTheory.Paper06.normalizeVec (B.transpose.mulVec (S i))
 ```
 
 ### `DPTheory.Paper06.localDualWeight` (`def`, L2100)
@@ -290,7 +290,7 @@ structure DPTheory.Paper06.Alg1PrivacySpec : ℕ → ℕ → ℕ → ℕ → Typ
 
 ```lean
 def DPTheory.Paper06.Alg1PrivacySpec.varG :
-{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → NNReal
 :=
 fun {D n K R} sp => Nonneg.mk (2 * ↑K / (↑n ^ 2 * (3 / 8 * sp.ρ_round))) ⋯
 ```
@@ -299,7 +299,7 @@ fun {D n K R} sp => Nonneg.mk (2 * ↑K / (↑n ^ 2 * (3 / 8 * sp.ρ_round))) �
 
 ```lean
 def DPTheory.Paper06.Alg1PrivacySpec.varL :
-{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → NNReal
 :=
 fun {D n K R} sp => Nonneg.mk (1 / (2 * ↑n ^ 2 * (1 / 8 * sp.ρ_round))) ⋯
 ```
@@ -308,7 +308,7 @@ fun {D n K R} sp => Nonneg.mk (1 / (2 * ↑n ^ 2 * (1 / 8 * sp.ρ_round))) ⋯
 
 ```lean
 def DPTheory.Paper06.Alg1PrivacySpec.varZ :
-{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → NNReal
 :=
 fun {D n K R} sp => Nonneg.mk (1 / (2 * ↑n ^ 2 * (1 / 8 * sp.ρ_round))) ⋯
 ```
@@ -317,7 +317,7 @@ fun {D n K R} sp => Nonneg.mk (1 / (2 * ↑n ^ 2 * (1 / 8 * sp.ρ_round))) ⋯
 
 ```lean
 def DPTheory.Paper06.Alg1PrivacySpec.varM :
-{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → ℝ≥0
+{D n K R : ℕ} → DPTheory.Paper06.Alg1PrivacySpec D n K R → NNReal
 :=
 fun {D n K R} sp => Nonneg.mk (2 / (↑n ^ 2 * (3 / 8 * sp.ρ_round))) ⋯
 ```
@@ -391,12 +391,12 @@ def DPTheory.Paper06.alg1Access2Measure :
     Matrix (Fin D) (Fin D) ℝ → (Fin n → Fin D → ℝ) → MeasureTheory.Measure ((Fin K → Fin D → ℝ) × ℝ)
 :=
 fun {D n K R} sp B S =>
-  DPTheory.Paper06.alg1Access1Measure sp B S ⊗ₘ
-    DPTheory.Paper06.gaussianRealKernel
+  (DPTheory.Paper06.alg1Access1Measure sp B S).compProd
+    (DPTheory.Paper06.gaussianRealKernel
       (fun gs =>
         DPTheory.Paper06.empH sp.γ (DPTheory.Paper06.precondDataset B S)
           (DPTheory.Paper06.lcState sp.γ K gs).1)
-      ⋯ sp.varL ⋯
+      ⋯ sp.varL ⋯)
 ```
 
 ### `DPTheory.Paper06.alg1Access3Measure` (`def`, L2481)
@@ -409,12 +409,12 @@ def DPTheory.Paper06.alg1Access3Measure :
       (Fin n → Fin D → ℝ) → MeasureTheory.Measure (((Fin K → Fin D → ℝ) × ℝ) × ℝ)
 :=
 fun {D n K R} sp B S =>
-  DPTheory.Paper06.alg1Access2Measure sp B S ⊗ₘ
-    DPTheory.Paper06.gaussianRealKernel
+  (DPTheory.Paper06.alg1Access2Measure sp B S).compProd
+    (DPTheory.Paper06.gaussianRealKernel
       (fun p =>
         DPTheory.Paper06.empDualMass sp.γ (DPTheory.Paper06.lcAllQueryPoints sp.γ p.1)
           (DPTheory.Paper06.precondDataset B S))
-      ⋯ sp.varZ ⋯
+      ⋯ sp.varZ ⋯)
 ```
 
 ### `DPTheory.Paper06.alg1RoundMeasure` (`def`, L2491)
@@ -427,13 +427,13 @@ def DPTheory.Paper06.alg1RoundMeasure :
       (Fin n → Fin D → ℝ) → MeasureTheory.Measure (DPTheory.Paper06.RoundTranscript D K)
 :=
 fun {D n K R} sp B S =>
-  DPTheory.Paper06.alg1Access3Measure sp B S ⊗ₘ
-    DPTheory.Paper06.gaussianVecKernel
+  (DPTheory.Paper06.alg1Access3Measure sp B S).compProd
+    (DPTheory.Paper06.gaussianVecKernel
       (fun p =>
         DPTheory.Paper06.flattenMat
           (DPTheory.Paper06.empSecondMomentMat sp.γ (DPTheory.Paper06.lcAllQueryPoints sp.γ p.1.1)
             (DPTheory.Paper06.precondDataset B S)))
-      ⋯ sp.varM ⋯
+      ⋯ sp.varM ⋯)
 ```
 
 ### `DPTheory.Paper06.tauLC` (`def`, L2765)
@@ -538,7 +538,8 @@ fun {D n K} γ xs S_tilde =>
 def DPTheory.Paper06.MatLe :
 {D : ℕ} → Matrix (Fin D) (Fin D) ℝ → Matrix (Fin D) (Fin D) ℝ → Prop
 :=
-fun {D} A B => ∀ (v : Fin D → ℝ), DPTheory.Paper06.dot v (A *ᵥ v) ≤ DPTheory.Paper06.dot v (B *ᵥ v)
+fun {D} A B =>
+  ∀ (v : Fin D → ℝ), DPTheory.Paper06.dot v (A.mulVec v) ≤ DPTheory.Paper06.dot v (B.mulVec v)
 ```
 
 ### `DPTheory.Paper06.OpNormLe` (`def`, L3387)
@@ -547,7 +548,8 @@ fun {D} A B => ∀ (v : Fin D → ℝ), DPTheory.Paper06.dot v (A *ᵥ v) ≤ DP
 def DPTheory.Paper06.OpNormLe :
 {D : ℕ} → Matrix (Fin D) (Fin D) ℝ → ℝ → Prop
 :=
-fun {D} A c => ∀ (v : Fin D → ℝ), DPTheory.Paper06.l2Norm (A *ᵥ v) ≤ c * DPTheory.Paper06.l2Norm v
+fun {D} A c =>
+  ∀ (v : Fin D → ℝ), DPTheory.Paper06.l2Norm (A.mulVec v) ≤ c * DPTheory.Paper06.l2Norm v
 ```
 
 ### `DPTheory.Paper06.specMap` (`def`, L3411)
@@ -576,7 +578,7 @@ fun {D} w a b => w (finProdFinEquiv (a, b))
 def DPTheory.Paper06.symmetrizeMat :
 {D : ℕ} → Matrix (Fin D) (Fin D) ℝ → Matrix (Fin D) (Fin D) ℝ
 :=
-fun {D} A => (1 / 2) • (A + Aᵀ)
+fun {D} A => (1 / 2) • (A + A.transpose)
 ```
 
 ### `DPTheory.Paper06.rescalingFn` (`def`, L4425)
@@ -635,7 +637,7 @@ fun {D K} γ α_emp τ_shift st t =>
     have Z_tilde := t.1.2;
     have W0 := DPTheory.Paper06.unflattenMat t.2;
     have u_bar := (DPTheory.Paper06.lcState γ K gs).1;
-    if H_tilde ≤ 3 / 4 * α_emp then (st.1, true, Sum.inr (B *ᵥ u_bar))
+    if H_tilde ≤ 3 / 4 * α_emp then (st.1, true, Sum.inr (B.mulVec u_bar))
     else
       if Z_tilde ≤ 1 / 8 * α_emp then (st.1, true, Sum.inl ())
       else
@@ -793,17 +795,17 @@ def DPTheory.Paper06.alg1AdaptiveRoundAppendKernel :
 fun {D n K R} sp α_emp τ_shift r prev =>
   have κ₁ := DPTheory.Paper06.alg1AdaptiveAccess1Kernel sp α_emp τ_shift r prev K;
   have κ₂ :=
-    κ₁ ⊗ₖ
-      DPTheory.Paper06.gaussianRealKernel (DPTheory.Paper06.alg1QueryH sp.γ α_emp τ_shift r) ⋯
-        sp.varL ⋯;
+    κ₁.compProd
+      (DPTheory.Paper06.gaussianRealKernel (DPTheory.Paper06.alg1QueryH sp.γ α_emp τ_shift r) ⋯
+        sp.varL ⋯);
   have κ₃ :=
-    κ₂ ⊗ₖ
-      DPTheory.Paper06.gaussianRealKernel (DPTheory.Paper06.alg1QueryZ sp.γ α_emp τ_shift r) ⋯
-        sp.varZ ⋯;
+    κ₂.compProd
+      (DPTheory.Paper06.gaussianRealKernel (DPTheory.Paper06.alg1QueryZ sp.γ α_emp τ_shift r) ⋯
+        sp.varZ ⋯);
   have κ₄ :=
-    κ₃ ⊗ₖ
-      DPTheory.Paper06.gaussianVecKernel (DPTheory.Paper06.alg1QueryM sp.γ α_emp τ_shift r) ⋯
-        sp.varM ⋯;
+    κ₃.compProd
+      (DPTheory.Paper06.gaussianVecKernel (DPTheory.Paper06.alg1QueryM sp.γ α_emp τ_shift r) ⋯
+        sp.varM ⋯);
   κ₄.map fun p => Fin.snoc p.1.1.1.1 (((p.1.1.1.2, p.1.1.2), p.1.2), p.2)
 ```
 
@@ -1237,9 +1239,9 @@ def DPTheory.Paper06.alg1PACJointLaw :
             ((Fin n → DPTheory.Paper06.LabeledEx d) × DPTheory.Paper06.Alg1Output (d + 1))
 :=
 fun {d n K R} 𝒟 sp α_emp τ_shift =>
-  DPTheory.Paper06.iidSampleLaw 𝒟 n ⊗ₘ
-    (DPTheory.Paper06.alg1AdaptiveOutputKernel sp α_emp τ_shift R).comap DPTheory.Paper06.liftSample
-      ⋯
+  (DPTheory.Paper06.iidSampleLaw 𝒟 n).compProd
+    ((DPTheory.Paper06.alg1AdaptiveOutputKernel sp α_emp τ_shift R).comap
+      DPTheory.Paper06.liftSample ⋯)
 ```
 
 ### `DPTheory.Paper06.gridRoundness` (`def`, L6962)
@@ -1296,8 +1298,8 @@ def DPTheory.Paper06.SingValBounds :
 fun {D} A smin smax =>
   0 < smin ∧
     smin ≤ smax ∧
-      (∀ (v : Fin D → ℝ), smin * DPTheory.Paper06.l2Norm v ≤ DPTheory.Paper06.l2Norm (A *ᵥ v)) ∧
-        ∀ (v : Fin D → ℝ), DPTheory.Paper06.l2Norm (A *ᵥ v) ≤ smax * DPTheory.Paper06.l2Norm v
+      (∀ (v : Fin D → ℝ), smin * DPTheory.Paper06.l2Norm v ≤ DPTheory.Paper06.l2Norm (A.mulVec v)) ∧
+        ∀ (v : Fin D → ℝ), DPTheory.Paper06.l2Norm (A.mulVec v) ≤ smax * DPTheory.Paper06.l2Norm v
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
@@ -1308,13 +1310,14 @@ fun {D} A smin smax =>
 theorem DPTheory.Paper06.probZCDP_adaptive_compProd_gaussianVec :
 ∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {m : ℕ} {Adj : α → α → Prop}
   {M₁ : α → MeasureTheory.Measure β} {q : α → β → Fin m → ℝ} (hq : ∀ (x : α), Measurable (q x))
-  {v : ℝ≥0} (hv : v ≠ 0) {ρ₁ ρ₂ Δ₂ : ℝ},
+  {v : NNReal} (hv : v ≠ 0) {ρ₁ ρ₂ Δ₂ : ℝ},
   0 < ρ₂ →
     0 ≤ Δ₂ →
       DPTheory.ProbZCDP M₁ Adj ρ₁ →
         (∀ (x y : α), Adj x y → ∀ (b : β), DPTheory.Paper06.normSq (q x b - q y b) ≤ Δ₂ ^ 2) →
           Δ₂ ^ 2 / (2 * ρ₂) ≤ ↑v →
-            DPTheory.ProbZCDP (fun x => M₁ x ⊗ₘ DPTheory.Paper06.gaussianVecKernel (q x) ⋯ v hv) Adj
+            DPTheory.ProbZCDP
+              (fun x => (M₁ x).compProd (DPTheory.Paper06.gaussianVecKernel (q x) ⋯ v hv)) Adj
               (ρ₁ + ρ₂)
 ```
 
@@ -1323,15 +1326,16 @@ theorem DPTheory.Paper06.probZCDP_adaptive_compProd_gaussianVec :
 ```lean
 theorem DPTheory.Paper06.probZCDP_adaptive_compProd_gaussianReal :
 ∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {Adj : α → α → Prop}
-  {M₁ : α → MeasureTheory.Measure β} {q : α → β → ℝ} (hq : ∀ (x : α), Measurable (q x)) {v : ℝ≥0}
+  {M₁ : α → MeasureTheory.Measure β} {q : α → β → ℝ} (hq : ∀ (x : α), Measurable (q x)) {v : NNReal}
   (hv : v ≠ 0) {ρ₁ ρ₂ Δ₂ : ℝ},
   0 < ρ₂ →
     0 ≤ Δ₂ →
       DPTheory.ProbZCDP M₁ Adj ρ₁ →
         (∀ (x y : α), Adj x y → ∀ (b : β), |q x b - q y b| ≤ Δ₂) →
           Δ₂ ^ 2 / (2 * ρ₂) ≤ ↑v →
-            DPTheory.ProbZCDP (fun x => M₁ x ⊗ₘ DPTheory.Paper06.gaussianRealKernel (q x) ⋯ v hv)
-              Adj (ρ₁ + ρ₂)
+            DPTheory.ProbZCDP
+              (fun x => (M₁ x).compProd (DPTheory.Paper06.gaussianRealKernel (q x) ⋯ v hv)) Adj
+              (ρ₁ + ρ₂)
 ```
 
 ### `DPTheory.Paper06.probZCDP_adaptive_pi_gaussianVec` (`theorem`, L1964)
@@ -1339,7 +1343,7 @@ theorem DPTheory.Paper06.probZCDP_adaptive_compProd_gaussianReal :
 ```lean
 theorem DPTheory.Paper06.probZCDP_adaptive_pi_gaussianVec :
 ∀ {α : Type u_1} {m : ℕ} {Adj : α → α → Prop} (q : (k : ℕ) → α → (Fin k → Fin m → ℝ) → Fin m → ℝ)
-  (hq : ∀ (k : ℕ) (x : α), Measurable (q k x)) (v : ℝ≥0) (hv : v ≠ 0) {ρ_step Δ₂ : ℝ},
+  (hq : ∀ (k : ℕ) (x : α), Measurable (q k x)) (v : NNReal) (hv : v ≠ 0) {ρ_step Δ₂ : ℝ},
   0 < ρ_step →
     0 ≤ Δ₂ →
       (∀ (k : ℕ) (x y : α),
@@ -1369,7 +1373,7 @@ theorem DPTheory.Paper06.probZCDP_adaptive_pi_of_density :
                   1 < order →
                     ∀ (h : Fin r → β),
                       ∫⁻ (b : β), g (h, b) ^ order ∂(κ r y) h ≤
-                        ENNReal.ofReal (rexp ((order - 1) * (order * ρ_round)))) →
+                        ENNReal.ofReal (Real.exp ((order - 1) * (order * ρ_round)))) →
       ∀ (R : ℕ), DPTheory.ProbZCDP (DPTheory.adaptivePi κ R) Adj (↑R * ρ_round)
 ```
 
@@ -1401,7 +1405,7 @@ theorem DPTheory.Paper06.theorem1_privacy_adaptive_probZCDP :
                               ∫⁻ (b : DPTheory.Paper06.RoundTranscript D K),
                                   g (h, b) ^ order ∂(κ r S') h ≤
                                 ENNReal.ofReal
-                                  (rexp
+                                  (Real.exp
                                     ((order - 1) *
                                       (order * (DPTheory.Paper06.rhoBudget ε δ / ↑R))))) →
               DPTheory.ProbZCDP (DPTheory.adaptivePi κ R) DPTheory.HammingAdj
@@ -1436,7 +1440,7 @@ theorem DPTheory.Paper06.theorem1_privacy_adaptive_probApproxDP :
                               ∫⁻ (b : DPTheory.Paper06.RoundTranscript D K),
                                   g (h, b) ^ order ∂(κ r S') h ≤
                                 ENNReal.ofReal
-                                  (rexp
+                                  (Real.exp
                                     ((order - 1) *
                                       (order * (DPTheory.Paper06.rhoBudget ε δ / ↑R))))) →
               ∀ (decode : (Fin R → DPTheory.Paper06.RoundTranscript D K) → Ω),
@@ -1500,10 +1504,10 @@ theorem DPTheory.Paper06.lemma3_cone_volume_growth :
                                         have τ := 1 / (16 * ↑D);
                                         have H_mat := M_tilde + τ • 1;
                                         have K_r :=
-                                          {u | B_r *ᵥ u ∈ DPTheory.Paper06.feasibleCone S};
+                                          {u | B_r.mulVec u ∈ DPTheory.Paper06.feasibleCone S};
                                         (H_tilde ≤ 3 / 4 * α_emp →
-                                            B_r *ᵥ yK ≠ 0 ∧
-                                              DPTheory.Paper06.empErr S (B_r *ᵥ yK) < α_emp) ∧
+                                            B_r.mulVec yK ≠ 0 ∧
+                                              DPTheory.Paper06.empErr S (B_r.mulVec yK) < α_emp) ∧
                                           (H_tilde > 3 / 4 * α_emp →
                                             5 / 32 * α_emp < Z_tilde ∧
                                               1 / 8 * α_emp < Z_tilde ∧
@@ -1516,27 +1520,27 @@ theorem DPTheory.Paper06.lemma3_cone_volume_growth :
                                                       (√(1 + 3 * DPTheory.Paper06.clip 0 2 t))⁻¹;
                                                   have K_next :=
                                                     {u |
-                                                      (B_r * L_inv) *ᵥ u ∈
+                                                      (B_r * L_inv).mulVec u ∈
                                                         DPTheory.Paper06.feasibleCone S};
                                                   2 ≤ L_r.det ∧
                                                     (∀ u ∈ K_r ∩ DPTheory.Paper06.unitSphere D,
-                                                        DPTheory.Paper06.normSq (L_r *ᵥ u) <
+                                                        DPTheory.Paper06.normSq (L_r.mulVec u) <
                                                           1 + 3 / (4 * ↑D)) ∧
-                                                      ENNReal.ofReal (2 / rexp (3 / 8)) *
-                                                            ℙ
+                                                      ENNReal.ofReal (2 / Real.exp (3 / 8)) *
+                                                            MeasureTheory.volume
                                                               (DPTheory.Paper06.toEuclid ''
                                                                 (K_r ∩
                                                                   DPTheory.Paper06.unitBall D)) ≤
-                                                          ℙ
+                                                          MeasureTheory.volume
                                                             (DPTheory.Paper06.toEuclid ''
                                                               (K_next ∩
                                                                 DPTheory.Paper06.unitBall D)) ∧
                                                         ENNReal.ofReal 1.35 *
-                                                            ℙ
+                                                            MeasureTheory.volume
                                                               (DPTheory.Paper06.toEuclid ''
                                                                 (K_r ∩
                                                                   DPTheory.Paper06.unitBall D)) ≤
-                                                          ℙ
+                                                          MeasureTheory.volume
                                                             (DPTheory.Paper06.toEuclid ''
                                                               (K_next ∩
                                                                 DPTheory.Paper06.unitBall D)))
@@ -1600,15 +1604,17 @@ theorem DPTheory.Paper06.theorem2_volume_contradiction_termination :
           1.35 < c →
             ∀ (K : Fin (DPTheory.Paper06.roundCount D ρ₀ + 1) → Set (Fin D → ℝ))
               (halted : Fin (DPTheory.Paper06.roundCount D ρ₀) → Prop),
-              ENNReal.ofReal (ρ₀ ^ D) * ℙ (Metric.closedBall 0 1) ≤
-                  ℙ (DPTheory.Paper06.toEuclid '' (K 0 ∩ DPTheory.Paper06.unitBall D)) →
+              ENNReal.ofReal (ρ₀ ^ D) * MeasureTheory.volume (Metric.closedBall 0 1) ≤
+                  MeasureTheory.volume
+                    (DPTheory.Paper06.toEuclid '' (K 0 ∩ DPTheory.Paper06.unitBall D)) →
                 (∀ (r : Fin (DPTheory.Paper06.roundCount D ρ₀)),
                     ¬halted r →
                       ENNReal.ofReal c *
-                          ℙ
+                          MeasureTheory.volume
                             (DPTheory.Paper06.toEuclid ''
                               (K r.castSucc ∩ DPTheory.Paper06.unitBall D)) ≤
-                        ℙ (DPTheory.Paper06.toEuclid '' (K r.succ ∩ DPTheory.Paper06.unitBall D))) →
+                        MeasureTheory.volume
+                          (DPTheory.Paper06.toEuclid '' (K r.succ ∩ DPTheory.Paper06.unitBall D))) →
                   ∃ r, halted r
 ```
 
@@ -1903,10 +1909,10 @@ theorem DPTheory.Paper06.lemma4_part1_matrix_conditioning :
             (∀ (r : Fin R),
                 L_hat_inv r = 1 ∨
                   ∃ Q d,
-                    Qᵀ * Q = 1 ∧
+                    Q.transpose * Q = 1 ∧
                       (∀ (i : Fin D), 1 / √7 ≤ d i ∧ d i ≤ 1) ∧
-                        DPTheory.Paper06.OpNormLe (L_hat_inv r - Q * Matrix.diagonal d * Qᵀ)
-                          (1 / 100)) →
+                        DPTheory.Paper06.OpNormLe
+                          (L_hat_inv r - Q * Matrix.diagonal d * Q.transpose) (1 / 100)) →
               ∀ (s : Fin R → ℤ),
                 (∀ (r : Fin R), ∃ i j, 1 / 2 ≤ |(2 ^ s r • (B r.castSucc * L_hat_inv r)) i j|) →
                   ∀ (E_rnd : Fin R → Matrix (Fin D) (Fin D) ℝ),
@@ -1993,11 +1999,11 @@ theorem DPTheory.Paper06.lemma4_part3_perturbed_cone_volume_growth :
                                                                 (1 + Δ_r);
                                                             have K_r :=
                                                               {u |
-                                                                B_r *ᵥ u ∈
+                                                                B_r.mulVec u ∈
                                                                   DPTheory.Paper06.feasibleCone S};
                                                             have K_next :=
                                                               {u |
-                                                                B_next *ᵥ u ∈
+                                                                B_next.mulVec u ∈
                                                                   DPTheory.Paper06.feasibleCone S};
                                                             1.9970 < L_r.det ∧
                                                               (∀
@@ -2005,26 +2011,26 @@ theorem DPTheory.Paper06.lemma4_part3_perturbed_cone_volume_growth :
                                                                     K_r ∩
                                                                       DPTheory.Paper06.unitSphere D,
                                                                   DPTheory.Paper06.normSq
-                                                                      (L_r *ᵥ u) <
+                                                                      (L_r.mulVec u) <
                                                                     1 + 99 / (128 * ↑D)) ∧
                                                                 ENNReal.ofReal 1.352 *
-                                                                      ℙ
+                                                                      MeasureTheory.volume
                                                                         (DPTheory.Paper06.toEuclid ''
                                                                           (K_r ∩
                                                                             DPTheory.Paper06.unitBall
                                                                               D)) ≤
-                                                                    ℙ
+                                                                    MeasureTheory.volume
                                                                       (DPTheory.Paper06.toEuclid ''
                                                                         (K_next ∩
                                                                           DPTheory.Paper06.unitBall
                                                                             D)) ∧
                                                                   ENNReal.ofReal 1.35 *
-                                                                      ℙ
+                                                                      MeasureTheory.volume
                                                                         (DPTheory.Paper06.toEuclid ''
                                                                           (K_r ∩
                                                                             DPTheory.Paper06.unitBall
                                                                               D)) ≤
-                                                                    ℙ
+                                                                    MeasureTheory.volume
                                                                       (DPTheory.Paper06.toEuclid ''
                                                                         (K_next ∩
                                                                           DPTheory.Paper06.unitBall
@@ -2076,8 +2082,8 @@ have H := Matrix.diagonal ![-100, 1000];
     Linv * L = 1 ∧
       1 ≤ L.det ∧
         ∀ (v : Fin 2 → ℝ),
-          1 / 7 * DPTheory.Paper06.normSq v ≤ DPTheory.Paper06.normSq (Linv *ᵥ v) ∧
-            DPTheory.Paper06.normSq (Linv *ᵥ v) ≤ DPTheory.Paper06.normSq v
+          1 / 7 * DPTheory.Paper06.normSq v ≤ DPTheory.Paper06.normSq (Linv.mulVec v) ∧
+            DPTheory.Paper06.normSq (Linv.mulVec v) ≤ DPTheory.Paper06.normSq v
 ```
 
 ### `DPTheory.Paper06.witness_lemma1_bool_d2` (`theorem`, L9398)

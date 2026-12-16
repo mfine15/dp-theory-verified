@@ -2881,6 +2881,18 @@ noncomputable def phasedSGD1dTranscript {Z : Type*} {n : ℕ} (hn : 1 ≤ n) (k 
     else Kernel.const (Fin j → ℝ) (Measure.dirac (projIcc a b x₀))
   adaptivePi κ k S
 
+-- Keep the recursive argument independent of the concrete Gaussian kernels.
+private theorem adaptivePi_congr_prefix {α β : Type*} [MeasurableSpace β]
+    {κ κ' : ∀ j : ℕ, α → Kernel (Fin j → β) β} {k : ℕ}
+    (h : ∀ j < k, ∀ x, κ j x = κ' j x) :
+    adaptivePi κ k = adaptivePi κ' k := by
+  funext x
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [adaptivePi]
+    rw [ih (fun j hj => h j (Nat.lt_succ_of_lt hj)), h k (Nat.lt_succ_self k)]
+
 /-- **Theorem 3 Part 1: Adaptive Privacy & Scheduled Dyadic Slice-Size Sum of 1D Phased SGD**.
 Instantiates `adaptive_disjoint_slices_approxDP` on the actual adaptive recursion
 `phasedSGD1dTranscript` (where phase `j` starts from the previous phase's private projected output
@@ -2915,38 +2927,16 @@ theorem phasedSGD1d_adaptive_privacy {Z : Type*} [DecidableEq Z] {n k : ℕ} (hn
     (m := fun j : Fin k => n / 2 ^ (j.1 + 1))
     (idx := dyadicSliceIdx (k := k) hn)
     (dyadicSliceIdx_injective hn) (dyadicSliceIdx_disjoint hn) K hε0.le hδ0.le hK_dp
-  -- Note: the two `adaptivePi` definitions coincide up to `k` because the `j ≥ k` branch is never used!
-  have htrans_eq : ∀ S : Fin n → Z,
-      phasedSGD1dTranscript hn k a b η L ε δ x₀ g hg S =
-        adaptivePi (fun j D =>
-          if hj : j < k then K ⟨j, hj⟩ (fun t => D (dyadicSliceIdx (k := k) hn ⟨j, hj⟩ t))
-          else Kernel.const (Fin j → ℝ) (Measure.dirac (Classical.arbitrary ℝ))) k S := by
-    intro S
-    unfold phasedSGD1dTranscript
-    have haux : ∀ m ≤ k,
-        adaptivePi (fun j D =>
-          if hj : j < k then
-            phasedSGD1dPhaseKernel a b η L ε δ x₀ g hg j (n / 2 ^ (j + 1))
-              (fun t => D (dyadicSliceIdx (k := k) hn ⟨j, hj⟩ t))
-          else Kernel.const (Fin j → ℝ) (Measure.dirac (projIcc a b x₀))) m S =
-        adaptivePi (fun j D =>
-          if hj : j < k then K ⟨j, hj⟩ (fun t => D (dyadicSliceIdx (k := k) hn ⟨j, hj⟩ t))
-          else Kernel.const (Fin j → ℝ) (Measure.dirac (Classical.arbitrary ℝ))) m S := by
-      intro m
-      induction m with
-      | zero => intro _; rfl
-      | succ m ih =>
-        intro hm
-        have hlt : m < k := Nat.lt_of_succ_le hm
-        simp only [adaptivePi, hlt, ↓reduceDIte, K]
-        rw [ih (Nat.le_of_succ_le hm)]
-    exact haux k le_rfl
   have hprob_trans : ProbApproxDP (phasedSGD1dTranscript hn k a b η L ε δ x₀ g hg) HammingAdj ε δ := by
     have heq_fun : phasedSGD1dTranscript hn k a b η L ε δ x₀ g hg =
         adaptivePi (fun j D =>
           if hj : j < k then K ⟨j, hj⟩ (fun t => D (dyadicSliceIdx (k := k) hn ⟨j, hj⟩ t))
           else Kernel.const (Fin j → ℝ) (Measure.dirac (Classical.arbitrary ℝ))) k :=
-      funext htrans_eq
+      by
+        unfold phasedSGD1dTranscript
+        apply adaptivePi_congr_prefix
+        intro j hj D
+        simp only [hj, ↓reduceDIte, K]
     rw [heq_fun]
     exact hraw
   refine ⟨hprob_trans, fun hk => ?_, ?_⟩

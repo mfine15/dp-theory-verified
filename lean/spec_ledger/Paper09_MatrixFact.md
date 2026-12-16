@@ -303,10 +303,10 @@ structure DPTheory.Paper09.CausalRealization : {T m_out m_in : ℕ} →
   .eval_eq : ∀ {T m_out m_in : ℕ} {M : Matrix (Fin m_out) (Fin m_in) ℝ} {C_out : Fin m_out → Fin T}
   {C_in : Fin m_in → Fin T} {s : ℕ} (self : DPTheory.Paper09.CausalRealization M C_out C_in s)
   (u : Fin m_in → ℝ) (r : Fin m_out),
-  (M *ᵥ u) r =
-    (self.H (C_out r) *ᵥ
-          DPTheory.Paper09.stateRecursion self.dim C_in self.F self.G u ↑(C_out r) ⋯ +
-        self.D (C_out r) *ᵥ fun c => u ↑c)
+  M.mulVec u r =
+    ((self.H (C_out r)).mulVec
+          (DPTheory.Paper09.stateRecursion self.dim C_in self.F self.G u ↑(C_out r) ⋯) +
+        (self.D (C_out r)).mulVec fun c => u ↑c)
       ⟨r, ⋯⟩
 ```
 
@@ -471,9 +471,9 @@ fun {T} x y => ∃ j, |x j - y j| ≤ 1 ∧ ∀ (i : Fin T), i ≠ j → x i = y
 
 ```lean
 def DPTheory.Paper09.dpMFEncoderMech :
-{T m : ℕ} → Matrix (Fin m) (Fin T) ℝ → ℝ≥0 → (Fin T → ℝ) → MeasureTheory.Measure (Fin m → ℝ)
+{T m : ℕ} → Matrix (Fin m) (Fin T) ℝ → NNReal → (Fin T → ℝ) → MeasureTheory.Measure (Fin m → ℝ)
 :=
-fun {T m} R v x => MeasureTheory.Measure.pi fun c => ProbabilityTheory.gaussianReal ((R *ᵥ x) c) v
+fun {T m} R v x => MeasureTheory.Measure.pi fun c => ProbabilityTheory.gaussianReal (R.mulVec x c) v
 ```
 
 ### `DPTheory.Paper09.dpMFReleaseMech` (`def`, L11258)
@@ -482,17 +482,17 @@ fun {T m} R v x => MeasureTheory.Measure.pi fun c => ProbabilityTheory.gaussianR
 def DPTheory.Paper09.dpMFReleaseMech :
 {T m : ℕ} →
   Matrix (Fin T) (Fin m) ℝ →
-    Matrix (Fin m) (Fin T) ℝ → ℝ≥0 → (Fin T → ℝ) → MeasureTheory.Measure (Fin T → ℝ)
+    Matrix (Fin m) (Fin T) ℝ → NNReal → (Fin T → ℝ) → MeasureTheory.Measure (Fin T → ℝ)
 :=
 fun {T m} L R v x =>
-  MeasureTheory.Measure.map (fun x => L *ᵥ x) (DPTheory.Paper09.dpMFEncoderMech R v x)
+  MeasureTheory.Measure.map (fun x => L.mulVec x) (DPTheory.Paper09.dpMFEncoderMech R v x)
 ```
 
 ### `DPTheory.Paper09.calibratedInfRMSE` (`def`, L11304)
 
 ```lean
 def DPTheory.Paper09.calibratedInfRMSE :
-{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → ℝ≥0 → ℝ
+{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → NNReal → ℝ
 :=
 fun {T m} L v => √↑v * DPTheory.Paper09.normTwoToInf L
 ```
@@ -501,7 +501,7 @@ fun {T m} L v => √↑v * DPTheory.Paper09.normTwoToInf L
 
 ```lean
 def DPTheory.Paper09.calibratedFrobRMSE :
-{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → ℝ≥0 → ℝ
+{T m : ℕ} → Matrix (Fin T) (Fin m) ℝ → NNReal → ℝ
 :=
 fun {T m} L v => √↑v * (1 / √↑T * DPTheory.Paper09.frobNorm L)
 ```
@@ -549,9 +549,9 @@ theorem DPTheory.Paper09.theorem2_block_hankel_inf :
                           ∑ b,
                             DPTheory.Paper09.tailSingularSum (A.submatrix Subtype.val Subtype.val)
                               s;
-                        min 1 σ_priv * (tailSum / √(↑(#I_all) * ↑(#J))) ≤
+                        min 1 σ_priv * (tailSum / √(↑I_all.card * ↑J.card)) ≤
                           σ_priv * DPTheory.Paper09.costInf L R +
-                            1 / √↑(#J) *
+                            1 / √↑J.card *
                               DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val)
 ```
 
@@ -577,9 +577,9 @@ theorem DPTheory.Paper09.theorem2_block_hankel_frob :
                           ∑ b,
                             DPTheory.Paper09.tailSingularSum (A.submatrix Subtype.val Subtype.val)
                               s;
-                        min 1 σ_priv * (tailSum / √(↑T * ↑(#J))) ≤
+                        min 1 σ_priv * (tailSum / √(↑T * ↑J.card)) ≤
                           σ_priv * DPTheory.Paper09.costFrob L R +
-                            √(↑(#I_all) / (↑T * ↑(#J))) *
+                            √(↑I_all.card / (↑T * ↑J.card)) *
                               DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val)
 ```
 
@@ -589,17 +589,17 @@ theorem DPTheory.Paper09.theorem2_block_hankel_frob :
 theorem DPTheory.Paper09.theorem2_block_hankel_moreover :
 ∀ {T : ℕ} (Δ : Matrix (Fin T) (Fin T) ℝ) (I_all J : Finset (Fin T)),
   J.Nonempty →
-    1 / √↑(#J) * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ≤
+    1 / √↑J.card * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ≤
         DPTheory.Paper09.normOneToTwo Δ ∧
-      (#I_all ≤ #J →
-          1 / √↑(#J) * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ≤
+      (I_all.card ≤ J.card →
+          1 / √↑J.card * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ≤
             DPTheory.Paper09.normInfToInf Δ) ∧
-        (#I_all ≤ #J →
+        (I_all.card ≤ J.card →
           ∀ (B_bin : ℝ),
             0 ≤ B_bin →
               (∀ (x : Fin T → ℝ),
-                  (∀ (j : Fin T), x j = 0 ∨ x j = 1) → ∀ (i : Fin T), |(Δ *ᵥ x) i| ≤ B_bin) →
-                1 / √↑(#J) * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ≤
+                  (∀ (j : Fin T), x j = 0 ∨ x j = 1) → ∀ (i : Fin T), |Δ.mulVec x i| ≤ B_bin) →
+                1 / √↑J.card * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ≤
                   2 * B_bin)
 ```
 
@@ -626,13 +626,13 @@ theorem DPTheory.Paper09.theorem2_block_hankel_minStateDim :
                             ∑ b,
                               DPTheory.Paper09.tailSingularSum (A.submatrix Subtype.val Subtype.val)
                                 s;
-                          min 1 σ_priv * (tailSum / √(↑(#I_all) * ↑(#J))) ≤
+                          min 1 σ_priv * (tailSum / √(↑I_all.card * ↑J.card)) ≤
                               σ_priv * DPTheory.Paper09.costInf L R +
-                                1 / √↑(#J) *
+                                1 / √↑J.card *
                                   DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ∧
-                            min 1 σ_priv * (tailSum / √(↑T * ↑(#J))) ≤
+                            min 1 σ_priv * (tailSum / √(↑T * ↑J.card)) ≤
                               σ_priv * DPTheory.Paper09.costFrob L R +
-                                √(↑(#I_all) / (↑T * ↑(#J))) *
+                                √(↑I_all.card / (↑T * ↑J.card)) *
                                   DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val)
 ```
 
@@ -740,7 +740,7 @@ theorem DPTheory.Paper09.theorem3_interleaved_toeplitz_minStateDim :
                     (∀ (x : Fin T → ℝ),
                         (∀ (j : Fin T), x j = 0 ∨ x j = 1) →
                           ∀ (i : Fin T),
-                            |((DPTheory.Paper09.interleavedPrefixSum T r - L * R) *ᵥ x) i| ≤
+                            |(DPTheory.Paper09.interleavedPrefixSum T r - L * R).mulVec x i| ≤
                               B_bin) →
                       have A := DPTheory.Paper09.interleavedPrefixSum T r;
                       have Δ := A - L * R;
@@ -867,7 +867,7 @@ theorem DPTheory.Paper09.theorem5_asymmetric_spectral_envelope :
         (Summable fun n => ‖↑(ℓ n)‖) →
           (∀ (z : ℂ), ‖z‖ ≤ 1 → HasSum (fun n => ↑(ℓ n) * z ^ n) (L z)) →
             ∀ (M : ℝ → ℝ),
-              IntervalIntegrable M ℙ 0 (2 * Real.pi) →
+              IntervalIntegrable M MeasureTheory.volume 0 (2 * Real.pi) →
                 (∀ θ ∈ Set.Icc 0 (2 * Real.pi), 0 ≤ M θ) →
                   ∀ {C₀ κ_lo κ_up : ℝ},
                     0 ≤ C₀ →
@@ -1037,12 +1037,12 @@ have I_all := Finset.univ.biUnion I;
 have tailSum := ∑ b, DPTheory.Paper09.tailSingularSum (A.submatrix Subtype.val Subtype.val) 0;
 DPTheory.Paper09.IsCausal L id id ∧
   DPTheory.Paper09.minStateDim L id id = 0 ∧
-    min 1 1 * (tailSum / √(↑(#I_all) * ↑(#J))) ≤
+    min 1 1 * (tailSum / √(↑I_all.card * ↑J.card)) ≤
         1 * DPTheory.Paper09.costInf L R +
-          1 / √↑(#J) * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ∧
-      min 1 1 * (tailSum / √(4 * ↑(#J))) ≤
+          1 / √↑J.card * DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val) ∧
+      min 1 1 * (tailSum / √(4 * ↑J.card)) ≤
         1 * DPTheory.Paper09.costFrob L R +
-          √(↑(#I_all) / (4 * ↑(#J))) *
+          √(↑I_all.card / (4 * ↑J.card)) *
             DPTheory.Paper09.frobNorm (Δ.submatrix Subtype.val Subtype.val)
 ```
 
@@ -1131,7 +1131,7 @@ theorem DPTheory.Paper09.witness_dpMFReleaseMech_zcdp_mse_and_lower_bounds :
       DPTheory.Paper09.SingleEntryAdj (1 / 2) ∧
     ∫ (y : Fin 4 → ℝ),
           ∑ i,
-            (y i - ((DPTheory.Paper09.prefixSum 4 * 1) *ᵥ x) i) ^
+            (y i - (DPTheory.Paper09.prefixSum 4 * 1).mulVec x i) ^
               2 ∂DPTheory.Paper09.dpMFReleaseMech (DPTheory.Paper09.prefixSum 4) 1 1 x =
         10 ∧
       ((DPTheory.Paper09.harmonicWeight 4 fun x => 1) / √(2 * (1 / 2) * (1 + Real.pi ^ 2)) ≤

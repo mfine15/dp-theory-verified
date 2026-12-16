@@ -262,7 +262,7 @@ fun {U} [DecidableEq U] {T} x y =>
 ```lean
 def DPTheory.Paper08.gaussianVecMech :
 {α : Type u_1} →
-  {ι : Type u_2} → [Fintype ι] → (α → ι → ℝ) → ℝ≥0 → α → MeasureTheory.Measure (ι → ℝ)
+  {ι : Type u_2} → [Fintype ι] → (α → ι → ℝ) → NNReal → α → MeasureTheory.Measure (ι → ℝ)
 :=
 fun {α} {ι} [Fintype ι] q v x =>
   MeasureTheory.Measure.pi fun i => DPTheory.gaussianMech (fun a => q a i) v x
@@ -333,7 +333,8 @@ fun L t => DPTheory.Paper08.dyadicPrefixNodesAux L L ⋯ t
 def DPTheory.Paper08.gaussianBinaryTreeRaw :
 {α : Type u_1} →
   {N : ℕ} →
-    (L : ℕ) → (α → Fin N → ℝ) → ℝ≥0 → α → MeasureTheory.Measure (DPTheory.Paper08.DyadicNode L → ℝ)
+    (L : ℕ) →
+      (α → Fin N → ℝ) → NNReal → α → MeasureTheory.Measure (DPTheory.Paper08.DyadicNode L → ℝ)
 :=
 fun {α} {N} L Δ v x =>
   DPTheory.Paper08.gaussianVecMech (fun a node => DPTheory.Paper08.dyadicNodeSum L (Δ a) node) v x
@@ -563,7 +564,7 @@ fun T => ⌈√↑T / ↑(Nat.clog 2 T + 1)⌉₊
 
 ```lean
 def DPTheory.Paper08.twoPhaseVarLow :
-ℕ → ℝ → ℝ → ℝ≥0
+ℕ → ℝ → ℝ → NNReal
 :=
 fun T ε δ =>
   (8 * (1 + 4 * ↑(DPTheory.Paper08.twoPhaseThreshold T) * ↑(Nat.clog 2 T + 1)) * Real.log (2 / δ) /
@@ -574,7 +575,7 @@ fun T ε δ =>
 
 ```lean
 def DPTheory.Paper08.twoPhaseVarHigh :
-ℝ → ℝ → ℝ≥0
+ℝ → ℝ → NNReal
 :=
 fun ε δ => (8 * 2 * Real.log (2 / δ) / (ε / 2) ^ 2).toNNReal
 ```
@@ -1183,7 +1184,7 @@ def DPTheory.Paper08.coreLightTreeMech :
     {T : ℕ} →
       DPTheory.Paper08.PresenceMode →
         ℕ →
-          ℝ≥0 →
+          NNReal →
             DPTheory.Paper08.TurnstileStream U T →
               DPTheory.Paper08.ActVec U T → MeasureTheory.Measure (Fin T → ℝ)
 :=
@@ -1237,17 +1238,16 @@ def DPTheory.Paper08.coreReducedMech :
           (n' T' : ℕ) →
             (ε₁ : ℝ) →
               0 < ε₁ →
-                ℝ≥0 →
+                NNReal →
                   (DPTheory.Paper08.TurnstileStream (Fin n') T' →
                       MeasureTheory.Measure (Fin T' → ℝ)) →
                     DPTheory.Paper08.TurnstileStream U T → MeasureTheory.Measure (Fin T → ℝ)
 :=
 fun {U} [LinearOrder U] {T} mode m n' T' ε₁ hε₁ vL oracle x =>
-  (fun s =>
-      MeasureTheory.Measure.map (fun p t => p.1 t + p.2 t)
-        ((DPTheory.Paper08.coreLightTreeMech mode (8 * m) vL x s).prod
-          (DPTheory.Paper08.coreHeavyMech (8 * m) n' T' oracle x s))) ∘ₘ
-    (DPTheory.Paper08.lazyATVector x (6 * ↑m) ε₁ hε₁).toMeasure
+  (DPTheory.Paper08.lazyATVector x (6 * ↑m) ε₁ hε₁).toMeasure.bind fun s =>
+    MeasureTheory.Measure.map (fun p t => p.1 t + p.2 t)
+      ((DPTheory.Paper08.coreLightTreeMech mode (8 * m) vL x s).prod
+        (DPTheory.Paper08.coreHeavyMech (8 * m) n' T' oracle x s))
 ```
 
 ### `DPTheory.Paper08.checkpointQuery` (`def`, L8411)
@@ -1293,7 +1293,7 @@ def DPTheory.Paper08.checkpointApproxMech :
   [DecidableEq U] →
     {T : ℕ} →
       DPTheory.Paper08.PresenceMode →
-        ℕ → ℝ≥0 → DPTheory.Paper08.TurnstileStream U T → MeasureTheory.Measure (Fin T → ℝ)
+        ℕ → NNReal → DPTheory.Paper08.TurnstileStream U T → MeasureTheory.Measure (Fin T → ℝ)
 :=
 fun {U} [DecidableEq U] {T} mode B v x =>
   MeasureTheory.Measure.map (DPTheory.Paper08.checkpointHold T B)
@@ -1425,7 +1425,7 @@ theorem DPTheory.Paper08.gaussianVecMech_probApproxDP :
         0 < δ →
           δ < 1 / 2 →
             (∀ (x y : α), Adj x y → ∑ i, (q x i - q y i) ^ 2 ≤ Δ ^ 2) →
-              ∀ {v : ℝ≥0},
+              ∀ {v : NNReal},
                 v ≠ 0 →
                   8 * Δ ^ 2 * Real.log (1 / δ) / ε ^ 2 ≤ ↑v →
                     DPTheory.ProbApproxDP (DPTheory.Paper08.gaussianVecMech q v) Adj ε δ
@@ -1449,7 +1449,7 @@ theorem DPTheory.Paper08.approxDP_bind_good_set :
                   (∀ (x : α), (M₁ x) (Sgood x)ᶜ ≤ ENNReal.ofReal δbad) →
                     (∀ (x y : α),
                         Adj x y → ∀ s ∈ Sgood x, DPTheory.EpsDeltaClose (M₂ x s) (M₂ y s) ε₂ δ₂) →
-                      DPTheory.ApproxDP (fun x => M₂ x ∘ₘ M₁ x) Adj (ε₁ + ε₂)
+                      DPTheory.ApproxDP (fun x => (M₁ x).bind (M₂ x)) Adj (ε₁ + ε₂)
                         (δbad + δ₂ + Real.exp ε₂ * δ₁)
 ```
 
@@ -1574,7 +1574,7 @@ theorem DPTheory.Paper08.coreReducedMech_probApproxDP :
       ε ≤ 1 →
         0 < δ →
           δ < 1 →
-            ∀ {vL : ℝ≥0},
+            ∀ {vL : NNReal},
               vL ≠ 0 →
                 8 * (2 ^ 2 * ↑(8 * m + 3) * ↑(Nat.clog 2 T + 1)) * Real.log (1 / (δ / 4)) /
                       (ε / 3) ^ 2 ≤
@@ -1846,13 +1846,14 @@ have hα := ⋯;
         DPTheory.Paper08.discLapDeconv (1 / 2)
           (1 + z) ∂(DPTheory.discLapPMF (Real.log 2) hα).toMeasure =
       1 ∧
-    Var[DPTheory.Paper08.discLapDeconv (1 / 2); (DPTheory.discLapPMF (Real.log 2) hα).toMeasure] =
+    ProbabilityTheory.variance (DPTheory.Paper08.discLapDeconv (1 / 2))
+          (DPTheory.discLapPMF (Real.log 2) hα).toMeasure =
         3 ∧
       3 / 8 / (1 - 1 / 2) ^ 3 ≤
-          Var[DPTheory.Paper08.discLapDeconv (1 / 2);
-            (DPTheory.discLapPMF (Real.log 2) hα).toMeasure] ∧
-        Var[DPTheory.Paper08.discLapDeconv (1 / 2);
-            (DPTheory.discLapPMF (Real.log 2) hα).toMeasure] ≤
+          ProbabilityTheory.variance (DPTheory.Paper08.discLapDeconv (1 / 2))
+            (DPTheory.discLapPMF (Real.log 2) hα).toMeasure ∧
+        ProbabilityTheory.variance (DPTheory.Paper08.discLapDeconv (1 / 2))
+            (DPTheory.discLapPMF (Real.log 2) hα).toMeasure ≤
           1 / (1 - 1 / 2) ^ 3
 ```
 

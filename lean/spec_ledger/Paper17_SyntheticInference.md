@@ -49,7 +49,7 @@ fun p => Function.invFun DPTheory.Paper17.stdNormalCDF p
 
 ```lean
 def DPTheory.Paper17.nnSq :
-ℝ → ℝ≥0
+ℝ → NNReal
 :=
 fun σ => Nonneg.mk (σ ^ 2) ⋯
 ```
@@ -150,7 +150,7 @@ fun {K m} b Δ =>
 
 ```lean
 def DPTheory.Paper17.gaussianVecMeasure :
-{m : ℕ} → (Fin m → ℝ) → ℝ≥0 → MeasureTheory.Measure (Fin m → ℝ)
+{m : ℕ} → (Fin m → ℝ) → NNReal → MeasureTheory.Measure (Fin m → ℝ)
 :=
 fun {m} μ v => MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (μ j) v
 ```
@@ -514,7 +514,7 @@ fun {α} {K m} hm σ C v =>
 def DPTheory.Paper17.canonicalP :
 MeasureTheory.Measure ℝ
 :=
-ℙ.restrict (Set.Icc 0 1)
+MeasureTheory.volume.restrict (Set.Icc 0 1)
 ```
 
 ### `DPTheory.Paper17.canonicalInv` (`def`, L8297)
@@ -780,7 +780,7 @@ def DPTheory.Paper17.TendstoInProb :
       [PseudoMetricSpace E] → MeasureTheory.Measure Ω → (ℕ → Ω → E) → E → Prop
 :=
 fun {Ω} {E} [MeasurableSpace Ω] [PseudoMetricSpace E] μ X x₀ =>
-  ∀ ε > 0, Filter.Tendsto (fun n => μ {ω | ε < dist (X n ω) x₀}) Filter.atTop (𝓝 0)
+  ∀ ε > 0, Filter.Tendsto (fun n => μ {ω | ε < dist (X n ω) x₀}) Filter.atTop (nhds 0)
 ```
 
 ### `DPTheory.Paper17.radMeasure` (`def`, L11512)
@@ -808,7 +808,8 @@ MeasureTheory.Measure ℝ
 def DPTheory.Paper17.cosinePriorMeasure :
 ℝ → MeasureTheory.Measure ℝ
 :=
-fun a => ℙ.withDensity fun u => ENNReal.ofReal (DPTheory.Paper17.cosinePriorDensity a u)
+fun a =>
+  MeasureTheory.volume.withDensity fun u => ENNReal.ofReal (DPTheory.Paper17.cosinePriorDensity a u)
 ```
 
 ### `DPTheory.Paper17.expectedW1SqRisk` (`def`, L12173)
@@ -819,7 +820,7 @@ def DPTheory.Paper17.expectedW1SqRisk :
   {Ω_M : Type u_1} →
     [inst : MeasurableSpace Ω_M] →
       ((Fin n → Fin d → ℝ) → MeasureTheory.Measure Ω_M) →
-        (Ω_M → MeasureTheory.Measure (Fin d → ℝ)) → (Fin d → ℝ) → ℝ≥0∞
+        (Ω_M → MeasureTheory.Measure (Fin d → ℝ)) → (Fin d → ℝ) → ENNReal
 :=
 fun {n d} {Ω_M} [MeasurableSpace Ω_M] M synthLaw θ =>
   ∫⁻ (D : Fin n → Fin d → ℝ),
@@ -837,7 +838,7 @@ def DPTheory.Paper17.minimaxW1Risk :
   {Ω_M : Type u_1} →
     [inst : MeasurableSpace Ω_M] →
       ((Fin n → Fin d → ℝ) → MeasureTheory.Measure Ω_M) →
-        (Ω_M → MeasureTheory.Measure (Fin d → ℝ)) → ℝ → ℝ≥0∞
+        (Ω_M → MeasureTheory.Measure (Fin d → ℝ)) → ℝ → ENNReal
 :=
 fun {n d} {Ω_M} [MeasurableSpace Ω_M] M synthLaw R_W =>
   ⨆ θ, ⨆ (_ : DPTheory.Paper17.l2Norm θ ≤ R_W), DPTheory.Paper17.expectedW1SqRisk M synthLaw θ
@@ -987,7 +988,8 @@ fun p q =>
 def DPTheory.Paper17.smoothPrior1D :
 ℝ → (ℝ → ℝ) → MeasureTheory.Measure ℝ
 :=
-fun a p => ℙ.withDensity fun t => ENNReal.ofReal (if t ∈ Set.Icc (-a) a then p t else 0)
+fun a p =>
+  MeasureTheory.volume.withDensity fun t => ENNReal.ofReal (if t ∈ Set.Icc (-a) a then p t else 0)
 ```
 
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (24)
@@ -1022,7 +1024,7 @@ theorem DPTheory.Paper17.theorem1_part3_sampleSplit_replace_probFDP :
           (∀ (w : W), DPTheory.ProbFDP (M_inf w) DPTheory.HammingAdj f) →
             have splitSel := fun D i => D (Fin.castAdd n_inf i);
             have splitInf := fun D j => D (Fin.natAdd n_sel j);
-            have M_joint := fun D => (fun w => M_inf w (splitInf D)) ∘ₘ M_sel (splitSel D);
+            have M_joint := fun D => (M_sel (splitSel D)).bind fun w => M_inf w (splitInf D);
             DPTheory.ProbFDP M_joint DPTheory.HammingAdj f
 ```
 
@@ -1040,7 +1042,7 @@ theorem DPTheory.Paper17.theorem1_part3_sampleSplit_addRemove_probFDP :
           (∀ (w : W), DPTheory.ProbFDP (M_inf w) DPTheory.AddRemoveAdj f) →
             have splitSel := fun D => Multiset.filter (fun x => (!inInf x) = true) D;
             have splitInf := fun D => Multiset.filter (fun x => inInf x = true) D;
-            have M_joint := fun D => (fun w => M_inf w (splitInf D)) ∘ₘ M_sel (splitSel D);
+            have M_joint := fun D => (M_sel (splitSel D)).bind fun w => M_inf w (splitInf D);
             DPTheory.ProbFDP M_joint DPTheory.AddRemoveAdj f
 ```
 
@@ -1054,7 +1056,7 @@ theorem DPTheory.Paper17.theorem1_part3_zeroEpsEnsemble_probFDP :
     ∀ (ensembleKernel : Y → MeasureTheory.Measure Z),
       Measurable ensembleKernel →
         ∀ [∀ (y : Y), MeasureTheory.IsProbabilityMeasure (ensembleKernel y)],
-          DPTheory.ProbFDP (fun D => ensembleKernel ∘ₘ M D) Adj f
+          DPTheory.ProbFDP (fun D => (M D).bind ensembleKernel) Adj f
 ```
 
 ### `DPTheory.Paper17.lemma1_fvt_chiSq_contraction` (`theorem`, L5421)
@@ -1420,9 +1422,9 @@ theorem DPTheory.Paper17.theorem1_part1_interleaved_blackwell_probFDP :
                         [∀ (p : Ω_sel × Ω_meas),
                             MeasureTheory.IsProbabilityMeasure (interleavePost p)],
                         have M_joint := fun D =>
-                          (fun ω => MeasureTheory.Measure.map (fun y => (ω, y)) (M_meas D ω)) ∘ₘ
-                            M_sel D;
-                        DPTheory.ProbFDP (fun D => interleavePost ∘ₘ M_joint D) Adj
+                          (M_sel D).bind fun ω =>
+                            MeasureTheory.Measure.map (fun y => (ω, y)) (M_meas D ω);
+                        DPTheory.ProbFDP (fun D => (M_joint D).bind interleavePost) Adj
                           (DPTheory.Paper17.tensorTradeoff f_sel
                             (DPTheory.Paper17.gaussianTradeoff μ))
 ```
@@ -1441,10 +1443,9 @@ theorem DPTheory.Paper17.theorem1_part3_fixedSplit_joint_replace_probFDP :
         DPTheory.ProbFDP M_sel DPTheory.HammingAdj f →
           (∀ (w : W), DPTheory.ProbFDP (M_inf w) DPTheory.HammingAdj f) →
             have M_joint := fun D =>
-              (fun w =>
-                  MeasureTheory.Measure.map (fun y => (w, y))
-                    (M_inf w (DPTheory.Paper17.permSplitInf π D))) ∘ₘ
-                M_sel (DPTheory.Paper17.permSplitSel π D);
+              (M_sel (DPTheory.Paper17.permSplitSel π D)).bind fun w =>
+                MeasureTheory.Measure.map (fun y => (w, y))
+                  (M_inf w (DPTheory.Paper17.permSplitInf π D));
             DPTheory.ProbFDP M_joint DPTheory.HammingAdj f
 ```
 
@@ -1462,12 +1463,10 @@ theorem DPTheory.Paper17.theorem1_part3_randomPermSplit_replace_probFDP :
           (∀ (w : W), DPTheory.ProbFDP (M_inf w) DPTheory.HammingAdj f) →
             have μPerm := DPTheory.Paper17.uniformFintypeMeasure (Equiv.Perm (Fin (n_sel + n_inf)));
             have M_rand := fun D =>
-              (fun π =>
-                  (fun w =>
-                      MeasureTheory.Measure.map (fun y => (w, y))
-                        (M_inf w (DPTheory.Paper17.permSplitInf π D))) ∘ₘ
-                    M_sel (DPTheory.Paper17.permSplitSel π D)) ∘ₘ
-                μPerm;
+              μPerm.bind fun π =>
+                (M_sel (DPTheory.Paper17.permSplitSel π D)).bind fun w =>
+                  MeasureTheory.Measure.map (fun y => (w, y))
+                    (M_inf w (DPTheory.Paper17.permSplitInf π D));
             DPTheory.ProbFDP M_rand DPTheory.HammingAdj f
 ```
 
@@ -1484,8 +1483,8 @@ theorem DPTheory.Paper17.theorem1_part3_bernoulliSplit_addRemove_probFDP :
         DPTheory.ProbFDP M_sel DPTheory.AddRemoveAdj f →
           (∀ (w : W), DPTheory.ProbFDP (M_inf w) DPTheory.AddRemoveAdj f) →
             have runSplit := fun st =>
-              (fun w => MeasureTheory.Measure.map (fun y => (w, y)) (M_inf w st.2)) ∘ₘ M_sel st.1;
-            have M_rand := fun D => runSplit ∘ₘ DPTheory.Paper17.bernoulliSplitMultiset hp D;
+              (M_sel st.1).bind fun w => MeasureTheory.Measure.map (fun y => (w, y)) (M_inf w st.2);
+            have M_rand := fun D => (DPTheory.Paper17.bernoulliSplitMultiset hp D).bind runSplit;
             DPTheory.ProbFDP M_rand DPTheory.AddRemoveAdj f
 ```
 
@@ -1501,7 +1500,7 @@ theorem DPTheory.Paper17.theorem1_part3_fixedPubSizeEnsemble_probFDP :
       (∀ (y : Y), MeasureTheory.IsProbabilityMeasure (sampleTable y)) →
         (Measurable fun y => MeasureTheory.Measure.pi fun x => sampleTable y) →
           DPTheory.ProbFDP
-            (fun D => (fun y => MeasureTheory.Measure.pi fun x => sampleTable y) ∘ₘ M D) Adj f
+            (fun D => (M D).bind fun y => MeasureTheory.Measure.pi fun x => sampleTable y) Adj f
 ```
 
 ### `DPTheory.Paper17.theorem2_part_a_hotelling_F_reduction` (`theorem`, L10838)
@@ -1578,17 +1577,15 @@ theorem DPTheory.Paper17.theorem1_part1_poisson_subsampled_iterated_probFDP :
                 DPTheory.Paper17.l2Norm (φ k x h) ≤ cbar k) →
               (∀ (k : Fin K) (D : Multiset X),
                   Measurable fun h =>
-                    (fun st =>
-                        DPTheory.Paper17.gaussianVecMeasure
-                          (fun r => (Multiset.map (fun x => φ k x h r) st.2).sum / n)
-                          (DPTheory.Paper17.nnSq σ)) ∘ₘ
-                      DPTheory.Paper17.bernoulliSplitMultiset ⋯ D) →
-                have roundStep := fun k D h =>
-                  (fun st =>
+                    (DPTheory.Paper17.bernoulliSplitMultiset ⋯ D).bind fun st =>
                       DPTheory.Paper17.gaussianVecMeasure
                         (fun r => (Multiset.map (fun x => φ k x h r) st.2).sum / n)
-                        (DPTheory.Paper17.nnSq σ)) ∘ₘ
-                    DPTheory.Paper17.bernoulliSplitMultiset ⋯ D;
+                        (DPTheory.Paper17.nnSq σ)) →
+                have roundStep := fun k D h =>
+                  (DPTheory.Paper17.bernoulliSplitMultiset ⋯ D).bind fun st =>
+                    DPTheory.Paper17.gaussianVecMeasure
+                      (fun r => (Multiset.map (fun x => φ k x h r) st.2).sum / n)
+                      (DPTheory.Paper17.nnSq σ);
                 DPTheory.ProbFDP (DPTheory.Paper17.adaptiveTranscript K roundStep)
                   DPTheory.AddRemoveAdj
                   (DPTheory.Paper17.tensorList
@@ -1649,9 +1646,10 @@ theorem DPTheory.Paper17.theorem1_part1_alternating_blackwell_reduction :
                         (∀ (k : Fin K) (h : Fin ↑k → Ω_sel × Ω_meas) (s : Ω_sel),
                             MeasureTheory.IsProbabilityMeasure (Meas k D' h s)) →
                           (∀ (k : Fin K) (h : Fin ↑k → Ω_sel × Ω_meas),
-                              Select k D h = Sim k h ∘ₘ DPTheory.Paper17.canonicalQ (f_sel k)) →
+                              Select k D h =
+                                (DPTheory.Paper17.canonicalQ (f_sel k)).bind (Sim k h)) →
                             (∀ (k : Fin K) (h : Fin ↑k → Ω_sel × Ω_meas),
-                                Select k D' h = Sim k h ∘ₘ DPTheory.Paper17.canonicalP) →
+                                Select k D' h = DPTheory.Paper17.canonicalP.bind (Sim k h)) →
                               (∀ (ω : Fin K → ℝ),
                                   ∀ t ∈ Set.Icc 0 1,
                                     f_meas t ≤
@@ -1769,7 +1767,7 @@ theorem DPTheory.Paper17.lemma1_fvt_chiSq_contraction_of_smooth_family :
                                                               s (Function.update θ j t) (D i)
                                                                 j ∂M D ∂Pn (Function.update θ j t) -
                                                       1)
-                                                  ℙ (-a j) (a j)) →
+                                                  MeasureTheory.volume (-a j) (a j)) →
                                               (∀ (j : Fin d),
                                                   have prior :=
                                                     MeasureTheory.Measure.pi fun k =>
@@ -2233,9 +2231,9 @@ have M_sel := fun D => ProbabilityTheory.gaussianReal (if D 0 = true then 1 else
 have M_inf := fun w D => ProbabilityTheory.gaussianReal (w + if D 0 = true then 1 else 0) 1;
 have splitSel := fun D i => D (Fin.castAdd 1 i);
 have splitInf := fun D j => D (Fin.natAdd 1 j);
-have M_joint := fun D => (fun w => M_inf w (splitInf D)) ∘ₘ M_sel (splitSel D);
+have M_joint := fun D => (M_sel (splitSel D)).bind fun w => M_inf w (splitInf D);
 have ensembleKernel := fun y => DPTheory.Paper17.gaussianVecMeasure (fun x => y) 1;
-DPTheory.ProbFDP (fun D => ensembleKernel ∘ₘ M_joint D) DPTheory.HammingAdj
+DPTheory.ProbFDP (fun D => (M_joint D).bind ensembleKernel) DPTheory.HammingAdj
   (DPTheory.Paper17.gaussianTradeoff 1)
 ```
 
@@ -2271,7 +2269,7 @@ have M := 2 • 1;
 DPTheory.Paper17.lsObjective G C M (C * G) = 1 ∧
   (∀ (A : Matrix (Fin 1) (Fin 1) ℝ), 1 ≤ DPTheory.Paper17.lsObjective G C M A) ∧
     Filter.Tendsto (fun x => √((M - C * G⁻¹ * C.transpose).trace / M.trace)) Filter.atTop
-      (𝓝 √(1 / 2))
+      (nhds √(1 / 2))
 ```
 
 ### `DPTheory.Paper17.witness_lemma1_fvt_chiSq_contraction` (`theorem`, L7551)
@@ -2350,16 +2348,12 @@ have M_inf_a := fun w s =>
   ProbabilityTheory.gaussianReal ((if w = true then 1 else -1) * ↑(Multiset.count true s)) 1;
 have μPerm := DPTheory.Paper17.uniformFintypeMeasure (Equiv.Perm (Fin (1 + 1)));
 have M_rand_r := fun D =>
-  (fun π =>
-      (fun w =>
-          MeasureTheory.Measure.map (fun y => (w, y))
-            (M_inf_r w (DPTheory.Paper17.permSplitInf π D))) ∘ₘ
-        M_sel_r (DPTheory.Paper17.permSplitSel π D)) ∘ₘ
-    μPerm;
+  μPerm.bind fun π =>
+    (M_sel_r (DPTheory.Paper17.permSplitSel π D)).bind fun w =>
+      MeasureTheory.Measure.map (fun y => (w, y)) (M_inf_r w (DPTheory.Paper17.permSplitInf π D));
 have M_rand_a := fun D =>
-  (fun st =>
-      (fun w => MeasureTheory.Measure.map (fun y => (w, y)) (M_inf_a w st.2)) ∘ₘ M_sel_a st.1) ∘ₘ
-    DPTheory.Paper17.bernoulliSplitMultiset ⋯ D;
+  (DPTheory.Paper17.bernoulliSplitMultiset ⋯ D).bind fun st =>
+    (M_sel_a st.1).bind fun w => MeasureTheory.Measure.map (fun y => (w, y)) (M_inf_a w st.2);
 DPTheory.ProbFDP M_rand_r DPTheory.HammingAdj (DPTheory.Paper17.gaussianTradeoff 1) ∧
   DPTheory.ProbFDP M_rand_a DPTheory.AddRemoveAdj (DPTheory.Paper17.gaussianTradeoff 1)
 ```
@@ -2468,13 +2462,13 @@ have P := MeasureTheory.Measure.map (fun z => (z, 0)) (ProbabilityTheory.gaussia
 (∀ (n : ℕ), MeasureTheory.IsProbabilityMeasure (Q n)) ∧
   MeasureTheory.IsProbabilityMeasure P ∧
     Filter.Tendsto (fun n => DPTheory.Paper17.gramMat (Q n) b 0 0) Filter.atTop
-        (𝓝 (DPTheory.Paper17.gramMat P b 0 0)) ∧
+        (nhds (DPTheory.Paper17.gramMat P b 0 0)) ∧
       Filter.Tendsto (fun n => DPTheory.Paper17.crossMat (Q n) ψ b 0 0) Filter.atTop
-          (𝓝 (DPTheory.Paper17.crossMat P ψ b 0 0)) ∧
+          (nhds (DPTheory.Paper17.crossMat P ψ b 0 0)) ∧
         (∀ (n : ℕ), DPTheory.Paper17.scoreMat (Q n) ψ 0 0 = 1) ∧
           DPTheory.Paper17.scoreMat P ψ 0 0 = 1 ∧
             Filter.Tendsto (fun n => ∫ (z : ℝ), |z / (↑n + 1)| ∂ProbabilityTheory.gaussianReal 0 1)
-                Filter.atTop (𝓝 0) ∧
+                Filter.atTop (nhds 0) ∧
               (∀ (n : ℕ), DPTheory.Paper17.rhoUnrep (Q n) ψ b = 0) ∧
                 DPTheory.Paper17.rhoUnrep P ψ b = 1
 ```

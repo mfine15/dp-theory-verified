@@ -149,7 +149,7 @@ fun {X} C S => ∀ (f : ↥S → Bool), ∃ c ∈ C, ∀ (x : ↥S), c ↑x = f 
 def DPTheory.Paper05.empErrCount :
 {X : Type u_1} → {n : ℕ} → (Fin n → X × Bool) → (X → Bool) → ℕ
 :=
-fun {X} {n} S h => #{i | h (S i).1 ≠ (S i).2}
+fun {X} {n} S h => {i | h (S i).1 ≠ (S i).2}.card
 ```
 
 ### `DPTheory.Paper05.empErr` (`def`, L2319)
@@ -256,7 +256,7 @@ theorem DPTheory.Paper05.dual_vc_packing_bound :
               (∀ (m : ℕ), DPTheory.Paper05.DualShatters C m → m ≤ dstar) →
                 ∀ (F : Finset X),
                   (∀ x₁ ∈ F, ∀ x₂ ∈ F, x₁ ≠ x₂ → ∃ c ∈ C, c x₁ ≠ c x₂) →
-                    Real.log ↑(#F) ≤
+                    Real.log ↑F.card ≤
                       ↑dstar *
                         (Real.log (1 / δ) + Real.log (2 * Real.log (1 / δ) + 4 * Real.log 2 + 2) +
                             Real.log 2 +
@@ -275,9 +275,9 @@ theorem DPTheory.Paper05.dual_vc_packing_bound_class :
           ∀ {d dstar : ℕ},
             1 ≤ d →
               1 ≤ dstar →
-                (∀ (S : Finset X), DPTheory.Paper05.PrimalShatters (↑C) S → #S ≤ d) →
+                (∀ (S : Finset X), DPTheory.Paper05.PrimalShatters (↑C) S → S.card ≤ d) →
                   (∀ (m : ℕ), DPTheory.Paper05.DualShatters (↑C) m → m ≤ dstar) →
-                    Real.log ↑(#C) ≤
+                    Real.log ↑C.card ≤
                       ↑d * ↑dstar *
                         (Real.log (1 / δ) + Real.log (2 * Real.log (1 / δ) + 4 * Real.log 2 + 2) +
                             Real.log 2 +
@@ -289,7 +289,7 @@ theorem DPTheory.Paper05.dual_vc_packing_bound_class :
 ```lean
 theorem DPTheory.Paper05.universal_double_log_floor_cover :
 ∀ {X : Type u_1} [DecidableEq X] (C : Finset (X → Bool)),
-  3 ≤ #C →
+  3 ≤ C.card →
     ∀ {α δ : ℝ} {μ : MeasureTheory.Measure ↑↑C},
       DPTheory.Paper05.IsFracCover (↑C) (↑C) α δ μ →
         0 < α →
@@ -297,7 +297,7 @@ theorem DPTheory.Paper05.universal_double_log_floor_cover :
             0 < δ →
               δ ≤ 1 →
                 have k' := Real.log (1 / δ);
-                have L := Real.log (Real.log ↑(#C));
+                have L := Real.log (Real.log ↑C.card);
                 have C_α :=
                   Real.log (1 / ((1 - 2 * α) ^ 2 * (Real.log 2 - DPTheory.Paper05.binEntNat α)));
                 L -
@@ -313,7 +313,7 @@ theorem DPTheory.Paper05.universal_double_log_floor_cover :
 ```lean
 theorem DPTheory.Paper05.universal_double_log_floor_cover_lt_quarter :
 ∀ {X : Type u_1} [DecidableEq X] (C : Finset (X → Bool)),
-  3 ≤ #C →
+  3 ≤ C.card →
     ∀ {α δ : ℝ} {μ : MeasureTheory.Measure ↑↑C},
       DPTheory.Paper05.IsFracCover (↑C) (↑C) α δ μ →
         0 < α →
@@ -321,7 +321,7 @@ theorem DPTheory.Paper05.universal_double_log_floor_cover_lt_quarter :
             0 < δ →
               δ ≤ 1 →
                 have k' := Real.log (1 / δ);
-                have L := Real.log (Real.log ↑(#C));
+                have L := Real.log (Real.log ↑C.card);
                 have C_α := Real.log (1 / (Real.log 2 - DPTheory.Paper05.binEntNat α));
                 L -
                       2 *
@@ -337,7 +337,7 @@ theorem DPTheory.Paper05.universal_double_log_floor_cover_lt_quarter :
 theorem DPTheory.Paper05.universal_double_log_floor_pureDP :
 ∀ {X : Type u_1} [inst : DecidableEq X] [inst_1 : MeasurableSpace X] [Nonempty X]
   (C : Finset (X → Bool)),
-  3 ≤ #C →
+  3 ≤ C.card →
     ∀ {n : ℕ} {ε α β : ℝ} {A : (Fin n → X × Bool) → MeasureTheory.Measure ↑↑C},
       DPTheory.Paper05.IsProperPureDPPACLearner (↑C) n ε α β A →
         0 ≤ ε →
@@ -345,7 +345,7 @@ theorem DPTheory.Paper05.universal_double_log_floor_pureDP :
             α < 1 / 2 →
               0 ≤ β →
                 β < 1 →
-                  have L := Real.log (Real.log ↑(#C));
+                  have L := Real.log (Real.log ↑C.card);
                   have C_α :=
                     Real.log (1 / ((1 - 2 * α) ^ 2 * (Real.log 2 - DPTheory.Paper05.binEntNat α)));
                   L -
@@ -432,7 +432,7 @@ theorem DPTheory.Paper05.finite_admits_proper_pureDP :
       0 < ε →
         0 < α →
           0 < β →
-            have n := ⌈Real.log (↑(#C) / β) / (α * (1 - Real.exp (-(ε / 2))))⌉₊;
+            have n := ⌈Real.log (↑C.card / β) / (α * (1 - Real.exp (-(ε / 2))))⌉₊;
             ∃ A, DPTheory.Paper05.IsProperPureDPPACLearner (↑C) n ε α β A
 ```
 
@@ -569,8 +569,8 @@ theorem DPTheory.Paper05.point_nat_separation :
 ```lean
 theorem DPTheory.Paper05.witness_universal_double_log_floor_pureDP_concrete :
 have C := Finset.univ;
-have n := ⌈Real.log (↑(#C) / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))⌉₊;
-#C = 4 ∧
+have n := ⌈Real.log (↑C.card / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))⌉₊;
+C.card = 4 ∧
   ∃ A,
     DPTheory.Paper05.IsProperPureDPPACLearner (↑C) n 1 (1 / 4) (1 / 4) A ∧
       have L := Real.log (Real.log 4);
@@ -585,7 +585,7 @@ have n := ⌈Real.log (↑(#C) / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))�
 ```lean
 theorem DPTheory.Paper05.witness_point4_proper_upper_and_lower :
 have Cfin := Finset.image DPTheory.Paper05.pointConcept Finset.univ;
-have n := ⌈Real.log (↑(#Cfin) / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))⌉₊;
+have n := ⌈Real.log (↑Cfin.card / (1 / 4)) / (1 / 4 * (1 - Real.exp (-(1 / 2))))⌉₊;
 ∃ A,
   DPTheory.Paper05.IsProperPureDPPACLearner (DPTheory.Paper05.POINT (Fin 4)) n 1 (1 / 4) (1 / 4) A ∧
     4 * (1 - 1 / 4) ≤ Real.exp (↑n * 1) ∧ Real.log 4 - Real.log (1 / (1 - 1 / 4)) ≤ ↑n * 1

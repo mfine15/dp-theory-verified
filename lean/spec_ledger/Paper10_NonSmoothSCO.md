@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/Paper10_NonSmoothSCO.lean` |
 | Module | `DPTheory.Papers.Paper10_NonSmoothSCO` |
-| SHA-256 | `42348a7f1258ff7fd51415883961ff09fc6db6805b8cdf4f7ffb1d8a278b0102` |
-| Line Count | 7,007 |
-| Total Local Kernel Declarations | 592 |
-| User-Visible Declarations | 187 (180 public, 7 private) |
+| SHA-256 | `0a44261df8d32155e4da1c0b5ec282749185bc269a00a03f557c740d20a5dab8` |
+| Line Count | 6,997 |
+| Total Local Kernel Declarations | 593 |
+| User-Visible Declarations | 188 (180 public, 8 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -42,11 +42,11 @@ fun q =>
 
 ```lean
 def DPTheory.Paper10.poissonSubsampledGaussianStep :
-(n : ℕ) → ℝ → ℝ≥0 → (Fin n → Bool) → MeasureTheory.Measure ℝ
+(n : ℕ) → ℝ → NNReal → (Fin n → Bool) → MeasureTheory.Measure ℝ
 :=
 fun n q v S =>
-  (fun mask => ProbabilityTheory.gaussianReal (∑ i, if (mask i && S i) = true then 1 else 0) v) ∘ₘ
-    MeasureTheory.Measure.pi fun x => DPTheory.Paper10.bernoulliBool q
+  (MeasureTheory.Measure.pi fun x => DPTheory.Paper10.bernoulliBool q).bind fun mask =>
+    ProbabilityTheory.gaussianReal (∑ i, if (mask i && S i) = true then 1 else 0) v
 ```
 
 ### `DPTheory.Paper10.poissonSubsampledGaussianMech` (`def`, L1630)
@@ -161,7 +161,7 @@ fun {Z} a b η g x₀ {m} S =>
 def DPTheory.Paper10.projGaussianKernel :
 ℝ →
   ℝ →
-    ℝ≥0 →
+    NNReal →
       {γ : Type u_1} →
         [inst : MeasurableSpace γ] → (q : γ → ℝ) → Measurable q → ProbabilityTheory.Kernel γ ℝ
 :=
@@ -248,7 +248,7 @@ fun {Z} {n} hn k a b η L ε δ x₀ g hg S =>
   DPTheory.adaptivePi κ k S
 ```
 
-### `DPTheory.Paper10.Vec2` (`abbrev`, L3454)
+### `DPTheory.Paper10.Vec2` (`abbrev`, L3444)
 
 ```lean
 abbrev DPTheory.Paper10.Vec2 :
@@ -257,7 +257,7 @@ Type
 EuclideanSpace ℝ (Fin 2)
 ```
 
-### `DPTheory.Paper10.mkVec2` (`def`, L3457)
+### `DPTheory.Paper10.mkVec2` (`def`, L3447)
 
 ```lean
 def DPTheory.Paper10.mkVec2 :
@@ -266,7 +266,7 @@ def DPTheory.Paper10.mkVec2 :
 fun x y => (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
 ```
 
-### `DPTheory.Paper10.e1` (`def`, L3467)
+### `DPTheory.Paper10.e1` (`def`, L3457)
 
 ```lean
 def DPTheory.Paper10.e1 :
@@ -275,7 +275,7 @@ DPTheory.Paper10.Vec2
 DPTheory.Paper10.mkVec2 1 0
 ```
 
-### `DPTheory.Paper10.projBall2` (`def`, L3492)
+### `DPTheory.Paper10.projBall2` (`def`, L3482)
 
 ```lean
 def DPTheory.Paper10.projBall2 :
@@ -284,7 +284,7 @@ def DPTheory.Paper10.projBall2 :
 fun r w => if ‖w‖ ≤ r then w else (r / ‖w‖) • w
 ```
 
-### `DPTheory.Paper10.linLossNeg` (`def`, L3499)
+### `DPTheory.Paper10.linLossNeg` (`def`, L3489)
 
 ```lean
 def DPTheory.Paper10.linLossNeg :
@@ -293,7 +293,7 @@ def DPTheory.Paper10.linLossNeg :
 fun L w => -L * w.ofLp 0
 ```
 
-### `DPTheory.Paper10.linLossPos` (`def`, L3502)
+### `DPTheory.Paper10.linLossPos` (`def`, L3492)
 
 ```lean
 def DPTheory.Paper10.linLossPos :
@@ -302,7 +302,7 @@ def DPTheory.Paper10.linLossPos :
 fun L w => L * w.ofLp 0
 ```
 
-### `DPTheory.Paper10.hingeLoss` (`def`, L3505)
+### `DPTheory.Paper10.hingeLoss` (`def`, L3495)
 
 ```lean
 def DPTheory.Paper10.hingeLoss :
@@ -311,7 +311,7 @@ def DPTheory.Paper10.hingeLoss :
 fun L u w => L * |inner ℝ u w|
 ```
 
-### `DPTheory.Paper10.orthDir` (`def`, L3607)
+### `DPTheory.Paper10.orthDir` (`def`, L3597)
 
 ```lean
 def DPTheory.Paper10.orthDir :
@@ -322,7 +322,7 @@ fun v =>
   else DPTheory.Paper10.mkVec2 (v.ofLp 1 / ‖v‖) (-v.ofLp 0 / ‖v‖)
 ```
 
-### `DPTheory.Paper10.hingeDir` (`def`, L3629)
+### `DPTheory.Paper10.hingeDir` (`def`, L3619)
 
 ```lean
 def DPTheory.Paper10.hingeDir :
@@ -331,7 +331,7 @@ def DPTheory.Paper10.hingeDir :
 fun τ v => (1 / √(1 + τ ^ 2)) • (DPTheory.Paper10.orthDir v + (τ / ‖v‖) • v)
 ```
 
-### `DPTheory.Paper10.zigzagPair` (`def`, L3653)
+### `DPTheory.Paper10.zigzagPair` (`def`, L3643)
 
 ```lean
 def DPTheory.Paper10.zigzagPair :
@@ -340,7 +340,7 @@ def DPTheory.Paper10.zigzagPair :
 fun L η τ x => Nat.brecOn x (DPTheory.Paper10.zigzagPair._f L η τ)
 ```
 
-### `DPTheory.Paper10.zigzagDiff` (`def`, L3665)
+### `DPTheory.Paper10.zigzagDiff` (`def`, L3655)
 
 ```lean
 def DPTheory.Paper10.zigzagDiff :
@@ -349,7 +349,7 @@ def DPTheory.Paper10.zigzagDiff :
 fun L η τ t => (DPTheory.Paper10.zigzagPair L η τ t).1 - (DPTheory.Paper10.zigzagPair L η τ t).2
 ```
 
-### `DPTheory.Paper10.zigzagDir` (`def`, L3669)
+### `DPTheory.Paper10.zigzagDir` (`def`, L3659)
 
 ```lean
 def DPTheory.Paper10.zigzagDir :
@@ -358,7 +358,7 @@ def DPTheory.Paper10.zigzagDir :
 fun L η τ t => DPTheory.Paper10.hingeDir τ (DPTheory.Paper10.zigzagDiff L η τ t)
 ```
 
-### `DPTheory.Paper10.sgd2dIter` (`def`, L4433)
+### `DPTheory.Paper10.sgd2dIter` (`def`, L4423)
 
 ```lean
 def DPTheory.Paper10.sgd2dIter :
@@ -371,7 +371,7 @@ def DPTheory.Paper10.sgd2dIter :
 fun {Z} r η g x₀ {T} S x => Nat.brecOn x (DPTheory.Paper10.sgd2dIter._f r η g x₀ S)
 ```
 
-### `DPTheory.Paper10.sgd2dAvg` (`def`, L4443)
+### `DPTheory.Paper10.sgd2dAvg` (`def`, L4433)
 
 ```lean
 def DPTheory.Paper10.sgd2dAvg :
@@ -385,7 +385,7 @@ fun {Z} r η g x₀ {T} S =>
   if T = 0 then x₀ else (1 / ↑T) • ∑ t, DPTheory.Paper10.sgd2dIter r η g x₀ S (↑t + 1)
 ```
 
-### `DPTheory.Paper10.huberReg` (`def`, L6022)
+### `DPTheory.Paper10.huberReg` (`def`, L6012)
 
 ```lean
 def DPTheory.Paper10.huberReg :
@@ -395,7 +395,7 @@ fun {E} [NormedAddCommGroup E] lam R₁ x₀ w =>
   if ‖w - x₀‖ ≤ R₁ then lam / 2 * ‖w - x₀‖ ^ 2 else lam * R₁ * ‖w - x₀‖ - lam / 2 * R₁ ^ 2
 ```
 
-### `DPTheory.Paper10.restartRadius` (`def`, L6129)
+### `DPTheory.Paper10.restartRadius` (`def`, L6119)
 
 ```lean
 def DPTheory.Paper10.restartRadius :
@@ -438,7 +438,7 @@ theorem DPTheory.Paper10.gaussianMech_approxDP :
         0 < δ →
           δ < 1 / 2 →
             (∀ (x y : α), Adj x y → |q x - q y| ≤ Δ) →
-              ∀ {v : ℝ≥0},
+              ∀ {v : NNReal},
                 v ≠ 0 →
                   (2 * Δ * √(Real.log (2 / δ)) / ε) ^ 2 ≤ ↑v →
                     DPTheory.ApproxDP (DPTheory.gaussianMech q v) Adj ε δ
@@ -458,14 +458,15 @@ theorem DPTheory.Paper10.lemma1_part1_calibration :
               0 < δ →
                 δ < 1 / 2 →
                   have δ₀ := δ / (6 * max 1 (↑T * q));
-                  have ε₀ := min 1 (3 * ε / (8 * (rexp 1 - 1) * q * √(2 * ↑T * Real.log (2 / δ))));
-                  have εtilde := 2 * (rexp 1 - 1) * q * ε₀;
+                  have ε₀ :=
+                    min 1 (3 * ε / (8 * (Real.exp 1 - 1) * q * √(2 * ↑T * Real.log (2 / δ))));
+                  have εtilde := 2 * (Real.exp 1 - 1) * q * ε₀;
                   have δtilde := 3 * q * δ₀;
                   δ₀ < 1 / 12 ∧
                     0 < ε₀ ∧
                       ε₀ ≤ 1 ∧
                         ↑T * δtilde + δ / 2 ≤ δ ∧
-                          ↑T * εtilde * ((rexp εtilde - 1) / (rexp εtilde + 1)) +
+                          ↑T * εtilde * ((Real.exp εtilde - 1) / (Real.exp εtilde + 1)) +
                                 εtilde * √(2 * ↑T * Real.log (2 / δ)) <
                               ε ∧
                             √(2 * Real.log (1.25 / δ₀)) / (2 * ε₀) ≤
@@ -598,7 +599,7 @@ theorem DPTheory.Paper10.adaptive_disjoint_slices_approxDP :
               DPTheory.ProbApproxDP (DPTheory.adaptivePi κ k) DPTheory.HammingAdj ε δ
 ```
 
-### `DPTheory.Paper10.phasedSGD1d_adaptive_privacy` (`theorem`, L2884)
+### `DPTheory.Paper10.phasedSGD1d_adaptive_privacy` (`theorem`, L2896)
 
 ```lean
 theorem DPTheory.Paper10.phasedSGD1d_adaptive_privacy :
@@ -628,7 +629,7 @@ theorem DPTheory.Paper10.phasedSGD1d_adaptive_privacy :
                           ∑ j, n / 2 ^ (↑j + 1) < n
 ```
 
-### `DPTheory.Paper10.phasedSGD1d_optimized_risk_and_queries` (`theorem`, L3342)
+### `DPTheory.Paper10.phasedSGD1d_optimized_risk_and_queries` (`theorem`, L3332)
 
 ```lean
 theorem DPTheory.Paper10.phasedSGD1d_optimized_risk_and_queries :
@@ -660,7 +661,7 @@ theorem DPTheory.Paper10.phasedSGD1d_optimized_risk_and_queries :
                               ∑ i ∈ Finset.range k, n_nat / 2 ^ (i + 1) < n_nat
 ```
 
-### `DPTheory.Paper10.d2_zigzag_stability_barrier` (`theorem`, L4220)
+### `DPTheory.Paper10.d2_zigzag_stability_barrier` (`theorem`, L4210)
 
 ```lean
 theorem DPTheory.Paper10.d2_zigzag_stability_barrier :
@@ -717,7 +718,7 @@ theorem DPTheory.Paper10.d2_zigzag_stability_barrier :
                                         (1 + 2 / 3 * ↑(T - 1) * √↑(T - 1))
 ```
 
-### `DPTheory.Paper10.d2_zigzag_generic_solver_barrier` (`theorem`, L4517)
+### `DPTheory.Paper10.d2_zigzag_generic_solver_barrier` (`theorem`, L4507)
 
 ```lean
 theorem DPTheory.Paper10.d2_zigzag_generic_solver_barrier :
@@ -780,7 +781,7 @@ theorem DPTheory.Paper10.d2_zigzag_generic_solver_barrier :
                                 DPTheory.Paper10.sgd2dAvg (R / 2) η g 0 S'‖
 ```
 
-### `DPTheory.Paper10.iterative_localization_telescope` (`theorem`, L4962)
+### `DPTheory.Paper10.iterative_localization_telescope` (`theorem`, L4952)
 
 ```lean
 theorem DPTheory.Paper10.iterative_localization_telescope :
@@ -816,7 +817,7 @@ theorem DPTheory.Paper10.iterative_localization_telescope :
                                 Fw (kstar - 1) - Fstar ≤ 153 * R * L * α₀
 ```
 
-### `DPTheory.Paper10.remark1_dp_ac_sa_full_comparison` (`theorem`, L5450)
+### `DPTheory.Paper10.remark1_dp_ac_sa_full_comparison` (`theorem`, L5440)
 
 ```lean
 theorem DPTheory.Paper10.remark1_dp_ac_sa_full_comparison :
@@ -845,7 +846,7 @@ theorem DPTheory.Paper10.remark1_dp_ac_sa_full_comparison :
                             (ε * n ^ (3 / 2) / d ^ (1 / 8)))
 ```
 
-### `DPTheory.Paper10.multilevel_estimator_bounds` (`theorem`, L5765)
+### `DPTheory.Paper10.multilevel_estimator_bounds` (`theorem`, L5755)
 
 ```lean
 theorem DPTheory.Paper10.multilevel_estimator_bounds :
@@ -870,7 +871,7 @@ theorem DPTheory.Paper10.multilevel_estimator_bounds :
                             16 * V₀
 ```
 
-### `DPTheory.Paper10.boosted_restart_schedule_and_risk` (`theorem`, L6301)
+### `DPTheory.Paper10.boosted_restart_schedule_and_risk` (`theorem`, L6291)
 
 ```lean
 theorem DPTheory.Paper10.boosted_restart_schedule_and_risk :
@@ -889,7 +890,7 @@ theorem DPTheory.Paper10.boosted_restart_schedule_and_risk :
                         0 ≤ E_good →
                           0 ≤ E_total →
                             8 * Real.log (4 * ↑k_sc * n) ≤ ↑m_sc →
-                              p_fail ≤ ↑(k_sc - 1) * rexp (-(↑m_sc / 8)) →
+                              p_fail ≤ ↑(k_sc - 1) * Real.exp (-(↑m_sc / 8)) →
                                 E_good ≤
                                     6 * L * DPTheory.Paper10.restartRadius L lam κ R₁ (k_sc - 1) /
                                       κ →
@@ -900,7 +901,7 @@ theorem DPTheory.Paper10.boosted_restart_schedule_and_risk :
                                         E_total < 5185 * L ^ 2 / (lam * κ ^ 2)
 ```
 
-### `DPTheory.Paper10.cor_small_eps_universal_linear` (`theorem`, L6347)
+### `DPTheory.Paper10.cor_small_eps_universal_linear` (`theorem`, L6337)
 
 ```lean
 theorem DPTheory.Paper10.cor_small_eps_universal_linear :
@@ -912,7 +913,7 @@ theorem DPTheory.Paper10.cor_small_eps_universal_linear :
           min n (ε ^ 2 * n ^ 2 / d) + min ((n * d) ^ (2 / 3)) ((ε * n) ^ (4 / 3)) ≤ 2 * n
 ```
 
-### `DPTheory.Paper10.cor_narrowed_open_window` (`theorem`, L6368)
+### `DPTheory.Paper10.cor_narrowed_open_window` (`theorem`, L6358)
 
 ```lean
 theorem DPTheory.Paper10.cor_narrowed_open_window :
@@ -928,7 +929,7 @@ theorem DPTheory.Paper10.cor_narrowed_open_window :
 
 ## 3. Compiled Non-Vacuity Witnesses (9)
 
-### `DPTheory.Paper10.witness_d2_zigzag_stability_barrier` (`theorem`, L6453)
+### `DPTheory.Paper10.witness_d2_zigzag_stability_barrier` (`theorem`, L6443)
 
 ```lean
 theorem DPTheory.Paper10.witness_d2_zigzag_stability_barrier :
@@ -949,7 +950,7 @@ ConvexOn ℝ Set.univ (DPTheory.Paper10.linLossNeg 1) ∧
             5 / 4 ≤ ‖(1 / 4) • ∑ t ∈ Finset.Icc 1 4, DPTheory.Paper10.zigzagDiff 1 1 τ t‖
 ```
 
-### `DPTheory.Paper10.witness_d2_generic_solver_and_asymptotic` (`theorem`, L6483)
+### `DPTheory.Paper10.witness_d2_generic_solver_and_asymptotic` (`theorem`, L6473)
 
 ```lean
 theorem DPTheory.Paper10.witness_d2_generic_solver_and_asymptotic :
@@ -980,7 +981,7 @@ DPTheory.HammingAdj S4 S4' ∧
       8 / 3 ≤ ‖(1 / 16) • ∑ t ∈ Finset.Icc 1 16, DPTheory.Paper10.zigzagDiff 1 1 τ16 t‖
 ```
 
-### `DPTheory.Paper10.witness_noise_floor_violates_approxDP` (`theorem`, L6527)
+### `DPTheory.Paper10.witness_noise_floor_violates_approxDP` (`theorem`, L6517)
 
 ```lean
 theorem DPTheory.Paper10.witness_noise_floor_violates_approxDP :
@@ -994,7 +995,7 @@ theorem DPTheory.Paper10.witness_noise_floor_violates_approxDP :
       DPTheory.HammingAdj 1 (48 / 100)
 ```
 
-### `DPTheory.Paper10.witness_phasedSGD1d_privacy_and_queries` (`theorem`, L6559)
+### `DPTheory.Paper10.witness_phasedSGD1d_privacy_and_queries` (`theorem`, L6549)
 
 ```lean
 theorem DPTheory.Paper10.witness_phasedSGD1d_privacy_and_queries :
@@ -1016,16 +1017,17 @@ have M_proj := fun S => MeasureTheory.Measure.map (DPTheory.Paper10.projIcc 0 1)
         ∑ j, 8 / 2 ^ (↑j + 1) < 8
 ```
 
-### `DPTheory.Paper10.witness_lemma1_accounting_calibrations` (`theorem`, L6600)
+### `DPTheory.Paper10.witness_lemma1_accounting_calibrations` (`theorem`, L6590)
 
 ```lean
 theorem DPTheory.Paper10.witness_lemma1_accounting_calibrations :
 (have δ₀ := 1 / 100 / (6 * max 1 (4 * (1 / 10)));
-  have ε₀ := min 1 (3 * 1 / (8 * (rexp 1 - 1) * (1 / 10) * √(2 * 4 * Real.log (2 / (1 / 100)))));
-  have εtilde := 2 * (rexp 1 - 1) * (1 / 10) * ε₀;
+  have ε₀ :=
+    min 1 (3 * 1 / (8 * (Real.exp 1 - 1) * (1 / 10) * √(2 * 4 * Real.log (2 / (1 / 100)))));
+  have εtilde := 2 * (Real.exp 1 - 1) * (1 / 10) * ε₀;
   have δtilde := 3 * (1 / 10) * δ₀;
   4 * δtilde + 1 / 100 / 2 ≤ 1 / 100 ∧
-    4 * εtilde * ((rexp εtilde - 1) / (rexp εtilde + 1)) +
+    4 * εtilde * ((Real.exp εtilde - 1) / (Real.exp εtilde + 1)) +
         εtilde * √(2 * 4 * Real.log (2 / (1 / 100))) <
       1) ∧
   have α := ⌈1 + 2 * Real.log (1 / (1 / 100)) / 1⌉₊;
@@ -1035,19 +1037,19 @@ theorem DPTheory.Paper10.witness_lemma1_accounting_calibrations :
   3 ≤ α ∧ 4 * (18 * ↑α * (1 / 10) ^ 2 / σ_rel ^ 2) + Real.log (1 / (1 / 100)) / (↑α - 1) ≤ 1
 ```
 
-### `DPTheory.Paper10.witness_boosted_restart_and_pigeonhole` (`theorem`, L6630)
+### `DPTheory.Paper10.witness_boosted_restart_and_pigeonhole` (`theorem`, L6620)
 
 ```lean
 theorem DPTheory.Paper10.witness_boosted_restart_and_pigeonhole :
 (∃ jstar, 3 < 2 * {j' | ‖![0, 1, 100] jstar - ![0, 1, 100] j'‖ ≤ 2 * 1}.card) ∧
   have R_fin := DPTheory.Paper10.restartRadius 1 1 1024 1 4;
-  have p_f := 4 * rexp (-(200 / 8));
+  have p_f := 4 * Real.exp (-(200 / 8));
   R_fin < 864 * 1 / (1 * 1024) ∧
     p_f < 1 / (4 * 1024 ^ 2) ∧
       6 * 1 * R_fin / 1024 + p_f * (5 * 1 ^ 2 / (2 * 1)) < 5185 * 1 ^ 2 / (1 * 1024 ^ 2)
 ```
 
-### `DPTheory.Paper10.witness_corollary1_universal_linear` (`theorem`, L6687)
+### `DPTheory.Paper10.witness_corollary1_universal_linear` (`theorem`, L6677)
 
 ```lean
 theorem DPTheory.Paper10.witness_corollary1_universal_linear :
@@ -1057,7 +1059,7 @@ min 16 ((1 / 2) ^ 2 * 16 ^ 2 / 10000) + min ((16 * 10000) ^ (2 / 3)) ((1 / 2 * 1
     32
 ```
 
-### `DPTheory.Paper10.witness_iterative_localization_telescope` (`theorem`, L6709)
+### `DPTheory.Paper10.witness_iterative_localization_telescope` (`theorem`, L6699)
 
 ```lean
 theorem DPTheory.Paper10.witness_iterative_localization_telescope :
@@ -1066,7 +1068,7 @@ have Fw := fun i => (↑i + 2) / 100;
 0 < Fw (3 - 1) - 0 ∧ Fw (3 - 1) - 0 ≤ 153 * 1 * 1 * (1 / √(n_i 0) + 1 / n_i 0)
 ```
 
-### `DPTheory.Paper10.witness_multilevel_and_1d_optimized_risk` (`theorem`, L6795)
+### `DPTheory.Paper10.witness_multilevel_and_1d_optimized_risk` (`theorem`, L6785)
 
 ```lean
 theorem DPTheory.Paper10.witness_multilevel_and_1d_optimized_risk :
@@ -1131,7 +1133,7 @@ have signG := fun x x_1 => if x_1 < 0 then -1 else 1;
       0 ^ 2 / (2 * 1 * 1) + 1 * 1 ^ 2 / 2
 ```
 
-### `DPTheory.Paper10.negcontrol_d2_violates_1d_stability_bound` (`theorem`, L6837)
+### `DPTheory.Paper10.negcontrol_d2_violates_1d_stability_bound` (`theorem`, L6827)
 
 ```lean
 theorem DPTheory.Paper10.negcontrol_d2_violates_1d_stability_bound :
@@ -1140,7 +1142,7 @@ have v₂ := DPTheory.Paper10.zigzagDiff 1 1 (1 / 100) 2;
 ‖v₁‖ = 2 * 1 * 1 ∧ max ‖v₁‖ (2 * 1 * 1) < ‖v₂‖
 ```
 
-### `DPTheory.Paper10.negcontrol_sgd1d_no_noise_not_approxDP` (`theorem`, L6874)
+### `DPTheory.Paper10.negcontrol_sgd1d_no_noise_not_approxDP` (`theorem`, L6864)
 
 ```lean
 theorem DPTheory.Paper10.negcontrol_sgd1d_no_noise_not_approxDP :
@@ -1151,7 +1153,7 @@ theorem DPTheory.Paper10.negcontrol_sgd1d_no_noise_not_approxDP :
     ¬DPTheory.ApproxDP M DPTheory.HammingAdj ε δ
 ```
 
-### `DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap` (`theorem`, L6901)
+### `DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap` (`theorem`, L6891)
 
 ```lean
 theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
@@ -1212,66 +1214,66 @@ theorem DPTheory.Paper10.negcontrol_unboosted_restart_penalty_gap :
 | L2839 | `theorem` | `DPTheory.Paper10.prevIterate_mem` |
 | L2844 | `theorem` | `DPTheory.Paper10.measurable_prevIterate` |
 | L2863 | `theorem` | `DPTheory.Paper10.instIsMarkovKernelPhasedSGD1dPhaseKernel` |
-| L2984 | `theorem` | `DPTheory.Paper10.online_subgrad_regret_1d` |
-| L3058 | `theorem` | `DPTheory.Paper10.sgd1dPreAvg_excess_loss_1d` |
-| L3098 | `theorem` | `DPTheory.Paper10.online_subgrad_regret_1d_postupdate` |
-| L3154 | `theorem` | `DPTheory.Paper10.phasedSGD1d_query_count_lt_n` |
-| L3189 | `theorem` | `DPTheory.Paper10.phasedSGD1d_telescoping_risk` |
-| L3461 | `theorem` | `DPTheory.Paper10.mkVec2_zero` |
-| L3464 | `theorem` | `DPTheory.Paper10.mkVec2_one` |
-| L3470 | `theorem` | `DPTheory.Paper10.norm_sq_vec2` |
-| L3474 | `theorem` | `DPTheory.Paper10.inner_vec2` |
-| L3478 | `theorem` | `DPTheory.Paper10.vec2_ext` |
-| L3484 | `theorem` | `DPTheory.Paper10.norm_e1` |
-| L3488 | `theorem` | `DPTheory.Paper10.norm_ge_coord0` |
-| L3496 | `theorem` | `DPTheory.Paper10.projBall2_eq_self` |
-| L3508 | `theorem` | `DPTheory.Paper10.linLossNeg_convex` |
-| L3513 | `theorem` | `DPTheory.Paper10.linLossPos_convex` |
-| L3518 | `theorem` | `DPTheory.Paper10.linLossNeg_lipschitz` |
-| L3533 | `theorem` | `DPTheory.Paper10.linLossPos_lipschitz` |
-| L3547 | `theorem` | `DPTheory.Paper10.linLossNeg_subgradient` |
-| L3554 | `theorem` | `DPTheory.Paper10.linLossPos_subgradient` |
-| L3561 | `theorem` | `DPTheory.Paper10.hingeLoss_convex` |
-| L3574 | `theorem` | `DPTheory.Paper10.hingeLoss_lipschitz` |
-| L3587 | `theorem` | `DPTheory.Paper10.hingeLoss_subgradient_pos` |
-| L3597 | `theorem` | `DPTheory.Paper10.hingeLoss_subgradient_neg` |
-| L3612 | `theorem` | `DPTheory.Paper10.orthDir_norm` |
-| L3622 | `theorem` | `DPTheory.Paper10.orthDir_inner_self` |
-| L3633 | `theorem` | `DPTheory.Paper10.hingeDir_norm` |
-| L3645 | `theorem` | `DPTheory.Paper10.hingeDir_inner_self` |
-| L3673 | `theorem` | `DPTheory.Paper10.zigzagPair_symm` |
-| L3687 | `theorem` | `DPTheory.Paper10.zigzagPair_eq_half_diff` |
-| L3699 | `theorem` | `DPTheory.Paper10.zigzagDiff_one` |
-| L3704 | `theorem` | `DPTheory.Paper10.zigzagDiff_succ` |
-| L3719 | `theorem` | `DPTheory.Paper10.zigzagDiff_norm_sq_succ` |
-| L3732 | `theorem` | `DPTheory.Paper10.sum_sqrt_le_two_thirds_rpow` |
-| L3755 | `theorem` | `DPTheory.Paper10.sum_sqrt_ge_two_thirds_rpow` |
-| L3784 | `theorem` | `DPTheory.Paper10.arctan_two_mul_le` |
-| L3818 | `theorem` | `DPTheory.Paper10.zigzag_angle_reflection` |
-| L4397 | `theorem` | `DPTheory.Paper10.d2_zigzag_avg_asymptotic` |
-| L4448 | `theorem` | `DPTheory.Paper10.linLossNeg_hasFDerivAt` |
-| L4457 | `theorem` | `DPTheory.Paper10.linLossPos_hasFDerivAt` |
-| L4466 | `theorem` | `DPTheory.Paper10.subgradient_unique_of_hasFDerivAt` |
-| L4498 | `theorem` | `DPTheory.Paper10.hingeLoss_hasFDerivAt_pos` |
-| L4507 | `theorem` | `DPTheory.Paper10.hingeLoss_hasFDerivAt_neg` |
-| L4740 | `theorem` | `DPTheory.Paper10.smoothing_excess_risk_transfer` |
-| L4755 | `theorem` | `DPTheory.Paper10.shrunk_domain_containment` |
-| L4804 | `theorem` | `DPTheory.Paper10.dp_ac_sa_radius_decay` |
-| L4827 | `theorem` | `DPTheory.Paper10.dp_ac_sa_variance_bound` |
-| L4875 | `theorem` | `DPTheory.Paper10.dp_ac_sa_rounded_schedule_variance` |
-| L5185 | `theorem` | `DPTheory.Paper10.early_stopping_implies_hstop` |
-| L5278 | `theorem` | `DPTheory.Paper10.dp_ac_sa_query_geometric_sum` |
-| L5381 | `theorem` | `DPTheory.Paper10.dp_ac_sa_beats_kll21` |
-| L5602 | `theorem` | `DPTheory.Paper10.resque_mixture_amplification` |
-| L5721 | `theorem` | `DPTheory.Paper10.resque_mixture_amplification_pair` |
-| L5739 | `theorem` | `DPTheory.Paper10.resque_alg3_geom_sum` |
-| L5860 | `theorem` | `DPTheory.Paper10.multilevel_estimator_strict_avg_bound` |
-| L5883 | `theorem` | `DPTheory.Paper10.multilevel_discrete_level_expectation` |
-| L5949 | `theorem` | `DPTheory.Paper10.resque_presampling_sum_bound` |
-| L5989 | `theorem` | `DPTheory.Paper10.reg_erm_ball_containment` |
-| L6028 | `theorem` | `DPTheory.Paper10.huberReg_properties` |
-| L6136 | `theorem` | `DPTheory.Paper10.restart_radius_schedule_bound` |
-| L6201 | `theorem` | `DPTheory.Paper10.cluster_center_selection_pigeonhole` |
-| L6245 | `theorem` | `DPTheory.Paper10.boosted_restart_expected_excess_risk` |
-| L6332 | `theorem` | `DPTheory.Paper10.resque_query_no_inv_eps` |
-| L6408 | `theorem` | `DPTheory.Paper10.variable_batch_evades_n54` |
+| L2974 | `theorem` | `DPTheory.Paper10.online_subgrad_regret_1d` |
+| L3048 | `theorem` | `DPTheory.Paper10.sgd1dPreAvg_excess_loss_1d` |
+| L3088 | `theorem` | `DPTheory.Paper10.online_subgrad_regret_1d_postupdate` |
+| L3144 | `theorem` | `DPTheory.Paper10.phasedSGD1d_query_count_lt_n` |
+| L3179 | `theorem` | `DPTheory.Paper10.phasedSGD1d_telescoping_risk` |
+| L3451 | `theorem` | `DPTheory.Paper10.mkVec2_zero` |
+| L3454 | `theorem` | `DPTheory.Paper10.mkVec2_one` |
+| L3460 | `theorem` | `DPTheory.Paper10.norm_sq_vec2` |
+| L3464 | `theorem` | `DPTheory.Paper10.inner_vec2` |
+| L3468 | `theorem` | `DPTheory.Paper10.vec2_ext` |
+| L3474 | `theorem` | `DPTheory.Paper10.norm_e1` |
+| L3478 | `theorem` | `DPTheory.Paper10.norm_ge_coord0` |
+| L3486 | `theorem` | `DPTheory.Paper10.projBall2_eq_self` |
+| L3498 | `theorem` | `DPTheory.Paper10.linLossNeg_convex` |
+| L3503 | `theorem` | `DPTheory.Paper10.linLossPos_convex` |
+| L3508 | `theorem` | `DPTheory.Paper10.linLossNeg_lipschitz` |
+| L3523 | `theorem` | `DPTheory.Paper10.linLossPos_lipschitz` |
+| L3537 | `theorem` | `DPTheory.Paper10.linLossNeg_subgradient` |
+| L3544 | `theorem` | `DPTheory.Paper10.linLossPos_subgradient` |
+| L3551 | `theorem` | `DPTheory.Paper10.hingeLoss_convex` |
+| L3564 | `theorem` | `DPTheory.Paper10.hingeLoss_lipschitz` |
+| L3577 | `theorem` | `DPTheory.Paper10.hingeLoss_subgradient_pos` |
+| L3587 | `theorem` | `DPTheory.Paper10.hingeLoss_subgradient_neg` |
+| L3602 | `theorem` | `DPTheory.Paper10.orthDir_norm` |
+| L3612 | `theorem` | `DPTheory.Paper10.orthDir_inner_self` |
+| L3623 | `theorem` | `DPTheory.Paper10.hingeDir_norm` |
+| L3635 | `theorem` | `DPTheory.Paper10.hingeDir_inner_self` |
+| L3663 | `theorem` | `DPTheory.Paper10.zigzagPair_symm` |
+| L3677 | `theorem` | `DPTheory.Paper10.zigzagPair_eq_half_diff` |
+| L3689 | `theorem` | `DPTheory.Paper10.zigzagDiff_one` |
+| L3694 | `theorem` | `DPTheory.Paper10.zigzagDiff_succ` |
+| L3709 | `theorem` | `DPTheory.Paper10.zigzagDiff_norm_sq_succ` |
+| L3722 | `theorem` | `DPTheory.Paper10.sum_sqrt_le_two_thirds_rpow` |
+| L3745 | `theorem` | `DPTheory.Paper10.sum_sqrt_ge_two_thirds_rpow` |
+| L3774 | `theorem` | `DPTheory.Paper10.arctan_two_mul_le` |
+| L3808 | `theorem` | `DPTheory.Paper10.zigzag_angle_reflection` |
+| L4387 | `theorem` | `DPTheory.Paper10.d2_zigzag_avg_asymptotic` |
+| L4438 | `theorem` | `DPTheory.Paper10.linLossNeg_hasFDerivAt` |
+| L4447 | `theorem` | `DPTheory.Paper10.linLossPos_hasFDerivAt` |
+| L4456 | `theorem` | `DPTheory.Paper10.subgradient_unique_of_hasFDerivAt` |
+| L4488 | `theorem` | `DPTheory.Paper10.hingeLoss_hasFDerivAt_pos` |
+| L4497 | `theorem` | `DPTheory.Paper10.hingeLoss_hasFDerivAt_neg` |
+| L4730 | `theorem` | `DPTheory.Paper10.smoothing_excess_risk_transfer` |
+| L4745 | `theorem` | `DPTheory.Paper10.shrunk_domain_containment` |
+| L4794 | `theorem` | `DPTheory.Paper10.dp_ac_sa_radius_decay` |
+| L4817 | `theorem` | `DPTheory.Paper10.dp_ac_sa_variance_bound` |
+| L4865 | `theorem` | `DPTheory.Paper10.dp_ac_sa_rounded_schedule_variance` |
+| L5175 | `theorem` | `DPTheory.Paper10.early_stopping_implies_hstop` |
+| L5268 | `theorem` | `DPTheory.Paper10.dp_ac_sa_query_geometric_sum` |
+| L5371 | `theorem` | `DPTheory.Paper10.dp_ac_sa_beats_kll21` |
+| L5592 | `theorem` | `DPTheory.Paper10.resque_mixture_amplification` |
+| L5711 | `theorem` | `DPTheory.Paper10.resque_mixture_amplification_pair` |
+| L5729 | `theorem` | `DPTheory.Paper10.resque_alg3_geom_sum` |
+| L5850 | `theorem` | `DPTheory.Paper10.multilevel_estimator_strict_avg_bound` |
+| L5873 | `theorem` | `DPTheory.Paper10.multilevel_discrete_level_expectation` |
+| L5939 | `theorem` | `DPTheory.Paper10.resque_presampling_sum_bound` |
+| L5979 | `theorem` | `DPTheory.Paper10.reg_erm_ball_containment` |
+| L6018 | `theorem` | `DPTheory.Paper10.huberReg_properties` |
+| L6126 | `theorem` | `DPTheory.Paper10.restart_radius_schedule_bound` |
+| L6191 | `theorem` | `DPTheory.Paper10.cluster_center_selection_pigeonhole` |
+| L6235 | `theorem` | `DPTheory.Paper10.boosted_restart_expected_excess_risk` |
+| L6322 | `theorem` | `DPTheory.Paper10.resque_query_no_inv_eps` |
+| L6398 | `theorem` | `DPTheory.Paper10.variable_batch_evades_n54` |

@@ -32,9 +32,9 @@
 ```lean
 def DPTheory.Paper12.renyiIntegral :
 {β : Type u_1} →
-  [inst : MeasurableSpace β] → ℝ → MeasureTheory.Measure β → MeasureTheory.Measure β → ℝ≥0∞
+  [inst : MeasurableSpace β] → ℝ → MeasureTheory.Measure β → MeasureTheory.Measure β → ENNReal
 :=
-fun {β} [MeasurableSpace β] α P Q => ∫⁻ (x : β), (∂P/∂Q) x ^ α ∂Q
+fun {β} [MeasurableSpace β] α P Q => ∫⁻ (x : β), P.rnDeriv Q x ^ α ∂Q
 ```
 
 ### `DPTheory.Paper12.finAvgMeasure` (`def`, L1465)
@@ -220,7 +220,7 @@ fun η σ drift w => ProbabilityTheory.gaussianReal (w + drift) (NNReal.mk ((η 
 
 ```lean
 def DPTheory.Paper12.linearSGDVariance :
-ℕ → ℕ → ℝ → ℝ → ℝ≥0
+ℕ → ℕ → ℝ → ℝ → NNReal
 :=
 fun E n η σ => NNReal.mk (↑E * ↑n * (η * σ) ^ 2) ⋯
 ```
@@ -272,7 +272,7 @@ fun E n k m s t => if (E * n - m + ↑t) % n = k - 1 then s else 0
 def DPTheory.Paper12.gibbs1DDensity :
 ℝ → ℝ → ℝ → ℝ
 :=
-fun R lam w => lam / (2 * Real.sinh (lam * R / 2)) * rexp (lam * w)
+fun R lam w => lam / (2 * Real.sinh (lam * R / 2)) * Real.exp (lam * w)
 ```
 
 ### `DPTheory.Paper12.gibbs1DMeasure` (`def`, L4039)
@@ -282,7 +282,7 @@ def DPTheory.Paper12.gibbs1DMeasure :
 ℝ → ℝ → MeasureTheory.Measure ℝ
 :=
 fun R lam =>
-  (ℙ.restrict (Set.Icc (-R / 2) (R / 2))).withDensity fun w =>
+  (MeasureTheory.volume.restrict (Set.Icc (-R / 2) (R / 2))).withDensity fun w =>
     ENNReal.ofReal (DPTheory.Paper12.gibbs1DDensity R lam w)
 ```
 
@@ -329,7 +329,8 @@ def DPTheory.Paper12.doubleWell :
 ℝ → ℝ → ℝ → ℝ
 :=
 fun β a w =>
-  if |w| ≤ a then β * a ^ 2 / π ^ 2 * (1 + Real.cos (π * w / a)) else β / 2 * (|w| - a) ^ 2
+  if |w| ≤ a then β * a ^ 2 / Real.pi ^ 2 * (1 + Real.cos (Real.pi * w / a))
+  else β / 2 * (|w| - a) ^ 2
 ```
 
 ### `DPTheory.Paper12.doubleWellDeriv` (`def`, L7959)
@@ -339,7 +340,8 @@ def DPTheory.Paper12.doubleWellDeriv :
 ℝ → ℝ → ℝ → ℝ
 :=
 fun β a w =>
-  if |w| ≤ a then -(β * a / π) * Real.sin (π * w / a) else β * (w - if 0 ≤ w then a else -a)
+  if |w| ≤ a then -(β * a / Real.pi) * Real.sin (Real.pi * w / a)
+  else β * (w - if 0 ≤ w then a else -a)
 ```
 
 ### `DPTheory.Paper12.doubleWellDeriv2` (`def`, L7966)
@@ -348,7 +350,7 @@ fun β a w =>
 def DPTheory.Paper12.doubleWellDeriv2 :
 ℝ → ℝ → ℝ → ℝ
 :=
-fun β a w => if |w| ≤ a then -β * Real.cos (π * w / a) else β
+fun β a w => if |w| ≤ a then -β * Real.cos (Real.pi * w / a) else β
 ```
 
 ### `DPTheory.Paper12.doubleWellGradMap` (`def`, L8273)
@@ -904,7 +906,7 @@ fun E p => ∑ b, ENNReal.ofReal (DPTheory.Paper12.bernVecWeight p b) • Measur
 def DPTheory.Paper12.clockLockedUniformDelta0 :
 ℕ → ℝ → ℝ
 :=
-fun K Δ₀ => 1 / 40 * min 1 (Δ₀ / (4 * √3)) / (1 + rexp (Δ₀ * √↑K / (4 * √3)))
+fun K Δ₀ => 1 / 40 * min 1 (Δ₀ / (4 * √3)) / (1 + Real.exp (Δ₀ * √↑K / (4 * √3)))
 ```
 
 ### `DPTheory.Paper12.heteroBernVecWeight` (`def`, L13055)
@@ -960,7 +962,7 @@ fun {E} q b =>
 def DPTheory.Paper12.entropicNeckH :
 ℝ → ℝ → ℝ
 :=
-fun s x => rexp (-x ^ 2 / (2 * s ^ 2))
+fun s x => Real.exp (-x ^ 2 / (2 * s ^ 2))
 ```
 
 ### `DPTheory.Paper12.entropicNeckPsi` (`def`, L13539)
@@ -1062,7 +1064,8 @@ def DPTheory.Paper12.entropicBaseVol :
 (m : ℕ) → MeasureTheory.Measure (DPTheory.Paper12.EntropicDomain m)
 :=
 fun m =>
-  MeasureTheory.Measure.map (⇑(MeasurableEquiv.toLp 2 (ℝ × EuclideanSpace ℝ (Fin m)))) (ℙ.prod ℙ)
+  MeasureTheory.Measure.map (⇑(MeasurableEquiv.toLp 2 (ℝ × EuclideanSpace ℝ (Fin m))))
+    (MeasureTheory.volume.prod MeasureTheory.volume)
 ```
 
 ### `DPTheory.Paper12.entropicGibbs0Weight` (`def`, L16332)
@@ -1071,14 +1074,14 @@ fun m =>
 def DPTheory.Paper12.entropicGibbs0Weight :
 (m : ℕ) → ℝ → DPTheory.Paper12.EntropicDomain m → ℝ
 :=
-fun m s p => rexp (-DPTheory.Paper12.entropicF0L2 s p / ((s / 4) ^ 2 / (10 * ↑m)))
+fun m s p => Real.exp (-DPTheory.Paper12.entropicF0L2 s p / ((s / 4) ^ 2 / (10 * ↑m)))
 ```
 
 ### `DPTheory.Paper12.entropicGibbs0Z` (`def`, L16336)
 
 ```lean
 def DPTheory.Paper12.entropicGibbs0Z :
-ℕ → ℝ → ℝ≥0∞
+ℕ → ℝ → ENNReal
 :=
 fun m s =>
   ∫⁻ (p : DPTheory.Paper12.EntropicDomain m),
@@ -1104,7 +1107,7 @@ def DPTheory.Paper12.entropicGibbsPertWeight :
 (m : ℕ) → ℕ → ℝ → ℝ → DPTheory.Paper12.EntropicDomain m → ℝ
 :=
 fun m n s sgn p =>
-  rexp
+  Real.exp
     (-(DPTheory.Paper12.entropicF0L2 s p + 1 / ↑n * DPTheory.Paper12.entropicF1L2 s sgn p) /
       ((s / 4) ^ 2 / (10 * ↑m)))
 ```
@@ -1113,7 +1116,7 @@ fun m n s sgn p =>
 
 ```lean
 def DPTheory.Paper12.entropicGibbsPertZ :
-ℕ → ℕ → ℝ → ℝ → ℝ≥0∞
+ℕ → ℕ → ℝ → ℝ → ENNReal
 :=
 fun m n s sgn =>
   ∫⁻ (p : DPTheory.Paper12.EntropicDomain m),
@@ -1157,7 +1160,7 @@ fun {m} μ C_P =>
 def DPTheory.Paper12.unitIntervalMeasure :
 MeasureTheory.Measure ℝ
 :=
-ℙ.restrict (Set.Icc 0 1)
+MeasureTheory.volume.restrict (Set.Icc 0 1)
 ```
 
 ### `DPTheory.Paper12.uniformCubeMeasure` (`def`, L16589)
@@ -1524,8 +1527,8 @@ theorem DPTheory.Paper12.prop_real_alpha_ge_two :
                           MeasureTheory.IsProbabilityMeasure μ ∧
                             MeasureTheory.IsProbabilityMeasure ν₁ ∧
                               MeasureTheory.IsProbabilityMeasure ν₂ ∧
-                                ν₁ ≪ μ ∧
-                                  ν₂ ≪ μ ∧
+                                ν₁.AbsolutelyContinuous μ ∧
+                                  ν₂.AbsolutelyContinuous μ ∧
                                     0 ≤ p ∧
                                       p ^ 2 ≤ 4 * (θ ^ 2 + 2 * L ^ 2 / (↑n * σ ^ 2)) ∧
                                         p ≤ 2 * √2 * (θ + L / (σ * √↑n)) ∧
@@ -1537,9 +1540,9 @@ theorem DPTheory.Paper12.prop_real_alpha_ge_two :
                                                 2 ≤ j →
                                                   j ≤ q →
                                                     DPTheory.Paper12.renyiIntegral (↑j) ν₁ μ ≤
-                                                        ENNReal.ofReal (rexp (↑j - 1)) ∧
+                                                        ENNReal.ofReal (Real.exp (↑j - 1)) ∧
                                                       DPTheory.Paper12.renyiIntegral (↑j) ν₂ μ ≤
-                                                        ENNReal.ofReal (rexp (↑j - 1))) ∧
+                                                        ENNReal.ofReal (Real.exp (↑j - 1))) ∧
                                               DPTheory.renyiDiv (2 * α - 1) R_T Q_T ≤
                                                 ENNReal.ofReal
                                                   (5 * α ^ 2 * θ ^ 2 +
@@ -1568,8 +1571,8 @@ theorem DPTheory.Paper12.prop_real_alpha_le_two :
                         MeasureTheory.IsProbabilityMeasure μ ∧
                           MeasureTheory.IsProbabilityMeasure ν₁ ∧
                             MeasureTheory.IsProbabilityMeasure ν₂ ∧
-                              ν₁ ≪ μ ∧
-                                ν₂ ≪ μ ∧
+                              ν₁.AbsolutelyContinuous μ ∧
+                                ν₂.AbsolutelyContinuous μ ∧
                                   0 ≤ p ∧
                                     p ^ 2 ≤ 4 * (θ ^ 2 + 2 * L ^ 2 / (↑n * σ ^ 2)) ∧
                                       p ≤ 2 * √2 * (θ + L / (σ * √↑n)) ∧
@@ -1580,9 +1583,9 @@ theorem DPTheory.Paper12.prop_real_alpha_le_two :
                                               2 ≤ j →
                                                 j ≤ 4 →
                                                   DPTheory.Paper12.renyiIntegral (↑j) ν₁ μ ≤
-                                                      ENNReal.ofReal (rexp (↑j - 1)) ∧
+                                                      ENNReal.ofReal (Real.exp (↑j - 1)) ∧
                                                     DPTheory.Paper12.renyiIntegral (↑j) ν₂ μ ≤
-                                                      ENNReal.ofReal (rexp (↑j - 1))) ∧
+                                                      ENNReal.ofReal (Real.exp (↑j - 1))) ∧
                                             DPTheory.renyiDiv 3 R_T Q_T ≤
                                               ENNReal.ofReal
                                                 (12 * θ ^ 2 + 12 * L ^ 2 / (σ ^ 2 * ↑r))) →
@@ -1620,8 +1623,8 @@ theorem DPTheory.Paper12.thm_bounded_rdp_probRDP :
                                   MeasureTheory.IsProbabilityMeasure μ ∧
                                     MeasureTheory.IsProbabilityMeasure ν₁ ∧
                                       MeasureTheory.IsProbabilityMeasure ν₂ ∧
-                                        ν₁ ≪ μ ∧
-                                          ν₂ ≪ μ ∧
+                                        ν₁.AbsolutelyContinuous μ ∧
+                                          ν₂.AbsolutelyContinuous μ ∧
                                             0 ≤ p ∧
                                               p ^ 2 ≤ 4 * (θ ^ 2 + 2 * L ^ 2 / (↑n * σ ^ 2)) ∧
                                                 p ≤ 2 * √2 * (θ + L / (σ * √↑n)) ∧
@@ -1637,10 +1640,11 @@ theorem DPTheory.Paper12.thm_bounded_rdp_probRDP :
                                                           j ≤ q →
                                                             DPTheory.Paper12.renyiIntegral (↑j) ν₁
                                                                   μ ≤
-                                                                ENNReal.ofReal (rexp (↑j - 1)) ∧
+                                                                ENNReal.ofReal (Real.exp (↑j - 1)) ∧
                                                               DPTheory.Paper12.renyiIntegral (↑j) ν₂
                                                                   μ ≤
-                                                                ENNReal.ofReal (rexp (↑j - 1))) ∧
+                                                                ENNReal.ofReal
+                                                                  (Real.exp (↑j - 1))) ∧
                                                       DPTheory.renyiDiv (2 * α - 1) R_T (M y) ≤
                                                         ENNReal.ofReal
                                                           (5 * α ^ 2 * θ ^ 2 +
@@ -1652,8 +1656,8 @@ theorem DPTheory.Paper12.thm_bounded_rdp_probRDP :
                                   MeasureTheory.IsProbabilityMeasure μ ∧
                                     MeasureTheory.IsProbabilityMeasure ν₁ ∧
                                       MeasureTheory.IsProbabilityMeasure ν₂ ∧
-                                        ν₁ ≪ μ ∧
-                                          ν₂ ≪ μ ∧
+                                        ν₁.AbsolutelyContinuous μ ∧
+                                          ν₂.AbsolutelyContinuous μ ∧
                                             0 ≤ p ∧
                                               p ^ 2 ≤ 4 * (θ ^ 2 + 2 * L ^ 2 / (↑n * σ ^ 2)) ∧
                                                 p ≤ 2 * √2 * (θ + L / (σ * √↑n)) ∧
@@ -1668,10 +1672,11 @@ theorem DPTheory.Paper12.thm_bounded_rdp_probRDP :
                                                           j ≤ 4 →
                                                             DPTheory.Paper12.renyiIntegral (↑j) ν₁
                                                                   μ ≤
-                                                                ENNReal.ofReal (rexp (↑j - 1)) ∧
+                                                                ENNReal.ofReal (Real.exp (↑j - 1)) ∧
                                                               DPTheory.Paper12.renyiIntegral (↑j) ν₂
                                                                   μ ≤
-                                                                ENNReal.ofReal (rexp (↑j - 1))) ∧
+                                                                ENNReal.ofReal
+                                                                  (Real.exp (↑j - 1))) ∧
                                                       DPTheory.renyiDiv 3 R_T (M y) ≤
                                                         ENNReal.ofReal
                                                           (12 * θ ^ 2 +
@@ -1726,26 +1731,29 @@ theorem DPTheory.Paper12.thm_bounded_rdp_chain_kl :
                                                             (DPTheory.Paper12.prefixAlignedSensitivity
                                                               e₀ n k (2 * η * L))) ∧
                                                         (∀ (j : Fin m),
-                                                            P_ckpt (↑j + 1) = K_blk j ∘ₘ P_ckpt ↑j ∧
+                                                            P_ckpt (↑j + 1) =
+                                                                (P_ckpt ↑j).bind (K_blk j) ∧
                                                               Q_ckpt (↑j + 1) =
-                                                                K_blk' j ∘ₘ Q_ckpt ↑j) ∧
+                                                                (Q_ckpt ↑j).bind (K_blk' j)) ∧
                                                           (∀ (j : Fin m) (x y : β),
                                                               DPTheory.Paper12.PABIChainBound
                                                                 (K_blk j x) (K_blk j y) R (η * σ)
                                                                 fun x => 0) ∧
                                                             (∀ (j : Fin m),
                                                                 DPTheory.Paper12.PABIChainBound
-                                                                  (K_blk j ∘ₘ Q_ckpt ↑j)
-                                                                  (K_blk' j ∘ₘ Q_ckpt ↑j) 0 (η * σ)
+                                                                  ((Q_ckpt ↑j).bind (K_blk j))
+                                                                  ((Q_ckpt ↑j).bind (K_blk' j)) 0
+                                                                  (η * σ)
                                                                   (DPTheory.Paper12.alignedBlockSensitivity
                                                                     K₀ n (2 * η * L))) ∧
-                                                              P_T = K_D ∘ₘ P_ckpt m ∧
+                                                              P_T = (P_ckpt m).bind K_D ∧
                                                                 (∀ (x y : β),
                                                                     DPTheory.Paper12.PABIChainBound
                                                                       (K_D x) (K_D y) R (η * σ)
                                                                       fun x => 0) ∧
                                                                   DPTheory.Paper12.PABIChainBound
-                                                                    (K_D ∘ₘ Q_ckpt m) Q_T 0 (η * σ)
+                                                                    ((Q_ckpt m).bind K_D) Q_T 0
+                                                                    (η * σ)
                                                                     (DPTheory.Paper12.suffixCyclicSensitivity
                                                                       E n k (K_last * n + r)
                                                                       (2 * η * L))) →
@@ -1823,27 +1831,27 @@ theorem DPTheory.Paper12.thm_bounded_rdp_chain :
                                                                 e₀ n k (2 * η * L))) ∧
                                                           (∀ (j : Fin m),
                                                               P_ckpt (↑j + 1) =
-                                                                  K_blk j ∘ₘ P_ckpt ↑j ∧
+                                                                  (P_ckpt ↑j).bind (K_blk j) ∧
                                                                 Q_ckpt (↑j + 1) =
-                                                                  K_blk' j ∘ₘ Q_ckpt ↑j) ∧
+                                                                  (Q_ckpt ↑j).bind (K_blk' j)) ∧
                                                             (∀ (j : Fin m) (x y : β),
                                                                 DPTheory.Paper12.PABIChainBound
                                                                   (K_blk j x) (K_blk j y) R (η * σ)
                                                                   fun x => 0) ∧
                                                               (∀ (j : Fin m),
                                                                   DPTheory.Paper12.PABIChainBound
-                                                                    (K_blk j ∘ₘ Q_ckpt ↑j)
-                                                                    (K_blk' j ∘ₘ Q_ckpt ↑j) 0
+                                                                    ((Q_ckpt ↑j).bind (K_blk j))
+                                                                    ((Q_ckpt ↑j).bind (K_blk' j)) 0
                                                                     (η * σ)
                                                                     (DPTheory.Paper12.alignedBlockSensitivity
                                                                       K₀ n (2 * η * L))) ∧
-                                                                P_T = K_D ∘ₘ P_ckpt m ∧
+                                                                P_T = (P_ckpt m).bind K_D ∧
                                                                   (∀ (x y : β),
                                                                       DPTheory.Paper12.PABIChainBound
                                                                         (K_D x) (K_D y) R (η * σ)
                                                                         fun x => 0) ∧
                                                                     DPTheory.Paper12.PABIChainBound
-                                                                      (K_D ∘ₘ Q_ckpt m) Q_T 0
+                                                                      ((Q_ckpt m).bind K_D) Q_T 0
                                                                       (η * σ)
                                                                       (DPTheory.Paper12.suffixCyclicSensitivity
                                                                         E n k (K_last * n + r)
@@ -1920,25 +1928,26 @@ theorem DPTheory.Paper12.thm_bounded_rdp_chain_probRDP :
                                                                     e₀ n k (2 * η * L))) ∧
                                                               (∀ (j : Fin m),
                                                                   P_ckpt (↑j + 1) =
-                                                                      K_blk j ∘ₘ P_ckpt ↑j ∧
+                                                                      (P_ckpt ↑j).bind (K_blk j) ∧
                                                                     Q_ckpt (↑j + 1) =
-                                                                      K_blk' j ∘ₘ Q_ckpt ↑j) ∧
+                                                                      (Q_ckpt ↑j).bind (K_blk' j)) ∧
                                                                 (∀ (j : Fin m) (u v : β),
                                                                     DPTheory.Paper12.PABIChainBound
                                                                       (K_blk j u) (K_blk j v) R
                                                                       (η * σ) fun x => 0) ∧
                                                                   (∀ (j : Fin m),
                                                                       DPTheory.Paper12.PABIChainBound
-                                                                        (K_blk j ∘ₘ Q_ckpt ↑j)
-                                                                        (K_blk' j ∘ₘ Q_ckpt ↑j) 0
-                                                                        (η * σ)
+                                                                        ((Q_ckpt ↑j).bind (K_blk j))
+                                                                        ((Q_ckpt ↑j).bind
+                                                                          (K_blk' j))
+                                                                        0 (η * σ)
                                                                         (DPTheory.Paper12.alignedBlockSensitivity
                                                                           K₀ n (2 * η * L))) ∧
-                                                                    M x = K_D ∘ₘ P_ckpt m ∧
+                                                                    M x = (P_ckpt m).bind K_D ∧
                                                                       (∀ (u v : β), ⋯) ∧
                                                                         DPTheory.Paper12.PABIChainBound
-                                                                          (K_D ∘ₘ Q_ckpt m) (M y) 0
-                                                                          (η * σ) ⋯) →
+                                                                          ((Q_ckpt m).bind K_D)
+                                                                          (M y) 0 (η * σ) ⋯) →
                                   DPTheory.ProbRDP M Adj α
                                     (96 * α ^ 2 * DPTheory.Paper12.thetaParam R L η σ n ^ 2 +
                                       198 * α * L ^ 2 / (σ ^ 2 * ↑(n - k + 1)))
@@ -2013,18 +2022,19 @@ theorem DPTheory.Paper12.cor_shuffling_kl_unrestricted :
                                                 (∀ (j : Fin m),
                                                     (P_ckpt (↑j + 1) =
                                                         DPTheory.Paper12.finAvgMeasure fun perm =>
-                                                          K_blk j perm ∘ₘ P_ckpt ↑j) ∧
+                                                          (P_ckpt ↑j).bind (K_blk j perm)) ∧
                                                       Q_ckpt (↑j + 1) =
                                                         DPTheory.Paper12.finAvgMeasure fun perm =>
-                                                          K_blk' j perm ∘ₘ Q_ckpt ↑j) ∧
+                                                          (Q_ckpt ↑j).bind (K_blk' j perm)) ∧
                                                   (∀ (j : Fin m) (perm : ι_prev × Fin n) (x y : β),
                                                       DPTheory.Paper12.PABIChainBound
                                                         (K_blk j perm x) (K_blk j perm y) R (η * σ)
                                                         fun x => 0) ∧
                                                     (∀ (j : Fin m) (perm : ι_prev × Fin n),
                                                         DPTheory.Paper12.PABIChainBound
-                                                          (K_blk j perm ∘ₘ Q_ckpt ↑j)
-                                                          (K_blk' j perm ∘ₘ Q_ckpt ↑j) 0 (η * σ)
+                                                          ((Q_ckpt ↑j).bind (K_blk j perm))
+                                                          ((Q_ckpt ↑j).bind (K_blk' j perm)) 0
+                                                          (η * σ)
                                                           (DPTheory.Paper12.shuffledSensitivity
                                                             (v_blk j perm) (2 * η * L))) ∧
                                                       (∀ (perm : ι_prev × Fin n),
@@ -2040,7 +2050,7 @@ theorem DPTheory.Paper12.cor_shuffling_kl_unrestricted :
                                                               (P_T =
                                                                   DPTheory.Paper12.finAvgMeasure
                                                                     fun perm =>
-                                                                    K_D perm ∘ₘ P_ckpt m) ∧
+                                                                    (P_ckpt m).bind (K_D perm)) ∧
                                                                 ⋯) →
                           InformationTheory.klDiv P_T Q_T ≤
                             ENNReal.ofReal
@@ -2060,18 +2070,18 @@ theorem DPTheory.Paper12.cor_shuffling_rdp_final_block :
           2 * (2 * ↑α - 1) * (2 * ↑α - 2) * L ^ 2 / σ ^ 2 ≤ 1 →
             ∀ (R_T Q_T : MeasureTheory.Measure β) [MeasureTheory.IsProbabilityMeasure R_T]
               [MeasureTheory.IsProbabilityMeasure Q_T],
-              R_T ≪ Q_T →
+              R_T.AbsolutelyContinuous Q_T →
                 DPTheory.Paper12.renyiIntegral (2 * ↑α - 1) R_T Q_T ≤
                     ENNReal.ofReal
-                      (rexp
+                      (Real.exp
                           (2 * (2 * ↑α - 1) * (2 * ↑α - 2) * L ^ 2 * (↑K_last + 1) / (↑n * σ ^ 2)) *
                         (1 / ↑n *
                           ∑ r ∈ Finset.Icc 1 n,
-                            rexp (2 * (2 * ↑α - 1) * (2 * ↑α - 2) * L ^ 2 / σ ^ 2 / ↑r))) →
+                            Real.exp (2 * (2 * ↑α - 1) * (2 * ↑α - 2) * L ^ 2 / σ ^ 2 / ↑r))) →
                   DPTheory.renyiDiv (2 * ↑α - 1) R_T Q_T ≤
                     ENNReal.ofReal
                       (2 * (2 * ↑α - 1) * L ^ 2 / σ ^ 2 *
-                        ((↑K_last + 1) / ↑n + (rexp 1 - 1) * (1 + Real.log ↑n) / ↑n))
+                        ((↑K_last + 1) / ↑n + (Real.exp 1 - 1) * (1 + Real.log ↑n) / ↑n))
 ```
 
 ### `DPTheory.Paper12.cor_shuffling_probRDP` (`theorem`, L7477)
@@ -2154,11 +2164,13 @@ theorem DPTheory.Paper12.cor_shuffling_probRDP :
                                                               (P_ckpt (↑j + 1) =
                                                                   DPTheory.Paper12.finAvgMeasure
                                                                     fun perm =>
-                                                                    K_blk j perm ∘ₘ P_ckpt ↑j) ∧
+                                                                    (P_ckpt ↑j).bind
+                                                                      (K_blk j perm)) ∧
                                                                 Q_ckpt (↑j + 1) =
                                                                   DPTheory.Paper12.finAvgMeasure
                                                                     fun perm =>
-                                                                    K_blk' j perm ∘ₘ Q_ckpt ↑j) ∧
+                                                                    (Q_ckpt ↑j).bind
+                                                                      (K_blk' j perm)) ∧
                                                             (∀ (j : Fin m), ⋯) ∧ ⋯ ∧ ⋯) →
                                 DPTheory.ProbRDP M Adj (↑α)
                                   (141 * ↑α ^ 2 * DPTheory.Paper12.thetaParam R L η σ n ^ 2 +
@@ -2177,9 +2189,9 @@ theorem DPTheory.Paper12.thm_double_well_chain_tv_lower_bound :
           0 < L →
             0 < σ →
               1 ≤ T →
-                have γ := 1 + 2 / π * η * β;
+                have γ := 1 + 2 / Real.pi * η * β;
                 DPTheory.Paper12.erfReal (L / (√2 * σ) * (√(γ ^ 2 - 1) / γ)) -
-                    (↑T - 1) * rexp (-(β * a ^ 2) / (2 * π * η * σ ^ 2)) ≤
+                    (↑T - 1) * Real.exp (-(β * a ^ 2) / (2 * Real.pi * η * σ ^ 2)) ≤
                   DPTheory.tvProb (DPTheory.Paper12.dwCyclicChain β a η L σ n 1 T)
                     (DPTheory.Paper12.dwCyclicChain β a η L σ n (-1) T)
 ```
@@ -2214,7 +2226,7 @@ theorem DPTheory.Paper12.thm_double_well_chain_positive_regime :
           0 < L →
             0 < σ →
               1 ≤ T →
-                (↑T - 1) * rexp (-(β * a ^ 2) / (2 * π * η * σ ^ 2)) ≤
+                (↑T - 1) * Real.exp (-(β * a ^ 2) / (2 * Real.pi * η * σ ^ 2)) ≤
                     1 / 2 * DPTheory.Paper12.erfReal (L / (2 * σ) * √(η * β)) →
                   have τ := 1 / 2 * DPTheory.Paper12.erfReal (L / (2 * σ) * √(η * β));
                   have M := fun b =>
@@ -2242,7 +2254,7 @@ theorem DPTheory.Paper12.thm_double_well_positive_regime_exists :
           1 ≤ T →
             ∃ a,
               0 < a ∧
-                (↑T - 1) * rexp (-(β * a ^ 2) / (2 * π * η * σ ^ 2)) ≤
+                (↑T - 1) * Real.exp (-(β * a ^ 2) / (2 * Real.pi * η * σ ^ 2)) ≤
                   1 / 2 * DPTheory.Paper12.erfReal (L / (2 * σ) * √(η * β))
 ```
 
@@ -2416,7 +2428,7 @@ theorem DPTheory.Paper12.witness_entropicNeck_complete :
               (∀ (C_P : ℝ),
                   DPTheory.Paper12.SatisfiesPoincare
                       (DPTheory.Paper12.entropicNeckGibbs0 299999999 4) C_P →
-                    15e-3 * 4 ^ 2 * rexp (0.161 * 299999999) ≤ C_P) ∧
+                    15e-3 * 4 ^ 2 * Real.exp (0.161 * 299999999) ≤ C_P) ∧
                 have M := fun b =>
                   DPTheory.Paper12.entropicNeckGibbsPert 299999999 300000000 4
                     (if b = true then 1 else -1);

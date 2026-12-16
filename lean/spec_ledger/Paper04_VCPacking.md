@@ -156,7 +156,7 @@ def DPTheory.Paper04.measDisagreementOverlapWith :
       MeasureTheory.Measure X → (X → Bool) → MeasureTheory.Measure X → (X → Bool) → ℝ
 :=
 fun {X} [MeasurableSpace X] μ D₁ c₁ D₂ c₂ =>
-  (∫⁻ (x : X) in {x | c₁ x ≠ c₂ x}, min ((∂D₁/∂μ) x) ((∂D₂/∂μ) x) ∂μ).toReal
+  (∫⁻ (x : X) in {x | c₁ x ≠ c₂ x}, min (D₁.rnDeriv μ x) (D₂.rnDeriv μ x) ∂μ).toReal
 ```
 
 ### `DPTheory.Paper04.measDisagreementOverlap` (`def`, L1950)
@@ -195,7 +195,7 @@ def DPTheory.Paper04.measOptimalHypothesis :
       MeasureTheory.Measure X → MeasureTheory.Measure X → (X → Bool) → (X → Bool) → X → Bool
 :=
 fun {X} [MeasurableSpace X] D₁ D₂ μ c₁ c₂ x =>
-  if c₁ x = c₂ x then c₁ x else if (∂D₂/∂μ) x ≤ (∂D₁/∂μ) x then c₁ x else c₂ x
+  if c₁ x = c₂ x then c₁ x else if D₂.rnDeriv μ x ≤ D₁.rnDeriv μ x then c₁ x else c₂ x
 ```
 
 ### `DPTheory.Paper04.SetShatters` (`def`, L2231)
@@ -213,17 +213,17 @@ fun {X} C s => ∀ (f : ↥s → Bool), ∃ c ∈ C, ∀ (x : ↥s), c ↑x = f 
 def DPTheory.Paper04.HasVCDimLe :
 {X : Type u_1} → Set (X → Bool) → ℕ → Prop
 :=
-fun {X} C v => ∀ (s : Finset X), DPTheory.Paper04.SetShatters C s → #s ≤ v
+fun {X} C v => ∀ (s : Finset X), DPTheory.Paper04.SetShatters C s → s.card ≤ v
 ```
 
 ### `DPTheory.Paper04.metricPackingNumber` (`def`, L2517)
 
 ```lean
 def DPTheory.Paper04.metricPackingNumber :
-{M : Type u_1} → [PseudoMetricSpace M] → Set M → ℝ → ℝ≥0∞
+{M : Type u_1} → [PseudoMetricSpace M] → Set M → ℝ → ENNReal
 :=
 fun {M} [PseudoMetricSpace M] P sep =>
-  ⨆ P₀, ⨆ (_ : ↑P₀ ⊆ P), ⨆ (_ : ∀ x ∈ P₀, ∀ y ∈ P₀, x ≠ y → sep ≤ dist x y), ↑(#P₀)
+  ⨆ P₀, ⨆ (_ : ↑P₀ ⊆ P), ⨆ (_ : ∀ x ∈ P₀, ∀ y ∈ P₀, x ≠ y → sep ≤ dist x y), ↑P₀.card
 ```
 
 ### `DPTheory.Paper04.labeledSampleMeasure` (`def`, L2769)
@@ -410,7 +410,7 @@ theorem DPTheory.Paper04.prop1_tight_peeling_bound :
                                   h₁ ≠ h₂ →
                                     θ * γ / ↑⌊1 / ((1 - θ) * γ)⌋₊ <
                                       DPTheory.Paper04.conceptErr P h₁ h₂) →
-                              ↑(#F) ≤ K) →
+                              ↑F.card ≤ K) →
                       ↑(Fintype.card ι) ≤ 2 * K ^ ⌊1 / ((1 - θ) * γ)⌋₊
 ```
 
@@ -434,7 +434,7 @@ theorem DPTheory.Paper04.theorem1a_main_peeling_bound :
                         (∀ h₁ ∈ F,
                             ∀ h₂ ∈ F,
                               h₁ ≠ h₂ → γ / (4 * ↑⌈2 / γ⌉₊) < DPTheory.Paper04.conceptErr P h₁ h₂) →
-                          ↑(#F) ≤ K) →
+                          ↑F.card ≤ K) →
                   ↑(Fintype.card ι) ≤ 2 * K ^ (⌈2 / γ⌉₊ - 1)
 ```
 
@@ -798,8 +798,8 @@ theorem DPTheory.Paper04.fixed_dataset_unique_decoding_postprocess_barrier :
                                                       (Φ h) (Metric.ball (p i) r)) →
                                                 (∀ (i : ι),
                                                     ENNReal.ofReal (1 - β_err) ≤
-                                                      (Φ ∘ₘ A (S i)) (Metric.ball (p i) r)) →
-                                                  DPTheory.ProbApproxDP (fun S' => Φ ∘ₘ A S')
+                                                      ((A (S i)).bind Φ) (Metric.ball (p i) r)) →
+                                                  DPTheory.ProbApproxDP (fun S' => (A S').bind Φ)
                                                       DPTheory.HammingAdj ε δ ∧
                                                     ↑(Fintype.card ι) *
                                                           (1 - β_err -
@@ -872,12 +872,12 @@ theorem DPTheory.Paper04.dp_pac_unique_decoding_postprocess_approxDP :
                                           DPTheory.Paper04.conceptErr (D i) (c i) h ≤ α →
                                             ENNReal.ofReal q ≤ (Φ h) (Metric.ball (p i) r)) →
                                         have δ_n := (∑ j ∈ Finset.range n, Real.exp (↑j * ε)) * δ;
-                                        DPTheory.ProbApproxDP (fun S' => Φ ∘ₘ A S')
+                                        DPTheory.ProbApproxDP (fun S' => (A S').bind Φ)
                                             DPTheory.HammingAdj ε δ ∧
                                           (∀ (i : ι),
                                               ENNReal.ofReal (q * (1 - β_err)) ≤
                                                 ∫⁻ (S : Fin n → X × Bool),
-                                                  (Φ ∘ₘ A S)
+                                                  ((A S).bind Φ)
                                                     (Metric.ball (p i)
                                                       r) ∂DPTheory.Paper04.labeledSampleMeasure n
                                                     (D i) (c i)) ∧
@@ -928,7 +928,7 @@ theorem DPTheory.Paper04.theorem1b_general :
           have k := ⌊1 / (2 * γ)⌋₊;
           DPTheory.Paper04.classVCDim (DPTheory.Paper04.prodTreeClass k v) = v ∧
             ∃ W,
-              2 ^ (↑v / (16 * γ)) ≤ ↑(#W) ∧
+              2 ^ (↑v / (16 * γ)) ≤ ↑W.card ∧
                 (∀ t ∈ W,
                     DPTheory.Paper04.IsProbDist (DPTheory.Paper04.prodTreeDist k v t) ∧
                       DPTheory.Paper04.prodTreeConcept k v t ∈ DPTheory.Paper04.prodTreeClass k v) ∧
@@ -968,8 +968,8 @@ DPTheory.Paper04.classVCDim (DPTheory.Paper04.treeClass 2) = 1 ∧
 theorem DPTheory.Paper04.witness_theorem1b_general_and_ub_v2 :
 DPTheory.Paper04.classVCDim (DPTheory.Paper04.prodTreeClass 3 2) = 2 ∧
   ∃ W,
-    2 ^ (2 / (16 * (1 / 6))) ≤ ↑(#W) ∧
-      ↑(#W) ≤ Real.exp (17 * 2 / (1 / 6) * Real.log (Real.exp 1 / (1 / 6)))
+    2 ^ (2 / (16 * (1 / 6))) ≤ ↑W.card ∧
+      ↑W.card ≤ Real.exp (17 * 2 / (1 / 6) * Real.log (Real.exp 1 / (1 / 6)))
 ```
 
 ### `DPTheory.Paper04.witness_corollary1_and_dp_pac_pureDP` (`theorem`, L3989)

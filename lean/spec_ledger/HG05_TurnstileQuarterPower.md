@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/HG05_TurnstileQuarterPower.lean` |
 | Module | `DPTheory.Papers.HG05_TurnstileQuarterPower` |
-| SHA-256 | `611563870a157d4ee6a5d3bf4301a242aaa9e8cb1fa6969bc0af465d35740501` |
-| Line Count | 8,029 |
-| Total Local Kernel Declarations | 968 |
-| User-Visible Declarations | 320 (316 public, 4 private) |
+| SHA-256 | `087c12923da5d0281c568c110db65f1f8e9f23d226041759c134e20f0804205d` |
+| Line Count | 8,169 |
+| Total Local Kernel Declarations | 982 |
+| User-Visible Declarations | 328 (324 public, 4 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -21,11 +21,11 @@
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 2 |
 | Headline Transitive Local Defs Included | 91 / 91 (0 omitted) |
-| Compiled Non-Vacuity Witnesses | 3 |
+| Compiled Non-Vacuity Witnesses | 5 |
 | Negative-Control / Anti-Gaming Theorems | 3 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (97)
+## 1. Key Definitions & Transitive Headline Dependencies (98)
 
 ### `DPTheory.HG05.TurnstileEvent` (`inductive`, L86)
 
@@ -230,7 +230,8 @@ def DPTheory.HG05.FixedSlotReplaceAdj :
 {n T : ℕ} → DPTheory.HG05.FixedStream n T → DPTheory.HG05.FixedStream n T → Prop
 :=
 fun {n T} z₁ z₂ =>
-  z₁ = z₂ ∨ ∃ tStar, (∀ (t : Fin T), t ≠ tStar → z₁ t = z₂ t) ∧ #{i | z₁ tStar i ≠ z₂ tStar i} ≤ 2
+  z₁ = z₂ ∨
+    ∃ tStar, (∀ (t : Fin T), t ≠ tStar → z₁ t = z₂ t) ∧ {i | z₁ tStar i ≠ z₂ tStar i}.card ≤ 2
 ```
 
 ### `DPTheory.HG05.prefixProj` (`def`, L493)
@@ -383,7 +384,7 @@ fun T H mode o k s =>
 def DPTheory.HG05.selProb :
 ℕ → (H : ℕ) → DPTheory.HG05.PresenceMode → Fin H → ZMod (2 ^ H) → ℝ
 :=
-fun T H mode k s => ↑(#{o | DPTheory.HG05.isSelectedCell T H mode o k s = true}) / 2 ^ H
+fun T H mode k s => ↑{o | DPTheory.HG05.isSelectedCell T H mode o k s = true}.card / 2 ^ H
 ```
 
 ### `DPTheory.HG05.readoutVec` (`def`, L1528)
@@ -767,7 +768,7 @@ fun {U} [DecidableEq U] {T} w x s =>
 def DPTheory.HG05.slotIndexOfTime :
 {U : Type u_1} → [DecidableEq U] → {T : ℕ} → ℕ → DPTheory.HG05.TurnstileStream U T → Fin T → ℕ
 :=
-fun {U} [DecidableEq U] {T} w x s => #{r | ↑r < ↑s ∧ DPTheory.HG05.isCrossingTime w x r = true}
+fun {U} [DecidableEq U] {T} w x s => {r | ↑r < ↑s ∧ DPTheory.HG05.isCrossingTime w x r = true}.card
 ```
 
 ### `DPTheory.HG05.itemSlot?` (`def`, L4650)
@@ -1119,6 +1120,15 @@ fun {U} [DecidableEq U] {T H D} hD hTD w hw mode v η M α0 hα0 α hα τ x =>
     (DPTheory.HG05.arbTranscriptPMF hD w hw mode v η M α0 hα0 α hα τ x).toMeasure
 ```
 
+### `DPTheory.HG05.allDistinctInserts` (`def`, L7980)
+
+```lean
+def DPTheory.HG05.allDistinctInserts :
+(T : ℕ) → DPTheory.HG05.TurnstileStream (Fin T) T
+:=
+fun T t => DPTheory.HG05.TurnstileEvent.insert t
+```
+
 ## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
 
 ### `DPTheory.HG05.oneAtom_step_mgf_le_one` (`theorem`, L1994)
@@ -1204,21 +1214,6 @@ theorem DPTheory.HG05.replayStateAfter_slot_perm :
         (DPTheory.HG05.replayStateAfter hD z v η k hist).pred idx (π i)
 ```
 
-### `DPTheory.HG05.replayStateAfter_slot_locality` (`theorem`, L3289)
-
-```lean
-theorem DPTheory.HG05.replayStateAfter_slot_locality :
-∀ {T H n D : ℕ} (hD : 1 ≤ D) (z₁ z₂ : DPTheory.HG05.FixedStream n T) (v : DPTheory.HG05.HilbVec H)
-  (η : ℝ) (idx : Fin D) (i : Fin n),
-  ∀ k ≤ T * D,
-    ∀ (hist : Fin k → Option ℤ),
-      (∀ (s : Fin T),
-          (k ≠ 0 → DPTheory.HG05.blockStart D idx ((k - 1) / D) ≤ ↑s ∧ ↑s ≤ (k - 1) / D) →
-            z₁ s i = z₂ s i) →
-        (DPTheory.HG05.replayStateAfter hD z₁ v η k hist).pred idx i =
-          (DPTheory.HG05.replayStateAfter hD z₂ v η k hist).pred idx i
-```
-
 ### `DPTheory.HG05.levelDiscrepancy_eq_of_parentBlock_eq` (`theorem`, L3374)
 
 ```lean
@@ -1245,7 +1240,7 @@ theorem DPTheory.HG05.abs_levelDiscrepancy_sub_le :
         ∀ (η : ℝ) {k : ℕ},
           k < T * D →
             ∀ (hist : Fin k → Option ℤ) (idx : Fin D) {badSlots : Finset (Fin n)},
-              #badSlots ≤ 2 →
+              badSlots.card ≤ 2 →
                 (∀ i ∉ badSlots, ∀ (s : Fin T), ↑s ≤ k / D → z₁ s i = z₂ s (π i)) →
                   |DPTheory.HG05.levelDiscrepancy v (DPTheory.HG05.stateBeforeStep hD z₁ v η k hist)
                           idx -
@@ -1347,7 +1342,7 @@ theorem DPTheory.HG05.learner_marked_charge_le :
               DPTheory.HG05.parentBlockStart D (DPTheory.HG05.levelOfSubstep D hD (k % D)) (k / D) ≤
                   ↑s ∧
                 ↑s ≤ k / D);
-        DPTheory.HG05.totalCharge mark (T * D) ω ≤ 2 * #changedTimes * M * D
+        DPTheory.HG05.totalCharge mark (T * D) ω ≤ 2 * changedTimes.card * M * D
 ```
 
 ### `DPTheory.HG05.fixedLearnerTranscript_probApproxDP` (`theorem`, L4388)
@@ -1399,8 +1394,8 @@ theorem DPTheory.HG05.exists_slot_perm_matching :
   {x y : DPTheory.HG05.TurnstileStream U T} {tStar : Fin T},
   (∀ (t : Fin T), t ≠ tStar → x t = y t) →
     ∃ π badSlots changedTimes,
-      #badSlots ≤ 2 ∧
-        #changedTimes ≤ 4 ∧
+      badSlots.card ≤ 2 ∧
+        changedTimes.card ≤ 4 ∧
           (∀ i ∉ badSlots,
               ∀ (s : Fin T),
                 DPTheory.HG05.heavyStream w hw x s i = DPTheory.HG05.heavyStream w hw y s (π i)) ∧
@@ -1584,7 +1579,28 @@ theorem DPTheory.HG05.strictTurnstile_quarterPower_corollary :
                                 ENNReal.ofReal β
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (3)
+### `DPTheory.HG05.no_input_independent_law` (`theorem`, L8014)
+
+```lean
+theorem DPTheory.HG05.no_input_independent_law :
+∀ {T : ℕ},
+  1 ≤ T →
+    ∀ {r : ℝ},
+      r < ↑T / 2 →
+        ¬∃ μ,
+            MeasureTheory.IsProbabilityMeasure μ ∧
+              ∀ (x : DPTheory.HG05.TurnstileStream (Fin T) T),
+                μ
+                    {y |
+                      ∃ t,
+                        r <
+                          |y t -
+                              DPTheory.HG05.distinctCount DPTheory.HG05.PresenceMode.threshold x
+                                (↑t + 1)|} ≤
+                  ENNReal.ofReal (1 / 4)
+```
+
+## 3. Compiled Non-Vacuity Witnesses (5)
 
 ### `DPTheory.HG05.embedVec_nonvacuity_witness` (`theorem`, L7870)
 
@@ -1641,6 +1657,48 @@ theorem DPTheory.HG05.nonvacuity_arbitraryUniverse_witness :
               ENNReal.ofReal (1 / 2)
 ```
 
+### `DPTheory.HG05.arbErrorBound_lt_half_witness` (`theorem`, L7934)
+
+```lean
+theorem DPTheory.HG05.arbErrorBound_lt_half_witness :
+have T := 2 ^ 100;
+DPTheory.HG05.arbErrorBound T 1 (↑T ^ (-2)) (1 / 4) < ↑T / 2
+```
+
+### `DPTheory.HG05.witness_hg05_sublinear_nontrivial` (`theorem`, L8043)
+
+```lean
+theorem DPTheory.HG05.witness_hg05_sublinear_nontrivial :
+have T := 2 ^ 100;
+have δ := ↑T ^ (-2);
+have r := DPTheory.HG05.arbErrorBound T 1 δ (1 / 4);
+r < ↑T / 2 ∧
+  (∃ M,
+      DPTheory.HG05.IsOnline M ∧
+        DPTheory.ProbApproxDP M DPTheory.HG05.EventReplaceAdj 1 δ ∧
+          DPTheory.ProbApproxDP M DPTheory.HG05.EventAddRemoveAdj 1 δ ∧
+            ∀ (x : DPTheory.HG05.TurnstileStream (Fin T) T),
+              (M x)
+                  {y |
+                    ∃ t,
+                      r <
+                        |y t -
+                            DPTheory.HG05.distinctCount DPTheory.HG05.PresenceMode.threshold x
+                              (↑t + 1)|} ≤
+                ENNReal.ofReal (1 / 4)) ∧
+    ¬∃ μ,
+        MeasureTheory.IsProbabilityMeasure μ ∧
+          ∀ (x : DPTheory.HG05.TurnstileStream (Fin T) T),
+            μ
+                {y |
+                  ∃ t,
+                    r <
+                      |y t -
+                          DPTheory.HG05.distinctCount DPTheory.HG05.PresenceMode.threshold x
+                            (↑t + 1)|} ≤
+              ENNReal.ofReal (1 / 4)
+```
+
 ## 4. Negative-Control / Anti-Gaming Theorems (3)
 
 ### `DPTheory.HG05.zero_measure_not_probApproxDP` (`theorem`, L7772)
@@ -1676,7 +1734,7 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
       DPTheory.HG05.distinctCount DPTheory.HG05.PresenceMode.threshold x 2
 ```
 
-## 5. Index of Remaining Public Declarations (193)
+## 5. Index of Remaining Public Declarations (198)
 
 | Line | Kind | Declaration |
 |---:|---|---|
@@ -1820,6 +1878,7 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L3168 | `theorem` | `DPTheory.HG05.replayStateAfter_counts` |
 | L3202 | `theorem` | `DPTheory.HG05.stateBeforeStep_counts` |
 | L3261 | `theorem` | `DPTheory.HG05.levelDiscrepancy_slot_perm` |
+| L3289 | `theorem` | `DPTheory.HG05.replayStateAfter_slot_locality` |
 | L3341 | `theorem` | `DPTheory.HG05.stateBeforeStep_slot_locality` |
 | L3501 | `theorem` | `DPTheory.HG05.levelPotential_nonneg` |
 | L3511 | `theorem` | `DPTheory.HG05.isGoodEmission_of_noise_le` |
@@ -1873,3 +1932,7 @@ theorem DPTheory.HG05.clairvoyant_not_isOnline :
 | L6860 | `theorem` | `DPTheory.HG05.measurable_arbDecodeOutput` |
 | L6872 | `theorem` | `DPTheory.HG05.arbMech_isProbabilityMeasure` |
 | L6883 | `theorem` | `DPTheory.HG05.arbMech_isOnline` |
+| L7977 | `def` | `DPTheory.HG05.allNoOps` |
+| L7983 | `theorem` | `DPTheory.HG05.distinctCount_allNoOps` |
+| L7987 | `theorem` | `DPTheory.HG05.distinctCount_allDistinctInserts` |
+| L7996 | `theorem` | `DPTheory.HG05.no_common_final_law` |

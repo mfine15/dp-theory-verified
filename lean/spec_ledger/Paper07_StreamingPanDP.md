@@ -582,7 +582,7 @@ fun {M L' g N T R} {S} [Fintype S] [Nonempty S] hN hL' hR Δ Alg =>
       have sumCoord :=
         if hr : ↑r < L' then
           let prevSum := if h0 : ↑r = 0 then 0 else ↑(tr ⟨↑r - 1, ⋯⟩).2;
-          ⟨min T (prevSum + #mySet), ⋯⟩
+          ⟨min T (prevSum + mySet.card), ⋯⟩
         else ⟨0, ⋯⟩;
       PMF.map (fun s => (s, sumCoord)) nextStatePMF,
     decide := fun tr =>

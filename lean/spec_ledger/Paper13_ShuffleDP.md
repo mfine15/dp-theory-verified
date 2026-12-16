@@ -261,7 +261,7 @@ def DPTheory.Paper13.subMultisetPMF :
 :=
 fun {α} [DecidableEq α] {n k} hn H =>
   PMF.map (fun I => ⟨Multiset.map (DPTheory.Paper13.repTuple H) (↑I).val, ⋯⟩)
-    (DPTheory.Paper13.uniformFintypePMF { I // #I = k })
+    (DPTheory.Paper13.uniformFintypePMF { I // I.card = k })
 ```
 
 ### `DPTheory.Paper13.clippedSubDensity` (`def`, L1334)
@@ -476,7 +476,7 @@ fun {n D} Dset j => 1 / ↑n * ∑ i, if Dset i j = true then 1 else 0
 def DPTheory.Paper13.parityBit :
 {d : ℕ} → (Fin d → Bool) → (Fin d → Bool) → Bool
 :=
-fun {d} a s => decide (#{j | (a j && s j) = true} % 2 = 1)
+fun {d} a s => decide ({j | (a j && s j) = true}.card % 2 = 1)
 ```
 
 ### `DPTheory.Paper13.paritySampleDist` (`def`, L6016)
@@ -522,7 +522,7 @@ def DPTheory.Paper13.estMSEAtENN :
           {n k d : ℕ} →
             DPTheory.Paper13.ShuffleProtocol (Fin d → Bool) W M n k →
               (W → DPTheory.Paper13.BoundedMultiset M (n * k) → MeasureTheory.Measure (Fin d → ℝ)) →
-                (Fin n → Fin d → Bool) → (Fin d → ℝ) → ℝ≥0∞
+                (Fin n → Fin d → Bool) → (Fin d → ℝ) → ENNReal
 :=
 fun {W} {M} [Fintype W] [Fintype M] [DecidableEq M] {n k d} P A D v =>
   ∑ wh,
@@ -542,7 +542,7 @@ def DPTheory.Paper13.popMSEENN :
           {n k d : ℕ} →
             DPTheory.Paper13.ShuffleProtocol (Fin d → Bool) W M n k →
               (W → DPTheory.Paper13.BoundedMultiset M (n * k) → MeasureTheory.Measure (Fin d → ℝ)) →
-                ℝ → (Fin d → Bool) → ℝ≥0∞
+                ℝ → (Fin d → Bool) → ENNReal
 :=
 fun {W} {M} [Fintype W] [Fintype M] [DecidableEq M] {n k d} P A γ θ =>
   ∑ D,
@@ -562,7 +562,7 @@ def DPTheory.Paper13.empMSEENN :
           {n k d : ℕ} →
             DPTheory.Paper13.ShuffleProtocol (Fin d → Bool) W M n k →
               (W → DPTheory.Paper13.BoundedMultiset M (n * k) → MeasureTheory.Measure (Fin d → ℝ)) →
-                (Fin n → Fin d → Bool) → ℝ≥0∞
+                (Fin n → Fin d → Bool) → ENNReal
 :=
 fun {W} {M} [Fintype W] [Fintype M] [DecidableEq M] {n k d} P A D =>
   DPTheory.Paper13.estMSEAtENN P A D (DPTheory.Paper13.empMean d n D)
@@ -655,7 +655,7 @@ fun n k p hk [NeZero p] =>
 def DPTheory.Paper13.boolCountFin :
 {n : ℕ} → (Fin n → Bool) → Fin (n + 1)
 :=
-fun {n} d => ⟨#{i | d i = true}, ⋯⟩
+fun {n} d => ⟨{i | d i = true}.card, ⋯⟩
 ```
 
 ### `DPTheory.Paper13.binHalfPMF` (`def`, L7912)
