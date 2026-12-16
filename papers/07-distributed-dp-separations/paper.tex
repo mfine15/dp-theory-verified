@@ -1,0 +1,1636 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=navyblue,citecolor=navyblue,urlcolor=navyblue]{hyperref}
+
+\definecolor{navyblue}{RGB}{18,52,112}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Unified mathematical macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\DTV}{\mathrm{D}_{\mathrm{TV}}}
+\newcommand{\DKL}{\mathrm{D}_{\mathrm{KL}}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\Corr}{\mathrm{Corr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bj}{\mathbf{j}}
+\newcommand{\bJ}{\mathbf{J}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bX}{\mathbf{X}}
+\newcommand{\Ld}{L_{\delta}}
+\newcommand{\Hd}{H_{\delta}}
+\newcommand{\Shet}{S_{\mathrm{het}}}
+\newcommand{\ktup}{k_{\mathrm{tup}}}
+\newcommand{\ksh}{k_{\mathrm{sh}}}
+\newcommand{\qgrp}{q_{\mathrm{grp}}}
+
+\title{\bfseries Sharp Separations in Distributed Differential Privacy:\\
+Interactive Local Hierarchies and the Single- vs.\ Multi-Message Shuffle Gap}
+
+\author{
+  \normalsize Research Manuscript
+}
+\date{December 16, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Distributed differential privacy sits between the stringent local model---where every user perturbs their own record before release---and the trusted-curator central model. Two architectural mechanisms are widely used to bridge this gap: \emph{anonymity} (the shuffle model) and \emph{multi-round interactivity} (sequential and blackboard local protocols). Synthesizing and strictly extending earlier single-message shuffle and interactive LDP lower-bound frameworks, we establish sharp, finite-sample minimax characterizations and architectural separations along both axes.
+
+\medskip
+\noindent\textbf{Part I: Single- vs.\ Multi-Message Shuffle Differential Privacy.}
+For summing $n$ deterministic vectors in the closed Euclidean unit ball $\B_2^d \subset \R^d$ under replacement $(\eps,\delta)$-shuffle DP ($0 \le \delta \le n^{-2}$), allowing arbitrary biased measurable analyzers, unbounded message length, and input-independent public randomness, we determine the exact minimax sum mean squared error (MSE) across $(n, d, \eps, \delta)$. Setting $\Ld = \log(1/\delta)$, $\Hd = \min(n, \Ld)$, $T = n/\Hd$, $A = T\eps^2$, and $b = \log(1+A)$ for $0 < \eps \le 1$, the single-message common-kernel minimax MSE satisfies
+\[
+  S \asymp \begin{cases}
+    n(1+A)^{-2/(d+2)}, & d < b,\\
+    n\min\{n, d/b\}, & d \ge b.
+  \end{cases}
+\]
+The high-dimensional branch $d \ge b$ extends to arbitrary \emph{heterogeneous} (user-dependent) randomizers whenever $A \ge 1$, and both branches hold for heterogeneous randomizers under pure shuffle DP ($\delta = 0$). Comparing against the multi-message shuffle and central minimax rate $M \asymp C \asymp \min\{n^2, d\min(d,\Ld)/\eps^2\}$ (achieved by a common-kernel anonymous additive sharing protocol with $O(d(1+(\Ld+\log d)/\log n))$ messages per user) yields a tight $\Theta(\sqrt{n}/\log n)$ RMSE separation between single-message and multi-message shuffle DP uniformly across $\log n \le d \le n$ at fixed $\eps \in (0,1]$ and $\delta = n^{-p}$ ($p \ge 2$). The sharp dimension transition at $d = b$ also refutes extrapolating fixed-dimensional $\Omega(d n^{d/(d+2)})$ bounds uniformly to growing $d$ on $\B_2^d$. For larger approximate budgets $1 < \eps \le \log T$ and $d < \eps + \log T$, we uncover a new two-scale minimax rate $S \asymp n(z/T)^{2/(d+2)}$ with $z = (e^{-\eps}/(1+\eps))^{d/(d+2)}$, proved via a fractional-moment product test and a matching two-scale ball blanket mechanism.
+
+\medskip
+\noindent\textbf{Part II: Interactive Local Differential Privacy Hierarchies.}
+We prove three theorems sharpening the round complexity of interactive LDP. First, for a promised isotropic Gaussian $L$-sparse linear regression family and a globally $1$-Lipschitz $\ell_2$-convex Huber-weighted stochastic convex optimization (SCO) objective on $\B_2^d$ (whose population objective is globally $\frac{1}{168\sqrt{2d}}$-strongly convex), we establish a $k$-round hierarchy for every $1 \le k \le L$ with exact dimension exponent $\theta^*(L,k) = (\lceil L/k \rceil + 2)/3$ across sequential pure $\eps$-LDP, sequential approximate $(\eps,\delta)$-LDP ($n\delta \le \frac{1}{100}$), and fully interactive blackboard pure $\eps$-LDP. This gives strict $\Omega(d^{1/3}/(r^2\log(rd)))$ separations between $r$ and $r+1$ rounds for every fixed $r \ge 1$ in the small-accuracy ($1/\mathrm{poly}(d)$) regime, and super-polynomial $o(d^\beta)$-vs.-$\Omega(d^\beta)$ separations for all $\beta \in (0,\frac{1}{3})$ within this promise family and small-accuracy regime. Via a bounded-test mixed-norm contraction bound, we further extend the matching linear-correlation exponent $1 + 2\alpha(\lceil L/k\rceil - 1)$ across the full decay range $\alpha \in (0, \frac{1}{4}]$ for fixed $L, k$, yielding a stronger $\widetilde{\Omega}(d^{1/2})$ separation at $L=3, k=2, \alpha = \frac{1}{4}$. Second, for Sparse $L$-Step Staircase Regression under $\eps \in (0,1]$, we couple a pointwise single-user measure-change bound $R_{i,t-1} \le \frac{3}{2}e$ with exact martingale orthogonality of Bayes posterior increments to eliminate the $1/k$ factor in $k$-round fully interactive blackboard pure $\eps$-LDP, matching the sequential pure lower bound up to a universal constant. Third, under adaptive-environment blackboard approximate $(\eps,\delta)$-LDP with $\delta \le \frac{1}{550 k^2 n}$, we combine two-sided posterior splitting with round-by-round Hellinger telescoping to establish a $k$-round lower bound of $n \ge \frac{L^2}{192 k^2 \sinh^2(\eps/2)}\binom{d - m_{k-1}}{q}$ for all $\eps > 0$.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+\label{sec:intro}
+
+A central program in the theory of differential privacy is to map the exact statistical cost of eliminating a trusted curator. In the non-interactive \emph{local differential privacy} (LDP) model~\cite{KLNRS11,DJW13}, each of $n$ users applies a local randomizer to their private record before transmitting a single report. While non-interactive LDP minimizes trust and coordination, it incurs severe statistical penalties relative to central DP---for instance, $\Theta(\sqrt{n})$ versus $\Theta(1)$ additive error for scalar mean estimation, and exponential overhead on multi-step statistical learning problems.
+
+Two foundational architectural relaxations seek to recover central-level utility without a trusted curator:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{Anonymity via Shuffling (Part I):} In the \emph{shuffle model}~\cite{BBGN19}, users send randomized reports through a secure shuffler that strips sender identities and presents the multiset of messages to an analyzer. A single message per user already amplifies local privacy~\cite{BBGN19,FS26}, while multiple messages per user enable cryptographic-style additive secret sharing that approaches central accuracy~\cite{BBGN20,GKM23}. How large is the fundamental statistical separation between \emph{single-message} and \emph{multi-message} shuffle DP for high-dimensional vector aggregation, once arbitrary biased analyzers, public randomness, heterogeneous user randomizers, and approximate privacy $\delta \le n^{-2}$ are permitted?
+  \item \textbf{Multi-Round Interactivity in LDP (Part II):} In \emph{interactive LDP}~\cite{JMNR19,DR19,JMR20}, users remain strictly locally private but communicate across $k$ adaptive rounds---either \emph{sequentially} (disjoint user batches per round) or via a \emph{fully interactive blackboard} (every user may speak in every round, adapting to all prior transcripts). What is the exact $k$-round complexity of natural $\ell_2$-convex stochastic optimization and Gaussian sparse regression? Does full blackboard interactivity enjoy an advantage over sequential interactivity under pure $\eps$-LDP? And can $k$-round blackboard lower bounds survive approximate $(\eps,\delta)$-LDP, where rare raw-disclosure events destroy standard posterior-variance arguments?
+\end{enumerate}
+
+This paper resolves core open questions along both axes with completely self-contained, finite-sample proofs. Table~\ref{tab:summary} summarizes all main theorems across Part~I and Part~II.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{2.15cm}
+  >{\raggedright\arraybackslash}p{3.15cm}
+  >{\raggedright\arraybackslash}p{4.60cm}
+  >{\raggedright\arraybackslash}p{4.70cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Model \& Regime} & \textbf{Rate / Bound} & \textbf{Key Scope \& Consequences} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{\textbf{Part I: Shuffle DP (Sum MSE on $\B_2^d$; $\Ld = \log(1/\delta)$, $\Hd = \min(n,\Ld)$, $T = n/\Hd$)}}} \\
+\midrule
+Theorem~\ref{thm:shuffle-small} &
+$0 < \eps \le 1$, $\delta \le n^{-2}$, $A = T\eps^2$, $b = \log(1+A)$ &
+$S \asymp \begin{cases} n(1+A)^{-2/(d+2)} & d < b \\ n\min\{n, d/b\} & d \ge b \end{cases}$ &
+Biased analyzers, public seed $W$. $\Shet$ matches for $d \ge b, A \ge 1$, and for all $d$ at $\delta = 0$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:shuffle-multi} &
+Multi-message $M$ \& central $C$, $0 < \eps \le 1$, $0 < \delta \le n^{-2}$ &
+$M \asymp C \asymp \min\!\big\{n^2, \frac{d\min(d,\Ld)}{\eps^2}\big\}$ &
+Common kernel, $O(d(1 + \frac{\Ld+\log d}{\log n}))$ msgs/user of $O(\log(nd)+\Ld)$ bits. Central includes $\delta=0$. \\
+\addlinespace[3pt]
+Corollary~\ref{cor:shuffle-sep} &
+Fixed $\eps \in (0,1]$, $\delta = n^{-p}$ ($p \ge 2$), $\log n \le d \le n$ &
+$\sqrt{\Shet / M} \asymp \sqrt{n}/\log n$; scalar RMSE $\asymp n^{1/6}(\log n)^{1/3}$ &
+Tight $\Theta(\sqrt{n}/\log n)$ RMSE separation (heterogeneous, biased, public seed). Refutes uniform $\Omega(d n^{d/(d+2)})$ on $\B_2^d$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:shuffle-large} &
+$\eps > 1$, $b = \eps + \log T$; two-scale $1 < \eps \le \log T, d < b$ &
+$d \ge b$: $\Shet \asymp S \asymp n\min\{n,d/b\}$; pure $d<b$: $n e^{-2\eps/(d+2)}$; approx: $S \asymp n(z/T)^{2/(d+2)}$ &
+$z = (e^{-\eps}/(1+\eps))^{d/(d+2)}$. Fractional-moment lower bound + two-scale ball blanket beats pure LDP even at $\eps = \log T$. \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{\textbf{Part II: Interactive LDP Hierarchies ($k$ Rounds, $q = \lceil L/k\rceil$, $m_{k-1} = (k-1)(q-1)$)}}} \\
+\midrule
+Theorem~\ref{thm:gaussian-hierarchy} \& Corollary~\ref{cor:gaussian-sep} &
+Gaussian $L$-sparse regression \& $1$-Lip.\ $\ell_2$-convex Huber SCO on $\B_2^d$ ($L \le \frac{1}{4}d^{1/3}$) &
+Upper (seq.\ pure): $O(\frac{k\log(kd)}{\min(\eps^2,1)} d^{\frac{q+2}{3}})$; Lower: $\frac{d^{(q+2)/3}}{192(e^\eps-1)^2}$ (seq.\ pure), $\frac{d^{(q+2)/3}}{200(e^\eps-1)^2}$ (seq.\ approx), $\frac{d^{(q+2)/3}}{192 k e^{2\eps}(e^\eps-1)^2}$ (bb.\ pure) &
+Population $F_{\bj}^{\mathrm{SCO}}$ is $\frac{1}{168\sqrt{2d}}$-strongly convex. Exact $\theta^*(L,k) = \frac{q+2}{3}$; $r$ vs.\ $r+1$ separation $\Omega(\frac{d^{1/3}}{r^2\log(rd)})$ for fixed $r$; $o(d^\beta)$ vs.\ $\Omega(d^\beta)$ super-poly gap. \\
+\addlinespace[3pt]
+Proposition~\ref{prop:mixed-norm} &
+General decay $\rho = d^{-\alpha}$, $\alpha \in (0,\frac{1}{4}]$, fixed $L, k$, $\eps \in (0,1]$ &
+$n = \Omega_{L,k}\!\big(\frac{d^{1+2\alpha(q-1)}}{\eps^2}\big)$ (seq.\ pure/approx \& bb.\ pure) &
+Bounded-test mixed-norm contraction matches linear sign-RR exponent on $(0,\frac{1}{4}]$; gives $\widetilde{\Omega}(d^{1/2})$ separation at $L=3,k=2,\alpha=\frac{1}{4}$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:k-free-bb} &
+Sparse $L$-Step Staircase, $k$-round blackboard pure $\eps$-LDP, $\eps \in (0,1]$ &
+$n \ge \dfrac{L^2}{1600\sinh^2(\eps/2)}\dbinom{d-m_{k-1}}{q}$ &
+Eliminates $1/k$ gap completely via $R_{i,t-1} \le \frac{3}{2}e$ and exact martingale orthogonality; matches seq.\ pure up to universal constant. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:approx-bb} &
+Sparse $L$-Step Staircase, adaptive-env.\ blackboard $(\eps,\delta)$-LDP, $\delta \le \frac{1}{550 k^2 n}$ &
+$n \ge \dfrac{L^2}{192 k^2 \sinh^2(\eps/2)}\dbinom{d-m_{k-1}}{q}$ &
+Valid for all $\eps > 0$. Two-sided posterior split + linear-quadratic Hellinger split + common-suffix Hellinger telescoping. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of main results across Part~I (Shuffle DP) and Part~II (Interactive LDP). Here ``seq.'' denotes sequential interactivity and ``bb.'' denotes fully interactive blackboard protocols. In Part~II, sequential approximate lower bounds require $n\delta \le \frac{1}{100}$ and Theorem~\ref{thm:gaussian-hierarchy} uses $d \ge 4096$.}
+\label{tab:summary}
+\end{table}
+
+\subsection{Positioning in the Literature}
+\label{sec:literature}
+
+\paragraph{Part I: Single- vs.\ Multi-Message Shuffle DP.}
+The study of single-message shuffle DP began with Balle, Bell, Gasc\'on, and Nissim~\cite{BBGN19}, who introduced the privacy blanket and established the scalar ($d=1$) single-message error rate $\Theta(n^{1/6})$ (sum MSE $\Theta(n^{1/3})$) at constant privacy parameters, together with an upper bound having logarithmic $\delta$-dependence. For frequency estimation and histograms over a domain of size $B$, Balcer and Cheu~\cite{BC20} and Ghazi et al.~\cite{GGKPV21} proved $\widetilde{\Omega}(\min(n^{1/4}, \sqrt{B}))$ single-message lower bounds, while Luo, Wang, and Yi~\cite{LWY22} showed that $1 + o(1)$ messages per user suffice to bypass $n^{1/4}$ down to $\omega(1)\cdot O(\log n)$ error.
+
+For $d$-dimensional vector mean estimation, Asi, Feldman, Nelson, Nguyen, Talwar, and Zhou~\cite{AFNNTZ24} established fixed-dimensional single-message rates $O_\delta(d n^{d/(d+2)} \eps^{-4/(d+2)})$ and $\Omega(d n^{d/(d+2)})$ (their Theorems~1.3--1.4 and Appendix~B), along with multi-message communication lower bounds for summation and unbiased mechanisms. Importantly, one should \emph{not} extrapolate their displayed $\Omega(d n^{d/(d+2)})$ lower bound uniformly to growing dimension $d$ on the unit Euclidean ball $\B_2^d$: their Appendix~B computes distances on the unit-side hypercube $[0,1]^d$, whose Euclidean radius grows as $\sqrt{d}$ (scaling squared error to $\B_2^d$ costs a factor of $d$), and our $k$-tuple direction protocol in Section~\ref{sec:shuffle-upper} achieves $O(n)$ sum MSE at $d = \lceil \log n \rceil$ and polynomially small $\delta$, ruling out any uniform $\Omega(d n^{d/(d+2)})$ lower bound on $\B_2^d$ (even after clipping at $n^2$). Recently, Takagi and Liew~\cite{TL26a,TL26b} characterized asymptotic optimality for \emph{unbiased} single-message vector mean estimators via the shuffle index, and Feldman and Shenfeld~\cite{FS26} refined shuffle privacy amplification via random allocation among clones.
+
+Our Part~I lower bounds start directly from finite-sample hockey-stick $(\eps,\delta)$-DP for an arbitrary measurable (possibly biased) analyzer, allowing randomizers to depend on $n, d$ and an input-independent public seed $W$, and handling heterogeneous user randomizers in the high-dimensional and pure regimes. They characterize the full four-parameter minimax rate across $(n,d,\eps,\delta)$ (including the sharp phase transition at $d = b$ and the new two-scale rate for $1 < \eps \le \log T$). Our central and multi-message comparison in Section~\ref{sec:central-multi} adapts the fingerprinting framework of Steinke and Ullman~\cite{SU16} and anonymous additive sharing as in Balle et al.~\cite{BBGN20} (see~\cite{GKM23} for pure multi-message aggregation, and~\cite{BEGI26} for universality with unrestricted communication). Related lower-bound techniques for multi-message shuffle DP, pan-privacy, and information-constrained estimation appear in Chen et al.~\cite{CGKM21}, Balcer et al.~\cite{BCJM21}, Cheu and Ullman~\cite{CU21}, and Acharya et al.~\cite{ACST20}; a direct single-message union bound yields only a density ceiling of order $n e^\eps$, losing the sharp $T\eps^2$ scale, whereas Sections~\ref{sec:shuffle-info} and~\ref{sec:two-scale} test products of report scores.
+
+\paragraph{Part II: Interactive LDP Round Complexity.}
+Separations between non-interactive ($1$-round) and interactive LDP were initiated by Kasiviswanathan et al.~\cite{KLNRS11}, Duchi, Jordan, and Wainwright~\cite{DJW13}, and Smith, Thakurta, and Upadhyay~\cite{STU17}, and sharpened to exponential gaps for large-margin halfspaces and smooth generalized linear models by Daniely and Feldman~\cite{DF19} and Dagan and Feldman~\cite{DF20}, alongside unified estimation frameworks by Duchi and Rogers~\cite{DR19}, Joseph, Mao, Neel, and Roth~\cite{JMNR19}, Edmonds, Nikolov, and Ullman~\cite{ENU20}, and Acharya et al.~\cite{ACST20}.
+
+Beyond one round, Joseph, Mao, and Roth~\cite{JMR20} proved an exponential $(k-1)$-vs.-$k$ separation for \emph{sequential} LDP via synthetic pointer chasing, and Gopi et al.~\cite{GKKNWZ20} studied multi-round locally private hypothesis selection under comparison-query restrictions. Inspired by staircase learning hierarchies~\cite{ABM22,ABM23,JMS24}, Sparse $L$-Step Staircase Regression provides a clean $k$-round hierarchy with sample complexity scaling as $\binom{d}{\lceil L/k\rceil}$. However, three major questions remained open: (1) establishing a tight $k$-round hierarchy for a \emph{natural} $\ell_2$-Lipschitz convex SCO and Gaussian linear regression task (without artificial $\ell_1$-gated objectives); (2) eliminating the factor-$k$ gap between $k$-round sequential pure $\eps$-LDP and $k$-round fully interactive blackboard pure $\eps$-LDP; and (3) proving $k$-round lower bounds under \emph{approximate} $(\eps,\delta)$-LDP in the fully interactive blackboard model. Part~II resolves (1) for the promised isotropic Gaussian $L$-sparse linear regression family and globally $1$-Lipschitz $\ell_2$-convex Huber-weighted SCO on $\B_2^d$ at $1/\mathrm{poly}(d)$ accuracy, resolves (2) completely for all $\eps \in (0,1]$, and resolves (3) under the adaptive-environment blackboard $(\eps,\delta)$-LDP model of~\cite{JMNR19,DR19,ACST20} whenever $\delta \le \frac{1}{550 k^2 n}$.
+
+\subsection{Unified Notation and Paper Organization}
+\label{sec:notation}
+
+Throughout the paper, $n$ denotes the number of users/samples, $d \ge 1$ the ambient dimension, and $(\eps,\delta)$ the differential privacy parameters. All logarithms $\log$ are natural unless subscripted (e.g., $\log_2$, $\log_n$). We write $\B_2^d := \{x \in \R^d : \|x\|_2 \le 1\}$ for the closed Euclidean unit ball, $B(x, r) := \{y \in \R^d : \|y - x\|_2 \le r\}$ for the closed Euclidean ball of radius $r$ centered at $x$, and $[m] := \{1, \dots, m\}$. For probability measures $P, Q$ on a measurable space, we write $\DTV(P,Q) = \sup_E (P(E) - Q(E))$ for total variation distance, $\DKL(P \| Q) = \int \log(\frac{dP}{dQ})\,dP$ for Kullback--Leibler divergence, $\chi^2(P \| Q) = \int (\frac{dP}{dQ} - 1)^2\,dQ$ for chi-square divergence, and $H^2(P, Q) = \frac{1}{2}\int (\sqrt{dP} - \sqrt{dQ})^2$ for squared Hellinger distance. For $a > 0$, we write $D_a(P, Q) := \int (dP - a\,dQ)_+ = \sup_E (P(E) - a Q(E))$ for the hockey-stick divergence. We write $f \asymp g$ if $c_1 g \le f \le c_2 g$ for universal positive constants $c_1, c_2$, and $f \lesssim g$ if $f \le c g$ for a universal constant $c > 0$; subscripts such as $\asymp_E$ or $\Omega_{L,k}$ indicate dependence on the subscripted parameters.
+
+To eliminate any notational clash between Parts~I and~II:
+\begin{itemize}[leftmargin=*]
+  \item In \textbf{Part~I (Sections~\ref{sec:shuffle-model}--\ref{sec:central-multi})}, $\Ld := \log(1/\delta)$ (with $\Ld = \infty$ at $\delta = 0$), $\Hd := \min(n, \Ld)$, and $T := n/\Hd$ denote the shuffle privacy scales; $W$ denotes the input-independent public seed; $\ktup$ denotes direction-tuple length; $\ksh$ denotes the number of additive shares per coordinate; and $\qgrp$ denotes the finite cyclic group order.
+  \item In \textbf{Part~II (Sections~\ref{sec:ldp-prelim}--\ref{sec:approx-bb})}, $L \ge 2$ denotes the sparsity / staircase depth, $k \in [L]$ denotes the number of interactive rounds, $q := \lceil L/k \rceil$ denotes the per-round block size, $m_t := t(q-1)$ denotes the round-$t$ truncation level, $U$ denotes the public seed, and $H(P, Q)$ denotes Hellinger distance.
+\end{itemize}
+
+Section~\ref{sec:tech-overview} presents a unified technical overview of the proof techniques across both parts. Part~I occupies Sections~\ref{sec:shuffle-model}--\ref{sec:central-multi}, Part~II occupies Sections~\ref{sec:ldp-prelim}--\ref{sec:approx-bb}, and Section~\ref{sec:open} synthesizes exact boundaries, limitations, and open problems across the unified landscape.
+
+\section{Technical Overview}
+\label{sec:tech-overview}
+
+Although Part~I and Part~II address distinct distributed models, both rely on sharp information-contraction inequalities tailored to non-standard privacy constraints---where standard local-DP or central-DP reductions lose critical factors in $n$, $d$, $k$, $\eps$, or $\delta$.
+
+\subsection{Overview of Part I (Single- vs.\ Multi-Message Shuffle DP)}
+
+\paragraph{Common-kernel converse via thinned-hit clipping and normalized product tests (Section~\ref{sec:shuffle-info}).}
+A naive union bound over $n$ shuffled reports yields only a density ceiling $O(n e^\eps)$, which misses the sharp effective sample scale $A = T\eps^2 = (n/\Hd)\eps^2$. Fixing a background input $y$ (kernel $Q = R_y$) and alternative $x$ (kernel $P = R_x$) at public seed $W$, let $s(W)$ be the sum of the two conditional shuffle hockey-stick excesses ($\E_W[s] \le 2\delta$). On good seeds ($s \le \eps$), we clip $P$ at ceiling $B = 1 + 32n\eps$ (removing singular mass) and prove the removed mass is at most $2s$ by testing the randomized symmetric event ``at least one independently thinned hit in the excess set.'' Under $Q^n$, the clipped multiset likelihood ratio is $1 + Z$ with $Z = n^{-1}\sum_{j=1}^n (r(Y_j) - 1)$; fourth-moment expansion and H\"older's inequality yield the crude scale $\sigma = (\chi^2(P'\|Q)/n)^{1/2} = O(\eps)$. On the high-probability seed event $s \le \delta^{3/5}$, interpolating the tail moments of $V_\pm$ against the fourth moment bounds $\|V_\pm\|_2 = O(\eps(s/\eps)^{1/3})$, after which testing against the normalized product of report scores
+\[
+  F_* = \prod_{j=1}^n \frac{1 + u h(Y_j)}{1 + u Q h}, \qquad h = (\pm(r-1))_+,\quad u = \sqrt{\frac{\Hd}{100 n Q h^2}},
+\]
+forces $\chi^2(P' \| Q) = O(A)$ while keeping $\E_W \DTV(P_x, P'_x) \le 6\delta$. For pure shuffle DP ($\delta = 0$), testing $\prod_j (1 + u\1_F(Y_j))$ as $u \to \infty$ over a countable generating algebra shows in three lines that pure single-message shuffle DP implies local privacy $P_i \le e^\eps Q_i$ a.s.\ in $W$ even for arbitrary heterogeneous users.
+
+\paragraph{Heterogeneous information bound and posterior factorization (Sections~\ref{sec:shuffle-info}--\ref{sec:shuffle-lower}).}
+When users have distinct kernels $Q_i$ at input $0$, we clip user $i$'s alternative $P$ at $a n Q$ where $Q = n^{-1}\sum_{j=1}^n Q_j$ is the pooled law, and test with the asymmetric normalized product $F_* = \prod_j (1 + u g(Y_j)) / \prod_{j \ne i}(1 + u Q_j g)$ for $g \propto d(P^0 - a Q_i)_+/dQ$. Using the pooled reference $B_i = (Q_i + Q)/2$ (independent of user $i$'s input $x$) bounds the seed-averaged mutual information by $C_1 b$ for every user $i$. For independent inputs, conditioning on all \emph{labeled} reports and $W$ factorizes the posteriors, so even for arbitrary biased analyzers the sum MSE is at least the sum of individual posterior trace variances: packing + Fano yields $\Omega(n)$ for $d \ge c_* b$, and hypercube contraction + Assouad + empirical-vs.-population triangle inequality yields $\Omega(n\min\{n, d/b\})$ for $d/b \gg 1$.
+
+\paragraph{Matching protocols and the two-scale regime (Sections~\ref{sec:shuffle-upper}--\ref{sec:two-scale}).}
+In the high-dimensional regime $d \ge b$, each user sends a single $\ktup$-tuple of independent direction signs ($\ktup = \lfloor \frac{1}{2}\log_2 A\rfloor$) mixed with probability $1/2$ against a uniform blanket, attaining sum MSE $O(n(1 + d/b))$ and refuting uniform $\Omega(d n^{d/(d+2)})$ on $\B_2^d$. In the low-dimensional regime $d < b$ at $\eps \le 1$, mixing a uniform ball $B(x, r)$ with probability $1 - r^2$ against a blanket on $B(0, 2)$ achieves $O(n(1+A)^{-2/(d+2)})$. Strikingly, when $1 < \eps \le \log T$ and $d < \eps + \log T$, a \emph{second} smoothing scale $s$ emerges between $r$ and the ambient blanket: sending $B(x, r)$, $B(x, s)$, and $B(0, 2)$ with probabilities $1-\beta-\gamma, \gamma, \beta$ achieves $O(n(z/T)^{2/(d+2)})$, strictly beating pure LDP even at $\eps = \log T$. The matching lower bound avoids the $e^\eps$-loss of a second moment by applying H\"older's inequality at the fractional moment $p = 1 + 16/(1+\eps)$ to a product test built from disjoint decoder balls around $a_0$ (radius $vR$) and $b_0$ (radius $v s_0$).
+
+\paragraph{Multi-message and central comparator (Section~\ref{sec:central-multi}).}
+The central lower bound combines packing ($d \le C_7 \Ld$) with Steinke--Ullman fingerprinting ($d > C_7 \Ld$). The multi-message upper bound shares Laplace (via Gamma($1/n$) differences) or Gaussian noise plus an extra $\mathcal{N}(0, I/(nd))$ smoothing term across users, rounds onto a fine cyclic grid $\Z/\qgrp\Z$ (using single-user Gaussian shift invariance to bound rounding TV by $\delta/100$), and splits each coordinate into $\ksh$ uniformly shuffled additive shares whose second moment is controlled by spanning-tree counting on $k_{\mathrm{sh}}$ random perfect matchings.
+
+\subsection{Overview of Part II (Interactive LDP Hierarchies)}
+
+\paragraph{Mehler--Hermite spectral contraction and globally strongly convex $1$-Lipschitz SCO (Section~\ref{sec:gaussian-hierarchy}).}
+To lift multi-round LDP hierarchies from Boolean staircases to natural isotropic Gaussian sparse linear regression $Y = \sum_{a=1}^L \rho^{a-1} X_{j_a} + \rho^{L-1}\xi$, we compute the exact Mehler--Hermite expansion of the density difference $dP_{\bJ} - dP_{\bJ}^{(\le m_t)}$ relative to the prefix law $P_{\bj}^{(\le m_{t-1})}$. Every support $S \subseteq [M]$ with $\max(S) \ge q$ contributes a Hermite mass $F(S)$ bounded in closed form without any $s!$ loss by $u_\ell / [(1 - \sum_S u)(1 - \sum_{S\setminus\{\ell\}} u)]$. At $\rho = d^{-1/6}$, summing over all gapped and no-gap supports yields a uniform $L$-free contraction constant $\kappa_t \le 192 d^{-(q+2)/3}$ for all $L \le \frac{1}{4}d^{1/3}$. Combining this with a continuous-domain Lebesgue-decomposition clipping lemma for $(\eps,\delta)$-LDP kernels (handling singular disclosure atoms directly) yields matching $k$-round lower bounds for both squared loss and a globally $1$-Lipschitz Huber-weighted SCO objective $f_{\mathrm{SCO}}$ whose population Hessian we bound directly on a high-probability Gaussian slice to prove $\nabla^2 F_{\bj}^{\mathrm{SCO}}(w) \succeq \frac{1}{168\sqrt{2d}} I_d$.
+
+For general decay $\rho = d^{-\alpha}$ with $\alpha \in (0, \frac{1}{4}]$, the unrestricted $L^2$ operator norm explodes above $\alpha = \frac{1}{6}$ on extreme Gaussian residuals $T = \widetilde{Y}$. In Proposition~\ref{prop:mixed-norm}, we show this is purely an $L^2$-method artifact: for bounded private tests $|g| \le B$, disintegrating after exact-support projection and applying Minkowski's integral inequality in $L^2(\bJ)$ \emph{before} squaring over $T$ replaces the conditional norm expectation $\E_T[K_{v_S}(T)] = v_S^{-2}$ with $(\E_T\sqrt{K_{v_S}(T)})^2 = \sqrt{2 - v_S^2}/v_S \asymp v_S^{-1}$, preserving the matching linear-correlation exponent $1 + 2\alpha(q-1)$ across the entire interval $\alpha \in (0, \frac{1}{4}]$.
+
+\paragraph{Eliminating the $1/k$ blackboard gap via martingale orthogonality (Section~\ref{sec:k-free-bb}).}
+Previous $k$-round blackboard pure $\eps$-LDP analyses applied Bhatia--Davis separately to the full posterior ratio $a_{i,t}$ in every round $t \in [k]$, losing a factor of $k$. We shift the per-round KL expansion to the posterior \emph{increment} $\Delta_{i,t} = a_{i,t} - a_{i,t-1}$ and compare the progressive hybrid $\widetilde{\Pi}_{\bJ}$ against the single-user replacement law $\widetilde{\Pi}_{\bJ}^{(-i)}$ where user $i$'s input is drawn from $P_0$. Although all other users react adaptively to user $i$, their transition factors cancel identically on the same history, leaving a telescoping ratio $R_{i,t-1} = d\widetilde{\Pi}_{\bJ}^{(t-1)} / d\widetilde{\Pi}_{\bJ}^{(-i),(t-1)} \le \frac{3}{2}e$ pointwise (privacy-free!). Under $\widetilde{\Pi}_{\bJ}^{(-i)}$, $\{a_{i,t}\}_{t=0}^k$ is an exact martingale, so the summed per-round energies $\sum_{t=1}^k \E_{\widetilde{\Pi}_{\bJ}^{(-i)}}[\|\Delta_{i,t}\|_{L^2(P_0)}^2]$ collapse by orthogonality to the single terminal energy $\E[\|a_{i,k} - 1\|_{L^2(P_0)}^2] \le 4\sinh^2(\eps/2)$, eliminating the $1/k$ loss completely for $\eps \in (0,1]$.
+
+\paragraph{Adaptive-environment blackboard approximate $(\eps,\delta)$-LDP via split Hellinger telescoping (Section~\ref{sec:approx-bb}).}
+Under approximate $(\eps,\delta)$-LDP, rare raw-disclosure events inflate expected posterior variance to $\delta(|\cX| - 1)$ and break KL bounds. Under the adaptive-environment blackboard $(\eps,\delta)$-LDP model, the switched replacement law $\widetilde{\Pi}_{\bJ}^{(-i)}$ is itself a valid adaptive environment for user $i$, yielding integrated tail bounds $\E_{\widetilde{\Pi}_{\bJ}^{(-i),(t)}}[(a_{i,t}(x) - e^\eps)_+] \le \delta$ and $\E_{\widetilde{\Pi}_{\bJ}^{(-i),(t)}}[(e^{-\eps} - a_{i,t}(x))_+] \le e^{-\eps}\delta$. Splitting $c_{z'} = c_{z'}^{\mathrm{clip}} + c_{z'}^{\mathrm{tail}}$ into a bounded $[e^{-\eps}, e^\eps]$ part and a signed tail, applying the elementary linear-quadratic Hellinger split $(\sqrt{u} - \sqrt{v})^2 \le D_1^2 + 2|D_2|$ ($u, v \ge \frac{1}{2}$) to the unnormalized means in $[\frac{1}{2}, \frac{3}{2}]$, transferring the tail expectation via $R_{i,t-1} \le \frac{3}{2}e$, and telescoping round-by-round via exact common-suffix Hellinger affinity preservation yields the $k$-round lower bound whenever $\delta \le \frac{1}{550 k^2 n}$.
+
+% ==============================================================================
+% PART I: SINGLE- VS. MULTI-MESSAGE SHUFFLE DIFFERENTIAL PRIVACY
+% ==============================================================================
+
+\part{Single- vs.\ Multi-Message Shuffle Differential Privacy}
+
+\section{Shuffle Model and Main Results}
+\label{sec:shuffle-model}
+
+Consider $n$ users holding arbitrary deterministic inputs $x_1, \dots, x_n \in \B_2^d \subset \R^d$. We measure statistical risk by worst-case expected squared Euclidean error for the \emph{sum} $\sum_{i=1}^n x_i$,
+\[
+  \sup_{x_1, \dots, x_n \in \B_2^d} \E\!\left[\left\|\widehat{S} - \sum_{i=1}^n x_i\right\|_2^2\right];
+\]
+dividing every rate by $n^2$ yields the corresponding empirical mean MSE. We allow arbitrary measurable (possibly biased) analyzers $\widehat{S}$ and unbounded message length. Users possess mutually independent private randomness conditional on an input-independent public seed $W$. Message and seed spaces are assumed standard Borel.
+
+In a single-message shuffle protocol, there is one simultaneous round with no shared secret and no dropout requirement; each user $i \in [n]$ applies a randomizer $R_{i, x_i}(\cdot \mid W)$ to produce a message $Y_i$ (an absent message may be padded with a distinguished symbol since $n$ is known). A protocol satisfies \emph{replacement $(\eps,\delta)$-shuffle DP} if, for every pair of neighboring datasets $\bx, \bx' \in (\B_2^d)^n$ differing in a single user's input, the joint law of $(W, \{Y_1, \dots, Y_n\})$ (the public seed together with the entire shuffled multiset of messages, equivalently a uniformly permuted list) satisfies
+\[
+  D_{e^\eps}\!\big(\mathcal{L}(\bx),\, \mathcal{L}(\bx')\big) \le \delta,
+\]
+where $D_a(P, Q) := \int (dP - a\,dQ)_+ = \sup_E (P(E) - a Q(E))$ with $a := e^\eps$.
+
+In the \emph{common-kernel} model, all users apply the same randomizer kernel $R_x(\cdot \mid W)$ conditional on $W$. In the \emph{heterogeneous} model, user $i$'s kernel $R_{i, x}(\cdot \mid W)$ may depend arbitrarily on the user index $i$. Let $S$ and $\Shet$ denote the respective single-message minimax sum MSEs. Let $M$ denote the multi-message shuffle minimax sum MSE with an unrestricted finite message cap per user, and let $C$ denote the central $(\eps,\delta)$-DP minimax sum MSE.
+
+Throughout Part~I, $n$ is sufficiently large, $d \ge 1$, logarithms are natural, and $0 \le \delta \le n^{-2}$. Set
+\begin{equation}
+  \Ld := \log(1/\delta), \qquad \Hd := \min(n, \Ld), \qquad T := \frac{n}{\Hd},
+  \label{eq:shuffle-params}
+\end{equation}
+with $\Ld = \infty$ (hence $\Hd = n$ and $T = 1$) at $\delta = 0$. Constants implicit in $\asymp$ and $\lesssim$ are universal unless explicitly qualified.
+
+\begin{theorem}[Small-budget single-message shuffle DP]
+\label{thm:shuffle-small}
+For $0 < \eps \le 1$ and $0 \le \delta \le n^{-2}$, set $A := T\eps^2$ and $b := \log(1 + A)$. Then
+\begin{equation}
+  S \asymp \begin{cases}
+    n(1 + A)^{-2/(d+2)}, & d < b,\\
+    n\min\{n, d/b\}, & d \ge b.
+  \end{cases}
+  \label{eq:thm1-rate}
+\end{equation}
+The second branch ($d \ge b$) also holds for $\Shet$ whenever $A \ge 1$. Both branches hold for $\Shet$ at $\delta = 0$ (where $T = 1$ and $A = \eps^2 \le 1$, so $b = \log(1 + \eps^2) \le \log 2 < 1 \le d$, making the $d < b$ branch vacuous and leaving $\Shet \asymp S \asymp n\min\{n, d/\eps^2\}$). At $\eps = 0$, the minimax rate is $\asymp n^2$.
+\end{theorem}
+
+\begin{theorem}[Multi-message shuffle and central comparator]
+\label{thm:shuffle-multi}
+For $0 < \eps \le 1$ and $0 < \delta \le n^{-2}$,
+\begin{equation}
+  M \asymp C \asymp \min\bigl\{n^2,\; d\min(d, \Ld)/\eps^2\bigr\}.
+  \label{eq:thm2-rate}
+\end{equation}
+The multi-message upper bound uses a common kernel and $O\bigl(d(1 + (\Ld + \log d)/\log n)\bigr)$ messages per user, each of $O(\log(nd) + \Ld)$ bits. The central characterization $C \asymp \min\{n^2, d\min(d,\Ld)/\eps^2\}$ also includes $\delta = 0$ (where $\min(d,\Ld) = d$). We do not use a statistical simulation to claim pure ($\delta=0$) multi-message shuffle privacy.
+\end{theorem}
+
+\begin{corollary}[Tight $\Theta(\sqrt{n}/\log n)$ RMSE separation]
+\label{cor:shuffle-sep}
+Fix $0 < \eps \le 1$ and $\delta = n^{-p}$ for any fixed $p \ge 2$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item In dimension $d = 1$, the single-message common-kernel RMSE is $\asymp n^{1/6}(\log n)^{1/3}$, whereas the multi-message RMSE is $O(1)$.
+  \item At $d = \lceil \log n \rceil$, the heterogeneous single-message MSE is $\Shet \asymp n$ while the multi-message MSE is $M \asymp \log^2 n$, yielding a tight RMSE ratio $\sqrt{\Shet / M} \asymp \sqrt{n}/\log n$.
+  \item Across the entire regime $\log n \le d \le n$, we have $\Shet \asymp nd/\log n$ and $M \asymp d\log n$, maintaining the exact $\Theta(\sqrt{n}/\log n)$ RMSE separation. (When both risks saturate at $n^2$, the ratio collapses to $\Theta(1)$, so no universal polynomial separation holds across all privacy and dimension regimes.)
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+At fixed $\eps \in (0,1]$ and $\delta = n^{-p}$ ($p \ge 2$), we have $\Ld = p\log n$, $\Hd = \Ld$, $T = n/(p\log n)$, and $b = \log(1 + \frac{n\eps^2}{p\log n}) < \log n$ for large $n$. For $d = 1 < b$, Theorem~\ref{thm:shuffle-small} gives $S \asymp n(n/\log n)^{-2/3} = n^{1/3}(\log n)^{2/3}$, i.e., RMSE $\asymp n^{1/6}(\log n)^{1/3}$, while Theorem~\ref{thm:shuffle-multi} gives $M \asymp 1$. For $\log n \le d \le n$, we have $d \ge b$ and $A \ge 1$, so Theorem~\ref{thm:shuffle-small} yields $\Shet \asymp n\min\{n, d/b\} \asymp nd/\log n$, while Theorem~\ref{thm:shuffle-multi} gives $M \asymp \min\{n^2, d\min(d, p\log n)/\eps^2\} \asymp d\log n$, giving $\sqrt{\Shet / M} \asymp \sqrt{n}/\log n$.
+\end{proof}
+
+\begin{theorem}[Larger privacy budgets $\eps > 1$]
+\label{thm:shuffle-large}
+For $\eps > 1$ and $0 \le \delta \le n^{-2}$, set $b := \eps + \log T$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item For $d \ge b$, $\Shet \asymp S \asymp n\min\{n, d/b\}$.
+  \item For pure shuffle DP ($\delta = 0$) and $d < b$, $\Shet \asymp S \asymp n e^{-2\eps/(d+2)}$.
+  \item For approximate shuffle DP ($0 < \delta \le n^{-2}$), $1 < \eps \le \log T$, and $d < b$, set $z := \bigl(e^{-\eps}/(1+\eps)\bigr)^{d/(d+2)}$. Then
+  \begin{equation}
+    S \asymp n(z/T)^{2/(d+2)}.
+    \label{eq:thm3-rate}
+  \end{equation}
+\end{enumerate}
+No uniform low-dimensional approximate formula is asserted for $\eps > \log T$. For any fixed bounded interval $1 \le \eps \le E$, the rate~\eqref{eq:thm1-rate} evaluated at $\eps = 1$ holds for the common model with constants depending on $E$ (including when $T < e^E$, by the packing bound of Section~\ref{sec:shuffle-lower-high} and the constructions of Sections~\ref{sec:shuffle-upper}--\ref{sec:two-scale}).
+\end{theorem}
+
+\section{Single-Message Channel and Information Bounds}
+\label{sec:shuffle-info}
+
+Write $a := e^\eps$. For any two fixed adjacent datasets, because the public seed $W$ is input-independent, integrating the positive parts of the joint densities against the common seed marginal shows that the two conditional hockey-stick excesses given $W$ have summed expectation at most $2\delta$. All Radon--Nikodym densities used in Sections~\ref{sec:shuffle-info}--\ref{sec:shuffle-lower} can be taken jointly measurable in the seed and message by taking ratios on an increasing sequence of finite generating partitions of the standard Borel message space and passing to their Doob martingale limits; note that only finitely many inputs are required in the Radon--Nikodym channel bounds of Sections~\ref{sec:shuffle-info}--\ref{sec:shuffle-lower}.
+
+\subsection{Common-Kernel Converse}
+\label{sec:common-converse}
+
+Fix a background input $y \in \B_2^d$ and an alternative $x \in \B_2^d$. Conditional on a seed $W$, write $Q = R_y$ and $P = P_x = R_x$. Compare $Q^{\otimes n}$ against a uniformly placed copy of $P$ among $n - 1$ copies of $Q$, and let $s = s(W)$ denote the sum of the two directional conditional shuffle excesses given $W$ (so $\E_W[s] \le 2\delta$).
+
+For $0 < \eps \le 1$, we may raise $\eps$ to $\max(\eps, \sqrt{\Hd}/n)$ for proving the lower bound: since $\Hd \le n$, this raised parameter still lies in $(0,1]$ (for $n \ge 1$), and replacing $A = T\eps^2$ by $\max(A, 1/n)$ leaves~\eqref{eq:thm1-rate} unchanged up to universal constants (whenever $A < 1/n$, both $A$ and $1/n$ give $b \le 1/n < 1 \le d$ and $n\min\{n, d/b\} = n^2$). In this subsection we use the raised parameter, which satisfies $\eps \ge 1/n \ge \sqrt{\delta}$ (as $\Hd \ge 2\log n \ge 1$ and $\delta \le n^{-2}$).
+
+\begin{lemma}[Common-kernel chi-square channel bound]
+\label{lem:common-chi2}
+Under the assumptions of Theorem~\ref{thm:shuffle-small} with the raised parameter $\eps \ge \sqrt{\Hd}/n$, there exist probability kernels $P'_x(\cdot \mid W)$ for each $x \in \B_2^d$ such that
+\begin{equation}
+  \E_W \DTV(P_x, P'_x) \le 6\delta, \qquad \E_W \chi^2(P'_x \| Q) \le C_0 A,
+  \label{eq:common-chi2}
+\end{equation}
+where $C_0 > 0$ is a universal constant.
+\end{lemma}
+
+\begin{proof}
+We treat seeds with $s \le \eps$ and seeds with $s > \eps$ separately.
+
+\medskip
+\noindent\textbf{Case 1: $s \le \eps$.}
+Clip $P$ to $B Q$ where $B := 1 + 32n\eps$, including removal of any $Q$-singular part of $P$. Let $F$ be the set where the density exceeds $B$ (together with the singular support), and write $p := P(F)$ and $q := Q(F)$. Independently retain each report falling in $F$ with probability $\lambda := \min(1, 1/(2nq))$ (interpreted as $1$ when $q = 0$). Comparing the probability that at least one report is retained under the alternative versus $Q^{\otimes n}$, the exact probability increase is
+\[
+  \lambda(p - q)(1 - \lambda q)^{n-1} \le (a - 1)\bigl(1 - (1 - \lambda q)^n\bigr) + s \le (a - 1)n\lambda q + s.
+\]
+Here $(1 - \lambda q)^{n-1} \ge 1 - \frac{n-1}{2n} > \frac{1}{2}$ and $a - 1 \le 2\eps$. If $\lambda < 1$, then $p > Bq$ gives $p - q > 32n\eps q$ and $\lambda q = \frac{1}{2n}$, so the left-hand side exceeds $\frac{1}{2} \cdot 32n\eps \cdot \frac{1}{2n} = 8\eps$, whereas the right-hand side is at most $(2\eps)\frac{1}{2} + \eps = 2\eps$, a contradiction. Thus $\lambda = 1$, which implies $\frac{1}{2}(p - q) \le 2n\eps q + s$, hence the removed mass satisfies
+\[
+  \rho := p - Bq \le (4n\eps + 1 - B)q + 2s = -28n\eps q + 2s \le 2s.
+\]
+Redistributing this removed mass onto $Q$ yields a probability measure $P' = P_{\mathrm{clip}} + \rho Q$ with density $r := dP'/dQ \le B + 1$ and $\DTV(P, P') \le \rho \le 2s$. By total variation stability, each conditional shuffle excess for $(P', Q)$ is at most $s + a \cdot 2s \le (1 + 2e)s$.
+
+Under $Q^{\otimes n}$, the multiset likelihood ratio between the shuffled alternative with $P'$ and $Q^{\otimes n}$ is $1 + Z$, where
+\[
+  Z := \frac{1}{n}\sum_{j=1}^n \bigl(r(Y_j) - 1\bigr), \qquad \sigma^2 := \E[Z^2] = \frac{\chi^2(P' \| Q)}{n}.
+\]
+Because $0 \le r \le 2 + 32n\eps$ and $\eps \ge 1/n$, each summand $|r(Y_j) - 1|/n \le 1/n + 32\eps \le 33\eps < 34\eps$. By independence and zero mean, expanding $\E[Z^4]$ and retaining equal indices and paired indices gives
+\[
+  \E[Z^4] \le 3\sigma^4 + (34\eps)^2 \sigma^2.
+\]
+Moreover, $\E|Z| = 2\E[Z_+] \le 2\bigl((a - 1) + (1 + 2e)s\bigr) = O(\eps)$. Applying H\"older's inequality $\sigma^3 = (\E[Z^2])^{3/2} \le \E|Z|\,(\E[Z^4])^{1/2}$ forces $\sigma = O(\eps)$, hence $\chi^2(P' \| Q) = n\sigma^2 = O(n\eps^2)$.
+
+Now restrict further to seeds satisfying $s \le \delta^{3/5}$ as well as $s \le \eps$. The two nonnegative excess variables $V_+ := (Z - (a - 1))_+$ and $V_- := (-Z - (1 - a^{-1}))_+$ satisfy $\E[V_\pm] \le (1 + 2e)s$ and $\E[V_\pm^4] \le \E[Z^4] = O(\eps^4)$. By H\"older interpolation ($\|V_\pm\|_2 \le \|V_\pm\|_1^{1/3} \|V_\pm\|_4^{2/3}$), we have $\|V_\pm\|_2 = O\bigl(\eps(s/\eps)^{1/3}\bigr)$. For either sign, set $h := (\pm(r - 1))_+$ and $D := Q h^2$ (writing $Qf := \int f\,dQ$). If $D > 0$, define $u := \sqrt{\Hd / (100 n D)}$ and test with
+\[
+  F_* := \prod_{j=1}^n \frac{1 + u h(Y_j)}{1 + u Qh}.
+\]
+Under $Q^{\otimes n}$, $\E[F_*] = 1$ and $\E[F_*^2] \le (1 + u^2 D)^n \le e^{n u^2 D} = e^{\Hd/100}$. Since $\pm(r - 1)h = h^2$ pointwise, independence gives the exact identity
+\[
+  \frac{u D}{1 + u Qh} = \E_{Q^{\otimes n}}[\pm Z F_*] \le (a - 1)\E[F_*] + \E[V_\pm F_*] \le 2\eps + \|V_\pm\|_2 e^{\Hd/200}.
+\]
+Because $\eps \ge 1/n \ge \sqrt{\delta}$ and $s \le \delta^{3/5}$, we have $s/\eps \le \delta^{1/10}$ and hence $(s/\eps)^{1/3} e^{\Hd/200} \le \delta^{1/30} e^{\Ld/200} = e^{-17\Ld/600} \le 1$, so the right-hand side is $O(\eps)$. Also $u Qh \le u\sqrt{D} = \sqrt{\Hd/(100n)} \le \frac{1}{10}$. Consequently $u D = O(\eps)$, which rearranges to $D = O(n\eps^2/\Hd) = O(A)$ for both signs, giving $\chi^2(P' \| Q) = Q((r-1)_+^2) + Q((1-r)_+^2) = O(A)$.
+
+On the remaining intermediate seeds $\delta^{3/5} < s \le \eps$ (null when $\delta = 0$), Markov's inequality bounds their probability by $\E_W[s]/\delta^{3/5} \le 2\delta^{2/5}$, and the crude bound $\chi^2(P'\|Q) = O(n\eps^2) = O(\Hd A)$ contributes at most $O(A\cdot \Hd \delta^{2/5}) = O(A)$.
+
+\medskip
+\noindent\textbf{Case 2: $s > \eps$.}
+Apply the exact same thinned-hit clipping argument with $\eps$ replaced \emph{in the ceiling only} by $s$, i.e., $B := 1 + 32ns$. If $\lambda < 1$, the probability increase exceeds $8s$ while the right-hand side is at most $\eps + s < 2s$, a contradiction. Thus $\lambda = 1$, the removed mass satisfies $\rho \le \min(1, 2s)$, and the redistributed density satisfies $r \le 2 + 32ns$. Since $ns > n\eps \ge 1$,
+\[
+  \chi^2(P' \| Q) = \int r^2\,dQ - 1 \le (2 + 32ns) - 1 = 1 + 32ns \le 33ns.
+\]
+Its expectation over $s > \eps$ is at most $33n\E_W[s] \le 66n\delta \le 66/n \le 66A$ (as $\delta \le n^{-2}$ and $A \ge 1/n$). Finally, across both cases $\E_W\DTV(P_x, P'_x) \le 2\E_W[s] \le 4\delta \le 6\delta$.
+\end{proof}
+
+\begin{lemma}[Pure single-message shuffle DP implies local privacy for heterogeneous users; extending Balcer--Cheu~\cite{BC20}]
+\label{lem:pure-het-local}
+Suppose a single-message (possibly heterogeneous) shuffle protocol with public seed $W$ satisfies pure $(\eps, 0)$-shuffle DP ($\eps > 0$). Then for any finite input family $\mathcal{V} \subset \B_2^d$, there is a full-measure set of seeds $W$ on which $R_{i, x}(F \mid W) \le e^\eps R_{i, y}(F \mid W)$ for all $i \in [n]$, all $x, y \in \mathcal{V}$, and all measurable $F$. (For homogeneous randomizers without public randomness, this equivalence is due to Balcer and Cheu~\cite{BC20}; the proof below extends it cleanly to heterogeneous users and public seed $W$.)
+\end{lemma}
+
+\begin{proof}
+Fix a user $i$, inputs $x, y \in \mathcal{V}$, any measurable $F$, any seed event $E$, and any integer $u \ge 1$. Test pure shuffle DP with the bounded nonnegative symmetric function $\1_E(W)\prod_{j=1}^n (1 + u\1_F(Y_j))$, comparing user $i$ holding $x$ against $y$ with all other inputs fixed. Conditional independence given $W$ cancels all unchanged positive factors $\prod_{j \ne i}(1 + u R_{j, x_j}(F \mid W)) \ge 1$, yielding
+\[
+  \E_W\Big[\1_E(W)\big(1 + u P_i(F) - e^\eps(1 + u Q_i(F))\big)\Big] \le 0
+\]
+for every seed event $E$, where $P_i = R_{i,x}(\cdot \mid W)$ and $Q_i = R_{i,y}(\cdot \mid W)$. Dividing by $u$ and letting $u \to \infty$ gives $P_i(F) \le e^\eps Q_i(F)$ for a.e.\ $W$. Intersecting full-measure sets over the finite family $\mathcal{V}$, all $i \in [n]$, and a countable generating algebra of the standard Borel message space, the monotone class theorem extends the inequality to all measurable $F$ simultaneously. For $\eps \le 1$, the two-sided density bounds $e^{-\eps} \le dP_i/dQ_i \le e^\eps$ directly imply~\eqref{eq:common-chi2} with $P'_x = P_x$.
+\end{proof}
+
+\subsection{Heterogeneous Information Bound}
+\label{sec:het-info}
+
+We now treat arbitrary heterogeneous user randomizers in the regimes $0 < \eps \le 1$ with $A \ge 1$, and all $\eps > 1$ (with $b = \log(1+A)$ for $\eps \le 1$ and $b = \eps + \log T$ for $\eps > 1$).
+
+Fix a user $i \in [n]$ and an input $x \in \B_2^d$. Conditional on $W$, write $Q_j := R_{j, 0}(\cdot \mid W)$ for user $j$'s kernel at input $0$, $Q := \frac{1}{n}\sum_{j=1}^n Q_j$ for the pooled null law, and $P := R_{i, x}(\cdot \mid W)$. Clip $P$ at $a n Q$, obtaining a subprobability measure $P^0 := \min(P, a n Q)$ of total mass $1 - \rho$. Applying $(\eps,\delta)$-shuffle DP to the jointly measurable event that \emph{at least one} shuffled report falls in the seed-dependent excess set $E_W := \{dP/dQ > an\} \cup N_W$ (where $N_W$ carries the $Q$-singular part of $P$), and bounding the null probability of this union by $\sum_{j=1}^n Q_j(E_W) = n Q(E_W)$, gives $\E_W[\rho] \le \delta$. Define the modified kernel $P' := P^0 + \rho Q$, which incurs $\E_W \DTV(P, P') \le \delta$.
+
+\begin{lemma}[Heterogeneous mutual-information bound]
+\label{lem:het-info}
+Assume either ($0 < \eps \le 1$ and $A \ge 1$) or $\eps > 1$ (or pure DP $\delta = 0$ at any $\eps > 0$). For every user $i \in [n]$, there exists a seed-dependent reference measure $B_i = B_i(\cdot \mid W)$ independent of user $i$'s input $x$ and modified kernels $P'_{i,x}(\cdot \mid W)$ such that for all $x \in \B_2^d$,
+\begin{equation}
+  \E_W \DTV(R_{i,x}, P'_{i,x}) \le 6\delta, \qquad \E_W \DKL(P'_{i,x} \| B_i) \le C_1 b,
+  \label{eq:het-kl}
+\end{equation}
+for a universal constant $C_1 > 0$. Consequently, for any finite input prior on $X_i$ independent of $W$, the seed-averaged conditional mutual information satisfies $\E_W[I(X_i; Y'_i \mid W)] \le C_1 b$. Moreover, for independent inputs $(X_1, \dots, X_n)$, the joint labeled experiment $(W, Y'_1, \dots, Y'_n)$ differs from $(W, Y_1, \dots, Y_n)$ by at most $6n\delta$ in total variation.
+\end{lemma}
+
+\begin{proof}
+In the pure DP case ($\delta = 0$), Lemma~\ref{lem:pure-het-local} gives $dR_{i,x}/dQ_i \le e^\eps$, so taking $B_i = Q_i$ and $P'_{i,x} = R_{i,x}$ yields $\DKL(R_{i,x} \| Q_i) \le \eps \wedge (e^\eps - 1)^2 \lesssim b$ immediately (and in the common-kernel small-budget case $0 < \eps \le 1$, Lemma~\ref{lem:common-chi2} with $B_i = Q$ directly yields $\E_W\DKL(P'_x \| Q) \le \E_W\log(1 + \chi^2(P'_x \| Q)) \le \log(1 + C_0 A) \lesssim b$).
+
+Now assume either ($0 < \eps \le 1$, $A \ge 1$) or $\eps > 1$, with $P^0$ and $P' = P^0 + \rho Q$ constructed above. Set $h := d(P^0 - a Q_i)_+ / dQ$ (bounded by $0 \le h \le an$ since $P^0 \le anQ$ and $Q_i \le nQ$), $v := \|h\|_{L^2(Q)}$, and $g := h/v$ (taking $g \equiv 0$ when $v = 0$). Set $u := \sqrt{\Hd / (100n)}$ and define the nonnegative test function of $(W, \{Y_1, \dots, Y_n\})$,
+\[
+  F_* := \frac{\prod_{j=1}^n (1 + u g(Y_j))}{\prod_{j \ne i} (1 + u Q_j g)}.
+\]
+Compare the subprobability alternative $\mathrm{alt}^0$ (with user $i$ drawing from $P^0$ and $j \ne i$ from $Q_j$) against $\mathrm{null}$ (all users at $0$). Since $P^0 \le P$, the joint excess of $\mathrm{alt}^0$ over $a\cdot\mathrm{null}$ is still at most $\delta$. Conditional on $W$, the unchanged normalizers cancel identically to give
+\[
+  \int F_*\,d\mathrm{null}(\cdot \mid W) = 1 + u Q_i g \le 1 + u\sqrt{n Q(g^2)} \le 1 + \frac{\sqrt{\Hd}}{10} < \infty
+\]
+uniformly in $W$ (using $Q_i \le nQ$ and $Q(g^2) \le 1$), so the difference $\int F_*\,d\mathrm{alt}^0 - a\int F_*\,d\mathrm{null}$ is unconditionally finite even when $v(W) \to 0$ makes $g$ unbounded across seeds. On the other hand, since $g$ is supported on $\{P^0 > a Q_i\}$ where $d(P^0 - a Q_i) = h\,dQ$, we have $\int (1 + u g)\,d(P^0 - a Q_i) = 1 - \rho - a + u v$, hence
+\[
+  \int F_*\,d\mathrm{alt}^0 - a\int F_*\,d\mathrm{null} = 1 - \E_W[\rho] - a + u\E_W[v].
+\]
+For any nonnegative test $F$ with finite null and alternative integrals, Cauchy--Schwarz against the positive excess measure $\nu_+ = (\mathrm{alt}^0 - a\,\mathrm{null})_+ \le \mathrm{alt}^0$ (of total mass $\le \delta$) bounds the difference by $\sqrt{\delta \int F^2\,d\mathrm{alt}^0}$. For $F = F_*$, conditional on $W$, the unchanged factors in the second moment contribute
+\[
+  \prod_{j \ne i} \frac{1 + 2u Q_j g + u^2 Q_j(g^2)}{(1 + u Q_j g)^2} \le \prod_{j \ne i}\bigl(1 + u^2 Q_j(g^2)\bigr) \le \exp\!\left(u^2 \sum_{j=1}^n Q_j(g^2)\right) \le e^{u^2 n} = e^{\Hd/100},
+\]
+while the changed factor satisfies $\int (1 + u g)^2\,dP^0 \le 2\bigl(1 + u^2 \int g^2\,dP^0\bigr) \le 2(1 + a n u^2) = 2(1 + a\Hd/100)$ since $P^0 \le a n Q$. Therefore,
+\begin{equation}
+  u\E_W[v] \le a - 1 + \delta + \sqrt{2\delta e^{\Hd/100}(1 + a\Hd/100)}.
+  \label{eq:het-v-bound}
+\end{equation}
+When $0 < \eps \le 1$ and $A \ge 1$, we have $\eps \ge \sqrt{\Hd/n} \gg n^{-2/3}$ while $\sqrt{2\delta e^{\Hd/100}(1+a\Hd/100)} \le C e^{-0.49\Ld} \ll \eps$, so the right-hand side of~\eqref{eq:het-v-bound} is $O(\eps)$ and $\E_W[v] = O(\sqrt{A})$. When $\eps > 1$, the square root is $O(\sqrt{a})$ (since $\Hd \le \Ld$), so the right-hand side is $O(a)$ and $\E_W[v] = O(a\sqrt{T})$.
+
+Set the input-independent reference measure $B_i := (Q_i + Q)/2$. Since $P' = P^0 + \rho Q \le a Q_i + (h + 1)Q$, $dQ_i/dB_i \le 2$, and $dQ/dB_i \le 2$, the triangle inequality in $L^2(B_i)$ gives
+\[
+  \left\|\frac{dP'}{dB_i}\right\|_{L^2(B_i)} \le \sqrt{2}\,a + \sqrt{2}\,\|h + 1\|_{L^2(Q)} \le \sqrt{2}\,(a + v + 1).
+\]
+By Jensen's inequality under $P'$, $\DKL(P' \| B_i) \le 2\log\|dP'/dB_i\|_{L^2(B_i)} \le \log 2 + 2\log(a + v + 1)$. Applying Jensen's inequality again over $W$ and substituting the bound on $\E_W[v]$ gives~\eqref{eq:het-kl} in both regimes (as $\log(1 + \sqrt{A}) \asymp \log(1+A)$ for $A \ge 1$ and $\log(a\sqrt{T}) \asymp \eps + \log T$ for $\eps > 1$).
+
+Finally, for any finite prior on $X_i$, the identity $\E_{X_i}[\DKL(P'_{i,X_i} \| B_i)] = I(X_i; Y'_i \mid W) + \DKL(\bar{P}'_i \| B_i) \ge I(X_i; Y'_i \mid W)$ yields $\E_W[I(X_i; Y'_i \mid W)] \le C_1 b$. For independent inputs $(X_1,\dots,X_n)$, coupling each $Y_i$ to $Y'_i$ independently given $(W, X_1, \dots, X_n)$ bounds the total variation distance between $(W, Y_1, \dots, Y_n)$ and $(W, Y'_1, \dots, Y'_n)$ by
+\[
+  \sum_{i=1}^n \E_{X_i, W}\DTV(R_{i, X_i}, P'_{i, X_i}) \le 6n\delta.
+\]
+(In Section~\ref{sec:shuffle-lower}, we transfer only bounded $\{0,1\}$-valued tests through this TV coupling, never unbounded squared losses.)
+\end{proof}
+
+\section{Statistical Lower Bounds for Single-Message Shuffle DP}
+\label{sec:shuffle-lower}
+
+\subsection{The High-Dimensional Branch}
+\label{sec:shuffle-lower-high}
+
+We prove that under~\eqref{eq:het-kl}, whenever $d \ge b$ the worst-case sum MSE is $\Omega(n\min\{n, d/b\})$---even if the analyzer is given all \emph{labeled} reports $(W, Y_1, \dots, Y_n)$ and is allowed to be arbitrarily biased.
+
+\paragraph{Step 1: Packing bound $\Omega_{c_*}(n)$ for $d \ge c_* b$.}
+Fix any constant $c_* > 0$ and suppose $d \ge c_* b$. Choose a maximal $\eta$-packing $\mathcal{V} \subset \B_2^d$ at separation $\eta > 0$; by volume covering, $m := |\mathcal{V}| \ge \eta^{-d}$. Select $\eta := \exp(-2C_1/c_* - 2\log 2)$ so that $C_1 b + \log 2 \le \frac{1}{2} d\log(1/\eta) \le \frac{1}{2}\log m$. Under the uniform prior $X_i \sim \Unif(\mathcal{V})$, for any decoder $\widehat{X}_i(W, Y'_i)$ of user $i$'s input from its modified report and seed, Fano's inequality (splitting conditional entropy on correctness) gives
+\[
+  \log m - C_1 b \le H(X_i \mid W, Y'_i) \le \log 2 + p_{\mathrm{err}}\log m \implies p_{\mathrm{err}} \ge \frac{1}{2}.
+\]
+By Lemma~\ref{lem:het-info}, decoding $X_i$ from the original report $(W, Y_i)$ fails with probability at least $\frac{1}{2} - 6\delta$. Nearest-point decoding converts any estimator $\tilde{X}_i(W, Y_i)$ into a point in $\mathcal{V}$ whose squared error is at least $(\eta/2)^2$ whenever decoding fails, so $\E[\|X_i - \E[X_i \mid W, Y_i]\|_2^2] \ge (\eta/2)^2(\frac{1}{2} - 6\delta) = \Omega_{c_*}(1)$.
+
+Now draw $X_1, \dots, X_n \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(\mathcal{V})$ independently of $W$. Conditional on $(W, Y_1, \dots, Y_n)$, the user posteriors factorize because $(X_i, Y_i)$ are conditionally independent given $W$. Since the conditional mean $\E[\sum_i X_i \mid W, Y_1, \dots, Y_n]$ minimizes squared Euclidean error over all measurable (possibly biased) estimators, and the trace variance of an independent sum equals the sum of trace variances,
+\[
+  \E\!\left[\left\|\widehat{S} - \sum_{i=1}^n X_i\right\|_2^2\right] \ge \sum_{i=1}^n \E\!\left[\big\|X_i - \E[X_i \mid W, Y_i]\big\|_2^2\right] = \Omega_{c_*}(n).
+\]
+
+\paragraph{Step 2: Hypercube contraction and Assouad bound for $d/b \gg 1$.}
+Draw $\theta \sim \Unif(\{-1,+1\}^d)$, and conditional on $\theta$ draw i.i.d.\ samples $X_i = U_i/\sqrt{d} \in \B_2^d$ where $U_i \in \{-1,+1\}^d$ has independent coordinates with $\E[U_{ij} \mid \theta] = \alpha\theta_j$ for a parameter $\alpha \in (0, \frac{1}{2}]$. Fix a user $i$ and seed $W$, let $m_\theta$ denote the marginal law of the modified report $Y'_i$ under $\theta$, and let $v_j(y) := \E[U_{ij} \mid Y'_i = y, W, \theta]$ denote the posterior mean of coordinate $j$. For $\theta^{\oplus j}$ obtained by flipping coordinate $j$ of $\theta$, conditioning the input likelihood ratio $(1 - \alpha\theta_j U_{ij})/(1 + \alpha\theta_j U_{ij}) = 1 - 2\alpha\theta_j(U_{ij} - \alpha\theta_j)/(1 - \alpha^2)$ on $Y'_i$ yields
+\[
+  \frac{dm_{\theta^{\oplus j}}}{dm_\theta} - 1 = \frac{-2\alpha\theta_j}{1 - \alpha^2}(v_j - \alpha\theta_j).
+\]
+For any posterior distribution $q$ on $\{-1,+1\}^d$ relative to the product prior $p_\theta$, $\DKL(q \| p_\theta) \ge \sum_{j=1}^d \DKL(q_j \| p_{\theta, j})$ (the difference equals the KL of $q$ to the product of its marginals), and binary KL satisfies $\mathrm{kl}(r \| r_0) \ge 2(r - r_0)^2$ (since $\frac{d^2}{dr^2}\mathrm{kl}(r \| r_0) = \frac{1}{r(1-r)} \ge 4$). Writing $v_j - \alpha\theta_j = 2(q_j(+1) - p_{\theta, j}(+1))$ and averaging over $Y'_i \sim m_\theta$ and $W$ gives
+\begin{align*}
+  \sum_{j=1}^d \E_W\chi^2(m_{\theta^{\oplus j}} \| m_\theta)
+  &= \frac{4\alpha^2}{(1-\alpha^2)^2}\sum_{j=1}^d \E_W\E_{m_\theta}\big[(v_j - \alpha\theta_j)^2\big]\\
+  &\le \frac{8\alpha^2}{(1-\alpha^2)^2}\E_W[I(X_i; Y'_i \mid W)] \le 16\alpha^2 C_1 b,
+\end{align*}
+using $(1-\alpha^2)^2 \ge \frac{9}{16}$ and Lemma~\ref{lem:het-info}. Since $\DKL \le \chi^2$ (via $\log t \le t - 1$) and conditional product KL adds across the $n$ users, the average total variation distance across oriented hypercube edges $(\theta, \theta^{\oplus j})$ in the modified labeled experiment is bounded via Pinsker's inequality ($\DTV^2 \le \frac{1}{2}\DKL$) and Jensen's inequality by
+\[
+  \frac{1}{d}\sum_{j=1}^d \E_\theta \DTV(M'_\theta, M'_{\theta^{\oplus j}}) \le \sqrt{\frac{8 n \alpha^2 C_1 b}{d}}.
+\]
+Choose $\alpha^2 := c\min\{1, d/(nb)\}$ with a small enough universal constant $c > 0$ so that this modified average TV is at most $\frac{1}{4}$ (and $\alpha \le \frac{1}{2}$). By Lemma~\ref{lem:het-info}, passing back to the original labeled experiment $(W, Y_1, \dots, Y_n)$ increases the average TV by at most $12n\delta = o(1)$, leaving average edge TV $\le \frac{1}{2}$. For any estimator $\widehat{\mu}$ of the population mean $\mu(\theta) = \frac{\alpha}{\sqrt{d}}\theta$, sign-testing each coordinate on paired neighbors $(\theta, \theta^{\oplus j})$ incurs expected coordinate sign error at least $\frac{1}{2}(1 - \mathrm{TV}) \ge \frac{1}{4}$, giving $\E\|\widehat{\mu} - \mu(\theta)\|_2^2 \ge \frac{d}{4}(\frac{\alpha}{\sqrt{d}})^2 = \frac{\alpha^2}{4}$.
+
+Since the empirical mean $\bar{X} = \frac{1}{n}\sum_{i=1}^n X_i$ satisfies $\E[\|\bar{X} - \mu(\theta)\|_2^2 \mid \theta] \le \frac{1}{n}$, the $L^2$ triangle inequality gives
+\[
+  \left(\E\|\widehat{\mu} - \bar{X}\|_2^2\right)^{1/2} \ge \frac{\alpha}{2} - \frac{1}{\sqrt{n}}.
+\]
+Whenever $d/b \ge 16/c$, we have $\alpha/2 \ge 2/\sqrt{n}$ (provided $n$ is large enough that $c/4 \ge 16/n$), yielding empirical mean MSE $\gtrsim \alpha^2$ and hence sum MSE $\gtrsim n^2 \alpha^2 \asymp n\min\{n, d/b\}$. For $b \le d < (16/c)b$, Step~1 gives $\Omega(n) = \Omega(n\min\{n, d/b\})$. This completes the proof of all high-dimensional lower bounds in Theorems~\ref{thm:shuffle-small} and~\ref{thm:shuffle-large}(i).
+
+Finally, at $\eps = 0$, comparing the two constant datasets $(e_1, \dots, e_1)$ and $(-e_1, \dots, -e_1)$ via $n$-step telescoping of replacement $(0,\delta)$-DP gives group total variation distance at most $n\delta \le 1/n$, forcing sum MSE $\Omega(n^2)$ even centrally.
+
+\subsection{The Low-Dimensional Branch at Small or Pure Budgets}
+\label{sec:shuffle-lower-low}
+
+Assume $d < b$ with either ($0 < \eps \le 1$, common kernel) or ($\delta = 0$, $\eps > 0$, heterogeneous kernels). With background input $y = 0$, Lemma~\ref{lem:common-chi2} gives, for every seed-dependent measurable event $F$,
+\[
+  \P_{W, P_x}(F) \le 6\delta + \P_{W, P'_x}(F) \le 6\delta + \sqrt{\E_W\bigl[1 + \chi^2(P'_x \| Q)\bigr]\,\P_{W, Q}(F)} \le 6\delta + \sqrt{(1 + C_0 A)\,\P_{W, Q}(F)}
+\]
+by Cauchy--Schwarz on $\mu_W \otimes Q_W$. Under pure privacy ($\delta = 0$), Lemma~\ref{lem:pure-het-local} yields $\P_{W, P_{i,x}}(F) \le e^\eps \P_{W, Q_i}(F)$ for every user $i$. Write $K := 1 + A$ in the first case and $K := e^\eps$ in the pure case.
+
+Pack the ball $B(e_1/2, 1/8) \subset \B_2^d$ at separation $3r$, where $r := c K^{-1/(d+2)}$ with a small universal constant $c \in (0, 1/48)$. By volume covering, the packing $\mathcal{V}$ has size $m \ge (24r)^{-d}$. Consider the single-user prior placing probability mass $\frac{1}{2}$ at $0$ and mass $\frac{1}{2m}$ at each point $x \in \mathcal{V}$. For any measurable estimator $\widehat{X}$ of one input from its report and seed $W$, define the disjoint decision regions $F_x := \{\|\widehat{X} - x\|_2 < r\}$ ($x \in \mathcal{V}$); note that every point in $F_x$ lies at distance at least $\frac{1}{2} - \frac{1}{8} - r > \frac{1}{3}$ from $0$. Either:
+\begin{itemize}[leftmargin=*]
+  \item the average failure probability $\frac{1}{m}\sum_{x \in \mathcal{V}} \P_{W, P_x}(F_x^c)$ is at least $\frac{1}{4}$, in which case the prior MSE is at least $\frac{1}{2} \cdot \frac{1}{4} r^2 = \frac{1}{8} r^2$; or
+  \item at least $m/2$ points $x \in \mathcal{V}$ satisfy $\P_{W, P_x}(F_x) \ge \frac{1}{2}$, in which case each such region satisfies $\P_{W, Q}(F_x) \gtrsim 1/K$ (since $6\delta \le 6/n^2 \ll \frac{1}{2}$), and summing over the disjoint regions gives $\P_{W, Q}\bigl(\bigcup_{x} F_x\bigr) \gtrsim m/K \ge (24r)^{-d}/K$, costing squared error at least $\frac{1}{9}$ whenever $X = 0$.
+\end{itemize}
+Since $(24r)^{-d}/K = (24c)^{-d} c^{-2} r^2 \ge 2 c^{-2} r^2$ (for $c < 1/48$), both cases yield single-user prior MSE $\gtrsim r^2$. Taking $n$ i.i.d.\ users from this prior and applying the posterior factorization argument of Section~\ref{sec:shuffle-lower-high} multiplies the MSE by $n$, giving sum MSE $\Omega(n r^2) = \Omega(n K^{-2/(d+2)})$. This completes all lower bounds in Theorem~\ref{thm:shuffle-small} and Theorem~\ref{thm:shuffle-large}(ii).
+
+\section{Matching Single-Message Constructions}
+\label{sec:shuffle-upper}
+
+All protocols in this section use a common kernel with independent reports given the inputs and no public randomness; we sum unbiased decodings unless outputting $0$ (risk $\le n^2$) is better.
+
+\subsection{Privacy Blanket Concentration Lemma}
+
+\begin{lemma}[Blanket concentration]
+\label{lem:blanket}
+Suppose every single-user report law $P_x$ contains a common component $\beta U$ ($\beta \in (0,1]$) and has density $f_x = dP_x/dU$ relative to $U$. For $0 < \eps \le 1$ and $0 < \delta \le n^{-2}$:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item If $0 \le f_x \le K$ for all $x$ and $n\beta\eps^2 / K \ge C_2 \Ld$ for a sufficiently large universal constant $C_2$, then the single-message shuffle mechanism is $(\eps,\delta)$-shuffle DP.
+  \item If $|f_x - 1| \le \lambda \le \frac{1}{2}$ for all $x$ (so $\beta = \frac{1}{2}$ suffices), then the mechanism is $(\eps,\delta)$-shuffle DP whenever either $\lambda \le \eps/4$ (by local privacy alone), or $n\eps^2 / \lambda^2 \ge C_2 \Ld$ and $n \ge C_2 \Ld$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We use the chord inequality $\E[e^{t V}] \le 1 + (e^t - 1)\E[V]$ for $V \in [0,1]$. Optimizing Markov's inequality for the sum of $m$ independent copies of $V$ with mean $\mu$ yields upper and lower tail probability at most $\exp\bigl(-m\mu(s\log s - s + 1)\bigr)$ at $s m \mu$ (for $s > 1$ and $s < 1$, respectively), where $s\log s - s + 1 \ge (s - 1)^2/4$ on $[0, 2]$.
+
+Expose which of the $n - 1$ unchanged users drew from the blanket component $\beta U$, together with all remaining non-blanket reports; this exposure is independent of the changed user's input and leaves $m$ i.i.d.\ blanket draws $Y_1, \dots, Y_m \sim U$ shuffled with the changed user's report $Y_0$. Conditional on this exposure, the density of the shuffled $(m+1)$-tuple against $U^{\otimes (m+1)}$ is the empirical average $\bar{f}_x = \frac{1}{m+1}\sum_{j=0}^m f_x(Y_j)$. Since $m \sim \mathrm{Bin}(n-1, \beta)$, the lower-tail bound at $s = \frac{1}{2}$ gives $m \ge \frac{1}{2}(n-1)\beta$ except with probability $\exp(-(n-1)\beta/8) \le \delta/4$.
+
+For~(i), rescaling $f_x/K \in [0, 1]$ (mean $1/K$) shows that for each of the two candidate inputs $x, x'$, the average of $f_x$ on the $m$ blanket draws lies in $[1 - \eps/8, 1 + \eps/8]$ except with probability $2\exp(-c m \eps^2 / K)$. Under $Y_0 \sim P_x$, the extra draw shifts $\bar{f}_x$ and $\bar{f}_{x'}$ by at most $K/(m+1) \le \eps/8$ (since $n\beta\eps^2/K \ge C_2\Ld$ and $\eps \le 1$). Thus on a good event of failure probability at most $\delta$ under either changed law, both $\bar{f}_x$ and $\bar{f}_{x'}$ lie in $[1 - \eps/4, 1 + \eps/4]$, so their ratio is at most $\frac{1 + \eps/4}{1 - \eps/4} \le e^\eps$.
+
+For~(ii), if $\lambda \le \eps/4$ then $f_x/f_{x'} \le \frac{1+\eps/4}{1-\eps/4} \le e^\eps$ already holds locally. Otherwise $\lambda > \eps/4$, and rescaling $(f_x - 1 + \lambda)/(2\lambda) \in [0, 1]$ (mean $1/2$) gives deviation probability at most $2\exp(-c m \eps^2/\lambda^2)$ for $m \ge (n-1)/4$, with extra-draw shift $\le 2\lambda/(m+1) \le \eps/8$, proving $(\eps,\delta)$-shuffle DP for sufficiently large $C_2$.
+\end{proof}
+
+\subsection{Direction Reports and \texorpdfstring{$\ktup$}{k}-Tuples (High-Dimensional Branch)}
+
+Let $U_0$ be the uniform probability measure on the unit sphere $\mathbb{S}^{d-1}$, and let $c_d := \E_{V \sim U_0}[|V_1|]$. We claim $c_d \ge 1/\sqrt{3d}$ for all $d \ge 1$. Indeed, by rotational symmetry $\E[V_1^2] = 1/d$, and expanding $\E[(V_1 + V_2)^4]/4 = \E[V_1^4]$ together with $\E[(\sum_{j=1}^d V_j^2)^2] = 1$ gives $\E[V_1^4] = \frac{3}{d(d+2)}$ (also exact at $d = 1$ since $V_1^4 = 1 = \frac{3}{1\cdot 3}$). By H\"older's inequality, $1/d = \E[V_1^2] \le (\E|V_1|)^{2/3} (\E[V_1^4])^{1/3} = c_d^{2/3} (\frac{3}{d(d+2)})^{1/3}$, so $c_d \ge \sqrt{\frac{d+2}{3d^2}} \ge \frac{1}{\sqrt{3d}}$.
+
+For any $x \in \B_2^d$ and $\lambda \in (0, 1]$, a random direction $V \in \mathbb{S}^{d-1}$ drawn from the density $1 + \lambda\|x\|_2\,\sgn(\langle x, V\rangle)$ relative to $U_0$ (with $\sgn(0) := 0$) satisfies $\E[V] = \lambda c_d x$ by reflection symmetry across $x^\perp$. Decoding by $V/(\lambda c_d)$ is unbiased with trace variance at most $(\lambda c_d)^{-2} \le 3d/\lambda^2$.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Small budgets $0 < \eps \le 1$, bounded $A \le A_0$:} For a large absolute constant $A_0$, choose $\lambda := c\sqrt{A}$ with a sufficiently small fixed $c > 0$. If $T < C_2$, taking $c \le 1/(4\sqrt{C_2})$ gives $\lambda \le \eps/4$, so pure local privacy holds. If $T \ge C_2 > 1$, then $\Hd = \Ld$, $n \ge C_2\Ld$, and $n\eps^2/\lambda^2 = \Ld/c^2 \ge C_2\Ld$, so Lemma~\ref{lem:blanket}(ii) gives $(\eps,\delta)$-shuffle DP. The sum MSE is $O(nd/A)$. Notice that when $d < b$ in this bounded-$A$ regime, $d/A \lesssim 1$ and $(1+A)^{-2/(d+2)} \ge (1+A_0)^{-2/3}$, so this also covers the $d < b$ branch for $A \le A_0$.
+  \item \textbf{Small budgets $0 < \eps \le 1$, large $A > A_0$:} Set $\ktup := \lfloor \frac{1}{2}\log_2 A \rfloor \ge 1$. With probability $\frac{1}{2}$, a user sends $\ktup$ independent direction draws at $\lambda = 1$ packaged as \emph{one single message} (a tuple in $(\mathbb{S}^{d-1})^{\ktup}$); with probability $\frac{1}{2}$, the user sends $\ktup$ independent draws from $U_0$. Decoding by twice the empirical average of the tuple divided by $c_d$ is unbiased, with conditional means $2x$ and $0$ (equal weights) and conditional trace variances $4(c_d^{-2} - \|x\|_2^2)/\ktup$ and $4/(\ktup c_d^2)$, yielding total single-user trace variance $\|x\|_2^2 + 2(2 c_d^{-2} - \|x\|_2^2)/\ktup = O(1 + d/\ktup)$ and sum MSE $O(n(1 + d/b))$. Relative to $U_0^{\otimes \ktup}$, we have $\beta = \frac{1}{2}$ and $K \le 2^{\ktup} + 1 \le \sqrt{A} + 1$. Since $A > A_0$ implies $T > 1$ (so $\Hd = \Ld$) and $n\beta\eps^2/K \ge \frac{1}{2} A\Ld / (\sqrt{A}+1) \ge C_2\Ld$ for large $A_0$, Lemma~\ref{lem:blanket}(i) guarantees $(\eps,\delta)$-shuffle DP. This matches the high-dimensional branch of~\eqref{eq:thm1-rate} (and suffices up to constants whenever $d \ge c_* b$ for any fixed $c_* > 0$).
+  \item \textbf{Pure DP ($\delta = 0$) with $\eps > 1$:} Take the same tuple construction with length $\ktup := \max\bigl(1,\, \lfloor \eps/(2\log 2) \rfloor\bigr)$, which has local density ratio at most $1 + 2^{\ktup} \le e^\eps$ for $\eps \ge \log 3$; for $1 < \eps < \log 3$, simply use a single direction draw at $\lambda = \frac{1}{4}$. This gives sum MSE $O(n(1 + d/\eps))$.
+  \item \textbf{Approximate DP with $\eps > 1$ and $d \ge \eps + \log T$:} Choose the better of the pure $\eps$-LDP tuple protocol (sum MSE $O(n(1 + d/\eps))$) and the approximate shuffle protocol at budget $\eps = 1$ (sum MSE $O(n(1 + d/\log(1+T)))$). Since $\max(\eps, \log(1+T)) \asymp \eps + \log T = b$, this yields $O(n\min\{n, d/b\})$, completing Theorem~\ref{thm:shuffle-large}(i).
+\end{itemize}
+
+\subsection{Small-Ball Reports (Low-Dimensional Branch)}
+
+For $d < b$ and $0 < \eps \le 1$, set $r := C_3(1 + A)^{-1/(d+2)}$ with a sufficiently large universal constant $C_3 > 2$. If $r > \frac{1}{2}$, the direction construction already achieves $O(n) = O(n r^2)$. Otherwise $r \le \frac{1}{2}$, so $B(x, r) \subset B(0, 2)$ for all $x \in \B_2^d$. Each user outputs a uniform point in $B(x, r)$ with probability $1 - r^2$, and a uniform point in the blanket $B(0, 2)$ with probability $\beta := r^2$. Decoding by dividing by $1 - \beta$ is unbiased and has sum MSE $O(n r^2)$ (including the switch variance). Relative to the uniform measure $U$ on $B(0, 2)$, the density ceiling is $K \le 1 + (2/r)^d \le 2(2/r)^d$. Since $d < b$ and $d \ge 1$ imply $A > e - 1$, we have $T > 1$, hence $\Hd = \Ld$, and
+\[
+  \frac{n\beta\eps^2}{K} \ge \frac{A\Ld r^{d+2}}{2\cdot 2^d} \ge \frac{1 - e^{-1}}{2}\, C_3^2 \left(\frac{C_3}{2}\right)^d \Ld \ge C_2 \Ld
+\]
+uniformly in $d \ge 1$ for large enough $C_3$, so Lemma~\ref{lem:blanket}(i) guarantees $(\eps,\delta)$-shuffle DP.
+
+For pure DP ($\delta = 0$) with $\eps > 1$ and $d < \eps$, replace $1 + A$ by $e^\eps$ in $r := C_3 e^{-\eps/(d+2)}$. When $r \le \frac{1}{2}$, the local density relative to $U$ is bounded below by $\beta = r^2$ and above by $r^2 + (2/r)^d$, giving local density ratio at most $1 + 2^d / r^{d+2} = 1 + 2^d C_3^{-(d+2)} e^\eps \le e^\eps$ for $C_3 \ge 2$. This completes the proofs of Theorem~\ref{thm:shuffle-small} and Theorem~\ref{thm:shuffle-large}(ii).
+
+\section{The Two-Scale Regime for Growing Approximate Budgets}
+\label{sec:two-scale}
+
+We now prove Theorem~\ref{thm:shuffle-large}(iii). Assume $0 < \delta \le n^{-2}$, $1 < \eps \le \log T$ (so $T > e > 1$ and $\Hd = \Ld$), and $d < b = \eps + \log T$. Alongside $z := (e^{-\eps}/(1+\eps))^{d/(d+2)}$, define
+\begin{equation}
+  R := \left(\frac{z}{T}\right)^{1/(d+2)}, \qquad g := z^{2/d} = \left(\frac{e^{-\eps}}{1+\eps}\right)^{2/(d+2)}, \qquad s_0 := (T R^2)^{-1/d}.
+  \label{eq:two-scale-defs}
+\end{equation}
+Direct algebra gives three exact identities:
+\begin{equation}
+  T R^{d+2} = z, \qquad \frac{R^2}{s_0^2} = g, \qquad (1+\eps) e^\eps g z = 1.
+  \label{eq:two-scale-id}
+\end{equation}
+In particular, since $\eps \le \log T$,
+\begin{equation}
+  T R^2 = T^{\frac{d}{d+2}}\left(\frac{e^{-\eps}}{1+\eps}\right)^{\frac{2d}{(d+2)^2}} \ge \frac{T^{d^2/(d+2)^2}}{1 + \log T} \ge \frac{T^{1/9}}{1 + \log T}.
+  \label{eq:TR2-lower}
+\end{equation}
+For bounded $T$, $b$ is bounded and $R$ is bounded below, so the direction upper bound and Section~\ref{sec:shuffle-lower-high}'s packing lower bound already give $\Theta(n)$. For bounded $\eps \le E$ and unbounded $T$, $z$ is bounded below by a constant depending on $E$, so the $\eps = 1$ upper bound suffices, and the lower bound below holds uniformly for all $1 < \eps \le \log T$ once $T$ is large enough that $s_0 \le 1$.
+
+\subsection{Fractional-Moment Lower Bound}
+
+Consider a single-user prior placing equal weight $\frac{1}{3}$ on $c = 0$, on the uniform ball $B_+ := B(e_1/2, 1/8)$, and on the uniform ball $B_- := B(-e_1/2, 1/8)$. Let $a_0 \sim \Unif(B_+)$ and $b_0 \sim \Unif(B_-)$ be drawn independently of each other and of the public seed $W$. Suppose for contradiction that some decoder $\widehat{X}(W, Y)$ (which we may take deterministic, since the posterior mean minimizes MSE) achieves single-user prior MSE at most $\kappa R^2$ for a sufficiently small universal constant $\kappa > 0$.
+
+Set $v := \frac{1}{100}$, define the disjoint decoder regions $A_0 := \{\|\widehat{X} - a_0\|_2 \le v R\}$ and $B_0 := \{\|\widehat{X} - b_0\|_2 \le v s_0\}$ (disjoint since $s_0 \le 1$, $R \le 1$, and $\|a_0 - b_0\|_2 \ge \frac{3}{4}$), and write $P_a := R_{a_0}(\cdot \mid W)$, $P_b := R_{b_0}(\cdot \mid W)$, and $Q := R_c(\cdot \mid W)$. Unlike Sections~\ref{sec:shuffle-info}--\ref{sec:shuffle-lower}, this argument uses no Radon--Nikodym derivatives: joint measurability of the kernel $(W, x) \mapsto R_x$ and the decoder on standard Borel spaces ensures that the ball probabilities and the indicator-based test function below are jointly measurable in $(W, a_0, b_0)$ and the messages, allowing direct integration of the DP inequality over the continuous balls $B_+ \times B_-$ (alternatively, one may discretize $B_\pm$ onto a sufficiently fine finite net).
+
+We verify that for a sufficiently large universal constant $C_4$ and sufficiently small $\kappa > 0$, there is a set $G$ of triples $(W, a_0, b_0)$ with probability at least $\frac{1}{2}$ on which simultaneously
+\begin{equation}
+  P_a(A_0) \ge \frac{3}{4}, \quad P_b(B_0^c) \le C_4\kappa g, \quad P_b(A_0), Q(A_0) \le C_4\kappa R^2 (8 v R)^d, \quad Q(B_0) \le C_4\kappa R^2 (8 v s_0)^d.
+  \label{eq:five-events}
+\end{equation}
+Indeed, by Markov's inequality on the prior MSE $\le \kappa R^2$:
+\begin{itemize}[leftmargin=*]
+  \item $\E[P_a(A_0^c)] \le 3\kappa / v^2$ and $\E[P_b(B_0^c)] \le 3\kappa R^2 / (v^2 s_0^2) = 3\kappa g / v^2$.
+  \item For $P_b(A_0)$, whenever $\widehat{X}(W, Y) \in A_0$ under $Y \sim P_b$, we must have $\|\widehat{X} - b_0\|_2 \ge \frac{1}{2}$, which occurs with probability $O(\kappa R^2)$ averaged over $(W, b_0)$; conditional on $\widehat{X}$, the independent uniform point $a_0 \in B_+$ falls within distance $v R$ of $\widehat{X}$ with probability at most the volume ratio $(vR / (1/8))^d = (8vR)^d$. The exact same argument applies to $Q(A_0)$ and $Q(B_0)$ (with volume ratios $(8vR)^d$ and $(8v s_0)^d$).
+\end{itemize}
+Applying Markov's inequality to each of the five nonnegative quantities with $C_4$ large (and $\kappa \le v^2/120$) and taking a union bound establishes $\P(G) \ge \frac{1}{2}$.
+
+On $G$, define $u := 100 e^\eps g$ and $h(y) := 1 + u\1_{A_0}(y) - \1_{B_0}(y) \ge 0$. Note that $e^\eps g = e^{\eps d/(d+2)} / (1+\eps)^{2/(d+2)} \ge e^{\eps/3}/(1+\eps)^{2/3} \ge (e/4)^{1/3}$, so $u \ge 1$. Moreover, $e^\eps R^{d+2} = e^\eps z / T \le 1$ because $T \ge e^\eps$ and $z \le 1$. Thus on $G$, for $\kappa$ small enough,
+\[
+  P_a h - e^\eps P_b h \ge u P_a(A_0) - e^\eps\bigl(P_b(B_0^c) + u P_b(A_0)\bigr)
+  \ge \frac{3}{4}u - e^\eps\bigl(C_4\kappa g + u C_4\kappa R^{d+2}\bigr) \ge \frac{u}{2}.
+\]
+Compare the shuffled distribution with one input $a_0$ against one input $b_0$, each accompanied by $n - 1$ copies of $c = 0$, and test with
+\[
+  F := \1_G(W, a_0, b_0)\,\frac{\prod_{j=1}^n h(Y_j)}{(1 + u)(Qh)^{n-1}}.
+\]
+Conditional on $(W, a_0, b_0) \in G$, the $(Qh)^{n-1}$ denominator cancels the $n - 1$ unchanged copies of $c$, giving $\E_{\mathrm{alt}}[F \mid W, a_0, b_0] - e^\eps\E_{\mathrm{null}}[F \mid W, a_0, b_0] = (P_a h - e^\eps P_b h)/(1 + u) \ge \frac{u}{2(1+u)} \ge \frac{1}{4}$. Averaging over $(W, a_0, b_0)$ gives joint expectation gap at least $\P(G) \cdot \frac{1}{4} \ge \frac{1}{8}$, while integrating the $(\eps,\delta)$-shuffle DP inequality over $(a_0, b_0)$ keeps the joint positive excess mass at most $\delta$.
+
+To avoid an $e^\eps$ loss from a second moment, we evaluate the $p$-th moment at the fractional exponent
+\[
+  \eta := \frac{16}{1+\eps}, \qquad p := 1 + \eta.
+\]
+Write $q_A := Q(A_0)$ and $q_B := Q(B_0)$. On $G$, using $s_0^d = (TR^2)^{-1}$ and~\eqref{eq:two-scale-id},
+\[
+  q_B \le C_4\kappa R^2 s_0^d = \frac{C_4\kappa}{T} \implies n q_B \le C_4\kappa \Ld,
+\]
+so $q_B \le \frac{1}{2}$ and $Qh \ge 1 - q_B \ge \frac{1}{2}$; similarly,
+\[
+  n(1 + \eps)u q_A \le 100 C_4 \kappa\, n(1+\eps)e^\eps g R^{d+2} = 100 C_4 \kappa\, \Ld (1+\eps)e^\eps g T R^{d+2} = 100 C_4\kappa \Ld.
+\]
+We claim that on $G$,
+\[
+  \log\frac{Q(h^p)}{(Qh)^p} \le C_5\eta\bigl(q_B + (1+\eps) u q_A\bigr)
+\]
+for a universal constant $C_5 > 0$. Indeed, by convexity $(Qh)^p = (1 + u q_A - q_B)^p \ge 1 + p(u q_A - q_B)$, while $Q(h^p) = 1 - q_B + q_A((1+u)^p - 1)$. Subtracting the tangent gives
+\[
+  Q(h^p) - (Qh)^p \le \eta q_B + q_A\bigl((1+u)^p - 1 - p u\bigr).
+\]
+Since $u \le 100 e^\eps$, we have $\log(1 + u) \le C(1 + \eps)$, so $\eta\log(1 + u)$ is bounded by a universal constant; applying $e^t - 1 \le t e^t$ to $(1+u)^p - 1 - pu \le (1+u)((1+u)^\eta - 1)$ yields $(1+u)^p - 1 - pu \le C' \eta(1+\eps) u$. Dividing by $(Qh)^p \ge 2^{-17}$ and using $\log t \le t - 1$ proves the claim. (We note parenthetically that if moderate explicit constants are desired, one may handle bounded $\eps \le E$ separately from large $\eps$ so that $e^{\eta\log(1+u)}$ stays small.)
+
+Because $0 \le h \le 1 + u$, the changed factor in $F^p$ is bounded by $1$ after dividing by $(1+u)^p$, while the $n - 1$ unchanged copies of $c$ contribute $\bigl(Q(h^p)/(Qh)^p\bigr)^{n-1} \le \exp\bigl(C_5 \eta (C_4 \kappa \Ld + 100 C_4 \kappa \Ld)\bigr) \le \exp(\eta \Ld / 2)$ for $\kappa$ sufficiently small. Hence $\E_{\mathrm{alt}}[F^p] \le \exp(\eta \Ld / 2)$. Applying H\"older's inequality against the excess measure $\nu_+ = (\mathrm{alt} - e^\eps\mathrm{null})_+ \le \mathrm{alt}$ (of mass $\le \delta = e^{-\Ld}$) gives
+\[
+  \frac{1}{8} \le \int F\,d\nu_+ \le \delta^{\eta/p}\bigl(\E_{\mathrm{alt}}[F^p]\bigr)^{1/p} \le \exp\!\left(-\frac{\eta \Ld}{2p}\right) = \exp\!\left(-\frac{8\Ld}{17 + \eps}\right).
+\]
+Since $\Ld \ge 2\log n$ and $\eps \le \log T \le \log n$, we have $\frac{8\Ld}{17 + \eps} \ge \frac{16\log n}{17 + \log n} > \log 8$ for all $n \ge 13$, a contradiction. Thus every single-user decoder incurs prior MSE $> \kappa R^2$, and the posterior factorization argument of Section~\ref{sec:shuffle-lower-high} yields sum MSE $\Omega(n R^2) = \Omega\bigl(n(z/T)^{2/(d+2)}\bigr)$.
+
+\subsection{Two-Scale Ball Upper Bound}
+
+As noted above, it suffices to handle $\eps \ge \eps_0$ (above a large absolute threshold $\eps_0$) and $d < c_* \log T$ (for a sufficiently small absolute $c_* > 0$): in the complementary range $c_* \log T \le d < b \le 2\log T$, $R$ is bounded below by an absolute constant and the $\eps = 1$ direction tuple protocol already gives $O(n)$; for $1 < \eps < \eps_0$, $z$ is bounded below by a constant depending on $\eps_0$ and the $\eps = 1$ protocol achieves $O_{\eps_0}(n R^2)$.
+
+Choose large universal constants $C_6 > 0$ first, then $D > 2 C_6$, then $c_* > 0$ small and $\eps_0$ large. Set
+\[
+  \beta := D^2 R^2, \qquad r := D R, \qquad s := \max\Bigl\{r,\; 2\bigl(C_6/(T\beta)\bigr)^{1/d}\Bigr\}, \qquad \gamma := \frac{\beta}{4 s^2}.
+\]
+We verify the geometry uniformly over $1 \le d < c_* \log T$:
+\begin{itemize}[leftmargin=*]
+  \item Since $d < c_* \log T$ and $T \ge e^{\eps_0}$ is large, $R \le T^{-1/(d+2)}$ ensures $r = DR \le \frac{1}{2}$ and $\beta = r^2 \le \frac{1}{4}$.
+  \item By~\eqref{eq:TR2-lower}, $T\beta = D^2 T R^2$ satisfies
+  \[
+    \frac{1}{d}\log(T\beta) \ge \frac{2\log D}{d} + \frac{\frac{1}{9}\log T - \log(1 + \log T)}{d} > \frac{\log C_6}{d} + \log 2
+  \]
+  uniformly over $1 \le d < c_* \log T$ (for $c_*$ small and $T \ge e^{\eps_0}$ large), which implies $2(C_6/(T\beta))^{1/d} < 1$ and hence $s \le 1$.
+  \item Since $R \le s_0$ (as $g \le 1$) and $D > 2 C_6$, we have $2(C_6/(T\beta))^{1/d} = 2(C_6/D^2)^{1/d} s_0 \le 2 C_6 s_0 < D s_0$, so $s \le \max(D, 2 C_6) s_0 = D s_0$. Therefore $\gamma = \frac{D^2 R^2}{4 s^2} \ge \frac{R^2}{4 s_0^2} = \frac{g}{4}$ and $\gamma \le \frac{\beta}{4 r^2} = \frac{1}{4}$, so $\beta + \gamma \le \frac{1}{2}$.
+\end{itemize}
+Each user sends a uniform point from $B(0, 2)$, $B(x, s)$, or $B(x, r)$ with probabilities $\beta$, $\gamma$, and $1 - \beta - \gamma$, respectively. Dividing by $1 - \beta$ gives an unbiased report of MSE $O_D(R^2)$ (since $\beta + \gamma s^2 + r^2 = \frac{9}{4} D^2 R^2$), so the sum MSE is $O(n R^2)$.
+
+For privacy, relative to the blanket $U = \Unif(B(0, 2))$ the density is bounded by $K := 2(2/r)^d$. Using the blanket exposure of Lemma~\ref{lem:blanket}, except with probability at most $\delta/4$ there are $m \ge n\beta/4$ blanket points (since $n\beta = D^2 \Ld T R^2 \gg \Ld$ for large $T$). Fix two candidate inputs $x, y \in \B_2^d$.
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Denominator lower tail ($\bar{f}_y$):} Every blanket point falling in $B(y, s)$ contributes at least $\gamma(2/s)^d$ to $f_y$, and the expected number of blanket hits in $B(y, s)$ is $m(s/2)^d \ge \frac{n\beta}{4}\cdot\frac{C_6}{T\beta} = \frac{1}{4} C_6 \Ld$. By the lower-tail Chernoff bound of Lemma~\ref{lem:blanket}, at least $\frac{1}{2}m(s/2)^d$ blanket points hit $B(y, s)$ except with probability at most $\delta/4$ (for $C_6$ large), giving $\bar{f}_y \ge \frac{m}{m+1}\cdot\frac{\gamma}{2} \ge \gamma/4$.
+  \item \textbf{Numerator upper tail ($\bar{f}_x$):} Set $J := e^\eps \gamma / 8$. Since $\gamma \ge g/4$ and $e^\eps g \ge e^{\eps/3}/(1+\eps)^{2/3}$, for $\eps \ge \eps_0$ sufficiently large we have $\log J \ge c(1 + \eps)$ for an absolute constant $c > 0$. Applying the upper-tail bound of Lemma~\ref{lem:blanket} to $f_x/K$ (mean $1/K$) at multiplier $s_{\mathrm{up}} = J \ge 2$ bounds the probability that the blanket average exceeds $J$ by $\exp\bigl(-c' m J(1+\eps)/K\bigr)$. Using~\eqref{eq:two-scale-id} and $\gamma \ge g/4$,
+  \[
+    \frac{m J(1+\eps)}{K} \ge \frac{n\beta}{4} \cdot \frac{e^\eps g (1+\eps)}{32} \cdot \frac{r^d}{2\cdot 2^d}
+    = \frac{\Ld\, T R^{d+2} e^\eps g (1+\eps)}{256}\, D^2 \left(\frac{D}{2}\right)^d
+    = \frac{\Ld}{256}\, D^2 \left(\frac{D}{2}\right)^d,
+  \]
+  which can be made an arbitrarily large multiple of $\Ld$ uniformly in $d \ge 1$ by taking $D$ large, keeping the failure probability below $\delta/4$. Moreover, this implies $K/(m+1) \le J$ (as $\Ld \ge 2\log n \ge 1 + \eps$), so adding the changed user's draw still yields $\bar{f}_x \le 2J$ on the good event.
+\end{itemize}
+Consequently, on an event of failure probability at most $3\delta/4 < \delta$ under the changed law, $\bar{f}_x / \bar{f}_y \le 2J / (\gamma/4) = e^\eps$. By symmetry in $(x, y)$, the protocol is $(\eps,\delta)$-shuffle DP, completing the proof of Theorem~\ref{thm:shuffle-large}(iii).
+
+\section{Central and Multi-Message Comparison (Proof of Theorem~\ref{thm:shuffle-multi})}
+\label{sec:central-multi}
+
+\subsection{Central Lower Bound}
+
+Iterating replacement $(\eps,\delta)$-DP along a path of $t$ replacements yields group $(t\eps, \Delta_t)$-DP with $\Delta_t \le t e^{t\eps}\delta$. Whenever $\delta > 0$, we will choose $t \le n$ with $t\eps \le \Ld/8$, so $\Delta_t \le n e^{-7\Ld/8} = o(1)$.
+
+\paragraph{Regime 1: $d \le C_7 \Ld$ (packing).}
+Let $C_7$ be a sufficiently large universal constant. Pack $\B_2^d$ at separation $\frac{1}{32}$ with at least $32^d$ centers. Place $t := \min\bigl(n, \max(1, \lfloor d/(16 C_7 \eps)\rfloor)\bigr)$ copies of one randomly chosen center and $n - t$ copies of $0$. Then $t\eps \le d$, and when $\delta > 0$, $t\eps \le \Ld/8$ for large $n$. Comparing against the all-zero dataset via $t$-group DP bounds the average probability of landing in the disjoint sum balls of radius $t/100$ by $e^d / 32^d + \Delta_t < \frac{1}{2}$, forcing worst-case sum MSE $\Omega(t^2) = \Omega(\min\{n^2, d^2/\eps^2\})$.
+
+\paragraph{Regime 2: $d > C_7 \Ld$ (Steinke--Ullman fingerprinting).}
+Set
+\[
+  t := \min\bigl(n,\, \lfloor \Ld/(8\eps) \rfloor\bigr), \qquad m := \min\bigl(\lfloor n/t \rfloor,\, \lfloor c_8\sqrt{d/\Ld} \rfloor\bigr),
+\]
+where $c_8 := \frac{1}{100}$ and $C_7$ is large enough that $m \ge 1$. Draw independent $p_1, \dots, p_d \sim \Unif[-1, 1]$, and conditional on $p$, draw $m$ independent sign vectors $U_1, \dots, U_m \in \{-1,+1\}^d$ with independent coordinates of mean $\E[U_{ij} \mid p] = p_j$. Form a dataset of size $n$ by repeating each vector $U_i/\sqrt{d} \in \B_2^d$ exactly $t$ times and padding the remaining $n - mt$ entries with $0$. Note that $mt \asymp \min\{n, \sqrt{d\Ld}/\eps\}$.
+
+Given a sum estimator $\widehat{S}$, rescale to $V := \mathrm{clip}_{[-1,1]^d}\bigl(\frac{\sqrt{d}}{mt}\widehat{S}\bigr)$. Suppose for contradiction that the worst-case sum MSE is below $(mt)^2/400$. Since coordinatewise clipping onto $[-1,1]^d$ cannot increase distance to $\bar{U} := \frac{1}{m}\sum_{i=1}^m U_i \in [-1,1]^d$, we get $\E[\|V - \bar{U}\|_2^2] < d/400$. Differentiating the finite sign likelihood $\prod_{i=1}^m \frac{1 + p_j U_{ij}}{2}$ with respect to $p_j$ gives score $\sum_{i=1}^m \frac{U_{ij} - p_j}{1 - p_j^2}$; integrating $\frac{\partial}{\partial p_j}\E[V_j \mid p]$ against $\frac{1 - p_j^2}{2}$ on $[-1, 1]$ by parts (zero boundary terms at $p_j = \pm 1$) yields the exact fingerprinting identity
+\[
+  \E\!\left[\sum_{i=1}^m \langle U_i - p, V \rangle\right] = 2\E[\langle p, V \rangle]
+  = 2\E[\langle p, \bar{U} \rangle] + 2\E[\langle p, V - \bar{U}\rangle]
+  \ge \frac{2d}{3} - 2\sqrt{\frac{d}{3}\cdot\frac{d}{400}} > \frac{d}{2},
+\]
+using $\E[\langle p, \bar{U}\rangle] = \E[\|p\|_2^2] = d/3$ and Cauchy--Schwarz.
+
+Now replace block $i$ ($t$ copies of $U_i/\sqrt{d}$) by zeros, yielding a modified clipped output $V^{(-i)}$ independent of $U_i$ given $p$. Conditional on $(p, V^{(-i)})$, each coordinate $(U_{ij} - p_j) V_j^{(-i)}$ is centered and bounded in an interval of length $2|V_j^{(-i)}|$, so its log moment generating function $\psi_j(\lambda)$ has second derivative (a tilted variance) at most $(V_j^{(-i)})^2 \le 1$, giving $\psi_j(\lambda) \le \lambda^2/2$ and
+\[
+  \P\!\left(\langle U_i - p, V^{(-i)} \rangle > 4\sqrt{d\Ld} \,\middle|\, p, V^{(-i)}\right) \le e^{-8\Ld}.
+\]
+Comparing the event $\{\langle U_i - p, V \rangle > 4\sqrt{d\Ld}\}$ by $t$-group DP for each fixed $(p, U_1, \dots, U_m)$, and noting that $\langle U_i - p, V \rangle \le 2d$ always, we obtain
+\[
+  \E\!\left[\sum_{i=1}^m \langle U_i - p, V \rangle\right] \le 4m\sqrt{d\Ld} + 2dm\bigl(e^{\Ld/8 - 8\Ld} + \Delta_t\bigr) \le 0.04\, d + o(d) < \frac{d}{2},
+\]
+a contradiction. This proves $C \gtrsim \min\{n^2, d\min(d,\Ld)/\eps^2\}$, and every shuffle mechanism is also a central mechanism ($M \ge C$).
+
+\subsection{Central Noise and Distributed Discretization}
+
+For the central upper bound (outputting $0$ if the noise MSE exceeds $n^2$):
+\begin{itemize}[leftmargin=*]
+  \item If $d \le \Ld$ (including $\delta = 0$), add independent $\mathrm{Laplace}(2\sqrt{d}/\eps)$ noise to each coordinate of the sum. Since the $\ell_1$ sensitivity on $\B_2^d$ is $2\sqrt{d}$, the mechanism is $(\eps, 0)$-DP with sum MSE $8d^2/\eps^2$.
+  \item If $d > \Ld$, add independent $\mathcal{N}(0, \sigma^2)$ noise per coordinate with $\sigma := 16\sqrt{\Ld}/\eps$. For sum change $\Delta$ ($\|\Delta\|_2 \le 2$), the log likelihood ratio under the output law is $\mathcal{N}(\|\Delta\|_2^2/(2\sigma^2), \|\Delta\|_2^2/\sigma^2)$, whose probability of exceeding $\eps$ (for $\eps \le 1$) is at most $\exp(-\frac{1}{2}(\eps\sigma/2 - 1/\sigma)^2) < \delta/4$, giving $(\eps, \delta/4)$-DP and sum MSE $256 d \Ld / \eps^2$.
+\end{itemize}
+
+For approximate multi-message shuffle DP ($0 < \delta \le n^{-2}$), each user independently adds a $1/n$-divisible share of the central noise to every coordinate:
+\begin{itemize}[leftmargin=*]
+  \item For Gaussian noise, each user adds independent $\mathcal{N}(0, \sigma^2/n)$ per coordinate.
+  \item For Laplace noise, each user adds the difference of two independent $\mathrm{Gamma}(1/n, 2\sqrt{d}/\eps)$ variables per coordinate (summing $n$ independent $\mathrm{Gamma}(1/n, \theta)$ variables yields $\mathrm{Gamma}(1, \theta) = \mathrm{Exp}(1/\theta)$ by the convolution identity $\int_0^s x^{a-1}(s-x)^{b-1}\,dx = B(a,b)s^{a+b-1}$, and the difference of two independent $\mathrm{Exp}(1/\theta)$ variables is $\mathrm{Laplace}(\theta)$).
+\end{itemize}
+In addition, every user adds independent smoothing noise $\mathcal{N}(0, \frac{1}{nd} I_d)$ (costing $1$ in total sum MSE), rounds each coordinate to the nearest multiple of the mesh $h := 1/\lceil 10^4 n^2 d / \delta \rceil$, and reduces modulo $8n$ in real units---working in the finite cyclic group $\Z/\qgrp\Z$ of order $\qgrp := 8n/h$ per coordinate.
+
+We claim the resulting grid sum is within total variation distance $\delta/100$ of rounding the continuous noisy sum \emph{once} and reducing modulo $8n$. Condition on all randomness except user $1$'s extra Gaussian $\mathcal{N}(0, \tau^2 I_d)$ with $\tau := 1/\sqrt{nd}$. The combined rounding error of the other $n - 1$ users is a fixed vector $\Delta_{\mathrm{rnd}}$ with $\|\Delta_{\mathrm{rnd}}\|_2 \le nh\sqrt{d}/2$. By translation invariance of the rounding grid ($\mathrm{round}_h(v + g) = \mathrm{round}_h(v) + g$ for grid points $g$), the two conditional grid sums are identical post-processings of $\mathcal{N}(\mu, \tau^2 I_d)$ and $\mathcal{N}(\mu + \Delta_{\mathrm{rnd}}, \tau^2 I_d)$, whose KL divergence is $\|\Delta_{\mathrm{rnd}}\|_2^2/(2\tau^2)$, giving TV at most $\|\Delta_{\mathrm{rnd}}\|_2 / (2\tau) \le \frac{n^{3/2} d h}{4} < \delta/100$.
+
+Finally, decode each coordinate by taking its unique representative in $[-4n, 4n)$ and clipping to $[-n, n]$. Since the true sum lies in $[-n, n]^d$, if a coordinate wrapped around modulo $8n$ then its pre-wrap absolute error was at least $3n$ while its decoded error is at most $2n$; if it did not wrap, clipping to $[-n, n]$ cannot increase error. Thus discretization and wrap-around preserve the exact order of the MSE.
+
+\subsection{Anonymous Additive Sharing with Explicit Finite Cap}
+
+For each coordinate $r \in [d]$ independently, each user splits their group element $v_i \in \Z/\qgrp\Z$ uniformly at random into $\ksh$ ordered additive shares summing to $v_i \pmod{\qgrp}$, and sends each share separately tagged by coordinate $r$ and column index $c \in [\ksh]$. Up to input-independent presentation order, the shuffler reveals $\ksh$ independently shuffled columns per coordinate, from which the analyzer recovers the exact modular sum $s = \sum_{i=1}^n v_i \pmod{\qgrp}$ in every coordinate.
+
+\begin{lemma}[Anonymous additive sharing simulation]
+\label{lem:anon-sharing}
+Fix a single coordinate with inputs $v_1, \dots, v_n \in \Z/\qgrp\Z$ summing to $s$ modulo $\qgrp$. Let $\mathcal{A}(v)$ denote the law of the $\ksh$ independently shuffled columns, and let $\mathcal{U}(s)$ be the uniform distribution on all $n \times \ksh$ arrays over $\Z/\qgrp\Z$ whose entries sum to $s$ modulo $\qgrp$. Then
+\[
+  \chi^2\bigl(\mathcal{A}(v) \,\|\, \mathcal{U}(s)\bigr) \le \sum_{j=1}^{n-1} \bigl(\qgrp n \cdot n^{-(\ksh - 2)/2}\bigr)^j.
+\]
+\end{lemma}
+
+\begin{proof}
+For any fixed alignment of column permutations $\pi = (\pi_1, \dots, \pi_{\ksh}) \in S_n^{\ksh}$, the density of the aligned share array relative to $\mathcal{U}(s)$ is $\qgrp^{n-1}$ times the indicator that all $n$ row sums match $v$. Squaring the mixture over uniform $\pi$ and integrating against $\mathcal{U}(s)$ introduces two independent uniform alignments $\pi, \pi'$. Form the bipartite multigraph on two copies of $[n]$ (left rows and right rows) with an edge between $\pi_c(i)$ and $\pi'_c(i)$ for each column $c \in [\ksh]$ and position $i \in [n]$: this is the union of $\ksh$ independent uniform perfect matchings. If this bipartite graph has $c$ connected components, then compatible prescribed row sums on both sides admit exactly $\qgrp^{n\ksh - 2n + c}$ array solutions (in each component, assign all non-tree edges arbitrarily and solve tree edges uniquely from leaves inward, with the last constraint automatically satisfied by equality of component totals), whereas incompatible sums admit $0$ solutions. Dividing by the uniform denominator $\qgrp^{n\ksh - 1}$ and multiplying by $(\qgrp^{n-1})^2$ yields $1 + \chi^2(\mathcal{A}(v) \| \mathcal{U}(s)) \le \E[\qgrp^{c-1}]$.
+
+Relabeling so the first matching is the identity, connected components correspond to minimal nonempty invariant blocks of the remaining $\ksh - 1$ independent uniform permutations. Any ordered partition of $[n]$ into $\ell \ge 2$ nonempty blocks of sizes $s_1, \dots, s_\ell$ has $N := n! / \prod_{r=1}^\ell s_r!$ possible label assignments and probability $N^{-(\ksh - 1)}$ of being invariant under all $\ksh - 1$ permutations. Summing over all ordered partitions of $\ell \ge 2$ blocks (each realization with $c$ components is counted at least once) gives
+\[
+  \E[\qgrp^{c-1} - 1] \le \sum_{\ell=2}^n \qgrp^{\ell - 1} \sum_{\substack{s_1 + \dots + s_\ell = n \\ s_r \ge 1}} N^{-(\ksh - 2)}.
+\]
+For fixed $\ell = j + 1$, the multinomial coefficient $N$ is minimized at $(n - j, 1, \dots, 1)$ (moving mass to the largest block strictly decreases $N$), where $N = \prod_{r=0}^{j-1}(n - r) \ge n^{j/2}$ by pairing opposite factors $(n-r)(n-(j-1-r)) \ge n$. Since there are $\binom{n-1}{j} \le n^j$ compositions, each term contributes at most $(\qgrp n \cdot n^{-(\ksh - 2)/2})^j$, proving the lemma.
+\end{proof}
+
+Choosing
+\[
+  \ksh := 2 + \left\lceil 2\log_n\!\left(\frac{10^5 \qgrp n d^2}{\delta^2}\right) \right\rceil
+\]
+ensures $\qgrp n \cdot n^{-(\ksh - 2)/2} \le \frac{\delta^2}{10^5 d^2} \le \frac{1}{2}$, so Lemma~\ref{lem:anon-sharing} and $\DTV \le \frac{1}{2}\sqrt{\chi^2}$ yield total variation distance at most $\delta/(100d)$ per coordinate conditionally on every vector of grid inputs. Summing TV over the $d$ independent coordinates and averaging over the grid inputs shows that the entire shuffled transcript is within TV $\delta/100$ of simulating independent uniform arrays from the grid sum alone. Combining with the $\delta/100$ discretization TV bound puts the entire multi-message transcript within TV $\delta/50$ of a post-processing of the central $(\eps, \delta/4)$-DP mechanism, giving shuffle excess at most $\delta/4 + (1 + e)\delta/50 < \delta$. Since $\log \qgrp = O(\Ld + \log(nd))$, each user sends $d\ksh = O\bigl(d(1 + (\Ld + \log d)/\log n)\bigr)$ messages of $O(\log(nd) + \Ld)$ bits, completing the proof of Theorem~\ref{thm:shuffle-multi}.
+
+% ==============================================================================
+% PART II: INTERACTIVE LOCAL DIFFERENTIAL PRIVACY HIERARCHIES
+% ==============================================================================
+
+\part{Interactive Local Differential Privacy Hierarchies}
+
+\section{Interactive LDP Models and Shared Technical Tools}
+\label{sec:ldp-prelim}
+
+Throughout Part~II, $\cX$ is a standard Borel data space (either continuous $\R^d \times \R$ in Section~\ref{sec:gaussian-hierarchy} or finite $\{-1,+1\}^d \times \{-1,+1\}$ in Sections~\ref{sec:k-free-bb}--\ref{sec:approx-bb}), $U$ denotes public randomness independent of the $n$ i.i.d.\ user records $(X_1, \dots, X_n)$, each user $i \in [n]$ holds independent private randomness $R_i$, and every message space $\cZ_{i,t}$ ($i \in [n], t \in [k]$) is standard Borel. Let $Z^{(t)} = (Z_i^{(t)})_{i}$ denote round-$t$ messages and $Z^{(\le t)} = (Z^{(1)}, \dots, Z^{(t)})$ the transcript through round $t$ ($Z^{(\le 0)} = \varnothing$).
+
+\subsection{Interactive Privacy Definitions}
+
+\begin{definition}[$k$-round sequentially interactive $(\eps,\delta)$-LDP]
+\label{def:seq-ldp}
+In round $t \in [k]$, an adaptive batch $S_t = S_t(Z^{(\le t-1)}, U) \subseteq [n]$ disjoint from $\bigcup_{s < t} S_s$ is selected, and each user $i \in S_t$ sends $Z_i^{(t)} \sim Q_i^{(t)}(\cdot \mid X_i; Z^{(\le t-1)}, U)$ satisfying
+\[
+  Q_i^{(t)}(E \mid x; z, u) \le e^\eps Q_i^{(t)}(E \mid x'; z, u) + \delta
+\]
+for all measurable $E \subseteq \cZ_{i,t}$, all $x, x' \in \cX$, and all $(z, u)$.
+\end{definition}
+
+\begin{definition}[$k$-round fully interactive (blackboard) pure $\eps$-LDP]
+\label{def:bb-pure-ldp}
+In each round $t \in [k]$, every user $i \in [n]$ publishes $Z_i^{(t)} = f_{i,t}(X_i, R_i, U, Z^{(\le t-1)})$. For every fixed public seed $u$, every user $i \in [n]$, every pair of neighboring profiles $\bx, \bx' \in \cX^n$ differing only at coordinate $i$, and every measurable transcript event $E$,
+\[
+  \P\bigl(Z^{(\le k)} \in E \,\big|\, \bX = \bx, U = u\bigr) \le e^\eps \P\bigl(Z^{(\le k)} \in E \,\big|\, \bX = \bx', U = u\bigr).
+\]
+No per-round compositionality is assumed.
+\end{definition}
+
+\begin{definition}[$k$-round adaptive-environment blackboard $(\eps,\delta)$-LDP]
+\label{def:bb-approx-ldp}
+Following~\cite{JMNR19,DR19,ACST20}, a $k$-round blackboard protocol $\{f_{i,t}(X_i, R_i, U, Z^{(\le t-1)})\}_{t=1}^k$ satisfies adaptive-environment blackboard $(\eps,\delta)$-LDP if for every user $i \in [n]$, every fixed seed $u$, every \emph{adaptive environment} $\cE = \{\cE_t\}_{t=1}^k$ generating the other users' messages $Z_{-i}^{(t)} \sim \cE_t(\cdot \mid Z^{(\le t-1)}, U)$ conditionally independent of $(X_i, R_i)$ given $(Z^{(\le t-1)}, U)$, every $x, x' \in \cX$, and every measurable event $E$ of $Z^{(\le k)}$,
+\[
+  \P_{\cE}\bigl(Z^{(\le k)} \in E \,\big|\, X_i = x, U = u\bigr) \le e^\eps \P_{\cE}\bigl(Z^{(\le k)} \in E \,\big|\, X_i = x', U = u\bigr) + \delta.
+\]
+\end{definition}
+
+\begin{remark}[Adaptive-environment vs.\ fixed-profile blackboard $(\eps,\delta)$-LDP]
+\label{rem:env-vs-fixed}
+Definition~\ref{def:bb-approx-ldp} is strictly stronger than requiring $(\eps,\delta)$-DP of the full transcript only against fixed neighboring profiles $\bx, \bx' \in \cX^n$. For example, if a peer always sends $0$ on every legitimate input profile while user $i$ outputs its raw bit upon seeing $1$ from the peer, fixed-profile transcripts are identically distributed regardless of $X_i$, whereas an adaptive environment sending $1$ exposes $X_i$. Theorem~\ref{thm:approx-bb} relies essentially on Definition~\ref{def:bb-approx-ldp}.
+\end{remark}
+
+\subsection{Shared Probabilistic and Information-Theoretic Tools}
+
+\begin{lemma}[Bhatia--Davis ratio-variance inequality~\cite{BD00}]
+\label{lem:bhatia-davis}
+For any probability measure $P$ and measurable function $r : \cX \to [a, b]$ ($0 < a \le b$) with $m := \E_P[r]$,
+\[
+  \Var_P(r) \le (\sqrt{b} - \sqrt{a})^2 m.
+\]
+In particular, on $[e^{-\eps}, e^\eps]$, $(\sqrt{b} - \sqrt{a})^2 = 4\sinh^2(\eps/2) = e^{-\eps}(e^\eps - 1)^2$.
+\end{lemma}
+
+\begin{proof}
+Since $(b - r)(r - a) \ge 0$ pointwise, $\E_P[r^2] \le (a + b)m - ab$, whence
+\[
+  \Var_P(r) \le (a + b)m - ab - m^2 = (\sqrt{b} - \sqrt{a})^2 m - (m - \sqrt{ab})^2 \le (\sqrt{b} - \sqrt{a})^2 m. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Conditional Bregman-KL elimination]
+\label{lem:bregman-kl}
+For $u, v > 0$, define the KL Bregman divergence $B(u, v) := u\log(u/v) - u + v$. Then $0 \le B(u, v) \le \frac{(u - v)^2}{2\min(u, v)}$. Consequently, for any probability measure $p_0$ and positive measurable functions $\widetilde{\gamma}, \gamma$ with finite integrals $\widetilde{\alpha} := \int \widetilde{\gamma}\,dp_0$ and $\alpha := \int \gamma\,dp_0$,
+\[
+  \widetilde{\alpha}\,\DKL\!\left(\frac{\widetilde{\gamma}}{\widetilde{\alpha}}\,p_0 \,\Big\|\, \frac{\gamma}{\alpha}\,p_0\right)
+  = \int B(\widetilde{\gamma}, \gamma)\,dp_0 - B(\widetilde{\alpha}, \alpha)
+  \le \int \frac{(\widetilde{\gamma} - \gamma)^2}{2\min(\widetilde{\gamma}, \gamma)}\,dp_0.
+\]
+\end{lemma}
+
+\begin{proof}
+Fixing $v > 0$, $f(u) := B(u, v)$ has $f(v) = f'(v) = 0$ and $f''(u) = 1/u \le 1/\min(u, v)$ on the segment between $u$ and $v$, so Taylor's theorem gives $0 \le B(u,v) \le \frac{(u-v)^2}{2\min(u,v)}$. Direct expansion of $\int \widetilde{\gamma}\log(\frac{\widetilde{\gamma}/\widetilde{\alpha}}{\gamma/\alpha})\,dp_0$ gives $\int (\widetilde{\gamma}\log(\widetilde{\gamma}/\gamma) - \widetilde{\gamma} + \gamma)\,dp_0 - (\widetilde{\alpha}\log(\widetilde{\alpha}/\alpha) - \widetilde{\alpha} + \alpha)$.
+\end{proof}
+
+\begin{lemma}[Standard Borel conditional independence and Bayes posterior factorization]
+\label{lem:bayes-factor}
+Fix a $k$-round interactive protocol (Definition~\ref{def:seq-ldp} or~\ref{def:bb-pure-ldp}) with fixed public seed $U = u$ and product reference law $P_0^{\otimes n}$ on $\cX^n$. Assume either that (a) $\cX$ is finite with full-support $P_0$, or (b) the protocol satisfies pure $\eps$-LDP (Definition~\ref{def:bb-pure-ldp}, or Definition~\ref{def:seq-ldp} with $\delta = 0$) on standard Borel $\cX$. Then under $P_0^{\otimes n}$, letting $\Pi_0^{(t)}$ be the marginal law of $Z^{(\le t)}$:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item Conditional on $Z^{(\le t)}$, the private states $(X_1, R_1), \dots, (X_n, R_n)$ are mutually independent, and the messages $Z_1^{(t)}, \dots, Z_n^{(t)}$ are conditionally independent given $Z^{(\le t-1)}$ with marginal kernels $p_{0, i, t}(\cdot \mid Z^{(\le t-1)})$.
+  \item For every $i \in [n]$ and $t \in \{0, \dots, k\}$, $\P_{0, (X_i, Z^{(\le t)})} \ll P_0 \otimes \Pi_0^{(t)}$ with a jointly measurable Bayes posterior ratio $a_{i,t}(x; z^{(\le t)}) = a_{i,t}(x; z^{(\le t-1)}, z_i^{(t)}) \ge 0$ (depending on $z^{(t)}$ only through $z_i^{(t)}$, with $a_{i,0} \equiv 1$, and satisfying $a_{i,t} \in [e^{-\eps}, e^\eps]$ in case (b)), obeying $\E_{P_0}[a_{i,t}(\cdot; z^{(\le t)})] = 1$ and the marginal consistency identity
+  \[
+    \int a_{i,t}(x; z^{(\le t-1)}, z')\, p_{0, i, t}(dz' \mid z^{(\le t-1)}) = a_{i, t-1}(x; z^{(\le t-1)}) \qquad \Pi_0\text{-a.s.}
+  \]
+  \item For every probability measure $P \ll P_0$ on $\cX$, the transcript law $\Pi_{P^{\otimes n}}^{(t)}$ under $P^{\otimes n}$ satisfies the full-transcript factorization
+  \[
+    \frac{d\Pi_{P^{\otimes n}}^{(t)}}{d\Pi_0^{(t)}}(z^{(\le t)}) = \prod_{i=1}^n \E_P\bigl[a_{i,t}(\cdot; z^{(\le t)})\bigr]
+  \]
+  and conditional independence across users in round $t$ given $Z^{(\le t-1)}$, with user-$i$ transition density
+  \[
+    \frac{d\Pi_{P, i}(\cdot \mid z^{(\le t-1)})}{dp_{0, i, t}(\cdot \mid z^{(\le t-1)})}(z') = \frac{\E_P\bigl[a_{i,t}(\cdot; z^{(\le t-1)}, z')\bigr]}{\E_P\bigl[a_{i, t-1}(\cdot; z^{(\le t-1)})\bigr]}
+  \]
+  whenever $\E_P[a_{i, t-1}(\cdot; z^{(\le t-1)})] > 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), we induct on $t$. At $t = 0$, $(X_1, R_1), \dots, (X_n, R_n)$ are mutually independent. Assuming conditional independence given $Z^{(\le t-1)}$, each $Z_i^{(t)} = f_{i,t}(X_i, R_i, u, Z^{(\le t-1)})$ depends only on $(X_i, R_i)$ and $Z^{(\le t-1)}$, so the pairs $\bigl((X_i, R_i), Z_i^{(t)}\bigr)$ are conditionally independent across $i \in [n]$ given $Z^{(\le t-1)}$. Consequently $Z_1^{(t)}, \dots, Z_n^{(t)}$ are conditionally independent given $Z^{(\le t-1)}$, and conditioning further on $Z^{(t)}$ preserves conditional independence of $(X_i, R_i)$ across $i$ while making the conditional law of $(X_i, R_i)$ given $Z^{(\le t)}$ depend on $Z^{(t)}$ solely through $Z_i^{(t)}$.
+
+For~(ii), in case~(a) ($P_0(x) > 0$ on finite $\cX$), standard Borel disintegration yields the conditional probability $\P_0(X_i = x \mid Z^{(\le t)} = z^{(\le t)})$ and $a_{i,t}(x; z^{(\le t)}) = \P_0(X_i = x \mid Z^{(\le t)} = z^{(\le t)}) / P_0(x) \ge 0$. In case~(b), averaging pure $\eps$-LDP over $x' \sim P_0$ and $X_{-i} \sim P_0^{\otimes (n-1)}$ yields $e^{-\eps}\Pi_0^{(t)}(E) \le \P_0(Z^{(\le t)} \in E \mid X_i = x) \le e^\eps \Pi_0^{(t)}(E)$ for all measurable $E$, giving mutual absolute continuity of $\P_{0, (X_i, Z^{(\le t)})}$ and $P_0 \otimes \Pi_0^{(t)}$ with jointly measurable Doob martingale density $a_{i,t} \in [e^{-\eps}, e^\eps]$. Single-message dependence follows from~(i), and marginal consistency holds because integrating $a_{i,t}$ over $Z_i^{(t)} \sim p_{0, i, t}(\cdot \mid Z^{(\le t-1)})$ projects the conditional expectation $\E_0[h(X_i) \mid Z^{(\le t)}]$ onto $\sigma(Z^{(\le t-1)})$.
+
+For~(iii), replacing $P_0^{\otimes n}$ by $P^{\otimes n}$ multiplies the joint density of $((X_i, R_i)_{i=1}^n, Z^{(\le t)})$ by $\prod_{i=1}^n \frac{dP}{dP_0}(X_i)$. Taking conditional expectation given $Z^{(\le t)}$ under $P_0^{\otimes n}$ and using~(i) gives $\prod_{i=1}^n \E_0[\frac{dP}{dP_0}(X_i) \mid Z^{(\le t)}] = \prod_{i=1}^n \E_P[a_{i,t}(\cdot; Z^{(\le t)})]$. Dividing the round-$t$ density ratio by the round-$(t-1)$ density ratio yields the conditional transition factorization.
+\end{proof}
+
+\subsection{Sparse \texorpdfstring{$L$}{L}-Step Staircase Regression and Weighted-Parseval Contraction}
+
+For Sections~\ref{sec:k-free-bb} and~\ref{sec:approx-bb}, we recall the Sparse $L$-Step Staircase Regression problem (inspired by~\cite{ABM22,ABM23,JMS24}). Let $L \ge 2$, $d \ge 4L$, $\cX := \{-1,+1\}^d \times \{-1,+1\}$, $P_0 := \Unif(\cX)$, and $\mu := \frac{1}{2L}$. Let $\cJ_{d,L} := \{\bj = (j_1, \dots, j_L) \in [d]^L : j_1, \dots, j_L \text{ distinct}\}$. For each $\bj \in \cJ_{d,L}$, define the staircase regression function $f_{\bj} : \{-1,+1\}^d \to [-\frac{1}{2}, \frac{1}{2}]$ and the $m$-truncated distribution $P_{\bj}^{(\le m)}$ ($0 \le m \le L$) by
+\begin{equation}
+  f_{\bj}(x) := \mu \sum_{s=1}^L \prod_{a=1}^s x_{j_a}, \qquad
+  \frac{P_{\bj}^{(\le m)}(x, y)}{P_0(x, y)} := 1 + \mu y \sum_{s=1}^m \prod_{a=1}^s x_{j_a} \in \left[\frac{1}{2}, \frac{3}{2}\right],
+  \label{eq:staircase-def}
+\end{equation}
+with $P_{\bj} := P_{\bj}^{(\le L)}$ and $P_{\bj}^{(\le 0)} = P_0$. A predictor $\widehat{f} : \{-1,+1\}^d \to \R$ is evaluated by its \emph{unhalved} excess population squared risk (contrasting with the halved squared loss $f_{\mathrm{sq}}$ in Section~\ref{sec:gaussian-hierarchy}):
+\begin{equation}
+  \cE_{\mathrm{sq}}(\widehat{f}; P_{\bj}) := \E_{P_{\bj}}\!\big[(\widehat{f}(X) - Y)^2\big] - \inf_g \E_{P_{\bj}}\!\big[(g(X) - Y)^2\big] = \|\widehat{f} - f_{\bj}\|_{L^2(\Unif)}^2.
+  \label{eq:staircase-risk}
+\end{equation}
+For any fixed prefix $(j_1, \dots, j_{L-1})$ and two distinct final indices $j_L \ne j'_L$, orthogonality of Walsh characters gives $\|f_{\bj} - f_{\bj'}\|_{L^2(\Unif)}^2 = 2\mu^2 = \frac{1}{2L^2}$. Consequently, strict excess risk $\cE_{\mathrm{sq}}(\widehat{f}; P_{\bj}) < \frac{1}{8L^2} = \frac{\mu^2}{2}$ places $\widehat{f}$ inside pairwise disjoint $L^2(\Unif)$ balls of radius $\frac{1}{2\sqrt{2}L}$, uniquely identifying $j_L$ given $(j_1, \dots, j_{L-1})$. Hence any hybrid transcript law $\widetilde{\Pi}_{\bJ}$ independent of $J_L$ given $(J_1, \dots, J_{L-1})$ achieves average success probability at most $\frac{1}{d - L + 1} \le \frac{1}{3L + 1} \le \frac{1}{7} < \frac{1}{6}$ (as $d \ge 4L$ and $L \ge 2$).
+
+\begin{lemma}[Weighted-Parseval Fourier contraction for Sparse $L$-Step Staircase Regression]
+\label{lem:fourier-contraction}
+Let $L \ge 2$, $d \ge 4L$, $1 \le k \le L$, $q := \lceil L/k \rceil$, and $m_t := t(q - 1)$ for $0 \le t \le k$ (so $m_k \le L - 1$). Fix $t \in [k]$ and any prefix $(j_1, \dots, j_{m_{t-1}})$ of distinct indices in $[d]$, and draw $(J_{m_{t-1}+1}, \dots, J_L)$ uniformly among ordered tuples of distinct indices in $R_{t-1} := [d] \setminus \{j_1, \dots, j_{m_{t-1}}\}$. Then for every $g \in L^2(P_0)$ independent of $(J_{m_{t-1}+1}, \dots, J_L)$,
+\[
+  \E_{J_{> m_{t-1}}}\!\left[\left(\E_{P_0}\!\left[g \cdot \frac{P_{\bJ} - P_{\bJ}^{(\le m_t)}}{P_0}\right]\right)^2\right]
+  \le \kappa\,\Var_{P_0}(g),
+  \qquad \kappa := \frac{3}{8 L^2 \binom{d - m_{k-1}}{q}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $d_{t-1} := |R_{t-1}| = d - m_{t-1} \ge d - m_{k-1}$ and replace $g$ by $g - \E_{P_0}[g]$ (leaving the left-hand side unchanged since $\E_{P_0}[(P_{\bJ} - P_{\bJ}^{(\le m_t)})/P_0] = 0$). Writing $\chi_{\mathrm{pre}}(x, y) := y\prod_{a=1}^{m_{t-1}} x_{j_a} \in \{-1,+1\}$ (fixed given the prefix) and $\tilde{g} := g\,\chi_{\mathrm{pre}}$ (so $\|\tilde{g}\|_{L^2(P_0)}^2 = \Var_{P_0}(g)$), we have
+\[
+  \E_{P_0}\!\left[g \cdot \frac{P_{\bJ} - P_{\bJ}^{(\le m_t)}}{P_0}\right] = \mu \sum_{r=q}^{L - m_{t-1}} \widehat{\tilde{g}}(A_r),
+\]
+where $A_r := \{J_{m_{t-1}+1}, \dots, J_{m_{t-1}+r}\} \sim \Unif\binom{R_{t-1}}{r}$ and $\widehat{\tilde{g}}(A) := \E_{P_0}[\tilde{g}(X,Y)\prod_{v \in A} X_v]$. By Parseval's identity, $\sum_{r=q}^{L - m_{t-1}} E_r \le \Var_{P_0}(g)$, where $E_r := \sum_{A \in \binom{R_{t-1}}{r}} \widehat{\tilde{g}}(A)^2 = \binom{d_{t-1}}{r}\E[\widehat{\tilde{g}}(A_r)^2]$. Applying Cauchy--Schwarz with weights $w_r := \binom{d_{t-1}}{r}^{-1}$ gives
+\begin{align*}
+  \E_{J_{> m_{t-1}}}\!\left[\left(\mu\sum_{r=q}^{L - m_{t-1}} \widehat{\tilde{g}}(A_r)\right)^2\right]
+  &\le \mu^2 \left(\sum_{r=q}^{L - m_{t-1}} \binom{d_{t-1}}{r}^{-1}\right)\!\left(\sum_{r=q}^{L - m_{t-1}} E_r\right)\\
+  &\le \mu^2 \left(\sum_{r=q}^{L - m_{t-1}} \binom{d_{t-1}}{r}^{-1}\right) \Var_{P_0}(g).
+\end{align*}
+For $q \le r < L - m_{t-1}$, consecutive reciprocal binomials have ratio $\frac{r + 1}{d_{t-1} - r} \le \frac{L}{d - L} \le \frac{1}{3}$ (since $d \ge 4L$), so the geometric sum is at most $\frac{3}{2}\binom{d_{t-1}}{q}^{-1} \le \frac{3}{2}\binom{d - m_{k-1}}{q}^{-1}$. Multiplying by $\mu^2 = \frac{1}{4L^2}$ gives $\kappa = \frac{3}{8 L^2 \binom{d - m_{k-1}}{q}}$.
+\end{proof}
+
+\section{Natural \texorpdfstring{$k$}{k}-Round Hierarchy for Isotropic Gaussian Sparse Linear Regression and \texorpdfstring{$1$}{1}-Lipschitz \texorpdfstring{$\ell_2$}{l2}-Convex DP-SCO}
+\label{sec:gaussian-hierarchy}
+
+\subsection{Problem Definitions and Main Statements}
+
+Let $d \ge 4096$, $2 \le L \le \frac{1}{4} d^{1/3}$, and $\rho := d^{-1/6} \in (0, \frac{1}{4}]$. For each $\bj = (j_1, \dots, j_L) \in \cJ_{d,L}$, define the $L$-sparse regression vector and noise scale
+\[
+  w_{\bj}^* := \sum_{a=1}^L \rho^{a-1} e_{j_a} \in \R^d, \qquad \sigma := \rho^{L-1} = d^{-\frac{L-1}{6}},
+\]
+and let $P_{\bj}$ be the standard isotropic Gaussian linear regression distribution on $(X, Y) \in \R^d \times \R$ given by
+\[
+  X \sim \mathcal{N}(0, I_d), \qquad Y = \langle w_{\bj}^*, X \rangle + \sigma \xi, \qquad \xi \sim \mathcal{N}(0, 1) \text{ independent of } X.
+\]
+We evaluate estimators under two natural convex SCO objectives on $P_{\bj}$:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \textbf{Ordinary squared-loss sparse linear regression:} $f_{\mathrm{sq}}(w; x, y) := \frac{1}{2}(\langle w, x \rangle - y)^2$ on $w \in \R^d$, whose population risk $F_{\bj}^{\mathrm{sq}}(w) := \E_{P_{\bj}}[f_{\mathrm{sq}}(w; X, Y)]$ is $1$-strongly convex and $1$-smooth with unique minimizer $w_{\bj}^*$ and exact excess risk $F_{\bj}^{\mathrm{sq}}(w) - F_{\bj}^{\mathrm{sq}}(w_{\bj}^*) = \frac{1}{2}\|w - w_{\bj}^*\|_2^2$.
+  \item \textbf{Globally $1$-Lipschitz $\ell_2$-convex Huber-weighted SCO on $\B_2^d$:} Define the $C^1$ convex $1$-Lipschitz Huber loss $\widetilde{\phi} : \R \to \R_{\ge 0}$ by
+  \[
+    \widetilde{\phi}(u) := \begin{cases}
+      \frac{1}{8} u^2, & |u| \le 4,\\
+      |u| - 2, & |u| > 4,
+    \end{cases}
+  \]
+  and define $f_{\mathrm{SCO}} : \B_2^d \times (\R^d \times \R) \to \R_{\ge 0}$ by
+  \[
+    f_{\mathrm{SCO}}(w; x, y) := \gamma(x)\,\widetilde{\phi}\bigl(2\langle w, x \rangle - y\bigr), \qquad \gamma(x) := \frac{1}{2\max(\sqrt{2d}, \|x\|_2)}.
+  \]
+  Write $F_{\bj}^{\mathrm{SCO}}(w) := \E_{P_{\bj}}[f_{\mathrm{SCO}}(w; X, Y)]$ and $w_{\bj}^\star := \frac{1}{2} w_{\bj}^*$.
+\end{enumerate}
+
+\begin{theorem}[Exact $k$-round hierarchy for Gaussian sparse linear regression \& $1$-Lipschitz $\ell_2$-convex DP-SCO]
+\label{thm:gaussian-hierarchy}
+Let $d \ge 4096$, $2 \le L \le \frac{1}{4} d^{1/3}$, $1 \le k \le L$, $q := \lceil L/k \rceil$, $\eps > 0$, and $\gamma_\eps := \frac{e^\eps - 1}{e^\eps + 1}$. Define the excess-risk thresholds
+\[
+  \tau_{d,L}^{\mathrm{sq}} := \frac{1}{4}\, d^{-\frac{L-1}{3}}, \qquad \tau_{d,L}^{\mathrm{SCO}} := \frac{1}{4000\sqrt{d}}\, d^{-\frac{L-1}{3}}.
+\]
+Then:
+\begin{enumerate}[leftmargin=*,label=(\arabic*)]
+  \item \textbf{(Geometry \& population strong convexity of $f_{\mathrm{SCO}}$.)} For every $(x, y) \in \R^d \times \R$, $f_{\mathrm{SCO}}(\cdot; x, y)$ is convex on $\B_2^d$ and globally $1$-Lipschitz in $\|\cdot\|_2$ ($\|\nabla_w f_{\mathrm{SCO}}(w; x, y)\|_2 \le 1$, including outside $\B_2^d$; individual sample losses are not strongly convex for $d > 1$). Moreover, $w_{\bj}^\star \in \frac{1}{\sqrt{2}}\B_2^d \subset \B_2^d$ is the unique minimizer of $F_{\bj}^{\mathrm{SCO}}$ on $\B_2^d$, and the population objective $F_{\bj}^{\mathrm{SCO}}$ is globally $\frac{1}{168\sqrt{2d}}$-strongly convex ($\nabla^2 F_{\bj}^{\mathrm{SCO}}(w) \succeq \frac{1}{168\sqrt{2d}} I_d \succ \frac{1}{250\sqrt{d}} I_d$) throughout $\B_2^d$; in particular,
+  \begin{equation}
+    F_{\bj}^{\mathrm{SCO}}(w) - F_{\bj}^{\mathrm{SCO}}(w_{\bj}^\star)
+    \ge \frac{1}{336\sqrt{2d}}\|w - w_{\bj}^\star\|_2^2
+    \ge \frac{1}{500\sqrt{d}}\|w - w_{\bj}^\star\|_2^2
+    \qquad \forall w \in \B_2^d
+    \label{eq:sco-quad-growth}
+  \end{equation}
+  (with the last inequality strict for $w \ne w_{\bj}^\star$).
+
+  \item \textbf{($k$-round sequential pure $\eps$-LDP upper bound for the promised family.)} For the promised isotropic Gaussian $L$-sparse family $\{P_{\bj}\}_{\bj \in \cJ_{d,L}}$, there exists a $k$-round sequentially interactive pure $\eps$-LDP protocol using
+  \[
+    n = k\left\lceil \frac{214\, d^{\frac{q+2}{3}}}{\gamma_\eps^2}\log(6kd) \right\rceil
+    = O\!\left(\frac{k\log(kd)}{\min(\eps^2, 1)}\, d^{\frac{\lceil L/k\rceil + 2}{3}}\right)
+  \]
+  samples (transmitting $1$ private bit per user, with the uniform coordinate index either assigned via public randomness $U$ or sent alongside at zero additional privacy cost so the joint report is $\eps$-LDP) that, for every $\bj \in \cJ_{d,L}$, recovers $\bj$ exactly with probability at least $2/3$---thereby achieving zero excess risk on that high-probability event simultaneously for both $F_{\bj}^{\mathrm{sq}}$ (at $\widehat{w} = w_{\widehat{\bj}}^*$) and $F_{\bj}^{\mathrm{SCO}}$ (at $\widehat{w} = w_{\widehat{\bj}}^\star$).
+
+  \item \textbf{($k$-round lower bounds: sequential pure, sequential approximate, and blackboard pure LDP.)} Any protocol achieving either $F_{\bj}^{\mathrm{sq}}(\widehat{w}) - F_{\bj}^{\mathrm{sq}}(w_{\bj}^*) < \tau_{d,L}^{\mathrm{sq}}$ or $F_{\bj}^{\mathrm{SCO}}(\widehat{w}) - F_{\bj}^{\mathrm{SCO}}(w_{\bj}^\star) < \tau_{d,L}^{\mathrm{SCO}}$ with probability at least $2/3$ uniformly over $\bj \in \cJ_{d,L}$ requires:
+  \begin{itemize}[leftmargin=*]
+    \item For $1 \le k \le L - 1$ ($q \ge 2$):
+    \[
+      n \ge \begin{cases}
+        \dfrac{d^{\frac{q+2}{3}}}{192\,(e^\eps - 1)^2} & \text{($k$-round sequential pure $\eps$-LDP)},\\[10pt]
+        \dfrac{d^{\frac{q+2}{3}}}{200\,(e^\eps - 1)^2} & \text{($k$-round sequential $(\eps,\delta)$-LDP, $\delta \le \frac{1}{100n}$)},\\[10pt]
+        \dfrac{d^{\frac{q+2}{3}}}{192\, k\, e^{2\eps}(e^\eps - 1)^2} & \text{($k$-round fully interactive blackboard pure $\eps$-LDP)}.
+      \end{cases}
+    \]
+    \item For $k = L$ ($q = 1$, where $d^{(q+2)/3} = d$):
+    \[
+      n \ge \begin{cases}
+        \dfrac{d - L + 1}{(e^\eps - 1)^2} & \text{($L$-round sequential or blackboard pure $\eps$-LDP---no $k$ factor)},\\[10pt]
+        \dfrac{2401\,(d - L + 1)}{2500\,(e^\eps - 1)^2} & \text{($L$-round sequential $(\eps,\delta)$-LDP, $\delta \le \frac{1}{100n}$)}.
+      \end{cases}
+    \]
+  \end{itemize}
+\end{enumerate}
+For $\eps \in (0,1]$, note that $e^\eps - 1 \le (e-1)\eps$, so every lower bound scales as $\Omega(1/\eps^2)$ with no $L!$ or $2^L$ loss. For fixed or $d^{o(1)}$ parameters $L, k$, parts~(2) and~(3) match in the exact $d$-exponent $\theta^*(L, k) = \frac{\lceil L/k\rceil + 2}{3}$; when $k$ grows polynomially in $d$, the explicit $k\log(kd)$ upper-bound factor and $1/k$ blackboard factor ($k \le L - 1$) leave an $O(k\log(kd))$ sequential gap and an $O(k^2\log(kd))$ blackboard gap.
+\end{theorem}
+
+\begin{corollary}[Natural multi-round separations for sparse linear regression \& $1$-Lipschitz $\ell_2$-SCO]
+\label{cor:gaussian-sep}
+Let $\eps \in (0, 1]$ and $d \ge 4096$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{($r$ vs.\ $r+1$ rounds for every fixed $r \ge 1$, at $1/\mathrm{poly}(d)$ accuracy.)} Set $L = r + 1 \le \frac{1}{4}d^{1/3}$. At excess risk $\tau_{d,r+1}^{\mathrm{sq}} = \frac{1}{4}d^{-r/3}$ (or $\tau_{d,r+1}^{\mathrm{SCO}} = \frac{1}{4000}d^{-r/3 - 1/2}$), $(r+1)$ sequential pure $\eps$-LDP rounds suffice on the promised family with $O(\frac{r\log(rd)}{\eps^2} d)$ samples, whereas $r$ sequential $(\eps,\delta)$-LDP rounds with $n\delta \le \frac{1}{100}$ require $\Omega(\frac{d^{4/3}}{\eps^2})$ samples and $r$ fully interactive blackboard pure $\eps$-LDP rounds require $\Omega(\frac{d^{4/3}}{r\eps^2})$ samples---a strict polynomial separation $\Omega(\frac{d^{1/3}}{r^2\log(rd)})$ for every fixed $r \ge 1$ (and $\omega(1)$ for all $r = o(d^{1/6}/\sqrt{\log d})$).
+  \item \textbf{($O(1)$ vs.\ $\Omega(\log d)$ and $o(d^\beta)$ vs.\ $\Omega(d^\beta)$ super-polynomial separations.)} For any fixed $\beta \in (0, \frac{1}{3})$ and $L = \lfloor \frac{1}{4}d^\beta \rfloor$, $L$ sequential pure $\eps$-LDP rounds use $O(\frac{d^{1+\beta}\log d}{\eps^2}) = \mathrm{poly}(d)/\eps^2$ samples, whereas any $k = o(d^\beta)$ fully interactive blackboard pure $\eps$-LDP rounds (or sequential $(\eps,\delta)$-LDP rounds with $n\delta \le \frac{1}{100}$) have $q = \lceil L/k \rceil = \omega(1)$ and require $d^{\omega(1)}/\eps^2$ samples. At $L = \lceil \log_2 d \rceil$, $O(\log d)$ sequential pure $\eps$-LDP rounds use $O(\frac{d\log^2 d}{\eps^2})$ samples while any $k = O(1)$ blackboard pure $\eps$-LDP rounds require $d^{\Omega(\log d)}/\eps^2$ samples.
+\end{enumerate}
+\end{corollary}
+
+\subsection{Proof of Theorem~\ref{thm:gaussian-hierarchy}(1): Geometry and Population Strong Convexity}
+
+For any $(x, y) \in \R^d \times \R$, $w \mapsto 2\langle w, x \rangle - y$ is affine, $\widetilde{\phi}$ is $C^1$ and convex with $|\widetilde{\phi}'(u)| \le 1$, and $\gamma(x) > 0$. Hence $f_{\mathrm{SCO}}(\cdot; x, y)$ is convex on $\R^d$ (hence on $\B_2^d$) with pointwise gradient norm bounded globally by
+\[
+  \|\nabla_w f_{\mathrm{SCO}}(w; x, y)\|_2 = 2\gamma(x)\,|\widetilde{\phi}'(2\langle w, x\rangle - y)|\,\|x\|_2
+  \le \frac{\|x\|_2}{\max(\sqrt{2d}, \|x\|_2)} \le 1.
+\]
+Since $\rho = d^{-1/6} \le \frac{1}{4}$, $\|w_{\bj}^*\|_2^2 = \sum_{a=1}^L \rho^{2(a-1)} \le \frac{1}{1 - \rho^2} \le \frac{16}{15} < 2$, so $\|w_{\bj}^\star\|_2 = \frac{1}{2}\|w_{\bj}^*\|_2 < \frac{1}{\sqrt{2}} < 1$ and $w_{\bj}^\star \in \B_2^d$. At $w = w_{\bj}^\star$, the residual $2\langle w_{\bj}^\star, X\rangle - Y = -\sigma\xi$ is symmetric and independent of $X$; since $\widetilde{\phi}'$ is odd, $\nabla F_{\bj}^{\mathrm{SCO}}(w_{\bj}^\star) = \E[2\gamma(X)X]\cdot\E[\widetilde{\phi}'(-\sigma\xi)] = 0$.
+
+Now fix any $w \in \B_2^d$, set $\Delta := 2(w - w_{\bj}^\star) = 2w - w_{\bj}^*$ (so $\|\Delta\|_2 \le 2 + \sqrt{2} < 4$), and choose an orthonormal basis $(e_1, \dots, e_d)$ of $\R^d$ with $e_1 = \Delta/\|\Delta\|_2$ (or any unit vector $e_1$ if $\Delta = 0$). Because $w \mapsto \nabla_w f_{\mathrm{SCO}}(w; X, Y) = 2\gamma(X)\widetilde{\phi}'(\langle \Delta, X\rangle - \sigma\xi) X$ is Lipschitz in $w$ with integrable Lipschitz constant $\gamma(X)\|X\|_2^2 \le \frac{1}{2}\|X\|_2 \in L^1$, and for each fixed $(w, X)$ the Huber knot event $\{|\langle \Delta, X\rangle - \sigma\xi| = 4\}$ has $\xi$-probability $0$ (as $\sigma > 0$ and $\xi \sim \mathcal{N}(0,1)$ is continuous), dominated convergence justifies differentiating under the expectation to obtain
+\[
+  \nabla^2 F_{\bj}^{\mathrm{SCO}}(w)
+  = \E\!\left[4\gamma(X)\,\widetilde{\phi}''(\langle \Delta, X\rangle - \sigma\xi)\, X X^\top\right]
+  = \E\!\left[\gamma(X)\, X X^\top\, \1\bigl\{|\langle \Delta, X\rangle - \sigma\xi| < 4\bigr\}\right].
+\]
+Decompose $X = G e_1 + X_\perp$, where $G \sim \mathcal{N}(0, 1)$, $X_\perp \sim \mathcal{N}(0, I_d - e_1 e_1^\top)$, and $\xi \sim \mathcal{N}(0, 1)$ are mutually independent, and set $V := \|X_\perp\|_2^2 \sim \chi^2_{d-1}$. Consider the event
+\[
+  \cE := \bigl\{V \le 2d - 1\bigr\} \;\cap\; \bigl\{|G| \in [\tfrac{1}{2}, \tfrac{3}{4}]\bigr\} \;\cap\; \bigl\{|\sigma\xi| \le 1\bigr\}.
+\]
+On $\cE$, $\|X\|_2^2 = G^2 + V \le \frac{9}{16} + 2d - 1 < 2d$ gives $\gamma(X) = \frac{1}{2\sqrt{2d}}$, and $|\langle \Delta, X\rangle - \sigma\xi| = |\|\Delta\|_2 G - \sigma\xi| \le 4\cdot\frac{3}{4} + 1 = 4$ makes the indicator equal $1$ a.s. Hence $\nabla^2 F_{\bj}^{\mathrm{SCO}}(w) \succeq \frac{1}{2\sqrt{2d}}\,\E[X X^\top \1_{\cE}]$. In the basis $(e_1, \dots, e_d)$:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Off-diagonal entries vanish:} Reflecting $X_\perp \mapsto -X_\perp$ preserves $\cE$ and flips $G X_\perp$; reflecting a single coordinate $\langle X_\perp, e_j\rangle$ ($j \ge 2$) preserves $\cE$ and flips $\langle X_\perp, e_j\rangle\langle X_\perp, e_m\rangle$ ($m \ne j$). Thus $\E[X X^\top \1_{\cE}]$ is diagonal.
+  \item \textbf{Along $e_1$:} By Markov's inequality $\P(V \le 2d - 1) \ge 1 - \frac{d-1}{2d-1} > \frac{1}{2}$; since $\sigma \le 1$, $\P(|\sigma\xi| \le 1) \ge \P(|\xi| \le 1) > 0.682 > \frac{2}{3}$; and $\P(|G| \in [\frac{1}{2}, \frac{3}{4}]) = 2(\Phi(\frac{3}{4}) - \Phi(\frac{1}{2})) > 0.163 > \frac{1}{7}$. Independence yields
+  \[
+    \E\bigl[G^2 \1_{\cE}\bigr] \ge \frac{1}{4} \cdot \frac{1}{7} \cdot \frac{1}{2} \cdot \frac{2}{3} = \frac{1}{84}.
+  \]
+  \item \textbf{Along any $e_j \perp e_1$ ($j \ge 2$):} By rotational symmetry of $X_\perp$ and $\E[V^2] = (d-1)(d+1)$, truncating $V$ via Markov's inequality on $V^2$ gives
+  \[
+    \frac{1}{d-1}\E\bigl[V\1_{V \le 2d - 1}\bigr]
+    = 1 - \frac{1}{d-1}\E\bigl[V\1_{V > 2d - 1}\bigr]
+    \ge 1 - \frac{\E[V^2]}{(d-1)(2d-1)}
+    = \frac{d-2}{2d-1} > \frac{1}{8}
+  \]
+  (for all $d \ge 3$, and $> 0.499$ for $d \ge 4096$). Multiplying by $\P(|G| \in [\frac{1}{2}, \frac{3}{4}])\P(|\sigma\xi| \le 1) > \frac{1}{7}\cdot\frac{2}{3}$ gives $\E[\langle X, e_j\rangle^2 \1_{\cE}] \ge \frac{1}{8}\cdot\frac{1}{7}\cdot\frac{2}{3} = \frac{1}{84}$.
+\end{itemize}
+Therefore $\nabla^2 F_{\bj}^{\mathrm{SCO}}(w) \succeq \frac{1}{2\sqrt{2d}}\cdot\frac{1}{84} I_d = \frac{1}{168\sqrt{2d}} I_d \succ \frac{1}{250\sqrt{d}} I_d$ for every $w \in \B_2^d$. Integrating twice from the stationary point $w_{\bj}^\star$ yields~\eqref{eq:sco-quad-growth}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:gaussian-hierarchy}(2): Sequential Pure \texorpdfstring{$\eps$}{eps}-LDP Sign-Correlation Protocol}
+
+Partition $[L]$ into $k$ contiguous blocks of sizes $s_1, \dots, s_k \in \{\lfloor L/k \rfloor, q\}$ summing to $L$, and put $b_t := \sum_{u=1}^t s_u$ ($b_0 = 0, b_k = L$). Partition $n = k n_0$ users into $k$ disjoint batches $S_1, \dots, S_k$ of size
+\[
+  n_0 := \left\lceil \frac{214\, d^{\frac{q+2}{3}}}{\gamma_\eps^2}\log(6kd) \right\rceil.
+\]
+The curator maintains an ordered tuple $\widehat{A}_{t-1} = (\widehat{j}_1, \dots, \widehat{j}_{b_{t-1}})$ of distinct indices (initially empty). In round $t \in [k]$:
+\begin{enumerate}[leftmargin=*]
+  \item The curator broadcasts $\widehat{A}_{t-1}$ and defines $\cU_t := [d] \setminus \widehat{A}_{t-1}$ (of size $m_t := d - b_{t-1} \le d$).
+  \item Each user $i \in S_t$ receives (or independently draws) a uniform index $B_i \sim \Unif(\cU_t)$ independent of $(X_i, Y_i)$: if assigned via public randomness $U$, the user transmits only the single $\eps$-LDP bit $Z_i$; if drawn privately, sending the independent index $B_i$ costs zero additional privacy, so the joint report $(B_i, Z_i)$ is $\eps$-LDP. User $i$ computes the rescaled residual
+  \[
+    R_i := \rho^{-b_{t-1}}\!\left(Y_i - \sum_{a=1}^{b_{t-1}} \rho^{a-1} X_{i, \widehat{j}_a}\right),
+  \]
+  forms the single bit $V_i := \sgn(R_i)\,\sgn(X_{i, B_i}) \in \{-1, +1\}$ (with $\sgn(0) := +1$), and sends $Z_i \in \{-1, +1\}$ via $\eps$-randomized response: $\P(Z_i = V_i \mid V_i) = \frac{e^\eps}{e^\eps + 1}$. Because $B_i \perp (X_i, Y_i)$ and $S_1, \dots, S_k$ are disjoint, this is $k$-round sequentially interactive pure $\eps$-LDP.
+  \item For each $b \in \cU_t$, the curator computes $\widehat{\theta}_b := \frac{m_t}{n_0 \gamma_\eps}\sum_{i \in S_t} \1[B_i = b]\, Z_i$, selects the $s_t$ indices in $\cU_t$ with the largest values of $\widehat{\theta}_b$ in descending order, and appends them to $\widehat{A}_{t-1}$ to form $\widehat{A}_t$.
+\end{enumerate}
+
+Condition on the inductive event $\widehat{A}_{t-1} = (j_1, \dots, j_{b_{t-1}})$, and put $M_t := L - b_{t-1} \ge s_t$. Then
+\[
+  R_i = \sum_{u=1}^{M_t} \rho^{u-1} X_{i, j_{b_{t-1}+u}} + \rho^{M_t - 1}\xi_i \sim \mathcal{N}(0, C_{M_t}^2), \qquad C_{M_t}^2 := \sum_{u=1}^{M_t} \rho^{2(u-1)} + \rho^{2(M_t - 1)}.
+\]
+At $M_t = 1$, $C_1^2 = 2$; for $M_t \ge 2$ and $\rho \le \frac{1}{4}$, $1 \le C_{M_t}^2 \le \frac{1}{1 - \rho^2} + \rho^2 < 1.13 < 2$. Hence $1 \le C_{M_t} \le \sqrt{2}$ for all $M_t \ge 1$.
+
+By Sheppard's identity for bivariate centered Gaussians, $\E[\sgn(U)\sgn(V)] = \frac{2}{\pi}\arcsin\bigl(\Corr(U, V)\bigr)$, so for every $b \in \cU_t$,
+\[
+  \mu_t(b) := \E[\widehat{\theta}_b] = \E[V_i \mid B_i = b] = \begin{cases}
+    \frac{2}{\pi}\arcsin\!\left(\frac{\rho^{u-1}}{C_{M_t}}\right), & b = j_{b_{t-1}+u}\ (1 \le u \le M_t),\\
+    0, & \text{otherwise.}
+  \end{cases}
+\]
+Using $\frac{2}{\pi} r \le \frac{2}{\pi}\arcsin(r) \le r$ on $[0, 1]$ and $\rho \le \frac{1}{4}$: for $1 \le u \le s_t$, $\mu_t(j_{b_{t-1}+u}) \ge \frac{2}{\pi\sqrt{2}}\rho^{u-1} > 0.45\,\rho^{u-1}$; for $u < M_t$, $\mu_t(j_{b_{t-1}+u+1}) \le \rho^u / C_{M_t} \le 0.25\,\rho^{u-1}$. Hence consecutive true levels (and level $s_t$ versus all remaining indices) are separated by at least $(0.45 - 0.25)\rho^{s_t - 1} = \frac{1}{5}\rho^{s_t - 1} \ge \frac{1}{5}\rho^{q-1}$.
+
+Thus $|\widehat{\theta}_b - \mu_t(b)| < \frac{1}{10}\rho^{q-1}$ for all $b \in \cU_t$ guarantees exact ordered recovery of $(j_{b_{t-1}+1}, \dots, j_{b_t})$. For fixed $b \in \cU_t$, $W_i := \1[B_i = b] Z_i$ satisfies $|W_i - \E[W_i]| \le 2$ and $\Var(W_i) \le 1/m_t$. By the two-sided Bernstein inequality with $t_{\mathrm{dev}} := \frac{n_0 \gamma_\eps \rho^{q-1}}{10 m_t}$,
+\begin{align*}
+  \P\!\left(|\widehat{\theta}_b - \mu_t(b)| \ge \frac{1}{10}\rho^{q-1}\right)
+  &\le 2\exp\!\left(-\frac{\frac{1}{2} t_{\mathrm{dev}}^2}{\frac{n_0}{m_t} + \frac{2}{3} t_{\mathrm{dev}}}\right)\\
+  &= 2\exp\!\left(-\frac{n_0 \gamma_\eps^2 \rho^{2(q-1)}}{200 m_t(1 + \frac{\gamma_\eps \rho^{q-1}}{15})}\right)
+  \le 2\exp\!\left(-\frac{n_0 \gamma_\eps^2}{214\, d^{\frac{q+2}{3}}}\right),
+\end{align*}
+using $m_t \le d$, $\rho^{-2(q-1)} = d^{(q-1)/3}$, and $200(1 + \frac{1}{15}) = 213.\overline{3} < 214$. Union bounding over $|\cU_t| \le d$ coordinates and $k$ rounds yields total failure probability at most $k d \cdot 2\exp(-\log(6kd)) = \frac{1}{3}$, completing Part~(2). \qed
+
+\subsection{Proof of Theorem~\ref{thm:gaussian-hierarchy}(3): Mehler--Hermite Contraction and Continuous Clipping}
+
+We establish three self-contained lemmas and assemble the proof.
+
+\begin{lemma}[Exact Mehler--Hermite expansion on truncated Gaussian regression]
+\label{lem:mehler-hermite}
+For $\bj \in \cJ_{d,L}$ and $m \in \{0, 1, \dots, L\}$, define the $m$-truncated Gaussian regression law $P_{\bj}^{(\le m)}$ on $\R^d \times \R$ by
+\[
+  X \sim \mathcal{N}(0, I_d), \qquad Y = \sum_{a=1}^m \rho^{a-1} X_{j_a} + \sigma_m \xi, \qquad \sigma_m^2 := \sigma^2 + \sum_{a=m+1}^L \rho^{2(a-1)},
+\]
+with $\xi \sim \mathcal{N}(0, 1)$ independent of $X$ (so $P_{\bj}^{(\le 0)} = P_0 := \mathcal{N}(0, I_d) \otimes \mathcal{N}(0, \sigma_0^2)$, $P_{\bj}^{(\le L)} = P_{\bj}$, and all $P_{\bj}^{(\le m)}$ are mutually absolutely continuous with $P_0$).
+
+Fix $0 \le m_{\mathrm{pre}} \le m_{\mathrm{cut}} < L$, let $M := L - m_{\mathrm{pre}}$, $m' := m_{\mathrm{cut}} - m_{\mathrm{pre}}$, and define the rescaled residual
+\[
+  \widetilde{Y} := \frac{Y - \sum_{a=1}^{m_{\mathrm{pre}}} \rho^{a-1} X_{j_a}}{\sigma_{m_{\mathrm{pre}}}}, \qquad \sigma_{m_{\mathrm{pre}}}^2 = \rho^{2 m_{\mathrm{pre}}} C_M^2, \qquad C_M^2 := \sum_{a=1}^M \rho^{2(a-1)} + \rho^{2(M-1)}.
+\]
+Under $P_{\bj}^{(\le m_{\mathrm{pre}})}$, $X \sim \mathcal{N}(0, I_d)$ and $\widetilde{Y} \sim \mathcal{N}(0, 1)$ are independent. Set $\tilde{b}_a := \rho^{a-1}/C_M$ and $u_a := \tilde{b}_a^2$ for $a \in [M]$ (so $\sum_{a=1}^M u_a = 1 - u_M < 1$). Let $\{H_r\}_{r \ge 0}$ be the normalized probabilists' Hermite polynomials ($\E_{\mathcal{N}(0,1)}[H_r H_{r'}] = \delta_{r, r'}$). Then in $L^2(P_{\bj}^{(\le m_{\mathrm{pre}})})$,
+\begin{equation}
+  \frac{dP_{\bj}}{dP_{\bj}^{(\le m_{\mathrm{pre}})}}(X, Y) - \frac{dP_{\bj}^{(\le m_{\mathrm{cut}})}}{dP_{\bj}^{(\le m_{\mathrm{pre}})}}(X, Y)
+  = \sum_{\substack{S \subseteq [M] \\ \max(S) \ge m' + 1}} \sum_{\alpha \in \Z_{\ge 1}^S} \sqrt{\binom{|\alpha|}{\alpha}} \left(\prod_{a \in S} \tilde{b}_a^{\alpha_a}\right) \phi_{S, \alpha}(\bj; X, \widetilde{Y}),
+  \label{eq:mehler-exp}
+\end{equation}
+where $\phi_{S, \alpha}(\bj; X, \widetilde{Y}) := H_{|\alpha|}(\widetilde{Y})\prod_{a \in S} H_{\alpha_a}(X_{j_{m_{\mathrm{pre}}+a}})$ and $\binom{|\alpha|}{\alpha} := \frac{|\alpha|!}{\prod_{a \in S} \alpha_a!}$.
+\end{lemma}
+
+\begin{proof}
+Under $P_{\bj}$, $\widetilde{Y} = \langle \tilde{w}, X\rangle + \sqrt{1 - \|\tilde{w}\|_2^2}\,\xi$ with $\tilde{w} = \sum_{a=1}^M \tilde{b}_a e_{j_{m_{\mathrm{pre}}+a}}$ ($\|\tilde{w}\|_2^2 = 1 - u_M < 1$), while under $P_{\bj}^{(\le m_{\mathrm{cut}})}$, $\tilde{w}$ is replaced by $\tilde{w}^{(\le m')} = \sum_{a=1}^{m'} \tilde{b}_a e_{j_{m_{\mathrm{pre}}+a}}$. For any $\tilde{v} \in \R^d$ with $\|\tilde{v}\|_2 < 1$, Gaussian generating functions give
+\[
+  \E\!\left[e^{\langle s, X\rangle - \frac{1}{2}\|s\|_2^2}\, e^{t\widetilde{Y} - \frac{1}{2}t^2}\right] = e^{t\langle \tilde{v}, s\rangle} = \sum_{m=0}^\infty \frac{t^m}{m!}\left(\sum_{i=1}^d \tilde{v}_i s_i\right)^m.
+\]
+Matching coefficients of $\frac{t^m}{\sqrt{m!}}\prod_i \frac{s_i^{\alpha_i}}{\sqrt{\alpha_i!}}$ gives exact Hermite coefficients $\E[H_\alpha(X) H_m(\widetilde{Y})] = \1[|\alpha| = m]\sqrt{\binom{m}{\alpha}}\tilde{v}^\alpha$, with finite $L^2$-norm squared $\sum_{m=0}^\infty \|\tilde{v}\|_2^{2m} = (1 - \|\tilde{v}\|_2^2)^{-1} < \infty$. Subtracting $\tilde{w}^{(\le m')}$ from $\tilde{w}$ cancels every multi-index supported in $[m']$, leaving precisely those with $\max(S) \ge m' + 1$.
+\end{proof}
+
+\begin{lemma}[Uniform $L$-free Hermite contraction]
+\label{lem:hermite-contraction}
+Let $d \ge 4096$, $2 \le L \le \frac{1}{4} d^{1/3}$, $1 \le k \le L - 1$, $q := \lceil L/k \rceil \ge 2$, and $m_t := t(q - 1)$ for $t = 0, \dots, k$ (so $m_k \le L - 1$). Fix $t \in [k]$ and any prefix $(j_1, \dots, j_{m_{t-1}})$ of distinct indices in $[d]$, and draw $(J_{m_{t-1}+1}, \dots, J_L)$ uniformly among ordered tuples of distinct indices in $R_{t-1} := [d] \setminus \{j_1, \dots, j_{m_{t-1}}\}$. Then for every $g \in L^2(P_{\bj}^{(\le m_{t-1})})$ independent of $(J_{m_{t-1}+1}, \dots, J_L)$,
+\[
+  \E_{J_{> m_{t-1}}}\!\left[\left(\E_{P_{\bj}^{(\le m_{t-1})}}\!\left[g \cdot \frac{dP_{\bJ} - dP_{\bJ}^{(\le m_t)}}{dP_{\bj}^{(\le m_{t-1})}}\right]\right)^2\right]
+  \le \kappa_t\,\Var_{P_{\bj}^{(\le m_{t-1})}}(g), \qquad \kappa_t \le 192\, d^{-\frac{q+2}{3}}.
+\]
+At $k = L$, for $m_{\mathrm{pre}} = m_{\mathrm{cut}} = L - 1$, comparing $P_{\bJ}$ to $P_{\bj}^{(\le L-1)}$ gives the exact single-coordinate contraction $\kappa_L = \frac{1}{d - L + 1}$.
+\end{lemma}
+
+\begin{proof}
+Set $M := L - m_{t-1} \ge q$, $d' := |R_{t-1}| = d - m_{t-1}$, and $P_{\mathrm{base}} := P_{\bj}^{(\le m_{t-1})}$. Without loss of generality center $g$ so $\E_{P_{\mathrm{base}}}[g] = 0$ and $\|g\|_{L^2(P_{\mathrm{base}})}^2 = \Var_{P_{\mathrm{base}}}(g)$. By Lemma~\ref{lem:mehler-hermite} with $m' = m_t - m_{t-1} = q - 1$,
+\[
+  \E_{P_{\mathrm{base}}}\!\left[g \cdot \frac{dP_{\bJ} - dP_{\bJ}^{(\le m_t)}}{dP_{\mathrm{base}}}\right]
+  = \sum_{\substack{S \subseteq [M] \\ \max(S) \ge q}} X_S(\bJ), \qquad
+  X_S(\bJ) := \sum_{\alpha \in \Z_{\ge 1}^S} w(S, \alpha)\,\langle g, \phi_{S, \alpha}(\bJ)\rangle,
+\]
+where $w(S, \alpha)^2 := \binom{|\alpha|}{\alpha}\prod_{a \in S} u_a^{\alpha_a}$. Define $F(S) := \sum_{\alpha \in \Z_{\ge 1}^S} w(S, \alpha)^2$. For each fixed $S \subseteq [M]$ of size $s := |S|$, Cauchy--Schwarz over $\alpha$ gives $X_S(\bJ)^2 \le F(S)\sum_{\alpha \in \Z_{\ge 1}^S} \langle g, \phi_{S,\alpha}(\bJ)\rangle^2$. Averaging over the uniform injection $\iota : S \hookrightarrow R_{t-1}$ ($\iota(a) = J_{m_{t-1}+a}$), each subset $A \in \binom{R_{t-1}}{s}$ is hit by $s!$ injections and re-indexing bijects $\Z_{\ge 1}^S$ onto $\Z_{\ge 1}^A$, giving
+\[
+  \E_{J_{> m_{t-1}}}\bigl[X_S(\bJ)^2\bigr] \le \frac{F(S)}{\binom{d'}{s}}\, E_s(g), \qquad E_s(g) := \sum_{A \in \binom{R_{t-1}}{s}} \sum_{\beta \in \Z_{\ge 1}^A} \langle g, \psi_{A, \beta}\rangle^2,
+\]
+where $\psi_{A, \beta}(X, \widetilde{Y}) := H_{|\beta|}(\widetilde{Y})\prod_{v \in A} H_{\beta_v}(X_v)$. Because subsets $A$ of distinct sizes $s \in [M]$ yield mutually orthogonal Hermite families (all orthogonal to constants), Parseval's identity gives $\sum_{s=1}^M E_s(g) \le \Var_{P_{\mathrm{base}}}(g)$.
+
+Setting $A_s := \sum_{|S| = s,\, \max(S) \ge q} \sqrt{F(S)/\binom{d'}{s}}$ and applying Cauchy--Schwarz across $S$ with weights $\eta_S := A_{|S|}\sqrt{F(S)/\binom{d'}{|S|}}$ gives
+\[
+  \E_{J_{> m_{t-1}}}\!\left[\left(\sum_{\max(S) \ge q} X_S\right)^2\right]
+  \le \left(\sum_{s=1}^M A_s^2\right)\!\left(\sum_{s=1}^M E_s(g)\right) \le \kappa_t\,\Var_{P_{\mathrm{base}}}(g),
+\]
+where $\kappa_t := \sum_{s=1}^M \frac{1}{\binom{d'}{s}}\bigl(\sum_{|S|=s,\, \max(S) \ge q} \sqrt{F(S)}\bigr)^2$.
+
+To bound $F(S)$ with zero $s!$ loss, set $\ell := \max(S)$. Because all terms are nonnegative and $\Z_{\ge 1}^S \subseteq \{\alpha \in \N^S : \alpha_\ell \ge 1\}$,
+\[
+  F(S) \le \sum_{\substack{\alpha \in \N^S \\ \alpha_\ell \ge 1}} \binom{|\alpha|}{\alpha} \prod_{a \in S} u_a^{\alpha_a}
+  = \frac{1}{1 - \sum_{a \in S} u_a} - \frac{1}{1 - \sum_{a \in S \setminus \{\ell\}} u_a}
+  = \frac{u_\ell}{\bigl(1 - \sum_{a \in S} u_a\bigr)\bigl(1 - \sum_{a \in S \setminus \{\ell\}} u_a\bigr)}.
+\]
+Let $g := \min([M] \setminus S)$ (with $g := M + 1$ if $S = [M]$). Recall $u_a = \rho^{2(a-1)}/C_M^2$, $C_M^2 \le 2$, and $1 - \sum_{a \in [M]} u_a = u_M = \rho^{2(M-1)}/C_M^2$.
+\begin{itemize}[leftmargin=*]
+  \item \textbf{No gap below $\ell$ ($g > \ell$, so $S = \{1, \dots, \ell\}$, $s = \ell \ge q$):} Since $1 - \sum_{a \in S\setminus\{\ell\}} u_a \ge u_\ell$ and $1 - \sum_{a \in S} u_a \ge \rho^{2\min(\ell, M-1)}/C_M^2$, we have $F(\{1, \dots, \ell\}) \le C_M^2 / \rho^{2\min(\ell, M-1)} \le 2\rho^{-2\ell} = 2 d^{\ell/3}$.
+  \item \textbf{Gap below $\ell$ ($g \in \{1, \dots, \min(s, \ell - 1)\}$):} Both factors in the denominator are at least $u_g$, so $F(S) \le u_\ell / u_g^2 = C_M^2 \rho^{2(\ell - 2g + 1)} \le 2 d^{-(\ell - 2g + 1)/3}$.
+\end{itemize}
+Now split $\sum_{|S|=s,\, \max(S)\ge q}\sqrt{F(S)} = S_{\mathrm{gap}}(s) + S_{\mathrm{nogap}}(s)$, so $A_s^2 \le \frac{2}{\binom{d'}{s}}(S_{\mathrm{gap}}(s)^2 + S_{\mathrm{nogap}}(s)^2)$. Note $d' - s \ge d - 2L \ge d/2$ (as $L \le \frac{1}{4}d^{1/3} \le d/64$), whence $\binom{d'}{s}^{-1} \le s!\,(2/d)^s$.
+\begin{enumerate}[leftmargin=*]
+  \item \emph{Gap sum:} For fixed $(s, g, \ell)$ with $1 \le g \le s$ and $\ell \ge \max(q, g + 1)$, there are $\binom{\ell - g - 1}{s - g} \le \frac{M^{s-g}}{(s-g)!}$ sets $S$ containing $\{1, \dots, g-1, \ell\}$ and omitting $g$. Using $d^{-1/6} \le \frac{1}{4}$ ($\frac{1}{1 - d^{-1/6}} \le \frac{4}{3} < 2$) and $M \le L \le \frac{1}{4}d^{1/3}$,
+  \begin{align*}
+    S_{\mathrm{gap}}(s) &\le \sum_{g=1}^s \frac{M^{s-g}}{(s-g)!}\sum_{\ell = q}^\infty \sqrt{2}\, d^{-\frac{\ell - 2g + 1}{6}}\\
+    &\le 2\sqrt{2}\, d^{\frac{2s - q - 1}{6}} \sum_{r=0}^{s-1} \frac{1}{r!}\left(\frac{M}{d^{1/3}}\right)^r
+    \le 2\sqrt{2}\, e^{1/4}\, d^{\frac{2s - q - 1}{6}} < 4\, d^{\frac{2s - q - 1}{6}}.
+  \end{align*}
+  Hence $\frac{2}{\binom{d'}{s}} S_{\mathrm{gap}}(s)^2 \le 32\, d^{-(q+1)/3}\, s!\,(2/d^{1/3})^s$. At $s = 1$ this is $64\, d^{-(q+2)/3}$, and for $s \ge 2$ consecutive terms have ratio $\frac{2s}{d^{1/3}} \le \frac{2L}{d^{1/3}} \le \frac{1}{2}$, summing to at most $128\, d^{-(q+2)/3}$.
+  \item \emph{No-gap sum:} Present only for $s \ge q$ (the single set $S = \{1, \dots, s\}$), where $S_{\mathrm{nogap}}(s) \le \sqrt{2}\, d^{s/6}$, giving $\frac{2}{\binom{d'}{s}} S_{\mathrm{nogap}}(s)^2 \le 4\, s!\,(2/d^{2/3})^s$. At $s = 2$ this is $32\, d^{-4/3}$; each increment $j \ge 3$ multiplies by $\frac{2j}{d^{2/3}} \le \frac{1}{2} d^{-1/3}$, giving at $s = q \ge 2$ at most $32\, d^{-(q+2)/3}$ and geometric ratio $\le \frac{1}{2}$, so the sum is at most $64\, d^{-(q+2)/3}$.
+\end{enumerate}
+Summing both contributions gives $\kappa_t \le (128 + 64) d^{-(q+2)/3} = 192\, d^{-(q+2)/3}$. At $k = L$, $M = 1$ and $u_1 = \frac{1}{2}$, so $F(\{1\}) = \frac{1/2}{1 - 1/2} = 1$ and $\kappa_L = \frac{1}{d - L + 1}$.
+\end{proof}
+
+\begin{lemma}[Continuous-domain one-sided clipping of $(\eps,\delta)$-LDP channels]
+\label{lem:cont-clipping}
+Let $\cX, \cZ$ be standard Borel spaces, let $P_0$ be a probability measure on $\cX$, and let $Q : \cX \to \Delta(\cZ)$ be an $(\eps,\delta)$-LDP Markov kernel ($\eps > 0, \delta \in [0, 1]$) with marginal $\nu := Q P_0$. Then there exists a Markov kernel $\widetilde{Q} : \cX \to \Delta(\cZ)$ with $\widetilde{Q}(\cdot \mid x) \ll \nu$ such that:
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item $r_x(z) := \frac{d\widetilde{Q}(\cdot \mid x)}{d\nu}(z) \in [e^{-\eps}, e^\eps]$ for all $x \in \cX, z \in \cZ$;
+  \item $\DTV\bigl(Q(\cdot \mid x),\, \widetilde{Q}(\cdot \mid x)\bigr) \le \delta$ for all $x \in \cX$.
+\end{enumerate}
+Moreover, when $Q(\cdot \mid x; z^{(\le t-1)})$ depends measurably on a standard Borel history $z^{(\le t-1)}$, the density $r_x(z, z^{(\le t-1)})$ can be chosen jointly measurable in $(x, z, z^{(\le t-1)})$.
+\end{lemma}
+
+\begin{proof}
+Set $a := e^{-\eps}$ and $b := e^\eps$. Let $(\cF_m)_{m \ge 1}$ be an increasing sequence of finite measurable partitions generating $\mathcal{B}(\cZ)$ with $A_m(z) \in \cF_m$ the atom containing $z$. By Doob's martingale differentiation theorem for general probability measures (including singular parts), $q_x(z) := \limsup_{m \to \infty} \frac{Q(A_m(z) \mid x)}{\nu(A_m(z))}$ ($0/0 := 0$) is jointly measurable in $(x, z)$ (and any history $z^{(\le t-1)}$) and equals the Radon--Nikodym derivative of the $\nu$-absolutely continuous part $Q^{\mathrm{ac}}(\cdot \mid x)$ in the Lebesgue decomposition $Q(\cdot \mid x) = q_x\,d\nu + Q^\perp(\cdot \mid x)$, where $Q^\perp(\cdot \mid x)$ is supported on a $\nu$-null set $N_x$ ($\nu(N_x) = 0$).
+
+Averaging the $(\eps,\delta)$-LDP inequalities over $x' \sim P_0$ gives $Q(E \mid x) - b\,\nu(E) \le \delta$ and $a\,\nu(E) - Q(E \mid x) \le a\delta$ for all measurable $E \subseteq \cZ$. Setting $h_x(z) := \min(b, \max(a, q_x(z)))$, $B_x := \{q_x > b\}$, and $S_x := \{q_x < a\}$, we have
+\[
+  \Delta_- := Q^\perp(\cZ \mid x) + \int_{B_x}(q_x - b)\,d\nu = Q(N_x \cup B_x \mid x) - b\,\nu(N_x \cup B_x) \le \delta,
+\]
+\[
+  \Delta_+ := \int_{S_x}(a - q_x)\,d\nu = a\,\nu(S_x \setminus N_x) - Q(S_x \setminus N_x \mid x) \le a\delta.
+\]
+Since $Q^\perp(\cZ \mid x) + \int q_x\,d\nu = 1$, the clipped integral is $Z_x := \int h_x\,d\nu = 1 - \Delta_- + \Delta_+ \in [a, b]$. Define the one-sided mixture: $r_x := h_x$ if $Z_x = 1$; $r_x := (1 - \lambda) h_x + \lambda b$ with $\lambda := \frac{1 - Z_x}{b - Z_x}$ if $Z_x < 1$; and $r_x := (1 - \lambda) h_x + \lambda a$ with $\lambda := \frac{Z_x - 1}{Z_x - a}$ if $Z_x > 1$. Then $r_x \in [a, b]$ and $\int r_x\,d\nu = 1$. When $Z_x \le 1$, $r_x \ge h_x \ge q_x$ outside $B_x$ and $r_x = b < q_x$ on $B_x$, so $\DTV(Q(\cdot \mid x), r_x\,d\nu) = Q^\perp(\cZ \mid x) + \int_{B_x}(q_x - b)\,d\nu = \Delta_- \le \delta$. When $Z_x > 1$, $r_x \le h_x \le q_x$ outside $S_x$ and $r_x = a > q_x$ on $S_x$, so $\DTV(Q(\cdot \mid x), r_x\,d\nu) = \int_{S_x}(a - q_x)\,d\nu = \Delta_+ \le a\delta \le \delta$.
+\end{proof}
+
+\paragraph{Assembly of Theorem~\ref{thm:gaussian-hierarchy}(3).}
+Averaging over $\bJ \sim \Unif(\cJ_{d,L})$ and public seed $U$, fix a seed $U = u$ achieving average success probability at least $2/3$. Under either squared loss ($\tau_{d,L}^{\mathrm{sq}} = \frac{1}{4}\rho^{2(L-1)}$) or $1$-Lipschitz Huber-weighted SCO ($\tau_{d,L}^{\mathrm{SCO}} = \frac{1}{4000\sqrt{d}}\rho^{2(L-1)}$, combined with~\eqref{eq:sco-quad-growth}), two tuples $\bj, \bj' \in \cJ_{d,L}$ sharing the same prefix $(j_1, \dots, j_{L-1})$ with $j_L \ne j'_L$ satisfy $\|w_{\bj}^* - w_{\bj'}^*\|_2 = \sqrt{2}\rho^{L-1}$ (resp.\ $\|w_{\bj}^\star - w_{\bj'}^\star\|_2 = \frac{1}{\sqrt{2}}\rho^{L-1}$), so strict success forces $\|\widehat{w} - w_{\bj}^*\|_2 < \frac{1}{\sqrt{2}}\rho^{L-1}$ (resp.\ $\|\widehat{w} - w_{\bj}^\star\|_2 < \frac{1}{2\sqrt{2}}\rho^{L-1}$). The decoding balls are pairwise disjoint and uniquely identify $j_L$ given $(j_1, \dots, j_{L-1})$. Since $d - L + 1 > 7$, any hybrid $\widetilde{\Pi}_{\bJ}$ independent of $J_L$ given $(J_1, \dots, J_{L-1})$ has average success probability at most $\frac{1}{d - L + 1} < \frac{1}{6}$.
+
+\medskip
+\noindent\textbf{Case 1: $1 \le k \le L - 1$ ($q \ge 2$).}
+\begin{itemize}[leftmargin=*]
+  \item \emph{Pure $\eps$-LDP (sequential and blackboard):} By Lemma~\ref{lem:bayes-factor}, under $P_0^{\otimes n}$ we have jointly measurable posterior ratios $a_{i,t}(x, y; z^{(\le t-1)}, z_i^{(t)}) \in [e^{-\eps}, e^\eps]$ satisfying marginal consistency and transition factorization. Define the progressive hybrid $\widetilde{\Pi}_{\bJ}$ with round-$t$ user-$i$ kernel $\widetilde{\Pi}_{\bJ, i}(\cdot \mid z) := \Pi_{P_{\bJ}^{(\le m_t)}, i}(\cdot \mid z)$ ($m_t = t(q-1)$, $m_k \le L - 1$). Fix round $t$, user $i$, prefix $(J_1, \dots, J_{m_{t-1}})$, and history $z = z^{(\le t-1)}$ (which under $\widetilde{\Pi}_{\bJ}$ is independent of $J_{> m_{t-1}}$). Put $P_{\mathrm{base}} := P_{\bJ}^{(\le m_{t-1})}$, $a := a_{i,t-1}(\cdot; z)$, $c_{z'} := a_{i,t}(\cdot; z, z')$, $\widetilde{\alpha} := \E_{P_{\bJ}^{(\le m_t)}}[a]$, $\widetilde{\gamma}_{z'} := \E_{P_{\bJ}^{(\le m_t)}}[c_{z'}]$, and $\gamma_{z'} := \E_{P_{\bJ}}[c_{z'}]$. Then $\min(\widetilde{\gamma}_{z'}, \gamma_{z'}) \ge e^{-\eps}$ and $\widetilde{\alpha} \ge \widetilde{\alpha}_{\min}$ (where $\widetilde{\alpha}_{\min} = 1$ for sequential since $a \equiv 1$ on active users, and $\widetilde{\alpha}_{\min} = e^{-\eps}$ for blackboard). By Lemma~\ref{lem:bregman-kl}, Lemma~\ref{lem:hermite-contraction}, Lemma~\ref{lem:bhatia-davis} under $P_{\mathrm{base}}$, and marginal consistency $\int c_{z'}\,dp_0(z') = a$,
+  \[
+    \E_{J_{> m_{t-1}}}\!\Big[\DKL\bigl(\widetilde{\Pi}_{\bJ, i}(\cdot \mid z) \,\big\|\, \Pi_{\bJ, i}(\cdot \mid z)\bigr)\Big]
+    \le \frac{\kappa_t}{2\widetilde{\alpha}_{\min} e^{-\eps}} \int \Var_{P_{\mathrm{base}}}(c_{z'})\, dp_0(z')
+    \le \frac{\kappa_t (e^\eps - 1)^2}{2\widetilde{\alpha}_{\min}}\,\E_{P_{\mathrm{base}}}[a].
+  \]
+  For sequential pure $\eps$-LDP, $a \equiv 1$, $\widetilde{\alpha}_{\min} = 1$, and $\sum_{t=1}^k |S_t(z, u)| \le n$, so the KL chain rule yields $\E_{\bJ}[\DKL(\widetilde{\Pi}_{\bJ} \| \Pi_{\bJ})] \le \frac{1}{2} n\kappa_t (e^\eps - 1)^2 \le 96 n (e^\eps - 1)^2 d^{-(q+2)/3}$. Pinsker's inequality forces $\E_{\bJ}[\DKL] \ge 2(\frac{2}{3} - \frac{1}{6})^2 = \frac{1}{2}$, yielding $n \ge \frac{d^{(q+2)/3}}{192(e^\eps - 1)^2}$.
+  For blackboard pure $\eps$-LDP, $\E_{P_{\mathrm{base}}}[a] \le e^\eps$ and $\widetilde{\alpha}_{\min} = e^{-\eps}$ give per user-round at most $\frac{1}{2}\kappa_t e^{2\eps}(e^\eps - 1)^2$; summing over $kn$ user-rounds and applying Pinsker ($\ge \frac{1}{2}$) yields $n \ge \frac{d^{(q+2)/3}}{192 k e^{2\eps}(e^\eps - 1)^2}$.
+
+  \item \emph{Sequential approximate $(\eps,\delta)$-LDP ($\delta \le \frac{1}{100n}$):} Apply Lemma~\ref{lem:cont-clipping} to clip every kernel $Q_i^{(t)}(\cdot \mid x; z, u)$ to $\widetilde{Q}_i^{(t)}$ with density $r_{z'} \in [e^{-\eps}, e^\eps]$ relative to $\nu = Q_i^{(t)} P_0$ and TV error $\le \delta$. Adaptive coupling up to first discrepancy over $\sum_{t=1}^k |S_t| \le n$ active users gives $\DTV(\Pi_{\bJ}, \Pi_{\bJ}^{\mathrm{sim}}) \le n\delta \le \frac{1}{100}$, so the clipped protocol $\Pi_{\bJ}^{\mathrm{sim}}$ succeeds with probability $\ge \frac{2}{3} - \frac{1}{100} = \frac{197}{300}$. For its progressive hybrid $\widetilde{\Pi}_{\bJ}$, $\min(\E_{P_{\bJ}^{(\le m_t)}}[r_{z'}], \E_{P_{\bJ}}[r_{z'}]) \ge e^{-\eps}$ and $\int \E_{P_{\mathrm{base}}}[r_{z'}]\,d\nu(z') = 1$, so Lemmas~\ref{lem:bregman-kl}, \ref{lem:hermite-contraction}, and~\ref{lem:bhatia-davis} yield $\E_{\bJ}[\DKL(\widetilde{\Pi}_{\bJ} \| \Pi_{\bJ}^{\mathrm{sim}})] \le 96 n(e^\eps - 1)^2 d^{-(q+2)/3}$. Pinsker gives $\E_{\bJ}[\DKL] \ge 2(\frac{197}{300} - \frac{1}{6})^2 = \frac{2401}{5000}$, whence $n \ge \frac{2401}{480000}\frac{d^{(q+2)/3}}{(e^\eps - 1)^2} > \frac{d^{(q+2)/3}}{200(e^\eps - 1)^2}$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case 2: $k = L$ ($q = 1$, zero $k$-factor even for blackboard pure $\eps$-LDP).}
+Fix the prefix $(j_1, \dots, j_{L-1})$ and set $Q := P_{\bj}^{(\le L-1)}$ as the reference prior (instead of $P_0$).
+\begin{itemize}[leftmargin=*]
+  \item \emph{Pure $\eps$-LDP (sequential and blackboard):} Let $a_{i,k}^{(Q)}(x, y; Z^{(\le k)}) \in [e^{-\eps}, e^\eps]$ be the final-round Bayes posterior ratio under $Q^{\otimes n}$ (Lemma~\ref{lem:bayes-factor}). By the exact full-transcript product factorization, $\frac{d\Pi_{P_{\bJ}^{\otimes n}}}{d\Pi_{Q^{\otimes n}}}(z^{(\le k)}) = \prod_{i=1}^n \E_{P_{\bJ}}[a_{i,k}^{(Q)}(\cdot; z^{(\le k)})]$. Since $\E_{\Pi_Q}[\E_{P_{\bJ}}[a_{i,k}^{(Q)}]] = 1$ and $\E_{P_{\bJ}}[a_{i,k}^{(Q)}] \ge e^{-\eps}$, KL telescopes directly to the final round with \emph{zero} factor of $k$:
+  \[
+    \DKL\bigl(\Pi_{Q^{\otimes n}} \,\big\|\, \Pi_{P_{\bJ}^{\otimes n}}\bigr)
+    = \sum_{i=1}^n \E_{\Pi_Q}\!\Big[B\bigl(1,\, \E_{P_{\bJ}}[a_{i,k}^{(Q)}]\bigr)\Big]
+    \le \frac{1}{2 e^{-\eps}}\sum_{i=1}^n \E_{\Pi_Q}\!\Big[\bigl(\E_{P_{\bJ}}[a_{i,k}^{(Q)}] - 1\bigr)^2\Big].
+  \]
+  Averaging over $J_L$ and applying Lemma~\ref{lem:hermite-contraction} ($\kappa_L = \frac{1}{d - L + 1}$) and Lemma~\ref{lem:bhatia-davis} ($\Var_Q(a_{i,k}^{(Q)}) \le e^{-\eps}(e^\eps - 1)^2$) yields $\E_{\bJ}[\DKL(\Pi_{Q^{\otimes n}} \| \Pi_{P_{\bJ}^{\otimes n}})] \le \frac{n(e^\eps - 1)^2}{2(d - L + 1)}$. Pinsker ($\ge \frac{1}{2}$) gives $n \ge \frac{d - L + 1}{(e^\eps - 1)^2}$ for both sequential and blackboard pure $\eps$-LDP.
+
+  \item \emph{Sequential approximate $(\eps,\delta)$-LDP ($\delta \le \frac{1}{100n}$):} Apply the clipped transition proof of Case~1 using $Q = P_{\bj}^{(\le L-1)}$ as both the base distribution and the cut distribution in every round $t \in [L]$ (clipping each kernel $Q_i^{(t)}$ relative to $\nu = Q_i^{(t)} Q$ via Lemma~\ref{lem:cont-clipping}). Adaptive coupling costs at most $n\delta \le \frac{1}{100}$ in TV (leaving success probability $\ge \frac{197}{300}$), Lemma~\ref{lem:hermite-contraction} ($\kappa_L = \frac{1}{d - L + 1}$) and Lemma~\ref{lem:bhatia-davis} give $\E_{\bJ}[\DKL(\Pi_Q^{\mathrm{sim}} \| \Pi_{\bJ}^{\mathrm{sim}})] \le \frac{n(e^\eps - 1)^2}{2(d - L + 1)}$, and Pinsker ($\ge \frac{2401}{5000}$) yields $n \ge \frac{2401(d - L + 1)}{2500(e^\eps - 1)^2}$. \qed
+\end{itemize}
+
+\subsection{General-\texorpdfstring{$\alpha$}{alpha} Regime \texorpdfstring{$\rho = d^{-\alpha}$ ($\alpha \in (0, \frac{1}{4}]$)}{rho = d^{-alpha}} via Bounded-Test Mixed-Norm Contraction}
+\label{sec:mixed-norm}
+
+What happens if we replace $\rho = d^{-1/6}$ in Theorem~\ref{thm:gaussian-hierarchy} by $\rho = d^{-\alpha}$ for general $\alpha \in (0, \frac{1}{4}]$? In Lemma~\ref{lem:hermite-contraction}'s unrestricted $L^2$ operator bound, the no-gap support $S = \{1, \dots, q\}$ (for $M \ge q + 1$) contributes $F(\{1, \dots, q\})/\binom{d'}{q} = \Theta_L(d^{-q(1 - 2\alpha)})$ whereas the singleton $S = \{q\}$ contributes $\Theta_L(d^{-(1 + 2\alpha(q-1))})$. (Note the $M = q = 2$ nuance: there $F(\{1, 2\}) = O(\rho^{-2})$, not $\Theta(\rho^{-4})$, because the noise sits at level $2$, so the singleton term $O(d^{-1-2\alpha})$ dominates for all $\alpha < \frac{1}{4}$ and ties at $\alpha = \frac{1}{4}$.) For $M \ge 3, q = 2$, $q(1 - 2\alpha) \ge 1 + 2\alpha(q - 1)$ holds iff $\alpha \le \frac{1}{6}$, which is why Theorem~\ref{thm:gaussian-hierarchy} fixes $\alpha = \frac{1}{6}$ to obtain a uniform $L$-free $L^2$ contraction constant $192$ for growing $L \le \frac{1}{4} d^{1/3}$.
+
+Crucially, however, the blowup of $F(S)$ above $\alpha = \frac{1}{6}$ is purely an artifact of \emph{unbounded} $L^2$ test functions exploiting extreme Gaussian residuals $T := \widetilde{Y}$---a \emph{bounded} private posterior ratio cannot exploit them at that rate.
+
+\begin{proposition}[{Bounded-test mixed-norm contraction and full $\alpha \in (0, \frac{1}{4}]$ minimax matching}]
+\label{prop:mixed-norm}
+Let $P_{\bj}$ be the isotropic Gaussian $L$-sparse regression family with general decay $\rho = d^{-\alpha}$, $\alpha \in (0, \frac{1}{4}]$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{(Mixed-norm contraction for bounded tests.)} In the base coordinates of Lemma~\ref{lem:mehler-hermite} under $P_{\mathrm{base}} = P_{\bj}^{(\le m_{\mathrm{pre}})}$, let $T := \widetilde{Y} \sim \mathcal{N}(0, 1)$ (independent of $X \sim \mathcal{N}(0, I_d)$). For any nonempty support $S \subseteq [M]$ of size $s := |S|$, let $D_{S, \bJ}(X, T)$ denote the exact-support-$S$ sum in~\eqref{eq:mehler-exp}, and set $v_S^2 := 1 - \sum_{a \in S} u_a > 0$. Then for every measurable test function $g(X, T)$ with $|g(X, T)| \le B$ independent of $J_{> m_{\mathrm{pre}}}$,
+  \begin{equation}
+    \E_{J_{> m_{\mathrm{pre}}}}\!\Big[\langle g, D_{S, \bJ}\rangle_{P_{\mathrm{base}}}^2\Big]
+    \le \frac{B^2}{\binom{d'}{s}}\,\frac{\sqrt{2 - v_S^2}}{v_S}.
+    \label{eq:mixed-norm-bound}
+  \end{equation}
+  \item \textbf{(Matching exponent across all $\alpha \in (0, \frac{1}{4}]$ for fixed $L, k$.)} Fix any $L \ge 2$, $1 \le k \le L$, $q = \lceil L/k \rceil$, $\eps \in (0, 1]$, and $\alpha \in (0, \frac{1}{4}]$. For all sufficiently large $d$, achieving strict excess risk below $\tau_{d,L}^{\mathrm{sq}}(\alpha) := \frac{1}{4} d^{-2\alpha(L-1)}$ or $\tau_{d,L}^{\mathrm{SCO}}(\alpha) := \frac{1}{4000\sqrt{d}} d^{-2\alpha(L-1)}$ with probability at least $2/3$ uniformly over $\cJ_{d,L}$ requires
+  \[
+    n = \Omega_{L,k}\!\left(\frac{d^{1 + 2\alpha(q - 1)}}{\eps^2}\right)
+  \]
+  samples under $k$-round sequential pure $\eps$-LDP, $k$-round sequential $(\eps,\delta)$-LDP ($n\delta \le \frac{1}{100}$), and $k$-round blackboard pure $\eps$-LDP. This matches the linear sign-correlation upper bound
+  \[
+    O_{L,k}\!\left(\frac{\log d}{\eps^2}\, d^{1 + 2\alpha(q - 1)}\right)
+  \]
+  in the exact $d$-exponent. In particular, at $L = 3, k = 2$, and $\alpha = \frac{1}{4}$, two rounds (sequential pure $\eps$-LDP, sequential $(\eps,\delta)$-LDP with $n\delta \le \frac{1}{100}$, or blackboard pure $\eps$-LDP) require $\Omega(d^{3/2}/\eps^2)$ samples, whereas three sequential pure $\eps$-LDP rounds use $O(d\log d/\eps^2)$ samples---a stronger $\widetilde{\Omega}(d^{1/2})$ separation for fixed $L$.
+  \item \textbf{(Single-round $J_1$ lower bound at $L = 2$, $\alpha = \frac{1}{6}$.)} At $L = 2$ and $\alpha = \frac{1}{6}$, comparing $P_{\bJ}$ directly to $P_0$ in one round requires $n = \Omega(d^{5/6}/\eps^2)$ samples even to decode the first coordinate $J_1$ alone (ruling out any $O(d^{2/3}/\eps^2)$ attack on $J_1$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), let $J_S := \{J_{m_{\mathrm{pre}}+a} : a \in S\}$ and let $\Pi_{J_S}$ denote the orthogonal projection in $L^2(\mathcal{N}(0, I_d))$ onto the exact-support-$J_S$ Hermite subspace $\cH_{J_S} := \overline{\mathrm{span}}\{\prod_{v \in J_S} H_{\beta_v}(X_v) : \beta \in \Z_{\ge 1}^{J_S}\}$. Applying the bounded conditional expectation integrating out $X_{[d] \setminus J_S}$ followed by the bounded projection $\Pi_{J_S}$ first in joint $L^2(P_{\mathrm{base}})$, and then disintegrating for a.e.\ $T = y$ via the concrete Gaussian conditional densities (avoiding any pointwise series-convergence assumption), identifies $D_{S, \bJ}(\cdot, y) = \Pi_{J_S}(L_S(\cdot, y))$, where $L_S(x_{J_S}, y)$ is the conditional likelihood ratio of $(X_{J_S}, T)$ under $P_{\bJ}$ relative to $P_{\mathrm{base}}$ at $T = y$. Setting $r_S^2 := 1 - v_S^2 = \sum_{a \in S} u_a$, only the $1$-dimensional unit signal direction $\hat{u}_S := \tilde{b}_S / r_S$ of $X_{J_S}$ changes given $T = y$, becoming $\mathcal{N}(r_S y, v_S^2)$ instead of $\mathcal{N}(0, 1)$, while the orthogonal $(s-1)$-dimensional component remains independent $\mathcal{N}(0, I_{s-1})$. Completing the square in $\varphi_{v_S}(x - r_S y)^2/\varphi_1(x)$ (where $\varphi_v$ is the $\mathcal{N}(0, v^2)$ density) gives center $\frac{2 r_S y}{2 - v_S^2}$ and variance $\frac{v_S^2}{2 - v_S^2}$, yielding the exact conditional squared likelihood norm
+\[
+  K_{v_S}(y) := \int_{\R} \frac{\varphi_{v_S}(x - r_S y)^2}{\varphi_1(x)}\,dx = \frac{\exp\!\big(r_S^2 y^2 / (2 - v_S^2)\big)}{v_S\sqrt{2 - v_S^2}},
+  \qquad \Bigl(\E_{T \sim \mathcal{N}(0,1)}\!\big[\sqrt{K_{v_S}(T)}\big]\Bigr)^2 = \frac{\sqrt{2 - v_S^2}}{v_S}
+\]
+(contrast the unrestricted $L^2$ expectation $\E_T[K_{v_S}(T)] = v_S^{-2}$, which is quadratically larger as $v_S \to 0$). For fixed $y$, Cauchy--Schwarz in $L^2_X$ gives $|\langle g(\cdot, y), D_{S,\bJ}(\cdot, y)\rangle_{L^2_X}| \le \|\Pi_{J_S} g(\cdot, y)\|_{L^2_X}\sqrt{K_{v_S}(y)}$. Applying Minkowski's integral inequality in $L^2(J_{> m_{\mathrm{pre}}})$ \emph{before} squaring the expectation over $T$, and observing that $J_S \sim \Unif\binom{R_{t-1}}{s}$ while $\{\cH_A : A \in \binom{R_{t-1}}{s}\}$ are mutually orthogonal in $L^2_X$ so $\sum_A \|\Pi_A g(\cdot, y)\|_{L^2_X}^2 \le \|g(\cdot, y)\|_{L^2_X}^2 \le B^2$, we obtain
+\[
+  \Bigl(\E_{J_{> m_{\mathrm{pre}}}}\!\big[\langle g, D_{S,\bJ}\rangle_{P_{\mathrm{base}}}^2\big]\Bigr)^{1/2}
+  \le \E_T\!\left[\Bigl(\E_{J_{> m_{\mathrm{pre}}}}\!\big[\langle g(\cdot, T), D_{S,\bJ}(\cdot, T)\rangle_{L^2_X}^2\big]\Bigr)^{1/2}\right]
+  \le \frac{B}{\sqrt{\binom{d'}{s}}}\,\E_T\!\big[\sqrt{K_{v_S}(T)}\big].
+\]
+Squaring both sides establishes~\eqref{eq:mixed-norm-bound}.
+
+For~(ii), at $k = L$ Case~2 of Theorem~\ref{thm:gaussian-hierarchy}(3) gives $\Omega(d/\eps^2)$ for every $\alpha > 0$. For $1 \le k \le L - 1$ ($q \ge 2$) and sufficiently large $d$ (so $\rho = d^{-\alpha} \le \frac{1}{4}$ and $d - L + 1 > 7$):
+\begin{itemize}[leftmargin=*]
+  \item Every \emph{no-gap} support $S = \{1, \dots, s\}$ ($s \ge q$) satisfies $v_S^2 \ge \rho^{2\min(s, M-1)}/C_M^2 \ge \frac{1}{2}\rho^{2s}$, so~\eqref{eq:mixed-norm-bound} yields $O_L(B^2 d^{-s(1-\alpha)})$. Since $\alpha \le \frac{1}{4} \le \frac{q-1}{3q-2}$ for all $q \ge 2$, we have $s(1-\alpha) \ge q(1-\alpha) \ge 1 + 2\alpha(q-1)$.
+  \item Every \emph{gapped} support $S$ (first missing index $g \ge 1$, $\ell = \max(S) \ge q$) satisfies the original $L^2$ bound $O_L(B^2 d^{-(s + 2\alpha(\ell - 2g + 1))})$ from Lemma~\ref{lem:hermite-contraction}, where $s + 2\alpha(\ell - 2g + 1) \ge 1 + 2\alpha(q - 1) + (g - 1)(1 - 4\alpha) \ge 1 + 2\alpha(q - 1)$ (using $s \ge g$, $\ell \ge q$, and $1 - 4\alpha \ge 0$).
+\end{itemize}
+Summing over the finitely many ($< 2^L$) surviving supports, applying this to the centered bounded tests $g = c_{z'} - 1$ or $g = r_{z'} - 1$ (with $B := e^\eps - 1$, where subtracting $1$ leaves the inner product unchanged), noting that the Bregman-KL denominators are at least $e^{-\eps} \ge e^{-1}$ for $\eps \in (0, 1]$, and repeating the progressive hybrid and Pinsker assembly of Theorem~\ref{thm:gaussian-hierarchy}(3) proves $n = \Omega_{L,k}(d^{1 + 2\alpha(q-1)}/\eps^2)$ across all three models (no uniform growing-$L$ constant is claimed from this fixed-$L$ support-by-support bound). The sign-correlation upper bound of Part~(2) rescales directly to $O_{L,k}(\frac{\log d}{\eps^2} d^{1 + 2\alpha(q-1)})$.
+
+For~(iii), at $L = 2, \alpha = \frac{1}{6}$, comparing $P_{\bJ}$ directly to $P_0$ has three nonempty supports $S \subseteq \{1, 2\}$, all satisfying $v_S \gtrsim \rho = d^{-1/6}$, so~\eqref{eq:mixed-norm-bound} yields $O(B^2/(d\rho)) = O(B^2 d^{-5/6})$ per user, and Pinsker against null guessing probability $1/d$ forces $n = \Omega(d^{5/6}/\eps^2)$.
+\end{proof}
+
+\section{Martingale-Orthogonal Elimination of the \texorpdfstring{$k$}{k}-Factor in Blackboard Pure \texorpdfstring{$\eps$}{eps}-LDP}
+\label{sec:k-free-bb}
+
+We now return to Sparse $L$-Step Staircase Regression~\eqref{eq:staircase-def}--\eqref{eq:staircase-risk}. Previous $k$-round blackboard pure $\eps$-LDP bounds lost a factor of $k$ relative to sequential pure $\eps$-LDP; we eliminate this factor completely for all $\eps \in (0, 1]$.
+
+\begin{theorem}[$k$-free fully interactive blackboard pure $\eps$-LDP lower bound]
+\label{thm:k-free-bb}
+Let $L \ge 2$, $d \ge 4L$, $1 \le k \le L$, $q := \lceil L/k \rceil$, $m_{k-1} := (k-1)(q-1)$, and $\eps \in (0, 1]$. Any $k$-round fully interactive blackboard pure $\eps$-LDP protocol (Definition~\ref{def:bb-pure-ldp}) achieving unhalved excess squared risk $\cE_{\mathrm{sq}}(\widehat{f}; P_{\bj}) < \frac{1}{8L^2}$ with probability at least $2/3$ uniformly over $\bj \in \cJ_{d,L}$ requires
+\begin{equation}
+  n \ge \frac{L^2}{1600\sinh^2(\eps/2)}\binom{d - m_{k-1}}{q}
+  \qquad \left(= \Omega\!\left(\frac{L^2}{\eps^2}\binom{d - m_{k-1}}{q}\right)\right),
+  \label{eq:k-free-bb}
+\end{equation}
+matching the $k$-round sequential pure $\eps$-LDP lower bound up to a universal constant even when $k = \Omega(d^\beta)$.
+\end{theorem}
+
+The main proof works uniformly for all $1 \le k \le L$, including the endpoints $k = 1$ (where sequential and blackboard coincide) and $k = L$ (where $q = 1$, $m_t = 0$ for all $t$, $\widetilde{\Pi}_{\bJ} = \Pi_0$, and $R_{i,t-1} \equiv 1$), under the empty-product convention $\prod_{s=1}^0 (\cdots) = 1$. (At $k = L$, the full-transcript telescoping of Theorem~\ref{thm:gaussian-hierarchy}(3) Case~2 with $Q = P_0$ yields an even sharper constant: since $\gamma_i := \E_{P_{\bJ}}[a_{i,k}]$ satisfies both $\gamma_i \ge \frac{1}{2}$ and $\gamma_i \ge e^{-\eps}$, we have $\min(1, \gamma_i) \ge \max(\frac{1}{2}, e^{-\eps})$, giving $n \ge \frac{\max(1, 2e^{-\eps}) L^2}{3\sinh^2(\eps/2)}\binom{d}{1}$.)
+
+Fix a public seed $U = u$ achieving uniform-prior success probability at least $2/3$, and let $\widetilde{\Pi}_{\bJ}$ be the progressive hybrid with round-$t$ user-$i$ kernel $\widetilde{\Pi}_{\bJ, i}(\cdot \mid z^{(\le t-1)}) := \Pi_{P_{\bJ}^{(\le m_t)}, i}(\cdot \mid z^{(\le t-1)})$, where $m_t = t(q - 1)$ ($m_k \le L - 1$).
+
+\subsection{Step 1: Pointwise Single-User Measure-Change Bound and Exact Martingale Orthogonality}
+
+For each user $i \in [n]$, define the auxiliary transcript law $\widetilde{\Pi}_{\bJ}^{(-i)}$ on $Z^{(\le k)}$ in which every user $j \ne i$ transitions according to $\widetilde{\Pi}_{\bJ, j}(\cdot \mid z^{(\le t-1)})$, while \emph{user $i$ alone} transitions according to the reference kernel $p_{0, i, t}(\cdot \mid z^{(\le t-1)})$ (i.e., user $i$'s input is drawn from $P_0$).
+
+\begin{lemma}[Pointwise measure change $R_{i,t-1} \le \frac{3}{2}e$ and exact martingale energy]
+\label{lem:martingale-energy}
+For every $i \in [n]$, $t \in [k]$, and $\Pi_0$-a.e.\ $z^{(\le t-1)}$,
+\begin{equation}
+  R_{i, t-1}(z^{(\le t-1)}) := \frac{d\widetilde{\Pi}_{\bJ}^{(t-1)}}{d\widetilde{\Pi}_{\bJ}^{(-i),(t-1)}}(z^{(\le t-1)}) \le \frac{3}{2}\, e.
+  \label{eq:R-bound}
+\end{equation}
+(Note that~\eqref{eq:R-bound} uses no privacy assumption, only $a_{i,s} \ge 0$ and $P_{\bJ}^{(\le m)}/P_0 \in [\frac{1}{2}, \frac{3}{2}]$.) Moreover, under pure $\eps$-LDP, the process $\{a_{i,t}(x; Z^{(\le t)})\}_{t=0}^k$ is an exact martingale under $\widetilde{\Pi}_{\bJ}^{(-i)}$ for every $x \in \cX$ with respect to $\cF_t = \sigma(Z^{(\le t)})$, and its increments $\Delta_{i,t} := a_{i,t} - a_{i,t-1}$ satisfy
+\begin{equation}
+  \sum_{t=1}^k \E_{\widetilde{\Pi}_{\bJ}^{(-i)}}\!\Big[\|\Delta_{i,t}\|_{L^2(P_0)}^2\Big]
+  = \E_{\widetilde{\Pi}_{\bJ}^{(-i)}}\!\Big[\|a_{i,k} - 1\|_{L^2(P_0)}^2\Big] \le 4\sinh^2(\eps/2).
+  \label{eq:martingale-energy}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At $t = 1$ (empty history), $R_{i,0} \equiv 1 < \frac{3}{2}e$. Assume $t \ge 2$. Evaluated on the \emph{same} history $z^{(\le t-1)}$, all user-$j$ transition factors ($j \ne i$) cancel identically between $\widetilde{\Pi}_{\bJ}^{(t-1)}$ and $\widetilde{\Pi}_{\bJ}^{(-i),(t-1)}$ (even though other users react adaptively to user $i$), and $a_{i,0} \equiv 1$ gives $\E_{P_{\bJ}^{(\le m_1)}}[a_{i,0}] = 1$. Regrouping the telescoping product over $s = 1, \dots, t - 1$ (with the empty product $\prod_{s=1}^0 = 1$ at $t = 2$) yields
+\[
+  R_{i, t-1}(z^{(\le t-1)})
+  = \prod_{s=1}^{t-1} \frac{\E_{P_{\bJ}^{(\le m_s)}}[a_{i,s}]}{\E_{P_{\bJ}^{(\le m_s)}}[a_{i, s-1}]}
+  = \E_{P_{\bJ}^{(\le m_{t-1})}}[a_{i, t-1}] \cdot \prod_{s=1}^{t-2} \frac{\E_{P_{\bJ}^{(\le m_s)}}[a_{i,s}]}{\E_{P_{\bJ}^{(\le m_{s+1})}}[a_{i,s}]}.
+\]
+Because $P_{\bJ}^{(\le m_{t-1})}/P_0 \le \frac{3}{2}$ and $\E_{P_0}[a_{i, t-1}] = 1$, the leading factor is at most $\frac{3}{2}$. For every $s \in \{1, \dots, t - 2\}$, since $m_{s+1} - m_s = q - 1$, pointwise we have $|P_{\bJ}^{(\le m_s)} - P_{\bJ}^{(\le m_{s+1})}| \le \frac{q - 1}{2L} P_0 \le \frac{q - 1}{L} P_{\bJ}^{(\le m_{s+1})}$ (as $P_{\bJ}^{(\le m_{s+1})}/P_0 \ge \frac{1}{2}$). Hence $P_{\bJ}^{(\le m_s)} \le (1 + \frac{q-1}{L}) P_{\bJ}^{(\le m_{s+1})}$ pointwise, so each factor in the product is at most $1 + \frac{q - 1}{L}$ (using $a_{i,s} \ge 0$). Since $t - 2 < k$ and $k(q - 1) \le L - 1 < L$,
+\[
+  R_{i, t-1}(z^{(\le t-1)}) \le \frac{3}{2}\left(1 + \frac{q - 1}{L}\right)^{t - 2} \le \frac{3}{2}\exp\!\left(\frac{k(q - 1)}{L}\right) < \frac{3}{2}\, e.
+\]
+
+For the martingale identity, by Lemma~\ref{lem:bayes-factor}(ii) $a_{i,t}(x; Z^{(\le t)}) = a_{i,t}(x; Z^{(\le t-1)}, Z_i^{(t)})$ depends on round-$t$ messages only through $Z_i^{(t)}$, and under $\widetilde{\Pi}_{\bJ}^{(-i)}$ we have $Z_i^{(t)} \mid Z^{(\le t-1)} \sim p_{0, i, t}(\cdot \mid Z^{(\le t-1)})$. Marginal consistency therefore gives
+\[
+  \E_{\widetilde{\Pi}_{\bJ}^{(-i)}}\bigl[a_{i,t}(x) \,\big|\, Z^{(\le t-1)}\bigr]
+  = \int a_{i,t}(x; Z^{(\le t-1)}, z')\, p_{0, i, t}(dz' \mid Z^{(\le t-1)}) = a_{i, t-1}(x).
+\]
+Since $\Delta_{i,s}$ is $\cF_{t-1}$-measurable for $s < t$, all cross terms $\E_{\widetilde{\Pi}_{\bJ}^{(-i)}}[\Delta_{i,s}(x)\Delta_{i,t}(x)]$ vanish, so telescoping from $a_{i,0} \equiv 1$ and applying Lemma~\ref{lem:bhatia-davis} to $a_{i,k} \in [e^{-\eps}, e^\eps]$ (with $\E_{P_0}[a_{i,k}] = 1$) gives~\eqref{eq:martingale-energy}.
+\end{proof}
+
+\subsection{Step 2: Increment-Shifted Per-Round KL Contraction and Telescoping}
+
+Fix $t \in [k]$, $i \in [n]$, prefix $(J_1, \dots, J_{m_{t-1}})$, and history $z = z^{(\le t-1)}$. Abbreviate $a := a_{i,t-1}(\cdot; z)$, $c_{z'} := a_{i,t}(\cdot; z, z')$, and $\Delta_{z'} := c_{z'} - a$. Set $\alpha := \E_{P_{\bJ}}[a]$, $\widetilde{\alpha} := \E_{P_{\bJ}^{(\le m_t)}}[a]$, $\gamma_{z'} := \E_{P_{\bJ}}[c_{z'}]$, and $\widetilde{\gamma}_{z'} := \E_{P_{\bJ}^{(\le m_t)}}[c_{z'}]$. Since $P_{\bJ}^{(\le m)}/P_0 \in [\frac{1}{2}, \frac{3}{2}]$, all four scalars lie in $[\frac{1}{2}, \frac{3}{2}]$, so $\widetilde{r}(z') := \widetilde{\gamma}_{z'}/\widetilde{\alpha} \in [\frac{1}{3}, 3]$ and $r(z') := \gamma_{z'}/\alpha \in [\frac{1}{3}, 3]$. By Lemma~\ref{lem:bregman-kl}, $B(\widetilde{r}, r) \le \frac{(\widetilde{r} - r)^2}{2\min(\widetilde{r}, r)} \le \frac{3}{2}(\widetilde{r} - r)^2$, so
+\[
+  \DKL\bigl(\widetilde{\Pi}_{\bJ, i}(\cdot \mid z) \,\big\|\, \Pi_{\bJ, i}(\cdot \mid z)\bigr) \le \frac{3}{2}\int \bigl(\widetilde{r}(z') - r(z')\bigr)^2\, dp_0(z').
+\]
+Substituting $c_{z'} = a + \Delta_{z'}$ cancels the constant $1$ identically:
+\[
+  \widetilde{r}(z') - r(z')
+  = \left(1 + \frac{\E_{P_{\bJ}^{(\le m_t)}}[\Delta_{z'}]}{\widetilde{\alpha}}\right) - \left(1 + \frac{\E_{P_{\bJ}}[\Delta_{z'}]}{\alpha}\right)
+  = \frac{\E_{P_{\bJ}^{(\le m_t)} - P_{\bJ}}[\Delta_{z'}]}{\widetilde{\alpha}} + \frac{\alpha - \widetilde{\alpha}}{\alpha\widetilde{\alpha}}\,\E_{P_{\bJ}}[\Delta_{z'}].
+\]
+Using $(u + v)^2 \le 2u^2 + 2v^2$, $\alpha, \widetilde{\alpha} \ge \frac{1}{2}$, and Cauchy--Schwarz $|\E_{P_{\bJ}}[\Delta_{z'}]| = |\E_{P_0}[\Delta_{z'}\frac{P_{\bJ}}{P_0}]| \le \frac{3}{2}\|\Delta_{z'}\|_{L^2(P_0)}$ (where the upper bound $\frac{3}{2}\|\Delta_{z'}\|_{L^2(P_0)}$ is independent of $J_{> m_{t-1}}$, even though $\E_{P_{\bJ}}[\Delta_{z'}]$ itself depends on the suffix),
+\[
+  \bigl(\widetilde{r}(z') - r(z')\bigr)^2
+  \le 8\Bigl(\E_{P_{\bJ}^{(\le m_t)} - P_{\bJ}}[\Delta_{z'}]\Bigr)^2 + 72(\alpha - \widetilde{\alpha})^2 \|\Delta_{z'}\|_{L^2(P_0)}^2.
+\]
+Taking $\E_{J_{> m_{t-1}}}[\cdot]$ at fixed hybrid history $z$ and applying Lemma~\ref{lem:fourier-contraction} to $\Delta_{z'}$ and to $a - 1$ (with $\|a - 1\|_{L^2(P_0)}^2 \le 4\sinh^2(\eps/2)$ by Lemma~\ref{lem:bhatia-davis}) gives
+\[
+  \E_{J_{> m_{t-1}}}\!\Big[\DKL\bigl(\widetilde{\Pi}_{\bJ, i}(\cdot \mid z) \,\big\|\, \Pi_{\bJ, i}(\cdot \mid z)\bigr)\Big]
+  \le \Bigl(12 + 432\sinh^2(\eps/2)\Bigr)\kappa \int \|\Delta_{z'}\|_{L^2(P_0)}^2\, dp_0(z').
+\]
+
+Summing over $t = 1, \dots, k$ and $i = 1, \dots, n$ via the KL chain rule, changing measure on the resulting nonnegative energy integral from $\widetilde{\Pi}_{\bJ}^{(t-1)}$ to $\widetilde{\Pi}_{\bJ}^{(-i),(t-1)}$ via~\eqref{eq:R-bound} (noting that martingale orthogonality is invoked only under $\widetilde{\Pi}_{\bJ}^{(-i)}$, never under $\widetilde{\Pi}_{\bJ}$), and telescoping via~\eqref{eq:martingale-energy}:
+\begin{align*}
+  \E_{\bJ}\bigl[\DKL(\widetilde{\Pi}_{\bJ} \| \Pi_{\bJ})\bigr]
+  &\le \frac{3}{2}\, e \Bigl(12 + 432\sinh^2(\eps/2)\Bigr)\kappa \sum_{i=1}^n \E_{\bJ}\!\left[\sum_{t=1}^k \E_{\widetilde{\Pi}_{\bJ}^{(-i)}}\!\big[\|\Delta_{i,t}\|_{L^2(P_0)}^2\big]\right]\\
+  &\le 6 e \Bigl(12 + 432\sinh^2(\eps/2)\Bigr) n\kappa\sinh^2(\eps/2).
+\end{align*}
+For $\eps \in (0, 1]$, we have $432\sinh^2(\eps/2) \le 432\sinh^2(1/2) = 117.3054\ldots < 117.31$, so $\frac{3}{2} e (12 + 117.31)\cdot\frac{3}{8} = 197.719\ldots < 200$. Substituting $\kappa = \frac{3}{8 L^2 \binom{d - m_{k-1}}{q}}$ and applying Pinsker's inequality ($\E_{\bJ}[\DKL] \ge 2(\frac{2}{3} - \frac{1}{6})^2 = \frac{1}{2}$, since hybrid success is at most $\frac{1}{7} < \frac{1}{6}$) gives
+\[
+  \frac{1}{2} \le \E_{\bJ}\bigl[\DKL(\widetilde{\Pi}_{\bJ} \| \Pi_{\bJ})\bigr]
+  \le \frac{800\, n\sinh^2(\eps/2)}{L^2 \binom{d - m_{k-1}}{q}}
+  \implies n \ge \frac{L^2}{1600\sinh^2(\eps/2)}\binom{d - m_{k-1}}{q}. \qquad\square
+\]
+
+\section{Adaptive-Environment Blackboard Approximate \texorpdfstring{$(\eps,\delta)$}{(eps,delta)}-LDP}
+\label{sec:approx-bb}
+
+Finally, we prove a $k$-round lower bound for Sparse $L$-Step Staircase Regression under adaptive-environment blackboard approximate $(\eps,\delta)$-LDP (Definition~\ref{def:bb-approx-ldp}), valid for \emph{all} $\eps > 0$ whenever $\delta \le \frac{1}{550 k^2 n}$.
+
+\begin{theorem}[Adaptive-environment blackboard approximate $(\eps,\delta)$-LDP lower bound]
+\label{thm:approx-bb}
+Let $L \ge 2$, $d \ge 4L$, $1 \le k \le L$, $q := \lceil L/k \rceil$, $m_{k-1} := (k-1)(q-1)$, $\eps > 0$, and $0 \le \delta \le \frac{1}{550 k^2 n}$. Any $k$-round adaptive-environment blackboard $(\eps,\delta)$-LDP protocol (Definition~\ref{def:bb-approx-ldp}) achieving unhalved excess squared risk $\cE_{\mathrm{sq}}(\widehat{f}; P_{\bj}) < \frac{1}{8L^2}$ with probability at least $2/3$ uniformly over $\bj \in \cJ_{d,L}$ requires
+\begin{equation}
+  n \ge \frac{L^2}{192\, k^2 \sinh^2(\eps/2)}\binom{d - m_{k-1}}{q}.
+  \label{eq:approx-bb}
+\end{equation}
+\end{theorem}
+
+Fix a public seed $U = u$ achieving uniform-prior success probability at least $2/3$. Because $\cX = \{-1,+1\}^{d+1}$ is finite with full-support $P_0$, Lemma~\ref{lem:bayes-factor}(a) applies with \emph{no} privacy assumption: $a_{i,t}(x; z^{(\le t)}) \ge 0$, marginal consistency, and transition factorization hold identically. Since $P_{\bJ}^{(\le m)}/P_0 \in [\frac{1}{2}, \frac{3}{2}]$, all expectations $\E_{P_{\bJ}^{(\le m)}}[a_{i,t}] \in [\frac{1}{2}, \frac{3}{2}]$ $\Pi_0$-a.s., so $\Pi_{\bJ}$, $\widetilde{\Pi}_{\bJ}$, and $\Pi_0$ are mutually absolutely continuous, and Lemma~\ref{lem:martingale-energy}'s pointwise measure-change bound $R_{i, t-1}(z^{(\le t-1)}) \le \frac{3}{2}e$ holds without modification.
+
+\subsection{Step 1: Linear-Quadratic Hellinger Split Lemma}
+
+\begin{lemma}[Linear-quadratic Hellinger split]
+\label{lem:hellinger-split}
+For all $u, v \ge \frac{1}{2}$ and any decomposition $u - v = D_1 + D_2$ ($D_1, D_2 \in \R$),
+\[
+  (\sqrt{u} - \sqrt{v})^2 \le \min\!\left(|D_1| + |D_2|,\; \frac{(D_1 + D_2)^2}{2}\right) \le D_1^2 + 2|D_2|.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $u, v \ge \frac{1}{2}$, $|\sqrt{u} - \sqrt{v}| \le \sqrt{u} + \sqrt{v}$ yields $(\sqrt{u} - \sqrt{v})^2 \le |u - v| \le |D_1| + |D_2|$, while $\sqrt{u} + \sqrt{v} \ge \sqrt{2}$ gives $(\sqrt{u} - \sqrt{v})^2 = \frac{(u-v)^2}{(\sqrt{u}+\sqrt{v})^2} \le \frac{1}{2}(D_1 + D_2)^2$. For the second inequality: if $|D_2| \ge |D_1|$ or $|D_1| > 1$, then $|D_1| + |D_2| \le D_1^2 + 2|D_2|$; if $|D_2| < |D_1| \le 1$, then $\frac{1}{2}(D_1 + D_2)^2 \le \frac{1}{2}D_1^2 + |D_1||D_2| + \frac{1}{2}D_2^2 \le \frac{1}{2}D_1^2 + \frac{3}{2}|D_2| \le D_1^2 + 2|D_2|$.
+\end{proof}
+
+\subsection{Step 2: Adaptive-Environment Tail Integrals under \texorpdfstring{$\widetilde{\Pi}_{\bJ}^{(-i)}$}{the Replacement Law}}
+
+Fix $\bJ$ as a constant in the environment. Construct $\widetilde{\Pi}_{\bJ}^{(-i)}$ by starting with the actual reference protocol including user $i$'s private state $(X_i, R_i)$ ($X_i \sim P_0$), and replacing all other users' output kernels in each round $s \in [k]$ by the prescribed product of hybrid kernels $\prod_{j \ne i} \widetilde{\Pi}_{\bJ, j}(\cdot \mid Z^{(\le s-1)})$ sampled with fresh external randomness \emph{conditionally independent} of $(X_i, R_i)$ given $Z^{(\le s-1)}$. Later rounds may react to user $i$'s past messages $Z_i^{(< s)}$, so this is a valid adaptive environment $\cE$ for user $i$ in Definition~\ref{def:bb-approx-ldp}.
+
+Relative to $\Pi_0$, the likelihood ratio of $\widetilde{\Pi}_{\bJ}^{(-i)}$ on $(X_i, R_i, Z^{(\le t)})$ is inductively the product of the other users' transition ratios---a positive function of the transcript $Z^{(\le t)}$ alone (since prior means lie in $[\frac{1}{2}, \frac{3}{2}]$). Consequently, the same stateful user $i$ implements the replacement law, and user $i$'s conditional posterior ratio $\frac{d\widetilde{\Pi}_{\bJ}^{(-i),(t)}(\cdot \mid X_i = x)}{d\widetilde{\Pi}_{\bJ}^{(-i),(t)}}(z^{(\le t)})$ equals $a_{i,t}(x; z^{(\le t)})$ identically (with no division by a possibly zero individual posterior required). Restricting Definition~\ref{def:bb-approx-ldp} to cylinder events of $Z^{(\le t)}$ and averaging over $x' \sim P_0$ yields the integrated tail bounds (holding in expectation under $\widetilde{\Pi}_{\bJ}^{(-i),(t)}$ for each fixed $\bJ$, never asserted pointwise at a fixed history): for every $i \in [n]$, $t \in [k]$, and $x \in \cX$,
+\begin{equation}
+  \E_{\widetilde{\Pi}_{\bJ}^{(-i),(t)}}\!\Big[\bigl(a_{i,t}(x) - e^\eps\bigr)_+\Big] \le \delta, \qquad
+  \E_{\widetilde{\Pi}_{\bJ}^{(-i),(t)}}\!\Big[\bigl(e^{-\eps} - a_{i,t}(x)\bigr)_+\Big] \le e^{-\eps}\delta.
+  \label{eq:integrated-tails}
+\end{equation}
+At $t = 0$, $a_{i,0} \equiv 1 \in [e^{-\eps}, e^\eps]$, so both time-zero tail contributions vanish identically.
+
+\subsection{Step 3: Per-User Round-\texorpdfstring{$t$}{t} Hellinger Contraction via Two-Sided Splitting}
+
+Fix $t \in [k]$, $i \in [n]$, prefix $(J_1, \dots, J_{m_{t-1}})$, and history $z = z^{(\le t-1)}$, with unnormalized means $\widetilde{\gamma}_{z'}, \gamma_{z'}, \widetilde{\alpha}, \alpha \in [\frac{1}{2}, \frac{3}{2}]$. Writing $\sqrt{\widetilde{\gamma}/\widetilde{\alpha}} - \sqrt{\gamma/\alpha} = \frac{\sqrt{\widetilde{\gamma}} - \sqrt{\gamma}}{\sqrt{\widetilde{\alpha}}} + \sqrt{\gamma}(\frac{1}{\sqrt{\widetilde{\alpha}}} - \frac{1}{\sqrt{\alpha}})$, applying $(A + B)^2 \le 2A^2 + 2B^2$, and using $\int \gamma\,dp_0 = \alpha$ and $\widetilde{\alpha} \ge \frac{1}{2}$ yields
+\begin{align*}
+  H^2\bigl(\widetilde{\Pi}_{\bJ, i}(\cdot \mid z),\, \Pi_{\bJ, i}(\cdot \mid z)\bigr)
+  &= \frac{1}{2}\int \left(\sqrt{\frac{\widetilde{\gamma}_{z'}}{\widetilde{\alpha}}} - \sqrt{\frac{\gamma_{z'}}{\alpha}}\right)^2 dp_0(z')\\
+  &\le 2\int (\sqrt{\widetilde{\gamma}_{z'}} - \sqrt{\gamma_{z'}})^2\,dp_0(z') + 2(\sqrt{\alpha} - \sqrt{\widetilde{\alpha}})^2.
+\end{align*}
+(Applying Lemma~\ref{lem:hellinger-split} to the unnormalized means in $[\frac{1}{2}, \frac{3}{2}]$ avoids the normalized densities $\widetilde{\gamma}/\widetilde{\alpha}, \gamma/\alpha$, which can drop as low as $\frac{1}{3}$.)
+
+Split $c_{z'} = c_{z'}^{\mathrm{clip}} + c_{z'}^{\mathrm{tail}}$, where $c_{z'}^{\mathrm{clip}}(x) := \min(e^\eps, \max(e^{-\eps}, c_{z'}(x))) \in [e^{-\eps}, e^\eps]$ and $c_{z'}^{\mathrm{tail}} := (c_{z'} - e^\eps)_+ - (e^{-\eps} - c_{z'})_+$. Then $\gamma_{z'} - \widetilde{\gamma}_{z'} = D_1(z') + D_2(z')$, where
+\[
+  D_1(z') := \E_{P_0}\!\left[c_{z'}^{\mathrm{clip}} \cdot \frac{P_{\bJ} - P_{\bJ}^{(\le m_t)}}{P_0}\right], \qquad
+  D_2(z') := \E_{P_0}\!\left[c_{z'}^{\mathrm{tail}} \cdot \frac{P_{\bJ} - P_{\bJ}^{(\le m_t)}}{P_0}\right].
+\]
+\begin{itemize}[leftmargin=*]
+  \item For $D_1(z')$: $c_{z'}^{\mathrm{clip}}$ is independent of $J_{> m_{t-1}}$, takes values in $[e^{-\eps}, e^\eps]$, and satisfies $\E_{P_0}[c_{z'}^{\mathrm{clip}}] \le \E_{P_0}[c_{z'} + e^{-\eps}] = 1 + e^{-\eps} \le 2$. Because $(P_{\bJ} - P_{\bJ}^{(\le m_t)})/P_0$ has $P_0$-mean $0$, centering $c_{z'}^{\mathrm{clip}}$ leaves $D_1(z')$ unchanged, so Lemma~\ref{lem:fourier-contraction} and Lemma~\ref{lem:bhatia-davis} give
+  \[
+    \E_{J_{> m_{t-1}}}\bigl[D_1(z')^2\bigr] \le \kappa\,\Var_{P_0}(c_{z'}^{\mathrm{clip}}) \le 4\kappa\sinh^2(\eps/2) \cdot 2 = 8\kappa\sinh^2(\eps/2).
+  \]
+  \item For $D_2(z')$: Since $|(P_{\bJ} - P_{\bJ}^{(\le m_t)})/P_0| \le \frac{1}{2}$ pointwise, $|D_2(z')| \le \frac{1}{2}\E_{P_0}[(c_{z'} - e^\eps)_+ + (e^{-\eps} - c_{z'})_+]$.
+\end{itemize}
+Applying Lemma~\ref{lem:hellinger-split} to $(\sqrt{\widetilde{\gamma}_{z'}} - \sqrt{\gamma_{z'}})^2$, doing the identical split $a = a^{\mathrm{clip}} + a^{\mathrm{tail}}$ for $(\sqrt{\alpha} - \sqrt{\widetilde{\alpha}})^2$, taking expectation over $z \sim \widetilde{\Pi}_{\bJ}^{(t-1)}$, and changing measure to $\widetilde{\Pi}_{\bJ}^{(-i)}$ via $R_{i,t-1} \le \frac{3}{2}e$ (noting that for $c_{z'} = a_{i,t}$, integrating against $p_{0, i, t}(dz' \mid z)$ supplies precisely the round-$t$ integration under $\widetilde{\Pi}_{\bJ}^{(-i),(t)}$, while for $a = a_{i,t-1}$ only the past law $\widetilde{\Pi}_{\bJ}^{(-i),(t-1)}$ is needed and its time-zero tail contribution vanishes identically at $t = 1$), equation~\eqref{eq:integrated-tails} gives
+\begin{align*}
+  \E_{\bJ}\,\E_{z \sim \widetilde{\Pi}_{\bJ}^{(t-1)}}\!\Big[H^2\bigl(\widetilde{\Pi}_{\bJ, i}(\cdot \mid z),\, \Pi_{\bJ, i}(\cdot \mid z)\bigr)\Big]
+  &\le 2\left(8\kappa\sinh^2(\eps/2) + 2\cdot\frac{3}{2}e\cdot\frac{1}{2}(1 + e^{-\eps})\delta\right)\cdot 2\\
+  &\le 32\kappa\sinh^2(\eps/2) + 12 e\,\delta.
+\end{align*}
+
+\subsection{Step 4: Round-by-Round Hellinger Telescoping}
+
+For each $r \in \{0, 1, \dots, k\}$, define the intermediate hybrid $M^{(r)}$ running $\widetilde{\Pi}_{\bJ}$ on rounds $1, \dots, r$ and $\Pi_{\bJ}$ on rounds $r + 1, \dots, k$ ($M^{(0)} = \Pi_{\bJ}$, $M^{(k)} = \widetilde{\Pi}_{\bJ}$). Because $M^{(t)}$ and $M^{(t-1)}$ share the same prefix law $\widetilde{\Pi}_{\bJ}^{(t-1)}$ and append the identical suffix kernel $\Pi_{\bJ}(dz^{(> t)} \mid z^{(\le t)})$ while retaining the full prefix $z^{(\le t)}$, appending a common suffix preserves Hellinger affinity (and hence $H^2$) \emph{exactly}. Product subadditivity of $H^2$ across the $n$ conditionally independent users in round $t$ then yields
+\[
+  H^2\bigl(M^{(t)},\, M^{(t-1)}\bigr)
+  = \E_{z \sim \widetilde{\Pi}_{\bJ}^{(t-1)}}\!\Big[H^2\bigl(\widetilde{\Pi}_{\bJ}(\cdot \mid z),\, \Pi_{\bJ}(\cdot \mid z)\bigr)\Big]
+  \le \sum_{i=1}^n \E_{z \sim \widetilde{\Pi}_{\bJ}^{(t-1)}}\!\Big[H^2\bigl(\widetilde{\Pi}_{\bJ, i}(\cdot \mid z),\, \Pi_{\bJ, i}(\cdot \mid z)\bigr)\Big].
+\]
+By the triangle inequality for Hellinger distance $H$ and Cauchy--Schwarz over $t = 1, \dots, k$,
+\[
+  \E_{\bJ}\bigl[H^2(\widetilde{\Pi}_{\bJ}, \Pi_{\bJ})\bigr]
+  \le k\sum_{t=1}^k \E_{\bJ}\bigl[H^2(M^{(t)}, M^{(t-1)})\bigr]
+  \le k^2 n\bigl(32\kappa\sinh^2(\eps/2) + 12 e\,\delta\bigr).
+\]
+Conversely, $\frac{1}{2} = \frac{2}{3} - \frac{1}{6} \le \E_{\bJ}[\DTV(\widetilde{\Pi}_{\bJ}, \Pi_{\bJ})] \le \sqrt{2\,\E_{\bJ}[H^2(\widetilde{\Pi}_{\bJ}, \Pi_{\bJ})]}$ forces $\E_{\bJ}[H^2(\widetilde{\Pi}_{\bJ}, \Pi_{\bJ})] \ge \frac{1}{8}$. Since $0 \le \delta \le \frac{1}{550 k^2 n}$ gives $12 e\, k^2 n\delta \le \frac{12 e}{550} = 0.0593079\ldots < \frac{1}{16}$ (valid including $\delta = 0$), we conclude
+\[
+  32 k^2 n\kappa\sinh^2(\eps/2) \ge \frac{1}{16}
+  \implies n \ge \frac{1}{512\, k^2 \kappa \sinh^2(\eps/2)} = \frac{L^2}{192\, k^2 \sinh^2(\eps/2)}\binom{d - m_{k-1}}{q}. \qquad\square
+\]
+
+\begin{remark}[Scope of Theorem~\ref{thm:approx-bb}]
+Because the switched hybrid environment $\widetilde{\Pi}_{\bJ}^{(-i)}$ changes $P_{\bJ}^{(\le m_s)}$ across rounds, it may not be realizable by any fixed profile $x_{-i} \in \cX^{n-1}$ of the remaining users. Theorem~\ref{thm:approx-bb} therefore relies essentially on adaptive-environment blackboard $(\eps,\delta)$-LDP (Definition~\ref{def:bb-approx-ldp}) and requires $\delta \le \frac{1}{550 k^2 n}$ rather than $\delta \le O(1/n)$. Notice also why naive unclipped posterior variance fails under $(\eps,\delta)$-LDP: a channel that reveals raw $x$ with probability $\delta$ and outputs a dummy otherwise has expected unclipped posterior variance $\E_{z' \sim p_0}[\Var_{P_0}(c_{z'})] = \delta(|\cX| - 1) = \delta(2^{d+1} - 1)$ (equal to $|\cX| - 1$ on a reveal and $0$ on a dummy), whereas Lemma~\ref{lem:hellinger-split} and two-sided clipping keep the tail strictly linear ($12 e\,\delta$) with zero $|\cX|$ dependence.
+\end{remark}
+
+% ==============================================================================
+% LIMITATIONS & OPEN PROBLEMS
+% ==============================================================================
+
+\section{Boundaries, Limitations, and Open Problems}
+\label{sec:open}
+
+We conclude by charting the exact boundaries of our results and the principal open problems remaining in both parts.
+
+\subsection{Part I (Shuffle DP) Boundaries and Open Problems}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Saturation and small-$\eps$ regimes:} When $T\eps^2 \ll 1$, Theorem~\ref{thm:shuffle-small} gives $S \asymp \min\{n^2, d\Hd/\eps^2\}$. Once $\Ld > n$, single-message amplification saturates ($\Hd = n$), whereas the central comparator still uses $\Ld$ rather than $\Hd$. When both risks saturate at $n^2$, the single- vs.\ multi-message ratio collapses to $\Theta(1)$.
+  \item \textbf{Pure multi-message shuffle DP:} Theorem~\ref{thm:shuffle-multi}'s multi-message upper bound incurs a real $\delta/50$ total variation simulation error and does not yield a pure ($\delta = 0$) multi-message protocol (cf.~\cite{GKM23}).
+  \item \textbf{Very large approximate budgets ($\eps > \log T, d < b$):} In this low-dimensional approximate regime, the pure construction of Section~\ref{sec:shuffle-upper} remains an upper bound, while a weaker common-model lower bound $c n(n e^\eps)^{-2/(d+2)}$ follows from the packing of Section~\ref{sec:shuffle-lower-low} at scale $(n e^\eps)^{-1/(d+2)}$ and the event-of-any-hit bound $P_x(F) \le n e^\eps Q(F) + \delta$ averaged over seeds (which already matches the pure upper bound whenever $d \ge \log n$, since $n^{-2/(d+2)} \ge e^{-2}$). Closing the general gap for $d < \log n$ and $\eps > \log T$, as well as extending Theorem~\ref{thm:shuffle-multi} to $\eps > 1$, remains open.
+  \item \textbf{Heterogeneous single-message shuffle DP in low dimension ($d < b$) and vanishing $A \to 0$:} In approximate shuffle DP, the decoder-region argument of Sections~\ref{sec:shuffle-lower-low} and~\ref{sec:two-scale} requires all users to share the same kernel (an accurate labeled decoder for user $i$ need not decode a message from user $j$). Moreover,~\eqref{eq:het-v-bound} controls excess above $a Q_i$ relative to the pooled law $Q$, so it does not yield vanishing mutual information for heterogeneous users when $A \to 0$. Resolving $\Shet$ in the low-dimensional approximate regime $1 \le d < b$ and for $A \to 0$, as well as larger $\delta > n^{-2}$, exact constants, optimal intermediate message counts, and non-robust $\mathrm{polylog}(n)$-message shuffle DP on short domains $|\cX| = \mathrm{poly}(n)$ (such as Distinct Elements $F_0$), remains open.
+\end{enumerate}
+
+\subsection{Part II (Interactive LDP) Boundaries and Open Problems}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Constant-accuracy ($\Omega(1)$) $k$-round lower bounds for natural $\ell_2$-convex DP-SCO:} Theorem~\ref{thm:gaussian-hierarchy} operates at excess risk $\tau_{d,L}^{\mathrm{sq}} = \Theta(d^{-(L-1)/3})$ and $\tau_{d,L}^{\mathrm{SCO}} = \Theta(d^{-(L-1)/3 - 1/2})$ ($1/\mathrm{poly}(d)$ for fixed $L$, not $\Omega(1)$), and its upper bound exploits the promised geometric Gaussian family rather than worst-case $1$-Lipschitz SCO. Proving a $k$-round interactive LDP lower bound at constant accuracy $\alpha = \Theta(1/\sqrt{k})$ matching mini-batch LDP-SGD's $O(1/\sqrt{k} + \sqrt{d/(n\eps^2)})$ rate (or separating $r$ vs.\ $r+1$ rounds at $\Omega(1)$ accuracy for natural $\ell_2$-convex SCO, halfspaces, or decision lists) remains open.
+  \item \textbf{Tightening blackboard approximate $(\eps,\delta)$-LDP (Theorem~\ref{thm:approx-bb}):} Eliminating the $k^2$ factor in~\eqref{eq:approx-bb} (ideally down to $O(1)$, matching Theorem~\ref{thm:k-free-bb}), relaxing the privacy ceiling from $\delta \le \frac{1}{550 k^2 n}$ to $\delta \le O(1/n)$, and weakening the privacy model from adaptive-environment blackboard $(\eps,\delta)$-LDP (Definition~\ref{def:bb-approx-ldp}) to transcript-only approximate privacy against fixed neighboring profiles $\bx, \bx' \in \cX^n$ all remain open.
+  \item \textbf{Unbounded-density-ratio $k$-factor elimination and uniform growing-$L$ mixed-norm constants:} Extending Theorem~\ref{thm:k-free-bb}'s $k$-factor elimination from bounded-density-ratio families (Staircase Regression) to Gaussian sparse linear regression (Theorem~\ref{thm:gaussian-hierarchy}) and to large privacy budgets $\eps \gg 1$ (where the cross-term $432\sinh^2(\eps/2)$ grows as $e^\eps$), as well as proving a uniform growing-$L$ constant for Proposition~\ref{prop:mixed-norm}'s bounded-test mixed-norm contraction when $\alpha \in (\frac{1}{6}, \frac{1}{4}]$, remain open.
+\end{enumerate}
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{ABM22}
+E.~Abbe, E.~Boix-Adser\`a, and T.~Misiakiewicz.
+\newblock The merged-staircase property: a necessary and nearly sufficient condition for SGD learning of sparse functions on two-layer neural networks.
+\newblock In \emph{Proceedings of the 35th Conference on Learning Theory (COLT)}, PMLR~178, pp.~4782--4887, 2022.
+
+\bibitem{ABM23}
+E.~Abbe, E.~Boix-Adser\`a, and T.~Misiakiewicz.
+\newblock SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics.
+\newblock In \emph{Proceedings of the 36th Conference on Learning Theory (COLT)}, PMLR~195, pp.~2552--2623, 2023.
+
+\bibitem{ACST20}
+J.~Acharya, C.~L.~Canonne, Z.~Sun, and H.~Tyagi.
+\newblock Unified lower bounds for interactive high-dimensional estimation under information constraints.
+\newblock \emph{arXiv preprint arXiv:2010.06562}, 2020.
+
+\bibitem{AFNNTZ24}
+H.~Asi, V.~Feldman, J.~Nelson, H.~L.~Nguyen, K.~Talwar, and S.~Zhou.
+\newblock Private vector mean estimation in the shuffle model: Optimal rates require many messages.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, PMLR~235, 2024. \emph{arXiv:2404.10201}.
+
+\bibitem{BC20}
+V.~Balcer and A.~Cheu.
+\newblock Separating local \& shuffled differential privacy via histograms.
+\newblock In \emph{1st Conference on Information-Theoretic Cryptography (ITC)}, pp.~1:1--1:14, 2020. \emph{arXiv:1911.06879}.
+
+\bibitem{BCJM21}
+V.~Balcer, A.~Cheu, M.~Joseph, and J.~Mao.
+\newblock Connecting robust shuffle privacy and pan-privacy.
+\newblock In \emph{Proceedings of the 2021 ACM--SIAM Symposium on Discrete Algorithms (SODA)}, pp.~2384--2403, 2021. \emph{arXiv:2004.09481}.
+
+\bibitem{BBGN19}
+B.~Balle, J.~Bell, A.~Gasc\'on, and K.~Nissim.
+\newblock The privacy blanket of the shuffle model.
+\newblock In \emph{Advances in Cryptology --- CRYPTO 2019}, LNCS~11693, pp.~638--667, 2019. \emph{arXiv:1903.02837}.
+
+\bibitem{BBGN20}
+B.~Balle, J.~Bell, A.~Gasc\'on, and K.~Nissim.
+\newblock Private summation in the multi-message shuffle model.
+\newblock In \emph{Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS)}, pp.~657--676, 2020. \emph{arXiv:2002.00817}.
+
+\bibitem{BD00}
+R.~Bhatia and C.~Davis.
+\newblock A better bound on the variance.
+\newblock \emph{American Mathematical Monthly}, 107(4):353--357, 2000.
+
+\bibitem{BEGI26}
+N.~Bitansky, R.~Erabelli, S.~Garg, and Y.~Ishai.
+\newblock Shuffling is statistically universal with unrestricted communication.
+\newblock In \emph{Proceedings of the 58th Annual ACM Symposium on Theory of Computing (STOC)}, 2026. \emph{IACR ePrint 2025/1442}.
+
+\bibitem{CGKM21}
+L.~Chen, B.~Ghazi, R.~Kumar, and P.~Manurangsi.
+\newblock On distributed differential privacy and counting distinct elements.
+\newblock In \emph{12th Innovations in Theoretical Computer Science Conference (ITCS)}, pp.~56:1--56:18, 2021. \emph{arXiv:2009.09604}.
+
+\bibitem{CU21}
+A.~Cheu and J.~Ullman.
+\newblock The limits of pan privacy and shuffle privacy for learning and estimation.
+\newblock In \emph{Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC)}, pp.~1081--1094, 2021. \emph{arXiv:2009.08000}.
+
+\bibitem{DF20}
+Y.~Dagan and V.~Feldman.
+\newblock Interaction is necessary for distributed learning with privacy or communication constraints.
+\newblock In \emph{Proceedings of the 52nd Annual ACM Symposium on Theory of Computing (STOC)}, pp.~450--462, 2020. \emph{arXiv:1911.04014}.
+
+\bibitem{DF19}
+A.~Daniely and V.~Feldman.
+\newblock Locally private learning without interaction requires separating representation and optimization.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~32, 2019.
+
+\bibitem{DJW13}
+J.~C.~Duchi, M.~I.~Jordan, and M.~J.~Wainwright.
+\newblock Local privacy and statistical minimax rates.
+\newblock In \emph{Proceedings of the 54th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pp.~429--438, 2013.
+
+\bibitem{DR19}
+J.~C.~Duchi and R.~Rogers.
+\newblock Lower bounds for locally private estimation via communication complexity.
+\newblock In \emph{Proceedings of the 32nd Conference on Learning Theory (COLT)}, PMLR~99, pp.~1161--1191, 2019. \emph{arXiv:1902.00582}.
+
+\bibitem{ENU20}
+A.~Edmonds, A.~Nikolov, and J.~Ullman.
+\newblock The power of factorization mechanisms in local and central differential privacy.
+\newblock In \emph{Proceedings of the 52nd Annual ACM Symposium on Theory of Computing (STOC)}, pp.~425--438, 2020.
+
+\bibitem{FS26}
+V.~Feldman and M.~Shenfeld.
+\newblock Privacy amplification by shuffling via random allocation among clones.
+\newblock \emph{arXiv preprint arXiv:2611.37850}, 2026.
+
+\bibitem{GGKPV21}
+B.~Ghazi, N.~Golowich, R.~Kumar, R.~Pagh, and A.~Velingker.
+\newblock On the power of multiple anonymous messages: Frequency estimation and selection in the shuffle model of differential privacy.
+\newblock In \emph{Advances in Cryptology --- EUROCRYPT 2021}, LNCS~12698, pp.~463--488, 2021. \emph{arXiv:1908.11358}.
+
+\bibitem{GKM23}
+B.~Ghazi, R.~Kumar, and P.~Manurangsi.
+\newblock Pure-DP aggregation in the shuffle model: Error-optimal and communication-efficient.
+\newblock \emph{arXiv preprint arXiv:2305.17634}, 2023.
+
+\bibitem{GKKNWZ20}
+S.~Gopi, G.~Kamath, J.~Kulkarni, A.~Nikolov, Z.~S.~Wu, and H.~Zhang.
+\newblock Locally private hypothesis selection.
+\newblock In \emph{Proceedings of the 33rd Conference on Learning Theory (COLT)}, PMLR~125, pp.~1785--1816, 2020.
+
+\bibitem{JMNR19}
+M.~Joseph, J.~Mao, S.~Neel, and A.~Roth.
+\newblock The role of interactivity in local differential privacy.
+\newblock In \emph{Proceedings of the 60th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pp.~94--105, 2019.
+
+\bibitem{JMR20}
+M.~Joseph, J.~Mao, and A.~Roth.
+\newblock Exponential separations in local differential privacy.
+\newblock In \emph{Proceedings of the 2020 ACM--SIAM Symposium on Discrete Algorithms (SODA)}, pp.~515--527, 2020. \emph{arXiv:1907.00813}.
+
+\bibitem{JMS24}
+N.~Joshi, T.~Misiakiewicz, and N.~Srebro.
+\newblock On the complexity of learning sparse functions with statistical and gradient queries.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~37, 2024.
+
+\bibitem{KLNRS11}
+S.~P.~Kasiviswanathan, H.~K.~Lee, K.~Nissim, S.~Raskhodnikova, and A.~Smith.
+\newblock What can we learn privately?
+\newblock \emph{SIAM Journal on Computing}, 40(3):793--826, 2011.
+
+\bibitem{LWY22}
+Q.~Luo, Y.~Wang, and K.~Yi.
+\newblock Frequency estimation in the shuffle model with almost a single message.
+\newblock In \emph{Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security (CCS)}, pp.~2219--2232, 2022. \emph{arXiv:2111.06833}.
+
+\bibitem{STU17}
+A.~Smith, A.~Thakurta, and J.~Upadhyay.
+\newblock Is interaction necessary for distributed private learning?
+\newblock In \emph{Proceedings of the 2017 IEEE Symposium on Security and Privacy (S\&P)}, pp.~58--77, 2017.
+
+\bibitem{SU16}
+T.~Steinke and J.~Ullman.
+\newblock Between pure and approximate differential privacy.
+\newblock \emph{Journal of Privacy and Confidentiality}, 7(2):3--22, 2016. \emph{arXiv:1501.06095}.
+
+\bibitem{TL26a}
+S.~Takagi and S.~P.~Liew.
+\newblock Analysis of shuffling beyond pure local differential privacy.
+\newblock \emph{arXiv preprint arXiv:2601.19154}, 2026.
+
+\bibitem{TL26b}
+S.~Takagi and S.~P.~Liew.
+\newblock Shuffling-aware optimization for private vector mean estimation.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine Learning (ICML)}, PMLR~306, 2026. \emph{arXiv:2604.28032}.
+
+\end{thebibliography}
+
+\end{document}

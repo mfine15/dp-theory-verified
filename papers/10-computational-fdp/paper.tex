@@ -1,0 +1,1161 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+% Standalone layout and mathematical typography
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage[most]{tcolorbox}
+
+\definecolor{dpnavy}{RGB}{0, 48, 120}
+\definecolor{dpslate}{RGB}{60, 60, 60}
+\definecolor{dpbg}{RGB}{255, 255, 255}
+\definecolor{dpwarm}{RGB}{250, 250, 250}
+\definecolor{dpamber}{RGB}{60, 60, 60}
+\definecolor{dprule}{RGB}{180, 180, 180}
+
+\linespread{1.08}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1.5em}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 2pt minus 1pt}%
+}
+
+\setlist{topsep=5pt,itemsep=4pt,parsep=1.5pt,leftmargin=1.8em}
+\setlist[enumerate,1]{label=(\arabic*)}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 2pt}{7pt plus 2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\newcommand{\proofstep}[1]{%
+  \par\addvspace{10pt}%
+  \noindent{\bfseries #1}%
+  \par\nopagebreak\addvspace{3pt}%
+}
+
+\newtcolorbox{dpbox}[1][]{%
+  enhanced, breakable, colback=white, colframe=black!45!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt, #1
+}
+
+\newtcolorbox{dpintuition}[1][Proof Idea]{%
+  enhanced, breakable, colback=black!2!white, colframe=black!35!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  title={\bfseries\small #1}, coltitle=black,
+  attach title to upper={\par\vspace{3pt}}, fontupper=\normalfont
+}
+
+\renewcommand{\arraystretch}{1.22}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+\usepackage{cleveref}
+
+\allowdisplaybreaks[2]
+
+% --- Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{claim}{Claim}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{openproblem}{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\crefname{claim}{Claim}{Claims}
+\Crefname{claim}{Claim}{Claims}
+\crefname{openproblem}{Open Problem}{Open Problems}
+\Crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\calY}{\mathcal{Y}}
+\newcommand{\calZ}{\mathcal{Z}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calO}{\mathcal{O}}
+\newcommand{\calQ}{\mathcal{Q}}
+\newcommand{\frakI}{\mathfrak{I}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Mask}{\mathsf{Mask}}
+\newcommand{\KeyGen}{\mathsf{KeyGen}}
+\newcommand{\Enc}{\mathsf{Enc}}
+\newcommand{\Dec}{\mathsf{Dec}}
+
+\title{\bfseries Exact Polynomial-Round Computational $f$-DP Composition\\via Test-Local Bathtub Simulation}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In information-theoretic differential privacy, $f$-DP reduces $k$-round adaptive composition to the exact tensor product $f_1 \otimes \cdots \otimes f_k$, yielding the tight Gaussian law $G_\mu^{\otimes k} = G_{\sqrt{k}\mu}$. Against non-uniform probabilistic polynomial-time (PPT) distinguishers in the $\mathrm{IND}\text{-}\mathrm{CDP}$ model, adaptive composition has long faced two walls: standard hybrid arguments degrade linearly with an $e^{\sum_j \eps_j}\negl(\kappa)$ slack blowup (capping $\eps = O(\log \kappa)$), while naive round-by-round Monte Carlo simulation nests estimators across rounds and blows up circuit size exponentially as $O(M^k)$ (capping $k = O(1)$).
+
+We present a short, self-contained proof of exact $k = \poly(\kappa)$-round adaptive tensor composition directly from $\mathrm{IND}\text{-}\mathrm{CDP}$ across the entire $\eps, \mu = \poly(\kappa)$ regime, without assuming global simulation-based privacy ($\mathrm{SIM}\text{-}\mathrm{CDP}$). The theorem holds specifically against \emph{non-uniform} PPT distinguishers and requires a common negligible per-round privacy slack $\nu_C(\kappa)$ holding uniformly over all rounds $j \in [k]$ and all arbitrary histories $y_{<j}$ (including unreachable histories), together with PPT samplability of the suffix mechanisms $\calM_2, \dots, \calM_k$.
+
+The entire argument fits into three transparent lemmas: an explicit \emph{Test-Local Bathtub} distribution satisfying an exact layer-cake gap identity, a \emph{horizontal-shift Hoeffding transfer} that places only an exponentially small tail inside the modulus of continuity $\omega_f$, and a ten-line \emph{backward canonical-pair pullback}. Together they assemble into a flat left-to-right hybrid with zero circuit nesting.
+
+We conclude by proving that PPT samplability of $\calM_2, \dots, \calM_k$ is strictly necessary even at $k = 2$ (via a fresh-$\KeyGen$ public-key encryption counterexample) and isolating uniform PPT tensor composition as a sharp open problem. The Appendix collects tightened constants, reduction edge cases, general $\pi$-scheduled composition, coupled $p$-masking amplification, and numerical verification.
+\end{abstract}
+
+% ============================================================================
+\section{Two Walls, One Theorem, and One Picture}\label{sec:intro}
+% ============================================================================
+
+Every private learning or auditing pipeline runs adaptive mechanisms $\calM_1, \dots, \calM_k$ sequentially on a sensitive input $w$, releasing a transcript $Y_{1:k} = (Y_1, \dots, Y_k)$ where each round $Y_j \sim \calM_j(w, Y_{<j})$ may depend on all prior outputs.
+
+In the hypothesis-testing calculus of Dong, Roth, and Su~\cite{dong2022gaussian}, $f$-differential privacy ($f$-DP) captures the exact optimal trade-off between Type~I and Type~II error and composes without loss. Specifically, $k$ adaptive rounds of $f_1, \dots, f_k$-DP satisfy exact $(f_1 \otimes \cdots \otimes f_k)$-DP, specializing to the exact $\sqrt{k}$ Gaussian law $G_\mu^{\otimes k} = G_{\sqrt{k}\mu}$.
+
+Now suppose the adversary is a non-uniform probabilistic polynomial-time (PPT) circuit family $D = \{D_\kappa\} \in \calO_{\mathrm{poly}}$---the indistinguishability-based computational DP ($\mathrm{IND}\text{-}\mathrm{CDP}$) model of Mironov, Pandey, Reingold, and Vadhan~\cite{mironov2009computational}. Existing analyses either assume global simulation-based privacy ($\mathrm{SIM}_{\exists\forall}\text{-}\mathrm{CDP}$)---which is strictly stronger than $\mathrm{IND}\text{-}\mathrm{CDP}$ and cannot beat statistical DP on any PPT-evaluable utility metric~\cite{groce2011limits,bcv2016cdp,ghazi2023separating,meisingseth2025cdp}---or collide with two structural walls:
+\begin{enumerate}
+  \item \emph{The $e^{\sum_j \eps_j}$ Wall:} Standard one-round-at-a-time hybrids~\cite{mironov2009computational} push negligible slack through multiplicative factors $e^{\eps_1 + \cdots + \eps_{j-1}}$. This yields only linear composition $\sum_j \eps_j$ and breaks down once $\eps = \omega(\log \kappa)$.
+  \item \emph{The $M^k$ Nesting Wall:} Replacing each round by an idealized statistically private distribution and estimating future acceptance probabilities by $M$ Monte Carlo draws nests $M$ recursive simulator calls per round. Circuit size then explodes to $\Theta(M^k)$ as soon as $k = \omega(1)$.
+\end{enumerate}
+
+The theorem below breaks both walls at once.
+
+\begin{theorem}[Exact $\poly(\kappa)$-Round Adaptive Computational Tensor Composition]\label{thm:main}
+Let $k = k(\kappa) = \poly(\kappa)$, let $\frakI_\kappa \subseteq \calW_\kappa \times \calW_\kappa$ be a neighboring relation of $\poly(\kappa)$-length input descriptions, and let $\calM_1, \dots, \calM_k$ be a sequential adaptive family of mechanisms satisfying:
+\begin{enumerate}
+  \item \emph{(Finite Polynomial-Length Transcripts):} Each round $j \in [k(\kappa)]$ outputs on a finite alphabet $\calY_{j,\kappa} \subseteq \{0, 1\}^{\ell_j(\kappa)}$ with total transcript length
+  \[
+    \sum_{j=1}^{k(\kappa)} \ell_j(\kappa) = \poly(\kappa)
+  \]
+  (including $\ell_1(\kappa) = \poly(\kappa)$ for possibly unbounded $\calM_1$).
+
+  \item \emph{(Independent Conditional Kernels \& PPT Suffix Mechanisms):} Conditioned on $(w, y_{<j})$, round $j$ samples $Y_j \sim \calM_j(w, y_{<j})$ using fresh randomness independent of all other rounds. Mechanisms $\calM_2, \dots, \calM_k$ are PPT-samplable with
+  \[
+    \sum_{r=2}^{k(\kappa)} S_{\calM_r}(\kappa) = \poly(\kappa),
+  \]
+  whereas $\calM_1$ need not be computationally bounded.
+
+  \item \emph{(Common Uniform Per-Round Privacy, Including Unreachable Histories):} For every $C = \{C_\kappa\} \in \calO_{\mathrm{poly}}$, there exists a single $\nu_C(\kappa) = \negl(\kappa)$ holding uniformly over all $(w_\kappa, w'_\kappa) \in \frakI_\kappa$, all $j \in [k(\kappa)]$, and all arbitrary histories $y_{<j} \in \calY_{<j,\kappa}$ (including histories unreachable under the real transcripts) such that
+  \begin{equation}\label{eq:uniform-round}
+    T\Big(C_\kappa\big(\calM_j(w_\kappa, y_{<j})\big),\; C_\kappa\big(\calM_j(w'_\kappa, y_{<j})\big)\Big)
+    \;\ge\; \big(f_j - \nu_C(\kappa)\big)_+.
+  \end{equation}
+
+  \item \emph{(Polynomial Log-Inverse Modulus):} The trade-off family $\{f_j\}_{j=1}^{k(\kappa)}$ has polynomial log-inverse modulus of continuity (\Cref{def:poly-mod}), which covers all $\eps_j = \poly(\kappa)$ and all $\mu_j = \poly(\kappa)$.
+\end{enumerate}
+
+Then the $k$-round adaptive composition $\calM_{1:k} := \calM_1 \circ \cdots \circ \calM_k$ satisfies exact computational $(f_1 \otimes \cdots \otimes f_k)$-$\mathrm{IND}\text{-}\mathrm{CDP}$ in the per-family asymptotic sense (\Cref{def:comp-fdp}): for every $D = \{D_\kappa\} \in \calO_{\mathrm{poly}}$ and every sequence $\{(w_\kappa, w'_\kappa)\} \in \frakI$, there exists $\nu(\kappa) = \negl(\kappa)$ such that
+\[
+  T\Big(D_\kappa\big(\calM_{1:k}(w_\kappa)\big),\; D_\kappa\big(\calM_{1:k}(w'_\kappa)\big)\Big)
+  \;\ge\; \big(f_1 \otimes \cdots \otimes f_k - \nu(\kappa)\big)_+.
+\]
+On symmetric $\frakI$, swapping $w_\kappa \leftrightarrow w'_\kappa$ yields the same exact bound in both directions with zero curve inversion.
+\end{theorem}
+
+\begin{corollary}[Exact Polynomial-Round Computational Gaussian Composition]\label{cor:gdp}
+Let $k = k(\kappa) = \poly(\kappa)$ and let $\calM_1, \dots, \calM_k$ satisfy Hypotheses~(1)--(3) of \Cref{thm:main} with per-round Gaussian trade-off curves $f_j = G_{\mu_j}$ obeying $\max_{1 \le j \le k} \mu_j(\kappa) = \poly(\kappa)$.
+
+Then $\calM_1 \circ \cdots \circ \calM_k$ satisfies exact computational $G_{\mu_{\mathrm{tot}}}$-$\mathrm{IND}\text{-}\mathrm{CDP}$ with
+\[
+  \mu_{\mathrm{tot}} \;=\; \sqrt{\sum_{j=1}^{k(\kappa)} \mu_j^2}.
+\]
+In particular, $k = \poly(\kappa)$ adaptive rounds of $G_\mu$-$\mathrm{IND}\text{-}\mathrm{CDP}$ satisfy exact computational $G_{\sqrt{k}\mu}$-$\mathrm{IND}\text{-}\mathrm{CDP}$ without assuming global $\mathrm{SIM}\text{-}\mathrm{CDP}$.
+\end{corollary}
+
+\begin{dpintuition}[The Entire Proof in One Picture]
+Why does our proof need neither a global simulator nor nested circuits? Fix a distinguisher $D_\kappa$ and an adjacent pair $(w_\kappa, w'_\kappa)$. For each round $t$ and prefix $y_{<t}$, let $E_{t, y_{<t}}(y_t) \in [0, 1]$ be the probability that $D_\kappa$ accepts when round $t$ outputs $y_t$ and rounds $t+1, \dots, k$ run the \emph{real} PPT mechanisms $\calM_{>t}(w'_\kappa, \cdot)$.
+
+We build an explicit statistically $f_t$-private shadow kernel $\widetilde{Q}^*_t(\cdot \mid y_{<t})$---the \emph{Test-Local Bathtub}---tailored solely to $E_{t, y_{<t}}$, and step from left to right (\Cref{fig:hybrid}). Hybrid $H_j$ uses bathtubs on rounds $1, \dots, j$ and real PPT mechanisms on rounds $j+1, \dots, k$.
+
+Adjacent hybrids $H_{t-1}$ and $H_t$ share the identical prefix (handled by non-uniformly fixing a single worst-case $y^*_{<t^*}$) and the identical \emph{real} PPT suffix (evaluated in $M$ flat parallel copies with zero nesting). At the right endpoint $H_k$, every round is unconditionally statistically $f_t$-private, so a ten-line backward induction pulls $D_\kappa$ back to $f_1 \otimes \cdots \otimes f_k$.
+\end{dpintuition}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\footnotesize,
+  box/.style={rectangle, rounded corners=3pt, draw=dpslate, thick, minimum width=1.45cm, minimum height=0.68cm, align=center, inner xsep=5pt},
+  realbox/.style={box, fill=dpbg, draw=dpnavy},
+  bathbox/.style={box, fill=teal!10, draw=teal!65!black},
+  diffbox/.style={box, fill=dpwarm, draw=dpamber, line width=1.1pt, minimum width=1.95cm},
+  arr/.style={->, thick, draw=dpslate}
+]
+  \node[anchor=east, font=\footnotesize\bfseries, text=dpnavy] at (0.15, 0.58) {$H_{t-1}$:};
+  \node[bathbox] (a1) at (1.20, 0.58) {$\widetilde{Q}^*_1$};
+  \node at (2.32, 0.58) {$\cdots$};
+  \node[bathbox] (a2) at (3.44, 0.58) {$\widetilde{Q}^*_{t-1}$};
+  \node[diffbox] (a3) at (5.75, 0.58) {Real $Q_t$};
+  \node[realbox] (a4) at (8.10, 0.58) {Real $\calM_{t+1}$};
+  \node at (9.32, 0.58) {$\cdots$};
+  \node[realbox] (a5) at (10.52, 0.58) {Real $\calM_k$};
+  \node[box, fill=gray!12, minimum width=1.18cm] (a6) at (12.25, 0.58) {$D_\kappa$};
+
+  \node[anchor=east, font=\footnotesize\bfseries, text=dpnavy] at (0.15, -0.46) {$H_t$:};
+  \node[bathbox] (b1) at (1.20, -0.46) {$\widetilde{Q}^*_1$};
+  \node at (2.32, -0.46) {$\cdots$};
+  \node[bathbox] (b2) at (3.44, -0.46) {$\widetilde{Q}^*_{t-1}$};
+  \node[diffbox] (b3) at (5.75, -0.46) {Bathtub $\widetilde{Q}^*_t$};
+  \node[realbox] (b4) at (8.10, -0.46) {Real $\calM_{t+1}$};
+  \node at (9.32, -0.46) {$\cdots$};
+  \node[realbox] (b5) at (10.52, -0.46) {Real $\calM_k$};
+  \node[box, fill=gray!12, minimum width=1.18cm] (b6) at (12.25, -0.46) {$D_\kappa$};
+
+  \draw[arr] (a2) -- (a3); \draw[arr] (a3) -- (a4); \draw[arr] (a5) -- (a6);
+  \draw[arr] (b2) -- (b3); \draw[arr] (b3) -- (b4); \draw[arr] (b5) -- (b6);
+
+  \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, teal!70!black]
+    (0.46, -0.96) -- (4.18, -0.96)
+    node[midway, below=6pt, font=\scriptsize, align=center, text=teal!70!black]
+    {Identical bathtub prefix\\(fix worst-case $y^*_{<t^*}$ as advice)};
+  \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, dpamber]
+    (4.76, -0.96) -- (6.74, -0.96)
+    node[midway, below=6pt, font=\scriptsize, align=center, text=dpamber]
+    {Single round $t$\\tested by $C^*$};
+  \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, dpnavy]
+    (7.28, -0.96) -- (12.86, -0.96)
+    node[midway, below=6pt, font=\scriptsize, align=center, text=dpnavy]
+    {Identical \emph{real} PPT suffix $E_{t,y_{<t}}(y_t)$\\($M$ flat parallel runs: $O(M \cdot S')$ gates, zero nesting)};
+\end{tikzpicture}%
+}
+\caption{The flat left-to-right suffix-simulation hybrid. Because every suffix round $r > t$ runs the \emph{real} PPT mechanism $\calM_r$ (never a simulated bathtub), the extracted round-$t$ distinguisher $C^*$ has flat size $O(M \cdot S')$ instead of $O(M^k)$.}
+\label{fig:hybrid}
+\end{figure}
+
+% ============================================================================
+\section{Definitions and Trade-Off Preliminaries}\label{sec:setup}
+% ============================================================================
+
+For probability distributions $P, Q$ on a measurable space $\calY$, the \emph{Neyman--Pearson trade-off function} is
+\[
+  T(P, Q)(\alpha) \;:=\; \inf\Big\{1 - \E_Q[\phi] \;:\; \phi : \calY \to [0, 1] \text{ measurable},\;\; \E_P[\phi] \le \alpha\Big\},
+  \qquad \alpha \in [0, 1].
+\]
+A function $f : [0, 1] \to [0, 1]$ is a \emph{trade-off function} if and only if $f$ is convex, continuous, non-increasing, and satisfies $f(\alpha) \le 1 - \alpha$ on $[0, 1]$ (in particular $f(1) = 0$)~\cite{dong2022gaussian}.
+
+Two canonical families play a central role throughout differential privacy:
+\begin{align*}
+  f_{\eps, \delta}(\alpha) &\;:=\; \max\big(0,\; 1 - \delta - e^\eps\alpha,\; e^{-\eps}(1 - \delta - \alpha)\big), \\
+  G_\mu(\alpha) &\;:=\; \Phi\big(\Phi^{-1}(1 - \alpha) - \mu\big).
+\end{align*}
+
+Every trade-off function $f$ is realized by a \emph{canonical pair} $(P_f, Q_f)$ on $[0, 1]$. Specifically, take $P_f := \Unif([0, 1])$ and let $Q_f$ be the unique Borel probability measure with closed-interval CDF
+\begin{equation}\label{eq:canonical}
+  Q_f([0, a]) \;=\; 1 - f(a) \qquad \forall a \in [0, 1].
+\end{equation}
+Equivalently, $Q_f$ places an atom of mass $1 - f(0)$ at $0$ and has density $-f'_+(t)$ on $(0, 1]$, achieving $T(P_f, Q_f) = f$~\cite[Prop.~2.2]{dong2022gaussian}.
+
+The \emph{tensor product} of trade-off functions $f_1, \dots, f_k$ is defined via their canonical pairs, and specializes to the exact quadratic-addition law for Gaussians~\cite{dong2022gaussian}:
+\[
+  f_1 \otimes \cdots \otimes f_k
+  \;:=\; T\!\left(\prod_{j=1}^k P_{f_j},\; \prod_{j=1}^k Q_{f_j}\right),
+  \qquad
+  G_{\mu_1} \otimes \cdots \otimes G_{\mu_k}
+  \;=\; G_{\sqrt{\sum_{j=1}^k \mu_j^2}}.
+\]
+
+Because any trade-off function $f$ is convex and non-increasing, its \emph{modulus of continuity} is always attained at the origin:
+\[
+  \omega_f(\eta) \;:=\; \sup_{|x - y| \le \eta} |f(x) - f(y)| \;=\; f(0) - f(\eta)
+  \qquad \forall \eta \in [0, 1].
+\]
+
+\begin{definition}[Computational $f$-DP]\label{def:comp-fdp}
+Let $\calO_{\mathrm{poly}}$ be the class of \emph{non-uniform PPT binary distinguishers} $D = \{D_\kappa : \calY_\kappa \rightsquigarrow \{0, 1\}\}$ implemented by randomized Boolean circuits of size $S_D(\kappa) = \poly(\kappa)$.
+
+A mechanism ensemble $\calM = \{\calM_\kappa : \calW_\kappa \to \Delta(\calY_\kappa)\}$ satisfies \emph{computational $f$-$\mathrm{IND}\text{-}\mathrm{CDP}$} on $\frakI = \{\frakI_\kappa\}$ if for every $D \in \calO_{\mathrm{poly}}$ and every sequence $\{(w_\kappa, w'_\kappa)\} \in \frakI$, there exists $\nu(\kappa) = \negl(\kappa)$ such that for all $\kappa \in \N$,
+\begin{equation}\label{eq:comp-fdp}
+  T\Big(D_\kappa\big(\calM_\kappa(w_\kappa)\big),\; D_\kappa\big(\calM_\kappa(w'_\kappa)\big)\Big)(\alpha)
+  \;\ge\; \big(f_\kappa(\alpha) - \nu(\kappa)\big)_+
+  \qquad \forall \alpha \in [0, 1].
+\end{equation}
+\end{definition}
+
+Because $\calO_{\mathrm{poly}}$ is closed under complementation ($D_\kappa \mapsto 1 - D_\kappa$) and the binary curve $T\big(\Bern(p),\allowbreak \Bern(q)\big)$ is piecewise linear with a single interior vertex at $(p, 1 - q)$, checking \eqref{eq:comp-fdp} for all $D \in \calO_{\mathrm{poly}}$ is \emph{equivalent} to checking the single scalar inequality
+\[
+  1 - \P\big[D_\kappa(Q_\kappa) = 1\big] \;\ge\; f_\kappa\!\Big(\P\big[D_\kappa(P_\kappa) = 1\big]\Big) - \nu(\kappa)
+\]
+for every $D \in \calO_{\mathrm{poly}}$. In particular, $f_{\eps, \delta}$-$\mathrm{IND}\text{-}\mathrm{CDP}$ coincides identically with Mironov et al.'s $(\eps, \delta)$-$\mathrm{IND}\text{-}\mathrm{CDP}$ with zero $e^\eps$ slack amplification (\Cref{prop:app-reg} in \Cref{app:foundations}).
+
+\begin{definition}[Polynomial Log-Inverse Modulus]\label{def:poly-mod}
+A family $\{f_j\}_{j=1}^{k(\kappa)}$ has \emph{polynomial log-inverse modulus of continuity} if for every polynomial $q(\kappa)$ there exists $R(\kappa) = \poly(\kappa)$ such that
+\[
+  \max_{1 \le j \le k(\kappa)} \omega_{f_j}\!\big(e^{-R(\kappa)}\big) \;\le\; \frac{1}{q(\kappa)}.
+\]
+\end{definition}
+
+This regularity condition holds across the full polynomial-parameter regime for both classical families:
+\begin{itemize}
+  \item For $f_{\eps_j, \delta_j}$ with $\max_j \eps_j = \poly(\kappa)$, the slope magnitude is at most $e^{\eps_j}$, so $\omega_{f_{\eps_j, \delta_j}}(e^{-R}) \le e^{\eps_j - R} \le 1/q$ holds immediately at
+  \[
+    R \;:=\; \max_j \eps_j + \ln q \;=\; \poly(\kappa).
+  \]
+  \item For $G_{\mu_j}$ with $\max_j \mu_j = \poly(\kappa)$, Gordon's Mills-ratio bound~\cite{gordon1941mills} gives (\Cref{prop:app-mod} in \Cref{app:foundations})
+  \[
+    R \;:=\; \left(\max_j \mu_j + \sqrt{2\ln\max(2, q)}\right)^2 + \ln 6 \;=\; \poly(\kappa).
+  \]
+\end{itemize}
+
+% ============================================================================
+\section{Three Short Lemmas}\label{sec:lemmas}
+% ============================================================================
+
+The entire proof of \Cref{thm:main} rests on three self-contained lemmas. Throughout this section, fix a finite alphabet $\calY$ of size $N$, distributions $P, Q \in \Delta(\calY)$, a trade-off function $f$, and a score function $E : \calY \to [0, 1]$ with maximum $E_{\max} := \max_{y \in \calY} E(y)$.
+
+\begin{definition}[The Test-Local Bathtub $\widetilde{Q}^*$]\label{def:bathtub}
+Order the symbols of $\calY = \{y_{(1)}, \dots, y_{(N)}\}$ in non-increasing order of score (breaking ties arbitrarily), and record the cumulative $P$-masses:
+\[
+  E(y_{(1)}) \ge E(y_{(2)}) \ge \cdots \ge E(y_{(N)}),
+  \qquad
+  s_r := \sum_{i=1}^r P(y_{(i)}) \quad (s_0 := 0,\; s_N = 1).
+\]
+Define $\widetilde{Q}^*$ by pouring probability mass at the steepest rate permitted by $f$:
+\begin{equation}\label{eq:bathtub}
+  \widetilde{Q}^*(y_{(1)}) \;:=\; 1 - f(s_1),
+  \qquad
+  \widetilde{Q}^*(y_{(r)}) \;:=\; f(s_{r-1}) - f(s_r) \quad (r = 2, \dots, N).
+\end{equation}
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\footnotesize]
+  \begin{scope}[xshift=0cm]
+    \node[anchor=west, font=\small\bfseries, text=dpnavy] at (-0.25, 3.82) {(a) Bathtub Mass Pouring along $f$};
+    \draw[->] (0,0) -- (5.3,0) node[right] {$\alpha$};
+    \draw[->] (0,0) -- (0,3.15) node[above] {$\beta$};
+    \draw[gray!55, dashed] (0,2.7) -- (4.70,0);
+    \draw[thick, dpnavy] (0,2.30) .. controls (0.85, 1.25) and (2.25, 0.40) .. (4.70, 0);
+    \node[dpnavy, font=\scriptsize] at (1.58, 0.48) {$f(\alpha)$};
+    \coordinate (P0) at (0, 2.7);
+    \coordinate (P1) at (1.08, 1.40);
+    \coordinate (P2) at (2.52, 0.56);
+    \coordinate (P3) at (4.70, 0);
+    \draw[thick, teal!70!black] (P0) -- (P1) -- (P2) -- (P3);
+    \fill[teal!70!black] (P1) circle (2pt) (P2) circle (2pt);
+    \draw[dotted, gray] (1.08, 0) node[below] {$s_1$} -- (P1);
+    \draw[dotted, gray] (2.52, 0) node[below] {$s_2$} -- (P2);
+    \node[below] at (4.70, 0) {$s_N=1$};
+    \node[left] at (0, 2.7) {$1$};
+    \node[left, dpnavy] at (0, 2.30) {$f(0)$};
+    \draw[decorate, decoration={brace, amplitude=3pt}, teal!70!black, thick]
+      (1.08, 2.7) -- (1.08, 1.40) node[midway, right=4pt, font=\scriptsize, text=teal!70!black] {$\widetilde{Q}^*(y_{(1)}) = 1 - f(s_1)$};
+    \draw[decorate, decoration={brace, amplitude=3pt}, teal!70!black, thick]
+      (2.52, 1.40) -- (2.52, 0.56) node[midway, right=4pt, font=\scriptsize, text=teal!70!black] {$\widetilde{Q}^*(y_{(2)}) = f(s_1) - f(s_2)$};
+    \draw[dotted, gray] (0, 2.7) -- (1.08, 2.7);
+    \draw[dotted, gray] (1.08, 1.40) -- (2.52, 1.40);
+    \node[teal!70!black, font=\scriptsize\bfseries] at (2.45, 3.05) {$T(P, \widetilde{Q}^*) \ge f$ everywhere};
+  \end{scope}
+
+  \begin{scope}[xshift=7.45cm]
+    \node[anchor=west, font=\small\bfseries, text=dpnavy] at (-0.25, 3.82) {(b) Horizontal-Shift Hoeffding Transfer};
+    \fill[dpamber!15] (3.75, 0) rectangle (4.55, 2.70);
+    \draw[dotted, gray] (3.75, 0) -- (3.75, 2.70);
+    \draw[dotted, gray] (4.55, 0) -- (4.55, 2.70);
+    \draw[->] (0,0) -- (5.3,0) node[right] {$t$};
+    \draw[->] (0,0) -- (0,3.15) node[above] {prob.};
+    \draw[thick, dpnavy] (0, 0.32) .. controls (1.20, 0.55) and (2.65, 1.52) .. (4.55, 2.70);
+    \node[dpnavy, font=\scriptsize] at (1.50, 1.88) {$f(\P_P[E > t])$};
+    \draw[thick, dpamber, dashed] (0.58, 0.14) .. controls (1.78, 0.36) and (3.22, 1.32) .. (4.55, 2.18);
+    \draw[<->, thick, dpamber] (2.05, 1.24) -- (2.72, 1.24) node[midway, above=2pt, font=\scriptsize] {$\eta$};
+    \node[dpamber, font=\scriptsize, align=center] at (3.25, 0.48) {shifted by $\eta=\gamma/4$\\[-1pt]$-\,\omega_f(e^{-R})$};
+    \node[below, font=\scriptsize] at (3.35, 0) {$E_{\max}\!-\!\eta$};
+    \node[below, font=\scriptsize] at (4.62, 0) {$E_{\max}$};
+    \node[font=\scriptsize, text=dpamber] at (4.15, 2.94) {strip $\le \eta$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{(a) Pouring $\widetilde{Q}^*$ along $(s_r, f(s_r))$ traces a piecewise-linear chord curve lying pointwise above $f$. (b) Shifting the integration threshold horizontally by $\eta = \gamma/4$ absorbs Monte Carlo slack into a boundary strip of area $\le \eta$, leaving only the exponentially small Hoeffding tail $e^{-R}$ inside $\omega_f(\cdot)$.}
+\label{fig:bathtub}
+\end{figure}
+
+\begin{lemma}[Bathtub Privacy and the Exact Layer-Cake Identity]\label{lem:bathtub}
+The bathtub distribution $\widetilde{Q}^*$ in \eqref{eq:bathtub} is a valid probability distribution on $\calY$ satisfying:
+\begin{enumerate}
+  \item \emph{(Exact Unconditional $f$-Privacy):} $T(P, \widetilde{Q}^*) \ge f$ pointwise on $[0, 1]$.
+  \item \emph{(Exact Layer-Cake Gap Identity):} For every $Q \in \Delta(\calY)$,
+  \begin{equation}\label{eq:layer-cake}
+    \E_Q[E] - \E_{\widetilde{Q}^*}[E] \;=\; \int_0^{E_{\max}} \Big(f\big(\P_P[E > t]\big) - \P_Q[E \le t]\Big)\,dt.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\proofstep{Validity as a probability distribution.}
+Since $f$ is non-increasing with $f(s_1) \le 1$ and $f(s_N) = f(1) = 0$, every entry of $\widetilde{Q}^*$ is non-negative and the masses telescope to unity:
+\[
+  \sum_{r=1}^N \widetilde{Q}^*(y_{(r)})
+  \;=\; \big(1 - f(s_1)\big) + \sum_{r=2}^N \big(f(s_{r-1}) - f(s_r)\big)
+  \;=\; 1 - f(1) \;=\; 1.
+\]
+
+\proofstep{Part (1): Monotone likelihood ratios and Neyman--Pearson optimality.}
+We examine the likelihood ratios $\ell_r := \widetilde{Q}^*(y_{(r)}) / P(y_{(r)})$ case by case:
+\begin{itemize}
+  \item For $r \ge 2$ with $P(y_{(r)}) = 0$: we have $s_r = s_{r-1}$ and $\widetilde{Q}^*(y_{(r)}) = 0$, so these symbols carry zero mass under both $P$ and $\widetilde{Q}^*$ and drop out identically.
+  \item For $r = 1$: if $P(y_{(1)}) = 0$, then $s_1 = 0$ and $\widetilde{Q}^*(y_{(1)}) = 1 - f(0)$, which gives $\ell_1 = +\infty$ when $f(0) < 1$ (or zero mass under both distributions if $f(0) = 1$). If $P(y_{(1)}) = s_1 > 0$, then
+  \[
+    \ell_1 \;=\; \frac{1 - f(s_1)}{s_1}
+    \;=\; \frac{1 - f(0)}{s_1} + \frac{f(0) - f(s_1)}{s_1}
+    \;\ge\; \frac{f(0) - f(s_1)}{s_1}.
+  \]
+  \item For $r \ge 2$ with $P(y_{(r)}) = s_r - s_{r-1} > 0$:
+  \[
+    \ell_r \;=\; \frac{f(s_{r-1}) - f(s_r)}{s_r - s_{r-1}}.
+  \]
+\end{itemize}
+
+By convexity of $f$, these negative secant slopes are non-increasing in $r$. Hence the active symbols are already ordered by descending likelihood ratio $\ell_r$, even when $E$ has ties.
+
+We now apply the Neyman--Pearson lemma. At $\alpha = 0$, the optimal level-$0$ test rejects $y_{(1)}$ if $P(y_{(1)}) = 0$ (giving Type~II error $1 - (1 - f(0)) = f(0)$), and rejects nothing if $P(y_{(1)}) > 0$ (giving Type~II error $1 \ge f(0)$).
+
+For $\alpha \in (0, 1]$, let $r$ be the unique index with $s_{r-1} < \alpha \le s_r$, and define the interpolation weight $\theta := (\alpha - s_{r-1})/(s_r - s_{r-1}) \in (0, 1]$. Rejecting $y_{(1)}, \dots, y_{(r-1)}$ and a $\theta$-fraction of $y_{(r)}$ achieves Type~II error
+\begin{align*}
+  r \ge 2:\qquad & (1 - \theta)f(s_{r-1}) + \theta f(s_r) \;\ge\; f(\alpha), \\
+  r = 1:\qquad & (1 - \theta)\cdot 1 + \theta f(s_1) \;\ge\; (1 - \theta)f(0) + \theta f(s_1) \;\ge\; f(\alpha),
+\end{align*}
+by convexity of $f$ and the fact that $1 \ge f(0)$. This proves $T(P, \widetilde{Q}^*) \ge f$.
+
+\proofstep{Part (2): Exact layer-cake gap identity.}
+If $E_{\max} = 0$, both sides of \eqref{eq:layer-cake} vanish identically. Otherwise, for each $t \in [0, E_{\max})$, define
+\[
+  k(t) \;:=\; \max\big\{r : E(y_{(r)}) > t\big\} \;\ge\; 1.
+\]
+Because $E$ is non-increasing along $y_{(1)}, \dots, y_{(N)}$, the superlevel set $\{E > t\}$ equals the prefix $\{y_{(1)}, \dots, y_{(k(t))}\}$ verbatim (even with ties). Thus $\P_P[E > t] = s_{k(t)}$ and
+\[
+  \P_{\widetilde{Q}^*}[E > t]
+  \;=\; \big(1 - f(s_1)\big) + \sum_{i=2}^{k(t)} \big(f(s_{i-1}) - f(s_i)\big)
+  \;=\; 1 - f(s_{k(t)})
+  \;=\; 1 - f\big(\P_P[E > t]\big),
+\]
+which remains valid when $P(y_{(1)}) = 0$ and $k(t) = 1$. Subtracting the layer-cake integrals $\E_\mu[E] = \int_0^{E_{\max}} \P_\mu[E > t]\,dt$ for $\mu = Q$ and $\mu = \widetilde{Q}^*$ yields \eqref{eq:layer-cake}.
+\end{proof}
+
+\begin{remark}[Global LP Optimality in Two Lines]\label{rem:lp-opt}
+Let $\widetilde{Q} \in \Delta(\calY)$ be \emph{any} distribution obeying $T(P, \widetilde{Q}) \ge f$. Every threshold test $\Ind[E > t]$ then satisfies $\P_{\widetilde{Q}}[E \le t] \ge f(\P_P[E > t])$, so \eqref{eq:layer-cake} immediately yields $\E_{\widetilde{Q}}[E] \le \E_{\widetilde{Q}^*}[E]$.
+
+Thus $\widetilde{Q}^*$ is the exact global maximizer of
+\[
+  \max\Big\{\E_{\widetilde{Q}}[E] \;:\; \widetilde{Q} \in \Delta(\calY),\;\; T(P, \widetilde{Q}) \ge f\Big\},
+\]
+recognizing it as the Edmonds greedy vertex of the submodular polymatroid base polytope $\{\widetilde{Q}(S) \le 1 - f(P(S))\}$~\cite{edmonds1970submodular}.
+\end{remark}
+
+\begin{lemma}[Horizontal-Shift Threshold Extraction]\label{lem:hoeffding}
+Suppose $E(y) = \E_\rho[B(y; \rho)]$, where each $B(\cdot; \rho) : \calY \to \{0, 1\}$ is a deterministic Boolean circuit of size $\le S'$, and suppose $\E_Q[E] - \E_{\widetilde{Q}^*}[E] > \gamma > 0$. Choose $R > 0$ with $\omega_f(e^{-R}) \le \gamma/4$ and set
+\[
+  M \;:=\; \max\!\left(\left\lceil \frac{4}{\gamma^2} \right\rceil,\; \left\lceil \frac{8R}{\gamma^2} \right\rceil\right).
+\]
+Then there exist fixed coins $\rho_1, \dots, \rho_M$ and an integer threshold $\tau^* \in \{1, \dots, M + 1\}$ such that the deterministic circuit
+\[
+  C^*(y) \;:=\; \Ind\!\left[\sum_{m=1}^M B(y; \rho_m) \ge \tau^*\right]
+\]
+has flat size $O(M \cdot S')$ and violates $f$-privacy of $(P, Q)$ by strictly more than $\gamma/4$:
+\begin{equation}\label{eq:violation}
+  1 - \P_Q[C^* = 1] \;<\; f\big(\P_P[C^* = 1]\big) - \frac{\gamma}{4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\gamma < \E_Q[E] \le E_{\max} \le 1$, the horizontal shift $\eta := \gamma/4$ satisfies $\eta < E_{\max}$. Draw i.i.d.\ coins $\rho_1, \dots, \rho_M$, write the empirical score as
+\[
+  \widehat{E}_M(y) \;:=\; \frac{1}{M}\sum_{m=1}^M B(y; \rho_m),
+\]
+and let $\E_{\mathrm{MC}}, \P_{\mathrm{MC}}$ denote expectation and probability over $\rho_{1:M}$.
+
+\proofstep{Step 1: Shifting the $P$-integral horizontally.}
+Fix $t \in [0, E_{\max}]$. For any $y \in \calY$ with $E(y) \le t - \eta$, Hoeffding's inequality~\cite{hoeffding1963probability} bounds the upward exceedance probability by an exponential tail:
+\[
+  \P_{\mathrm{MC}}\big[\widehat{E}_M(y) > t\big]
+  \;\le\; \P_{\mathrm{MC}}\big[\widehat{E}_M(y) - E(y) > \eta\big]
+  \;\le\; e^{-2M\eta^2}
+  \;=\; e^{-M\gamma^2/8}
+  \;\le\; e^{-R}.
+\]
+Splitting $y \sim P$ across $\{E > t - \eta\}$ and $\{E \le t - \eta\}$ therefore gives
+\[
+  \E_{\mathrm{MC}}\Big[\P_P\big[\widehat{E}_M > t\big]\Big]
+  \;\le\; \min\!\Big(1,\; \P_P[E > t - \eta] + e^{-R}\Big).
+\]
+Applying Jensen's inequality to convex $f$, monotonicity of $f$, and our choice $\omega_f(e^{-R}) \le \gamma/4$, we obtain
+\[
+  \E_{\mathrm{MC}}\Big[f\big(\P_P[\widehat{E}_M > t]\big)\Big]
+  \;\ge\; f\Big(\min\big(1,\, \P_P[E > t - \eta] + e^{-R}\big)\Big)
+  \;\ge\; f\big(\P_P[E > t - \eta]\big) - \frac{\gamma}{4}.
+\]
+Now integrate over $t \in [0, E_{\max}]$, substitute $s = t - \eta$ on $[\eta, E_{\max}]$, and use $0 \le f \le 1$ together with $E_{\max} \le 1$:
+\begin{equation}\label{eq:p-bound}
+\begin{aligned}
+  \E_{\mathrm{MC}}\!\int_0^{E_{\max}} f\big(\P_P[\widehat{E}_M > t]\big)\,dt
+  &\;\ge\; \int_0^{E_{\max} - \eta} f\big(\P_P[E > s]\big)\,ds - E_{\max}\frac{\gamma}{4} \\
+  &\;\ge\; \int_0^{E_{\max}} f\big(\P_P[E > s]\big)\,ds - \frac{\gamma}{2}.
+\end{aligned}
+\end{equation}
+
+\proofstep{Step 2: Controlling the $Q$-integral by variance.}
+For every fixed $y \in \calY$, the pointwise layer-cake difference simplifies to
+\[
+  \int_0^{E_{\max}} \Big(\Ind\big[\widehat{E}_M(y) \le t\big] - \Ind\big[E(y) \le t\big]\Big)\,dt
+  \;=\; E(y) - \min\big(\widehat{E}_M(y),\, E_{\max}\big).
+\]
+Since $\E_{\mathrm{MC}}[\widehat{E}_M(y)] = E(y) \le E_{\max}$, taking expectations over $\rho_{1:M}$ and applying Cauchy--Schwarz yields
+\begin{align*}
+  \E_{\mathrm{MC}}\big[E(y) - \min(\widehat{E}_M(y), E_{\max})\big]
+  &\;=\; \E_{\mathrm{MC}}\big[(\widehat{E}_M(y) - E_{\max})_+\big] \\
+  &\;\le\; \sqrt{\Var_{\mathrm{MC}}\big(\widehat{E}_M(y)\big)}
+   \;\le\; \frac{1}{2\sqrt{M}} \;\le\; \frac{\gamma}{4}.
+\end{align*}
+Averaging over $y \sim Q$ yields the $Q$-integral upper bound:
+\[
+  \E_{\mathrm{MC}}\!\int_0^{E_{\max}} \P_Q\big[\widehat{E}_M \le t\big]\,dt
+  \;\le\; \int_0^{E_{\max}} \P_Q[E \le t]\,dt + \frac{\gamma}{4}.
+\]
+
+\proofstep{Step 3: Subtracting and rounding to an integer threshold.}
+Subtracting the $Q$-integral bound from \eqref{eq:p-bound} and invoking \Cref{lem:bathtub}(2) gives
+\[
+  \E_{\mathrm{MC}}\!\left[\int_0^{E_{\max}} \Big(f\big(\P_P[\widehat{E}_M > t]\big) - \P_Q\big[\widehat{E}_M \le t\big]\Big)\,dt\right]
+  \;\ge\; \big(\E_Q[E] - \E_{\widetilde{Q}^*}[E]\big) - \frac{3\gamma}{4} \;>\; \frac{\gamma}{4}.
+\]
+Dividing by $E_{\max} \in (0, 1]$ shows that the average over $(\rho_{1:M}, t \sim \Unif([0, E_{\max}]))$ strictly exceeds $\gamma/(4 E_{\max}) \ge \gamma/4$. Hence there exist realizing coins $\rho_{1:M}$ and a threshold $t^* \in [0, E_{\max}]$ attaining this bound.
+
+Finally, write $S(y) := \sum_{m=1}^M B(y; \rho_m) \in \{0, \dots, M\}$ and set $\tau^* := \lfloor M t^* \rfloor + 1 \in \{1, \dots, M + 1\}$. Because $S(y)$ is integer-valued,
+\[
+  \big\{\widehat{E}_M(y) > t^*\big\} \;=\; \big\{S(y) \ge \tau^*\big\}.
+\]
+The resulting deterministic threshold circuit $C^*(y) = \Ind[S(y) \ge \tau^*]$ has flat size $M \cdot S' + O(M) = O(M \cdot S')$ and satisfies \eqref{eq:violation}.
+\end{proof}
+
+\noindent\emph{Note:} See \Cref{app:tight} for a tightened split achieving violation $> \gamma/2$ at the same leading $8R/\gamma^2$ sample cost, and for uniform coin/threshold sampling without knowing $E_{\max}$.
+
+\begin{lemma}[Backward Canonical-Pair Pullback]\label{lem:pullback}
+Let $P_1, \dots, P_k$ and $\widetilde{Q}_1, \dots, \widetilde{Q}_k$ be adaptive independent conditional kernels on $\calY_{1:k}$ satisfying
+\[
+  T\big(P_t(\cdot \mid y_{<t}),\; \widetilde{Q}_t(\cdot \mid y_{<t})\big) \;\ge\; f_t
+\]
+for every $t \in [k]$ and every $y_{<t}$. Then the joint distributions satisfy $T(P_{1:k}, \widetilde{Q}_{1:k}) \ge f_1 \otimes \cdots \otimes f_k$.
+\end{lemma}
+
+\begin{proof}
+Let $\phi_k : \calY_{1:k} \to [0, 1]$ be any measurable test with Type~I error $\alpha := \E_{P_{1:k}}[\phi_k]$. Inductively backward for $r = k, k-1, \dots, 1$, define functions on $\calY_{<r} \times [0, 1]^{k-r+1}$ by
+\begin{align*}
+  a_r(y_{<r}, u_{>r}) &\;:=\; \E_{Y_r \sim P_r(\cdot \mid y_{<r})}\big[\phi_r(y_{<r}, Y_r, u_{>r})\big], \\
+  \phi_{r-1}(y_{<r}, u_{\ge r}) &\;:=\; \Ind\big[u_r \le a_r(y_{<r}, u_{>r})\big].
+\end{align*}
+For each $r \in \{0, \dots, k\}$, introduce the hybrid product measures
+\[
+  \mu_r^P \;:=\; P_{1:r} \times \prod_{j > r} P_{f_j},
+  \qquad
+  \mu_r^Q \;:=\; \widetilde{Q}_{1:r} \times \prod_{j > r} Q_{f_j}.
+\]
+
+Conditioned on any $(y_{<r}, u_{>r})$, compare round $r$ against the canonical pair $(P_{f_r}, Q_{f_r})$:
+\begin{itemize}
+  \item \emph{Under $P_r$ vs.\ $P_{f_r} = \Unif([0, 1])$:}
+  \[
+    \E_{u_r \sim P_{f_r}}[\phi_{r-1}]
+    \;=\; P_{f_r}\big([0, a_r]\big)
+    \;=\; a_r
+    \;=\; \E_{Y_r \sim P_r}[\phi_r]
+  \]
+  with exact equality, so $\E_{\mu_0^P}[\phi_0] = \E_{\mu_k^P}[\phi_k] = \alpha$.
+
+  \item \emph{Under $\widetilde{Q}_r$ vs.\ $Q_{f_r}$:} The slice $y_r \mapsto \phi_r(y_{<r}, y_r, u_{>r})$ has Type~I error $a_r$ under $P_r(\cdot \mid y_{<r})$, and $T(P_r, \widetilde{Q}_r) \ge f_r$. By the closed-interval CDF \eqref{eq:canonical} (valid even at $a_r = 0$ when $f_r(0) < 1$),
+  \[
+    1 - \E_{Y'_r \sim \widetilde{Q}_r}[\phi_r]
+    \;\ge\; f_r(a_r)
+    \;=\; 1 - Q_{f_r}\big([0, a_r]\big)
+    \;=\; 1 - \E_{u_r \sim Q_{f_r}}[\phi_{r-1}],
+  \]
+  so $\E_{\widetilde{Q}_r}[\phi_r] \le \E_{Q_{f_r}}[\phi_{r-1}]$.
+\end{itemize}
+
+Inducting from $r = k$ down to $r = 1$ yields
+\[
+  1 - \E_{\widetilde{Q}_{1:k}}[\phi_k]
+  \;\ge\; 1 - \E_{\prod_{j=1}^k Q_{f_j}}[\phi_0]
+  \;\ge\; (f_1 \otimes \cdots \otimes f_k)(\alpha),
+\]
+completing the proof.
+\end{proof}
+
+% ============================================================================
+\section{Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1} and \texorpdfstring{\Cref{cor:gdp}}{Corollary 1}}\label{sec:proof}
+% ============================================================================
+
+With Lemmas~\ref{lem:bathtub}--\ref{lem:pullback} in hand, both \Cref{thm:main} and \Cref{cor:gdp} follow in three clean steps.
+
+\begin{proof}[Proof of \Cref{thm:main}]
+Fix a sequence $\{(w_\kappa, w'_\kappa)\} \in \frakI$ and abbreviate
+\[
+  g_\kappa := f_1 \otimes \cdots \otimes f_k,
+  \qquad
+  P_\kappa := \calM_{1:k}(w_\kappa),
+  \qquad
+  Q_\kappa := \calM_{1:k}(w'_\kappa).
+\]
+By binary-observer equivalence (\Cref{prop:app-reg}(1)) and closure of $\calO_{\mathrm{poly}}$ under complementation, it suffices to show that for every $D = \{D_\kappa\} \in \calO_{\mathrm{poly}}$ and every polynomial $p(\kappa) \ge 1$, all sufficiently large $\kappa$ satisfy
+\begin{equation}\label{eq:goal}
+  1 - \P[D_\kappa(Q_\kappa) = 1] \;\ge\; g_\kappa\big(\P[D_\kappa(P_\kappa) = 1]\big) - \frac{1}{p(\kappa)}.
+\end{equation}
+
+Suppose for contradiction that \eqref{eq:goal} fails on an infinite set $\Lambda \subseteq \N$. Set the per-round gap tolerance and single-sample suffix circuit size to
+\begin{align*}
+  \gamma(\kappa) &\;:=\; \frac{1}{2 k(\kappa) p(\kappa)} \;=\; \frac{1}{\poly(\kappa)}, \\
+  S'(\kappa) &\;:=\; S_D(\kappa) + \sum_{r=2}^{k(\kappa)} S_{\calM_r}(\kappa) + \sum_{r=1}^{k(\kappa)} \ell_r(\kappa) + O\big(|w'_\kappa| + k(\kappa)\big) \;=\; \poly(\kappa).
+\end{align*}
+
+\proofstep{Step 1: Real-suffix scores and bathtub kernels.}
+Fix $\kappa \in \Lambda$, and write $P_t(\cdot \mid y_{<t}) := \calM_t(w_\kappa, y_{<t})$ and $Q_t(\cdot \mid y_{<t}) := \calM_t(w'_\kappa, y_{<t})$. For each round $t \in [k]$ and prefix $y_{<t} \in \calY_{<t,\kappa}$, define the \emph{real-PPT-suffix acceptance functional}
+\[
+  E_{t, y_{<t}}(y_t) \;:=\; \P_\rho\Big[D_\kappa\big(y_{<t},\; y_t,\; \calM_{>t}(w'_\kappa, y_{\le t}; \rho)\big) = 1\Big],
+\]
+where $\calM_{>t}(w'_\kappa, y_{\le t}; \rho)$ executes the real PPT mechanisms $\calM_{t+1}, \dots, \calM_k$ on $w'_\kappa$ using fresh coins $\rho$ (including any coins of $D_\kappa$).
+
+For fixed $(t, y_{<t}, \rho)$, define the deterministic circuit
+\[
+  B_{t, y_{<t}}(y_t; \rho) \;:=\; D_\kappa\big(y_{<t},\; y_t,\; \calM_{>t}(w'_\kappa, y_{\le t}; \rho)\big).
+\]
+Three properties hold immediately:
+\begin{itemize}
+  \item Every suffix round satisfies $r \ge t + 1 \ge 2$, so the possibly unbounded mechanism $\calM_1$ is never invoked.
+  \item Because conditional kernels use independent fresh randomness, $\calM_{>t}$ depends on earlier rounds only through the transcript prefix $y_{\le t}$.
+  \item Since $\sum_{r=1}^k \ell_r(\kappa) = \poly(\kappa)$, every circuit $B_{t, y_{<t}}(\cdot; \rho)$ has flat size at most $S'(\kappa)$ with \emph{zero nesting}.
+\end{itemize}
+
+Let $\widetilde{Q}^*_t(\cdot \mid y_{<t}) \in \Delta(\calY_{t,\kappa})$ be the Test-Local Bathtub (\Cref{def:bathtub}) associated with $(P_t(\cdot \mid y_{<t}), f_t, E_{t, y_{<t}})$. By \Cref{lem:bathtub}(1), $T(P_t(\cdot \mid y_{<t}), \widetilde{Q}^*_t(\cdot \mid y_{<t})) \ge f_t$ holds unconditionally.
+
+\proofstep{Step 2: Flat left-to-right hybrid.}
+For each $j \in \{0, 1, \dots, k\}$, let $H_j$ be the adaptive transcript distribution drawing rounds $1, \dots, j$ from the bathtub kernels $\widetilde{Q}^*_r$ and rounds $j+1, \dots, k$ from the real PPT kernels $Q_r$. Thus $H_0 = Q_\kappa$ and $H_k = \widetilde{Q}^*_{1:k}$.
+
+For every $t \in [k]$, adjacent hybrids $H_{t-1}$ and $H_t$ share the identical prefix law on $y_{<t}$ and the identical real suffix law $\calM_{>t}(w'_\kappa, \cdot)$, differing only at round $t$:
+\begin{equation}\label{eq:step}
+  \P[D_\kappa(H_{t-1}) = 1] - \P[D_\kappa(H_t) = 1]
+  \;=\; \E_{y_{<t} \sim H_{t-1}}\!\Big[\E_{Q_t(\cdot \mid y_{<t})}[E_{t, y_{<t}}] - \E_{\widetilde{Q}^*_t(\cdot \mid y_{<t})}[E_{t, y_{<t}}]\Big].
+\end{equation}
+At the right endpoint $H_k$, applying \Cref{lem:pullback} to $\phi(y_{1:k}) := \P[D_\kappa(y_{1:k}) = 1]$ yields
+\[
+  1 - \P[D_\kappa(H_k) = 1] \;\ge\; g_\kappa\big(\P[D_\kappa(P_\kappa) = 1]\big).
+\]
+
+\proofstep{Step 3: Dichotomy and flat distinguisher extraction.}
+Suppose first that every pair $(t, y_{<t})$ had single-round gap $\E_{Q_t}[E_{t, y_{<t}}] - \E_{\widetilde{Q}^*_t}[E_{t, y_{<t}}] \le \gamma(\kappa)$. Telescoping \eqref{eq:step} over $t = 1, \dots, k$ would then give
+\begin{align*}
+  1 - \P[D_\kappa(Q_\kappa) = 1]
+  &\;\ge\; 1 - \P[D_\kappa(H_k) = 1] - k(\kappa)\gamma(\kappa) \\
+  &\;\ge\; g_\kappa\big(\P[D_\kappa(P_\kappa) = 1]\big) - \frac{1}{2 p(\kappa)},
+\end{align*}
+contradicting our assumption that \eqref{eq:goal} fails on $\Lambda$.
+
+Hence, for every $\kappa \in \Lambda$, there exists a round--prefix pair $(t^*(\kappa), y^*_{<t^*(\kappa)})$ whose gap strictly exceeds $\gamma(\kappa)$. Applying \Cref{def:poly-mod} with $q(\kappa) := \lceil 4/\gamma(\kappa) \rceil = 8 k(\kappa) p(\kappa)$ yields $R(\kappa) = \poly(\kappa)$ such that $\max_t \omega_{f_t}(e^{-R(\kappa)}) \le \gamma(\kappa)/4$. Set
+\[
+  M(\kappa) \;:=\; \max\!\left(\left\lceil \frac{4}{\gamma(\kappa)^2} \right\rceil,\; \left\lceil \frac{8 R(\kappa)}{\gamma(\kappa)^2} \right\rceil\right) \;=\; \poly(\kappa).
+\]
+
+By \Cref{lem:hoeffding}, there exist fixed coins $\rho_{1:M(\kappa)}$ and an integer threshold $\tau^*(\kappa)$ defining the deterministic circuit
+\[
+  C^*_\kappa(y_{t^*}) \;:=\; \Ind\!\left[\sum_{m=1}^{M(\kappa)} B_{t^*, y^*_{<t^*}}(y_{t^*}; \rho_m) \ge \tau^*(\kappa)\right],
+\]
+which hardcodes $(w'_\kappa, y^*_{<t^*}, \rho_{1:M}, \tau^*)$. Its circuit size is $O(M(\kappa) \cdot S'(\kappa)) = \poly(\kappa)$, and it violates \eqref{eq:uniform-round} at $(t^*(\kappa), y^*_{<t^*(\kappa)})$ by strictly more than
+\[
+  \frac{\gamma(\kappa)}{4} \;=\; \frac{1}{8 k(\kappa) p(\kappa)} \;=\; \frac{1}{\poly(\kappa)}
+\]
+for every $\kappa \in \Lambda$.
+
+Setting $C^*_\kappa \equiv 0$ for $\kappa \notin \Lambda$ yields a valid $C^* \in \calO_{\mathrm{poly}}$ contradicting Hypothesis~(3). Note that $y^*_{<t^*}$ comes from the support of the idealized hybrid $H_{t^*-1}$ and need not be reachable under real transcripts, which is precisely why Hypothesis~(3) quantifies over all $y_{<j} \in \calY_{<j,\kappa}$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:gdp}]
+By \Cref{prop:app-mod}(2), the family $\{G_{\mu_j}\}_{j=1}^{k(\kappa)}$ with $\max_j \mu_j(\kappa) = \poly(\kappa)$ satisfies \Cref{def:poly-mod} via
+\[
+  R(\kappa) \;=\; \left(\max_j \mu_j(\kappa) + \sqrt{2\ln\max(2, q(\kappa))}\right)^2 + \ln 6 \;=\; \poly(\kappa).
+\]
+\Cref{thm:main} therefore yields exact computational $(G_{\mu_1} \otimes \cdots \otimes G_{\mu_k})$-$\mathrm{IND}\text{-}\mathrm{CDP}$, and the Gaussian tensor identity $G_{\mu_1} \otimes \cdots \otimes G_{\mu_k} = G_{\sqrt{\sum_{j=1}^k \mu_j^2}}$~\cite[Cor.~3.3]{dong2022gaussian} completes the proof.
+\end{proof}
+
+% ============================================================================
+\section{Why Every Hypothesis Is Sharp}\label{sec:sharpness}
+% ============================================================================
+
+To delimit the scope of \Cref{thm:main}, we show that its hypotheses are not mere proof artifacts: our analysis exposes two sharp structural boundaries.
+
+\subsection{Fresh-\texorpdfstring{$\KeyGen$}{KeyGen} Necessity of PPT Suffix Mechanisms (Even at \texorpdfstring{$k = 2$}{k = 2})}
+
+Notice the asymmetry in Hypothesis~(2) of \Cref{thm:main}: $\calM_1$ may be computationally unbounded, whereas $\calM_2, \dots, \calM_k$ must be PPT-samplable. The following two-round counterexample proves that this boundary is exact.
+
+\begin{proposition}[Unbounded $\calM_2$ Breaks Computational Composition at $k = 2$]\label{prop:keygen}
+Assuming the existence of a non-uniformly IND-CPA-secure public-key encryption scheme $(\KeyGen, \Enc, \Dec)$ with perfect correctness, there exist two mechanisms $\calM_1$ (PPT) and $\calM_2$ (computationally unbounded) over $\calW_\kappa = \{0, 1\}$ such that:
+\begin{enumerate}
+  \item $\calM_1$ is computationally $\id$-private ($0$-$\mathrm{IND}\text{-}\mathrm{CDP}$, where $\id(\alpha) = 1 - \alpha$) against $\calO_{\mathrm{poly}}$;
+  \item For every fixed transcript $y_1$, $\calM_2(\cdot, y_1)$ is unconditionally $\id$-private (independent of its world input $w$);
+  \item Yet the two-round adaptive composition $\calM_1 \circ \calM_2$ outputs $w$ verbatim with probability $1$ (achieving $T \equiv 0$, completely violating $\id \otimes \id = \id$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\proofstep{Construction.}
+Define $\calM_1(w)$ to sample a \emph{fresh} keypair $(\mathrm{pk}, \mathrm{sk}) \leftarrow \KeyGen(1^\kappa)$ on every execution and output
+\[
+  y_1 \;:=\; (\mathrm{pk}, c), \qquad c \leftarrow \Enc_{\mathrm{pk}}(w).
+\]
+Define the computationally unbounded mechanism $\calM_2(w, (\mathrm{pk}, c))$ to ignore its world input $w$, search exhaustively for a valid secret key $\mathrm{sk}$ consistent with $\mathrm{pk}$, and output $y_2 := \Dec_{\mathrm{sk}}(c)$.
+
+\proofstep{Per-round privacy.}
+Because $(\mathrm{pk}, \mathrm{sk})$ is sampled freshly on each call, no non-uniform polynomial-size advice string can hardcode $\mathrm{sk}$. Non-uniform IND-CPA security therefore implies that $\calM_1(0)$ and $\calM_1(1)$ are indistinguishable against $\calO_{\mathrm{poly}}$; hence $\calM_1$ satisfies $\id$-$\mathrm{IND}\text{-}\mathrm{CDP}$.
+
+For every fixed $y_1 = (\mathrm{pk}, c)$, the distributions $\calM_2(0, y_1)$ and $\calM_2(1, y_1)$ are literally identical, so $\calM_2$ is unconditionally $\id$-private.
+
+\proofstep{Total failure of composition.}
+On every execution of $\calM_1 \circ \calM_2(w)$, perfect correctness gives
+\[
+  y_2 \;=\; \Dec_{\mathrm{sk}}\big(\Enc_{\mathrm{pk}}(w)\big) \;=\; w.
+\]
+Hence the trivial PPT distinguisher $D_\kappa(y_1, y_2) := y_2$ achieves $\alpha = 0$ and $\beta = 0$.
+\end{proof}
+
+\subsection{The Non-Uniform Prefix Barrier and an Open Problem}
+
+In Step~3 of \Cref{thm:main}, the extracted circuit $C^*_\kappa$ uses non-uniform advice
+\[
+  \big(w'_\kappa,\; t^*(\kappa),\; y^*_{<t^*(\kappa)},\; \rho_{1:M(\kappa)},\; \tau^*(\kappa)\big).
+\]
+Remarkably, neither the Monte Carlo coins $\rho_{1:M}$ nor the threshold $\tau^*$ truly require non-uniformity (or knowledge of $E_{\max}$): drawing $\rho_{1:M}$ and $t \sim \Unif([0, 1])$ uniformly hits a $(\gamma/8)$-violating threshold with probability strictly exceeding $\gamma/8 = 1/\poly(\kappa)$ (\Cref{prop:app-uniform-mc} in \Cref{app:tight}).
+
+The \emph{sole} essential use of non-uniformity is the worst-case prefix $y^*_{<t^*(\kappa)}$, which is drawn from the idealized bathtub prefix $\widetilde{Q}^*_{<t^*}$ rather than the real PPT prefix $Q_{<t^*}$. Sampling from $\widetilde{Q}^*_r$ requires sorting the exponentially large alphabet $\calY_{r,\kappa}$ by $E_{r, y_{<r}}$, which is not PPT-samplable.
+
+Conversely, reversing the hybrid to right-to-left (real prefix $Q_{<t}$, idealized suffix $\widetilde{Q}^*_{>t}$) destroys PPT evaluability of the suffix and re-erects the $M^k$ nesting wall. This exposes a razor-sharp frontier:
+
+\begin{openproblem}[Uniform PPT Exact Computational Tensor Composition]\label{op:uniform}
+Let $k = k(\kappa) = \poly(\kappa)$ and let $\calM_1, \dots, \calM_k$ be an adaptive sequence of \emph{uniform} PPT mechanisms satisfying uniform per-round $G_\mu$-$\mathrm{IND}\text{-}\mathrm{CDP}$ against \emph{uniform} PPT distinguishers (without advice). Does $\calM_1 \circ \cdots \circ \calM_k$ necessarily satisfy exact computational $G_{\sqrt{k}\mu}$-$\mathrm{IND}\text{-}\mathrm{CDP}$ against uniform PPT distinguishers, or does there exist a cryptographic separation between uniform and non-uniform $\mathrm{IND}\text{-}\mathrm{CDP}$ under polynomial-round tensor composition?
+\end{openproblem}
+
+% ============================================================================
+\clearpage
+\appendix
+\section{Analytic Foundations and Log-Inverse Modulus Proofs}\label{app:foundations}
+% ============================================================================
+
+For any observer class $\calO$ of randomized channels $O : \calY \rightsquigarrow \calZ_O$, write the observer-restricted trade-off curve as
+\[
+  T_{\calO}(P, Q)(\alpha) \;:=\; \inf_{O \in \calO} T\big(O(P),\, O(Q)\big)(\alpha).
+\]
+
+\begin{proposition}[Analytic Regularity of $T_{\calO}$ and Binary-Observer Equivalence]\label{prop:app-reg}
+Let $P, Q \in \Delta(\calY)$ and let $\calO$ be a class of observers.
+\begin{enumerate}
+  \item \emph{(Binary-Observer Equivalence \& Exact $(\eps, \delta)$-IND-CDP Recovery):}
+  Suppose $\calO$ consists of binary distinguishers $D : \calY \rightsquigarrow \{0, 1\}$ closed under complementation ($D \mapsto 1 - D$). For any trade-off function $f$ and $\nu \ge 0$, writing $\alpha_D := \P[D(P) = 1]$ and $\beta_D := 1 - \P[D(Q) = 1]$,
+  \[
+    T_{\calO}(P, Q) \;\ge\; (f - \nu)_+
+    \quad\Longleftrightarrow\quad
+    \forall D \in \calO,\;\; \beta_D \;\ge\; f(\alpha_D) - \nu.
+  \]
+  In particular, for symmetric $\frakI$ and any $\eps(\kappa) \ge 0$, computational $f_{\eps, \delta}$-$\mathrm{IND}\text{-}\mathrm{CDP}$ (\Cref{def:comp-fdp}) is \emph{identical} to Mironov et al.'s~\cite{mironov2009computational} $(\eps, \delta)$-$\mathrm{IND}\text{-}\mathrm{CDP}$ with zero $e^\eps$ amplification of the negligible slack $\nu(\kappa)$.
+
+  \item \emph{(Convexity and $\alpha_0^{-1}$-Lipschitzness on $[\alpha_0, 1]$):}
+  If $\calO$ is closed under Bernoulli mixtures ($O_\lambda(y) := (B, O_B(y))$ with independent $B \sim \Bern(\lambda)$), then $T_{\calO}(P, Q)$ is convex, non-increasing, bounded in $[0, 1 - \alpha]$, and $\alpha_0^{-1}$-Lipschitz on $[\alpha_0, 1]$ for every $\alpha_0 \in (0, 1]$.
+
+  \item \emph{($\alpha = 0$ Endpoint Jump Counterexample):}
+  For infinite Bernoulli-mixture-closed $\calO$, $T_{\calO}(P, Q)$ need not be continuous at $\alpha = 0$: there exist $(P, Q, \calO)$ with $T_{\calO}(P, Q)(0) = 1$ yet $T_{\calO}(P, Q)(\alpha) = 0$ for all $\alpha \in (0, 1]$. Its right-continuous closure $\overline{T}_{\calO}(0) := \lim_{t \downarrow 0} T_{\calO}(t)$ is a genuine trade-off function obeying $T_{\calO} \ge f \iff \overline{T}_{\calO} \ge f$ for every continuous $f$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\proofstep{Part (1): Binary-observer equivalence and $(\eps, \delta)$-IND-CDP recovery.}
+Set $g := (f - \nu)_+$, which is convex, continuous, and non-increasing with $g(0) \le 1$ and $g(1) = 0$. For $D \in \calO$, abbreviate $p := \alpha_D$ and $q := 1 - \beta_D$. We check the four regimes of $(p, q)$:
+\begin{itemize}
+  \item If $0 < p < 1$ and $p \le q$, then $T(\Bern(p), \Bern(q))$ is the two-segment polygonal line $(0, 1) \to (p, 1 - q) \to (1, 0)$, which lies above the convex curve $g$ if and only if $1 - q \ge g(p)$.
+  \item If $p = 0$, then $T(\Bern(0), \Bern(q))(\alpha) = (1 - q)(1 - \alpha)$, which lies above $g$ if and only if $1 - q \ge g(0)$.
+  \item If $p = 1 \le q$, then $q = 1$ and $T \equiv 1 - \alpha \ge g$ automatically.
+  \item If $p > q$, passing to the complement $D' = 1 - D \in \calO$ reduces to the previous cases, while $\beta_D = 1 - q > 1 - p \ge g(p)$ holds automatically.
+\end{itemize}
+Since $\beta_D \ge 0$, we have $\beta_D \ge g(\alpha_D) \iff \beta_D \ge f(\alpha_D) - \nu$.
+
+Now specialize to $f_{\eps,\delta}$ on symmetric $\frakI$. In the forward direction,
+\[
+  1 - q_\kappa \;\ge\; f_{\eps,\delta}(p_\kappa) - \nu \;\ge\; 1 - \delta - e^\eps p_\kappa - \nu
+  \quad\Longrightarrow\quad
+  q_\kappa \;\le\; e^\eps p_\kappa + \delta + \nu.
+\]
+Conversely, $(\eps, \delta)$-$\mathrm{IND}\text{-}\mathrm{CDP}$ applied to $D_\kappa$ and to $1 - D_\kappa$ yields two inequalities:
+\begin{align*}
+  1 - q_\kappa &\;\ge\; 1 - \delta - e^\eps p_\kappa - \nu_1, \\
+  1 - p_\kappa &\;\le\; e^\eps(1 - q_\kappa) + \delta + \nu_2.
+\end{align*}
+Rearranging the second inequality gives
+\[
+  1 - q_\kappa \;\ge\; e^{-\eps}(1 - \delta - p_\kappa) - e^{-\eps}\nu_2
+  \;\ge\; e^{-\eps}(1 - \delta - p_\kappa) - \nu_2.
+\]
+Setting $\nu := \max(\nu_1, \nu_2)$ yields \eqref{eq:comp-fdp} with no $e^\eps$ slack factor.
+
+\proofstep{Part (2): Convexity and Lipschitz regularity.}
+Given $\eta$-optimal pairs $(O_i, \phi_i)$ at $\alpha_i$ ($i = 1, 2$), form the mixture observer $O_\lambda = (B, O_B)$ paired with the test
+\[
+  \phi(b, z) \;:=\; \phi_1(z)\Ind[b = 1] + \phi_2(z)\Ind[b = 0].
+\]
+Letting $\eta \downarrow 0$ yields convexity of $T_{\calO}(P, Q)$ on $[0, 1]$. For any convex non-increasing function $g : [0, 1] \to [0, 1]$ and any $\alpha_0 \le x < y \le 1$, secant monotonicity gives
+\[
+  0 \;\ge\; \frac{g(y) - g(x)}{y - x} \;\ge\; \frac{g(\alpha_0) - g(0)}{\alpha_0} \;\ge\; -\frac{1}{\alpha_0},
+\]
+establishing $\alpha_0^{-1}$-Lipschitzness on $[\alpha_0, 1]$.
+
+\proofstep{Part (3): Endpoint jump at $\alpha = 0$.}
+Consider an oracle over query set $\calQ = \N$ that returns $\Bern(1/n)$ under $P$ and $\Bern(1)$ under $Q$ upon query $n \in \N$. Let $\calO_1$ be the class of all randomized $1$-query observers outputting $(r, n, \text{answer})$.
+
+For every $O \in \calO_1$, the Radon--Nikodym derivative satisfies
+\[
+  \frac{dO(Q)}{dO(P)}(r, n, 1) \;=\; n \;<\; \infty,
+\]
+so $O(Q) \ll O(P)$ and therefore $T_{\calO_1}(P, Q)(0) = 1$. Yet querying $n = \lceil 1/\alpha \rceil + 1$ deterministically gives Type~I error $1/n < \alpha$ and Type~II error $0$, so $T_{\calO_1}(P, Q)(\alpha) = 0$ for all $\alpha \in (0, 1]$. Passing to the right-hand limit at $0$ preserves convexity, monotonicity, and equivalence with $T_{\calO} \ge f$ for every continuous $f$.
+\end{proof}
+
+\begin{remark}[Per-Family Negligible Slack vs.\ Fixed-$\kappa$ Pointwise Infimum]\label{rem:app-fixed}
+\Cref{def:comp-fdp} quantifies \emph{per family} $D = \{D_\kappa\} \in \calO_{\mathrm{poly}}$, allowing $\nu_D(\kappa) = \negl(\kappa)$ to depend on $D$. By diagonalization, \Cref{def:comp-fdp} automatically implies a single negligible bound $\nu_D(\kappa)$ uniform across all $(w, w') \in \frakI_\kappa$: whenever
+\[
+  \sup_{(w,w') \in \frakI_\kappa}\big(f_\kappa(\alpha_D) - \beta_D\big)_+ \;>\; \kappa^{-c},
+\]
+one chooses a near-worst-case pair $(w^*_\kappa, w'^*_\kappa) \in \frakI_\kappa$ to form a violating sequence.
+
+By contrast, taking a pointwise infimum $\inf_{D \in \calO_{\mathrm{poly}}}$ at a \emph{fixed} $\kappa$ admits circuits of arbitrarily high polynomial degree $\kappa^c$ ($c$ chosen after $\kappa$) that hardcode lookup tables over $\calY_\kappa$, collapsing the fixed-$\kappa$ infimum to the unbounded curve $T(\calM_\kappa(w_\kappa), \calM_\kappa(w'_\kappa))$. Thus \Cref{prop:app-reg}(2)--(3) governs fixed circuit-size classes $\calO_{\le S(\kappa)}$ (or $\calO_{\mathrm{wb}}$), while all asymptotic $\calO_{\mathrm{poly}}$ theorems use \eqref{eq:comp-fdp}.
+\end{remark}
+
+\begin{proposition}[Universality of Polynomial Log-Inverse Modulus]\label{prop:app-mod}
+Let $k(\kappa) = \poly(\kappa)$.
+\begin{enumerate}
+  \item Every family $\{f_{\eps_j, \delta_j}\}_{j=1}^{k(\kappa)}$ with $\max_j \eps_j(\kappa) \le \poly(\kappa)$ satisfies \Cref{def:poly-mod} via
+  \[
+    R(\kappa) \;:=\; \max_j \eps_j(\kappa) + \ln q(\kappa).
+  \]
+  \item Every family $\{G_{\mu_j}\}_{j=1}^{k(\kappa)}$ with $\max_j \mu_j(\kappa) \le \poly(\kappa)$ satisfies \Cref{def:poly-mod} via
+  \[
+    R(\kappa) \;:=\; \left(\max_j \mu_j(\kappa) + \sqrt{2\ln\max(2, q(\kappa))}\right)^2 + \ln 6.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) was proved in \Cref{sec:setup}. For Part~(2), assume $q \ge 2$ without loss of generality. Using $-\Phi^{-1}(1 - \eta) = \Phi^{-1}(\eta)$, the modulus of $G_\mu$ at the origin is
+\[
+  \omega_{G_\mu}(\eta) \;=\; 1 - G_\mu(\eta) \;=\; \Phi\big(\mu + \Phi^{-1}(\eta)\big).
+\]
+
+By Gordon's Mills-ratio lower bound~\cite{gordon1941mills}, every $z > 0$ satisfies
+\[
+  \Phi(-z) \;\ge\; \frac{1}{\sqrt{2\pi}}\,\frac{z}{z^2 + 1}\,e^{-z^2/2}.
+\]
+On $[1, \infty)$, the helper function $h(z) := \frac{z}{z^2 + 1} e^{z^2/2}$ has strictly positive log-derivative:
+\[
+  \frac{d}{dz}\ln h(z) \;=\; \frac{z^4 + 1}{z(z^2 + 1)} \;>\; 0.
+\]
+Hence $h$ attains its minimum on $[1, \infty)$ at $z = 1$, where $\frac{1}{\sqrt{2\pi}}\cdot\frac{1}{2}e^{1/2} \approx 0.3289 > \frac{1}{6}$. It follows that
+\[
+  \Phi(-z) \;\ge\; \frac{1}{6}\,e^{-z^2} \qquad \forall z \ge 1.
+\]
+
+Now set $z := \mu + \sqrt{2\ln q} > 1$ and $R := z^2 + \ln 6$. Then $e^{-R} = \frac{1}{6}e^{-z^2} \le \Phi(-z)$, which implies $\Phi^{-1}(e^{-R}) \le -z$. Substituting this into $\omega_{G_\mu}(e^{-R})$ yields
+\[
+  \omega_{G_\mu}(e^{-R}) \;\le\; \Phi\big(-\sqrt{2\ln q}\big) \;\le\; \frac{1}{2}\,e^{-\ln q} \;<\; \frac{1}{q},
+\]
+completing the proof.
+\end{proof}
+
+% ============================================================================
+\section{Tightened Constants, Uniform Coin Extraction, and Edge-Case Audit}\label{app:tight}
+% ============================================================================
+
+\subsection{Tightened Constants in Horizontal-Shift Threshold Extraction}
+
+In \Cref{lem:hoeffding}, splitting the budget symmetrically as $(\eta, \delta_1, \delta_2) = (\gamma/4, \gamma/4, \gamma/4)$ yielded a clean violation floor of $\gamma/4$. The general asymmetric budget below strictly tightens the extracted violation toward the full layer-cake gap $\gamma$.
+
+\begin{lemma}[Tightened Horizontal-Shift Extraction]\label{lem:app-tight}
+Under the hypotheses of \Cref{lem:hoeffding} with $\E_Q[E] - \E_{\widetilde{Q}^*}[E] > \gamma > 0$, fix any $\theta \in (0, 1)$ and any split $\eta, \delta_1, \delta_2 > 0$ with $\eta + \delta_1 + \delta_2 = \theta\gamma$. Choose $R > 0$ such that $\omega_f(e^{-R}) \le \delta_1$ and set
+\[
+  M \;:=\; \max\!\left(\left\lceil \frac{1}{4\delta_2^2} \right\rceil,\; \left\lceil \frac{R}{2\eta^2} \right\rceil\right).
+\]
+Then there exist fixed coins $\rho_{1:M}$ and $\tau^* \in \{1, \dots, M + 1\}$ such that the deterministic circuit
+\[
+  C^*(y) \;:=\; \Ind\!\left[\sum_{m=1}^M B(y; \rho_m) \ge \tau^*\right]
+\]
+has size $O(M \cdot S')$ and violates $f$-privacy of $(P, Q)$ by strictly more than $(1 - \theta)\gamma$:
+\[
+  1 - \P_Q[C^* = 1] \;<\; f\big(\P_P[C^* = 1]\big) - (1 - \theta)\gamma.
+\]
+In particular, choosing $(\eta, \delta_1, \delta_2) = (\gamma/4,\, \gamma/8,\, \gamma/8)$ ($\theta = 1/2$) doubles the extracted violation to strictly more than $\gamma/2$ while keeping the \emph{exact same} leading sample complexity $M = \max(\lceil 16/\gamma^2 \rceil, \lceil 8R/\gamma^2 \rceil)$ in $R$.
+\end{lemma}
+
+\begin{proof}
+Since $\eta < \theta\gamma < \gamma < \E_Q[E] \le E_{\max} \le 1$, the proof of \Cref{lem:hoeffding} goes through verbatim with three budget bounds:
+\begin{enumerate}
+  \item \emph{Horizontal shift and modulus slack:} The Hoeffding tail satisfies $e^{-2M\eta^2} \le e^{-R}$, giving a total $P$-integral loss of at most $\eta + E_{\max}\delta_1 \le \eta + \delta_1$.
+  \item \emph{Variance slack:} The $Q$-integral error is bounded by $\frac{1}{2\sqrt{M}} \le \delta_2$.
+  \item \emph{Remaining gap:} Subtracting yields a total remaining integral strictly exceeding
+  \[
+    \gamma - (\eta + \delta_1 + \delta_2) \;=\; (1 - \theta)\gamma.
+  \]
+\end{enumerate}
+Dividing by $E_{\max} \in (0, 1]$ and rounding $M t^*$ to $\tau^* = \lfloor M t^* \rfloor + 1$ yields the claimed circuit $C^*$.
+\end{proof}
+
+\subsection{Eliminating Non-Uniformity from Coins and Thresholds}
+
+\begin{proposition}[Uniform Random Coin and Threshold Sampling Without Knowing $E_{\max}$]\label{prop:app-uniform-mc}
+Under the hypotheses and parameters of \Cref{lem:hoeffding}, draw $\rho_1, \dots, \rho_M$ i.i.d.\ and $t \sim \Unif([0, 1])$ independently (without knowledge of $E_{\max}$), and set
+\[
+  Z(\rho_{1:M}, t) \;:=\; f\big(\P_P[\widehat{E}_M > t]\big) - \P_Q\big[\widehat{E}_M \le t\big].
+\]
+Then
+\[
+  \P_{\rho_{1:M},\, t \sim \Unif([0,1])}\Big[t \le E_{\max} \;\wedge\; Z(\rho_{1:M}, t) > \frac{\gamma}{8}\Big] \;>\; \frac{\gamma}{8}.
+\]
+\end{proposition}
+
+\begin{proof}
+By Step~3 of \Cref{lem:hoeffding}, the integrated violation satisfies
+\[
+  I \;:=\; \E_{\mathrm{MC}}\!\left[\int_0^{E_{\max}} Z(\rho_{1:M}, t)\,dt\right] \;>\; \frac{\gamma}{4}.
+\]
+Writing $I = \E_{\rho_{1:M},\, t \sim \Unif([0,1])}[Z \cdot \Ind[t \le E_{\max}]]$ and using $Z \le 1$ pointwise, we split on the event $\{Z > \gamma/8\}$:
+\begin{align*}
+  \frac{\gamma}{4} \;<\; I
+  &\;\le\; \P\Big[t \le E_{\max},\; Z > \frac{\gamma}{8}\Big] \cdot 1
+       \;+\; \P\Big[t \le E_{\max},\; Z \le \frac{\gamma}{8}\Big] \cdot \frac{\gamma}{8} \\
+  &\;\le\; \P\Big[t \le E_{\max},\; Z > \frac{\gamma}{8}\Big] + E_{\max}\,\frac{\gamma}{8}.
+\end{align*}
+Since $E_{\max} \le 1$, rearranging gives $\P[t \le E_{\max},\; Z > \gamma/8] > \gamma/4 - E_{\max}\gamma/8 \ge \gamma/8$.
+\end{proof}
+
+\subsection{Cryptographic-Reduction Edge Cases}
+
+We record four subtle edge cases verified in the proofs of \Cref{lem:bathtub}, \Cref{lem:pullback}, and \Cref{thm:main}:
+\begin{enumerate}
+  \item \emph{Zero-mass first symbol $P(y_{(1)}) = 0$ when $f(0) < 1$:} Unlike indices $r \ge 2$---where $P(y_{(r)}) = 0$ forces $s_r = s_{r-1}$ and hence $\widetilde{Q}^*(y_{(r)}) = 0$---a zero-mass first symbol receives $\widetilde{Q}^*(y_{(1)}) = 1 - f(0) > 0$ with likelihood ratio $\ell_1 = +\infty$. For instance, if $P = (0, 1)$ and $f(\alpha) = 0.8(1 - \alpha)$, then \eqref{eq:bathtub} yields $\widetilde{Q}^* = (0.2, 0.8)$, achieving exact $T(P, \widetilde{Q}^*) = f$ and exact layer-cake equality even for $k(t) = 1$.
+
+  \item \emph{Tied $E$-values:} Breaking ties arbitrarily in \Cref{def:bathtub} preserves both $T(P, \widetilde{Q}^*) \ge f$ (because negative secant slopes of convex $f$ are non-increasing regardless of how tied atoms are ordered) and the layer-cake identity \eqref{eq:layer-cake} (because for every $t \in [0, E_{\max})$, tied symbols satisfy $E(y) > t$ simultaneously and therefore lie on the same side of the prefix boundary $k(t)$).
+
+  \item \emph{Unreachable prefixes in Hypothesis~(3):} In \Cref{thm:main}, the extracted worst-case prefix $y^*_{<t^*}$ lies in the support of the idealized hybrid $H_{t^*-1}$. Its earlier rounds use $\widetilde{Q}^*_r$, which may place mass $1 - f_r(0)$ on atoms outside $\supp(P_r)$. Quantifying \eqref{eq:uniform-round} uniformly over all $y_{<j} \in \calY_{<j,\kappa}$ (including histories unreachable under real transcripts) ensures the contradiction in Step~3 is airtight.
+
+  \item \emph{Sequential vs.\ concurrent/interleaved oracles:} \Cref{thm:main} assumes sequential adaptive composition with independent per-round randomness. Extending to concurrently interleaved stateful oracles (a computational analogue of Vadhan and Zhang~\cite{vadhan2023concurrent}) requires separate handling of interleaved oracle state.
+\end{enumerate}
+
+% ============================================================================
+\section{General \texorpdfstring{$\pi$}{pi}-Scheduled Composition and Coupled \texorpdfstring{$p$}{p}-Masking}\label{app:scheduled}
+% ============================================================================
+
+The exact same proof lifts effortlessly from full composition ($\pi = \delta_{[k]}$) to arbitrary hidden random schedules $\pi$ on $2^{[T]}$---capturing both Poisson($p$) subsampling and Feldman--Shenfeld random allocation~\cite{feldman2025allocation}---as well as single-round coupled $p$-masking amplification.
+
+\subsection{\texorpdfstring{$\pi$}{pi}-Scheduled Adaptive Computational Composition}
+
+For any schedule distribution $\pi$ on $2^{[T]}$ and trade-off functions $f_1, \dots, f_T$, define the \emph{$\pi$-scheduled canonical product}
+\begin{equation}\label{eq:app-pi}
+  \bigotimes_{t=1}^T {}^{\pi} f_t
+  \;:=\; T\!\left(\prod_{t=1}^T P_{f_t},\;\; \sum_{S \subseteq [T]} \pi(S)\left(\prod_{t \in S} Q_{f_t} \times \prod_{t \notin S} P_{f_t}\right)\right).
+\end{equation}
+
+Suppose $S \sim \pi_\kappa$ is drawn independently of all mechanism coins and \emph{hidden} from the transcript and distinguisher. On an oriented edge $(w_\kappa, w'_\kappa) \in \frakI_{\to,\kappa}$, given $S$, each active round $t \in S$ executes $\calM_t(w'_\kappa, y_{<t})$ and each inactive round $t \notin S$ executes the strictly $S$-independent null kernel $P_t(\cdot \mid y_{<t}) := \calM_t(w_\kappa, y_{<t})$. This yields the mixture transcript versus the null transcript:
+\[
+  Q_\kappa \;:=\; \sum_{S \subseteq [T]} \pi_\kappa(S)\, Q_\kappa^{(S)}
+  \qquad\text{vs.}\qquad
+  P_\kappa \;:=\; \calM_{1:T}(w_\kappa).
+\]
+
+\begin{theorem}[$\pi$-Scheduled Computational Composition and Corollaries]\label{thm:app-pi}
+Under Hypotheses~(1)--(4) of \Cref{thm:main} (for $T = T(\kappa) = \poly(\kappa)$ rounds on $\frakI_{\to}$) together with hidden schedule $\pi = \{\pi_\kappa\}$ and $S$-independent null kernels off $S$, write $g_\kappa := \bigotimes_{t=1}^{T(\kappa)} {}^{\pi_\kappa} f_t$. Then for every $D \in \calO_{\mathrm{poly}}$ and every sequence in $\frakI_{\to}$, there exists $\nu(\kappa) = \negl(\kappa)$ such that
+\[
+  T\big(D_\kappa(P_\kappa),\, D_\kappa(Q_\kappa)\big) \;\ge\; \big(g_\kappa - \nu(\kappa)\big)_+.
+\]
+
+On the symmetrized relation $\frakI_{\mathrm{sym}} := \frakI_{\to} \cup \frakI_{\to}^{-1}$, inverting gives
+\[
+  T\big(D_\kappa(Q_\kappa),\, D_\kappa(P_\kappa)\big) \;\ge\; \Big(C(g_\kappa) - \omega_{g_\kappa^{-1}}\big(\min(\nu(\kappa), 1)\big)\Big)_+,
+\]
+where $C(g) := (\min(g, g^{-1}))^{**}$. The reverse-direction slack is negligible whenever $\omega_{g_\kappa^{-1}}(\nu(\kappa)) = \negl(\kappa)$---in particular, whenever $\pi_\kappa(\emptyset) \ge 1/\poly(\kappa)$ (making $g_\kappa^{-1}$ $\pi_\kappa(\emptyset)^{-1}$-Lipschitz), or whenever $g_\kappa \ge f_{O(\log\kappa), 0}$ or $g_\kappa \ge G_{O(\sqrt{\log\kappa})}$.
+
+In particular, for identical per-round $f$ satisfying \Cref{def:poly-mod}:
+\begin{itemize}
+  \item \emph{(Adaptive Poisson($p$) Subsampling):} Taking $\pi_\kappa = \Bern(p)^{\otimes T}$ yields exact oriented computational $f_p^{\otimes T}$-$\mathrm{IND}\text{-}\mathrm{CDP}$, where $f_p(\alpha) := p f(\alpha) + (1 - p)(1 - \alpha)$.
+  \item \emph{(Adaptive $k$-of-$T$ Random Allocation):} Taking $\pi_\kappa = \Unif(\binom{[T]}{k})$ yields exact oriented computational $f_{\mathrm{alloc}, T, k}$-$\mathrm{IND}\text{-}\mathrm{CDP}$, where
+  \[
+    f_{\mathrm{alloc}, T, k} \;:=\; \bigotimes_{t=1}^T {}^{\Unif\left(\binom{[T]}{k}\right)} f,
+  \]
+  lifting Feldman and Shenfeld~\cite{feldman2025allocation} to non-uniform PPT observers across $T = \poly(\kappa)$ adaptive rounds (with reverse symmetrization using the $g_\kappa \ge f_{O(\log\kappa), 0}$ or $G_{O(\sqrt{\log\kappa})}$ branch since $\pi_\kappa(\emptyset) = 0$ for $k \ge 1$).
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+\proofstep{Schedule-indexed scores and bathtub kernels.}
+For each active schedule $S \in \supp(\pi_\kappa)$ and active round $t \in S$, define the real-suffix score
+\[
+  E_{S, t, y_{<t}}(y_t)
+  \;:=\; \P_\rho\Big[D_\kappa\big(y_{<t},\; y_t,\; \calM_{>t}^{(S)}(w_\kappa, w'_\kappa, y_{\le t}; \rho)\big) = 1\Big],
+\]
+which produces $S$-dependent bathtub kernels $\widetilde{Q}^*_t(\cdot \mid y_{<t}, S)$.
+
+\proofstep{Schedule-independent backward pullback.}
+The key observation is that the backward pullback of \Cref{lem:pullback} constructs $\phi_0 : [0, 1]^T \to \{0, 1\}$ using \emph{only} the $S$-independent null kernels $P_1, \dots, P_T$, so $\phi_0$ does not depend on $S$. Consequently, the two pullback relations
+\begin{align*}
+  \E_{\prod_{t=1}^T P_{f_t}}[\phi_0] &\;=\; \E_{P_{1:T}}[\phi_T], \\
+  \E_{\widetilde{Q}^{(S)}}[\phi_T] &\;\le\; \E_{Q_f^{(S)}}[\phi_0]
+\end{align*}
+hold simultaneously for every $S \subseteq [T]$. Averaging over $S \sim \pi_\kappa$ yields $1 - \E_{\widetilde{Q}_\kappa}[\phi_T] \ge g_\kappa(\alpha_{D_\kappa})$.
+
+\proofstep{Flat left-to-right hybrid and reverse orientation.}
+Telescoping the flat left-to-right hybrid $H_{S, 0}, \dots, H_{S, |S|}$ over at most $T(\kappa)$ active rounds with $\gamma(\kappa) = \frac{1}{2 T(\kappa) p(\kappa)}$ extracts a violating triple $(S^*, t^*, y^*_{<t^*})$ and a flat circuit $C^*_\kappa$, exactly as in \Cref{thm:main}.
+
+For the reverse orientation on $\frakI_{\mathrm{sym}}$, applying the forward bound to $1 - D_\kappa$ yields
+\[
+  g_\kappa(\tilde{\beta}_\kappa) \;\le\; \min\big(1,\; \tilde{\alpha}_\kappa + \min(\nu, 1)\big).
+\]
+Inverting this inequality gives
+\[
+  \tilde{\beta}_\kappa
+  \;\ge\; g_\kappa^{-1}(\tilde{\alpha}_\kappa) - \omega_{g_\kappa^{-1}}\big(\min(\nu, 1)\big)
+  \;\ge\; C(g_\kappa)(\tilde{\alpha}_\kappa) - \omega_{g_\kappa^{-1}}\big(\min(\nu, 1)\big). \qedhere
+\]
+\end{proof}
+
+\subsection{Single-Round Coupled \texorpdfstring{$p$}{p}-Masking Amplification}
+
+Building on Balle, Barthe, and Gaboardi~\cite{balle2018subsampling} and Dong, Roth, and Su~\cite{dong2022gaussian}, say that a randomized channel $\Mask_p : \calW \rightsquigarrow \widetilde{\calW}$ is a \emph{coupled $p$-masking operator} if for each $(w, w')$ there exists a coupling $(\widetilde{W}, \widetilde{W}', E)$ satisfying
+\[
+  \P[E] = q \le p,
+  \qquad
+  \widetilde{W} = \widetilde{W}' \text{ on } E^c,
+  \qquad
+  (\widetilde{W}, \widetilde{W}') \in \widetilde{\frakI} \text{ on } E.
+\]
+This framework yields three sharp regimes:
+\begin{itemize}
+  \item \emph{Oriented dominating $p$-masking ($E \perp \widetilde{W}$ on directed $(w, w') \in \frakI_{\to}$):} If $\calM$ is $f$-$\mathrm{IND}\text{-}\mathrm{CDP}$, then $\calM \circ \Mask_p$ is $f_p$-$\mathrm{IND}\text{-}\mathrm{CDP}$ on $\frakI_{\to}$ with slack at most $p\,\nu(\kappa)$. Whenever $1 - p \ge 1/\poly(\kappa)$, it is also $f_p^{-1}$-$\mathrm{IND}\text{-}\mathrm{CDP}$ (hence $C(f_p)$ on $\frakI_{\mathrm{sym}}$) with reverse slack at most $\frac{p}{1 - p}\nu(\kappa)$.
+
+  \item \emph{Adjacent-base replacement $p$-masking:} Suppose the channel decomposes as
+  \[
+    \Mask_p(w) \;=\; (1-q)W_0 + q W_1,
+    \qquad
+    \Mask_p(w') \;=\; (1-q)W_0 + q W'_1,
+  \]
+  where $(W_0, W_1)$, $(W_0, W'_1)$, $(W_1, W'_1)$, and $(W'_1, W_1)$ are coupled in $\widetilde{\frakI}$. For symmetric $f$, slope duality (via Legendre--Fenchel conjugation) proves exact $C(f_p)$-$\mathrm{IND}\text{-}\mathrm{CDP}$ in \emph{both} directions for \emph{all} $p \in [0, 1]$, with slack at most $p\,\nu(\kappa)$ and \emph{zero} $1/(1-p)$ blowup; the argument evaluates $(\beta + p\nu) + \lambda\alpha$ separately for $\lambda \ge 1$ and $0 < \lambda < 1$ using the identity
+  \[
+    \inf_t \big(t + \lambda f_q(t)\big) \;=\; \inf_s \big(f_q^{-1}(s) + \lambda s\big).
+  \]
+
+  \item \emph{Necessity of unobservable hiding:} Suppose instead that the hiding event $E^c$ is observable, i.e., $P = (1-p)R + p P_1$ and $Q = (1-p)R + p Q_1$ with $R \perp (P_1, Q_1)$, and $(P_1, Q_1)$ realizes $f_{\eps, 0}$ ($\eps > 0$). Then $T(P, Q)(\alpha) = 1 - e^\eps\alpha$ on $[0, \frac{p}{1 + e^\eps}]$, retaining the unamplified initial slope $-e^\eps$.
+\end{itemize}
+
+% ============================================================================
+\section{Summary of Independent Numerical Verification}\label{app:verif}
+% ============================================================================
+
+The deterministic Python suite \texttt{verify\_paper2.py} (using \texttt{NumPy} and \texttt{SciPy}/HiGHS) independently validates every construction across four test suites, with all assertions passing end-to-end:
+\begin{enumerate}
+  \item \emph{500-Instance Bathtub \& Independent HiGHS LP Optimality:} Across $|\calY| \in \{10, 50, 200\}$, balanced over $f_{\eps, \delta}$ ($\eps \in [0.1, 3.0]$, $\delta \in [0, 0.25]$) and $G_\mu$ ($\mu \in [0.2, 3.0]$)---including deliberate stress tests with $P(\arg\max E) = 0$ and heavily tied $E$---all $500$ instances obey $T(P, \widetilde{Q}^*) \ge f$ to within $2.89 \times 10^{-15}$, satisfy the layer-cake identity \eqref{eq:layer-cake} to within $1.11 \times 10^{-15}$, and match the independent HiGHS LP optimum to within $3.98 \times 10^{-11}$.
+
+  \item \emph{Horizontal-Shift Monte Carlo Threshold Extraction:} We run $200$ trials for each sample size $M \in \{100, 500, 2000\}$ on both $G_{1.0}$ ($\Delta = 0.0575$) and $f_{1.0, 0.05}$ ($\Delta = 0.0604$). In $100\%$ of trials, the extracted flat integer-threshold circuit beats the theoretical floor $\Delta/4$ by over $7\times$, and the mean uniform-threshold integral converges to the exact limit $\Delta/E_{\max}$.
+
+  \item \emph{Exact $G_{\sqrt{k}\mu}$ vs.\ Linear Composition ($\mu = 0.2$, $\delta = 10^{-5}$):} At $k = 64$, \Cref{cor:gdp} certifies Type~II error $\ge 0.5179$ at $\alpha = 0.05$, where linear composition collapses to $0$. At $k = 256$, exact tensor composition achieves $\eps(10^{-5}) = 18.1350$ versus $185.7336$ linearly---a $10.24\times$ reduction.
+
+  \item \emph{Coupled $p$-Masking vs.\ Observable Hiding:} At $e^\eps = 2.00$ and $p = 0.10$, unobservable dominating masking shrinks the forward initial slope from $-2.0000$ to $-1.1000$, whereas observable hiding retains $-2.0000$.
+\end{enumerate}
+
+% ============================================================================
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{4pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{balle2018subsampling}
+B.~Balle, G.~Barthe, and M.~Gaboardi.
+\emph{Privacy Amplification by Subsampling: Tight Analyses via Couplings and Divergences}.
+NeurIPS 2018, Vol.~31, pp.~6280--6290, 2018.
+
+\bibitem{bcv2016cdp}
+M.~Bun, Y.-H.~Chen, and S.~Vadhan.
+\emph{Separating Computational and Statistical Differential Privacy in the Client-Server Model}.
+TCC 2016-B, LNCS 9985, pp.~607--634, Springer, 2016.
+
+\bibitem{dong2022gaussian}
+J.~Dong, A.~Roth, and W.~J.~Su.
+\emph{Gaussian Differential Privacy}.
+J.\ R.\ Stat.\ Soc.\ Ser.\ B, 84(1):3--37, 2022.
+
+\bibitem{edmonds1970submodular}
+J.~Edmonds.
+\emph{Submodular Functions, Matroids, and Certain Polyhedra}.
+In Combinatorial Structures and Their Applications, pp.~69--87, Gordon and Breach, 1970.
+
+\bibitem{feldman2025allocation}
+V.~Feldman and M.~Shenfeld.
+\emph{Privacy Amplification by Random Allocation}.
+arXiv preprint arXiv:2502.08202, 2025.
+
+\bibitem{ghazi2023separating}
+B.~Ghazi, R.~Ilango, P.~Kamath, R.~Kumar, and P.~Manurangsi.
+\emph{Towards Separating Computational and Statistical Differential Privacy}.
+FOCS 2023 (arXiv:2301.00104), 2023.
+
+\bibitem{gordon1941mills}
+R.~D.~Gordon.
+\emph{Values of Mills' Ratio of Area to Bounding Ordinate and of the Normal Probability Integral for Large Values of the Argument}.
+Ann.\ Math.\ Statist., 12(3):364--366, 1941.
+
+\bibitem{groce2011limits}
+A.~Groce, J.~Katz, and A.~Yerukhimovich.
+\emph{Limits of Computational Differential Privacy in the Client/Server Setting}.
+TCC 2011, LNCS 6597, pp.~417--431, Springer, 2011.
+
+\bibitem{hoeffding1963probability}
+W.~Hoeffding.
+\emph{Probability Inequalities for Sums of Bounded Random Variables}.
+J.\ Amer.\ Statist.\ Assoc., 58(301):13--30, 1963.
+
+\bibitem{meisingseth2025cdp}
+F.~Meisingseth and C.~Rechberger.
+\emph{Relating Definitions of Computational Differential Privacy in Wider Parameter Regimes}.
+IACR Cryptology ePrint Archive, Paper 2025/817, 2025.
+
+\bibitem{mironov2009computational}
+I.~Mironov, O.~Pandey, O.~Reingold, and S.~Vadhan.
+\emph{Computational Differential Privacy}.
+CRYPTO 2009, LNCS 5677, pp.~126--142, Springer, 2009.
+
+\bibitem{vadhan2023concurrent}
+S.~Vadhan and W.~Zhang.
+\emph{Concurrent Composition Theorems for Differential Privacy}.
+STOC 2023, pp.~507--519, ACM, 2023.
+
+\end{thebibliography}
+
+\end{document}

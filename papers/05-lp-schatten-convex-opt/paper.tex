@@ -1,0 +1,1758 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\definecolor{navy}{RGB}{0,48,107}
+\definecolor{slate}{RGB}{65,80,98}
+\definecolor{boxbg}{RGB}{248,250,252}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdfauthor={},
+  pdftitle={Matching Minimax Rates for Differentially Private Convex Optimization in lp and Rectangular Schatten-p Spaces}
+]{hyperref}
+
+% Theorem environments
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Clean boxed algorithm environment
+\newcounter{algcounter}
+\newenvironment{algbox}[2][htbp]{%
+  \refstepcounter{algcounter}%
+  \begin{figure}[#1]
+  \centering
+  \begin{minipage}{\linewidth}
+  \hrule height 1.1pt
+  \vspace{4pt}
+  \noindent\textbf{Algorithm~\thealgcounter:} #2
+  \vspace{4pt}
+  \hrule height 0.5pt
+  \vspace{6pt}
+  \small
+}{%
+  \vspace{6pt}
+  \hrule height 1.1pt
+  \end{minipage}
+  \end{figure}
+}
+
+% Standard math macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\ip}[2]{\langle #1,\, #2 \rangle}
+\newcommand{\norm}[2][]{\|#2\|_{#1}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wh}[1]{\widehat{#1}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+\newcommand{\Proj}{\Pi}
+
+\title{\bfseries Matching Minimax Rates for Differentially Private Convex Optimization in $\ell_p$ and Rectangular Schatten-$p$ Spaces}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish matching information-theoretic minimax rates for differentially private empirical risk minimization (DP-ERM) and stochastic convex optimization (DP-SCO) with general, possibly nonsmooth, convex $L$-Lipschitz losses over both vector $\ell_p$ balls ($x \in \R^d$) and non-commuting rectangular Schatten-$p$ balls ($X \in \R^{m \times b}$, $1 \le m \le b$) for every fixed $2 \le p < \infty$. Under replacement $(\eps,\delta)$-differential privacy with $0 < \eps \le 1$ and $0 < \delta \le 1/(400n)$, let $D = mb$ denote the ambient dimension ($m=d, b=1$ for vectors), $E = n\eps$, $q = p/(p-1)$, $H_+ = \min\{D, \log(1/\delta)\}$, $H_- = \min\{D, \log(1/(n\delta))\}$, and $N = \min\{m^{1/2-1/p}/\sqrt{n},\, n^{-1/p}\}$. Writing
+\[
+  P(H) \;=\; \min\!\left\{1,\; \left(\frac{DH}{E^2}\right)^{1/p},\; \frac{m^{1/q}\sqrt{bH}}{E},\; \frac{D^{1/q}H^{1/p}}{E}\right\},
+\]
+we prove that the minimax expected excess risk $\cR$ satisfies
+\[
+  c \min\{1,\, S + P(H_-)\} \;\le\; \frac{\cR}{LR} \;\le\; C \min\{1,\, S + \alpha\, P(H_+)\},
+\]
+where $S = 0$, $\alpha = 1$ for DP-ERM, and $S = N$ for DP-SCO with $\alpha = p^2$ only in the intermediate power regime and $\alpha = 1$ in all linear, saturated, and capped regimes, for universal numerical constants $c, C > 0$. Thus, for every fixed $p \in [2,\infty)$ and small $\delta \le n^{-1-\eta}$ (fixed $\eta > 0$), we have $H_+ \le (1 + 1/\eta)H_-$, yielding a matching $\Theta_{p,\eta}$ minimax characterization across all privacy budgets, dimensions, aspect ratios, and $\delta$-scales---including the exact exponent of $\log(1/\delta)$ and the saturation transition to pure differential privacy at $\log(1/\delta) \ge D$.
+
+Our upper bound resolves the intermediate general-convex regime via a \emph{rank-based convex lift} paired with \emph{blockwise spectral (or coordinate) gradient clipping} and localized weighted Follow-the-Regularized-Leader (FTRL), which runs in polynomial time. Crucially, the analysis avoids any integrability assumption on the clipped gradient field by applying the pre-truncation supporting subgradient inequality (via an infimal-convolution extension on the boundary) directly to each lifted block. The competing rectangular linear regimes and pure-DP saturation are achieved information-theoretically by regularized Gibbs sampling analyzed through a self-contained quantile-transport Pr\'ekopa--Leindler concentration inequality, R\'enyi-to-$(\eps,\delta)$ privacy conversion, and KL--Wasserstein stability; polynomial-time implementation of this Gibbs-sampling arm remains open. Our matching lower bound uses only linear losses and introduces a \emph{repeated-prototype sparse fingerprinting} construction with spectral deletion, handled by a unified score identity that treats SCO (random binomial multiplicities) and ERM (deterministic multiplicities) directly without statistical subtraction. As a corollary, the Euclidean ($p=2$) case transfers via a Huberized linear objective to a direct logarithmic lower bound for unconstrained smooth non-convex stationary-point finding, whose polynomial exponents remain open.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Differentially private empirical risk minimization (DP-ERM) and differentially private stochastic convex optimization (DP-SCO) are foundational problems in private machine learning~\cite{BST14,BFTT19,FKT20}. While the Euclidean ($\ell_2$) minimax complexity is completely understood, non-Euclidean geometries---specifically $\ell_p$ vector spaces and non-commuting matrix Schatten-$p$ spaces---display a far richer phase structure. For $2 < p < \infty$, the ambient space is neither strongly smooth in the $\ell_2$ sense nor $\ell_1$-like, and private algorithms face an intricate interplay between the non-Euclidean diameter, the dual Lipschitz geometry, the ambient dimension $D$, the privacy budget $E = n\eps$, and the failure probability $\delta$.
+
+Prior work on $2 < p < \infty$ left substantial gaps in both the upper and lower bounds for general convex losses:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Intermediate regime for general convex losses.} Calibrating Gaussian noise to the Euclidean or Frobenius norm~\cite{BGN21,GLLST23} yields a linear-in-$1/E$ rate of $m^{1/q}\sqrt{b\log(1/\delta)}/E$ (simplifying to $d^{1-1/p}\sqrt{\log(1/\delta)}/E$ for vectors). In the high-dimensional intermediate regime $\sqrt{DH} \le E \le E_0$, however, the true minimax rate scales polynomially as $(DH/E^2)^{1/p}$. Naive batch gradient privatization that controls the full dual norm error on noisy gradients only achieves suboptimal exponents such as $(D/E^2)^{1/(2p)}$ for ERM or $(D/E^2)^{1/(3p)}$ for SCO (up to polylogarithmic factors). Achieving the exact $(DH/E^2)^{1/p}$ exponent for \emph{arbitrary nonsmooth convex losses}---without separability, linearity, or extra polylogarithmic factors---remained open for both vectors and non-commuting matrices.
+  \item \textbf{Rectangular matrix crossovers and sharp $\log(1/\delta)$ dependence.} For $m \times b$ rectangular matrices ($1 \le m \le b$) under Schatten-$p$ constraints, the low-dimensional linear-in-$1/E$ regime actually splits into \emph{two} competing linear branches: a Frobenius-calibrated branch $m^{1/q}\sqrt{bH}/E$ and a Schatten-$p$-calibrated branch $D^{1/q}H^{1/p}/E$, crossing over at $H = b$. Moreover, existing sparse fingerprinting lower bounds for vectors~\cite{VHADLR25} established the three polynomial regimes without the sharp $\log(1/\delta)$ exponent, leaving open both the exact power of $\log(1/\delta)$ across regimes and its saturation at the ambient dimension $D = mb$ when $\delta \le e^{-D}$.
+\end{itemize}
+
+In this paper, we resolve both problems completely for every fixed $2 \le p < \infty$, giving matching upper and lower bounds for general (possibly nonsmooth) convex $L$-Lipschitz DP-ERM and DP-SCO over both $\ell_p$ vector balls and rectangular real Schatten-$p$ balls.
+
+\subsection{Main Result}
+
+Consider datasets $S = (z_1, \dots, z_n) \in \cZ^n$ of fixed public size $n \ge 1$ under replacement adjacency (two datasets $S, S'$ are neighboring if they differ in at most one coordinate). An algorithm $\cA$ is $(\eps,\delta)$-differentially private (DP) if $\Pr[\cA(S) \in B] \le e^\eps \Pr[\cA(S') \in B] + \delta$ for every measurable event $B$ and every neighboring pair $(S, S')$ in both orders. Throughout, assume $0 < \eps \le 1$ and $0 < \delta \le 1/(400n)$.
+
+We unify vector and matrix geometries by considering the ambient space $\R^{m \times b}$ with $1 \le m \le b$ (taking $m = d, b = 1$ for vectors $\R^d$, and transposing if $m > b$ for matrices). Let $D = mb$ be the ambient dimension, $E = n\eps$ the effective privacy budget, and $q = p/(p-1) \in (1, 2]$ the H\"older conjugate of $p$. Denote by $\norm[v]{\cdot}$ the $\ell_v$ norm for vectors and the Schatten-$v$ norm for matrices (so $\norm[2]{\cdot}$ is Euclidean/Frobenius, $\norm[1]{\cdot}$ is $\ell_1$/nuclear, and $\norm[\infty]{\cdot}$ is $\ell_\infty$/operator norm). The feasible domain is the ball $\cX = \{x \in \R^{m \times b} : \norm[p]{x} \le R\}$, and each loss $f(\cdot; z) : \cX \to \R$ is convex, $L$-Lipschitz with respect to $\norm[p]{\cdot}$, and centered at $f(0; z) = 0$. Let $\cR_{\mathrm{ERM}}$ and $\cR_{\mathrm{SCO}}$ denote the worst-case minimax expected excess empirical and population risks, respectively, optimized over all $(\eps,\delta)$-DP algorithms.
+
+Define the non-private statistical scale $N$, the upper and lower logarithmic complexity terms $H_+, H_-$, and the privacy rate profile $P(H)$ by
+\begin{align}
+  N &\coloneqq \min\!\left\{\frac{m^{1/2-1/p}}{\sqrt{n}},\, n^{-1/p}\right\},
+  \qquad
+  H_+ \coloneqq \min\!\left\{D,\, \log(1/\delta)\right\},
+  \qquad
+  H_- \coloneqq \min\!\left\{D,\, \log\!\left(\frac{1}{n\delta}\right)\right\},
+  \label{eq:def-N-H}
+  \\
+  P(H) &\coloneqq \min\!\left\{1,\; \left(\frac{DH}{E^2}\right)^{1/p},\; \frac{m^{1/q}\sqrt{bH}}{E},\; \frac{D^{1/q}H^{1/p}}{E}\right\}.
+  \label{eq:def-P}
+\end{align}
+
+\begin{theorem}[Main Minimax Characterization]
+\label{thm:main}
+Let $2 \le p < \infty$, $n \ge 1$, $0 < \eps \le 1$, $0 < \delta \le 1/(400n)$, $L, R > 0$, and consider either vector $\ell_p$ balls ($m=d, b=1$) or rectangular real Schatten-$p$ balls ($1 \le m \le b$, $D = mb$). There exist universal numerical constants $c, C > 0$ (independent of $p, m, b, n, \eps, \delta, L, R$) such that:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{DP-ERM:}
+  \begin{equation}
+    c \min\{1,\, P(H_-)\} \;\le\; \frac{\cR_{\mathrm{ERM}}}{LR} \;\le\; C \min\{1,\, P(H_+)\}.
+    \label{eq:main-erm}
+  \end{equation}
+  \item \textbf{DP-SCO:}
+  \begin{equation}
+    c \min\{1,\, N + P(H_-)\} \;\le\; \frac{\cR_{\mathrm{SCO}}}{LR} \;\le\; C \min\{1,\, N + \alpha\, P(H_+)\},
+    \label{eq:main-sco}
+  \end{equation}
+  where $\alpha = p^2$ when the intermediate branch $(DH_+/E^2)^{1/p}$ strictly attains the minimum in $P(H_+)$ with $H_+ < D$, and $\alpha = 1$ whenever a linear-in-$1/E$ branch, the pure-DP saturation $H_+ = D$, or the trivial cap $1$ attains the minimum in $P(H_+)$.
+\end{enumerate}
+The lower bounds use only linear losses. The upper bounds hold for arbitrary (possibly nonsmooth) convex $L$-Lipschitz losses in the information-theoretic model of ideal real arithmetic and exact convex subproblem/sampling oracles; moreover, the intermediate-regime upper bound (Section~\ref{sec:intermediate}) admits a polynomial-time implementation (Remark~\ref{rem:polytime}).
+\end{theorem}
+
+\paragraph{Regime structure and breakpoints.}
+Equating adjacent branches of $P(H)$ reveals the complete phase diagram. For \textbf{vectors} ($m = d, b = 1, D = d$), since $H \ge 1$ and $m^{1/q}\sqrt{H} = d^{1-1/p}H^{1/2} \ge d^{1-1/p}H^{1/p}$, the first linear branch never beats the second, and $P(H)$ simplifies to three regimes:
+\begin{equation}
+  P_{\mathrm{vec}}(H) \;=\;
+  \begin{cases}
+    1 & \text{if } E \le \sqrt{dH}, \\[4pt]
+    (dH/E^2)^{1/p} & \text{if } \sqrt{dH} \le E \le d, \\[4pt]
+    d^{1-1/p} H^{1/p} / E & \text{if } E \ge d.
+  \end{cases}
+  \label{eq:P-vec}
+\end{equation}
+For \textbf{rectangular matrices} ($1 \le m \le b, D = mb$), the ratio of the two linear numerators is $(m^{1/q}\sqrt{bH}) / (D^{1/q}H^{1/p}) = (H/b)^{1/2 - 1/p}$. Consequently, the second breakpoint is
+\begin{equation}
+  E_0(H) \;\coloneqq\; D \min\!\left\{1,\; \sqrt{\frac{H}{b}}\right\}.
+  \label{eq:E0}
+\end{equation}
+For $E \le \sqrt{DH}$, the trivial cap $1$ applies; for $\sqrt{DH} \le E \le E_0(H)$, the intermediate power $(DH/E^2)^{1/p}$ applies; and for $E \ge E_0(H)$, the smaller linear branch applies---namely, $m^{1/q}\sqrt{bH}/E$ when $H \le b$ and $D^{1/q}H^{1/p}/E$ when $H \ge b$. Notice that when $H = D$ (the pure-DP saturation regime $\log(1/\delta) \ge D$), we have $E_0(D) = D$ and $P(D) = \min\{1, D/E\}$. When $m = 1$ (a single matrix row, so every Schatten norm reduces to Euclidean $\ell_2$), $E_0(H) = \sqrt{bH}$ and the intermediate interval collapses completely, recovering the Euclidean rate $\min\{1, \sqrt{bH}/E\}$. Similarly, at $p = 2$, all uncapped branches coincide at $\sqrt{DH}/E$.
+
+Whenever $\delta \le n^{-1-\eta}$ for a fixed constant $\eta > 0$, we have $\log(1/\delta) \le (1 + 1/\eta)\log(1/(n\delta))$ and hence $H_+ \le (1 + 1/\eta) H_-$, so $P(H_+) \le (1 + 1/\eta)^{1/2} P(H_-)$. Thus Theorem~\ref{thm:main} yields a sharp $\Theta_{p,\eta}$ characterization with \emph{no} dimension-dependent or sample-dependent polylogarithmic slack outside $P(\cdot)$ (and for DP-ERM, universal constants independent of $p$ as well). Even at the extreme edge $\delta \asymp 1/(400n)$, where $H_+$ and $H_-$ can differ by a factor of $O(\log n)$, every polynomial gap vanishes completely. Table~\ref{tab:regimes} summarizes all regimes and compares them against prior work.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete phase diagram of the normalized privacy rate $P(H)$ (with $H = \min\{D, \log(1/\delta)\}$ in the upper bound and $H_- = \min\{D, \log(1/(n\delta))\}$ in the lower bound) for $2 \le p < \infty$, comparing Theorem~\ref{thm:main} against prior general-convex upper bounds~\cite{BGN21,GLLST23} and vector linear lower bounds~\cite{VHADLR25}. For DP-SCO, add the non-private rate $N = \min\{m^{1/2-1/p}/\sqrt{n},\, n^{-1/p}\}$ and cap at $1$.}
+\label{tab:regimes}
+\vspace{4pt}
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}%
+  >{\raggedright\arraybackslash}p{2.45cm}%
+  >{\raggedright\arraybackslash}p{2.65cm}%
+  >{\raggedright\arraybackslash}p{2.95cm}%
+  >{\raggedright\arraybackslash}p{3.10cm}%
+  >{\raggedright\arraybackslash}p{3.20cm}@{}}
+\toprule
+\textbf{Regime} & \textbf{Parameter Range} & \textbf{Prior General-Convex Upper Bound} & \textbf{Prior Lower Bound} & \textbf{Theorem~\ref{thm:main} (Matching)} \\
+\midrule
+High-privacy cap &
+$E \le \sqrt{DH}$ &
+$1$ (trivial) &
+$\Omega(1)$ (vectors, no $\log$~\cite{VHADLR25}) &
+$\Theta(1)$ \\
+\addlinespace[3pt]
+Intermediate non-Euclidean &
+$\sqrt{DH} \le E \le E_0(H)$, $H < D$ &
+$m^{1/q}\sqrt{bH}/E$ \cite{BGN21,GLLST23} (suboptimal; or $(D/E^2)^{1/(2p)}$ / $1/(3p)$ via dual error) &
+$\Omega((d/E^2)^{1/p})$ (vectors only, no $\log$~\cite{VHADLR25}) &
+$\Theta_p\!\bigl((DH/E^2)^{1/p}\bigr)$ (ERM: no $p$ factor; SCO: $\le C p^2$; poly-time) \\
+\addlinespace[3pt]
+Rectangular Frobenius-linear &
+$E \ge D\sqrt{H/b}$, $H \le b$ ($m \le b$) &
+$O(m^{1/q}\sqrt{bH}/E)$ \cite{GLLST23} &
+Open for $H$-calibrated rectangular matrices &
+$\Theta\!\bigl(m^{1/q}\sqrt{bH}/E\bigr)$ (universal constants) \\
+\addlinespace[3pt]
+Low-dim.\ Schatten-linear &
+$E \ge D$, $b \le H < D$ (vectors: $E \ge d$) &
+$O(d^{1-1/p}H^{1/p}/E)$ (vectors via Gibbs); $O(m^{1/q}\sqrt{bH}/E)$ (matrices~\cite{GLLST23}) &
+$\Omega(d^{1-1/p}/E)$ (vectors only, no $\log$~\cite{VHADLR25}) &
+$\Theta\!\bigl(D^{1/q}H^{1/p}/E\bigr)$ (universal constants) \\
+\addlinespace[3pt]
+Pure-DP saturation &
+$H = D$, i.e.\ $\log(1/\delta) \ge D$ &
+$O(\min\{1, D/E\})$ (pure-DP exponential mechanism~\cite{BST14}) &
+$\Omega(\min\{1, D/E\})$ (packing for $\delta=0$; log cap open for $\delta>0$) &
+$\Theta(\min\{1, D/E\})$ (universal constants) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Transfer to smooth non-convex stationarity.}
+In Section~\ref{sec:nonconvex}, we also note a direct corollary of the Euclidean ($p=2$) case of our lower bound for unconstrained $1$-Lipschitz, $\beta$-smooth (possibly non-convex) optimization with bounded initial suboptimality gap $\Delta = F(0) - \inf_w F(w)$. Using a Huberized linear loss and pointwise post-processing of the projected iterate, we obtain expected gradient-norm lower bounds $\Omega(\min\{1, \sqrt{dH_-}/E\})$ for ERM and $\Omega(\min\{1, n^{-1/2} + \sqrt{dH_-}/E\})$ for SCO at unit parameters. As detailed in Section~\ref{sec:nonconvex}, this overlaps with the empirical Huber-based lower bound of Arora et al.~\cite[Theorem~4.3]{ABGGMU23} (for $\log(1/\delta) \le d$) while providing a clean, unconditioned, dimension-capped formulation for both ERM and SCO; it leaves the polynomial exponents for smooth non-convex stationarity open.
+
+\subsection{Related Work}
+
+For Euclidean DP-ERM and DP-SCO ($p=2$), optimal rates $\Theta(\min\{1, \sqrt{d\log(1/\delta)}/(n\eps)\})$ for ERM and $\Theta(\min\{1, 1/\sqrt{n} + \sqrt{d\log(1/\delta)}/(n\eps)\})$ for SCO were established through a line of work including~\cite{BST14,BFTT19,FKT20,GTU23}, building on fingerprinting lower bounds~\cite{BUV14,SU15}. In non-Euclidean $\ell_p$ spaces, Bassily, Guzm\'an, and Nandi~\cite{BGN21} and Asi et al.~\cite{AFKT21} studied $1 \le p \le 2$ and introduced Euclidean calibration baselines for $p > 2$. Gopi, Lee, Liu, Shen, and Tian~\cite{GLLST23} developed regularized exponential sampling for arbitrary normed spaces---including $\ell_p$ and Schatten-$p$ geometries---achieving optimal rates for $1 \le p \le 2$ and the Frobenius-calibrated rate $m^{1/2-1/p}\sqrt{D\log(1/\delta)}/E = m^{1/q}\sqrt{b\log(1/\delta)}/E$ for Schatten-$p$ with $p > 2$. Su, Zhao, and Wang~\cite{SZW23} studied Gaussian-width and unconstrained $\ell_p$ settings. On the lower-bound side, Steinke and Ullman~\cite{SU15} introduced row repetition and group privacy to capture the sharp dependence on $\log(1/\delta)$ for empirical marginals, while Voitovych et al.~\cite{VHADLR25} established the three-regime polynomial lower bound for vector $\ell_p$ SCO ($p > 2$) without the sharp logarithmic dependence. For smooth non-convex private optimization, Arora et al.~\cite{ABGGMU23} obtained empirical stationarity $\wt{O}((\sqrt{d}/E)^{2/3})$ and population stationarity $\wt{O}(n^{-1/3} + (\sqrt{d}/E)^{1/2})$ along with Huber-based lower bounds, and Lowy, Ullman, and Wright~\cite{LUW24} developed warm-start improvements under additional structure.
+
+%======================================================================
+\section{Technical Overview}
+\label{sec:overview}
+%======================================================================
+
+We summarize the four main ideas behind Theorem~\ref{thm:main} and why each is necessary.
+
+\paragraph{1. Lifted non-commuting block geometry.}
+In the intermediate regime $\sqrt{DH} \le E \le E_0(H)$ with $H = H_+ < D$, set the effective head rank scale $h = E/(p\sqrt{bH}) \in (\sqrt{m}, m]$ and target error scale $a = (m/h^2)^{1/p} = p^{2/p}(DH/E^2)^{1/p}$. A central difficulty for $p > 2$ is that an optimal solution $x^*$ with $\norm[p]{x^*} \le 1$ can distribute its mass across all $m$ coordinates or singular values, yet any single global gradient-clipping threshold either destroys large spikes or incurs excessive Frobenius sensitivity.
+
+Our key geometric move is to \emph{split the decision variable} rather than trying to privately identify the heavy support or singular subspace of $x^*$. Define geometric rank scales $k_0 = h$, $k_{i+1} = \min\{m, 2^p k_i\}$ ($i = 0, \dots, L$), and form the compact convex lifted set $K$ of tuples $x = (x_0, x_1, \dots, x_L)$ whose sum $\sum_{i=0}^L x_i$ lies in the unit $\norm[p]{\cdot}$ ball and whose blocks satisfy
+\[
+  \norm[r]{x_i} \le R_i \coloneqq k_i^{1/r - 1/p} \quad (\forall i),
+  \qquad
+  \norm[2]{x_0} \le h^{1/2-1/p},
+  \qquad
+  \norm[\infty]{x_i} \le 2 k_i^{-1/p} \quad (i > 0),
+\]
+where $v = 2\lceil p \rceil$ and $r = v/(v-1)$ is the smooth-dual regularization exponent. Crucially, \emph{no shared support or simultaneous diagonalization across blocks is imposed in $K$}: $K$ is convex and compact in $\R^{(L+1)mb}$, yet every feasible $x^*$ with $\norm[p]{x^*} \le 1$ lifts into $K$ by partitioning its sorted entries or singular values at $\lfloor k_i \rfloor$, since the $(\lfloor k_{i-1}\rfloor + 1)$-st singular value cannot exceed $k_{i-1}^{-1/p} \le 2 k_i^{-1/p}$.
+
+We equip $K$ with the weighted auxiliary norm $B(u)^2 = \sum_{i=0}^L w_i \norm[r]{u_i}^2 / R_i^2 + \norm[2]{u_0}^2 / h^{1-2/p}$ ($w_i = (k_i/m)^{1/(4p)}$). Because $\norm[r]{\cdot}^2/2$ is $1/(v-1)$-strongly convex (established via even-integer trace differentiation and symmetric dilation in Lemma~\ref{lem:smooth-sc}), $B(\cdot)^2$ is strongly convex. Simultaneously, H\"older interpolation on each individual tail block $i > 0$ cancels $k_i$ identically and yields the non-commuting tail bound (Lemma~\ref{lem:tail-interp}):
+\[
+  \norm[p]{U(u)}^p \;\le\; 32^p \frac{m}{h} B(u)^r,
+  \qquad\text{where } U(u) = \sum_{i>0} u_i.
+\]
+This connects the optimization metric $B(\cdot)$ to the $\norm[p]{\cdot}$-Lipschitz statistical metric without losing any commutativity or dimension factors.
+
+\paragraph{2. Blockwise spectral clipping via pre-truncation subgradient inequalities.}
+For general nonsmooth convex losses, a blockwise-clipped gradient field is \emph{not} unbiased and need \emph{not} be integrable (it is not the subgradient of any convex potential). Trying to bound the full dual norm $\norm[q]{g - \clip_t(g)}$ fails on rank-one or coordinate spikes, where clipping loses $1-t$.
+
+Instead, at each iteration $t$ we select a single measurable bounded supporting subgradient $g$ with $\norm[q]{g} \le 1$ for each record (guaranteed even on $\partial B_p$ via the infimal-convolution extension $\tilde{f}(x) = \inf_{\norm[p]{y}\le 1}(f(y) + \norm[p]{x-y})$), and query a \emph{different} spectral/coordinate truncation $C_{t_i}(g)$ in each block $i$ at threshold $t_i = \min\{1, (2^j h / k_i)^{2/q}\}$, adding independent Gaussian noise of scale $\sigma_i \propto t_i^{1-q/2} / \sqrt{w_i}$. For any record $z$ and any lifted comparator $y \in K$, convexity of the \emph{original} unclipped loss gives
+\[
+  f\!\left(\sum_i x_{t,i}; z\right) - f\!\left(\sum_i y_i; z\right)
+  \;\le\;
+  \sum_{i=0}^L \ip{C_{t_i}(g)}{x_{t,i} - y_i}
+  \;+\;
+  \sum_{i: t_i < 1} \norm[1]{g - C_{t_i}(g)} \norm[\infty]{x_{t,i} - y_i}.
+\]
+Because $\norm[q]{g} \le 1$, each discarded tail satisfies $\norm[1]{g - C_{t_i}(g)} \le t_i^{1-q}$ (nuclear/$\ell_1$ norm), which pairs with the block's bounded operator/$\ell_\infty$ norm $\norm[\infty]{x_{t,i} - y_i} \le 4 k_i^{-1/p}$ to produce a total linearization bias of at most $32 a \cdot 2^{-2j/p}$---completely independent of the loss structure or integrability! Meanwhile, each retained block satisfies $\norm[2]{C_{t_i}(g)}^2 \le t_i^{2-q}$, keeping the joint adaptive Gaussian sensitivity budget at $\eps^2/(4TH)$ across all blocks.
+
+\paragraph{3. Localized weighted FTRL and Gibbs / Pr\'ekopa--Leindler / KL stability.}
+In the intermediate regime, we run weighted Follow-the-Regularized-Leader (FTRL) with composite penalty
+\[
+  Q_j(x) \;=\; a \cdot 256^j B(x - c_{j-1})^2 + a \cdot 4^j \frac{h}{m} 32^{-p} \norm[p]{U(x - c_{j-1})}^p
+\]
+over halving fresh batches of size $N_j = \lfloor n/2^{j+1} \rfloor$ ($j = 0, \dots, J$). For DP-ERM, a single phase ($j=0, c=0, N_0=n$) already yields expected excess $O(a) = O(P(H_+))$ with a universal constant independent of $p$ (the $1/p$ factor in the dual second moment cancels the $1/(v-1)$ strong-convexity modulus!). For DP-SCO, we telescope the population risk across the \emph{exact} (analysis-only) regularized empirical minimizers $y_j = \arg\min_{x \in K} (f_j(x) + Q_j(x))$. The $p$-th power term in $Q_j$ supplies Clarkson midpoint stability on the tail $U(u)$, while the $B^2$ term tracks $y_j$ closely enough that the bias decay $2^{-2j/p}$ prevents a spurious $\log n$ factor when summing $\E[Q_j(y_{j-1})]$ across phases, paying only $O(p^2 a)$.
+
+Outside the intermediate regime---in the two competing rectangular linear branches ($E \ge E_0(H_+)$), the $n < m$ non-Euclidean statistical regime, and the pure-DP saturation regime ($H_+ = D$)---we sample from a regularized Gibbs density $\pi(dx) \propto \exp(-k V(x))$ with $V(x) = \wh{F}(x) + B_s \norm[s]{x}^s / R_s^s + N \norm[l]{x}^l / R_l^l$ ($s \in \{2, p\}$, $l = 2$ if $n \ge m$ else $p$). A self-contained quantile-transport Pr\'ekopa--Leindler inequality yields exact sub-$\psi$ concentration for $1$-Lipschitz perturbations, from which R\'enyi-to-$(\eps,\delta)$ privacy conversion gives $(\eps,\delta)$-DP, domain contraction gives excess regularized risk $D/k$, and Donsker--Varadhan / KL--Wasserstein duality gives dimension-free uniform stability $W \le 4N$ without introducing spurious power-penalty bias.
+
+\paragraph{4. Repeated-prototype sparse fingerprinting lower bounds.}
+To match both the rectangular crossovers and the exact $\log(1/(n\delta))$ exponent for ERM and SCO simultaneously---without subtracting statistical error from an empirical bound---we draw a latent parameter matrix $P \in [-1,1]^{m \times b}$ with independent $\Unif([-1,1])$ entries and generate $M$ independent sparse prototypes $Z_1, \dots, Z_M$. Each prototype selects $s$ uniform rows, fills them with independent $\pm 1$ signs of mean $P_{ij}$, and zeroes out prototypes with $\norm[\infty]{Z_l} > 40\sqrt{b}$ so that the normalized linear loss $-\ip{\wt{Z}_l}{x}/(40\sqrt{b}\,s^{1/q})$ is deterministically $1$-Lipschitz in $\norm[p]{\cdot}$. In ERM, each prototype appears deterministically $t$ times (padded with zeros); in SCO, each sample independently draws a uniform prototype with probability $\gamma_0$ and zero otherwise.
+
+For an entrywise-clipped scaled output $V$, the score $X_l = \ip{V}{(Z_l - P)_{I_l}}$ obeys the exact fingerprinting identity $\sum_{l=1}^M \E[X_l] = 2\E\ip{P}{V}$ (even in the presence of SVD-dependent deletion and nonlinear output clipping). Crucially, each prototype is counted \emph{once} in the sum while its actual multiplicity $K_l$ (deterministic $t$ for ERM, $\Bin(n, \gamma_0/M)$ for SCO) is charged to group privacy against a zeroed reference experiment. Balancing the subgaussian privacy bound $\sqrt{u M E \gamma}$ against the $\delta$-group-privacy sum $\sum_l \E[\Delta_{K_l}]$ produces a sharp contradiction whenever excess risk falls below $c P(H_-)$, matching every branch of Theorem~\ref{thm:main}.
+
+%======================================================================
+\section{Formal Model, Notation, and Preliminaries}
+\label{sec:prelim}
+%======================================================================
+
+\subsection{Problem Setup and Privacy Model}
+
+Let $n \ge 1$ be a fixed, publicly known sample size, and let $\cZ$ be a measurable data domain. Two ordered datasets $S = (z_1, \dots, z_n)$ and $S' = (z_1', \dots, z_n') \in \cZ^n$ are \emph{neighboring} (denoted $S \sim S'$) under replacement adjacency if they differ in at most one index $i \in [n] \coloneqq \{1, \dots, n\}$.
+
+\begin{definition}[$(\eps,\delta)$-Differential Privacy]
+A randomized mechanism $\cA : \cZ^n \to \cX$ is \emph{$(\eps,\delta)$-differentially private} if for every neighboring pair $S \sim S'$ and every measurable subset $B \subseteq \cX$,
+\[
+  \Pr[\cA(S) \in B] \;\le\; e^\eps \Pr[\cA(S') \in B] + \delta.
+\]
+\end{definition}
+
+\begin{remark}[Scope of replacement adjacency and fixed public $n$]
+\label{rem:adjacency}
+Our privacy guarantees hold under replacement adjacency on fixed-size datasets of size $n$. With fixed public capacity $n$ where empty slots carry the zero loss, single-record insertion/deletion reduces to replacement; for unordered datasets, one may apply a uniform random permutation before executing the mechanism, coupling neighboring datasets by the same permutation on their $n-1$ common records. Note that naively recomputing $n$ or switching algorithmic branches based on a private dataset size (e.g., transitioning from deterministic zero to a continuous Gibbs draw) would break add/remove privacy. Similarly, the hypothesis $\delta \le 1/(400n)$ cannot be dropped down to $n=1$ under only $\delta \le n^{-1-\eta}$: at $d=n=\eps=1$, releasing an exact ERM with probability $\delta$ and $0$ otherwise is $(0,\delta)$-DP with excess risk at most $1-\delta$, which vanishes as $\delta \uparrow 1$.
+\end{remark}
+
+\paragraph{Unified vector and rectangular matrix geometry.}
+We treat two ambient spaces simultaneously:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Vectors:} $\R^d$ identified with $\R^{m \times b}$ for $m = d$ and $b = 1$, where for $x \in \R^d$ and $u \in [1, \infty]$, $\norm[u]{x} \coloneqq (\sum_{j=1}^d |x_j|^u)^{1/u}$ (and $\norm[\infty]{x} = \max_{j} |x_j|$).
+  \item \textbf{Rectangular real matrices:} $\R^{m \times b}$ with $1 \le m \le b$ (without loss of generality by transposition, since Schatten norms are transpose-invariant). For $X \in \R^{m \times b}$ with singular values $\sigma_1(X) \ge \dots \ge \sigma_m(X) \ge 0$, its Schatten-$u$ norm is $\norm[u]{X} \coloneqq (\sum_{j=1}^m \sigma_j(X)^u)^{1/u}$ for $u \in [1, \infty)$ and $\norm[\infty]{X} \coloneqq \sigma_1(X)$ (the spectral/operator norm). In particular, $\norm[1]{X}$ is the nuclear norm and $\norm[2]{X} = (\tr(X^\top X))^{1/2}$ is the Frobenius norm.
+\end{itemize}
+Whenever we write $\norm[\infty]{\cdot}$ or $\norm[1]{\cdot}$, it denotes the coordinate $\ell_\infty$/$\ell_1$ norm in the vector case and the operator/nuclear norm in the matrix case. The inner product is $\ip{X}{Y} = \tr(X^\top Y) = \sum_{i,j} X_{ij} Y_{ij}$, and the ambient real dimension is $D = mb$. Throughout, $2 \le p < \infty$, $q = p/(p-1) \in (1, 2]$, $E = n\eps$, $0 < \eps \le 1$, and $0 < \delta \le 1/(400n)$.
+
+\paragraph{Loss class, rescaling, and boundary subgradients.}
+For $R, L > 0$, let $\cX_R = \{x \in \R^{m \times b} : \norm[p]{x} \le R\}$. Let $\cF_{L,R}$ denote the class of functions $f : \cX_R \times \cZ \to \R$ such that for every $z \in \cZ$, $x \mapsto f(x; z)$ is convex and $L$-Lipschitz with respect to $\norm[p]{\cdot}$ on $\cX_R$ (that is, $|f(x; z) - f(y; z)| \le L \norm[p]{x - y}$ for all $x, y \in \cX_R$), with $f(0; z) = 0$ (centering leaves excess risk unchanged). For a dataset $S = (z_1, \dots, z_n)$ and a distribution $\cD$ on $\cZ$, define
+\[
+  \wh{F}_S(x) \coloneqq \frac{1}{n} \sum_{i=1}^n f(x; z_i),
+  \qquad
+  F_{\cD}(x) \coloneqq \E_{z \sim \cD}[f(x; z)].
+\]
+The minimax expected excess empirical and population risks are
+\begin{align*}
+  \cR_{\mathrm{ERM}} &\;\coloneqq\; \inf_{\cA} \sup_{f \in \cF_{L,R}} \sup_{S \in \cZ^n} \E\!\left[\wh{F}_S(\cA(S)) - \inf_{x \in \cX_R} \wh{F}_S(x)\right], \\
+  \cR_{\mathrm{SCO}} &\;\coloneqq\; \inf_{\cA} \sup_{f \in \cF_{L,R}} \sup_{\cD} \E_{S \sim \cD^n, \cA}\!\left[F_{\cD}(\cA(S)) - \inf_{x \in \cX_R} F_{\cD}(x)\right],
+\end{align*}
+where the infimum runs over all measurable $(\eps,\delta)$-DP mechanisms $\cA : \cZ^n \to \cX_R$. By standard rescaling $\tilde{x} = x/R$ and $\tilde{f}(\tilde{x}; z) = f(R\tilde{x}; z)/(LR)$, we assume $L = R = 1$ throughout the proofs and multiply the final bounds by $LR$ (the risk is identically $0$ if $L = 0$ or $R = 0$). Write $\cX \coloneqq \cX_1 = \{x : \norm[p]{x} \le 1\}$.
+
+To handle boundary points $x \in \partial \cX$ cleanly---where arbitrary relative subgradients of a function restricted to $\cX$ need not have bounded dual norm---we extend each $1$-Lipschitz convex loss $f(\cdot; z)$ to all of $\R^{m \times b}$ via its convex infimal convolution (McShane--Whitney extension):
+\begin{equation}
+  \wt{f}(x; z) \;\coloneqq\; \inf_{y \in \cX} \bigl(f(y; z) + \norm[p]{x - y}\bigr),
+  \qquad x \in \R^{m \times b}.
+  \label{eq:mcshane}
+\end{equation}
+One immediately checks that $\wt{f}(\cdot; z)$ is convex (by taking convex combinations of witnesses $y_1, y_2 \in \cX$), globally $1$-Lipschitz in $\norm[p]{\cdot}$ on $\R^{m \times b}$, and agrees identically with $f(\cdot; z)$ on $\cX$. Consequently, at every $x \in \cX$ (including $\partial \cX$), the subdifferential $\partial \wt{f}(x; z)$ is nonempty and every $g \in \partial \wt{f}(x; z)$ satisfies both $\norm[q]{g} \le 1$ and the supporting inequality $f(y; z) \ge f(x; z) + \ip{g}{y - x}$ for all $y \in \cX$. We assume measurable losses and a fixed measurable subgradient selector $(x, z) \mapsto g(x; z) \in \partial \wt{f}(x; z)$ depending only on the query point $x$ and record $z$.
+
+\subsection{Self-Contained \texorpdfstring{Schatten-$p$}{Schatten-p} Geometry and Concentration}
+\label{sec:geometry}
+
+We collect the deterministic matrix-analytic inequalities and Gaussian moment bounds required throughout the paper, providing completely self-contained proofs. Vectors are covered simultaneously by viewing them as diagonal matrices (except in Lemma~\ref{lem:gauss-moment}, where vector and matrix moment bounds are proved separately).
+
+\begin{lemma}[Schatten Duality, Triangle Inequality, and Interpolation]
+\label{lem:duality}
+For any $X, Y \in \R^{m \times b}$ and H\"older conjugates $u, u' \in [1, \infty]$ ($1/u + 1/u' = 1$):
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $|\ip{X}{Y}| \le \norm[u]{X} \norm[u']{Y}$, with equality achieved by aligning singular vectors.
+  \item $\norm[u]{X}$ is a norm on $\R^{m \times b}$ with dual norm $\norm[u']{\cdot}$.
+  \item For $1 \le u_0 < u < u_1 \le \infty$ with $1/u = (1-\theta)/u_0 + \theta/u_1$ ($\theta \in (0,1)$), $\norm[u]{X} \le \norm[u_0]{X}^{1-\theta} \norm[u_1]{X}^{\theta}$. Moreover, if $\rank(X) \le k$, then $\norm[u_0]{X} \le k^{1/u_0 - 1/u_1} \norm[u_1]{X}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write thin singular value decompositions $X = \sum_{i=1}^m \sigma_i u_i v_i^\top$ and $Y = \sum_{j=1}^m \tau_j \tilde{u}_j \tilde{v}_j^\top$, where $\{u_i\}, \{\tilde{u}_j\}$ are orthonormal in $\R^m$ and $\{v_i\}, \{\tilde{v}_j\}$ are orthonormal in $\R^b$. Set $M_{ij} \coloneqq |(u_i^\top \tilde{u}_j)(v_i^\top \tilde{v}_j)|$. By Cauchy--Schwarz and orthonormality,
+\[
+  \sum_{j=1}^m M_{ij} \;\le\; \left(\sum_{j=1}^m (u_i^\top \tilde{u}_j)^2\right)^{1/2} \left(\sum_{j=1}^m (v_i^\top \tilde{v}_j)^2\right)^{1/2} \;\le\; \norm[2]{u_i}\norm[2]{v_i} \;=\; 1,
+\]
+and symmetrically $\sum_{i=1}^m M_{ij} \le 1$, so $(M_{ij})$ is doubly substochastic. By scalar H\"older's inequality with weights $M_{ij}$,
+\begin{align*}
+  |\ip{X}{Y}| \;\le\; \sum_{i,j} M_{ij} \sigma_i \tau_j
+  &\;\le\; \left(\sum_{i,j} M_{ij} \sigma_i^u\right)^{1/u} \left(\sum_{i,j} M_{ij} \tau_j^{u'}\right)^{1/u'} \\
+  &\;\le\; \left(\sum_i \sigma_i^u\right)^{1/u} \left(\sum_j \tau_j^{u'}\right)^{1/u'}
+  \;=\; \norm[u]{X}\norm[u']{Y},
+\end{align*}
+with the obvious modification when $u \in \{1, \infty\}$. Choosing $\tilde{u}_i = u_i, \tilde{v}_i = v_i$ and $\tau_i \propto \sigma_i^{u-1}$ attains equality, giving (i) and the variational formula $\norm[u]{X} = \sup_{\norm[u']{Y}\le 1} \ip{X}{Y}$, which proves the triangle inequality in (ii). Part (iii) is scalar H\"older's inequality applied directly to the singular value vector $(\sigma_1(X), \dots, \sigma_m(X))$.
+\end{proof}
+
+\begin{lemma}[Clarkson-Type Midpoint Inequality]
+\label{lem:clarkson}
+For every $p \ge 2$ and all $X, Y \in \R^{m \times b}$,
+\begin{equation}
+  \norm[p]{\frac{X+Y}{2}}^p + \norm[p]{\frac{X-Y}{2}}^p \;\le\; \frac{\norm[p]{X}^p + \norm[p]{Y}^p}{2}.
+  \label{eq:clarkson}
+\end{equation}
+\end{lemma}
+\begin{proof}
+We first establish two elementary properties of $\varphi_s(A) \coloneqq \tr(A^s)$ for $s \ge 1$ on symmetric positive semidefinite (PSD) matrices $A, B \succeq 0$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item \emph{Convexity:} For $\theta \in [0,1]$, diagonalize $C = \theta A + (1-\theta) B$ in an orthonormal eigenbasis $\{e_k\}$. Since $t \mapsto t^s$ is convex on $[0,\infty)$, $\tr(C^s) = \sum_k (\theta e_k^\top A e_k + (1-\theta) e_k^\top B e_k)^s \le \theta \sum_k (e_k^\top A e_k)^s + (1-\theta) \sum_k (e_k^\top B e_k)^s$. Moreover, for any PSD matrix $A = \sum_l \lambda_l w_l w_l^\top$, Jensen's inequality gives $(e_k^\top A e_k)^s = (\sum_l \lambda_l (e_k^\top w_l)^2)^s \le \sum_l \lambda_l^s (e_k^\top w_l)^2$, and summing over $k$ yields $\sum_k (e_k^\top A e_k)^s \le \tr(A^s)$. Thus $\tr((\theta A + (1-\theta)B)^s) \le \theta \tr(A^s) + (1-\theta) \tr(B^s)$.
+  \item \emph{Superadditivity:} Let $C = A + B$. Restricting to the range of $C$ (which contains the ranges of $A$ and $B$), $C$ is strictly positive definite, so $U \coloneqq C^{-1/2} A C^{-1/2}$ satisfies $0 \preceq U \preceq I$ and $A = C^{1/2} U C^{1/2}$. The nonzero eigenvalues of $A = (C^{1/2} U^{1/2})(U^{1/2} C^{1/2})$ match those of $M \coloneqq U^{1/2} C U^{1/2}$. Let $\{e_k\}$ be an orthonormal eigenbasis of $M$ and $\{w_l\}$ an orthonormal eigenbasis of $C$ with eigenvalues $\mu_l \ge 0$. For each $k$, put $\alpha_{kl} \coloneqq (w_l^\top U^{1/2} e_k)^2 \ge 0$. Since $U \preceq I$, $\sum_l \alpha_{kl} = e_k^\top U e_k \le 1$, so by Jensen's inequality (adding missing mass $1 - \sum_l \alpha_{kl}$ at $0$ where $0^s = 0$),
+  \[
+    (e_k^\top M e_k)^s \;=\; \left(\sum_l \alpha_{kl} \mu_l\right)^s \;\le\; \sum_l \alpha_{kl} \mu_l^s \;=\; e_k^\top U^{1/2} C^s U^{1/2} e_k.
+  \]
+  Summing over $k$ gives $\tr(A^s) = \tr(M^s) \le \tr(U^{1/2} C^s U^{1/2}) = \tr(U C^s)$. Applying the same argument to $B$ with $I - U$ and adding gives $\tr(A^s) + \tr(B^s) \le \tr(U C^s) + \tr((I-U) C^s) = \tr((A+B)^s)$.
+\end{enumerate}
+Now set $s = p/2 \ge 1$, $A = \bigl(\frac{X+Y}{2}\bigr)^\top \bigl(\frac{X+Y}{2}\bigr)$, and $B = \bigl(\frac{X-Y}{2}\bigr)^\top \bigl(\frac{X-Y}{2}\bigr)$. By the matrix parallelogram identity, $A + B = \frac{1}{2}(X^\top X + Y^\top Y)$. Applying superadditivity and then convexity yields
+\begin{align*}
+  \norm[p]{\frac{X+Y}{2}}^p + \norm[p]{\frac{X-Y}{2}}^p
+  &\;=\; \tr(A^s) + \tr(B^s)
+  \;\le\; \tr((A+B)^s) \\
+  &\;\le\; \frac{\tr((X^\top X)^s) + \tr((Y^\top Y)^s)}{2}
+  \;=\; \frac{\norm[p]{X}^p + \norm[p]{Y}^p}{2}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Smoothness of $\|\cdot\|_v^2/2$ and Strong Convexity of $\|\cdot\|_r^2/2$]
+\label{lem:smooth-sc}
+Let $v = 2\lceil p \rceil \ge 4$ (an even integer) and $r = v/(v-1) \in (1, 4/3]$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item The function $\Phi(Z) \coloneqq \frac{1}{2}\norm[v]{Z}^2$ is $(v-1)$-smooth with respect to $\norm[v]{\cdot}$ on $\R^{m \times b}$: for all $Z, H \in \R^{m \times b}$,
+  \[
+    \Phi(Z + H) \;\le\; \Phi(Z) + \ip{\nabla \Phi(Z)}{H} + \frac{v-1}{2}\norm[v]{H}^2.
+  \]
+  \item Its Fenchel conjugate $\Phi^*(X) = \frac{1}{2}\norm[r]{X}^2$ is $\frac{1}{v-1}$-strongly convex with respect to $\norm[r]{\cdot}$: at every $Y \in \R^{m \times b}$ and every supporting subgradient $Z \in \partial \Phi^*(Y)$, for all $X \in \R^{m \times b}$,
+  \[
+    \frac{1}{2}\norm[r]{X}^2 \;\ge\; \frac{1}{2}\norm[r]{Y}^2 + \ip{Z}{X - Y} + \frac{1}{2(v-1)}\norm[r]{X - Y}^2.
+  \]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We first prove (i) for symmetric matrices $Z, H \in \R^{d \times d}$ with $Z \neq 0$. Because $v \ge 4$ is an even integer, $\psi(t) \coloneqq \tr((Z + tH)^v)$ is a polynomial in $t$ with $\norm[v]{Z+tH}^2 = \psi(t)^{2/v}$. Differentiating twice at $t=0$ gives
+\[
+  \psi''(0) \;=\; v \sum_{a=0}^{v-2} \tr\!\left(Z^a H Z^{v-2-a} H\right).
+\]
+In an orthonormal eigenbasis of $Z$ with eigenvalues $\lambda_1, \dots, \lambda_d$, each summand equals
+\begin{align*}
+  \sum_{i,j=1}^d \lambda_i^a \lambda_j^{v-2-a} H_{ij}^2
+  &\;\le\; \sum_{i,j=1}^d \left(\frac{a}{v-2}|\lambda_i|^{v-2} + \frac{v-2-a}{v-2}|\lambda_j|^{v-2}\right) H_{ij}^2 \\
+  &\;=\; \sum_{i,j=1}^d |\lambda_i|^{v-2} H_{ij}^2
+  \;=\; \tr\!\left(|Z|^{v-2} H^2\right),
+\end{align*}
+where we used Young's inequality (weighted AM--GM) and symmetry $H_{ij}^2 = H_{ji}^2$. Summing over $a = 0, \dots, v-2$ and applying Lemma~\ref{lem:duality}(i) with H\"older exponents $v/(v-2)$ and $v/2$ gives
+\[
+  \psi''(0) \;\le\; v(v-1)\tr\!\left(|Z|^{v-2} H^2\right)
+  \;\le\; v(v-1) \norm[v/(v-2)]{|Z|^{v-2}} \norm[v/2]{H^2}
+  \;=\; v(v-1) \norm[v]{Z}^{v-2} \norm[v]{H}^2.
+\]
+Now differentiate $\frac{1}{2}\psi(t)^{2/v}$ twice at $t=0$:
+\begin{align*}
+  \left.\frac{d^2}{dt^2}\left(\frac{1}{2}\psi(t)^{2/v}\right)\right|_{t=0}
+  &\;=\; \frac{1}{v}\psi(0)^{2/v - 1}\psi''(0) + \frac{1}{v}\left(\frac{2}{v}-1\right)\psi(0)^{2/v - 2}(\psi'(0))^2 \\
+  &\;\le\; \frac{1}{v}\norm[v]{Z}^{2-v} \cdot v(v-1)\norm[v]{Z}^{v-2}\norm[v]{H}^2
+  \;=\; (v-1)\norm[v]{H}^2,
+\end{align*}
+since $2/v - 1 < 0$. To extend to rectangular matrices $Z, H \in \R^{m \times b}$, form the symmetric dilations
+\[
+  \wt{Z} = \begin{pmatrix} 0 & Z \\ Z^\top & 0 \end{pmatrix}, \qquad
+  \wt{H} = \begin{pmatrix} 0 & H \\ H^\top & 0 \end{pmatrix} \in \R^{(m+b)\times(m+b)}.
+\]
+The singular values of $\wt{Z}$ are those of $Z$ each repeated twice, so $\norm[v]{\wt{Z}} = 2^{1/v}\norm[v]{Z}$ and $\norm[v]{\wt{H}} = 2^{1/v}\norm[v]{H}$. Dividing the symmetric directional second-derivative bound by $2^{2/v}$ preserves the exact constant $(v-1)$. Finally, $\nabla \Phi(Z)$ vanishes continuously at $Z = 0$ (since $|\ip{\nabla\Phi(Z)}{H}| \le \norm[v]{Z}\norm[v]{H}$), so integrating the directional second derivative along the segment $t \mapsto Z + tH$ (splitting at the at most one point where $Z + tH = 0$) yields (i).
+
+For (ii), by Lemma~\ref{lem:duality}(i), $\Phi^*(X) = \frac{1}{2}\norm[r]{X}^2 = \sup_{Z} \{\ip{X}{Z} - \Phi(Z)\}$. Note that $\Phi$ is strictly convex by Lemma~\ref{lem:clarkson} (since $v \ge 4 > 2$), so for any $Y$ there is a unique maximizer $Z_Y$ achieving $\Phi^*(Y) = \ip{Y}{Z_Y} - \Phi(Z_Y)$, which satisfies $Y = \nabla\Phi(Z_Y)$ and is the unique supporting subgradient of $\Phi^*$ at $Y$. For any $X$ and any increment $H$,
+\begin{align*}
+  \Phi^*(X) - \Phi^*(Y) - \ip{Z_Y}{X - Y}
+  &\;\ge\; \ip{X}{Z_Y + H} - \Phi(Z_Y + H) - \ip{Y}{Z_Y} \\
+  &\qquad + \Phi(Z_Y) - \ip{Z_Y}{X - Y} \\
+  &\;=\; \ip{X - Y}{H} - \bigl(\Phi(Z_Y + H) - \Phi(Z_Y) - \ip{\nabla\Phi(Z_Y)}{H}\bigr) \\
+  &\;\ge\; \ip{X - Y}{H} - \frac{v-1}{2}\norm[v]{H}^2.
+\end{align*}
+Taking the supremum over $H$ using Lemma~\ref{lem:duality}(i) gives $\frac{1}{2(v-1)}\norm[r]{X-Y}^2$, proving (ii).
+\end{proof}
+
+\begin{lemma}[Gaussian and Subgaussian Schatten-$v$ Second Moment]
+\label{lem:gauss-moment}
+Let $v = 2\lceil p \rceil$ with $p \ge 2$, and let $G \in \R^{m \times b}$ have i.i.d.\ entries drawn from $\cN(0,1)$ (with $m=d, b=1$ for vectors, or $1 \le m \le b$ for matrices). There exists a universal constant $C_G > 0$ such that
+\begin{equation}
+  \E\bigl[\norm[v]{G}^2\bigr] \;\le\; C_G\, p\, m^{2/v} b.
+  \label{eq:gauss-moment}
+\end{equation}
+Moreover, in the matrix case ($1 \le m \le b$), both for i.i.d.\ $\cN(0,1)$ entries and for independent centered entries bounded in $[-1,1]$, we have the operator-norm tail bound
+\begin{equation}
+  \Pr\bigl(\norm[\infty]{G} > t\bigr) \;\le\; 2 \cdot 9^{m+b} e^{-t^2/8} \qquad \text{for all } t > 0.
+  \label{eq:op-tail}
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the vector case ($b=1, m=d$), Jensen's inequality gives
+\[
+  \E\bigl[\norm[v]{G}^2\bigr] \;\le\; \bigl(\E[\norm[v]{G}^v]\bigr)^{2/v}
+  \;=\; \left(d \cdot \E[|g|^v]\right)^{2/v}
+  \;=\; d^{2/v} ((v-1)!!)^{2/v}
+  \;\le\; d^{2/v} v \;\le\; 3 p\, d^{2/v},
+\]
+where $\E[|g|^v] = (v-1)!! \le v^{v/2}$ follows by integration by parts for $g \sim \cN(0,1)$ and even $v \ge 4$.
+
+In the matrix case ($1 \le m \le b$), let $\cN_m$ and $\cN_b$ be maximal $1/4$-separated subsets of the unit Euclidean spheres $S^{m-1}$ and $S^{b-1}$. By volume packing of disjoint Euclidean balls of radius $1/8$ inside the ball of radius $1 + 1/8 = 9/8$, $|\cN_m| \le 9^m$ and $|\cN_b| \le 9^b$, and by maximality $\cN_m, \cN_b$ are $1/4$-nets. For any matrix $M \in \R^{m \times b}$, picking unit vectors $u, w$ attaining $\norm[\infty]{M} = u^\top M w$ and nearest net points $u' \in \cN_m, w' \in \cN_b$ yields
+\[
+  u^\top M w \;=\; (u')^\top M w' + (u - u')^\top M w + (u')^\top M (w - w')
+  \;\le\; \max_{\substack{u' \in \cN_m\\ w' \in \cN_b}} (u')^\top M w' + \frac{1}{2}\norm[\infty]{M},
+\]
+so $\norm[\infty]{M} \le 2 \max_{u' \in \cN_m, w' \in \cN_b} |(u')^\top M w'|$. For any fixed unit vectors $u', w'$, the linear combination $Z = (u')^\top G w' = \sum_{i,j} u_i' w_j' G_{ij}$ satisfies $\E[e^{\lambda Z}] \le e^{\lambda^2/2}$ for all $\lambda \in \R$: this is exact for $G_{ij} \sim \cN(0,1)$, and for independent centered $G_{ij} \in [-1,1]$ it follows by convexity of $x \mapsto e^{\lambda x}$ on $[-1,1]$ giving $\E[e^{\lambda G_{ij}}] \le \cosh(\lambda) \le e^{\lambda^2/2}$. Hence $\Pr(|Z| > t/2) \le 2 e^{-t^2/8}$. A union bound over $\cN_m \times \cN_b$ yields~\eqref{eq:op-tail}.
+
+Finally, using $m \le b$ and integrating the tail~\eqref{eq:op-tail} above $t_0 = 10\sqrt{b}$ gives
+\[
+  \E\bigl[\norm[\infty]{G}^2\bigr]
+  \;\le\; 100 b + \int_{100 b}^{\infty} 2 \cdot 9^{2b} e^{-s/8}\,ds
+  \;=\; 100 b + 16 \cdot (81 e^{-12.5})^b \;\le\; 116 b.
+\]
+Since $\norm[v]{G} \le m^{1/v}\norm[\infty]{G}$ and $p \ge 2$, this gives $\E[\norm[v]{G}^2] \le 116 m^{2/v} b \le 58 p\, m^{2/v} b$.
+\end{proof}
+
+%======================================================================
+\section{Intermediate Regime Upper Bound: Blockwise Gradient Clipping}
+\label{sec:intermediate}
+%======================================================================
+
+In this section we prove the upper bound in the intermediate non-Euclidean regime where the middle power $(DH_+/E^2)^{1/p}$ attains the minimum in $P(H_+)$, with $H \coloneqq H_+ = \log(1/\delta) < D$ and $E \le E_0(H) = D\min\{1, \sqrt{H/b}\}$. Define
+\begin{equation}
+  h \;\coloneqq\; \frac{E}{p\sqrt{bH}},
+  \qquad
+  a \;\coloneqq\; \left(\frac{m}{h^2}\right)^{1/p} \;=\; p^{2/p}\left(\frac{DH}{E^2}\right)^{1/p}.
+  \label{eq:def-h-a}
+\end{equation}
+Let us check the parameter inequalities in this regime. Since $E \le D\sqrt{H/b} = m\sqrt{bH}$, we have $h \le m/p < m$. Since $E = n\eps \le n$, $b \ge 1$, $p \ge 2$, and $H = \log(1/\delta) \ge \log(400n) > 5.99$, we have $h \le n / (2\sqrt{5.99}) < n/4$. Also $p^{2/p} \le e^{2/e} < 3$. If $a \ge 1$, then $(DH/E^2)^{1/p} \ge 1/3$, so outputting $0 \in \cX$ is $(0,0)$-DP and achieves excess risk at most $1 \le 3 P(H_+)$. Thus we may assume throughout this section that $a < 1$, which implies
+\begin{equation}
+  1 \;\le\; \sqrt{m} \;<\; h \;<\; \min\!\left\{m,\; \frac{n}{4}\right\},
+  \qquad
+  n \;\ge\; 5,
+  \qquad
+  N \;\le\; n^{-1/p} \;<\; h^{-1/p} \;\le\; a.
+  \label{eq:interm-sanity}
+\end{equation}
+In particular, $a^p = m/h^2 \ge 1/h > 1/n$, so the non-private statistical rate $N$ is automatically absorbed by $a$ in this regime (whether $n \ge m$ or $n < m$!).
+
+\subsection{Convex Lift, Auxiliary Norm, and Composite Penalty}
+\label{sec:lift}
+
+Fix $v = 2\lceil p \rceil$ and $r = v/(v-1) \in (1, 4/3]$. Define the geometric rank ladder recursively by
+\[
+  k_0 \coloneqq h, \qquad k_{i+1} \coloneqq \min\{m,\, 2^p k_i\} \quad (i = 0, 1, \dots, L-1),
+\]
+stopping at the first index $L \ge 1$ with $k_L = m$. Note that $L \ge 1$ because $h < m$, and $L < 1 + \frac{\log(m/h)}{p\log 2}$.
+
+Define the \emph{lifted feasible domain} $K \subset (\R^{m \times b})^{L+1}$ to consist of all tuples $x = (x_0, x_1, \dots, x_L)$ satisfying:
+\begin{equation}
+\begin{aligned}
+  \norm[p]{\sum_{i=0}^L x_i} &\le 1,
+  & \norm[r]{x_i} &\le R_i \coloneqq k_i^{1/r - 1/p} \quad (0 \le i \le L), \\
+  \norm[2]{x_0} &\le h^{1/2 - 1/p},
+  & \norm[\infty]{x_i} &\le 2 k_i^{-1/p} \quad (1 \le i \le L).
+\end{aligned}
+  \label{eq:def-K}
+\end{equation}
+Notice that $K$ is defined purely by norm constraints on individual blocks and on their sum, with \emph{no} disjointness, support, or commutativity restrictions across blocks; hence $K$ is compact and convex.
+
+\begin{lemma}[Existence of a Lifted Witness]
+\label{lem:lift-witness}
+For every $x^* \in \cX$ (i.e.\ $\norm[p]{x^*} \le 1$), there exists $(x_0^*, \dots, x_L^*) \in K$ with $\sum_{i=0}^L x_i^* = x^*$.
+\end{lemma}
+\begin{proof}
+Write $x^*$ in its ordered entry expansion (for vectors) or thin SVD $x^* = \sum_{s=1}^m \sigma_s u_s v_s^\top$ (for matrices) with $\sigma_1 \ge \dots \ge \sigma_m \ge 0$. Set $n_{-1} \coloneqq 0$ and $n_i \coloneqq \lfloor k_i \rfloor$ for $0 \le i \le L$, so $1 \le n_0 < n_1 < \dots < n_L = m$ (since $k_0 = h > 1$ and $2^p \ge 4$). Define block $i$ to carry the indices $s \in (n_{i-1}, n_i]$:
+\[
+  x_i^* \;\coloneqq\; \sum_{s = n_{i-1}+1}^{n_i} \sigma_s u_s v_s^\top.
+\]
+Clearly $\sum_{i=0}^L x_i^* = x^*$. Each block $x_i^*$ has rank (or support size) at most $n_i \le k_i$ and $\norm[p]{x_i^*} \le \norm[p]{x^*} \le 1$, so Lemma~\ref{lem:duality}(iii) yields $\norm[r]{x_i^*} \le k_i^{1/r - 1/p} = R_i$ and $\norm[2]{x_0^*} \le h^{1/2-1/p}$. Finally, for every $i \ge 1$, the largest singular value (or entry) in $x_i^*$ is $\sigma_{n_{i-1}+1}$. Since $(n_{i-1}+1)\sigma_{n_{i-1}+1}^p \le \sum_{s=1}^{n_{i-1}+1} \sigma_s^p \le 1$ and $n_{i-1} + 1 > k_{i-1}$, we have
+\[
+  \norm[\infty]{x_i^*} \;=\; \sigma_{n_{i-1}+1} \;\le\; (n_{i-1}+1)^{-1/p} \;<\; k_{i-1}^{-1/p} \;\le\; 2 k_i^{-1/p},
+\]
+where the last inequality holds even if the final step $k_L = m < 2^p k_{L-1}$ is short (since $k_i \le 2^p k_{i-1}$ always). Thus $(x_0^*, \dots, x_L^*) \in K$.
+\end{proof}
+
+Next, assign block weights and define the auxiliary quadratic norm $B(\cdot)$ and tail sum $U(\cdot)$ on $(\R^{m \times b})^{L+1}$:
+\begin{equation}
+  w_i \;\coloneqq\; \left(\frac{k_i}{m}\right)^{1/(4p)},
+  \qquad
+  W \;\coloneqq\; \sum_{i=0}^L w_i,
+  \qquad
+  B(u)^2 \;\coloneqq\; \sum_{i=0}^L \frac{w_i}{R_i^2}\norm[r]{u_i}^2 + \frac{\norm[2]{u_0}^2}{h^{1-2/p}},
+  \qquad
+  U(u) \;\coloneqq\; \sum_{i=1}^L u_i.
+  \label{eq:def-B}
+\end{equation}
+Counting the final level $i = L$ (where $w_L = 1$) separately and noting that $k_i \le 2^{-p(L-1-i)} m$ for $i \le L-1$, we obtain
+\begin{equation}
+  W \;\le\; 1 + \sum_{s=0}^{\infty} 2^{-s/4} \;=\; 1 + \frac{1}{1 - 2^{-1/4}} \;<\; 8.
+  \label{eq:W-bound}
+\end{equation}
+In particular, every $x \in K$ satisfies $B(x)^2 \le W + 1 < 9$.
+
+\begin{lemma}[Non-Commuting Tail Interpolation]
+\label{lem:tail-interp}
+For every difference $u = x - y$ of elements $x, y \in K$,
+\begin{equation}
+  \norm[p]{U(u)}^p \;\le\; 32^p \frac{m}{h} B(u)^r.
+  \label{eq:tail-interp}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $i \in \{1, \dots, L\}$. Since $x, y \in K$, $\norm[\infty]{u_i} \le \norm[\infty]{x_i} + \norm[\infty]{y_i} \le 4 k_i^{-1/p}$ and $\norm[r]{u_i} \le R_i B(u) / \sqrt{w_i}$. Applying Schatten/$\ell_p$ interpolation (Lemma~\ref{lem:duality}(iii)) with $1/p = (r/p)/r + (1 - r/p)/\infty$, the factor $k_i$ cancels identically:
+\begin{align*}
+  \norm[p]{u_i}
+  \;\le\; \norm[\infty]{u_i}^{1-r/p} \norm[r]{u_i}^{r/p}
+  &\;\le\; \bigl(4 k_i^{-1/p}\bigr)^{1-r/p} \left(k_i^{1/r - 1/p} \frac{B(u)}{\sqrt{w_i}}\right)^{r/p} \\
+  &\;=\; 4^{1-r/p} \left(\frac{B(u)}{\sqrt{w_i}}\right)^{r/p}
+  \;\le\; 4 \left(\frac{B(u)}{\sqrt{w_i}}\right)^{r/p}.
+\end{align*}
+Put $z \coloneqq \frac{1}{p}\log(m/h) > 0$. Then $w_i^{-r/(2p)} \le w_0^{-r/(2p)} = (m/h)^{r/(8p^2)} = \exp(rz/(8p))$, and the number of tail blocks is $L < 1 + z/\log 2$. By the triangle inequality across the (possibly non-commuting) blocks,
+\[
+  \norm[p]{U(u)} \;\le\; \sum_{i=1}^L \norm[p]{u_i}
+  \;\le\; 4\left(1 + \frac{z}{\log 2}\right) e^{rz/(8p)} B(u)^{r/p}.
+\]
+Because $r \le 4/3 < p$, we have $r/(8p) \le 1/8$. Using the elementary inequality $1 + z/\log 2 \le 8 e^{7z/8}$ for all $z \ge 0$ (indeed $e^{7z/8} \ge 1 + \frac{7}{8}z$, so $8 e^{7z/8} \ge 8 + 7z > 1 + 1.45 z$), we obtain $\norm[p]{U(u)} \le 32 e^z B(u)^{r/p} = 32 (m/h)^{1/p} B(u)^{r/p}$. Raising both sides to the power $p$ proves~\eqref{eq:tail-interp}.
+\end{proof}
+
+For phase $j \ge 0$ and center $c \in K$, define the composite regularizer
+\begin{equation}
+  Q_j(x) \;\coloneqq\; a \cdot 256^j\, B(x - c)^2 \;+\; a \cdot 4^j \frac{h}{m} 32^{-p} \norm[p]{U(x - c)}^p.
+  \label{eq:def-Qj}
+\end{equation}
+By Lemma~\ref{lem:smooth-sc}(ii) (and noting that $1 \ge 1/(v-1)$ for the Euclidean block $u_0$), $B(x - c)^2$ lies above every supporting tangent at $y$ by at least $\frac{1}{v-1} B(x - y)^2 \ge \frac{1}{2(v-1)} B(x-y)^2$, while the second term is convex. Thus $Q_j$ is $\lambda_j$-strongly convex with respect to $B(\cdot)$ in the tangent-gap sense, with
+\begin{equation}
+  Q_j(x) \;\ge\; Q_j(y) + \ip{\nabla Q_j(y)}{x - y} + \frac{\lambda_j}{2} B(x - y)^2,
+  \qquad \lambda_j \;\coloneqq\; \frac{a \cdot 256^j}{v - 1}.
+  \label{eq:Qj-sc}
+\end{equation}
+Furthermore, the second term in~\eqref{eq:def-Qj} supplies midpoint curvature in $\norm[p]{U(\cdot)}^p$ by Lemma~\ref{lem:clarkson}.
+
+\subsection{Algorithm, Privacy, Bias, and Dual Variance}
+\label{sec:oracle}
+
+For a single point $u \in \R^{m \times b}$ and threshold $t > 0$, define the \emph{spectral (or coordinate) clipping operator} $C_t(u)$: for vectors, $(C_t(u))_j = \operatorname{sign}(u_j)\min\{|u_j|, t\}$; for matrices with thin SVD $u = \sum_{s=1}^m \sigma_s u_s v_s^\top$,
+\[
+  C_t(u) \;\coloneqq\; \sum_{s=1}^m \min\{\sigma_s, t\}\, u_s v_s^\top.
+\]
+Note that $C_t$ is a well-defined, continuous, orthogonally invariant spectral map (independent of singular-vector basis choices on repeated singular values).
+
+\begin{algbox}[htbp]{Localized Blockwise-Clipped Weighted FTRL (Intermediate Regime)}
+\label{alg:ftrl}
+\textbf{Input:} Dataset $S = (z_1, \dots, z_n)$, privacy parameters $\eps \in (0,1]$, $\delta \in (0, 1/(400n)]$, mode $\in \{\mathrm{ERM}, \mathrm{SCO}\}$. \\
+\textbf{Parameters:} $H = \log(1/\delta)$, $h = E/(p\sqrt{bH})$, $a = (m/h^2)^{1/p}$, $v = 2\lceil p\rceil$, $r = v/(v-1)$, $T = \lceil p m^2 / a^2 \rceil$, ladder $k_0 = h, k_{i+1} = \min\{m, 2^p k_i\}$ ($0 \le i \le L$), lifted domain $K$~\eqref{eq:def-K}, weights $w_i = (k_i/m)^{1/(4p)}$, $W = \sum_{i=0}^L w_i$. \\
+If $a \ge 1$, return $0 \in \cX$. Otherwise:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em,itemsep=2pt]
+  \item Set $c_{-1} = 0 \in K$. Set $J = 0$ (with single batch $S_0 = S$, $N_0 = n$) if mode is $\mathrm{ERM}$; otherwise set $J = \lfloor \log_2 n \rfloor - 1$ and partition $S$ into disjoint batches $S_0, \dots, S_J$ of sizes $N_j = \lfloor n / 2^{j+1} \rfloor$.
+  \item \textbf{For} phase $j = 0, 1, \dots, J$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.6em,itemsep=2pt]
+    \item Set $Q_j(x) = a \cdot 256^j B(x - c_{j-1})^2 + a \cdot 4^j \frac{h}{m} 32^{-p} \norm[p]{U(x - c_{j-1})}^p$.
+    \item For each block $i \in \{0, \dots, L\}$, set threshold and Gaussian noise scale
+    \[
+      t_i \;\coloneqq\; \min\!\left\{1,\; \left(\frac{2^j h}{k_i}\right)^{2/q}\right\},
+      \qquad
+      \sigma_i \;\coloneqq\; \frac{4\, t_i^{1 - q/2} \sqrt{T H W / w_i}}{N_j \eps}.
+    \]
+    \item Initialize $\bar{g}_0 = 0 \in (\R^{m \times b})^{L+1}$.
+    \item \textbf{For} $t = 1, \dots, T$:
+    \begin{enumerate}[label=\roman*.,leftmargin=1.6em,itemsep=1pt]
+      \item Compute $x_t \coloneqq \arg\min_{x \in K} \bigl\{ Q_j(x) + \ip{\bar{g}_{t-1}}{x} \bigr\}$.
+      \item For each record $z \in S_j$, compute a measurable supporting subgradient $g^{(z)}_t \in \partial \wt{f}\bigl(\sum_{i=0}^L x_{t,i};\, z\bigr)$ with $\norm[q]{g^{(z)}_t} \le 1$.
+      \item For each block $i \in \{0, \dots, L\}$, sample $Z_{t,i} \in \R^{m \times b}$ with i.i.d.\ $\cN(0, \sigma_i^2)$ entries (independent of all past randomness and other blocks) and set
+      \[
+        g_{t,i} \;\coloneqq\; \frac{1}{N_j}\sum_{z \in S_j} C_{t_i}\!\bigl(g^{(z)}_t\bigr) + Z_{t,i}.
+      \]
+      \item Let $g_t = (g_{t,0}, \dots, g_{t,L})$ and update the linearly weighted gradient average $\bar{g}_t \coloneqq \frac{2}{t(t+1)} \sum_{s=1}^t s\, g_s$.
+    \end{enumerate}
+    \item Set the phase output $c_j \coloneqq \frac{2}{T(T+1)} \sum_{t=1}^T t\, x_t \in K$.
+  \end{enumerate}
+  \item \textbf{Return} $\wh{x} \coloneqq \sum_{i=0}^L c_{J,i} \in \cX$.
+\end{enumerate}
+\end{algbox}
+
+Notice that in Algorithm~\ref{alg:ftrl}, for SCO we have $\sum_{j=0}^J N_j \le \sum_{j=0}^J n/2^{j+1} < n$, and since $J = \lfloor \log_2 n \rfloor - 1$ implies $2^{J+1} \le n$, every batch satisfies $N_j = \lfloor n/2^{j+1} \rfloor \ge \max\{1, n/2^{j+2}\}$. Let $f_j(x) \coloneqq \frac{1}{N_j} \sum_{z \in S_j} f(\sum_{i=0}^L x_i; z)$ denote the batch empirical loss on the lift.
+
+\begin{lemma}[Clipping Sensitivity and Tail Nuclear Error]
+\label{lem:clip-props}
+For any $g \in \R^{m \times b}$ with $\norm[q]{g} \le 1$ ($q \in (1, 2]$) and any $t > 0$,
+\begin{equation}
+  \norm[2]{C_t(g)}^2 \;\le\; t^{2 - q},
+  \qquad\text{and}\qquad
+  \norm[1]{g - C_t(g)} \;\le\; t^{1 - q}.
+  \label{eq:clip-props}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\{\sigma_s\}$ be the magnitudes (vectors) or singular values (matrices) of $g$. Since $q \le 2$, for every $\sigma \ge 0$ we have $\min\{\sigma, t\}^2 = \min\{\sigma, t\}^{2-q} \min\{\sigma, t\}^q \le t^{2-q} \sigma^q$, and summing over $s$ yields $\norm[2]{C_t(g)}^2 \le t^{2-q}\norm[q]{g}^q \le t^{2-q}$. Likewise, if $\sigma > t$ then $\sigma - t < \sigma \le t^{1-q} \sigma^q$ (since $1 - q \le 0$ and $\sigma/t > 1$), whereas if $\sigma \le t$ then $\sigma - \min\{\sigma, t\} = 0$. Summing over $s$ gives $\norm[1]{g - C_t(g)} = \sum_{s : \sigma_s > t} (\sigma_s - t) \le t^{1-q} \norm[q]{g}^q \le t^{1-q}$.
+\end{proof}
+
+\begin{lemma}[Privacy of Algorithm~\ref{alg:ftrl}]
+\label{lem:ftrl-privacy}
+Algorithm~\ref{alg:ftrl} is $(\eps, \delta)$-differentially private under replacement adjacency.
+\end{lemma}
+\begin{proof}
+Since the batches $S_0, \dots, S_J$ are disjoint, changing a single record in $S$ affects at most one phase $j^*$. Conditioned on the common past transcript prior to phase $j^*$, the center $c_{j^*-1}$ is identical on $S$ and $S'$; after phase $j^*$ finishes, all subsequent phases use identical unmodified batches and thus act as a randomized post-processing of the phase-$j^*$ transcript. It therefore suffices to prove that releasing the full adaptive noisy gradient transcript $Y = (g_1, \dots, g_T)$ of phase $j^*$ is $(\eps, \delta)$-DP.
+
+Conditioned on the past transcript $Y_{<t} = (g_1, \dots, g_{t-1})$, the iterate $x_t$ is deterministic and identical under $S$ and $S'$, and all $N_{j^*} - 1$ unchanged records in $S_{j^*}$ produce the exact same measurable subgradient $g_t^{(z)}$. On the single differing record, by Lemma~\ref{lem:clip-props} and the triangle inequality in Frobenius/Euclidean norm, the mean vectors $\mu_t, \mu_t' \in (\R^{m \times b})^{L+1}$ of $g_t$ under $S$ and $S'$ satisfy
+\[
+  s_t^2 \;\coloneqq\; \sum_{i=0}^L \frac{\norm[2]{\mu_{t,i} - \mu_{t,i}'}^2}{\sigma_i^2}
+  \;\le\; \sum_{i=0}^L \frac{(2 t_i^{1 - q/2} / N_{j^*})^2}{\sigma_i^2}
+  \;=\; \sum_{i=0}^L \frac{w_i \eps^2}{4 T H W}
+  \;=\; \frac{\eps^2}{4 T H}.
+\]
+Under $S$, conditional on $Y_{<t}$, the log-likelihood ratio $\ell_t \coloneqq \log \frac{dP_{S}(g_t \mid Y_{<t})}{dP_{S'}(g_t \mid Y_{<t})}$ between two equal-covariance Gaussians at Mahalanobis distance $s_t$ is distributed as $\frac{1}{2} s_t^2 + s_t \xi_t$ with $\xi_t \sim \cN(0,1)$. Hence for every $\lambda > 0$,
+\[
+  \E_S\!\left[e^{\lambda \ell_t} \,\middle|\, Y_{<t}\right]
+  \;=\; \exp\!\left(\frac{\lambda(\lambda + 1)}{2} s_t^2\right)
+  \;\le\; \exp\!\left(\frac{\lambda(\lambda + 1)}{2} \cdot \frac{\eps^2}{4 T H}\right)
+  \quad\text{almost surely.}
+\]
+Iterating conditional expectations over $t = 1, \dots, T$ yields for the total privacy loss $L_T = \sum_{t=1}^T \ell_t$:
+\[
+  \E_S\!\left[e^{\lambda L_T}\right] \;\le\; \exp\!\left(\frac{\lambda(\lambda+1)}{2} V\right),
+  \qquad V \coloneqq \frac{\eps^2}{4H}.
+\]
+By Markov's inequality, for any $\lambda > 0$ and $\tau > 0$, $\Pr_S(L_T > \tau) \le \exp\bigl(\frac{\lambda(\lambda+1)}{2}V - \lambda \tau\bigr)$. Choosing $\lambda = \sqrt{2H/V} = 2\sqrt{2}H/\eps$ and $\tau = V/2 + \sqrt{2VH}$ gives
+\[
+  \Pr_S\!\left(L_T > \frac{\eps^2}{8H} + \frac{\eps}{\sqrt{2}}\right) \;\le\; e^{-H} \;=\; \delta.
+\]
+Since $\eps \le 1$ and $H = \log(1/\delta) \ge \log(400) > 5.99$, we have $\frac{\eps^2}{8H} + \frac{\eps}{\sqrt{2}} < (0.021 + 0.708)\eps < \eps$. Therefore, for any measurable event $B$,
+\[
+  \Pr_S(B) \;=\; \Pr_S(B \cap \{L_T \le \eps\}) + \Pr_S(B \cap \{L_T > \eps\})
+  \;\le\; e^\eps \Pr_{S'}(B) + \delta.
+\]
+Interchanging $S$ and $S'$ gives the symmetric inequality, completing the proof.
+\end{proof}
+
+\begin{lemma}[Pre-Truncation Linearization Bias]
+\label{lem:bias}
+In phase $j$ of Algorithm~\ref{alg:ftrl}, at any iteration $t$ and for any comparator $y \in K$ (which may depend arbitrarily on $S_j$), let $\tilde{g}_{t,i} \coloneqq \frac{1}{N_j} \sum_{z \in S_j} C_{t_i}(g_t^{(z)})$ denote the noiseless clipped batch gradient in block $i$. Then
+\begin{equation}
+  f_j(x_t) - f_j(y) \;\le\; \sum_{i=0}^L \ip{\tilde{g}_{t,i}}{x_{t,i} - y_i} + 32 a \cdot 2^{-2j/p}.
+  \label{eq:bias}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each record $z \in S_j$, since $g_t^{(z)} \in \partial \wt{f}(\sum_i x_{t,i}; z)$ is a supporting subgradient of the \emph{original} convex loss before truncation,
+\begin{align*}
+  f\!\left(\sum_{i=0}^L x_{t,i}; z\right) - f\!\left(\sum_{i=0}^L y_i; z\right)
+  &\;\le\; \sum_{i=0}^L \ip{g_t^{(z)}}{x_{t,i} - y_i} \\
+  &\;=\; \sum_{i=0}^L \ip{C_{t_i}(g_t^{(z)})}{x_{t,i} - y_i} + \sum_{i=0}^L \ip{g_t^{(z)} - C_{t_i}(g_t^{(z)})}{x_{t,i} - y_i}.
+\end{align*}
+If $t_i = 1$, then since $\norm[\infty]{g_t^{(z)}} \le \norm[q]{g_t^{(z)}} \le 1$, we have $C_1(g_t^{(z)}) = g_t^{(z)}$ and the error term is identically zero. In particular, for block $i = 0$ we have $2^j h / k_0 = 2^j \ge 1$, so $t_0 = 1$ and block $0$ incurs zero bias. For every block $i \ge 1$ with $t_i < 1$, we have $t_i = (2^j h / k_i)^{2/q}$, so Lemma~\ref{lem:duality}(i), Lemma~\ref{lem:clip-props}, and the block constraint $\norm[\infty]{x_{t,i} - y_i} \le 4 k_i^{-1/p}$ yield
+\[
+  \ip{g_t^{(z)} - C_{t_i}(g_t^{(z)})}{x_{t,i} - y_i}
+  \;\le\; \norm[1]{g_t^{(z)} - C_{t_i}(g_t^{(z)})} \norm[\infty]{x_{t,i} - y_i}
+  \;\le\; 4 k_i^{-1/p} t_i^{1-q}.
+\]
+Because $(1 - q)(2/q) = -2/p$ and $a = (m/h^2)^{1/p}$, we have
+\[
+  4 k_i^{-1/p} t_i^{1-q}
+  \;=\; 4 k_i^{-1/p} \left(\frac{2^j h}{k_i}\right)^{-2/p}
+  \;=\; 4 \cdot 2^{-2j/p} \left(\frac{m}{h^2}\right)^{1/p} \left(\frac{k_i}{m}\right)^{1/p}
+  \;=\; 4 a \cdot 2^{-2j/p} \left(\frac{k_i}{m}\right)^{1/p}.
+\]
+Summing over $i$ (again separating the possibly short final step $i = L$, where $k_L = m$, from the geometric sequence $k_i \le 2^{-p(L-1-i)} m$ for $i \le L-1$) gives
+\[
+  \sum_{i: t_i < 1} 4 k_i^{-1/p} t_i^{1-q}
+  \;\le\; 4 a \cdot 2^{-2j/p} \left(1 + \sum_{s=0}^{\infty} 2^{-s}\right)
+  \;=\; 12 a \cdot 2^{-2j/p} \;\le\; 32 a \cdot 2^{-2j/p}.
+\]
+Averaging over $z \in S_j$ proves~\eqref{eq:bias}.
+\end{proof}
+
+\begin{lemma}[Dual Second-Moment Bound]
+\label{lem:dual-var}
+Let $B_*(g) \coloneqq \sup_{B(u) \le 1} \ip{g}{u}$ be the dual norm of $B(\cdot)$. There exists a universal constant $C_1 > 0$ such that in phase $j$ of Algorithm~\ref{alg:ftrl}, at every iteration $t \in \{1, \dots, T\}$, conditional on the batch $S_j$, center $c_{j-1}$, and past noises $Z_{<t}$,
+\begin{equation}
+  \E\!\left[B_*(g_t)^2 \,\middle|\, S_j, c_{j-1}, Z_{<t}\right] \;\le\; \frac{C_1 T a^2 \cdot 16^j}{p} \;\eqqcolon\; V_j.
+  \label{eq:dual-var}
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Cauchy--Schwarz and Lemma~\ref{lem:duality}(i), dropping the nonnegative Euclidean head term $\norm[2]{u_0}^2/h^{1-2/p}$ in $B(u)^2$ gives the valid upper bound
+\[
+  B_*(g)^2 \;\le\; \sum_{i=0}^L \frac{R_i^2}{w_i} \norm[v]{g_i}^2.
+\]
+Writing $g_{t,i} = \tilde{g}_{t,i} + Z_{t,i}$ and using $\norm[v]{\tilde{g}_{t,i} + Z_{t,i}}^2 \le 2\norm[v]{\tilde{g}_{t,i}}^2 + 2\norm[v]{Z_{t,i}}^2$, we bound the signal and noise contributions separately.
+
+\emph{Signal contribution.} Since $v \ge 4 > q$ and $\norm[q]{C_{t_i}(g_t^{(z)})} \le \norm[q]{g_t^{(z)}} \le 1$, we have $\norm[v]{\tilde{g}_{t,i}} \le 1$. Moreover, $R_i^2 / w_i = k_i^{2/r - 2/p} (m/k_i)^{1/(4p)} = m^{2/r - 2/p} (k_i/m)^{2/r - 2/p - 1/(4p)}$. Since $2/r = 2 - 2/v \ge 2 - 1/p$ and $p \ge 2$, the exponent satisfies $\beta_1 \coloneqq 2/r - 2/p - 1/(4p) \ge 2 - 13/(4p) \ge 3/8 > 1/(4p)$, while $m^{2/r - 2/p} \le m^2$. Hence, separating $i = L$ from the geometric sequence $k_i \le 2^{-p(L-1-i)} m$,
+\[
+  \sum_{i=0}^L \frac{R_i^2}{w_i} \norm[v]{\tilde{g}_{t,i}}^2
+  \;\le\; m^2 \left(1 + \sum_{s=0}^{\infty} 2^{-p\beta_1 s}\right)
+  \;\le\; m^2 \left(1 + \frac{1}{1 - 2^{-1/4}}\right) \;<\; 8 m^2 \;\le\; \frac{8 T a^2}{p},
+\]
+by our choice $T = \lceil p m^2 / a^2 \rceil$.
+
+\emph{Noise contribution.} Each $Z_{t,i}$ has i.i.d.\ $\cN(0, \sigma_i^2)$ entries, so Lemma~\ref{lem:gauss-moment} yields $\E[\norm[v]{Z_{t,i}}^2] \le C_G\, p\, m^{2/v} b\, \sigma_i^2$. Substituting $\sigma_i$ from Algorithm~\ref{alg:ftrl} together with $N_j \ge n / 2^{j+2}$ and $n\eps = E = p h \sqrt{bH}$ gives
+\[
+  \frac{R_i^2}{w_i} \E\bigl[\norm[v]{Z_{t,i}}^2\bigr]
+  \;\le\; 16 C_G W \cdot 4^{j+2} \cdot \frac{T}{p} \cdot \frac{1}{w_i^2}\left(\frac{R_i m^{1/v} t_i^{1-q/2}}{h}\right)^2.
+\]
+Note that $1 - q/2 \ge 0$ (since $q \le 2$), so $t_i^{1-q/2} \le (2^j h / k_i)^{(2/q)(1 - q/2)} = (2^j h / k_i)^{1 - 2/p}$ holds \emph{both} when $t_i < 1$ and when $t_i = 1$. Since $1/r = 1 - 1/v$, we compute
+\begin{align*}
+  \frac{R_i m^{1/v} t_i^{1-q/2}}{h}
+  &\;\le\; \frac{k_i^{1 - 1/v - 1/p} m^{1/v}}{h} \cdot \left(\frac{2^j h}{k_i}\right)^{1 - 2/p} \\
+  &\;=\; 2^{j(1 - 2/p)} h^{-2/p} m^{1/v} k_i^{1/p - 1/v}
+  \;=\; 2^{j(1 - 2/p)} a \left(\frac{k_i}{m}\right)^{1/p - 1/v}.
+\end{align*}
+Squaring and dividing by $w_i^2 = (k_i/m)^{1/(2p)}$ leaves the exponent $\beta_2 \coloneqq 2/p - 2/v - 1/(2p)$. Since $v = 2\lceil p \rceil \ge 2p$, we have $2/v \le 1/p$, so $\beta_2 \ge 1/(2p)$. Furthermore $4^{j+2} \cdot 2^{2j(1 - 2/p)} \le 16 \cdot 16^j$. Summing over $i$ (again counting $i = L$ separately) gives
+\begin{align*}
+  \sum_{i=0}^L \frac{1}{w_i^2}\left(\frac{R_i m^{1/v} t_i^{1-q/2}}{h}\right)^2
+  &\;\le\; 2^{2j(1 - 2/p)} a^2 \left(1 + \sum_{s=0}^{\infty} 2^{-p\beta_2 s}\right) \\
+  &\;\le\; 2^{2j(1 - 2/p)} a^2 \left(1 + \frac{1}{1 - 2^{-1/2}}\right)
+  \;<\; 5 \cdot 4^j a^2.
+\end{align*}
+Combining the signal and noise bounds with $W < 8$ yields~\eqref{eq:dual-var} for a universal constant $C_1$.
+\end{proof}
+
+\subsection{Weighted FTRL Convergence and Optimal Intermediate DP-ERM}
+\label{sec:ftrl-erm}
+
+For analysis only, let $y_j \in \arg\min_{x \in K} \{f_j(x) + Q_j(x)\}$ denote the unique exact minimizer of the regularized batch empirical objective in phase $j$ (unique by strong convexity~\eqref{eq:Qj-sc}).
+
+\begin{proposition}[Phase Convergence of Weighted FTRL]
+\label{prop:ftrl-phase}
+There exists a universal constant $C_2 > 0$ (independent of $p$) such that in every phase $j \in \{0, \dots, J\}$ of Algorithm~\ref{alg:ftrl}, conditional on the batch $S_j$ and center $c_{j-1}$,
+\begin{equation}
+  \E\!\left[(f_j + Q_j)(c_j) - (f_j + Q_j)(y_j)\right] \;\le\; C_2\, a \cdot 2^{-2j/p},
+  \qquad
+  \E\!\left[B(c_j - y_j)^2\right] \;\le\; C_2\, p \cdot 256^{-j} 2^{-2j/p}.
+  \label{eq:ftrl-phase}
+\end{equation}
+In particular, in ERM mode ($J = 0, c_{-1} = 0, S_0 = S$), Algorithm~\ref{alg:ftrl} achieves
+\begin{equation}
+  \E\!\left[\wh{F}_S(\wh{x}) - \inf_{x^* \in \cX} \wh{F}_S(x^*)\right] \;\le\; C_{\mathrm{ERM}}\, P(H_+)
+  \label{eq:interm-erm}
+\end{equation}
+for a universal constant $C_{\mathrm{ERM}} > 0$ independent of $p$.
+\end{proposition}
+\begin{proof}
+Define the instantaneous linearized objective $\ell_t(x) \coloneqq \ip{g_t}{x} + Q_j(x)$ and let $S_t \coloneqq \sum_{s=1}^t s = t(t+1)/2$ (with $S_0 = 0$). By definition, $x_{t+1}$ minimizes $\Phi_t(x) \coloneqq S_t (Q_j(x) + \ip{\bar{g}_t}{x}) = \sum_{s=1}^t s\,\ell_s(x)$ over $K$ for every $t \ge 0$ (so $x_1 = c_{j-1}$). We first note the standard weighted Be-the-Leader inequality:
+\begin{equation}
+  \sum_{t=1}^T t\, \ell_t(x_{t+1}) \;\le\; \sum_{t=1}^T t\, \ell_t(y_j).
+  \label{eq:btl}
+\end{equation}
+Indeed,~\eqref{eq:btl} holds trivially for $T = 0$; assuming it holds for $T-1$, adding $T \ell_T(x_{T+1})$ gives $\sum_{t=1}^T t\,\ell_t(x_{t+1}) \le \Phi_{T-1}(x_{T+1}) + T\ell_T(x_{T+1}) = \Phi_T(x_{T+1}) \le \Phi_T(y_j) = \sum_{t=1}^T t\,\ell_t(y_j)$, where we applied the induction hypothesis at $x_{T+1}$ instead of $y_j$ and used optimality of $x_{T+1}$ for $\Phi_T$.
+
+Next, for any constrained minimizer $x^* \in \arg\min_{x \in K} \Psi(x)$ of a $\mu$-strongly convex function $\Psi$ on the convex set $K$, comparing $x^*$ with $(1-\theta)x^* + \theta x \in K$ and letting $\theta \downarrow 0$ yields the first-order optimality condition $\ip{\nabla \Psi(x^*)}{x - x^*} \ge 0$ (or a supporting subgradient with nonnegative inner product), and hence the quadratic growth bound $\Psi(x) - \Psi(x^*) \ge \frac{\mu}{2} B(x - x^*)^2$. Applying this at $x_t$ (minimizer of $Q_j(x) + \ip{\bar{g}_{t-1}}{x}$) and at $x_{t+1}$ (minimizer of $Q_j(x) + \ip{\bar{g}_t}{x}$), both of which are $\lambda_j$-strongly convex in $B(\cdot)$ by~\eqref{eq:Qj-sc}, we obtain
+\begin{align*}
+  Q_j(x_{t+1}) - Q_j(x_t) + \ip{\bar{g}_{t-1}}{x_{t+1} - x_t} &\;\ge\; \frac{\lambda_j}{2} B(x_t - x_{t+1})^2, \\
+  Q_j(x_t) - Q_j(x_{t+1}) + \ip{\bar{g}_t}{x_t - x_{t+1}} &\;\ge\; \frac{\lambda_j}{2} B(x_t - x_{t+1})^2.
+\end{align*}
+Adding these two inequalities cancels $Q_j$ and gives $\lambda_j B(x_t - x_{t+1})^2 \le \ip{\bar{g}_t - \bar{g}_{t-1}}{x_t - x_{t+1}}$. Since $\bar{g}_t - \bar{g}_{t-1} = \frac{t}{S_t}(g_t - \bar{g}_{t-1}) = \frac{2}{t+1}(g_t - \bar{g}_{t-1})$ (which holds also for $t = 1$ since $\bar{g}_0 = 0$ and $\bar{g}_1 = g_1$), we deduce
+\begin{equation}
+  B(x_t - x_{t+1}) \;\le\; \frac{2 B_*(g_t - \bar{g}_{t-1})}{(t+1)\lambda_j}.
+  \label{eq:step-bound}
+\end{equation}
+Moreover, from the first inequality above, $Q_j(x_t) - Q_j(x_{t+1}) \le \ip{\bar{g}_{t-1}}{x_{t+1} - x_t}$, so
+\[
+  \ell_t(x_t) - \ell_t(x_{t+1})
+  \;=\; \ip{g_t}{x_t - x_{t+1}} + Q_j(x_t) - Q_j(x_{t+1})
+  \;\le\; \ip{g_t - \bar{g}_{t-1}}{x_t - x_{t+1}}
+  \;\le\; \frac{2 B_*(g_t - \bar{g}_{t-1})^2}{(t+1)\lambda_j}.
+\]
+By Lemma~\ref{lem:dual-var}, convexity of $B_*(\cdot)^2$, and Jensen's inequality on the weighted average $\bar{g}_{t-1}$, we have $\E[B_*(\bar{g}_{t-1})^2] \le V_j$, and therefore $\E[B_*(g_t - \bar{g}_{t-1})^2] \le 2\E[B_*(g_t)^2] + 2\E[B_*(\bar{g}_{t-1})^2] \le 4 V_j$. Combining with~\eqref{eq:btl} and dividing by $S_T = T(T+1)/2$ yields
+\begin{align*}
+  \E\!\left[\frac{1}{S_T}\sum_{t=1}^T t\bigl(\ell_t(x_t) - \ell_t(y_j)\bigr)\right]
+  &\;\le\; \frac{1}{S_T}\sum_{t=1}^T t \cdot \frac{8 V_j}{(t+1)\lambda_j}
+  \;\le\; \frac{16 V_j}{\lambda_j (T+1)}
+  \;\le\; \frac{16 C_1 (v-1)}{p} \cdot a \cdot 16^{-j}.
+\end{align*}
+Crucially, because $v - 1 = 2\lceil p \rceil - 1 \le 3p$, the factor $(v-1)/p \le 3$ is bounded by a universal constant independent of $p$!
+
+Now relate $\ell_t(x_t) - \ell_t(y_j)$ to $(f_j + Q_j)(x_t) - (f_j + Q_j)(y_j)$. Conditional on $S_j$, $c_{j-1}$, and $Z_{<t}$, both $x_t$ and $y_j$ are deterministic, while $Z_t = g_t - \tilde{g}_t$ is zero-mean; hence $\E[\ip{Z_t}{x_t - y_j} \mid S_j, c_{j-1}, Z_{<t}] = 0$. Taking expectations and applying Lemma~\ref{lem:bias} gives
+\[
+  \E\bigl[(f_j + Q_j)(x_t) - (f_j + Q_j)(y_j)\bigr]
+  \;\le\; \E\bigl[\ell_t(x_t) - \ell_t(y_j)\bigr] + 32 a \cdot 2^{-2j/p}.
+\]
+Averaging with weights $t / S_T$ and applying convexity of $f_j + Q_j$ to $c_j = \frac{1}{S_T} \sum_{t=1}^T t x_t$ proves the first inequality in~\eqref{eq:ftrl-phase} with $C_2 = 48 C_1 + 32$. For the second inequality, since $y_j$ minimizes the $\lambda_j$-strongly convex function $f_j + Q_j$ over $K$, quadratic growth gives $\frac{\lambda_j}{2} B(c_j - y_j)^2 \le (f_j + Q_j)(c_j) - (f_j + Q_j)(y_j)$; substituting $\lambda_j = a \cdot 256^j / (v-1)$ with $v - 1 \le 3p$ yields $\E[B(c_j - y_j)^2] \le 6 C_2 p \cdot 256^{-j} 2^{-2j/p}$ (redefining $C_2 \leftarrow 6C_2$).
+
+Finally, for ERM ($j=0, c_{-1}=0, f_0 = \wh{F}_S$), let $x^* \in \cX$ minimize $\wh{F}_S$ and lift $x^*$ to $y^* \in K$ via Lemma~\ref{lem:lift-witness}. Since $B(y^*)^2 < 9$ and Lemma~\ref{lem:tail-interp} yields $(h/m)32^{-p}\norm[p]{U(y^*)}^p \le B(y^*)^r < 9^{r/2} \le 9$, we have $Q_0(y^*) \le 18a$. Using optimality of $y_0$ for $f_0 + Q_0$, nonnegativity of $Q_0(c_0)$, and $a = p^{2/p}(DH_+/E^2)^{1/p} \le 3 P(H_+)$ gives
+\[
+  \E\bigl[\wh{F}_S(\wh{x}) - \wh{F}_S(x^*)\bigr]
+  \;\le\; \E\bigl[(f_0 + Q_0)(c_0) - (f_0 + Q_0)(y_0)\bigr] + Q_0(y^*)
+  \;\le\; (C_2 + 18) a \;\le\; 3(C_2 + 18) P(H_+). \qedhere
+\]
+\end{proof}
+
+\subsection{Localized SCO Population Conversion}
+\label{sec:sco-conversion}
+
+We now convert the phase convergence of Proposition~\ref{prop:ftrl-phase} into a population risk bound for DP-SCO by establishing uniform stability of the analysis-only exact empirical minimizers $y_j$ and telescoping across phases.
+
+\begin{lemma}[Midpoint Stability of Exact Regularized Minimizers]
+\label{lem:midpoint-stability}
+Fix a phase $j \in \{0, \dots, J\}$ and a center $c_{j-1} \in K$. Let $S_j, S_j'$ be two batches of size $N_j$ differing in a single record, and let $y_j, y_j'$ be the unique minimizers of $f_{S_j} + Q_j$ and $f_{S_j'} + Q_j$ over $K$. Setting $u = y_j - y_j'$, $d_0 = \norm[2]{u_0}$, and $d_1 = \norm[p]{U(u)}$, there exists a universal constant $C_3 > 0$ (independent of $p$) such that
+\begin{equation}
+  d_0 + d_1 \;\le\; C_3\, a \left(128^{-j} + 2^{-j/(p-1)}\right).
+  \label{eq:midpoint-stability}
+\end{equation}
+Consequently, for $S_j \sim \cD^{N_j}$ independent of $c_{j-1}$,
+\begin{equation}
+  \E_{S_j}\!\left[F_{\cD}(y_j) - f_j(y_j) \,\middle|\, c_{j-1}\right]
+  \;\le\; C_3\, a \left(128^{-j} + 2^{-j/(p-1)}\right).
+  \label{eq:gen-gap}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $A_j \coloneqq a \cdot 256^j / h^{1-2/p}$ and $C_j \coloneqq a \cdot 4^j (h/m) 32^{-p}$, and let $m_j = (y_j + y_j')/2 \in K$ be the midpoint. By the parallelogram identity on the head block $u_0$, the convexity of $\sum_i w_i \norm[r]{x_i - c_{j-1,i}}^2/R_i^2$, and Clarkson's inequality (Lemma~\ref{lem:clarkson}) on the tail term $\norm[p]{U(x - c_{j-1})}^p$, the midpoint deficit of $Q_j$ satisfies
+\[
+  \frac{Q_j(y_j) + Q_j(y_j')}{2} - Q_j(m_j)
+  \;\ge\; \frac{A_j}{4} d_0^2 + 2^{-p} C_j d_1^p.
+\]
+Since $f_{S_j}$ is convex and $y_j$ minimizes $f_{S_j} + Q_j$, we have $(f_{S_j} + Q_j)(y_j) \le (f_{S_j} + Q_j)(m_j)$, which implies
+\[
+  (f_{S_j} + Q_j)(y_j') - (f_{S_j} + Q_j)(y_j) \;\ge\; 2\bigl(Q_j(y_j) + Q_j(y_j') - 2 Q_j(m_j)\bigr) / 2
+  \;\ge\; \frac{A_j}{2} d_0^2 + 2^{1-p} C_j d_1^p.
+\]
+(Equivalently: $f_{S_j}(m_j) \le \frac{1}{2}(f_{S_j}(y_j) + f_{S_j}(y_j'))$, so $0 \le (f_{S_j} + Q_j)(m_j) - (f_{S_j} + Q_j)(y_j) \le \frac{1}{2}[(f_{S_j} + Q_j)(y_j') - (f_{S_j} + Q_j)(y_j)] - (\frac{A_j}{4} d_0^2 + 2^{-p} C_j d_1^p)$; multiplying by $2$ yields the inequality.) Adding the symmetric inequality for $f_{S_j'} + Q_j$ cancels $Q_j$ and all $N_j - 1$ shared records, leaving only the single differing record pair $(z, z')$:
+\[
+  A_j d_0^2 + 2^{2-p} C_j d_1^p
+  \;\le\; \frac{1}{N_j}\Bigl[f\!\left(\sum_i y_{j,i}'; z\right) - f\!\left(\sum_i y_{j,i}; z\right) + f\!\left(\sum_i y_{j,i}; z'\right) - f\!\left(\sum_i y_{j,i}'; z'\right)\Bigr].
+\]
+Each loss is $1$-Lipschitz in $\norm[p]{\cdot}$, and since $p \ge 2$ we have $\norm[p]{\sum_i u_i} \le \norm[p]{u_0} + \norm[p]{U(u)} \le \norm[2]{u_0} + d_1 = d_0 + d_1$. Thus
+\[
+  A_j d_0^2 + 2^{2-p} C_j d_1^p \;\le\; \frac{2(d_0 + d_1)}{N_j}.
+\]
+If $d_0 \ge d_1$, then $A_j d_0^2 \le 4 d_0 / N_j$, giving $d_0 + d_1 \le 2 d_0 \le 8/(N_j A_j)$. If $d_1 > d_0$, then $2^{2-p} C_j d_1^p \le 4 d_1 / N_j$, giving $d_0 + d_1 \le 2 d_1 \le 2 (2^p / (N_j C_j))^{1/(p-1)}$. In either case,
+\[
+  d_0 + d_1 \;\le\; \frac{8}{N_j A_j} + 2\left(\frac{2^p}{N_j C_j}\right)^{1/(p-1)}.
+\]
+Now substitute $N_j \ge n / 2^{j+2}$, $h \le n$, $h^{-1/p} \le a$, and $m/h = a^p h$:
+\[
+  \frac{8}{N_j A_j}
+  \;\le\; \frac{32 \cdot 2^j \cdot h^{1-2/p}}{n \cdot a \cdot 256^j}
+  \;=\; 32 \cdot 128^{-j} \cdot \frac{h}{n} \cdot \frac{1}{a h^{2/p}}
+  \;\le\; 32 a \cdot 128^{-j},
+\]
+and since $C_j = 4^j \cdot 32^{-p} / (a^{p-1} h)$,
+\begin{align*}
+  2\left(\frac{2^p}{N_j C_j}\right)^{1/(p-1)}
+  &\;\le\; 2\left(\frac{4 \cdot 2^j \cdot 64^p \cdot a^{p-1} h}{n \cdot 4^j}\right)^{1/(p-1)} \\
+  &\;\le\; 2 \cdot 4^{1/(p-1)} \cdot 64^{p/(p-1)} \cdot a \cdot 2^{-j/(p-1)}
+  \;\le\; 32768\, a \cdot 2^{-j/(p-1)},
+\end{align*}
+where we used $64^{p/(p-1)} \le 64^2 = 4096$ for all $p \ge 2$. This proves~\eqref{eq:midpoint-stability}.
+
+For~\eqref{eq:gen-gap}, draw an independent copy $z' \sim \cD$ and let $S_j^{(k)}$ replace the $k$-th record $z_k$ of $S_j$ by $z'$, with exact minimizer $y_j^{(k)}$. By exchangeability of $(z_k, z')$,
+\begin{align*}
+  \E_{S_j}[F_{\cD}(y_j) - f_j(y_j) \mid c_{j-1}]
+  &\;=\; \frac{1}{N_j}\sum_{k=1}^{N_j} \E_{S_j, z'}\!\left[f\!\left(\sum_i y_{j,i}^{(k)}; z_k\right) - f\!\left(\sum_i y_{j,i}; z_k\right) \,\middle|\, c_{j-1}\right] \\
+  &\;\le\; \sup_{S_j \sim S_j'} \norm[p]{\sum_i (y_{j,i} - y_{j,i}')},
+\end{align*}
+which is bounded by~\eqref{eq:midpoint-stability}.
+\end{proof}
+
+\begin{proposition}[Intermediate DP-SCO Upper Bound]
+\label{prop:interm-sco}
+In SCO mode, Algorithm~\ref{alg:ftrl} achieves
+\begin{equation}
+  \E\!\left[F_{\cD}(\wh{x}) - \inf_{x^* \in \cX} F_{\cD}(x^*)\right] \;\le\; C_{\mathrm{SCO}}\, p^2 P(H_+)
+  \label{eq:interm-sco}
+\end{equation}
+for a universal constant $C_{\mathrm{SCO}} > 0$ independent of $p$.
+\end{proposition}
+\begin{proof}
+Fix a population minimizer $x^* \in \arg\min_{x \in \cX} F_{\cD}(x)$ and let $y_{-1} \in K$ be its lift from Lemma~\ref{lem:lift-witness}. Write $F(x) \coloneqq F_{\cD}(\sum_{i=0}^L x_i)$ for $x \in K$. For each phase $j \in \{0, \dots, J\}$, both $y_{j-1}$ and $c_{j-1}$ are determined solely by batches $S_0, \dots, S_{j-1}$ and earlier algorithm randomness, so they are independent of the fresh batch $S_j$. Consequently $\E[f_j(y_{j-1})] = \E[F(y_{j-1})]$, while optimality of $y_j$ for $f_j + Q_j$ gives $f_j(y_j) \le f_j(y_{j-1}) + Q_j(y_{j-1})$ (since $Q_j(y_j) \ge 0$). Combining this with~\eqref{eq:gen-gap} yields
+\begin{equation}
+  \E\bigl[F(y_j) - F(y_{j-1})\bigr]
+  \;\le\; C_3\, a\bigl(128^{-j} + 2^{-j/(p-1)}\bigr) + \E\bigl[Q_j(y_{j-1})\bigr].
+  \label{eq:phase-step}
+\end{equation}
+At $j = 0$ ($c_{-1} = 0$), as in Proposition~\ref{prop:ftrl-phase}, $Q_0(y_{-1}) \le 18a$. For each $j \ge 1$, applying Lemma~\ref{lem:tail-interp} to $u = y_{j-1} - c_{j-1}$ gives
+\[
+  Q_j(y_{j-1}) \;\le\; a \cdot 256^j B(y_{j-1} - c_{j-1})^2 + a \cdot 4^j B(y_{j-1} - c_{j-1})^r.
+\]
+Taking expectations, using Proposition~\ref{prop:ftrl-phase} for phase $j-1$, and applying Jensen's inequality to the \emph{concave} function $z \mapsto z^{r/2}$ (valid since $r/2 \in (1/2, 2/3] < 1$), we obtain
+\begin{align}
+  \E\bigl[Q_j(y_{j-1})\bigr]
+  &\;\le\; a \cdot 256^j \cdot C_2 p \cdot 256^{-(j-1)} 2^{-2(j-1)/p}
+         \;+\; a \cdot 4^j \bigl(C_2 p \cdot 256^{-(j-1)}\bigr)^{r/2} \nonumber \\
+  &\;\le\; 256 C_2\, p a \cdot 2^{-2(j-1)/p} \;+\; 4 (C_2 p)^{r/2} a \cdot 4^{-(j-1)},
+  \label{eq:Qj-decay}
+\end{align}
+where the second term used $256^{r/2} = 16^r \ge 16$ (since $r > 1$) so that $4^j \cdot 256^{-(j-1)r/2} \le 4 \cdot 4^{-(j-1)}$. Retaining the explicit decay factors in~\eqref{eq:Qj-decay} is essential: summing~\eqref{eq:phase-step} over $j = 0, \dots, J$ gives
+\begin{itemize}[leftmargin=1.8em]
+  \item Stability sum: $C_3 a \sum_{j=0}^\infty (128^{-j} + 2^{-j/(p-1)}) \le C_3 a \bigl(2 + 1 + \frac{p-1}{\log 2}\bigr) = O(p a)$.
+  \item First penalty sum: $256 C_2 p a \sum_{i=0}^\infty 2^{-2i/p} \le 256 C_2 p a \bigl(1 + \frac{p}{2\log 2}\bigr) = O(p^2 a)$.
+  \item Second penalty sum: $4 (C_2 p)^{r/2} a \sum_{i=0}^\infty 4^{-i} = O(p^{r/2} a) = O(p a)$.
+\end{itemize}
+Therefore $\E[F(y_J) - F(y_{-1})] = O(p^2 a)$.
+
+Finally, we bound the terminal tracking error $\E[F(c_J) - F(y_J)] \le \E[\norm[p]{\sum_i (c_{J,i} - y_{J,i})}]$. Since $J = \lfloor \log_2 n \rfloor - 1$, we have $2^J > n/4$, so $256^{-J} = (2^J)^{-8} < 4^8 n^{-8}$ and Proposition~\ref{prop:ftrl-phase} yields $\E[B(c_J - y_J)^2] \le C_4 p n^{-8}$. For the head block, $\E[\norm[p]{c_{J,0} - y_{J,0}}] \le \E[\norm[2]{c_{J,0} - y_{J,0}}] \le h^{1/2-1/p} \sqrt{C_4 p}\, n^{-4}$. For the tail, Lemma~\ref{lem:tail-interp} and Jensen's inequality (since $r/(2p) < 1$) give
+\[
+  \E\bigl[\norm[p]{U(c_J - y_J)}\bigr]
+  \;\le\; 32 \left(\frac{m}{h}\right)^{1/p} \bigl(\E[B(c_J - y_J)^2]\bigr)^{r/(2p)}
+  \;\le\; 32\, a\, h^{1/p} \bigl(C_4 p n^{-8}\bigr)^{r/(2p)}.
+\]
+Because $h \le n$, $h^{-1/p} \le a$, and $r > 1$, we have $h^{1/2-1/p} n^{-4} \le n^{-7/2} h^{-1/p} \le a$ and $h^{1/p} n^{-4r/p} \le n^{(1-4r)/p} \le 1$, while $(C_4 p)^{r/(2p)} \le C_5 \sqrt{p}$. Hence $\E[F(c_J) - F(y_J)] \le C_6 \sqrt{p}\, a$. Combining with $\E[F(y_J) - F(y_{-1})] = O(p^2 a)$ and $a \le 3 P(H_+)$ proves~\eqref{eq:interm-sco}.
+\end{proof}
+
+\begin{remark}[Polynomial-time implementation of the intermediate regime]
+\label{rem:polytime}
+Algorithm~\ref{alg:ftrl} runs in polynomial time in $(n, m, b, p)$. Specifically, it uses $J + 1 = O(\log n)$ phases, $L + 1 = O(\log m)$ blocks, and $T = \lceil p m^2 / a^2 \rceil$ iterations per phase. Since $h \le m$ implies $a^p = m/h^2 \ge 1/m$, we have $1/a^2 \le m^{2/p} \le m$ and therefore
+\[
+  T \;\le\; p m^{2 + 2/p} + 1 \;\le\; p m^3 + 1.
+\]
+Each iteration computes $N_j \le n$ subgradients and SVDs in $O(n m^2 b)$ arithmetic operations and solves one smooth, $\lambda_j$-strongly convex subproblem $\min_{x \in K} \{Q_j(x) + \ip{\bar{g}_{t-1}}{x}\}$. Crucially, this subproblem depends \emph{only} on the public noisy transcript $\bar{g}_{t-1}$ and public center $c_{j-1}$; hence solving it approximately to $\operatorname{poly}(1/(n, m, b, p))$ accuracy in polynomial time (via e.g.\ interior-point or accelerated first-order methods over the convex Schatten/$\ell_p$ constraints defining $K$) preserves $(\eps,\delta)$-DP identically without any privacy degradation.
+\end{remark}
+
+%======================================================================
+\section{Linear Regimes and Pure-DP Saturation via Regularized Gibbs Sampling}
+\label{sec:gibbs}
+%======================================================================
+
+We now prove the upper bounds for the two competing linear-in-$1/E$ branches ($m^{1/q}\sqrt{bH_+}/E$ and $D^{1/q}H_+^{1/p}/E$), the pure-DP saturation regime ($H_+ = D$), and the small-sample regime $n < m$ using regularized Gibbs sampling.
+
+For $s \in \{2, p\}$, define the radius $R_s \coloneqq m^{1/s - 1/p}$ (so $R_2 = m^{1/2 - 1/p}$ and $R_p = 1$). By Lemma~\ref{lem:duality}(iii), every $x \in \cX$ satisfies $\norm[s]{x} \le R_s$, and every $1$-Lipschitz loss in $\norm[p]{\cdot}$ is also $1$-Lipschitz in $\norm[s]{\cdot}$ (since $\norm[p]{x-y} \le \norm[s]{x-y}$ for $s \le p$). Define
+\begin{equation}
+  B_s \;\coloneqq\; \frac{D^{1 - 1/s} H^{1/s} R_s}{E},
+  \qquad
+  l \;\coloneqq\;
+  \begin{cases}
+    2 & \text{if } n \ge m, \\
+    p & \text{if } n < m,
+  \end{cases}
+  \qquad
+  N \;=\; R_l\, n^{-1/l} \;=\; \min\!\left\{\frac{m^{1/2-1/p}}{\sqrt{n}},\, n^{-1/p}\right\},
+  \label{eq:gibbs-params}
+\end{equation}
+where $H = \log(1/\delta)$. Note that
+\[
+  B_2 \;=\; \frac{\sqrt{D H}\, m^{1/2-1/p}}{E} \;=\; \frac{m^{1/q}\sqrt{bH}}{E},
+  \qquad
+  B_p \;=\; \frac{D^{1/q} H^{1/p}}{E},
+\]
+matching the two linear-in-$1/E$ terms in $P(H_+)$ identically!
+
+\begin{algbox}[htbp]{Regularized Gibbs Sampler (Linear and Saturated Regimes)}
+\label{alg:gibbs}
+\textbf{Input:} Dataset $S = (z_1, \dots, z_n)$, privacy parameters $\eps \in (0,1]$, $\delta \in (0, 1/(400n)]$, mode $\in \{\mathrm{ERM}, \mathrm{SCO}\}$. \\
+Set $H = \log(1/\delta)$, $l = 2$ if $n \ge m$ else $p$, and $\mu_{\mathrm{stat}} = N$ if mode is $\mathrm{SCO}$ else $0$.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Approximate-DP linear branch ($H < D$):} Choose $s \in \{2, p\}$ minimizing $B_s$ in~\eqref{eq:gibbs-params}. Set
+  \[
+    V_S(x) \;\coloneqq\; \wh{F}_S(x) + B_s \frac{\norm[s]{x}^s}{R_s^s} + \mu_{\mathrm{stat}} \frac{\norm[l]{x}^l}{R_l^l},
+    \qquad
+    k \;\coloneqq\; \frac{D}{1000 B_s}.
+  \]
+  \item \textbf{Pure-DP saturation branch ($H \ge D$):} Set
+  \[
+    V_S(x) \;\coloneqq\; \wh{F}_S(x) + \mu_{\mathrm{stat}} \frac{\norm[l]{x}^l}{R_l^l},
+    \qquad
+    k \;\coloneqq\; \frac{E}{4}.
+  \]
+  \item Sample and return $\wh{x} \sim \pi_S$ on $\cX$, where $\pi_S(dx) \propto \exp(-k V_S(x))\,dx$ with respect to Lebesgue measure on $\R^{m \times b}$.
+\end{enumerate}
+\end{algbox}
+
+\subsection{Self-Contained Pr\'ekopa--Leindler Concentration}
+
+\begin{lemma}[Midpoint-Convex Concentration]
+\label{lem:pl-conc}
+Let $\pi(dx) \propto e^{-U(x)}\,dx$ be a probability density on a compact convex body $\cX \subset \R^D$ with nonempty interior, where $U : \cX \to \R$ is continuous and satisfies the midpoint deficit inequality
+\begin{equation}
+  \frac{U(x) + U(y)}{2} - U\!\left(\frac{x+y}{2}\right) \;\ge\; \kappa \norm[s]{x - y}^s
+  \qquad \text{for all } x, y \in \cX,
+  \label{eq:midpoint-U}
+\end{equation}
+for some $s \ge 2$ and $\kappa > 0$. Then for every function $g : \cX \to \R$ that is $1$-Lipschitz with respect to $\norm[s]{\cdot}$ and every $t \in \R$, with $s' = s/(s-1)$,
+\begin{equation}
+  \log \E_{\pi}\!\left[e^{t(g(X) - \E_{\pi}[g(X)])}\right]
+  \;\le\; \sup_{z \ge 0} \bigl(|t| z - 2\kappa z^s\bigr)
+  \;=\; \frac{|t|^{s'}}{s' (2s\kappa)^{s'-1}}.
+  \label{eq:pl-mgf}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Replacing $g$ by $-g$ if needed, assume $t \ge 0$, and let $C \coloneqq \sup_{z \ge 0}(tz - 2\kappa z^s) = t^{s'}/[s'(2s\kappa)^{s'-1}]$. Define three nonnegative integrable functions on $\R^D$ (supported on $\cX$):
+\[
+  f_1(x) \coloneqq e^{-U(x) + t g(x) - C/2}\1_{\cX}(x),
+  \qquad
+  f_2(y) \coloneqq e^{-U(y) - t g(y) - C/2}\1_{\cX}(y),
+  \qquad
+  f_3(w) \coloneqq e^{-U(w)}\1_{\cX}(w).
+\]
+For any $x, y \in \cX$, since $g(x) - g(y) \le \norm[s]{x - y}$,~\eqref{eq:midpoint-U} implies
+\begin{align*}
+  \frac{-U(x) + tg(x) - C/2 - U(y) - tg(y) - C/2}{2}
+  &\;=\; -\frac{U(x)+U(y)}{2} + \frac{t(g(x)-g(y)) - C}{2} \\
+  &\;\le\; -U\!\left(\frac{x+y}{2}\right),
+\end{align*}
+because $t\norm[s]{x-y} - 2\kappa \norm[s]{x-y}^s \le C$. Hence $\sqrt{f_1(x) f_2(y)} \le f_3\bigl(\frac{x+y}{2}\bigr)$ for all $x, y \in \R^D$.
+
+We claim that this midpoint inequality implies the Pr\'ekopa--Leindler integral bound
+\begin{equation}
+  \left(\int_{\R^D} f_1(x)\,dx\right)^{1/2} \left(\int_{\R^D} f_2(y)\,dy\right)^{1/2} \;\le\; \int_{\R^D} f_3(w)\,dw.
+  \label{eq:pl-int}
+\end{equation}
+We give an elementary proof by induction on $D \ge 1$ for functions continuous and strictly positive on the interior of a compact convex body. For $D = 1$, let $I_j = \int f_j > 0$ and normalize $\tilde{f}_1 = f_1/I_1$, $\tilde{f}_2 = f_2/I_2$, and $\tilde{f}_3 = f_3 / \sqrt{I_1 I_2}$, so $\sqrt{\tilde{f}_1(x)\tilde{f}_2(y)} \le \tilde{f}_3\bigl(\frac{x+y}{2}\bigr)$ still holds. Define the quantile-matching map $T$ on the open interval support $(a_1, b_1)$ of $\tilde{f}_1$ to $(a_2, b_2)$ by $\int_{a_1}^x \tilde{f}_1(u)\,du = \int_{a_2}^{T(x)} \tilde{f}_2(v)\,dv$. Since $\tilde{f}_1, \tilde{f}_2$ are continuous and positive on their open intervals, $T$ is $C^1$ and strictly increasing with $T'(x) = \tilde{f}_1(x)/\tilde{f}_2(T(x)) > 0$. Substituting $w = \frac{1}{2}(x + T(x))$ (whose Jacobian is $\frac{1}{2}(1 + T'(x)) \ge \sqrt{T'(x)}$ by AM--GM) yields
+\begin{align*}
+  \int \tilde{f}_3(w)\,dw
+  &\;\ge\; \int_{a_1}^{b_1} \tilde{f}_3\!\left(\frac{x + T(x)}{2}\right) \frac{1 + T'(x)}{2}\,dx \\
+  &\;\ge\; \int_{a_1}^{b_1} \sqrt{\tilde{f}_1(x)\tilde{f}_2(T(x))}\cdot \sqrt{\frac{\tilde{f}_1(x)}{\tilde{f}_2(T(x))}}\,dx
+  \;=\; \int_{a_1}^{b_1} \tilde{f}_1(x)\,dx \;=\; 1,
+\end{align*}
+proving~\eqref{eq:pl-int} for $D = 1$. For $D > 1$, write $x = (x_1, x') \in \R \times \R^{D-1}$ and define marginals $F_j(x_1) \coloneqq \int_{\R^{D-1}} f_j(x_1, x')\,dx'$. On the open projection interval of $\operatorname{int}(\cX)$, dominated convergence ensures each $F_j$ is continuous and strictly positive (convex slice boundaries have $(D-1)$-dimensional measure zero). For any $x_1, y_1$ in the projection, applying the $(D-1)$-dimensional induction hypothesis to the fiber functions $f_1(x_1, \cdot)$, $f_2(y_1, \cdot)$, and $f_3\bigl(\frac{x_1+y_1}{2}, \cdot\bigr)$ yields $\sqrt{F_1(x_1) F_2(y_1)} \le F_3\bigl(\frac{x_1+y_1}{2}\bigr)$. Applying the $D = 1$ case to $F_1, F_2, F_3$ completes the induction for~\eqref{eq:pl-int}.
+
+Dividing~\eqref{eq:pl-int} by $Z = \int f_3$ and squaring gives $\E_\pi[e^{t g(X)}] \cdot \E_\pi[e^{-t g(X)}] \le e^C$. Applying Jensen's inequality $\E_\pi[e^{-t g(X)}] \ge e^{-t \E_\pi[g(X)]}$ gives $\E_\pi[e^{t(g(X) - \E_\pi[g(X)])}] \le e^C$, which is~\eqref{eq:pl-mgf}.
+\end{proof}
+
+\subsection{Privacy, Utility, and Statistical Stability}
+
+\begin{proposition}[Privacy of Algorithm~\ref{alg:gibbs}]
+\label{prop:gibbs-privacy}
+Algorithm~\ref{alg:gibbs} is $(\eps, \delta)$-differentially private (and $(\eps, 0)$-DP in the saturation branch $H \ge D$).
+\end{proposition}
+\begin{proof}
+Let $S \sim S'$ be neighboring datasets with corresponding Gibbs laws $\pi = \pi_S$ and $\pi' = \pi_{S'}$.
+
+\emph{Case 1: $H \ge D$ (pure-DP saturation).} Because each loss is $1$-Lipschitz on $\cX$ and centered at $0$, we have $|f(x; z)| \le 1$ on $\cX$, so $|V_S(x) - V_{S'}(x)| = |\wh{F}_S(x) - \wh{F}_{S'}(x)| \le 2/n$ for all $x \in \cX$. Consequently, the unnormalized density ratio $e^{-k(V_S(x) - V_{S'}(x))}$ lies in $[e^{-2k/n}, e^{2k/n}]$, so the normalized density ratio satisfies $d\pi/d\pi' \le e^{4k/n} = e^\eps$ everywhere, giving $(\eps, 0)$-DP.
+
+\emph{Case 2: $H < D$ (approximate-DP linear branch).} Write $g(x) \coloneqq \frac{n}{2}(V_{S'}(x) - V_S(x)) = \frac{1}{2}(f(x; z') - f(x; z))$, which is $1$-Lipschitz in $\norm[p]{\cdot}$ and hence $1$-Lipschitz in $\norm[s]{\cdot}$ (since $s \in \{2, p\}$). Then $k(V_{S'}(x) - V_S(x)) = \frac{2k}{n} g(x)$, so
+\[
+  \frac{d\pi}{d\pi'}(x) \;=\; \frac{e^{(2k/n) g(x)}}{\E_{\pi'}[e^{(2k/n) g(X)}]}
+  \;\le\; \exp\!\left(\frac{2k}{n}\bigl(g(x) - \E_{\pi'}[g(X)]\bigr)\right),
+\]
+where the inequality uses Jensen's inequality $\E_{\pi'}[e^{(2k/n)g}] \ge e^{(2k/n)\E_{\pi'}[g]}$ in the denominator. By Lemma~\ref{lem:clarkson}, the potential $U(x) = k V_{S'}(x)$ satisfies the midpoint deficit~\eqref{eq:midpoint-U} with $\kappa = k B_s / (2^s R_s^s)$. Applying Lemma~\ref{lem:pl-conc} under $\pi'$ at tilt $t = 2\alpha k / n$ for any $\alpha > 1$ yields
+\[
+  \log \E_{\pi'}\!\left[\left(\frac{d\pi}{d\pi'}\right)^\alpha\right]
+  \;\le\; \frac{(2\alpha k / n)^{s'}}{s' \bigl(2s \cdot k B_s / (2^s R_s^s)\bigr)^{s'-1}}
+  \;=\; \frac{2^{s' + (s-1)(s'-1)}}{s'\, s^{s'-1}} \cdot \frac{\alpha^{s'} k R_s^{s'}}{n^{s'} B_s^{s'-1}}.
+\]
+Note that $(s-1)(s'-1) = 1$ and $2^{s'+1}/(s' s^{s'-1}) \le 2^3 / 1 = 8$ (in fact $\le 4$ for all $s \ge 2$). Substituting $k = D/(1000 B_s)$ and $B_s^{s'} = D H^{s'-1} R_s^{s'} / E^{s'}$ (since $s' = s/(s-1)$) simplifies this to
+\[
+  \log \E_{\pi'}\!\left[\left(\frac{d\pi}{d\pi'}\right)^\alpha\right]
+  \;\le\; \frac{8 \alpha^{s'} D R_s^{s'}}{1000\, n^{s'} B_s^{s'}}
+  \;=\; \frac{8 \alpha^{s'} \eps^{s'}}{1000\, H^{s'-1}}.
+\]
+Choose $\alpha \coloneqq 1 + 2H/\eps$. Since $\eps \le 1$ and $H = \log(1/\delta) \ge \log 400 > 5.99$, we have $\alpha \le 3H/\eps$, and hence
+\[
+  \log \E_{\pi'}\!\left[\left(\frac{d\pi}{d\pi'}\right)^\alpha\right]
+  \;\le\; \frac{8 \cdot 3^{s'}}{1000} H \;\le\; \frac{72}{1000} H \;<\; H,
+\]
+since $s' \le 2$. Observing that $\E_{\pi}[(d\pi/d\pi')^{\alpha-1}] = \E_{\pi'}[(d\pi/d\pi')^\alpha] \le e^H$, Markov's inequality under $\pi$ gives
+\[
+  \Pr_{X \sim \pi}\!\left(\frac{d\pi}{d\pi'}(X) > e^\eps\right)
+  \;\le\; e^{-(\alpha - 1)\eps} \E_{\pi}\!\left[\left(\frac{d\pi}{d\pi'}\right)^{\alpha - 1}\right]
+  \;\le\; e^{-2H + H} \;=\; e^{-H} \;=\; \delta.
+\]
+Hence $\Pr_\pi(B) \le e^\eps \Pr_{\pi'}(B) + \delta$ for every measurable $B$, and by symmetry the reverse inequality also holds.
+\end{proof}
+
+\begin{proposition}[Utility and SCO Stability of Algorithm~\ref{alg:gibbs}]
+\label{prop:gibbs-utility}
+Algorithm~\ref{alg:gibbs} satisfies:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{Empirical risk:} For any dataset $S$,
+  \[
+    \E_{\wh{x} \sim \pi_S}\!\left[\wh{F}_S(\wh{x}) - \inf_{x^* \in \cX} \wh{F}_S(x^*)\right]
+    \;\le\;
+    \begin{cases}
+      1001 \min\{B_2, B_p\} + \mu_{\mathrm{stat}} & \text{if } H < D, \\[2pt]
+      4D/E + \mu_{\mathrm{stat}} & \text{if } H \ge D.
+    \end{cases}
+  \]
+  \item \textbf{SCO stability:} In SCO mode ($\mu_{\mathrm{stat}} = N$), for any neighboring datasets $S \sim S'$, the $1$-Wasserstein distance in $\norm[l]{\cdot}$ between $\pi_S$ and $\pi_{S'}$ satisfies
+  \[
+    W(\pi_S, \pi_{S'}) \;\coloneqq\; \sup_{\norm[\mathrm{Lip}_l]{g} \le 1} \bigl(\E_{\pi_S}[g(X)] - \E_{\pi_{S'}}[g(X)]\bigr) \;\le\; 4N.
+  \]
+  Consequently, $\E_{S \sim \cD^n, \wh{x} \sim \pi_S}[F_{\cD}(\wh{x}) - \wh{F}_S(\wh{x})] \le 4N$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (a), let $x_0 \in \arg\min_{x \in \cX} V_S(x)$ and define the shifted convex potential $\wt{V}(x) \coloneqq V_S(x) - V_S(x_0) \ge 0$ with partition function $Z(\beta) \coloneqq \int_{\cX} e^{-\beta \wt{V}(x)}\,dx$. For any $t \in (0, 1)$, the contraction map $x \mapsto x_0 + t(x - x_0)$ maps $\cX$ into $\cX$ (by convexity) with Jacobian determinant $t^D$, and satisfies $\wt{V}(x_0 + t(x - x_0)) \le t \wt{V}(x)$ (since $\wt{V}(x_0) = 0$). Substituting this change of variables gives
+\[
+  Z(k) \;\ge\; \int_{\cX} e^{-k \wt{V}(x_0 + t(x - x_0))} t^D\,dx \;\ge\; t^D \int_{\cX} e^{-kt \wt{V}(x)}\,dx \;=\; t^D Z(kt),
+\]
+with equality at $t = 1$. Taking the left derivative at $t = 1$ yields $0 \le \left.\frac{d}{dt}[t^D Z(kt)]\right|_{t=1} = D Z(k) + k Z'(k)$, and since $-Z'(k)/Z(k) = \E_{\pi_S}[\wt{V}(X)]$, we conclude
+\[
+  \E_{\pi_S}[V_S(\wh{x}) - V_S(x_0)] \;\le\; \frac{D}{k}.
+\]
+Restoring the minimum against any $x^* \in \cX$ and noting that the added penalties are nonnegative and bounded by $B_s + \mu_{\mathrm{stat}}$ (for $H < D$) or $\mu_{\mathrm{stat}}$ (for $H \ge D$) on $\cX$, we obtain $\E[\wh{F}_S(\wh{x}) - \wh{F}_S(x^*)] \le D/k + B_s + \mu_{\mathrm{stat}} = 1001 B_s + \mu_{\mathrm{stat}}$ when $H < D$, and $4D/E + \mu_{\mathrm{stat}}$ when $H \ge D$.
+
+For (b), fix $S \sim S'$ and write $\pi = \pi_S, \pi' = \pi_{S'}$. By Lemma~\ref{lem:clarkson}, both $k V_S$ and $k V_{S'}$ satisfy the midpoint deficit~\eqref{eq:midpoint-U} in $\norm[l]{\cdot}$ with $\kappa = k N / (2^l R_l^l)$. For any $1$-Lipschitz function $g$ in $\norm[l]{\cdot}$ and any $t > 0$, applying Jensen's inequality under $\pi'$ to $\exp(t(g - \E_\pi[g]) - \log\frac{d\pi'}{d\pi})$ (the Donsker--Varadhan variational formula) together with Lemma~\ref{lem:pl-conc} gives
+\[
+  t \bigl(\E_{\pi'}[g] - \E_{\pi}[g]\bigr) - \KL(\pi' \| \pi)
+  \;\le\; \log \E_{\pi}\!\left[e^{t(g - \E_{\pi}[g])}\right]
+  \;\le\; \frac{t^{l'}}{l' (2l\kappa)^{l'-1}},
+\]
+where $l' = l/(l-1)$. Optimizing over $t \ge 0$ (Fenchel duality) yields $\KL(\pi' \| \pi) \ge 2\kappa (\E_{\pi'}[g] - \E_\pi[g])_+^l$; taking the supremum over $g$ gives $\KL(\pi' \| \pi) \ge 2\kappa W(\pi, \pi')^l$, and symmetrically $\KL(\pi \| \pi') \ge 2\kappa W(\pi, \pi')^l$. On the other hand, the normalizing constants cancel in the symmetrized KL divergence:
+\begin{align*}
+  \KL(\pi \| \pi') + \KL(\pi' \| \pi)
+  &\;=\; \E_{\pi}\!\left[\log \frac{d\pi}{d\pi'}\right] + \E_{\pi'}\!\left[\log \frac{d\pi'}{d\pi}\right] \\
+  &\;=\; k\,\E_{\pi'}[V_S - V_{S'}] - k\,\E_{\pi}[V_S - V_{S'}]
+  \;\le\; \frac{2k}{n} W(\pi, \pi'),
+\end{align*}
+because $V_S(x) - V_{S'}(x) = \frac{1}{n}(f(x; z) - f(x; z'))$ is $(2/n)$-Lipschitz in $\norm[l]{\cdot}$. Combining the two bounds cancels $k$ identically (in \emph{both} $H < D$ and $H \ge D$ branches!):
+\[
+  4 \cdot \frac{k N}{2^l R_l^l} W(\pi, \pi')^l \;\le\; \frac{2k}{n} W(\pi, \pi')
+  \;\;\Longrightarrow\;\;
+  W(\pi, \pi') \;\le\; \left(\frac{2^{l-1} R_l^l}{n N}\right)^{1/(l-1)} \;=\; 2 R_l n^{-1/l} \;=\; 2N \;\le\; 4N.
+\]
+Finally, by the independent-replacement identity (as in Lemma~\ref{lem:midpoint-stability}),
+\[
+  \E_{S, \wh{x}}\bigl[F_{\cD}(\wh{x}) - \wh{F}_S(\wh{x})\bigr] \;\le\; \sup_{S \sim S'} W(\pi_S, \pi_{S'}) \;\le\; 4N. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Complete Upper Bound of Theorem~\ref{thm:main}]
+\label{cor:upper-assembly}
+Combining Algorithms~\ref{alg:ftrl} and~\ref{alg:gibbs} (together with the trivial output $0 \in \cX$) yields the full upper bounds in~\eqref{eq:main-erm} and~\eqref{eq:main-sco}.
+\end{corollary}
+\begin{proof}
+All parameters $(n, m, b, p, \eps, \delta)$ are public, so the mechanism deterministically selects the branch attaining the minimum in $P(H_+)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $P(H_+) = 1$, output $0 \in \cX$ (excess risk at most $1$).
+  \item If $H_+ = D$ (i.e.\ $\log(1/\delta) \ge D$), observe that $P(D) = \min\{1, D/E\}$: indeed, for $E \le D$ we have $(D^2/E^2)^{1/p} \ge 1$ and $m^{1/q}\sqrt{bD}/E = m^{3/2-1/p}b/E \ge mb/E = D/E \ge 1$ (since $p \ge 2$), while for $E \ge D$ we have $D/E \le (D^2/E^2)^{1/p}$ and $D/E \le m^{1/q}\sqrt{bD}/E$. Running Algorithm~\ref{alg:gibbs} (pure-DP branch) gives excess risk at most $4D/E + 5S = O(S + P(D))$ with universal constants (capped at $1$ by outputting $0$ if $4D/E + 5S \ge 1$).
+  \item If $H_+ < D$ and a linear branch ($B_2$ or $B_p$) attains $P(H_+)$, running Algorithm~\ref{alg:gibbs} gives excess risk at most $1001 P(H_+) + 5S = O(S + P(H_+))$ with universal constants (again capped at $1$).
+  \item If $H_+ < D$ and the intermediate branch $(DH_+/E^2)^{1/p}$ strictly attains $P(H_+)$, then necessarily $E \le E_0(H_+)$, and running Algorithm~\ref{alg:ftrl} gives excess risk at most $C_{\mathrm{ERM}} P(H_+)$ for ERM (Proposition~\ref{prop:ftrl-phase}) and $C_{\mathrm{SCO}} p^2 P(H_+)$ for SCO (Proposition~\ref{prop:interm-sco}), absorbing $N \le a$ by~\eqref{eq:interm-sanity}. \qedhere
+\end{itemize}
+\end{proof}
+
+%======================================================================
+\section{Non-Private Statistical Lower Bound}
+\label{sec:nonprivate-lb}
+%======================================================================
+
+To establish the statistical term $N = \min\{m^{1/2-1/p}/\sqrt{n},\, n^{-1/p}\}$ in the SCO lower bound of Theorem~\ref{thm:main}, we give a short self-contained proof covering both vectors and rectangular matrices.
+
+\begin{proposition}[Non-Private SCO Lower Bound]
+\label{prop:nonprivate-lb}
+For every $p \ge 2$, $n \ge 1$, and $1 \le m \le b$ (or vectors $m=d, b=1$), every (even non-private) algorithm $\cA$ incurs worst-case expected excess population risk
+\[
+  \sup_{\cD} \E_{S \sim \cD^n, \cA}\!\left[F_{\cD}(\cA(S)) - \inf_{x^* \in \cX} F_{\cD}(x^*)\right] \;\ge\; c_0 N
+\]
+for a universal constant $c_0 > 0$, using only $1$-Lipschitz linear losses.
+\end{proposition}
+\begin{proof}
+Set $k \coloneqq \min\{n, m\}$ and $\tau \coloneqq \frac{1}{10}\sqrt{k/n} \in (0, 1/10]$. Draw a uniform sign vector $\theta = (\theta_1, \dots, \theta_k) \sim \Unif(\{\pm 1\}^k)$. Conditioned on $\theta$, define the data distribution $\cD_\theta$ as follows: draw a coordinate $I \sim \Unif(\{1, \dots, k\})$, and given $I = i$, draw $Y \in \{-1, +1\}$ with $\E[Y \mid I=i, \theta] = \tau \theta_i$. Define the linear loss
+\[
+  f(x; (i, Y)) \;\coloneqq\; -Y x_{ii},
+\]
+where $x_{ii}$ denotes the $i$-th coordinate (for vectors) or $(i, i)$ diagonal entry (for matrices). Since the dual norm of $e_i e_i^\top$ (or $e_i$) is $1$, each loss is $1$-Lipschitz in $\norm[p]{\cdot}$. The population objective is $F_\theta(x) = -\frac{\tau}{k} \sum_{i=1}^k \theta_i x_{ii}$.
+
+We claim that $\inf_{x \in \cX} F_\theta(x) = -\tau k^{-1/p}$, attained by the diagonal point $x^*_{ii} = \theta_i k^{-1/p}$ ($1 \le i \le k$). Indeed, for any matrix $x \in \R^{m \times b}$, let $D_1 = \diag(\xi_1, \dots, \xi_m)$ and $D_2 = \diag(\xi_1, \dots, \xi_m, \eta_{m+1}, \dots, \eta_b)$ with independent uniform $\pm 1$ signs $\xi_1, \dots, \xi_m, \eta_{m+1}, \dots, \eta_b$. By orthogonal invariance and convexity of $\norm[p]{\cdot}$, the diagonal projection $\Pi_{\mathrm{diag}}(x) = \E[D_1 x D_2]$ obeys $\norm[p]{\Pi_{\mathrm{diag}}(x)} \le \norm[p]{x} \le 1$, so $(\sum_{i=1}^k |x_{ii}|^p)^{1/p} \le 1$. Applying H\"older's inequality then gives $|\sum_{i=1}^k \theta_i x_{ii}| \le k^{1-1/p}$, which confirms $\inf_{x \in \cX} F_\theta(x) = -\tau k^{-1/p}$.
+
+Let $b_i(S) \coloneqq \E[\theta_i \mid S]$ be the posterior mean of $\theta_i$ given $S \sim \cD_\theta^n$. For any algorithm outputting $\wh{x} = \wh{x}(S) \in \cX$, taking expectations over $\theta$ and $S$ gives
+\[
+  \E\bigl[-F_\theta(\wh{x})\bigr]
+  \;=\; \frac{\tau}{k} \E\!\left[\sum_{i=1}^k b_i(S) \wh{x}_{ii}\right]
+  \;\le\; \frac{\tau}{k} \E\bigl[\norm[q]{b(S)}\bigr],
+\]
+by H\"older's inequality and $(\sum_{i=1}^k |\wh{x}_{ii}|^p)^{1/p} \le 1$. To upper bound $\E[|b_i(S)|]$, observe that $\E[|b_i(S)|] = \TV(P_{+i}, P_{-i})$, where $P_{\pm i}$ is the marginal law of $S$ conditioned on $\theta_i = \pm 1$. Revealing all other signs $\theta_{-i}$ can only increase total variation. Conditional on $\theta_{-i}$, a single sample $(I, Y)$ has identical distribution under $\theta_i = \pm 1$ whenever $I \neq i$, and probabilities $\frac{1 \pm \tau}{2}$ when $I = i$. Hence its Hellinger affinity is
+\[
+  A_1 \;=\; 1 - \frac{1}{k} + \frac{1}{k}\sqrt{1 - \tau^2}
+  \;=\; 1 - \frac{1 - \sqrt{1 - \tau^2}}{k}
+  \;\ge\; 1 - \frac{\tau^2}{k}.
+\]
+Because the $n$ samples are conditionally i.i.d.\ given $\theta$, the $n$-sample affinity is $A_n = A_1^n \ge (1 - \tau^2/k)^n \ge 1 - n\tau^2/k$. By Cauchy--Schwarz on $|\sqrt{p} - \sqrt{q}|(\sqrt{p} + \sqrt{q})$,
+\[
+  \E\bigl[|b_i(S)|\bigr] \;\le\; \sqrt{1 - A_n^2} \;\le\; \sqrt{2(1 - A_n)} \;\le\; \sqrt{\frac{2 n \tau^2}{k}} \;=\; \frac{\sqrt{2}}{10} \;<\; \frac{1}{6}.
+\]
+Since $|b_i(S)| \le 1$, we have $|b_i(S)|^q \le |b_i(S)|$, and Jensen's inequality gives
+\[
+  \E\bigl[\norm[q]{b(S)}\bigr] \;\le\; \left(\sum_{i=1}^k \E[|b_i(S)|]\right)^{1/q} \;\le\; \left(\frac{k}{6}\right)^{1/q}.
+\]
+Therefore the expected excess risk over the prior is at least
+\[
+  \tau k^{-1/p} - \frac{\tau}{k} \left(\frac{k}{6}\right)^{1/q}
+  \;=\; \tau k^{-1/p} \bigl(1 - 6^{-1/q}\bigr)
+  \;\ge\; \frac{1 - 6^{-1/2}}{10} \cdot \frac{k^{1/2-1/p}}{\sqrt{n}}
+  \;\ge\; \frac{1}{20} N,
+\]
+since $q \le 2$ and $k^{1/2-1/p}/\sqrt{n} = N$ in both cases $n \ge m$ ($k=m$) and $n < m$ ($k=n$). By averaging, some fixed $\theta$ attains this lower bound.
+\end{proof}
+
+%======================================================================
+\section{Privacy Lower Bounds via Repeated-Prototype Fingerprinting}
+\label{sec:private-lb}
+%======================================================================
+
+In this section we prove the privacy lower bound $\Omega(\min\{1, P(H_-)\})$ for both DP-ERM and DP-SCO directly, using only $1$-Lipschitz linear losses and without subtracting statistical error from an empirical risk bound. The numerical constants below are chosen conservatively to make every bound completely transparent and uniform across all $p \ge 2$.
+
+\subsection{Scalar Baseline and Small-Parameter Regimes}
+\label{sec:lb-small}
+
+\begin{lemma}[Scalar Group-Privacy Baseline]
+\label{lem:scalar-lb}
+For every $n \ge 1$, $0 < \eps \le 1$, and $0 < \delta \le 1/(400n)$, every $(\eps,\delta)$-DP algorithm incurs worst-case expected excess risk at least $c_1 \min\{1, 1/E\}$ for both DP-ERM and DP-SCO, using only $1$-Lipschitz linear losses on the first coordinate. Consequently, whenever $D < 10^{48}$ or $n < 10^8$, both $\cR_{\mathrm{ERM}}$ and $\cR_{\mathrm{SCO}}$ are $\Omega(\min\{1, P(H_-)\})$.
+\end{lemma}
+\begin{proof}
+We use losses depending only on the $(1,1)$ coordinate $x_{11} \in [-1, 1]$: for $y \in \{-1, 0, +1\}$, set $f(x; y) = -y x_{11}$.
+
+\emph{DP-SCO:} Fix $\rho \coloneqq 0.01 \min\{1, 1/E\}$ and consider two distributions $\cD_+$ and $\cD_-$ that output $y = \pm 1$ with probability $\rho$ and $y = 0$ otherwise. Couple $S_+ \sim \cD_+^n$ and $S_- \sim \cD_-^n$ by sharing the active positions, whose count is $K \sim \Bin(n, \rho)$. Conditional on $K$, $S_+$ and $S_-$ differ in $K$ entries, so iterating $(\eps,\delta)$-DP $K$ times for the event $B = \{\wh{x}_{11} \ge 0\}$ gives
+\[
+  \Pr[\wh{x}_{11}(S_-) \ge 0] \;\ge\; e^{-K\eps} \bigl(\Pr[\wh{x}_{11}(S_+) \ge 0] - \Delta_K\bigr),
+  \qquad
+  \Delta_K \;\coloneqq\; \delta \sum_{i=0}^{K-1} e^{i\eps}.
+\]
+By Markov's inequality, $\Pr(K\eps > 1) \le n\rho\eps \le 0.01$. On the event $\{K\eps \le 1\}$, we have $e^{-K\eps} \ge e^{-1}$ and $\Delta_K \le K e^{(K-1)\eps} \delta \le e n \delta \le e/400 < 0.01$. Hence on $\{K\eps \le 1\}$,
+\[
+  \Pr[\wh{x}_{11}(S_+) < 0 \mid K] + \Pr[\wh{x}_{11}(S_-) \ge 0 \mid K]
+  \;\ge\; e^{-1}(1 - e n\delta) \;>\; 0.36.
+\]
+Taking expectations over $K$ shows that the sum of sign-error probabilities is at least $0.99 \times 0.36 > 0.35$. Since a wrong sign incurs population excess risk at least $\rho$, the worse of $\cD_+, \cD_-$ incurs expected excess at least $0.17 \rho = \Omega(\min\{1, 1/E\})$.
+
+\emph{DP-ERM:} Take $K = \min\{n, \lfloor 1/\eps \rfloor\} \ge 1$ active entries equal to $+1$ (in $S_+$) or $-1$ (in $S_-$), and pad the remaining $n - K$ entries with $0$. Since $K\eps \le 1$ deterministically, the same group-privacy argument yields sum of sign-error probabilities at least $e^{-1}(1 - en\delta) > 0.36$, and each mistake loses empirical risk at least $K/n \ge \frac{1}{2}\min\{1, 1/E\}$.
+
+Finally, note from~\eqref{eq:def-P} that $P(H_-) \le \min\{1, D/E\}$ (using $D^{1/q} H_-^{1/p}/E \le D/E$ since $H_- \le D$) and $P(H_-) \le 1$ while $E \le n$. Thus if $D < 10^{48}$, then $P(H_-) \le 10^{48} \min\{1, 1/E\}$; and if $n < 10^8$, then $\min\{1, 1/E\} \ge 10^{-8} \ge 10^{-8} P(H_-)$. In both cases the scalar bound implies $\Omega(\min\{1, P(H_-)\})$.
+\end{proof}
+
+\subsection{Parameters, Reset Regime, and Rate Verification}
+\label{sec:lb-params}
+
+Assume henceforth that $D \ge 10^{48}$ and $n \ge 10^8$. Since $\delta \le 1/(400n)$, it follows that $H_- = \min\{D, \log(1/(n\delta))\} \ge \log 400 > 5.99$. Define
+\begin{equation}
+  H_0 \coloneqq \min\!\left\{H_-,\, \frac{D}{10^{48}}\right\},
+  \quad
+  s \coloneqq \left\lceil \min\!\left\{m,\, \max\!\left\{1,\, \frac{10^{48} H_0}{b},\, \frac{m^2 b H_0}{E^2}\right\}\right\} \right\rceil,
+  \quad
+  M \coloneqq \left\lceil \frac{10^{-14} D}{\sqrt{s b H_0}} \right\rceil.
+  \label{eq:lb-params}
+\end{equation}
+\textbf{Reset rule:} If $M > n$, reset $s \coloneqq m$ and $M \coloneqq n$.
+
+In both the ordinary and reset cases, define $u \coloneqq s b$ and
+\begin{equation}
+  \gamma_0 \;\coloneqq\; 10^{-22} \min\!\left\{1,\; \frac{D}{E}\sqrt{\frac{H_0}{u}}\right\}.
+  \label{eq:def-gamma0}
+\end{equation}
+For DP-SCO we set $\gamma \coloneqq \gamma_0$. For DP-ERM we define the deterministic repetition count and active fraction
+\begin{equation}
+  t \;\coloneqq\; \max\!\left\{1,\; \left\lfloor \frac{n \gamma_0}{M} \right\rfloor\right\},
+  \qquad
+  \gamma \;\coloneqq\; \frac{t M}{n}.
+  \label{eq:def-t}
+\end{equation}
+Note that $M \le n$ always (after the reset rule), so $t M \le n$, and whether $n\gamma_0/M \ge 1$ or $< 1$ we always have $\gamma_0/2 \le \gamma \le 1$.
+
+\begin{lemma}[Parameter Consistency and Reset Analysis]
+\label{lem:lb-checks}
+Under $D \ge 10^{48}$ and $n \ge 10^8$, we have $1 \le H_0 \le D/10^{48}$, $10^{48} H_0 \le u \le D$, and in both the ordinary and reset cases,
+\begin{equation}
+  M \;\ge\; 10^8 \frac{D}{u},
+  \qquad
+  M \;\le\; 2 \cdot 10^{-14} \frac{D}{\sqrt{u H_0}}.
+  \label{eq:M-bounds}
+\end{equation}
+Moreover, the reset case ($M > n$ before reset) can occur only when $s = m$ already; in the reset case, $E \le n < 2 \cdot 10^{-14}\sqrt{D/H_0}$, $\gamma_0 = 10^{-22}$, and $t = 1$ in ERM.
+\end{lemma}
+\begin{proof}
+Since $H_- > 5.99$ and $D \ge 10^{48}$, we have $1 \le H_0 \le D/10^{48}$. Hence $10^{48} H_0 / b \le D/b = m$, which implies $s \ge 10^{48} H_0 / b$ and $10^{48} H_0 \le u = sb \le mb = D$.
+
+\emph{Ordinary case (no reset).} Here $u/H_0 \ge 10^{48}$, so $10^{-14}\sqrt{u/H_0} \ge 10^{10}$, which implies $M \ge 10^{-14} D/\sqrt{u H_0} \ge 10^{10} D/u \ge 10^8 D/u$. Also $D/\sqrt{u H_0} \ge \sqrt{D/H_0} \ge 10^{24}$, so the unrounded value $10^{-14} D/\sqrt{u H_0}$ is at least $10^{10}$, and rounding up adds at most a factor of $2$, yielding $M \le 2\cdot 10^{-14} D/\sqrt{u H_0}$.
+
+\emph{Reset case.} Suppose $s < m$ before the reset check. Then $s \ge m^2 b H_0 / E^2$, i.e.\ $u = sb \ge D^2 H_0 / E^2$, so
+\[
+  \frac{D}{\sqrt{u H_0}} \;\le\; \frac{E}{H_0} \;\le\; n
+  \quad\Longrightarrow\quad
+  M \;=\; \left\lceil \frac{10^{-14} D}{\sqrt{u H_0}} \right\rceil \;\le\; 2 \cdot 10^{-14} n \;<\; n,
+\]
+so no reset can occur! Therefore a reset strictly requires $s = m$ already ($u = D$). Resetting $M = n$ decreases $M$, preserving the upper bound in~\eqref{eq:M-bounds}, while $M = n \ge 10^8 = 10^8 D/u$ proves the lower bound. Furthermore, $n < \lceil 10^{-14}\sqrt{D/H_0} \rceil \implies E \le n < 2\cdot 10^{-14}\sqrt{D/H_0}$, so $(D/E)\sqrt{H_0/D} = \sqrt{D H_0}/E > 1$, yielding $\gamma_0 = 10^{-22}$ and $n\gamma_0/M = 10^{-22} < 1 \implies t = 1$.
+\end{proof}
+
+\begin{lemma}[Matching Rate Floor]
+\label{lem:rate-floor}
+There exists a universal constant $c_2 > 0$ (independent of $p, m, b, n, \eps, \delta$) such that in all regimes,
+\begin{equation}
+  \gamma \left(\frac{s}{m}\right)^{1/p} \;\ge\; c_2\, P(H_-).
+  \label{eq:rate-floor}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $\gamma \ge \gamma_0/2$, it suffices to lower bound $\gamma_0 (s/m)^{1/p}$. Define the unrounded, unscaled sparsity
+\[
+  s_* \;\coloneqq\; \min\!\left\{m,\; \max\!\left\{1,\; \frac{H_0}{b},\; \frac{m^2 b H_0}{E^2}\right\}\right\},
+\]
+and set $g(r) \coloneqq \min\!\left\{1, \frac{D}{E}\sqrt{\frac{H_0}{rb}}\right\} \left(\frac{r}{m}\right)^{1/p}$ for $r \in [1, m]$. We evaluate $g(s_*)$ across the three possible values of $s_*$:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $s_* = m$, then $\frac{m^2 b H_0}{E^2} \ge m \iff E \le \sqrt{D H_0}$ (or $H_0/b \ge m$, impossible since $H_0 \le D/10^{48}$), so $\frac{D}{E}\sqrt{\frac{H_0}{mb}} = \frac{\sqrt{D H_0}}{E} \ge 1$, giving $g(s_*) = 1 = P(H_0)$.
+  \item If $s_* = \frac{m^2 b H_0}{E^2}$ lies in $(\max\{1, H_0/b\},\, m)$, then $\frac{D}{E}\sqrt{\frac{H_0}{s_* b}} = 1$, giving $g(s_*) = (s_*/m)^{1/p} = (D H_0 / E^2)^{1/p} = P(H_0)$.
+  \item If $s_* = \max\{1, H_0/b\} \ge \frac{m^2 b H_0}{E^2}$, then $\frac{D}{E}\sqrt{\frac{H_0}{s_* b}} \le 1$. When $H_0 \le b$, $s_* = 1$ gives $g(s_*) = \frac{D}{E}\sqrt{\frac{H_0}{b}} m^{-1/p} = \frac{m^{1/q}\sqrt{b H_0}}{E} = P(H_0)$. When $H_0 > b$, $s_* = H_0/b$ gives $g(s_*) = \frac{D}{E} \left(\frac{H_0}{mb}\right)^{1/p} = \frac{D^{1/q} H_0^{1/p}}{E} = P(H_0)$.
+\end{itemize}
+Thus $g(s_*) = P(H_0)$ identically! Comparing $s$ in~\eqref{eq:lb-params} with $s_*$, we have $s_* \le s \le 2 \cdot 10^{48} s_*$ (even in the reset case, since Lemma~\ref{lem:lb-checks} proved reset requires $s = m$ already). Because $r \mapsto \sqrt{r}\, g(r)$ is nondecreasing (as $1/2 + 1/p > 0$), enlarging $s_*$ by a factor $\alpha \le 2\cdot 10^{48}$ reduces $g$ by at most $\sqrt{\alpha} \le \sqrt{2}\cdot 10^{24}$. Finally, $H_0 \ge 10^{-48} H_-$ and every power of $H$ in $P(H)$ is at most $1/2$, so $P(H_0) \ge 10^{-24} P(H_-)$. Combining with the prefactor $10^{-22}/2$ proves~\eqref{eq:rate-floor} with $c_2 = 10^{-72}$ (completely independent of $p$).
+\end{proof}
+
+\subsection{Random Codebook Construction and Utility Implication}
+\label{sec:lb-codebook}
+
+Draw a latent parameter array $P \in [-1,1]^{m \times b}$ with i.i.d.\ $\Unif([-1,1])$ entries. Conditioned on $P$, generate $M$ independent sparse prototypes $Z_1, \dots, Z_M \in \{-1, 0, +1\}^{m \times b}$ as follows: for each $l \in [M]$, independently select a uniformly random subset of $s$ distinct rows (coordinates for vectors), denoting the selected set of $u = sb$ entry indices by $I_l \subset [m] \times [b]$. For each $(i,j) \in I_l$, independently draw $Z_{l, ij} \in \{-1, +1\}$ with mean $\E[Z_{l, ij} \mid P, I_l] = P_{ij}$; for $(i,j) \notin I_l$, set $Z_{l, ij} = 0$.
+
+To guarantee deterministic $1$-Lipschitzness in $\norm[p]{\cdot}$ for every realization, apply spectral deletion:
+\begin{equation}
+  \wt{Z}_l \;\coloneqq\; Z_l \cdot \1\bigl\{\norm[\infty]{Z_l} \le 40\sqrt{b}\bigr\},
+  \qquad
+  f_l(x) \;\coloneqq\; -\frac{\ip{\wt{Z}_l}{x}}{40\sqrt{b}\, s^{1/q}}.
+  \label{eq:lb-loss}
+\end{equation}
+Each loss $f_l$ is linear and $1$-Lipschitz with respect to $\norm[p]{\cdot}$: when $\wt{Z}_l = 0$ this is trivial, and when $\wt{Z}_l = Z_l$, we have $\rank(\wt{Z}_l) \le s$ (at most $s$ nonzero rows, or support size $s$ for vectors) and $\norm[\infty]{\wt{Z}_l} \le 40\sqrt{b}$, so Lemma~\ref{lem:duality}(iii) gives $\norm[q]{\wt{Z}_l} \le s^{1/q}\norm[\infty]{\wt{Z}_l} \le 40\sqrt{b}\, s^{1/q}$.
+
+We define the two dataset-generation models conditioned on the codebook $(Z_1, \dots, Z_M)$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{DP-SCO:} Each of the $n$ samples is drawn i.i.d.\ from the discrete distribution that outputs the zero loss with probability $1 - \gamma$ and a uniformly random prototype loss $f_l$ ($l \sim \Unif([M])$) with probability $\gamma$.
+  \item \textbf{DP-ERM:} The dataset $S$ consists of exactly $t$ deterministic copies of each prototype loss $f_l$ ($l = 1, \dots, M$) and $n - tM$ copies of the zero loss (placed in a fixed deterministic order).
+\end{itemize}
+In \emph{both} models, the target objective is the exact same codebook average:
+\begin{equation}
+  F_{\mathrm{targ}}(x) \;\coloneqq\; \frac{\gamma}{M} \sum_{l=1}^M f_l(x)
+  \;=\; -\frac{\gamma}{40}\left(\frac{s}{m}\right)^{1/p} \frac{\ip{A}{W}}{D},
+  \label{eq:lb-target}
+\end{equation}
+where we introduce the rescaled output and rescaled prototype average
+\begin{equation}
+  W \;\coloneqq\; m^{1/p}\sqrt{b}\,\wh{x},
+  \qquad
+  A \;\coloneqq\; \frac{m}{sM}\sum_{l=1}^M \wt{Z}_l.
+  \label{eq:def-W-A}
+\end{equation}
+(Check: $\frac{\gamma}{M} \cdot \frac{1}{40\sqrt{b} s^{1/q}} \cdot \frac{sM}{m} \cdot \frac{1}{m^{1/p}\sqrt{b}} = \frac{\gamma}{40} \cdot \frac{s^{1-1/q}}{m^{1+1/p} b} = \frac{\gamma}{40}(s/m)^{1/p} / D$.) Moreover, since $\wh{x} \in \cX$ satisfies $\norm[2]{\wh{x}} \le m^{1/2-1/p}$ (Lemma~\ref{lem:duality}(iii)), we always have
+\begin{equation}
+  \norm[2]{W} \;\le\; m^{1/p}\sqrt{b} \cdot m^{1/2-1/p} \;=\; \sqrt{D}.
+  \label{eq:W-norm}
+\end{equation}
+
+\begin{lemma}[Utility Implies High Clipped Correlation]
+\label{lem:utility-corr}
+Let $V \in [-1000, 1000]^{m \times b}$ be obtained from $W$ by clipping each entry to $[-1000, 1000]$. Suppose an algorithm $\cA$ achieves expected excess risk
+\[
+  \E\!\left[F_{\mathrm{targ}}(\wh{x}) - \inf_{x^* \in \cX} F_{\mathrm{targ}}(x^*)\right] \;<\; \frac{0.001}{40}\,\gamma\left(\frac{s}{m}\right)^{1/p},
+\]
+where the expectation is over $P$, the codebook, the dataset (in SCO), and $\cA$. Then
+\begin{equation}
+  2\,\E\bigl[\ip{P}{V}\bigr] \;>\; 0.028\, D.
+  \label{eq:utility-corr}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $A_{\mathrm{raw}} \coloneqq \frac{m}{sM}\sum_{l=1}^M Z_l$ be the undeleted average. Conditioned on $P$, the terms $Z_l$ are independent with mean $\frac{s}{m} P$ and $\E[\norm[2]{Z_l}^2 \mid P] = u$, so
+\[
+  \E\bigl[\norm[2]{A_{\mathrm{raw}} - P}^2\bigr]
+  \;\le\; \left(\frac{m}{s}\right)^2 \frac{u}{M}
+  \;=\; \frac{m D}{s M} \;=\; \frac{D^2}{u M} \;\le\; 10^{-8} D,
+\]
+using $M \ge 10^8 D/u$ from~\eqref{eq:M-bounds}. Hence $\E[\norm[2]{A_{\mathrm{raw}} - P}] \le 10^{-4}\sqrt{D}$.
+
+Next, bound the deletion cost $\E[\norm[2]{A_{\mathrm{raw}} - A}]$. Unconditionally (after averaging over $P$, which has i.i.d.\ symmetric $\Unif([-1,1])$ entries), the $u$ entries of a single prototype $Z_l$ on its selected rows $I_l$ are i.i.d.\ Rademacher ($\Unif(\{\pm 1\})$) signs! For vectors ($b=1$), $\norm[\infty]{Z_l} = 1 \le 40$, so $\Pr(\wt{Z}_l \neq Z_l) = 0$. For matrices ($1 \le m \le b$), Lemma~\ref{lem:gauss-moment}~\eqref{eq:op-tail} applied to the $s \times b$ submatrix of $Z_l$ gives
+\[
+  p_{\mathrm{del}} \;\coloneqq\; \Pr\bigl(\norm[\infty]{Z_l} > 40\sqrt{b}\bigr)
+  \;\le\; 2 \cdot 9^{s+b} e^{-1600b/8}
+  \;\le\; 2 \cdot (81 e^{-200})^b.
+\]
+Since $\norm[2]{Z_l} = \sqrt{u} = \sqrt{sb}$, we obtain
+\[
+  \frac{\E[\norm[2]{A_{\mathrm{raw}} - A}]}{\sqrt{D}}
+  \;\le\; \frac{m}{s\sqrt{D}} \cdot \sqrt{sb}\, p_{\mathrm{del}}
+  \;=\; \sqrt{\frac{m}{s}}\, p_{\mathrm{del}}
+  \;\le\; \sqrt{b} \cdot 2 \cdot (81 e^{-200})^b \;<\; 10^{-8}.
+\]
+By the triangle inequality, $\E[\norm[2]{A - P}] / \sqrt{D} \le 10^{-4} + 10^{-8} < 0.00011$.
+
+Now construct the feasible comparator $W^* \coloneqq \frac{1}{20} P \cdot \1\{\norm[\infty]{P} \le 20\sqrt{b}\}$, corresponding to $x^* = m^{-1/p} b^{-1/2} W^*$. Indeed, whenever $W^* \neq 0$, Lemma~\ref{lem:duality}(iii) gives $\norm[p]{x^*} \le m^{1/p}\norm[\infty]{x^*} = b^{-1/2}\norm[\infty]{W^*} \le 1$, so $x^* \in \cX$ always, and $\norm[2]{W^*} \le \sqrt{D}$. By the same net bound~\eqref{eq:op-tail} for $P$ (which has i.i.d.\ centered $[-1,1]$ entries; for vectors $\norm[\infty]{P} \le 1 \le 20$ always),
+\[
+  \Pr\bigl(\norm[\infty]{P} > 20\sqrt{b}\bigr) \;\le\; 2 \cdot (81 e^{-50})^b \;<\; 10^{-8}.
+\]
+Since $\E[\norm[2]{P}^2] = D/3$ and $\norm[2]{P}^2 \le D$ deterministically, we obtain
+\[
+  \E\bigl[\ip{P}{W^*}\bigr]
+  \;=\; \frac{1}{20} \E\bigl[\norm[2]{P}^2 \1\{\norm[\infty]{P} \le 20\sqrt{b}\}\bigr]
+  \;\ge\; \frac{1/3 - 10^{-8}}{20} D.
+\]
+Using the utility hypothesis and~\eqref{eq:lb-target} gives $\E[\ip{A}{W^*} - \ip{A}{W}] < 0.001 D$. By Cauchy--Schwarz and $\norm[2]{W}, \norm[2]{W^*} \le \sqrt{D}$, replacing $A$ by $P$ in both inner products costs at most $2 \sqrt{D}\, \E[\norm[2]{A - P}] \le 0.00022 D$. Therefore
+\[
+  \E\bigl[\ip{P}{W}\bigr]
+  \;>\; \left(\frac{1/3 - 10^{-8}}{20} - 0.001 - 0.00022\right) D \;>\; 0.015\, D.
+\]
+Finally, clipping each entry of $W$ to $[-1000, 1000]$ to form $V$ satisfies $|W_{ij} - V_{ij}| \le W_{ij}^2 / 1000$ (since if $|W_{ij}| > 1000$ then $|W_{ij} - V_{ij}| < |W_{ij}| < W_{ij}^2/1000$, and $0$ otherwise). Because $|P_{ij}| \le 1$,
+\[
+  \bigl|\ip{P}{W} - \ip{P}{V}\bigr| \;\le\; \sum_{i,j} |W_{ij} - V_{ij}| \;\le\; \frac{\norm[2]{W}^2}{1000} \;\le\; 0.001\, D.
+\]
+Hence $\E[\ip{P}{V}] > 0.014 D$, proving~\eqref{eq:utility-corr}. Note also that $\norm[2]{V} \le \norm[2]{W} \le \sqrt{D}$.
+\end{proof}
+
+\subsection{Score Identity and Privacy Contradiction}
+\label{sec:lb-tracing}
+
+For each prototype $l \in [M]$, define the tracing score
+\begin{equation}
+  X_l \;\coloneqq\; \ip{V}{(Z_l - P)_{I_l}} \;=\; \sum_{e \in I_l} V_e (Z_{l, e} - P_e).
+  \label{eq:def-Xl}
+\end{equation}
+
+\begin{lemma}[Exact Repeated-Prototype Fingerprinting Identity]
+\label{lem:score-id}
+In both the SCO and ERM models (with arbitrary parameter-independent deletion $\wt{Z}_l$ and arbitrary nonlinear output clipping $V$),
+\begin{equation}
+  \sum_{l=1}^M \E[X_l] \;=\; 2\,\E\bigl[\ip{P}{V}\bigr].
+  \label{eq:score-id}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix any coordinate index $e \in [m] \times [b]$, and condition on all masks $(I_1, \dots, I_M)$, all sampling indices (in SCO), all other parameter entries $P_{-e}$, all other prototype sign arrays $(Z_{l, -e})_{l=1}^M$, and the internal randomness of $\cA$. Let $\mathcal{L}_e \coloneqq \{l \in [M] : e \in I_l\}$ be the set of prototypes selecting $e$, and write $z \coloneqq P_e \in [-1, 1]$. Given all conditioned variables, the remaining randomness consists solely of the finite binary vector $\zeta = (Z_{l, e})_{l \in \mathcal{L}_e} \in \{-1, +1\}^{|\mathcal{L}_e|}$, whose probability mass function is
+\[
+  p_z(\zeta) \;=\; \prod_{l \in \mathcal{L}_e} \frac{1 + \zeta_l z}{2}.
+\]
+Because the deletion rule $\wt{Z}_l$, the dataset construction, and the clipped output $V_e = V_e(\zeta)$ are functions of $\zeta$ that do not otherwise depend on $z$, the conditional expectation $h(z) \coloneqq \E[V_e \mid z, \text{cond}] = \sum_{\zeta} V_e(\zeta) p_z(\zeta)$ is a polynomial in $z$. Differentiating with respect to $z \in (-1, 1)$ gives
+\[
+  \frac{\partial}{\partial z} p_z(\zeta) \;=\; p_z(\zeta) \sum_{l \in \mathcal{L}_e} \frac{\zeta_l}{1 + \zeta_l z}
+  \;=\; p_z(\zeta) \sum_{l \in \mathcal{L}_e} \frac{\zeta_l - z}{1 - z^2},
+\]
+since $\zeta_l \in \{-1, +1\}$ implies $\zeta_l(1 - \zeta_l z) = \zeta_l - z$. Multiplying by $(1 - z^2) V_e(\zeta)$ and summing over $\zeta$ yields
+\[
+  (1 - z^2) h'(z) \;=\; \sum_{l \in \mathcal{L}_e} \E\bigl[V_e (Z_{l, e} - z) \bigm| z, \text{cond}\bigr].
+\]
+Integrating against the $\Unif([-1,1])$ density $dz/2$ and integrating by parts (where $(1 - z^2) h(z)$ vanishes at $z = \pm 1$) gives
+\[
+  \sum_{l \in \mathcal{L}_e} \E\bigl[V_e (Z_{l, e} - P_e) \bigm| \text{cond}\bigr]
+  \;=\; \int_{-1}^1 \frac{1 - z^2}{2} h'(z)\,dz
+  \;=\; \int_{-1}^1 z\, h(z)\,dz
+  \;=\; 2\,\E\bigl[P_e V_e \bigm| \text{cond}\bigr].
+\]
+Taking expectations over all conditioned variables and summing over all $e \in [m] \times [b]$ yields~\eqref{eq:score-id}.
+\end{proof}
+
+\begin{lemma}[Privacy Upper Bound per Prototype]
+\label{lem:score-ub}
+Fix a prototype $l \in [M]$ and condition on $P$, all masks $(I_r)_{r=1}^M$, all other prototypes $(Z_r)_{r \neq l}$, and the sampling indices (in SCO), letting $K_l \ge 0$ be the number of times prototype $l$ appears in the dataset $S$. Set $\sigma \coloneqq 1000\sqrt{u}$, $x \coloneqq K_l \eps$, and $\Delta_{K_l} \coloneqq \delta \sum_{i=0}^{K_l - 1} e^{i\eps}$ (with $\Delta_0 = 0$). If $\cA$ is $(\eps,\delta)$-DP, then
+\begin{equation}
+  \E[X_l \mid \mathrm{cond}] \;\le\; 10 \sigma \sqrt{x} + 4 D \Delta_{K_l}.
+  \label{eq:score-ub}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider the reference dataset $S^{(-l)}$ obtained by replacing all $K_l$ occurrences of prototype $l$ in $S$ by the zero loss, and let $V^{(-l)}$ be the resulting clipped scaled output and $X_l^{(-l)} \coloneqq \ip{V^{(-l)}}{(Z_l - P)_{I_l}}$. Because $S^{(-l)}$ does not depend on $Z_l$, $V^{(-l)}$ is conditionally independent of $(Z_{l, e})_{e \in I_l}$.
+
+We first verify the reference subgaussian tail. Conditional on $V^{(-l)}$ and the conditioned variables, $X_l^{(-l)} = \sum_{e \in I_l} V_e^{(-l)}(Z_{l,e} - P_e)$ is a sum of $u$ independent zero-mean variables. For a single centered $\pm 1$ variable $Y = Z_{l,e} - P_e$ with $\E[Z_{l,e}] = P_e$, the second derivative of its log-MGF $\psi(\lambda) = \log \E[e^{\lambda Y}]$ is the variance of a tilted $\pm 1$ random variable, which is at most $1$ everywhere; integrating twice from $\psi(0) = \psi'(0) = 0$ gives $\psi(\lambda) \le \lambda^2/2$. Since $|V_e^{(-l)}| \le 1000$, multiplying over the $u$ independent entries yields $\E[\exp(\lambda X_l^{(-l)})] \le \exp(\lambda^2 \sigma^2 / 2)$ for all $\lambda \in \R$, where $\sigma = 1000\sqrt{u}$. By Chernoff's bound, for all $z \ge 0$,
+\begin{equation}
+  \Pr\bigl(X_l^{(-l)} > z\bigr) \;\le\; e^{-z^2/(2\sigma^2)},
+  \qquad
+  \Pr\bigl(X_l^{(-l)} < -z\bigr) \;\le\; e^{-z^2/(2\sigma^2)},
+  \label{eq:ref-tail}
+\end{equation}
+and $\E[(X_l^{(-l)})^2] \le \sigma^2$, so $\E[(X_l^{(-l)})_+] = \E[(X_l^{(-l)})_-] \le \sigma$ (where $a_+ = \max\{a, 0\}$ and $a_- = \max\{-a, 0\}$).
+
+Moreover, by Cauchy--Schwarz, $\norm[2]{V} \le \sqrt{D}$ (from~\eqref{eq:W-norm}), and $|Z_{l,e} - P_e| \le 2$, both $X_l$ and $X_l^{(-l)}$ satisfy the deterministic bound
+\[
+  |X_l| \;\le\; \norm[2]{V} \cdot 2\sqrt{u} \;\le\; 2\sqrt{Du} \;\le\; 2D.
+\]
+For any fixed realization of $Z_l$, $S$ and $S^{(-l)}$ differ in $K_l$ entries, so $K_l$-fold group privacy transfers any measurable event $B$ (depending only on the algorithm's output) via $\Pr(B \mid S) \le e^x \Pr(B \mid S^{(-l)}) + \Delta_{K_l}$ and $\Pr(B \mid S) \ge e^{-x}(\Pr(B \mid S^{(-l)}) - \Delta_{K_l})$. Averaging over $Z_l$ preserves both inequalities for the events $\{X_l > z\}$ and $\{X_l < -z\}$. We now split into two cases:
+
+\emph{Case 1: $0 \le x \le 1$.} Write $\E[X_l] = \int_0^{2D} \Pr(X_l > z)\,dz - \int_0^{2D} \Pr(X_l < -z)\,dz$. Apply the upper group-privacy bound to the positive part and the lower bound to the negative part:
+\begin{align*}
+  \E[X_l \mid \mathrm{cond}]
+  &\;\le\; \int_0^{2D} \bigl(e^x \Pr(X_l^{(-l)} > z) + \Delta_{K_l}\bigr)\,dz
+           - \int_0^{2D} e^{-x}\bigl(\Pr(X_l^{(-l)} < -z) - \Delta_{K_l}\bigr)\,dz \\
+  &\;=\; (e^x - e^{-x})\E\bigl[(X_l^{(-l)})_+\bigr] + 2D(1 + e^{-x})\Delta_{K_l} \\
+  &\;\le\; (e - e^{-1}) x \sigma + 4 D \Delta_{K_l}
+  \;\le\; 10 \sigma \sqrt{x} + 4 D \Delta_{K_l},
+\end{align*}
+since $e^x - e^{-x} \le (e - e^{-1})x < 2.4 \sqrt{x}$ on $[0, 1]$ and $\E[(X_l^{(-l)})_+] = \E[(X_l^{(-l)})_-] \le \sigma$.
+
+\emph{Case 2: $x > 1$.} Bounding $\E[X_l] \le \E[(X_l)_+] = \int_0^{2D} \Pr(X_l > z)\,dz$ and splitting the integral at $z_0 \coloneqq 2\sigma\sqrt{x}$ (capping at $2D$ if $z_0 > 2D$) yields
+\begin{align*}
+  \E[X_l \mid \mathrm{cond}]
+  &\;\le\; z_0 + \int_{z_0}^{2D} \bigl(e^x e^{-z^2/(2\sigma^2)} + \Delta_{K_l}\bigr)\,dz \\
+  &\;\le\; 2\sigma\sqrt{x} + \int_{z_0}^{\infty} e^{-z^2/(4\sigma^2)}\,dz + 2D\Delta_{K_l} \\
+  &\;\le\; 2\sigma\sqrt{x} + \sqrt{\pi}\,\sigma + 2D\Delta_{K_l}
+  \;\le\; 10\sigma\sqrt{x} + 4D\Delta_{K_l},
+\end{align*}
+since for $z \ge 2\sigma\sqrt{x}$ we have $x - z^2/(2\sigma^2) \le -z^2/(4\sigma^2)$, and $\int_0^\infty e^{-z^2/(4\sigma^2)}\,dz = \sqrt{\pi}\,\sigma < 2\sigma\sqrt{x}$.
+\end{proof}
+
+\begin{proposition}[Complete Privacy Lower Bound]
+\label{prop:private-lb}
+For every $n \ge 1$, $p \ge 2$, $0 < \eps \le 1$, and $0 < \delta \le 1/(400n)$, every $(\eps,\delta)$-DP algorithm incurs worst-case expected excess risk at least $c_3 \min\{1, P(H_-)\}$ in both DP-ERM and DP-SCO, for a universal constant $c_3 > 0$ independent of $p$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:scalar-lb}, we may assume $D \ge 10^{48}$ and $n \ge 10^8$. Suppose toward a contradiction that an $(\eps,\delta)$-DP algorithm $\cA$ achieves expected excess risk strictly less than $\frac{0.001}{40}\gamma(s/m)^{1/p}$ over the random codebook experiment of Section~\ref{sec:lb-codebook}. Combining Lemmas~\ref{lem:utility-corr} and~\ref{lem:score-id} yields
+\begin{equation}
+  \sum_{l=1}^M \E[X_l] \;=\; 2\,\E\bigl[\ip{P}{V}\bigr] \;>\; 0.028\, D.
+  \label{eq:lb-contra-low}
+\end{equation}
+On the other hand, taking full expectations in Lemma~\ref{lem:score-ub} and summing over $l = 1, \dots, M$ gives
+\begin{equation}
+  \sum_{l=1}^M \E[X_l] \;\le\; 10^4 \sqrt{u} \sum_{l=1}^M \E\bigl[\sqrt{K_l \eps}\bigr] + 4D \sum_{l=1}^M \E[\Delta_{K_l}].
+  \label{eq:lb-sum-ub}
+\end{equation}
+We bound both sums in~\eqref{eq:lb-sum-ub} across all cases.
+
+\emph{First sum (subgaussian privacy term).} In both ERM ($K_l = t$) and SCO ($\E[K_l] = n\gamma_0/M$), we have $\sum_{l=1}^M \E[K_l] = n\gamma$. By Cauchy--Schwarz and Jensen's inequality,
+\[
+  10^4 \sqrt{u} \sum_{l=1}^M \E\bigl[\sqrt{K_l \eps}\bigr]
+  \;\le\; 10^4 \sqrt{u M \cdot n \gamma \eps}
+  \;=\; 10^4 \sqrt{u M E \gamma}.
+\]
+There are two subcases:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $\gamma \le \gamma_0$ (which holds for SCO and for ERM whenever $t > 1$ or $n\gamma_0/M \ge 1$), then by~\eqref{eq:def-gamma0} we have $E\gamma \le E\gamma_0 \le 10^{-22} D\sqrt{H_0/u}$, and by~\eqref{eq:M-bounds} we have $M \le 2\cdot 10^{-14} D/\sqrt{u H_0}$. Multiplying gives $u M E \gamma \le 2\cdot 10^{-36} D^2$, so the first sum is at most $10^4 \sqrt{2\cdot 10^{-36}}\, D < 10^{-13} D$.
+  \item If $\gamma > \gamma_0$, this can occur only in ERM with $t = 1$ (so $K_l = 1$ and $E\gamma = M\eps \le M$). Then $10^4\sqrt{u M E\gamma} \le 10^4\sqrt{u}\, M \le 2\cdot 10^{-10} D / \sqrt{H_0} \le 2\cdot 10^{-10} D$, using~\eqref{eq:M-bounds} and $H_0 \ge 1$.
+\end{itemize}
+
+\emph{Second sum ($\delta$-group-privacy term).} We check all three possibilities:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{ERM with $t = 1$:} Here $\Delta_1 = \delta$, so $\sum_{l=1}^M \Delta_{K_l} = M\delta \le n\delta \le \frac{1}{400}$. Thus $4D \sum_{l=1}^M \Delta_{K_l} \le 0.01 D$.
+  \item \textbf{ERM with $t > 1$:} By Lemma~\ref{lem:lb-checks}, $t > 1$ precludes the reset case, so $M \ge 10^{-14} D/\sqrt{u H_0}$ and $t \le n\gamma_0/M$, giving
+  \[
+    t \eps \;\le\; \frac{E\gamma_0}{M} \;\le\; \frac{10^{-22} D \sqrt{H_0/u}}{10^{-14} D / \sqrt{u H_0}} \;=\; 10^{-8} H_0.
+  \]
+  Since $\Delta_t \le t e^{(t-1)\eps} \delta$ and $n\delta \le e^{-H_-} \le e^{-H_0}$, we obtain
+  \[
+    \sum_{l=1}^M \Delta_t \;=\; M \Delta_t \;\le\; M t \delta e^{t\eps} \;\le\; n \gamma_0 \delta e^{10^{-8} H_0} \;\le\; \gamma_0 e^{-(1 - 10^{-8})H_0} \;\le\; 10^{-22}.
+  \]
+  \item \textbf{SCO:} Marginally, each $K_l \sim \Bin(n, \rho)$ with $\rho = \gamma_0/M$. Using $\Delta_k = \delta \frac{e^{k\eps} - 1}{e^\eps - 1}$ and the binomial generating function $\E[e^{K_l \eps}] = (1 + \rho(e^\eps - 1))^n$, together with $e^\eps - 1 \le 2\eps$ (for $\eps \le 1$) and $(1+y)^n - 1 \le n y e^{ny}$ (for $y \ge 0$), we compute
+  \[
+    \sum_{l=1}^M \E[\Delta_{K_l}]
+    \;=\; M \delta \frac{(1 + \rho(e^\eps - 1))^n - 1}{e^\eps - 1}
+    \;\le\; M \delta \cdot n \rho \exp\!\bigl(n\rho (e^\eps - 1)\bigr)
+    \;\le\; n \gamma_0 \delta \exp\!\left(\frac{2 E \gamma_0}{M}\right).
+  \]
+  Outside the reset case, $2 E \gamma_0 / M \le 2\cdot 10^{-8} H_0$ just as above; inside the reset case, $M = n$ and $\gamma_0 = 10^{-22}$, so $2 E \gamma_0 / M \le 2\eps\gamma_0 < 2$. In both cases, using $n\delta \le e^{-H_0}$,
+  \[
+    \sum_{l=1}^M \E[\Delta_{K_l}] \;\le\; 10^{-22} e^2 e^{-(1 - 2\cdot 10^{-8})H_0} \;<\; 10^{-20}.
+  \]
+\end{itemize}
+Substituting the bounds on both sums into~\eqref{eq:lb-sum-ub} yields $\sum_{l=1}^M \E[X_l] < (2\cdot 10^{-10} + 0.01 + 4\cdot 10^{-20}) D < 0.011 D$, contradicting~\eqref{eq:lb-contra-low}. Hence the algorithm incurs expected excess risk at least $\frac{0.001}{40}\gamma(s/m)^{1/p}$ over the random experiment, so by averaging there exists a fixed codebook (defining a fixed population $\cD$ for SCO, or a fixed dataset $S$ for ERM) incurring at least this expected excess risk. Applying Lemma~\ref{lem:rate-floor} completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The upper bounds follow from Corollary~\ref{cor:upper-assembly}, and the DP-ERM lower bound is Proposition~\ref{prop:private-lb}. For DP-SCO, taking the maximum of the non-private lower bound (Proposition~\ref{prop:nonprivate-lb}) and the private lower bound (Proposition~\ref{prop:private-lb}) yields
+\[
+  \frac{\cR_{\mathrm{SCO}}}{LR}
+  \;\ge\; \max\bigl\{c_0 N,\, c_3 \min\{1, P(H_-)\}\bigr\}
+  \;\ge\; \frac{1}{2}\min\{c_0, c_3\}\min\{1,\, N + P(H_-)\}. \qedhere
+\]
+\end{proof}
+
+%======================================================================
+\section{Logarithmic Transfer to Smooth Non-Convex Stationarity}
+\label{sec:nonconvex}
+%======================================================================
+
+We now record a direct consequence of the Euclidean ($p = 2$, $m = d, b = 1$) case of Theorem~\ref{thm:main} for unconstrained smooth non-convex private optimization with bounded initial suboptimality gap.
+
+Consider unconstrained $L$-Lipschitz, $\beta$-smooth losses $f : \R^d \times \cZ \to \R$, satisfying $\norm[2]{\nabla f(w; z) - \nabla f(w'; z)} \le \beta \norm[2]{w - w'}$ for all $w, w' \in \R^d$, with bounded initial suboptimality gap $F(0) - \inf_{w \in \R^d} F(w) \le \Delta$. The goal is to output a point $\wh{w} \in \R^d$ minimizing expected gradient norm $\E[\norm[2]{\nabla F(\wh{w})}]$, where $F = \wh{F}_S$ (ERM) or $F = F_{\cD}$ (SCO).
+
+\begin{proposition}[Logarithmic Lower Bound for Smooth Stationarity]
+\label{prop:nonconvex-lb}
+Let $n \ge 1$, $d \ge 1$, $0 < \eps \le 1$, and $0 < \delta \le 1/(400n)$, and set $H_- = \min\{d, \log(1/(n\delta))\}$. For unconstrained $1$-Lipschitz, $\frac{1}{2}$-smooth (in fact convex) losses with initial suboptimality gap at most $\frac{1}{4}$ at $w = 0$, every $(\eps,\delta)$-DP algorithm outputting $\wh{w} \in \R^d$ satisfies
+\[
+  \sup_{S} \E\bigl[\norm[2]{\nabla \wh{F}_S(\wh{w})}\bigr] \;=\; \Omega\!\left(\min\!\left\{1,\; \frac{\sqrt{d H_-}}{E}\right\}\right)
+  \qquad\text{(ERM)},
+\]
+and
+\[
+  \sup_{\cD} \E\bigl[\norm[2]{\nabla F_{\cD}(\wh{w})}\bigr] \;=\; \Omega\!\left(\min\!\left\{1,\; \frac{1}{\sqrt{n}} + \frac{\sqrt{d H_-}}{E}\right\}\right)
+  \qquad\text{(SCO)}.
+\]
+\end{proposition}
+\begin{proof}
+For any vector $g \in \R^d$ with $\norm[2]{g} \le 1$, define the Huberized linear loss on $\R^d$ by
+\[
+  \phi(w; g) \;\coloneqq\; \frac{1}{2}\Bigl(\psi(\norm[2]{w}) - \ip{g}{w}\Bigr),
+  \qquad
+  \psi(r) \;\coloneqq\;
+  \begin{cases}
+    r^2/2 & \text{if } r \le 1, \\
+    r - 1/2 & \text{if } r > 1.
+  \end{cases}
+\]
+Its gradient is $\nabla \phi(w; g) = \frac{1}{2}(\Proj_{B_2}(w) - g)$, where $\Proj_{B_2}$ is Euclidean projection onto the unit $\ell_2$ ball $B_2$. Since $\Proj_{B_2}$ is $1$-Lipschitz (by adding the two nearest-point variational inequalities and applying Cauchy--Schwarz), $\phi(\cdot; g)$ is convex, $\frac{1}{2}$-smooth, and $1$-Lipschitz ($\norm[2]{\nabla \phi(w; g)} \le \frac{1}{2}(1 + 1) = 1$). For any distribution (or empirical sample) of vectors $g$ with mean $\mu$ ($\norm[2]{\mu} \le 1$), the averaged objective $\Phi(w) = \frac{1}{2}(\psi(\norm[2]{w}) - \ip{\mu}{w})$ attains its global minimum at $w = \mu \in B_2$, with initial gap $\Phi(0) - \Phi(\mu) = \frac{1}{4}\norm[2]{\mu}^2 \le \frac{1}{4}$, and gradient $\nabla \Phi(w) = \frac{1}{2}(\Proj_{B_2}(w) - \mu)$.
+
+Given any $(\eps,\delta)$-DP algorithm $\cA$ outputting $\wh{w} \in \R^d$ on losses $\{\phi(\cdot; g_i)\}$, post-process $\wh{w}$ into a point $\wh{x} \in B_2$ for the linear problem $f(x; g) = -\ip{g}{x}$ by setting $u \coloneqq \Proj_{B_2}(\wh{w})$ and $\wh{x} \coloneqq u / \norm[2]{u}$ if $u \neq 0$ (and $\wh{x} \coloneqq 0$ if $u = 0$). Notice that $\wh{x}$ maximizes $\ip{u}{x}$ over $x \in B_2$, so $\ip{u}{\wh{x}} = \norm[2]{u} \ge \ip{u}{x^*}$ for any $x^* \in B_2$. Comparing at the linear optimum $x^* = \mu / \norm[2]{\mu}$ (or $0$ if $\mu = 0$) gives
+\[
+  \norm[2]{\mu} - \ip{\mu}{\wh{x}}
+  \;=\; \ip{\mu - u}{x^* - \wh{x}} + \ip{u}{x^* - \wh{x}}
+  \;\le\; \norm[2]{\mu - u} \norm[2]{x^* - \wh{x}}
+  \;\le\; 2 \norm[2]{u - \mu}
+  \;=\; 4 \norm[2]{\nabla \Phi(\wh{w})}.
+\]
+Because this inequality is pointwise and deterministic, no conditioning on a successful output event is needed. Applying the Euclidean ($p = 2$) vector lower bounds of Theorem~\ref{thm:main} (which use only linear losses $f(x; g) = -\ip{g}{x}$ with $\norm[2]{g} \le 1$) immediately yields the stated lower bounds.
+\end{proof}
+
+\begin{remark}[Attribution and scope for smooth non-convex stationarity]
+\label{rem:nonconvex-scope}
+Arora et al.~\cite[Theorem~4.3]{ABGGMU23} previously established a Huber-based empirical lower bound of $\Omega(\min\{1, \sqrt{d\log(1/\delta)}/E\})$ (with a population implication up to logarithmic factors). Proposition~\ref{prop:nonconvex-lb} credits this overlap while giving an unconditioned pointwise reduction that caps the logarithm cleanly at the ambient dimension $d$ and applies uniformly to both ERM and SCO. Note also that under $\delta \le n^{-1-\eta}$, an alternative $8n$-record empirical-bootstrap reduction with a common reference sample can transfer empirical logarithmic lower bounds to population ones directly. Crucially, Proposition~\ref{prop:nonconvex-lb} transfers from a convex subclass whose Hessian has a jump discontinuity at $\norm[2]{w} = 1$; it does \emph{not} resolve the polynomial minimax exponents of smooth non-convex DP-ERM (where upper bounds reach $\wt{O}((\sqrt{d}/E)^{2/3})$~\cite{ABGGMU23}) or smooth non-convex DP-SCO (where known upper bounds scale as $\wt{O}(n^{-1/3} + (\sqrt{d}/E)^{1/2})$ or $\wt{O}(\sqrt{d/n} + (\sqrt{d}/E)^{2/3})$~\cite{ABGGMU23,LUW24}).
+\end{remark}
+
+%======================================================================
+\section{Edge Cases, Limitations, and Open Problems}
+\label{sec:open}
+%======================================================================
+
+\subsection{Edge-Case Audit}
+We verify that Theorem~\ref{thm:main} behaves seamlessly across all boundary cases of the parameter space:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Small vs.\ large sample size ($n < m$ vs.\ $n \ge m$):} For $n < m$, the non-private rate selects $N = n^{-1/p}$ (using $l = p$ in Algorithm~\ref{alg:gibbs}); for $n \ge m$, it selects $N = m^{1/2-1/p}/\sqrt{n}$ (using $l = 2$). In the low-dimensional linear regime $E \ge E_0(H_+)$, we automatically have $n \ge E \ge D\min\{1, \sqrt{H_+/b}\} \ge m$ (since $H_+ \ge 1$ and $D/\sqrt{b} = m\sqrt{b} \ge m$). In the intermediate regime, Algorithm~\ref{alg:ftrl} requires only $h < n/4$ and operates identically on both sides of $n = m$, absorbing $N$ via~\eqref{eq:interm-sanity}.
+  \item \textbf{Degenerate dimensions and $p = 2$:} When $m = 1$, every Schatten norm reduces to the Euclidean norm on $\R^b$, $E_0(H) = \sqrt{bH}$, and the intermediate interval collapses to a point, leaving $\min\{1, \sqrt{bH}/E\}$. When $m = b = 1$, $H_+ = H_- = 1$ and Theorem~\ref{thm:main} recovers $\Theta(\min\{1, S + 1/E\})$. At $p = 2$, $(DH/E^2)^{1/2} = m^{1/2}\sqrt{bH}/E = D^{1/2}H^{1/2}/E = \sqrt{DH}/E$, so all uncapped privacy branches agree identically.
+  \item \textbf{Large-$\delta$ and pure-DP limits:} When $\log(1/\delta) \ge D$, the upper bound switches cleanly to $(\eps, 0)$-DP with rate $O(\min\{1, S + D/E\})$, and when $\log(1/(n\delta)) \ge D$, the lower bound saturates at the exact same rate $\Omega(\min\{1, S + D/E\})$. As noted in Remark~\ref{rem:adjacency}, the requirement $\delta \le 1/(400n)$ cannot simply be removed down to $n = 1$; no claim is made for $\delta > 1/(400n)$ or $\eps > 1$.
+\end{itemize}
+
+\subsection{Limitations and Open Problems}
+
+Our results highlight four natural open problems:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.8em]
+  \item \textbf{Uniform-in-$p$ constants for intermediate DP-SCO and the $p \to \infty$ limit.} While our DP-ERM upper bound~\eqref{eq:main-erm} and our linear/saturated DP-SCO upper bounds achieve universal constants \emph{independent of $p$}, our intermediate DP-SCO telescoping bound (Proposition~\ref{prop:interm-sco}) incurs a multiplicative factor of $p^2$ (one factor of $p$ from strong convexity $\lambda_j \propto 1/(v-1)$ in~\eqref{eq:ftrl-phase}, and a second factor of $p$ from summing the decay $2^{-2j/p}$ in~\eqref{eq:Qj-decay}). Consequently, the finite-$p$ SCO proof does not yield a dimension-free constant in the limit $p \to \infty$ (where for vectors $\ell_\infty$, the optimal rate follows separately from the pure-DP branch with quadratic statistics for $n \ge d$ and trivial zero otherwise, matched by Section~\ref{sec:private-lb} with $q=1$ and $1/p = 0$). Removing the $p^2$ factor in intermediate DP-SCO---or proving whether growing $p$ induces an unavoidable penalty---remains open.
+  \item \textbf{Closing the $\delta \asymp 1/n$ logarithmic gap.} Whenever $\delta \le n^{-1-\eta}$ for any fixed $\eta > 0$, $H_+ \le (1 + 1/\eta) H_-$ and our bounds match up to constant factors. However, near $\delta \asymp 1/(400n)$, $H_+ = \min\{D, \log(1/\delta)\}$ can exceed $H_- = \min\{D, \log(1/(n\delta))\}$ by a factor of $\Theta(\log n)$. Determining the exact minimax dependence on $\delta$ in the regime $\delta = \Theta(1/n)$ remains open even for Euclidean DP-SCO and DP-ERM.
+  \item \textbf{Computational efficiency of the Section~\ref{sec:gibbs} Gibbs branches.} Whereas Algorithm~\ref{alg:ftrl} solves the intermediate regime in polynomial time (Remark~\ref{rem:polytime}), Algorithm~\ref{alg:gibbs} relies on exact sampling from the log-concave density $\exp(-k V_S(x))$ on the Schatten-$p$ ball $\cX$. For $H < D$, approximate log-concave samplers (e.g.\ proximal or hit-and-run samplers~\cite{GLLST23}) run in $\operatorname{poly}(D, \log(k/\delta))$ value/membership queries, though turning approximate sampling into tight $(\eps,\delta)$-DP without losing logarithmic factors for arbitrary nonsmooth Schatten-$p$ losses---and achieving pure-DP ($\delta = 0$) saturation in polynomial time---warrants dedicated algorithmic study.
+  \item \textbf{Non-Euclidean $1 < p < 2$ and smooth non-convex polynomial exponents.} Our characterization targets $2 \le p < \infty$; sharp minimax rates for rectangular Schatten-$p$ spaces when $1 < p < 2$ remain open. Likewise, closing the polynomial gap between known upper bounds and lower bounds for smooth non-convex DP-ERM and DP-SCO stationarity (Section~\ref{sec:nonconvex}) remains a central open problem in private optimization.
+\end{enumerate}
+
+%======================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+
+\bibitem{ABGGMU23}
+Raman Arora, Raef Bassily, Tom\'as Gonz\'alez, Crist\'obal~A. Guzm\'an, Michael Menart, and Enayat Ullah.
+\newblock Faster rates of convergence to stationary points in differentially private optimization.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning (ICML)}, PMLR Vol.~202, pages 1060--1092, 2023.
+
+\bibitem{AFKT21}
+Hilal Asi, Vitaly Feldman, Tomer Koren, and Kunal Talwar.
+\newblock Private stochastic convex optimization: Optimal rates in $\ell_1$ geometry.
+\newblock In \emph{Proceedings of the 38th International Conference on Machine Learning (ICML)}, PMLR Vol.~139, pages 393--403, 2021.
+
+\bibitem{BFTT19}
+Raef Bassily, Vitaly Feldman, Kunal Talwar, and Abhradeep Guha~Thakurta.
+\newblock Private stochastic convex optimization with optimal rates.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, Vol.~32, 2019. arXiv:1908.09970.
+
+\bibitem{BGN21}
+Raef Bassily, Crist\'obal Guzm\'an, and Anupama Nandi.
+\newblock Non-Euclidean differentially private stochastic convex optimization: Optimal rates in linear time.
+\newblock In \emph{Proceedings of the 34th Conference on Learning Theory (COLT)}, PMLR Vol.~134, pages 474--499, 2021. arXiv:2103.01278.
+
+\bibitem{BST14}
+Raef Bassily, Adam Smith, and Abhradeep Thakurta.
+\newblock Private empirical risk minimization: Efficient algorithms and tight error bounds.
+\newblock In \emph{Proceedings of the 55th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 464--473, 2014.
+
+\bibitem{BUV14}
+Mark Bun, Jonathan Ullman, and Salil Vadhan.
+\newblock Fingerprinting codes and the price of approximate differential privacy.
+\newblock In \emph{Proceedings of the 46th Annual ACM Symposium on Theory of Computing (STOC)}, pages 1--10, 2014.
+
+\bibitem{FKT20}
+Vitaly Feldman, Tomer Koren, and Kunal Talwar.
+\newblock Private stochastic convex optimization: Optimal rates in linear time.
+\newblock In \emph{Proceedings of the 52nd Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 439--449, 2020.
+
+\bibitem{GTU23}
+Arun Ganesh, Abhradeep Thakurta, and Jalaj Upadhyay.
+\newblock Langevin diffusion: An almost universal algorithm for private Euclidean (convex) optimization.
+\newblock In \emph{Proceedings of the 36th Conference on Learning Theory (COLT)}, PMLR Vol.~195, pages 1--37, 2023. arXiv:2204.01585.
+
+\bibitem{GLLST23}
+Sivakanth Gopi, Yin~Tat Lee, Daogao Liu, Ruoqi Shen, and Kevin Tian.
+\newblock Private convex optimization in general norms.
+\newblock In \emph{Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 3468--3489, 2023. arXiv:2207.08347.
+
+\bibitem{LUW24}
+Andrew Lowy, Jonathan Ullman, and Stephen~J. Wright.
+\newblock How to make the gradients small privately: Improved rates for differentially private non-convex optimization.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, PMLR Vol.~235, 2024. arXiv:2402.11173.
+
+\bibitem{SU15}
+Thomas Steinke and Jonathan Ullman.
+\newblock Between pure and approximate differential privacy.
+\newblock \emph{Journal of Privacy and Confidentiality}, 7(2):3--22, 2016. arXiv:1501.06095.
+
+\bibitem{SZW23}
+Jinyan Su, Changhong Zhao, and Di Wang.
+\newblock Differentially private stochastic convex optimization in (non)-Euclidean space revisited.
+\newblock \emph{arXiv preprint arXiv:2303.18047}, 2023.
+
+\bibitem{VHADLR25}
+Sasha Voitovych, Mahdi Haghifam, Idan Attias, Gintare~Karolina Dziugaite, Roi Livni, and Daniel~M. Roy.
+\newblock On traceability in $\ell_p$ stochastic convex optimization.
+\newblock \emph{arXiv preprint arXiv:2502.17384}, 2025.
+
+\end{thebibliography}
+
+\end{document}

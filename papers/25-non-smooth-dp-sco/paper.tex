@@ -1,0 +1,1203 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+% Standalone layout and mathematical typography
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\definecolor{dpnavy}{RGB}{0, 48, 120}
+\linespread{1.08}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1.5em}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 2pt minus 1pt}%
+}
+
+\setlist{topsep=5pt,itemsep=4pt,parsep=1.5pt,leftmargin=1.8em}
+\setlist[enumerate,1]{label=(\arabic*)}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 2pt}{7pt plus 2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\newcommand{\proofstep}[1]{%
+  \par\addvspace{10pt}%
+  \noindent{\bfseries #1}%
+  \par\nopagebreak\addvspace{3pt}%
+}
+
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+
+\allowdisplaybreaks[2]
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Geom}{\operatorname{Geom}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tO}{\tilde{O}}
+\newcommand{\tOmega}{\tilde{\Omega}}
+\newcommand{\tTheta}{\tilde{\Theta}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+
+\title{Private stochastic convex optimization with nonsmooth losses\\
+\large Subgradient query bounds and one-pass stability}
+\author{}\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give two query bounds for private stochastic convex optimization with
+Euclidean Lipschitz losses. The first uses noisy minibatch gradients of a
+ball average. The second uses local, importance-weighted queries for Gaussian
+smoothing and keeps the local trajectories private within the algorithm.
+On a ball with globally defined losses, the second method uses at most
+$\tO(\min(n,\eps^2 n^2/d)+\min((nd)^{2/3},(\eps n)^{4/3}))$
+subgradient queries. Its expected excess risk is
+$\tO(RL(n^{-1/2}+\sqrt d/(\eps n)))$. Carmon et al.~\cite[Theorem~4]{CJJLLST23}
+obtain $\min((nd)^{2/3}/\eps,n^{4/3}\eps^{1/3})$ as the second query term.
+Ours is $\eps$ times theirs, matching its order for constant $\eps$,
+at the cost of larger logarithmic factors in the risk. We amplify a
+near-constant conditional privacy budget even when sampling with
+replacement exceeds the data size. Separately, Bassily, Feldman, Guzm\'an
+and Talwar~\cite{BFGT20} established the $\sqrt T$ dependence of one-pass
+stability in sufficiently high dimension. We obtain near-sharp constants
+in the plane and a uniform bound on the line for bounded selections.
+\end{abstract}
+
+\section{Setting and guarantees}
+Let $S=(z_1,\ldots,z_n)$ be independent samples of a common law,
+$n,d\ge1$. On a nonempty closed convex set $\cW\subset\R^d$ of diameter
+at most $R>0$, losses $f(\cdot;z)$ are convex and $L$-Lipschitz, $L>0$.
+Assume measurability throughout and integrability at one point. Write
+$F=\E_z f(\cdot;z)$, $F_S=n^{-1}\sum_i f(\cdot;z_i)$,
+$w^*\in\argmin_{\cW}F$, and $\mathcal R(w)=\E[F(w)-F(w^*)]$.
+Only individual subgradient queries count. Projections and public arithmetic
+are free. All balls are closed. Tildes hide powers of $H=\ln(en/\delta)$.
+We take $0<\eps\le1$, $0<\delta<1/6$ unless specified otherwise.
+Replacement privacy means $P(E)\le e^\eps Q(E)+\delta$ for every event
+and ordered pair of output laws on samples differing in one position.
+
+We use a fixed measurable supporting vector of norm at most $L$ for each
+loss and query. A global convex $L$-Lipschitz loss has this bound for
+every subgradient, by testing the supporting inequality in its direction.
+On a restricted set the bound is an oracle condition. For example, the
+constant zero on $[0,1]$ admits every nonpositive slope at zero. A bounded
+choice exists mathematically since
+$\inf_{y\in\cW}(f(y;z)+L\|x-y\|)$ is a finite convex extension
+(by joint convexity), equals $f$ on $\cW$ and is $L$-Lipschitz.
+Access to queries outside $\cW$ is a separate assumption.
+
+\begin{theorem}[Noisy minibatch transcripts]\label{thm:dp-ac-sa}
+Here allow the full range $0<\delta<1/(2n)$.
+Assume access to convex $L$-Lipschitz extensions on $\cW+B(0,r_1)$ for the first active smoothing radius specified below,
+or a known ball $B(b,cR)\subseteq\cW$ for fixed $c>0$.
+There are two methods whose entire sequence of noisy gradient answers
+is $(\eps,\delta)$-private. Put $D=\ln(1/\delta)$. The first satisfies
+\begin{align*}
+\mathcal R(w)&=O(RL(n^{-1/2}+\sqrt{dDH}/(\eps n))),\\
+\E Q&=\tO\left(\min(n,\eps^2n^2/d)+
+\min(n^{3/4}d^{5/8},(\eps n)^{3/2}d^{-1/8})\right).
+\end{align*}
+If $d\le\eps^2 n/(DH)$ this gives $O(RL/\sqrt n)$ risk with
+$O(n+n^{3/4}d^{5/8}H)$ expected queries.
+The second satisfies
+\begin{align*}
+\mathcal R(w)&=O(RL(n^{-1/2}+\sqrt{dD}/(\eps n))),\\
+\E Q&=\tO\left(\min(n,\eps^2n^2/d)+
+\min(n^{3/4}d^{5/8}/\sqrt\eps,\eps n^{3/2}d^{-1/8})\right).
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Local Gaussian smoothing]\label{thm:resque}
+Let $\cW=B(0,R/2)$ and assume each loss is convex and $L$-Lipschitz
+on all of $\R^d$, with subgradient access there. For $0<\delta<1/6$
+there is an $(\eps,\delta)$-private output with
+\begin{align*}
+\mathcal R(w)&=O\left(RL\left(n^{-1/2}+
+\frac{\sqrt d\,H^4\sqrt{\ln\ln(e^2 n)}}{\eps n}\right)\right),\\
+Q&=\tO\left(\min(n,\eps^2 n^2/d)+\min((nd)^{2/3},(\eps n)^{4/3})\right)
+\quad\text{in the worst case}.
+\end{align*}
+\end{theorem}
+
+\begin{corollary}[Dimension ranges]\label{cor:small-eps}
+Under Theorem~\ref{thm:resque}'s assumptions the same risk bound holds with
+worst-case cost
+\[
+\tO\left(\min(n,\eps^2 n^2/d)+
+\min((nd)^{2/3},(\eps n)^{4/3},(\eps n)^2/\sqrt d)\right).
+\]
+In particular $\tO(n)$ suffices if $\eps\le n^{-1/4}$, if $d\le\sqrt n$,
+or if $d\ge\eps^4 n^2$.
+\end{corollary}
+
+The distinction between the two privacy guarantees concerns the
+transcript. In Theorem~\ref{thm:dp-ac-sa} the noisy gradients may be
+released. In Theorem~\ref{thm:resque} the individual importance-weighted
+vectors, sampled indices and raw epoch averages stay internal.
+
+The first method combines smoothing and accelerated optimization
+as in \cite{KLL21} with disjoint-sample localization \cite{FKT20}.
+Kulkarni, Lee and Liu~\cite[Theorem~1.2]{KLL21} obtain, up to logarithms,
+\[
+ n+\min(\sqrt\eps\,n^{5/4}d^{1/8},\eps n^{3/2}d^{-1/8}).
+\]
+The second bound of Theorem~\ref{thm:dp-ac-sa} shares their
+$\eps n^{3/2}d^{-1/8}$ branch. Its $n^{3/4}d^{5/8}/\sqrt\eps$ branch
+is smaller than their first branch when $d<\eps^2 n$.
+For comparison with Corollary~\ref{cor:small-eps}, Asi, Feldman, Koren
+and Talwar~\cite[Theorem~4]{AFKT21} give a query term
+$\eps n^2/\sqrt d$ in $\ell_1$ geometry. The corresponding term here
+is $\eps^2 n^2/\sqrt d$ in Euclidean geometry.
+
+The second method builds on the ReSQue approach of Carmon et al.~\cite[Theorem~4]{CJJLLST23}.
+Their second query term is $\min((nd)^{2/3}/\eps,n^{4/3}\eps^{1/3})$.
+Theorem~\ref{thm:resque} multiplies this term by $\eps$, so the orders
+coincide for constant $\eps$. We amplify a conditional privacy budget
+that is constant up to logarithms instead of one of order $\eps$.
+The risk bound pays $H^4\sqrt{\ln\ln(e^2 n)}$ in place of
+$\sqrt{\ln(1/\delta)}\ln^{1.5}(n/\delta)\ln n$.
+We give a separate construction and proof, including the local optimizer,
+privacy under repeated indices, the multilevel estimator and the outer
+iteration. In particular we use a testable weight target and independent
+retries. Our proof makes no claim about the sufficiency of other truncation
+rules. The third term of the corollary follows from a separate noisy
+subgradient construction below. These upper bounds make no optimality claim for all $\delta$.
+
+\section{Privacy and localization tools}
+\begin{lemma}[Composition and Gaussian release]\label{comp}
+For adaptive conditional releases with fixed bounds $(e_i,b_i)$,
+put $V=\sum_i e_i^2$. The transcript has parameters
+$(V/2+\sqrt{2V\ln(1/u)},u+\sum_i b_i)$ for $0<u<1$.
+Adding isotropic Gaussian noise with standard deviation
+$4s\sqrt{\ln(2/b)}/e$ to a vector of sensitivity $s$ gives
+$(e,b)$ privacy for $0<e\le1$, $0<b<1/2$.
+\end{lemma}
+\begin{proof}
+For a pair of densities $p,q$ relative to their sum, trim to
+$\min(p,e^{e_i}q),\min(q,e^{e_i}p)$. Each loses at most $b_i$
+and their ratio lies in $[e^{-e_i},e^{e_i}]$ on their common support.
+Reduce the larger mass to the smaller by interpolating its density
+toward $e^{-e_i}$ times the smaller one. Normalize both. Each original
+kernel thus dominates $1-b_i$ times its normalized version.
+The same domination multiplies along a transcript, so transferring a
+privacy inequality back costs at most $1-\prod_i(1-b_i)$.
+For the normalized pair the conditional mean log ratio under the first
+law is at most $e_i\tanh(e_i/2)\le e_i^2/2$ by bounding $x\ln x$
+by its endpoint chord and integrating under the second law.
+Hoeffding's exponential bound for increments of range $2e_i$ gives the
+stated tail, and integrating on the complementary event proves privacy.
+For Gaussians the log ratio has law $aZ+a^2/2$ under the first law,
+where $Z$ is standard normal and $a$ is the mean distance divided by
+the noise scale. Use $\Prb(Z>t)\le e^{-t^2/2}$. The same argument
+applies to a coupled pair of random means within $s$ except with
+probability $v$, adding $v$ to $b$ by integration.
+\end{proof}
+
+\begin{lemma}[Minibatch calibration]\label{batch}
+For $m$ records and $T$ adaptive steps, include each record independently
+with probability $q=B/m\le1/2$. Sum its bounded vectors (each depends
+only on that record, the public history and independent randomness),
+divide by $B$, and add independent Gaussian noise of coordinate scale
+$L s/B$. Either of the following choices suffices for $(\eps,\delta)$
+privacy, for $0<\delta<1/2$ and a sufficiently large absolute $C$:
+\[
+s=C\sqrt{\ln(8T/\delta)}(1+q\sqrt{TD}/\eps),\qquad
+s=C(\sqrt{D/\eps}+q\sqrt{TD}/\eps),\qquad D=\ln(1/\delta).
+\]
+For full batches $B=m$ one may take $s=C\sqrt{TD}/\eps$.
+\end{lemma}
+\begin{proof}
+Condition on all unchanged contributions. For the first choice compare
+each mixture $(1-q)P+qQ$ to the baseline $P$ with that record absent.
+The Gaussian bound gives both directions for $P,Q$ with
+$e_0=\min(1,c\eps/(q\sqrt{TD}))$, $b_0=\delta/(10T)$, $c$ small.
+The mixture is above $(1-q+qe^{-e_0})P-qb_0$ and below
+$(1-q+qe^{e_0})P+qb_0$ on every event. Eliminating $P$ gives
+$(5qe_0,4qb_0)$ for replacement (the upper multiplier divided by
+the lower is at most $e^{5qe_0}$ and at most $e^{2e_0}$,
+indeed at most $e^{e_0}$ for $q\le1/2$).
+Apply Lemma~\ref{comp}. For full batches the conditional Gaussian log
+ratios have mean at most $2/s^2$ and centered moment generating function
+at $t$ at most $\exp(2t^2/s^2)$. Iterating and taking a tail gives the claim.
+
+For the second choice we give details to cover very small $\eps$.
+Write $D_k(P\|Q)=\ln\E_Q[(dP/dQ)^k]/(k-1)$.
+For a unit shift in noise units of standard deviation $s$, set
+$X=\exp(Z/s-1/(2s^2))$, $h=1-q+qX$ under the baseline.
+For integers $k\ge2$ and $s^2\ge 100k$ we claim
+\[
+\max(\E h^k,\E h^{1-k})\le\exp(C_1 k(k-1)q^2/s^2).
+\]
+Indeed $\ln h\le qZ/s+Z^2/(8s^2)$ by the Bernoulli exponential
+bound. If $kq/s\ge1$, integrate the resulting Gaussian exponential
+for $h^k$ to get $\exp(O(1+k^2q^2/s^2))$.
+Otherwise Taylor expansion at 1 bounds the expectation above by
+\[
+1+\tfrac12 k(k-1)q^2\E[(X-1)^2\max(1,h^{k-2})].
+\]
+The expectation is $O(s^{-2})$ since
+$|X-1|\le s^{-1}(|Z|+1)e^{|Z|/s}$ and the last factor is at most
+$\exp(|Z|+Z^2/800)$. For the reverse moment let
+$\phi(x)=x^k-x^{1-k}-(2k-1)(x-1)$.
+It satisfies $\phi(1/x)=-\phi(x)/x$ and $\phi(x)/(x-1)$ increases
+on $x>1$ by convexity there. Pair $X=t>1$ with $1/t$, whose density
+in log coordinates is $t$ times as large. With $a=1-q+qt$,
+$b=1-q+q/t$, we have $a\ge1/b$ and $a-1=t(1-b)$.
+Thus $\phi(a)\ge tb\phi(1/b)=-t\phi(b)$, proving the claim.
+Smaller shifts only increase the effective $s$.
+
+For replacement laws $U,V$ sharing the baseline $P$, use
+Cauchy--Schwarz and the bounds at orders $2k,2k-1$ to get
+\[
+\int (dU/dP)^k(dV/dP)^{1-k}\,dP
+\le\left(\E_P[(dU/dP)^{2k}]\E_P[(dV/dP)^{2-2k}]\right)^{1/2}
+\le\exp(O(k^2q^2/s^2)).
+\]
+Conditioned randomness can be averaged by revealing it and then discarding
+it (Jensen's inequality). Take $k=\lceil1+2D/\eps\rceil$.
+The conditional moment bounds multiply along the transcript, giving
+$D_k\le O(Tkq^2/s^2)\le\eps/2$. Under the first law Markov's inequality
+on the likelihood ratio to power $k-1$ bounds the probability of log
+ratio above $\eps$ by $\delta$.
+\end{proof}
+
+
+\begin{lemma}[Disjoint localization]\label{loc}
+On any fixed working set of diameter at most $R$, put
+$\alpha(m)=m^{-1/2}+P/m$ for a public $P\ge0$. Suppose a private
+solver for the empirical objective
+$F_S(x)+\lambda\|x-w\|^2/2$ returns a feasible point of expected
+squared distance $O((L\alpha(m)/\lambda)^2)$ from its minimizer for
+every fixed center $w$ in the set and $m$ records.
+Then risk relative to the set is $O(RL\alpha(n))$ using one solver
+per active slice, each at full privacy.
+\end{lemma}
+\begin{proof}
+Start at any feasible $w_0$. Use disjoint slices $m_i=\lfloor n/2^i\rfloor$
+for $i\ge1$ until $m_i<2$ or $\alpha_i=\alpha(m_i)\ge1$.
+Return the last point. If no slice is active the claim is immediate.
+Set $\lambda_i=(L/R)\alpha_1 8^{i-1}$, center $w_{i-1}$,
+exact minimizer $p_i$ and output $w_i$. A change in one record moves
+$p_i$ by at most $2L/(\lambda_i m_i)$, by adding the two strong
+convexity inequalities at the two minimizers and bounding the changed
+loss difference by twice $L$ times their distance divided by $m_i$.
+Replacing each record by an independent copy and exchanging the two
+in expectation therefore bounds $\E(F-F_{S_i})(p_i)$ by
+$2L^2/(\lambda_i m_i)$. Conditional on earlier slices, comparison to
+$u_1$ a population minimizer or $u_i=p_{i-1}$ gives
+\[
+\E[F(p_i)-F(u_i)]\le
+(\lambda_i/2)\E\|w_{i-1}-u_i\|^2+2L^2/(\lambda_i m_i).
+\]
+The sum is $O(RL\alpha_1)$ since $\alpha_i\le 2^i\alpha_1$ and
+$\sum_i4^i/8^i<\infty$. At the last active index $j$,
+$2^j\gtrsim1/\alpha_1$ by the stopping rule (if $m_{j+1}<2$ then
+$2^j>n/4$). Hence $L\E\|w_j-p_j\|=O(L^2/\lambda_j)=O(RL\alpha_1)$.
+Only one slice can change, and later outputs are post-processing given
+the unchanged records. This proves privacy.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:dp-ac-sa}}
+We detail the accelerated subroutine to specify its noise dependence.
+\begin{lemma}[Accelerated blocks]\label{acc}
+Let $G$ be convex with $B_0$-Lipschitz gradient, $B_0\ge\lambda$,
+and $\psi$ a known quadratic of curvature $\lambda>0$ restricted to a
+closed convex set. Given conditionally unbiased gradients of $G$ with
+variance at most $V$, a block of $t$ queries for $J=G+\psi$ has
+expected gap at most
+$O(B_0\|x_0-u\|^2/t^2+V/(\lambda t))$ at minimizer $u$.
+\end{lemma}
+\begin{proof}
+Start $x=v=x_0$, $A=0$. At step $i$ let $a=i$, $A'=A+a$,
+$b=4B_0+\lambda A$, $y=(Ax+av)/A'$.
+For $g=\nabla G(y)+\xi$ set
+\[
+v'=\argmin_z\{a(\langle g,z\rangle+\psi(z))+b\|z-v\|^2/2\},
+\qquad x'=(Ax+av')/A'.
+\]
+Smoothness at $y$, tangent lower bounds at $x,u$, and convexity of
+$\psi$ give
+\begin{align*}
+A'J(x')-AJ(x)-aJ(u)
+&\le a(\langle g,v'-u\rangle+\psi(v')-\psi(u))\\
+&\quad+B_0a^2\|v'-v\|^2/(2A')-a\langle\xi,v'-u\rangle .
+\end{align*}
+By strong convexity of the minimized expression, the first term is at
+most $b\|v-u\|^2/2-(b+\lambda a)\|v'-u\|^2/2-b\|v'-v\|^2/2$.
+Since $a^2/A'\le2$, absorb the term involving $\xi,v'-v$ at cost
+$a^2\|\xi\|^2/b$. The remaining noise term has mean zero.
+Update $(A,x,v)$ to the primed values and sum, using
+$a^2/b=O(1/\lambda)$ and $A_t=t(t+1)/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dp-ac-sa}]
+Use Lemma~\ref{loc} with $P=\sqrt{dDH}/\eps$ or
+$\sqrt{dD}/\eps$. In a slice abbreviate $m=m_i$, $\alpha=\alpha_i$,
+$\lambda=\lambda_i$, $\Delta=L^2\alpha^2/\lambda$ and $r=\Delta/(4L)$.
+The radii decrease since $m_{i-1}/m_i\le5/2$ on successive active slices.
+With extensions work on $\cW$ itself. Otherwise shrink once to
+$(1-r_1/(cR))\cW+(r_1/(cR))b$, where $r_1=R\alpha_1/4$.
+If $r_1\ge cR$ return $b$ immediately. Convexity ensures the required
+margin and this costs at most $Lr_1/c$ in population risk.
+
+Average each loss over a uniform ball of radius $r$. The bias lies in
+$[0,Lr]$ by convexity and Lipschitzness. The averaged empirical loss $G$
+has gradient equal to the average of the selected vectors by almost
+everywhere differentiability and dominated convergence (one can use the
+extension above to justify boundary derivatives). Its gradient is Lipschitz
+with constant $B_0=O(L\sqrt d/r)$: translating the ball by $h$ changes
+its volume in symmetric difference by at most twice $\|h\|$ times the
+central section area, by slicing. The volume is at least a constant
+times $r/\sqrt d$ times that area by integrating sections for offsets
+at most $r/(2\sqrt d)$. Take $B_0\ge\lambda$.
+
+With the original regularizer as $\psi$, run Lemma~\ref{acc} repeatedly
+from its last output. A block of length
+$t_0=\lceil C\sqrt{B_0/\lambda}\rceil$ or longer contracts the previous
+expected gap by a factor at most $1/4$ plus $O(V/(\lambda t))$, by
+strong convexity. Start at the center (gap at most $LR$), use
+$h=\lceil\log_2(4LR/\Delta)\rceil$ blocks of length $t_0$, then
+blocks of lengths $2^j t_0$ for $1\le j\le\lceil\log_2 h\rceil$.
+The total $T=\Theta(ht_0)$ gives final gap
+$O(\Delta+V/(\lambda T))$ by the geometric series. Here
+$h=O(\ln(en))$ since $LR/\Delta=\alpha_1 8^{i-1}/\alpha_i^2\le n^4$,
+and $T=O(d^{1/4}\ln(en)/\alpha)$.
+
+Use Lemma~\ref{batch} with independent ball perturbations per included
+record and the appropriate calibration. Put $s_0=\sqrt H$ or
+$\sqrt{D/\eps}$ respectively, and take
+\[
+B_*=\left\lceil\max\{1,1/(\alpha^2T),s_0\sqrt d/(\alpha\sqrt T)\}\right\rceil .
+\]
+Use $B=B_*$ if $B_*\le m/2$ and full batches otherwise.
+Independence gives conditional unbiasedness and
+$V\le L^2(1/B+ds^2/B^2)$ by summing second moments.
+In either case $V/T=O(L^2\alpha^2)$: the floor term is covered by
+$B_*$ when used, the sampling term by $B\ge\min(m,B_*)$ and
+$\alpha^2\ge1/m$, and the remaining privacy term by $P^2/m^2$
+since $d\le O(n^2)$ on active slices and $\ln(8T/\delta)=O(H)$.
+Thus the unsmoothed regularized gap is $O(\Delta)$ and strong convexity
+gives Lemma~\ref{loc}'s distance guarantee.
+
+Expected cost per slice is at most $2B_*T$, hence
+\[
+O\left(T+\alpha^{-2}+s_0\sqrt{\ln(en)}\,d^{5/8}\alpha^{-3/2}\right).
+\]
+Since $\delta<1/(2n)$, $s_0\gtrsim\sqrt{\ln(en)}$ and the last
+term absorbs $T$. Sum using $\alpha_i\ge2^{i/2}\alpha(n)$ and substitute
+the two choices of $P$. This gives the stated bounds, including the
+first method's statistical regime.
+\end{proof}
+
+
+\section{A private local solver for arbitrary sample reuse}\label{app:resque}
+In this section and the next, $n$ denotes the current sample size and
+$H=\ln(en/\delta)$. We work conditionally on any fixed public history.
+All fresh random choices are independent unless a coupling is specified.
+Write $G$ for the empirical loss convolved with $\cN(0,\rho^2 I_d)$.
+Let $y$ belong to a closed convex set $X$, $0<r\le\rho/H$,
+$D_y=X\cap B(y,r)$, and
+\[
+J(x)=G(x)+\lambda\|x-y\|^2/2,\qquad p=\argmin_{D_y}J,\quad \lambda>0.
+\]
+We may compute over $D'=X\cap B(y,\min(r,L/\lambda))$ since
+$\|p-y\|\le L/\lambda$ by comparing $p$ with $y$ and using strong
+convexity. This extra restriction keeps the quadratic gradient bounded
+also for large $\lambda$.
+
+\begin{lemma}[Conditional drift]\label{drift}
+For $Z\sim\cN(0,I_d)$ query a selected vector $g_i$ at $y+\rho Z$
+and use
+\[
+U_i(x,Z)=g_i(y+\rho Z)
+\exp(\langle Z,(x-y)/\rho\rangle-\|x-y\|^2/(2\rho^2)).
+\]
+Starting from the same point in $D'$, take $N\ge1$ steps
+$x^+=\Pi_{D'}(x-\eta[U_i(x,Z)+\lambda(x-y)])$ with fresh normals.
+Fix two record sequences differing in $b$ slots and couple their normals.
+For any fixed $p_0\ge2$ of order $O(H)$, if
+$\eta\lambda\le1$ and $N p_0^2\eta^2 L^2/\rho^2\le C_0$
+for a fixed constant $C_0$, the distance between the two pre-update
+averages has $L^{p_0}$ norm at most $C b\eta L$.
+Constants can depend on $C_0$ and the fixed bound on $p_0/H$.
+\end{lemma}
+\begin{proof}
+A change of Gaussian density yields
+$\E U_i(x,Z)=\nabla G_i(x)$ for the smoothed individual loss,
+by almost everywhere differentiability and dominated convergence.
+For $a\le2p_0$ the weight has $L^a$ norm
+$\exp((a-1)\|x-y\|^2/(2\rho^2))=O(1)$.
+Differentiating the weight along the segment from $x$ to $x'$ gives
+the weight times
+$\langle Z-(x_s-y)/\rho,(x-x')/\rho\rangle$ at segment point $x_s$.
+H\"older and the normal moment bound $\|Z_1\|_a\le C\sqrt a$
+(obtained by integrating the Gaussian tail) give
+\[
+\|U_i(x,Z)-U_i(x',Z)\|_{L^{p_0}}
+\le C L\sqrt{p_0}\|x-x'\|/\rho .
+\]
+For deterministic $v$ and a random vector $W$, $a\ge2$,
+\[
+\|v+W\|_{L^a}^2\le\|v\|^2+2\langle v,\E W\rangle+(a-1)\|W\|_{L^a}^2.
+\]
+Indeed twice differentiating $(\E\|v+tW\|^a)^{2/a}$ drops a
+nonpositive term and leaves at most
+$2(a-1)(\E\|v+tW\|^a)^{2/a-1}\E[\|v+tW\|^{a-2}\|W\|^2]$,
+bounded by H\"older. Integrate, using continuity or an extra constant
+coordinate tending to zero at degeneracies.
+
+Condition on both current points. For a common slot take
+$v=(1-\eta\lambda)(x-x')$, $W=-\eta(U_i(x,Z)-U_i(x',Z))$.
+The inner product is nonpositive by convexity of $G_i$. Projection
+therefore multiplies the distance in $L^{p_0}$ by at most
+$\exp(Cp_0^2\eta^2 L^2/\rho^2)$ including the update.
+For a changed slot insert the common update first and add $O(\eta L)$
+by Minkowski. Taking unconditional norms and iterating proves the bound
+at every time and hence for the average.
+\end{proof}
+
+\begin{lemma}[A noisy epoch at any sampling ratio]\label{epoch}
+Fix any sufficiently large constant $A$ and put $\nu=\exp(-AH)$.
+Use the previous lemma with $p_0=\lceil 2AH\rceil$ and i.i.d.\ uniform
+indices from $[n]$. For $0<e_0\le1$, releasing the pre-update average
+plus isotropic Gaussian noise of coordinate scale
+\[
+s=C_A\eta L\sqrt H\max\{H,N/(ne_0)\}
+\]
+and projecting onto $D'$ gives $(e_0,\nu)$ privacy.
+\end{lemma}
+\begin{proof}
+For fixed paired sequences with $b$ discrepancies, Markov's inequality
+in Lemma~\ref{drift} bounds the distance by $C_A b\eta L$ except with
+probability at most $\nu^2$ (increase the threshold by a constant).
+For $b=0$ the means agree. Let $q=N/n$ and
+$t=c_A\min(1/H,e_0/q)$. By Lemma~\ref{comp} and a sufficiently large
+noise constant, the two conditional laws satisfy both privacy inequalities
+with parameters $(bt,2\nu^2)$ whenever $bt\le1$.
+
+The hit count $B$ of the changed index has law $\Bin(N,1/n)$.
+Since $\E e^B\le\exp((\exp(1)-1)q)$, except with probability
+$\nu^2$ it is at most $b_*=\lceil 2q+2AH\rceil$.
+Choose $c_A$ small enough that $b_*t\le1$.
+For $q\ge H$ compare the two samples using identical index draws and condition on the retained counts, since
+$b_*t\le e_0$ for small enough $c_A$. For $q<H$ use the following coupling.
+
+For $n\ge2$ draw a baseline sequence of independent uniform indices
+excluding the changed one. Independently mark each slot with probability
+$1/n$ and replace marked entries by that index. Conditional on $B=b$
+the baseline law $P$ of the noisy output is independent of $b$.
+For either sample the conditional output satisfies the above comparison
+to $P$ for $b\le b_*$. In particular its unconditional law $U$ obeys,
+on every event,
+\[
+(1-qt-\nu^2)P-2\nu^2\le U\le (1+2qt)P+3\nu^2
+\]
+using $e^{-bt}\ge1-bt$ and $e^{bt}\le1+2bt$ on the retained counts.
+To avoid a multiplicative tail term, absorb $\nu^2 P$ into the additive
+error. Eliminating $P$ gives the claim since $qt\le c_A e_0$.
+For $n=1$ the count is exactly $N=q$ and direct comparison works.
+\end{proof}
+
+\begin{lemma}[Private regularized minimization]\label{local}
+Assume $0<e_0\le1$, $N\ge16$ an integer,
+$N\ge L^2/(\lambda^2 r^2)$, and
+$N,\lambda r/L\le\exp(C_* H)$ for a fixed constant $C_*$.
+With $O(HN)$ queries and privacy $(e_0,\exp(-AH))$ one can produce
+$z\in D'$ satisfying
+\[
+\E[J(z)-J(p)]\le C\,\frac{L^2}{\lambda}
+\left(\frac1N+\frac{dH^3}{N^2}+\frac{dH}{n^2 e_0^2}\right).
+\]
+\end{lemma}
+\begin{proof}
+Use epochs of $N$ steps from Lemma~\ref{epoch}, taking the projected
+noisy output as the next starting point. Use a larger fixed exponent
+in that lemma to cover all epochs by basic composition (the trimming
+argument of Lemma~\ref{comp} also gives additive composition).
+For $\eta\le8/(\lambda N)$ both drift conditions hold since
+$r\le\rho/H$. Write
+$B^2=dH^3/N^2+dH/(n^2e_0^2)$.
+For an epoch of step $\eta=a/(\lambda N)$ and budget $b e_0$,
+$0<b\le1$, the projected output $z$ and raw average $v$ satisfy
+\[
+\E\|z-v\|^2\le C(L/\lambda)^2 a^2 B^2/b^2,\qquad
+\E[J(v)-J(u)]\le
+\frac{\lambda}{2a}\E\|x_{\rm start}-u\|^2+
+C\frac{aL^2}{\lambda N}.
+\]
+The second inequality holds for any comparator fixed before that epoch,
+including unreleased past averages. Expand the squared projected distance
+to $u$, take conditional expectation, and sum. The stochastic gradient
+is unbiased with second moment $O(L^2)$ by the weight moment and
+$\lambda\|x-y\|\le L$. Jensen gives the average bound.
+
+Start at $y$ and use $m=\lceil C'\!H\rceil$ epochs with $a=8$,
+indexed in chronological order by $i=m-1,\ldots,0$, with
+$b=(3/4)^i/8$. Strong convexity and the squared triangle inequality
+give, in units $(L/\lambda)^2$, a recursion for expected squared
+distance to $p$ with multiplier $1/4$ and additive
+$O(1/N+B^2(4/3)^{2i})$. Initially the distance in these units is at
+most one. Since $4^{-m}\le1/N$ for large enough $C'$, summing shows
+that the last noisy point has normalized squared error
+$O(1/N+B^2)$, and the last raw average $v_0$ has expected gap
+$O((L^2/\lambda)(1/N+B^2))$ by the same bounds.
+
+Follow with $m$ refinement epochs $i=1,\ldots,m$ with $a_i=4^{-i}$,
+$b_i=(3/4)^i/8$. Compare each raw average $v_i$ to $v_{i-1}$.
+The starting distance is precisely the previous release error.
+With $a_0=8$, $b_0=1/8$, the summed gap increments in units $L^2/\lambda$
+are at most
+\[
+C\sum_{i=1}^m\left(\frac{a_{i-1}^2 B^2}{b_{i-1}^2 a_i}+
+\frac{a_i}{N}\right)=O(B^2+1/N),
+\]
+since the ratio in the first series after its first term is $4/9$.
+The final release costs at most $O((L^2/\lambda)3^{-m}B)$ in expected
+gap by $2L$-Lipschitzness on $D'$, absorbed by increasing $C'$.
+Both budget series together sum to at most one. Only the noisy points
+are used between epochs.
+\end{proof}
+
+
+\section{Acceleration with a bounded query schedule}
+Normalize the current problem by translating its starting point to zero,
+dividing distances by its enclosing radius and losses by that radius
+times their Lipschitz bound. Thus $0\in X\subset B(0,1)$ and $L=1$.
+Fix $2\le\kappa\le\sqrt n$, $\kappa\sqrt d\le n$ and set
+\[
+\rho=1/(\kappa\sqrt d),\quad r=\rho/H,\quad
+K=r^{-2/3},\quad \lambda_0=K^2/\kappa,\quad
+\lambda_+=\max(\lambda_0,16/r),\quad
+S^2=\gamma K/(H\kappa^2)
+\]
+for a sufficiently small fixed $\gamma>0$. We first specify conditional
+accuracy requirements. For $\lambda_0\le\lambda\le\lambda_+$ at center
+$y$, a level $j$ returns $z_j$ as in Lemma~\ref{local} with
+\begin{equation}\label{lev}
+\E[J(z_j)-J(p)]\le 2^{-j} S^2/\lambda,\qquad
+\E\|z_j-p\|^2\le 2^{1-j}S^2/\lambda^2.
+\end{equation}
+The second follows from the first. The parameter choices below ensure
+both, including when $\lambda_0>16/r$.
+
+\begin{lemma}[Truncated multilevel direction]\label{ml}
+Put $\ell=\lceil\log_2 K\rceil$. For the constrained minimizer $p$,
+one can estimate $g=\lambda(y-p)$ with bias at most
+$\sqrt2 S/\sqrt K$ and mean squared error $O(S^2)$.
+\end{lemma}
+\begin{proof}
+For each of $\ell$ independent draws sample $J_0$ with probabilities
+$2^{-j}$ for $1\le j\le\ell$, assigning remaining mass to overflow.
+Form $Z=z_0+2^{J_0}(z_{J_0}-z_{J_0-1})$ with fresh calls, omitting
+the correction on overflow. The expectation telescopes to $\E z_\ell$.
+By \eqref{lev},
+$\E\|z_j-z_{j-1}\|^2\le12\cdot2^{-j} S^2/\lambda^2$.
+Thus $\E\|Z-p\|^2\le(4+24\ell)S^2/\lambda^2$.
+Use $\hat g=\lambda(y-\bar Z)$ with $\bar Z$ the draw average.
+Independence divides variance by $\ell$ and Jensen bounds the bias.
+\end{proof}
+
+\begin{lemma}[Finding a proximal step]\label{search}
+For $x,v\in X$ and $1\le A<\kappa$, define $a>0$, $A'$ and $y$
+as functions of $\lambda$ by
+\[
+A'=A+a,\qquad \lambda a^2=A'/2,\qquad y=(Ax+av)/A'.
+\]
+With $O(H^2)$ level-zero calls one can choose $\lambda$ so that,
+except with probability $\exp(-C_2 H)$ for any fixed $C_2$,
+\[
+\|p-y\|<r,\qquad
+\lambda=\lambda_0\ \text{or}\ \|p-y\|\ge r/4 .
+\]
+\end{lemma}
+\begin{proof}
+Let $q_\lambda$ minimize $G(z)+\lambda\|z-y\|^2/2$ over $X$.
+Then $\|p-y\|=\min(r,\|q_\lambda-y\|)$ since a constrained
+minimum strictly inside the ball is also a global minimum on $X$.
+At $\lambda_+$ this distance is at most $r/16$.
+At any test, \eqref{lev} and
+$S/\lambda_0=r\sqrt{\gamma/H}$ give failure probability at most
+$1/8$ for distance error $r/32$ by Markov, for small $\gamma$.
+Take a median of $O(H)$ independent scalar distances with a sufficiently
+large odd count. The probability of a bad majority is exponentially
+small in the count by Hoeffding.
+
+Test $\lambda_0$ and accept any estimate at most $5r/8$ there.
+Otherwise bracket between this low endpoint and the high endpoint
+$\lambda_+$. Bisect in $\ln\lambda$, accepting estimated distances in
+$[3r/8,5r/8]$, moving the low endpoint up for larger estimates and
+the high endpoint down for smaller ones. To verify termination,
+write $s=a/A'$, so $2\lambda A s^2=1-s$ and
+$|ds/d\ln\lambda|=s(1-s)/(2-s)\le1$.
+The unrestricted proximal point is nonexpansive in $y$: adding its
+two variational inequalities and using monotonicity of $\nabla G$
+gives $\|q-q'\|^2\le\langle q-q',y-y'\rangle$ for fixed $\lambda$.
+For fixed $y$ the same argument gives
+$\|q_\lambda-q_{\lambda'}\|\le
+|\lambda'-\lambda|\|q_{\lambda'}-y\|/\lambda$.
+Since the diameter is at most two, the tested true distance varies by
+at most $8|\ln(\lambda'/\lambda)|$ for log differences at most one.
+After $O(H)$ bisections the log width is below $r/100$, inconsistent
+with the separated endpoint distances on accurate tests. Use a fixed
+cap of this size and signal failure if exhausted. The union bound proves
+the lemma, including the coincident-endpoint case.
+\end{proof}
+
+\begin{lemma}[An observable stopping rule]\label{outer}
+Using \eqref{lev}, one attempt of at most $\lceil C_3 K H\rceil$
+outer steps succeeds with probability at least $1/2$. Conditional on
+reported success its expected gap for $G$ is $O(1/\kappa)$.
+\end{lemma}
+\begin{proof}
+Start $x=v=0$, $A=1$. At each step perform Lemma~\ref{search},
+ending the attempt on a failure signal. With fresh calls set
+$x'=z_0$ and $v'=\Pi_X(v-a\hat g)$ using Lemma~\ref{ml}.
+Update the state to $(x',v',A')$ and report success as soon as
+$A'\ge\kappa$. At the cap report failure if the target has not been met.
+
+Analyze first a coupled process which also stops unsuccessfully at the
+first inaccurate median, before making the update. This is only an
+analysis device. The probability of divergence is at most
+$1/(100\kappa)$ by choosing $C_2$ large, since $K$ is polynomial in
+$n,H$. At a valid step $p=q_\lambda$ and
+$G(u)\ge G(p)+\langle g,u-p\rangle$ on $X$ by the variational
+inequality, where $g=\lambda(y-p)$. Let $u$ minimize $G$ on $X$ and
+write $\Phi=A(G(x)-G(u))+\|v-u\|^2/2$.
+Conditional on the step parameters and past, comparison to $p$ gives
+\[
+\E G(x')\le G(p)+S^2/\lambda+
+\tfrac{\lambda}{2}(\|p-y\|^2-\E\|x'-y\|^2)
+\le G(p)+2S^2/\lambda+\tfrac{\lambda}{4}\|p-y\|^2 .
+\]
+For the last inequality use
+$\|x'-y\|^2\ge\|p-y\|^2/2-\|x'-p\|^2$ and \eqref{lev}.
+The supporting inequalities at $x,u$ give
+\[
+A'G(p)-AG(x)-aG(u)\le a\langle g,v-u\rangle-A'\lambda\|y-p\|^2.
+\]
+Projection contributes at most
+$-a\langle\E\hat g,v-u\rangle+a^2\E\|\hat g\|^2/2$
+to the distance potential change. Using
+$\E\|\hat g\|^2\le2\|g\|^2+O(S^2)$ yields
+\begin{equation}\label{pot}
+\E\Phi'\le\Phi-\tfrac14 A'\lambda\|y-p\|^2+
+C(A'S^2/\lambda+aS/\sqrt K).
+\end{equation}
+Before termination $A'\le3\kappa$ since $A<\kappa$ and
+$a=\sqrt{A'/(2\lambda)}$. Thus $\sum a\le3\kappa$ and the total
+positive error is $O(C_3\gamma+\sqrt\gamma)$.
+Since $\Phi_{\rm init}\le3$, choose $\gamma$ small after fixing $C_3$
+so that the expected terminal potential plus the expected accumulated
+decrease in \eqref{pot} is at most four. This follows by summing
+conditional inequalities with stopped states frozen.
+
+Every step at $\lambda_0$ increases $\sqrt A$ by at least
+$1/(2\sqrt{2\lambda_0})$, so there are at most $5K$ such steps.
+For the other $m$ steps put $h_i=A'_i\lambda_i$. Then
+\[
+\sum_i h_i^{-1/2}=\sqrt2\sum_i a_i/A'_i\le\sqrt2\ln(3\kappa),
+\qquad \sum_i h_i\ge m^3/(2\ln^2(3\kappa))
+\]
+by convexity of $t^{-1/2}$. On an unsuccessful full-length run
+these steps contribute at least $r^2\sum_i h_i/64$ to the decrease,
+which exceeds 32 for large fixed $C_3$, since $r^2 K^3=1$.
+Markov bounds the probability of such a run by $1/8$.
+On success the gap times its indicator has expectation at most
+$4/\kappa$. Returning to the actual process changes this by at most
+$2/(100\kappa)$ by Lipschitzness, and alters success probability by
+at most $1/(100\kappa)$. This proves both conclusions.
+\end{proof}
+
+
+\begin{lemma}[Convex empirical solver and joint privacy]\label{joint}
+Let $1\le M\le C_M H\ln\ln(e^2 n)$ be an integer with fixed $C_M$.
+For up to $M$ adaptive runs on the same records, let
+\[
+\kappa^{-1}=C_4\left(n^{-1/2}+
+\frac{\sqrt{dM}\,H^{7/2}}{\eps n}\right)
+\]
+for a sufficiently large absolute constant (depending on $C_M$).
+On a domain within radius $R_0$ of its feasible starting point,
+with globally convex $L_0$-Lipschitz losses, each run has conditional
+expected empirical gap $O(L_0R_0/\kappa)$. The runs are jointly
+$(\eps,\delta)$-private with deterministic total query bound
+$\tO(\min(n,\eps^2 n^2/d)+\min((nd)^{2/3},(\eps n)^{4/3}))$.
+Domains and losses may be chosen from previous outputs, with each new
+individual loss depending only on its own record given this history.
+\end{lemma}
+\begin{proof}
+If $\kappa<2$ return the starting point. Otherwise use the normalization
+above. Run $\lceil\log_2(10\kappa)\rceil$ independent attempts and
+use the first reported success or the starting point if all fail.
+Before restricting the schedule the expected smoothed gap is $O(1/\kappa)$
+by Lemma~\ref{outer} and independence. Unsmoothing costs at most
+$\rho\sqrt d=1/\kappa$ by Jensen and the normal second moment.
+
+Reserve slots for all steps of all attempts. Draw all multilevel indices
+in advance for this run, independently of data and prior runs. Charge
+a level $j$ call weight $2^j$. The search and primal updates use at most
+$O(KH^4)$ weight, since there are $O(KH^2)$ outer steps across attempts.
+The number $B$ of reserved multilevel draws is $O(KH^3)$.
+For each $1\le j\le\ell$, if the count $B_j$ selecting $j$ exceeds
+$2B2^{-j}+C_5 H$, return the starting point before querying.
+Indeed $\E\exp(B_j)\le\exp((\exp(1)-1)B2^{-j})$, so the probability
+of this change is at most $1/(10\kappa)$ for large $C_5$.
+Coupling to the unrestricted schedule adds at most $2/(10\kappa)$
+to the expected gap. We have used the unconditional multilevel
+expectations only in the unrestricted process. On the retained schedules
+the sum of weights is bounded deterministically by
+\[
+O(KH^4+B+\sum_{j=1}^\ell 2^j B_j)
+=O(KH^4+B\ell+2^\ell H)\le C_6 KH^4.
+\]
+
+Use level budgets and epoch lengths
+\[
+e_j=2^{j/2}e_*,\quad e_*=\frac{c\eps}{\sqrt{MK}\,H^{5/2}},
+\qquad N_j=2^j N_*,\quad
+N_*=\left\lceil C_7\left(1+S^{-2}+\sqrt d\,H^{3/2}/S\right)\right\rceil .
+\]
+Here $c$ is small enough that even the largest $e_j\le1$.
+For privacy, condition on the independent arrays for all runs, padding
+unused slots by no-ops. The sum of squared budgets is at most
+$C_6 MKH^4 e_*^2=C_6 c^2\eps^2/H$. There are at most $C_6 MKH^4$
+calls. Take the exponent $A$ in Lemma~\ref{local} so their total
+additive allowance is at most $\delta/2$, possible since
+$K\le(nH)^{2/3}$. Lemma~\ref{comp} with $u=\delta/2$ then gives
+joint privacy, also after averaging over arrays.
+
+For utility, $N_j\ge16$ and
+$(\lambda_0 r)^{-2}=\kappa^2/K\le S^{-2}$.
+The three terms of Lemma~\ref{local} obey
+\begin{align*}
+N_j^{-1}+dH^3/N_j^2 &\le 2^{-j} S^2(1/C_7+1/C_7^2),\\
+dH/(n^2 e_j^2)&=2^{-j}\frac{dMKH^6}{c^2\eps^2n^2}
+\le 2^{-j} S^2/(c^2\gamma C_4^2).
+\end{align*}
+These give \eqref{lev} for large $C_7,C_4$. To make the constant
+choices explicit in order, first fix the attempt and accuracy constants,
+then the schedule, $c$ and the exponent $A$. Use a fixed polynomial
+envelope in Lemma~\ref{local}, for example $C_*=30$.
+Indeed $d\le n^2$, $\kappa\le\sqrt n$, $K\le(nH)^{2/3}$,
+$\lambda_+r\le16+\sqrt K$, and $N_\ell$ is bounded by a fixed
+multiple of $(nH)^6$ after choosing $C_7$. This fits the envelope
+for all sufficiently large $n$ uniformly in $H$.
+Increase $C_4$ last to ensure this lower bound on $n$ whenever
+$\kappa\ge2$. The search constants use only the accuracy in \eqref{lev}.
+
+Finally the total cost is $O(MKH^5 N_*)$ by the weight bound.
+Up to logarithms this is
+\[
+\tO(K+\kappa^2+\kappa\sqrt{dK})
+=\tO(\kappa^2+(\kappa\sqrt d)^{4/3}).
+\]
+Using $\kappa\le\min(\sqrt n,\eps n/\sqrt d)$ proves the claim.
+\end{proof}
+
+\section{From empirical to population risk}
+\begin{proof}[Proof of Theorem~\ref{thm:resque}]
+For Lemma~\ref{loc} we only need squared distance to the exact
+regularized empirical minimizer $p$. In the following construction
+$n$ again denotes the slice size. Let $w$ be the incoming point and let
+$\lambda$ be the localization curvature. Then
+$\|w-p\|\le L/\lambda$ by the same comparison used before
+Lemma~\ref{drift}. Restrict to
+$X_0=\cW\cap B(w,L/\lambda)$ and replace the public quadratic outside
+this ball by $L\|x-w\|-L^2/(2\lambda)$. This radial function is convex
+and globally $L$-Lipschitz because its scalar profile is convex,
+nondecreasing and has slope at most $L$. The modified losses have global
+bound $2L$ and the objective on $X_0$ retains its original strong convexity.
+
+Choose $k=1+\lceil\log_2\max(2,\log_2 n)\rceil$,
+$m=\lceil 16\ln(4kn)\rceil$, and $M=km$ in Lemma~\ref{joint}.
+Let $C_8\ge1$ bound the expected gap there in units $LR_0/\kappa$
+for the modified losses. If $\kappa\le B_0=72C_8$, returning $w$
+already gives squared distance at most
+$B_0^2(L/(\lambda\kappa))^2$. Otherwise start with $x_0=w$,
+$R_0=L/\lambda$, and set
+\[
+R_{i+1}=\sqrt{B_0 L R_i/(\lambda\kappa)}\qquad(0\le i<k).
+\]
+At step $i$ run $m$ independent copies on $X_0\cap B(x_i,R_i)$
+from $x_i$. Select the first candidate with more than half of all
+candidates within $2R_{i+1}/3$ of it, counting itself. If none exists,
+use $w$. Call this point $x_{i+1}$.
+
+Conditional on $\|p-x_i\|\le R_i$ and past outputs, each candidate
+is within $R_{i+1}/3$ of $p$ with probability at least $3/4$
+by strong convexity and Markov's inequality. Hoeffding bounds the
+probability of no strict good majority by $e^{-m/8}$.
+With a good majority the selected neighborhood intersects it and
+$\|x_{i+1}-p\|\le R_{i+1}$. A union bound over the first containment
+failure gives probability at most $1/n$. Moreover
+\[
+R_k=\frac{B_0L}{\lambda\kappa}
+(\kappa/B_0)^{2^{-k}}\le\frac{2B_0L}{\lambda\kappa}.
+\]
+Even on failure the distance is at most $2L/\lambda$. Since
+$\kappa^2\le n$, this proves the required expected squared distance
+$O((L/(\lambda\kappa))^2)$ with joint privacy by Lemma~\ref{joint}.
+
+Restore $n$ to the full size. On a slice of size $m_i$ the corresponding
+parameter satisfies
+$\kappa^{-1}=O(m_i^{-1/2}+P/m_i)$ for
+$P=\sqrt d\,H^4\sqrt{\ln\ln(e^2n)}/\eps$ using the full-sample $H$.
+Apply Lemma~\ref{loc}. The deterministic bounds sum geometrically
+since replacing $n$ by $m_i$ reduces each polynomial term by at least
+a factor $2^{2i/3}$ and the logarithmic upper bounds can be taken
+at the full size.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:small-eps}]
+Here is a direct alternative for the high-dimensional term.
+On a slice of size $m$ in Lemma~\ref{loc} use
+$P=\sqrt d\,H/\eps$, $\alpha=m^{-1/2}+P/m<1$,
+$T=\lceil\alpha^{-2}\rceil$, $B_*=\lceil\sqrt{dH}\rceil$.
+Use the first calibration in Lemma~\ref{batch} with $B=B_*$ if
+$B_*\le m/2$ and full batches otherwise. At each point $x_t$ add
+the public gradient $\lambda(x_t-w)$ to the noisy average. Project
+each update onto $\cW\cap B(w,L/\lambda)$, which contains the exact
+regularized minimizer $p$. The conditional mean is a subgradient of
+the regularized objective $J$, and the second moment is $O(L^2)$
+because $dHT\ln(1/\delta)/(\eps m)^2=O(1)$ and the floor term,
+when present, is bounded by $O(dH/B_*^2)$. With step
+$\eta_t=2/(\lambda(t+1))$, start at $x_1=w$ and output the average
+of $x_t$ weighted by $t$ for $1\le t\le T$. Writing
+$D_t=\E\|x_t-p\|^2$, projection and strong convexity give
+\[
+t\E[J(x_t)-J(p)]\le
+\frac{\lambda}{4}\big(t(t-1)D_t-t(t+1)D_{t+1}\big)+O(L^2/\lambda).
+\]
+Sum to obtain expected squared error $O(L^2/(\lambda^2 T))$.
+For a deterministic cap, pre-sample all inclusion coins in the slice
+and return $w$ if the total exceeds $2TB+C H$. The probability is
+at most $e^{-CH}$ by the binomial exponential bound. Analyze with
+$\delta/2$ in Lemma~\ref{batch}. Coupling to the uncapped output costs
+at most $(1+e^\eps)e^{-CH}\le\delta/2$ in privacy and at most
+$(L/\lambda)^2 e^{-CH}$ in expected squared error. Thus localization
+applies. Each active slice costs $\tO(\sqrt d/\alpha^2)$ since
+$B\le2B_*$, giving $\tO((\eps n)^2/\sqrt d)$ in total.
+Choose the method with the smaller public polynomial bound.
+Finally $(\eps n)^{4/3}\le n$ if $\eps\le n^{-1/4}$,
+$(nd)^{2/3}\le n$ if $d\le\sqrt n$, and
+$(\eps n)^2/\sqrt d\le n$ if $d\ge\eps^4n^2$.
+\end{proof}
+
+
+\section{One-pass sensitivity}
+Bassily, Feldman, Guzm\'an and Talwar~\cite[Theorems~3.4 and~4.3]{BFGT20}
+give the $2\eta L\sqrt T$ upper-bound term for fixed-order SGD and,
+on the unit ball with $L=1$ and $d\ge\min\{T,1/\eta^2\}$, a matching
+one-pass lower bound of order $\eta\sqrt T$ up to saturation.
+Our contribution is a two-dimensional construction with near-sharp
+constants and a one-dimensional bound uniform in $T$.
+
+We consider a fixed order, a common initial point, and identical selection
+rules before the changed record. Write $x_t$ for the iterate after $t$
+projected subgradient steps of size $\eta$ and $x'_t$ for its neighbor.
+For any dimension, if position $j$ changes then
+$\|x_j-x'_j\|\le2\eta L$. Thereafter monotonicity of supporting
+vectors of the same loss and nonexpansiveness of projection give
+\[
+\|x_{t+1}-x'_{t+1}\|^2
+\le\|x_t-x'_t\|^2-2\eta\langle g-g',x_t-x'_t\rangle
++\eta^2\|g-g'\|^2\le\|x_t-x'_t\|^2+4\eta^2 L^2.
+\]
+Thus the last distance is at most $\min(R,2\eta L\sqrt T)$, and
+the post-update average has distance at most
+$\min(R,(2\eta L/T)\sum_{t=1}^T\sqrt t)$.
+Both conclusions use the bounded selection assumption. By contrast,
+for the relative supporting vectors of the constant loss on $[0,1]$,
+choosing $g(0)=-1/\eta$ and $g(x)=0$ in the interior sends zero to one
+while leaving every interior point fixed. This violates the following
+one-dimensional estimate for small $\eta L$.
+
+\begin{theorem}[One dimension and the plane]\label{thm:stability}
+Under the bounded selection convention the following hold.
+\begin{enumerate}
+\item In dimension one, for $T_\eta(x)=\Pi_{\cW}(x-\eta g(x))$,
+
+    \begin{equation}\label{eq:1d-stab}
+        |T_\eta(x) - T_\eta(x')| \le \max\!\left(|x - x'|,\; 2\eta L\right) \qquad \forall\, x, x' \in \cW.
+    \end{equation}
+    Consequently, 1-pass projected SGD on neighboring datasets has last-iterate and averaged-iterate $\ell_2$-sensitivity at most $2\eta L$, and Phased SGD \cite{FKT20} achieves excess population risk
+    \[
+        \E[F(w_{\mathrm{out}}) - F(w^*)] = O\!\left(RL\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{\ln(1/\delta)}}{\eps n}\right)\right)
+    \]
+    under $(\eps, \delta)$-DP using \emph{at most $n$ subgradient queries}.
+
+    \item Let $d = 2$ and $\cW = B(0, R/2)$ (diameter $R$). For any $T \ge 1$, any $\eta \in (0, \frac{R}{4L\sqrt{T}}]$, and any $\epsilon \in (0, 1/4]$, there exist convex $L$-Lipschitz losses $f_1, f'_1, f_2, \dots, f_T : B(0, R/2) \to \R$---specifically linear $f_1(w) = -L w_1$, $f'_1(w) = +L w_1$, and rotated absolute-value losses $f_t(w) = L|\langle u_t, w\rangle|$ with $\|u_t\|_2 = 1$ for $t = 2, \dots, T$---such that 1-pass projected SGD from $x_0 = x'_0 = 0$ on $(f_1, f_2, \dots, f_T)$ versus $(f'_1, f_2, \dots, f_T)$ never activates projection onto $B(0, R/2)$ and satisfies
+    \begin{align*}
+        \|x_T - x'_T\|_2 &\ge (1 - \epsilon)\cdot 2\eta L\sqrt{T}, \\[4pt]
+        \left\|\frac{1}{T}\sum_{t=1}^T (x_t - x'_t)\right\|_2
+        &\ge (1 - \epsilon)\cdot\frac{2\eta L}{T}\!\left(1 + \frac{2}{3}(T - 1)^{3/2}\right) \\
+        &\ge (1 - \epsilon)\!\left(1 - \frac{3}{2T}\right)\frac{4}{3}\eta L\sqrt{T}.
+    \end{align*}
+    In particular, for every $0<\epsilon\le1/4$ there exists $T_0(\epsilon) = O(1/\epsilon)$ such that
+    \[
+        \left\|\frac{1}{T}\sum_{t=1}^T (x_t - x'_t)\right\|_2 \ge (1 - \epsilon)\,\frac{4}{3}\eta L\sqrt{T}
+        \qquad\text{for all } T \ge T_0(\epsilon).
+    \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\proofstep{One-step stability bound.}
+Since projection $\Pi_{\cW}$ onto a closed interval is $1$-Lipschitz, we may assume without loss of generality that $x \ge x'$ and set
+\[
+    \Delta := x - x' \ge 0,
+    \qquad
+    \delta_g := g(x) - g(x').
+\]
+If $x = x'$ (even with distinct subgradient selections at a kink), then
+\[
+    |(x - \eta g(x)) - (x' - \eta g(x'))| = \eta|\delta_g| \le 2\eta L.
+\]
+If $x > x'$, monotonicity of 1D convex subgradients together with the $L$-bounded selection (or global $L$-Lipschitzness) yields $0 \le \delta_g \le 2L$, so
+\[
+    \Delta - 2\eta L \le (x - \eta g(x)) - (x' - \eta g(x')) = \Delta - \eta\delta_g \le \Delta.
+\]
+Taking absolute values gives $|\Delta - \eta\delta_g| \le \max(\Delta,\, 2\eta L - \Delta) \le \max(\Delta,\, 2\eta L)$, proving~\eqref{eq:1d-stab}.
+
+\proofstep{Exact linear-time Phased SGD.}
+For $n=1$ return a fixed point. Otherwise start with any fixed $w_0$. Run 1-pass SGD from $x_0 = x'_0 = w_{i-1}$ on neighboring slices $S_i, S'_i$ of size $n_i = \lfloor n/2^i\rfloor$ differing at index $j \in \{1, \dots, n_i\}$. Then $x_t = x'_t$ for $0 \le t < j$, $|x_j - x'_j| \le 2\eta_i L$, and by induction via~\eqref{eq:1d-stab},
+\[
+    |x_t - x'_t| \le \max(|x_{t-1}-x'_{t-1}|,\, 2\eta_i L) = 2\eta_i L \qquad \forall\, t > j.
+\]
+Hence the pre-update phase average $\bar{w}_i := \frac{1}{n_i}\sum_{t=0}^{n_i-1} x_t$ (as well as the post-update average) has sensitivity at most $2\eta_i L$.
+
+Now run Phased SGD \cite{FKT20} across $k = \lfloor \log_2 n\rfloor$ disjoint slices with
+\[
+    \eta_i := 4^{-(i-1)}\eta,
+    \qquad
+    w_i := \Pi_{\cW}(\bar{w}_i + \xi_i),
+    \qquad
+    \xi_i \sim \cN(0, \sigma_i^2),
+    \qquad
+    \sigma_i := \frac{8\eta_i L\sqrt{\ln(2/\delta)}}{\eps}.
+\]
+Lemma~\ref{comp} and parallel composition over the disjoint slices give $(\eps,\delta)$-DP. The one-pass online-to-batch bound
+\[
+    \E[F(\bar{w}_i) - F(u)] \le \frac{\E[(w_{i-1}-u)^2]}{2\eta_i n_i} + \frac{\eta_i L^2}{2}
+\]
+follows by summing the projected squared-distance inequality against $u$ independent of the current slice and using independence of each fresh sample from its pre-update point. Telescoping with $u_1 = w^*$ and $u_i = \bar{w}_{i-1}$ ($i \ge 2$) yields
+\begin{align*}
+    \E[F(w_k) - F(w^*)]
+    &\le L\sigma_k + \frac{R^2}{2\eta_1 n_1} + \frac{\eta_1 L^2}{2} + \sum_{i=2}^k \left(\frac{\sigma_{i-1}^2}{2\eta_i n_i} + \frac{\eta_i L^2}{2}\right) \\
+    &= O\!\left(\frac{R^2}{\eta n} + \eta L^2\!\left(1 + \frac{\ln(1/\delta)}{\eps^2 n}\right)\right).
+\end{align*}
+Here projection gives $\E|w_i-\bar w_i|^2\le\sigma_i^2$.
+Since $n_i\ge n/2^{i+1}$, the summands involving $\sigma_{i-1}^2$
+are $O(2^{-i}\eta L^2\ln(1/\delta)/(\eps^2 n))$.
+Also $4^{-(k-1)}\le16/n^2$.
+Choosing $\eta = \frac{R}{L}\min\!\left\{n^{-1/2},\, \eps/\sqrt{\ln(1/\delta)}\right\}$ attains excess risk
+\[
+    O\!\left(RL\left(\frac{1}{\sqrt{n}} + \frac{\sqrt{\ln(1/\delta)}}{\eps n}\right)\right)
+\]
+(with $L\sigma_k = O(RL/n^2)$) in $\sum_{i=1}^k \lfloor n/2^i\rfloor < n$ subgradient queries.
+
+\proofstep{Rotated-hinge construction.}
+Fix $\epsilon' := \epsilon/3 \in (0, 1/12]$ and $\tau := \frac{\epsilon'}{4 T^{3/2}}$. Set the initial linear losses $f_1(w) := -L w_1$ and $f'_1(w) := +L w_1$, which are convex and $L$-Lipschitz. From $x_0 = x'_0 = 0$, step~1 produces
+\[
+    x_1 = (\eta L, 0),
+    \qquad
+    x'_1 = (-\eta L, 0),
+    \qquad
+    x_1 + x'_1 = 0,
+    \qquad
+    v_1 := x_1 - x'_1 = (2\eta L, 0).
+\]
+Inductively for each $t = 1, \dots, T-1$, assuming $x_t + x'_t = 0$ and $v_t = x_t - x'_t \neq 0$, construct $f_{t+1}$ as follows:
+\begin{enumerate}
+    \item Pick a unit vector $w_{t+1} \perp v_t$ such that $\langle -w_{t+1}, e_1\rangle \ge 0$ (possible since $\pm w_{t+1}$ are both orthogonal to $v_t$).
+    \item Define the unit direction and convex $L$-Lipschitz loss
+    \[
+        u_{t+1} := \frac{w_{t+1} + \tau \hat{v}_t}{\sqrt{1+\tau^2}}
+        \quad\left(\hat{v}_t := \frac{v_t}{\|v_t\|_2}\right),
+        \qquad
+        f_{t+1}(w) := L|\langle u_{t+1}, w\rangle|.
+    \]
+    \item Since $x_t = +\frac{1}{2}v_t$ and $x'_t = -\frac{1}{2}v_t$, we have
+    \[
+        \langle u_{t+1}, x_t\rangle = +\frac{\tau\|v_t\|_2}{2\sqrt{1+\tau^2}} > 0,
+        \qquad
+        \langle u_{t+1}, x'_t\rangle = -\frac{\tau\|v_t\|_2}{2\sqrt{1+\tau^2}} < 0.
+    \]
+    Hence $f_{t+1}$ is differentiable at both iterates, with $\nabla f_{t+1}(x_t) = +L u_{t+1}$ and $\nabla f_{t+1}(x'_t) = -L u_{t+1}$.
+    \item Therefore $x_{t+1} + x'_{t+1} = 0$ is preserved and $v_{t+1} = v_t - 2\eta L u_{t+1}$, giving the exact norm recurrence
+    \[
+        \|v_{t+1}\|_2^2 = \|v_t\|_2^2 - \frac{4\eta L\tau\|v_t\|_2}{\sqrt{1+\tau^2}} + 4\eta^2 L^2.
+    \]
+\end{enumerate}
+
+\proofstep{Domain containment and last-iterate lower bound.}
+Dropping the negative middle term shows inductively that $\|v_t\|_2 \le 2\eta L\sqrt{t}$. Consequently,
+\[
+    \|x_t\|_2 = \|x'_t\|_2 = \frac{1}{2}\|v_t\|_2 \le \eta L\sqrt{T} \le \frac{R}{4} < \frac{R}{2},
+\]
+so projection onto $B(0, R/2)$ never activates at any step.
+
+Summing the recurrence and using $\sum_{s=1}^{t-1}\sqrt{s} \le \int_0^t \sqrt{x}\,dx = \frac{2}{3}t^{3/2} < t^{3/2}$ yields, for every $1 \le t \le T$,
+\[
+    \|v_t\|_2^2 \ge 4\eta^2 L^2 t - 8\eta^2 L^2 \tau \sum_{s=1}^{t-1}\sqrt{s}
+    \ge 4\eta^2 L^2 t(1 - 2\tau\sqrt{t})
+    \ge (1 - \epsilon')^2 \cdot 4\eta^2 L^2 t,
+\]
+where we used $2\tau\sqrt{t} \le \frac{\epsilon'}{2T} \le \epsilon'$ and $(1-\epsilon')^2 \le 1 - \epsilon'$. Taking square roots gives $\|v_t\|_2 \ge (1-\epsilon')2\eta L\sqrt{t}$ for all $t \in [T]$, proving the last-iterate bound $\|v_T\|_2 \ge (1-\epsilon)2\eta L\sqrt{T}$.
+
+\proofstep{Shrinking cone angle and averaged-iterate lower bound.}
+Let $\theta_t \in (-\pi/2, \pi/2)$ be the signed angle of $v_t$ from $+e_1$ (so $\theta_1 = 0$). In the orthonormal basis $(\hat{v}_t, -w_{t+1})$, the update reads
+\[
+    v_{t+1} = \underbrace{\left(\|v_t\|_2 - \frac{2\eta L\tau}{\sqrt{1+\tau^2}}\right)}_{a_t > 0}\hat{v}_t + \underbrace{\frac{2\eta L}{\sqrt{1+\tau^2}}}_{b_t > 0}(-w_{t+1}).
+\]
+Because $\langle -w_{t+1}, e_1\rangle \ge 0$, each step rotates $v_t$ toward $+e_1$ by angle $\phi_t := \arctan(b_t/a_t)$, so $|\theta_{t+1}| = \big||\theta_t| - \phi_t\big|$ (with $|\theta_2| = \phi_1$). From $(1-\epsilon')2\eta L\sqrt{t} \le \|v_t\|_2 \le 2\eta L\sqrt{t}$ and $\tau \le \epsilon'\sqrt{t}$, we bound the tangent ratio from both sides:
+\[
+    \frac{1}{\sqrt{1+\tau^2}\sqrt{t}}
+    \le \frac{b_t}{a_t} = \frac{2\eta L}{\sqrt{1+\tau^2}\|v_t\|_2 - 2\eta L\tau}
+    \le \frac{1}{(1-2\epsilon')\sqrt{t}}.
+\]
+
+We claim by induction that for all $t \ge 2$,
+\[
+    |\theta_t| \le \arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t-1}}\right).
+\]
+The base case $t = 2$ is immediate since $|\theta_2| = \phi_1$. For the inductive step ($t \ge 2$), observe that
+\[
+    \sqrt{\frac{t}{t-1}}\sqrt{1+\tau^2} \le \sqrt{2}\cdot 1.001 < 1.42 < \frac{5}{3} \le 2(1-2\epsilon'),
+\]
+which rearranges to $\frac{1}{2(1-2\epsilon')\sqrt{t-1}} \le \frac{1}{\sqrt{1+\tau^2}\sqrt{t}}$. By concavity of $\arctan$ on $[0,\infty)$ ($\arctan(2x) \le 2\arctan(x)$),
+\[
+    \arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t-1}}\right)
+    \le 2\arctan\!\left(\frac{1}{\sqrt{1+\tau^2}\sqrt{t}}\right)
+    \le 2\phi_t.
+\]
+Hence the reflection across $\phi_t$ contracts into $[0, \phi_t]$:
+\begin{align*}
+    |\theta_{t+1}| &= \big||\theta_t| - \phi_t\big|
+    \le \max\!\left\{\arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t-1}}\right) - \phi_t,\; \phi_t\right\} \\
+    &= \phi_t \le \arctan\!\left(\frac{1}{(1-2\epsilon')\sqrt{t}}\right).
+\end{align*}
+
+This angle bound controls the projection onto $+e_1$. For every $t \ge 2$,
+\[
+    \cos\theta_t \ge \frac{(1-2\epsilon')\sqrt{t-1}}{\sqrt{(1-2\epsilon')^2(t-1) + 1}} \ge (1-2\epsilon')\sqrt{\frac{t-1}{t}},
+\]
+so $\langle v_t, e_1\rangle = \|v_t\|_2\cos\theta_t \ge (1-\epsilon')(1-2\epsilon')2\eta L\sqrt{t-1} \ge (1-\epsilon)2\eta L\sqrt{t-1}$, while $\langle v_1, e_1\rangle = 2\eta L$. Summing with $\sum_{k=1}^{T-1}\sqrt{k} \ge \int_0^{T-1}\sqrt{x}\,dx = \frac{2}{3}(T-1)^{3/2}$ yields
+\[
+    \left\|\frac{1}{T}\sum_{t=1}^T v_t\right\|_2
+    \ge \frac{1}{T}\sum_{t=1}^T \langle v_t, e_1\rangle
+    \ge (1-\epsilon)\cdot\frac{2\eta L}{T}\!\left(1 + \frac{2}{3}(T-1)^{3/2}\right).
+\]
+Finally, convexity of $g(x) = x^{3/2}$ on $[0,\infty)$ gives $(T-1)^{3/2} \ge T^{3/2} - \frac{3}{2}T^{1/2} = T^{3/2}(1 - \frac{3}{2T})$ for every $T \ge 1$, proving the finite bounds. Apply the construction with $\epsilon/2$ for $T\ge3/\epsilon$ for the last assertion. The directions are determined recursively before either sequence is run. Embedding the same two coordinates into any higher-dimensional ball preserves every update and bound.
+\end{proof}
+\section{A noise floor for a released transcript}
+\begin{proposition}[A repeated scalar query]\label{prop:noise-floor}
+For $0<q\le1/4$ let $P=\cN(0,\sigma^2)$,
+$Q=\cN(1,\sigma^2)$ and $\mu=(1-q)P+qQ$.
+Suppose neighboring inputs yield the product laws $\mu^{\otimes T}$
+and $P^{\otimes T}$ for the released transcript, $T\ge\lceil1/q\rceil$.
+If $0<\sigma\le1/(2\sqrt{2\ln(2/q)})$ and $0<\eps\le1$, some event
+has probability under the first law exceeding $e^\eps$ times its
+probability under the second by more than $0.48$.
+\end{proposition}
+\begin{proof}
+Test whether any of the first $k=\lceil1/q\rceil$ answers exceeds $5/8$.
+Since $\sigma<1/4$, the shifted answer exceeds this threshold with
+probability at least $1-e^{-1.5^2/2}/(1.5\sqrt{2\pi})>0.91$ by
+the normal tail bound obtained by integrating $x/t$ against the density
+on $x>t>0$. Thus the first probability is at least $1-e^{-0.91}$.
+For the baseline the standardized threshold exceeds $2.5$ and its
+square divided by two is at least $(25/16)\ln(2/q)$. By the union bound
+the second probability times $e^\eps$ is at most
+\[
+\frac{5e}{4q}\frac{(q/2)^{25/16}}{2.5\sqrt{2\pi}}<0.09 .
+\]
+The difference exceeds $0.48$.
+\end{proof}
+This pair occurs when one record contributes either one or zero,
+all others contribute zero, and each round uses independent Poisson
+inclusion and independent Gaussian noise. A sensitivity upper bound
+alone does not imply these product laws.
+
+For example, consider a uniform batch analysis with $B=qn\ge1$,
+$T\ge1/q$, $q\le1/4$ and unit contributions. Suppose privacy must
+cover the pair above and the analysis requires the noise variance
+after averaging to satisfy $d\sigma^2/(B^2T)\lesssim\alpha^2$.
+Then $BT\gtrsim\sqrt{dT}/(\alpha\sqrt{\ln(2n)})$. If additionally
+$T\ge\sqrt n$, $d=n$ and $\alpha=n^{-1/2}$, this gives
+$\Omega(n^{5/4}/\sqrt{\ln(2n)})$ within that calculation.
+The depth and variance conditions are explicit hypotheses. In particular
+this argument does not bound algorithms releasing only their final point.
+
+\begin{thebibliography}{99}
+\bibitem{AFKT21}
+H.~Asi, V.~Feldman, T.~Koren, and K.~Talwar.
+\newblock Private stochastic convex optimization: Optimal rates in $\ell_1$ geometry.
+\newblock In \emph{ICML}, PMLR 139:393--403, 2021. \texttt{arXiv:2103.01516}.
+
+\bibitem{BFGT20}
+R.~Bassily, V.~Feldman, C.~Guzm\'an, and K.~Talwar.
+\newblock Stability of stochastic gradient descent on nonsmooth convex losses.
+\newblock In \emph{NeurIPS}, volume~33, 2020. \texttt{arXiv:2006.06914}.
+
+\bibitem{CJJLLST23}
+Y.~Carmon, A.~Jambulapati, Y.~Jin, Y.~T.~Lee, D.~Liu, A.~Sidford, and K.~Tian.
+\newblock ReSQueing parallel and private stochastic convex optimization.
+\newblock In \emph{FOCS}, pages 2031--2058, 2023.
+\newblock Extended version: \texttt{arXiv:2301.00457v2}.
+
+\bibitem{FKT20}
+V.~Feldman, T.~Koren, and K.~Talwar.
+\newblock Private stochastic convex optimization: Optimal rates in linear time.
+\newblock In \emph{STOC}, pages 439--449, 2020.
+
+\bibitem{KLL21}
+J.~Kulkarni, Y.~T.~Lee, and D.~Liu.
+\newblock Private non-smooth ERM and SCO in subquadratic steps.
+\newblock In \emph{NeurIPS}, volume~34, pages 4053--4064, 2021.
+
+\end{thebibliography}
+
+\end{document}

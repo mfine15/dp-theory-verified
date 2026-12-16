@@ -1,0 +1,1187 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tabularx}
+% Standalone layout and mathematical typography
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage[most]{tcolorbox}
+
+\definecolor{dpnavy}{RGB}{0, 48, 120}
+\definecolor{dpslate}{RGB}{60, 60, 60}
+\definecolor{dpbg}{RGB}{255, 255, 255}
+\definecolor{dpwarm}{RGB}{250, 250, 250}
+\definecolor{dpamber}{RGB}{60, 60, 60}
+\definecolor{dprule}{RGB}{180, 180, 180}
+
+\linespread{1.08}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1.5em}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 2pt minus 1pt}%
+}
+
+\setlist{topsep=5pt,itemsep=4pt,parsep=1.5pt,leftmargin=1.8em}
+\setlist[enumerate,1]{label=(\arabic*)}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 2pt}{7pt plus 2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\newcommand{\proofstep}[1]{%
+  \par\addvspace{10pt}%
+  \noindent{\bfseries #1}%
+  \par\nopagebreak\addvspace{3pt}%
+}
+
+\newtcolorbox{dpbox}[1][]{%
+  enhanced, breakable, colback=white, colframe=black!45!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt, #1
+}
+
+\newtcolorbox{dpintuition}[1][Proof Idea]{%
+  enhanced, breakable, colback=black!2!white, colframe=black!35!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  title={\bfseries\small #1}, coltitle=black,
+  attach title to upper={\par\vspace{3pt}}, fontupper=\normalfont
+}
+
+\renewcommand{\arraystretch}{1.22}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+
+\allowdisplaybreaks[2]
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{fact}[theorem]{Fact}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+% Algorithm box style standalone style
+\newtcolorbox{algbox}[2][]{
+  enhanced,
+  breakable,
+  colback=dpbg,
+  colframe=dpnavy,
+  boxrule=0.6pt,
+  arc=1.5pt,
+  left=11pt,
+  right=11pt,
+  top=8pt,
+  bottom=8pt,
+  before skip=12pt plus 3pt,
+  after skip=12pt plus 3pt,
+  fonttitle=\bfseries\small,
+  coltitle=white,
+  colbacktitle=dpnavy,
+  title={#2},
+  #1
+}
+
+% Standard cryptographic & mathematical macros
+\newcommand{\OT}{\mathsf{OT}}
+\newcommand{\KA}{\mathsf{KA}}
+\newcommand{\AWEC}{\mathsf{AWEC}}
+\newcommand{\WEC}{\mathsf{WEC}}
+\newcommand{\DP}{\mathsf{DP}}
+\newcommand{\CDP}{\mathsf{CDP}}
+\newcommand{\PPT}{\mathsf{PPT}}
+\newcommand{\negl}{\mathsf{negl}}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\DLap}{\mathrm{DLap}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Hyp}{\mathrm{Hypergeometric}}
+\newcommand{\BSC}{\mathrm{BSC}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Supp}{\mathrm{Supp}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
+\newcommand{\alg}[1]{\mathsf{#1}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\sgn}{\mathrm{sgn}}
+
+\title{\textbf{Semi-honest oblivious transfer from private inner product at the fourth-root error scale}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For fixed $\eps\ge0$ and $\delta\le 1/(3n)$, a polynomial-time two-party computationally differentially private protocol estimating the inner product of independent uniform sign vectors within $o(n^{1/4})$ with probability at least $0.999$ implies semi-honest bit oblivious transfer when $n$ grows and is polynomially bounded in the security parameter. We use privacy against nonuniform polynomial-size tests on full views. The proof gives an explicit small constant at the fourth-root scale. A randomized threshold controls the probability of a wrong coordinate prediction, and a Fourier test rules out accurate estimation after hidden coordinates are resampled. We give the weak-channel conversion, computational hybrids and amplification in full.
+
+A separate limitation concerns only single-call approximate weak erasure channels with an independent reveal mask, an honest reply on delivery, an arbitrary perturbed sign reply on erasure, and the complementary inner product as Alice's output. For fixed $\eps>0$, certain private channels at sufficiently large constant multiples of $n^{1/4}$ preclude simultaneous small leakage in this class. Those same channels allow direct oblivious transfer.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction and Preliminaries}
+\label{sec:intro}
+%=============================================================================
+
+For $x,y\in\{-1,1\}^n$ we ask what cryptographic primitives are implied by a private estimate of $\ip xy=\sum_{i=1}^n x_i y_i$. Haitner, Mazor, Silbak and Tsfadia~\cite{HMST22} studied key agreement from private inner product. Haitner, Mazor, Silbak, Tsfadia and Yan (HMSTY)~\cite{HMSTY25} obtained oblivious transfer at the $n^{1/6}$ scale. We use their perturbed-reveal construction and give an independent security analysis. In particular, under our common hypotheses the earlier error scale is included, since $n^{1/6}=o(n^{1/4})$.
+
+\subsection{Pinpointing the \texorpdfstring{$n^{1/6}$}{n\^{}\{1/6\}} Bottleneck}
+
+The reduction of~\cite{HMSTY25} builds an Approximate Weak Erasure Channel ($\AWEC$, Protocol~6.1) parameterized by an erasure count $k \in [n]$. After one call to the inner-product protocol on uniform $X, Y \leftarrow \{-1,1\}^n$, Alice reveals $X_R$ on a random mask $R \leftarrow \{0,1\}^n$. Bob then flips a fair bit $b$: if $b = 0$ he sends $Y_{-R}$, and if $b = 1$ he re-randomizes $k$ random coordinates of $Y$ before sending $\widetilde{Y}_{-R}$.
+
+Two opposing constraints govern $k$. To hide the erased value from Bob, our analysis takes $k$ at least a sufficiently large $\eps$-dependent multiple of the squared agreement radius. Conversely, Alice's security (``erasures are hidden'') reduces via a $k$-step hybrid to predicting one hidden bit $Z_I$ given an oracle $F$ with single-coordinate flip advantage $\gamma = \Theta(1/k)$.
+
+Given such an oracle $F$, the predictor of~\cite[Lemma~6.3]{HMSTY25} estimates the conditional expectations
+\[
+  \mu_t^b := \E\bigl[F(R, z_R^b, w) \mid R_i = 1\bigr],
+  \qquad
+  \mu_t^* := \E\bigl[F(R, z_R, w) \mid R_i = 0\bigr],
+  \qquad
+  \Delta(t) := |\mu_t^{z_i} - \mu_t^*|,
+\]
+and compares $|\tilde{\mu}^b - \tilde{\mu}^*|$ against a \emph{fixed threshold} $\gamma/4$. Their tail bound $\Pr_i[\Delta \ge a] \le 2/(na^2)$, proved by a total-variation argument~\cite[Lemma~C.4]{HMSTY25}, yielded false-guess probability $O(1/(\gamma^2 n)) = O(k^2/n)$. Balancing $\Omega(1/k) > e^\eps \cdot O(k^2/n)$ then forced $k \ll (e^{-\eps} n)^{1/3}$, capping $\ell = O_\eps(\sqrt{k}) = O_\eps(n^{1/6})$.
+
+
+Our predictor charges an incorrect guess in proportion to the observed drift. Its expected cost is at most $\sqrt{3/(2n)}$, even for small signal. Thus $k$ can be a small multiple of $e^{-\eps}\sqrt n$. The second half of the argument needs $k$ large enough to conceal an estimate within $1000$ times the agreement radius. Section~\ref{sec:recon} proves this directly. Section~\ref{sec:compile} turns the resulting channel into chosen-input transfer, using the general strategy of weak-channel amplification~\cite{Wul09}. The proof uses no external reconstruction, key agreement, or amplification theorem.
+
+\subsection{Notation and Preliminaries}
+
+We write $[n] := \{1,\dots,n\}$, $\mathbf{1} := 1^n$, and $x \leftarrow S$ for uniform sampling from a finite set $S$. For $z \in \{-1,1\}^n$, $r \in \{0,1\}^n$, $i \in [n]$, and $b \in \{-1,1\}$, we use the following coordinate and masking conventions:
+\begin{align*}
+  |r| &:= \sum_{j=1}^n r_j, &
+  z_r &:= (z_j)_{j : r_j = 1}, &
+  z_{-r} &:= z_{\mathbf{1}-r}, \\
+  z_{-i} &:= (z_1,\dots,z_{i-1},z_{i+1},\dots,z_n), &
+  z^b &:= (z_1,\dots,z_{i-1},b,z_{i+1},\dots,z_n), &
+  z^{(i)} &:= z^{-z_i}.
+\end{align*}
+For noise distributions, $\Lap(b)$ denotes the continuous Laplace law on $\R$ with density $\frac{1}{2b}e^{-|x|/b}$ (variance $2b^2$), and $\DLap(q)$ denotes the discrete Laplace law on $\Z$ with probability mass function $\frac{1-q}{1+q}q^{|k|}$.
+
+Following~\cite{HMSTY25}, a \emph{uniform inner-product channel} $\cC = ((X,U),(Y,V))$ outputs independent uniform $X, Y \leftarrow \{-1,1\}^n$ together with views $U$ and $V$, where $V$ specifies an estimate $\mathrm{out}(V) \in \R$. The channel is \emph{$(\ell,\beta)$-accurate} if
+\[
+  \Pr\bigl[|\mathrm{out}(V) - \ip{X}{Y}| \le \ell\bigr] \ge \beta.
+\]
+It is \emph{$(\eps,\delta)$-$\DP$} if $U$ is $(\eps,\delta)$-$\DP$ in $Y$ for every fixed $x$ (on inputs differing in one coordinate) and symmetrically $V$ is $(\eps,\delta)$-$\DP$ in $X$ for every fixed $y$. In the computational model, a two-party $\PPT$ protocol ensemble $\Psi = \{\Psi_\kappa\}$ on dimension $n(\kappa)$ is \emph{$(\eps,\delta)$-$\CDP$}~\cite{MPRV09} if no non-uniform $\PPT$ distinguisher separates views on neighboring inputs beyond $(\eps,\delta)$.
+
+Specifically, for each ordered neighboring pair and each test $D$, the two view laws $P,Q$ obey
+$\Pr[D(P)=1]\le e^\eps\Pr[D(Q)=1]+\delta+\nu$.
+Here $\nu=0$ for statistical privacy with unrestricted tests. For computational privacy, for each polynomial circuit size bound we allow a uniform negligible $\nu(\kappa)$ over all such tests and inputs. Negligible means smaller eventually than every inverse polynomial in the security parameter $\kappa$. This formulation follows also by hardwiring worst instances at each length. All computational adversaries below are nonuniform. Constant bounds for them hold eventually for each polynomial size bound. We suppress $\nu$ in prediction inequalities, since the contradictions have inverse-polynomial margins. Views include inputs, random tapes, messages and outputs. Independent calls always use fresh state.
+
+In bit $\OT$, Alice inputs $(x_0,x_1)$, Bob inputs $c$, and only Bob receives $x_c$. We require negligible error and simulation of each passive party's full view from its prescribed input and output, jointly with the prescribed outputs up to negligible error. Distance means total variation in the statistical case and acceptance gap against each polynomial-size test in the computational case. In the channel model we allow the simulator independent joint samples of the given source (or unrestricted statistical simulation). In the protocol model it runs both algorithms locally in polynomial time.
+Both differential privacy notions constrain single-coordinate prediction algorithms as follows.
+
+\begin{fact}[{\cite[Propositions~4.4 and~4.5]{HMSTY25}}]
+\label{fact:dp-pred}
+Let $\cC = ((X,U),(Y,V))$ be a uniform $(\eps,\delta)$-$\DP$ channel (respectively, let $\Psi$ be an $(\eps,\delta)$-$\CDP$ protocol generating views $U, V$ on uniform $X, Y \leftarrow \{-1,1\}^n$). Then for every randomized (respectively, $\PPT$) algorithm $\alg{P} : [n] \times \{-1,1\}^{n-1} \times \{0,1\}^* \to \{-1,1,\bot\}$, letting $Y_i^* := \alg{P}(i, Y_{-i}, X, U)$,
+\[
+  \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = Y_i]\bigr]
+  \le e^\eps \cdot \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = -Y_i]\bigr] + \delta,
+\]
+and symmetrically for predicting $X_i$ from $(i, X_{-i}, Y, V)$.
+\end{fact}
+\begin{proof}
+Fix $i,x,y$ and test whether the predictor on $(i,y_{-i},x,U)$ returns the hardwired sign $y_i$. Apply privacy from $y$ to $y^{(i)}$. In the second experiment that sign is wrong. Average over $i,x,y$ and reindex the second term by the bijection $y\mapsto y^{(i)}$. Interchanging parties gives the other inequality.
+\end{proof}
+
+An \emph{$(\ell, \alpha, p, q)$-$\AWEC$} outputs $O_A \in [-n,n]$ to Alice and $O_B \in [-n,n] \cup \{\bot\}$ to Bob (with $\Pr[O_B = \bot] = 1/2$) satisfying three properties:
+\begin{enumerate}
+  \item \emph{Accuracy:} $\Pr[|O_A - O_B| > \ell \mid O_B \neq \bot] \le \alpha$.
+  \item \emph{Alice's security:} Alice's erasure-distinguishing advantage is at most $p$.
+  \item \emph{Bob's security:} every Bob-side adversary $\alg{B}$ satisfies $\Pr[|\alg{B}(V_B) - O_A| \le 1000\ell \mid O_B = \bot] \le q$.
+\end{enumerate}
+
+We use the following version of Protocol~6.1 of~\cite{HMSTY25}, with our own parameters and integer output convention. References to Protocol~6.1 below mean this version. With erasure count $k\in[n]$, it invokes $\cC$ once to obtain $(U,V)$ and $z := \mathrm{out}(V)$, and then executes three steps:
+\begin{enumerate}
+  \item Alice samples $R \leftarrow \{0,1\}^n$ and sends $(R, X_R)$ to Bob.
+  \item Bob samples $b \leftarrow \{0,1\}$.
+  \begin{itemize}
+    \item If $b = 0$, Bob sends $\widehat{Y}_{-R} := Y_{-R}$ and outputs $O_B := \mathrm{clip}_{[-n,n]}(\lfloor z - \ip{X_R}{Y_R}\rceil)$ (rounded to the nearest integer and clipped to $[-n,n]$).
+    \item If $b = 1$, Bob samples $I_1,\dots,I_k \leftarrow [n]$ independently, overwrites $Y$ with fresh uniform signs at $\{I_1,\dots,I_k\}$ to form $\widetilde{Y}$, sends $\widehat{Y}_{-R} := \widetilde{Y}_{-R}$, and outputs $O_B := \bot$.
+  \end{itemize}
+  \item Alice outputs $O_A := \ip{X_{-R}}{\widehat{Y}_{-R}}$.
+\end{enumerate}
+
+%=============================================================================
+\section{The Variance-Only Randomized-Threshold Predictor}
+\label{sec:predictor}
+%=============================================================================
+
+Our predictor (Algorithm~1) replaces fixed thresholding with an exact randomized threshold on the dyadic grid $M := 2^{\lceil \log_2 s \rceil}$. Weighting $M - s$ samples by $2/M$ and the remaining $2s - M$ samples by $1/M$ preserves every oracle call while using \emph{worst-case bounded fair coins} (zero rejection sampling), exactly $3s$ calls ($6n$ at $s = 2n$), and zero knowledge of $\gamma$.
+
+\begin{algbox}{Algorithm 1: Dyadic Randomized-Threshold Predictor $\alg{G}_s^F(i, z_{-i}, w)$}
+\textbf{Parameters:} $n, s \in \N$ (default $s := 2n$), dyadic grid $M := 2^{\lceil \log_2 s \rceil} \in [s, 2s)$, and weights
+\[
+  \theta_\ell :=
+  \begin{cases}
+    2/M & \text{for } 1 \le \ell \le M - s,\\
+    1/M & \text{for } M - s < \ell \le s,
+  \end{cases}
+  \qquad\text{so that } \sum_{\ell=1}^s \theta_\ell = 1.
+\]
+\textbf{Oracle / Input:} $F : \{0,1\}^n \times \{-1,1\}^{\le n} \times \{0,1\}^* \to \{0,1\}$ (possibly randomized); $i \in [n]$, $z_{-i} \in \{-1,1\}^{n-1}$, $w \in \{0,1\}^*$.
+\begin{enumerate}
+  \item For each $b \in \{-1,1\}$, form $z^b := (z_1,\dots,z_{i-1},b,z_{i+1},\dots,z_n)$, sample $r_1^{(b)},\dots,r_s^{(b)} \leftarrow \{r \in \{0,1\}^n : r_i = 1\}$ independently, and compute
+  \[
+    \tilde{\mu}^b := \sum_{\ell=1}^{s} \theta_\ell\, F\!\bigl(r_\ell^{(b)},\, z^b_{r_\ell^{(b)}},\, w\bigr) \in \left\{0, \frac{1}{M}, \dots, 1\right\}
+  \]
+  using fresh coins of $F$ per call.
+  \item Sample $r_1^*,\dots,r_s^* \leftarrow \{r \in \{0,1\}^n : r_i = 0\}$ independently and compute
+  \[
+    \tilde{\mu}^* := \sum_{\ell=1}^{s} \theta_\ell\, F\!\bigl(r_\ell^*,\, z^1_{r_\ell^*},\, w\bigr) \in \left\{0, \frac{1}{M}, \dots, 1\right\}
+  \]
+  using fresh coins of $F$ per call. (Since $r_{\ell,i}^* = 0$, $z^1_{r_\ell^*} = z^{-1}_{r_\ell^*}$ does not depend on $z_i$.)
+  \item For each $b \in \{-1,1\}$, set $\tilde{\Delta}^b := |\tilde{\mu}^b - \tilde{\mu}^*| \in \{0, \frac{1}{M}, \dots, 1\}$.
+  \item Sample $J \leftarrow \{0, 1, \dots, M - 1\}$ using $\lceil \log_2 s \rceil$ fair coins and set $U := (J + \frac{1}{2})/M$. If $\tilde{\Delta}^b < U < \tilde{\Delta}^{-b}$ for some $b \in \{-1,1\}$, output $b$; otherwise output $\bot$.
+\end{enumerate}
+\end{algbox}
+
+\begin{theorem}[Randomized-Threshold Single-Coordinate Predictor]
+\label{thm:predictor}
+For every $n, s \in \N$, Algorithm~1 ($\alg{G}_s^F$) is a uniform oracle-aided algorithm using exactly $3s(n-1) + \lceil \log_2 s \rceil$ fair coins, exactly $3s$ oracle calls to $F$ (oblivious to $\gamma$), and $O(s(n+|w|))$ time ($O(sn)$ if $w$ is fixed as oracle side input), with $M := 2^{\lceil \log_2 s \rceil}$, such that the following holds.
+
+Let $(Z, W) \in \{-1,1\}^n \times \{0,1\}^*$ be arbitrarily jointly distributed, let $R \leftarrow \{0,1\}^n$ and $I \leftarrow [n]$ be uniform and independent of $(Z,W)$ and of each other, let $\gamma \ge 0$, and let $F : \{0,1\}^n \times \{-1,1\}^{\le n} \times \{0,1\}^* \to \{0,1\}$ satisfy
+\begin{equation}
+  \label{eq:dist-adv}
+  \left|\E\bigl[F(R, Z_R, W) - F(R, Z_R^{(I)}, W)\bigr]\right| \ge \gamma.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item $\displaystyle \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = -Z_I\bigr] \le \sqrt{\frac{1}{n} + \frac{1}{M}}$,
+  \item $\displaystyle \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = Z_I\bigr] \ge 2\gamma - \frac{1}{\sqrt{n}} - \sqrt{\frac{1}{n} + \frac{1}{M}}$.
+\end{enumerate}
+In particular, setting $s := 2n$ yields a uniform $\PPT$ algorithm $\alg{G}_{2n}^F$ making exactly $6n$ oracle calls such that
+\begin{align*}
+  \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = -Z_I\bigr] &\le \sqrt{\frac{3}{2n}} < \frac{3}{2\sqrt{n}}, \\
+  \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = Z_I\bigr] &\ge 2\gamma - \frac{1 + \sqrt{3/2}}{\sqrt{n}} > 2\gamma - \frac{5}{2\sqrt{n}}.
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Algorithm~1 never inspects $z_i$, its two output branches in Step~4 are mutually exclusive, and its coin, call, and runtime bounds are immediate. For each triplet $t = (i, z, w) \in [n] \times \{-1,1\}^n \times \{0,1\}^*$, define the conditional expectations, signal gap, and conditioning drift:
+\begin{align*}
+  \mu_t^b &:= \E_{R \mid R_i = 1,\, F}\bigl[F(R, z_R^b, w)\bigr] \quad (b \in \{-1,1\}), &
+  \mu_t^* &:= \E_{R \mid R_i = 0,\, F}\bigl[F(R, z_R, w)\bigr], \\
+  D(t) &:= |\mu_t^{z_i} - \mu_t^{-z_i}|, &
+  \Delta(t) &:= |\mu_t^{z_i} - \mu_t^*|.
+\end{align*}
+
+\proofstep{Step 1. Boolean-cube Parseval bound on $\E[\Delta^2]$.}
+Fix $(z, w) \in \Supp(Z, W)$ and define $g_{z,w}(r) := \E_F[F(r, z_r, w)] \in [0,1]$. In the Fourier basis $\chi_S(r) := \prod_{j \in S}(2r_j - 1)$ on $\{0,1\}^n$, the degree-$1$ Fourier coefficients of $g_{z,w}$ are
+\[
+  \widehat{g}_{z,w}(\{i\})
+  = \E_R\bigl[g_{z,w}(R)(2R_i - 1)\bigr]
+  = \frac{1}{2}\bigl(\mu_{i,z,w}^{z_i} - \mu_{i,z,w}^*\bigr).
+\]
+These characters form an orthonormal basis since distinct products have mean zero in their inner product and there are $2^n$ characters. Removing the constant coefficient centers the function, so the sum of the remaining squares is its variance. Because $g_{z,w} \in [0,1]$ implies $\Var_R(g_{z,w}(R)) \le \frac{1}{4}$, Bessel/Parseval gives
+\[
+  \frac{1}{4}\sum_{i=1}^n \Delta(i, z, w)^2
+  = \sum_{i=1}^n \widehat{g}_{z,w}(\{i\})^2
+  \le \sum_{S \neq \emptyset} \widehat{g}_{z,w}(S)^2
+  = \Var_R\bigl(g_{z,w}(R)\bigr)
+  \le \frac{1}{4}.
+\]
+Thus $\E_{i \leftarrow [n]}[\Delta(i, z, w)^2] \le \frac{1}{n}$ for every fixed $(z,w)$. Averaging over $(Z, W)$ (using $I \perp (Z, W)$) and applying Cauchy--Schwarz yields
+\begin{equation}
+  \label{eq:parseval}
+  \E_t\bigl[\Delta(t)^2\bigr] \le \frac{1}{n},
+  \qquad\text{and hence}\qquad
+  \E_t[\Delta(t)] \le \frac{1}{\sqrt{n}}.
+\end{equation}
+
+\proofstep{Step 2. First-moment lower bound on $\E[D]$.}
+Condition~\eqref{eq:dist-adv} on $R_I \in \{0,1\}$, which is independent of $(I, Z, W)$. Since $Z_R = Z_R^{(I)}$ whenever $R_I = 0$, the contribution from $R_I = 0$ vanishes and we obtain
+\begin{equation}
+  \label{eq:signal}
+  \gamma
+  \le \frac{1}{2}\left|\E_{I,Z,W}\bigl[\mu_{I,Z,W}^{Z_I} - \mu_{I,Z,W}^{-Z_I}\bigr]\right|
+  \le \frac{1}{2}\E_t[D(t)]
+  \implies
+  \E_t[D(t)] \ge 2\gamma.
+\end{equation}
+
+\proofstep{Step 3. Exact grid probability, bias--variance, and Jensen.}
+Fix $t = (i, z, w)$. Since $\theta_\ell \in \{\frac{1}{M}, \frac{2}{M}\}$ and $F \in \{0,1\}$, both $\tilde{\Delta}^1$ and $\tilde{\Delta}^{-1}$ lie on the grid $\{0, \frac{1}{M}, \dots, 1\}$. For any realizations $\tilde{\Delta}^b = a/M$ and $\tilde{\Delta}^{-b} = c/M$ with $a, c \in \{0,\dots,M\}$, the threshold event $\tilde{\Delta}^b < (J + \frac{1}{2})/M < \tilde{\Delta}^{-b}$ holds if and only if $a \le J \le c - 1$, which occurs for exactly $\max(0, c - a)$ values of $J \in \{0,\dots,M-1\}$. Taking expectations gives
+\begin{equation}
+  \label{eq:exact-prob}
+  \Pr\bigl[\alg{G}_s^F(i, z_{-i}, w) = b \;\big|\; t\bigr]
+  = \E\bigl[\max(0,\, \tilde{\Delta}^{-b} - \tilde{\Delta}^b) \;\big|\; t\bigr].
+\end{equation}
+
+Next, we compute the first and second moments of the estimators. The weights sum to
+\[
+  \sum_{\ell=1}^s \theta_\ell = (M - s)\frac{2}{M} + (2s - M)\frac{1}{M} = 1,
+\]
+so $\E[\tilde{\mu}^b \mid t] = \mu_t^b$ and $\E[\tilde{\mu}^* \mid t] = \mu_t^*$. Moreover, since $M < 2s$ implies $3M - 2s < 2M$, the sum of squared weights satisfies
+\[
+  \sum_{\ell=1}^s \theta_\ell^2
+  = (M-s)\frac{4}{M^2} + (2s-M)\frac{1}{M^2}
+  = \frac{3M - 2s}{M^2}
+  \le \frac{2}{M}.
+\]
+
+Conditioned on $t$, the sample batches are independent and each $\{0,1\}$-valued oracle output has variance at most $1/4$. Therefore,
+\[
+  \Var(\tilde{\mu}^{z_i} - \tilde{\mu}^* \mid t)
+  = \Var(\tilde{\mu}^{z_i} \mid t) + \Var(\tilde{\mu}^* \mid t)
+  \le \frac{1}{2}\sum_{\ell=1}^s \theta_\ell^2
+  \le \frac{1}{M}.
+\]
+Applying the bias--variance identity gives
+\[
+  \E\bigl[(\tilde{\Delta}^{z_i})^2 \;\big|\; t\bigr]
+  = \bigl(\mu_t^{z_i} - \mu_t^*\bigr)^2 + \Var(\tilde{\mu}^{z_i} - \tilde{\mu}^* \mid t)
+  \le \Delta(t)^2 + \frac{1}{M}.
+\]
+Averaging over $t$ and applying~\eqref{eq:parseval} and Cauchy--Schwarz yields the upper bound
+\begin{equation}
+  \label{eq:upper-dt}
+  \E_t\bigl[\tilde{\Delta}^{Z_I}\bigr]
+  \le \sqrt{\E_t\bigl[(\tilde{\Delta}^{Z_I})^2\bigr]}
+  \le \sqrt{\E_t[\Delta(t)^2] + \frac{1}{M}}
+  \le \sqrt{\frac{1}{n} + \frac{1}{M}}.
+\end{equation}
+
+Conversely, by Jensen's inequality on $|\cdot|$, unbiasedness, and the triangle inequality, we obtain the lower bound
+\begin{equation}
+  \label{eq:lower-dt}
+  \E\bigl[\tilde{\Delta}^{-z_i} \;\big|\; t\bigr]
+  \ge \bigl|\E[\tilde{\mu}^{-z_i} - \tilde{\mu}^* \mid t]\bigr|
+  = |\mu_t^{-z_i} - \mu_t^*|
+  \ge D(t) - \Delta(t).
+\end{equation}
+
+\proofstep{Step 4. Conclusion.}
+Combining~\eqref{eq:exact-prob} with $\max(0, \tilde{\Delta}^{z_i} - \tilde{\Delta}^{-z_i}) \le \tilde{\Delta}^{z_i}$ and~\eqref{eq:upper-dt} establishes Item~1:
+\[
+  \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = -Z_I\bigr]
+  \le \E_t\bigl[\tilde{\Delta}^{Z_I}\bigr]
+  \le \sqrt{\frac{1}{n} + \frac{1}{M}}.
+\]
+Combining~\eqref{eq:exact-prob} with $\max(0, \tilde{\Delta}^{-z_i} - \tilde{\Delta}^{z_i}) \ge \tilde{\Delta}^{-z_i} - \tilde{\Delta}^{z_i}$ together with~\eqref{eq:lower-dt},~\eqref{eq:parseval},~\eqref{eq:signal}, and~\eqref{eq:upper-dt} establishes Item~2:
+\[
+  \Pr\bigl[\alg{G}_s^F(I, Z_{-I}, W) = Z_I\bigr]
+  \ge \E_t[D(t)] - \E_t[\Delta(t)] - \E_t\bigl[\tilde{\Delta}^{Z_I}\bigr]
+  \ge 2\gamma - \frac{1}{\sqrt{n}} - \sqrt{\frac{1}{n} + \frac{1}{M}}.
+\]
+Finally, at $s = 2n$ we have $M \ge 2n$, so $\sqrt{\frac{1}{n} + \frac{1}{M}} \le \sqrt{\frac{3}{2n}} < \frac{3}{2\sqrt{n}}$ and $1 + \sqrt{3/2} < \frac{5}{2}$.
+\end{proof}
+
+\begin{remark}[Uniform weights for general $s$]
+\label{rem:uniform-weights}
+When $s$ is a power of $2$ ($M = s$), Algorithm~1 reduces automatically to uniform weights $\theta_\ell = 1/s$, whose squared sum is $1/s$. This sharpens the variance and expectation bounds to
+\[
+  \Var(\tilde{\mu}^{z_i} - \tilde{\mu}^* \mid t) \le \frac{1}{2s},
+  \qquad
+  \E_t\bigl[\tilde{\Delta}^{Z_I}\bigr] \le \sqrt{\frac{1}{n} + \frac{1}{2s}} \le \frac{1}{\sqrt{n}} + \frac{1}{\sqrt{2s}}.
+\]
+The same bound holds for arbitrary $s \in \N$ with uniform weights on the $1/s$-grid if an exact uniform draw $J \leftarrow \{0,\dots,s-1\}$ is available.
+\end{remark}
+
+%=============================================================================
+\section{The reduction and privacy of the erasure flag}
+\label{sec:ot}
+
+\begin{theorem}[Private inner product to bit transfer]
+\label{thm:ot}
+Set $A=10^{38}$, $c_1'=3/2$, and $c_2'=1/(400\sqrt A)$. Use public rational bounds, with $\ell\ge0$ and $\log$ denoting natural logarithm. Assume the estimate can be rounded efficiently. The following reduction is uniform, uses bounded fair coins and takes polynomial time in $n,\kappa$ and the representation lengths.
+\begin{enumerate}
+  \item \emph{(Information-theoretic channel)} For all sufficiently large $n \in \N$ and all rational $\eps \in [0, \log^{0.9} n]$, $\delta \le \frac{1}{3n}$, and $\ell \le e^{-c_1'\eps} c_2'\, n^{1/4}$, if $\cC = ((X,U),(Y,V))$ is a uniform $(\eps,\delta)$-$\DP$ channel that is $(\ell, 0.999)$-accurate for inner product, then the reduction with independent calls to $\cC$ is a statistically secure semi-honest $\OT$ protocol.
+  \item \emph{(Computational protocol)} For any security-parameter-indexed protocol ensemble $\Psi = \{\Psi_\kappa\}$ with polynomially bounded, growing dimension $n = n(\kappa)$, polynomial-length views, and efficiently computable rational bounds $\eps(\kappa) \le \log^{0.9} n$, $\delta(\kappa) \le \frac{1}{3n}$, and $\ell(\kappa) \le e^{-c_1'\eps} c_2'\, n^{1/4}$, if $\Psi$ is $(\eps,\delta)$-$\CDP$ and $(\ell, 0.999)$-accurate for inner product, then the reduction using $\Psi$ is a computationally secure semi-honest $\OT$ protocol.
+\end{enumerate}
+\end{theorem}
+
+In Item~1, $\kappa$ controls amplification independently of $n$. In Item~2, for any fixed privacy bound, $o(n^{1/4})$ error suffices even without a computable rate. Use a fixed rational upper bound on $\eps$ and a smaller rational multiple of $\lfloor n^{1/4}\rfloor$ within the displayed budget, which eventually dominates the error.
+
+\begin{proof}
+Set
+\[
+ L=\max(\lceil\ell\rceil+1,\lceil\log_2 n\rceil),\qquad
+ E=4^{\lceil\eps\rceil},\qquad k=A E L^2.
+\]
+We have $e^\eps\le E\le4e^{2\eps}$. The error budget $c_2'e^{-3\eps/2}n^{1/4}=n^{1/4-o(1)}$ eventually dominates $\lceil\log_2 n\rceil+2$, so $L$ is at most twice this budget. Hence
+\begin{equation}\label{eq:k-range}
+ 1\le k\le16A(c_2')^2 e^{-\eps}\sqrt n\le e^{-\eps}\sqrt n/5000 .
+\end{equation}
+Use the protocol in Section~\ref{sec:intro}, drawing one replacement sign per distinct index. On delivery $O_A=\ip{X_{-R}}{Y_{-R}}$. Rounding adds at most $1/2$ to the distance and clipping cannot increase it. Thus the conditional failure probability at radius $L$ is at most $0.001$. The lemma below bounds Alice's advantage by $0.001$. Proposition~\ref{prop:bob-sec} bounds Bob's success by $0.001$. Theorem~\ref{prop:compiler} then gives the claimed transfer including the bounded-coin implementation. These arguments use only the parameters just established.
+\end{proof}
+
+\begin{lemma}
+Under the preceding parameters, Alice distinguishes erasure with advantage at most $0.001$ in absolute difference of acceptance probabilities.
+\end{lemma}
+\begin{proof}
+We first analyze exact uniform finite draws. Alice's sent values and output are determined by her initial view, mask and received vector.
+Suppose toward a contradiction that an adversary $\alg{A}$ (unbounded in Item~1, $\PPT$ in Item~2) distinguishes Alice's view under $b = 0$ from $b = 1$ with advantage strictly exceeding $0.001$. Define hybrids $H_0, H_1, \dots, H_k \in \{-1,1\}^n$ by setting $H_0 := Y$ and forming $H_j$ from $H_{j-1}$ by sampling $I_j \leftarrow [n]$ and $S_j \leftarrow \{-1,1\}$ independently and overwriting coordinate $I_j$ with $S_j$ (even on repeats). Because the last overwrite at every coordinate in $\{I_1,\dots,I_k\}$ is an independent fair sign, $H_k$ has the \emph{exact} distribution of $\widetilde{Y}$ in Protocol~6.1.
+
+Let $W := (X, U)$ and define $F(r, z_r, w) := \alg{A}(w, \mathbf{1} - r, z_r) \in \{0,1\}$. Since $\mathbf{1} - R \stackrel{d}{=} R$, telescoping over a uniform index $J \leftarrow [k]$ gives
+\[
+  \frac{1}{1000}
+  < \left|\E\bigl[F(R, H_{0,R}, W) - F(R, H_{k,R}, W)\bigr]\right|
+  = k \left|\E\bigl[F(R, H_{J-1,R}, W) - F(R, H_{J,R}, W)\bigr]\right|.
+\]
+
+Set $Z := H_{J-1}$ and $I := I_J$. The random coordinate $I \leftarrow [n]$ is uniform and independent of $(Z, W, R, J, I_1,\dots,I_{J-1})$. Because $H_J$ overwrites $Z_I$ with a fresh fair sign $S_J$, we have $H_J = Z$ with probability $1/2$ and $H_J = Z^{(I)}$ with probability $1/2$. Consequently,
+\[
+  \E\bigl[F(R, Z_R, W) - F(R, H_{J,R}, W)\bigr]
+  = \frac{1}{2}\,\E\bigl[F(R, Z_R, W) - F(R, Z_R^{(I)}, W)\bigr],
+\]
+and therefore~\eqref{eq:dist-adv} holds with
+\[
+  \left|\E\bigl[F(R, Z_R, W) - F(R, Z_R^{(I)}, W)\bigr]\right|
+  > \gamma := \frac{2}{1000\, k} = \frac{1}{500\, k}.
+\]
+
+\proofstep{Constructing the single-coordinate predictor $\tilde{\alg{A}}^{\alg{A}}$.}
+Define the uniform $\PPT$ predictor $\tilde{\alg{A}}^{\alg{A}}(i, y_{-i}, x, u)$ as follows:
+\begin{enumerate}
+  \item Sample $J \leftarrow [k]$ and $I_1,\dots,I_{J-1} \leftarrow [n]$ independently.
+  \item Copy $y_{-i}$ into $z_{-i} \in \{-1,1\}^{n-1}$ and overwrite each coordinate in $\{I_1,\dots,I_{J-1}\} \setminus \{i\}$ with an independent fair sign.
+  \item Return $\alg{G}_{2n}^F(i, z_{-i}, (x, u))$ via Algorithm~1 (making exactly $6n$ calls to $\alg{A}$).
+\end{enumerate}
+
+With worst-case bounded fair coins, sampling at most $k$ non-dyadic indices via modulo reduction on $b_{\mathrm{idx}}$ fair coins incurs total variation distance at most $\eta_{\mathrm{coin}} \le k n / 2^{b_{\mathrm{idx}}}$. Setting
+\[
+  b_{\mathrm{idx}} := \lceil \log_2(10^6 n^3) \rceil \quad\text{(Item~1)},
+  \qquad
+  b_{\mathrm{idx}} := \kappa + \lceil \log_2(n^2) \rceil \quad\text{(Item~2)},
+\]
+ensures $\eta_{\mathrm{coin}} \le \frac{1}{10^6 n}$ in Item~1 and $\eta_{\mathrm{coin}} \le 2^{-\kappa}$ in Item~2.
+
+\proofstep{Contradicting differential privacy.}
+On input $(I, Y_{-I}, X, U)$, the ideal tuple $(I,z_{-I},(X,U))$ has the \emph{exact} marginal law of $(I, Z_{-I}, W)$ unconditionally, regardless of index collisions. Let $B := \{I \notin \{I_1,\dots,I_{J-1}\}\}$. Then $B$ implies $Z_I = Y_I$, and its complement satisfies
+\[
+  \Pr[\neg B]
+  \le \frac{1}{k}\sum_{j=1}^k \frac{j-1}{n}
+  = \frac{k-1}{2n}
+  < \frac{k}{2n}.
+\]
+
+Set $Y_i^* := \tilde{\alg{A}}^{\alg{A}}(i, Y_{-i}, X, U)$. Applying unconditional union bounds against $\neg B$ without conditioning the predictor on the collision event together with Theorem~\ref{thm:predictor} at $s = 2n$ yields
+\begin{align*}
+  \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = Y_i]\bigr]
+  &\ge \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = Z_I\bigr] - \Pr[\neg B] - \eta_{\mathrm{coin}}
+  > 2\gamma - \frac{5}{2\sqrt{n}} - \frac{k}{2n} - \eta_{\mathrm{coin}}, \\
+  \E_{i \leftarrow [n]}\bigl[\Pr[Y_i^* = -Y_i]\bigr]
+  &\le \Pr\bigl[\alg{G}_{2n}^F(I, Z_{-I}, W) = -Z_I\bigr] + \Pr[\neg B] + \eta_{\mathrm{coin}}
+  \le \frac{3}{2\sqrt{n}} + \frac{k}{2n} + \eta_{\mathrm{coin}}.
+\end{align*}
+
+From~\eqref{eq:k-range} and our choice of $b_{\mathrm{idx}}$, for all sufficiently large $n$ we have the four estimates
+\begin{align*}
+  2\gamma &= \frac{1}{250 k} \ge \frac{20 e^\eps}{\sqrt{n}}, &
+  \frac{k}{2n} &\le \frac{e^{-\eps}}{10000\sqrt{n}}, \\
+  \delta &\le \frac{1}{3n} \le \frac{1}{15000\sqrt{n}}, &
+  (1 + e^\eps)\eta_{\mathrm{coin}} &\le \frac{e^\eps}{10^5\sqrt{n}}.
+\end{align*}
+Using $e^\eps \ge 1$ and combining these inequalities gives
+\begin{align*}
+  &\E_i\bigl[\Pr[Y_i^* = Y_i]\bigr] - e^\eps \E_i\bigl[\Pr[Y_i^* = -Y_i]\bigr] - \delta \\
+  &\qquad > \frac{20 e^\eps - \frac{3}{2}e^\eps - \frac{5}{2}e^\eps}{\sqrt{n}}
+    - \frac{1 + e^{-\eps}}{10000\sqrt{n}} - \frac{1}{15000\sqrt{n}} - \frac{e^\eps}{10^5\sqrt{n}} \\
+  &\qquad > \frac{15 e^\eps}{\sqrt{n}} > 0,
+\end{align*}
+contradicting Fact~\ref{fact:dp-pred}.
+\end{proof}
+
+%=============================================================================
+
+\section{Privacy of the erased value}\label{sec:recon}
+
+\subsection{A test for a proposed sign vector}
+A successful estimator makes its residual small on a fraction of random queries. A random frequency converts that small-ball probability to a large constant Fourier coefficient. Changing one proposed sign rotates this coefficient into a singleton coefficient. Few singleton coefficients can be large on the true vector.
+
+\begin{lemma}\label{lem:single-vec}
+Let $a\ge1$ be an integer and $m\ge10^{30}e^\eps a^2$. Let $(Z,T)$ be any joint law with $Z\in\{-1,1\}^m$. For independent uniform signs $S$ suppose
+\[
+ \Pr[|f(S,T)-\ip ZS|\le a]\ge 0.0009 .
+\]
+There is a test $D^f$ such that for independent uniform $J\in[m]$,
+\[
+ \Pr[D^f(J,Z,T)=1]-e^\eps\Pr[D^f(J,Z^{(J)},T)=1]\ge 1/m .
+\]
+It takes polynomial time with oracle access to $f$ for polynomial-length rational answers. Randomness of $f$ can be included in $T$.
+\end{lemma}
+\begin{proof}
+Clip $f$ to $[-m,m]$, preserving success. Independently sample $u,v$ uniformly from $\{0,\ldots,2^{20}-1\}$ and put $t=(u-v)/(2^{20}a)$. For a candidate $z$ and fixed $T,t$ define
+\[
+ g_z(s)=\exp\bigl(\mathrm{i}t(f(s,T)-\ip zs)\bigr),\quad
+ C_z=\E_S g_z(S),\qquad B_{z,j}=\E_S S_jg_z(S).
+\]
+Here $\mathrm{i}^2=-1$. For any residual $d$, averaging $\exp(\mathrm{i}td)$ gives
+$|\E_u\exp(\mathrm{i}ud/(2^{20}a))|^2\ge0$. For $|d|\le a$ the real part before averaging is at least $\cos(1)>1/2$. Thus $\E\Re C_Z\ge0.00045$. Since $|C_Z|\le1$,
+$\Pr[|C_Z|\ge0.0002]\ge0.00025$. Each difference $u-v$ has mass at most $2^{-20}$, so $\Pr[|t|<10^{-5}/a]<0.000023$.
+
+Put $h=10^{-10}/a$. Reject for $|t|<10^{-5}/a$. Otherwise estimate $C_z,B_{z,j}$ and accept precisely when
+\[
+ |\widehat C_z|\ge0.00015,\qquad |\widehat B_{z,j}|\le2h .
+\]
+Both complex errors are at most $h$ except with probability at most $1/m$ for every input. Indeed use $\lceil 16m/h^2\rceil$ independent queries. Each empirical mean has expected squared error at most the reciprocal sample count, so Markov and a union bound suffice at tolerance $h/2$. For the remaining $h/2$, Taylor expansion of sine and cosine on $[-2m,2m]$ to order $N=\lceil 20m+10\log_2(10/h)\rceil$ suffices by the remainder bound $(2em/(N+1))^{N+1}$ (round $N$ upward using integer bit lengths). Rational arithmetic and squared comparisons take polynomial time.
+
+Orthogonality of the singleton signs gives $\sum_j|B_{Z,j}|^2\le1$ by subtracting their orthogonal projection from $g_Z$. Thus $\Pr[|B_{Z,J}|>h]\le1/(mh^2)$. The real acceptance probability is at least
+$0.00025-0.000023-1/(mh^2)-1/m>0.0002$.
+For a flipped candidate $z=Z^{(j)}$,
+\[
+ B_{Z,j}=\cos(2t)B_{z,j}+\mathrm{i}z_j\sin(2t)C_z .
+\]
+Acceptance with accurate estimates forces $|C_z|\ge10^{-4}$ and $|B_{z,j}|\le3h$. Since $|\sin(2t)|\ge0.8|t|$ for $|t|\le1$ by concavity on $[0,2]$, this implies $|B_{Z,j}|\ge8h-3h>h$. Hence flipped acceptance times $e^\eps$ is at most $e^\eps(1/(mh^2)+1/m)<10^{-9}$. This proves the claimed gap.
+\end{proof}
+
+\subsection{Distinct hidden positions}
+\begin{lemma}\label{lem:distinct-hid}
+With $m=\lceil k/4\rceil$, the set $U_{\mathrm{hid}}$ of distinct sampled indices outside $R$ has size at least $m$ except with probability at most $0.0001$ for sufficiently large $n$.
+\end{lemma}
+\begin{proof}
+The probability of any repeated index is at most $\binom{k}{2}/n\le 1/(2\cdot5000^2)$. Conditional on any distinct list the hidden count has mean $k/2$ and variance $k/4$ by independence of the mask. Chebyshev bounds the probability it is below $k/4$ by $4/k$, which tends to zero.
+\end{proof}
+
+\subsection{Embedding the test in the privacy experiment}
+\begin{proposition}[Bob's Security of Protocol~6.1]
+\label{prop:bob-sec}
+Under the hypotheses and parameters $L = \max(\lceil \ell \rceil + 1, \lceil \log_2 n \rceil)$, $E=4^{\lceil\eps\rceil}$, $k = A E L^2 \le \frac{1}{5000} e^{-\eps}\sqrt{n}$, and $m := \lceil k/4 \rceil$ of Theorem~\ref{thm:ot}, Protocol~6.1 satisfies Bob's $\AWEC$ security $q \le 0.001$ (for all unbounded $\alg{B}$ in Item~1, and all $\PPT$ $\alg{B}$ in Item~2) for all sufficiently large $n$.
+\end{proposition}
+
+\begin{proof}
+Suppose toward a contradiction that an adversary $\alg{B}$ (with random coins $\omega_B$) given Bob's erasure view $V_B = (Y, V, R, X_R, I_1,\dots,I_k, \widetilde{Y})$ satisfies
+\[
+  \Pr\Bigl[\bigl|\alg{B}(V_B; \omega_B) - O_A\bigr| \le 1000 L \;\Big|\; b = 1\Bigr] > 0.001,
+\]
+where $O_A = \ip{X_{-R}}{\widetilde{Y}_{-R}}$.
+
+
+For $a=1000L$ we have $m=\lceil k/4\rceil\ge(A/4)e^\eps L^2\ge10^{30} e^\eps a^2$. We may clip the adversary's estimate to $[-n,n]$ and round to a nearest integer. Whenever the estimate is within the integer radius $a$ of an integer target, rounding keeps it in the same closed interval with integer endpoints. Its view includes the list of draws and every replacement sign, recoverable from the list and the final vector since the protocol draws once per distinct position.
+\proofstep{Step 1. Fixed-dimension distribution $\cP$ and exact view simulation.}
+Define the distribution $\cP$ over $(Z, T) \in \{-1,1\}^m \times \{0,1\}^*$ as follows:
+\begin{enumerate}
+  \item Draw $((X,U),(Y,V)) \leftarrow \cC$ (in Item~2, execute $\Psi$ locally on uniform $X, Y \leftarrow \{-1,1\}^n$), and independently sample $R \leftarrow \{0,1\}^n$, $I_1,\dots,I_k \leftarrow [n]$, and $\alg{B}$'s coins $\omega_B$. Set $U_{\mathrm{hid}} := \{I_1,\dots,I_k\} \cap (-R)$ and $\mathsf{Good} := \{|U_{\mathrm{hid}}| \ge m\}$.
+  \item \emph{If $\mathsf{Good}$ holds ($\mathsf{flag} = 1$):} Let $H \subseteq U_{\mathrm{hid}}$ be the $m$ smallest elements of $U_{\mathrm{hid}}$, listed in increasing order $h_1 < \dots < h_m$, and set $Z := (X_{h_1},\dots,X_{h_m}) \in \{-1,1\}^m$. Form $\widetilde{Y}_{-H} \in \{-1,1\}^{n-m}$ by sampling an independent fair sign for every $i \in \{I_1,\dots,I_k\} \setminus H$ and setting $\widetilde{Y}_i := Y_i$ for every $i \in [n] \setminus \{I_1,\dots,I_k\}$. Output $Z$ and
+  \[
+    T := \bigl(1,\; H,\; Y,\; V,\; R,\; X_{-H},\; I_1,\dots,I_k,\; \widetilde{Y}_{-H},\; \omega_B\bigr).
+  \]
+  \item \emph{If $\mathsf{Good}$ fails ($\mathsf{flag} = 0$):} Set $H := [m]$, $Z := (X_1,\dots,X_m) \in \{-1,1\}^m$, and dummy side information $T := (0)$ (completely independent of $X_H$).
+\end{enumerate}
+
+Because $H$ has deterministic size $m$ and depends only on $(R, I_1,\dots,I_k)$, which are independent of $X$, the vector $Z = X_H$ is marginally uniform on $\{-1,1\}^m$.
+
+Next, define the predictor $f : \{-1,1\}^m \times \{0,1\}^* \to \R$. If $\mathsf{flag} = 0$, return $0$. If $\mathsf{flag} = 1$, set $\bar{H} := (-R) \setminus H$ (note that $R, \bar{H} \subseteq -H$, so $X_R$ and $X_{\bar{H}}$ lie inside $X_{-H}$ in $T$), form $\widetilde{Y}(s) \in \{-1,1\}^n$ equal to $s$ on $H$ and $\widetilde{Y}_{-H}$ outside $H$, and set
+\begin{align*}
+  V_B(s) &:= \bigl(Y,\, V,\, R,\, X_R,\, I_1,\dots,I_k,\, \widetilde{Y}(s)\bigr), \\
+  f(s, T) &:= \alg{B}\bigl(V_B(s);\, \omega_B\bigr) - \ip{X_{\bar{H}}}{\widetilde{Y}_{\bar{H}}}.
+\end{align*}
+
+Conditioned on $\mathsf{Good}$, when $S \leftarrow \{-1,1\}^m$ is independent of $(Z, T)$, the vector $\widetilde{Y}(S)$ has independent fair signs on $\{I_1,\dots,I_k\}$ and agrees with $Y$ everywhere else, matching Protocol~6.1's $b = 1$ distribution \emph{identically}. Moreover, since $-R = H \sqcup \bar{H}$, we have $O_A(S) = \ip{Z}{S} + \ip{X_{\bar{H}}}{\widetilde{Y}_{\bar{H}}}$, so $f(S, T) - \ip{Z}{S} = \alg{B}(V_B(S); \omega_B) - O_A(S)$ identically. Hence
+\begin{align*}
+  &\Pr_{(Z,T) \leftarrow \cP,\; S \leftarrow \{-1,1\}^m}\Bigl[\bigl|f(S, T) - \ip{Z}{S}\bigr| \le 1000 L\Bigr] \\
+  &\qquad \ge \Pr\Bigl[\bigl|\alg{B}(V_B; \omega_B) - O_A\bigr| \le 1000 L \;\Big|\; b = 1\Bigr] - \Pr[\neg \mathsf{Good}] \\
+  &\qquad >0.001-0.0001=0.0009
+\end{align*}
+by Lemma~\ref{lem:distinct-hid}. Apply Lemma~\ref{lem:single-vec}, writing $\alg{Dist}^{f}=D^f$.
+
+\proofstep{Step 2. Local-to-global DP predictor $\alg{P}(i, x_{-i}, y, v)$.}
+Given $(i, x_{-i}, y, v)$, the predictor $\alg{P}$ samples $R \leftarrow \{0,1\}^n$, $I_1,\dots,I_k \leftarrow [n]$, and $\omega_B$, determines $\mathsf{Good}$ and $H = \{h_1 < \dots < h_m\}$ as in $\cP$, and checks whether $i \in H$:
+\begin{itemize}
+  \item If $i \notin H$, output $\bot$.
+  \item If $i \in H$ (say $i = h_j$), construct $T$ as in $\cP$ (using only $X_{-H} \subseteq X_{-i}$ on $\mathsf{Good}$ and no bits of $X$ otherwise), sample $b \leftarrow \{-1,1\}$, form $\widehat{z} \in \{-1,1\}^m$ from $x_{H \setminus \{i\}}$ with $b$ at position $j$, and run $\alg{Dist}^{f}(j, \widehat{z}, T)$. If $\alg{Dist}$ outputs $1$, output $b$; otherwise output $\bot$.
+\end{itemize}
+
+Let $\Omega$ denote the full configuration $(X, Y, U, V, R, I_1,\dots,I_k, H, Z, T)$. Because $|H(\Omega)| = m$ deterministically for every $\Omega$ and $I \leftarrow [n]$ is independent of $\Omega$, we have $\Pr[I \in H(\Omega) \mid \Omega] = m/n$ identically. By Bayes' rule, conditioning on $I \in H(\Omega)$ preserves the law of $(Z, T)$ and leaves the local index $J$ (defined by $h_J = I$) uniform on $[m]$ and independent of $(Z, T)$.
+
+Since $b = X_I$ (giving $\widehat{z} = Z$) and $b = -X_I$ (giving $\widehat{z} = Z^{(J)}$) are equiprobable conditional on the configuration and index, letting $X_I^* := \alg{P}(I, X_{-I}, Y, V)$ yields
+\begin{align*}
+  \Pr[X_I^* = X_I] - e^\eps \Pr[X_I^* = -X_I]
+  &= \frac{m}{2n}\Bigl(\Pr\bigl[\alg{Dist}^{f}(J, Z, T) = 1\bigr] - e^\eps \Pr\bigl[\alg{Dist}^{f}(J, Z^{(J)}, T) = 1\bigr]\Bigr) \\
+  &\ge \frac{m}{2n}\cdot \frac{1}{m} = \frac{1}{2n}.
+\end{align*}
+
+In the computational case, use $\kappa+\lceil 2\log_2 n\rceil$ bits per index and reduction modulo $n$. The total variation cost is at most $kn/2^{\kappa+\lceil2\log_2 n\rceil}\le 2^{-\kappa}$ since each index mass changes by at most the reciprocal grid size. Even after multiplying by $1+e^\eps$ this is negligible. The margin $1/(2n)-\delta\ge1/(6n)$ contradicts Fact~\ref{fact:dp-pred}. Statistical tests may use exact draws directly.
+\end{proof}
+
+\section{From approximate erasures to chosen-input transfer}\label{sec:compile}
+
+\begin{theorem}\label{prop:compiler}
+Independent calls to an $(L,0.001,0.001,0.001)$-$\AWEC$ with integer outputs in $[-n,n]$ on delivery, integer Alice output in that range on erasure, and positive integer $L\le n$ suffice for semi-honest bit $\OT$ in either model of Theorem~\ref{thm:ot}. The construction takes polynomial time and uses no separate shared key.
+\end{theorem}
+
+We prove the theorem in stages. All probabilities in the intermediate channels use exact finite uniform sampling. We account for the entire sampling tapes at the end.
+
+\subsection{One bit from an approximate erasure}
+A binary \emph{$(\alpha_{\WEC}, p_{\WEC}, \eps_{\WEC})$-$\WEC$} outputs $X_{\WEC} \in \{0,1\}$ to Alice and $Y_{\WEC} \in \{0,1,\bot\}$ to Bob (with $\Pr[Y_{\WEC} = \bot] = 1/2$) satisfying:
+\begin{enumerate}
+  \item $\Pr[X_{\WEC} \neq Y_{\WEC} \mid Y_{\WEC} \neq \bot] \le \alpha_{\WEC}$;
+  \item Alice distinguishes erasure with advantage at most $p_{\WEC}$;
+  \item Bob predicts $X_{\WEC}$ conditioned on erasure with probability at most $\frac{1 + \eps_{\WEC}}{2}$.
+\end{enumerate}
+
+We construct a $(0.002,0.001,0.04)$-$\WEC$. The short encoding permits exhaustive Fourier decoding.
+Set the bin width, bitlength, and bin index range to
+\[
+  M_{\mathrm{bin}} := 1000 L \in \N,
+  \quad
+  d := \lceil \log_2(2n + 3) \rceil,
+  \quad
+  Q_{\mathrm{bin}} := \bigl\{-\lceil n/M_{\mathrm{bin}}\rceil, \dots, \lfloor n/M_{\mathrm{bin}}\rfloor + 1\bigr\},
+\]
+and fix an injective binary encoding $\mathrm{enc} : Q_{\mathrm{bin}} \hookrightarrow \{0,1\}^d$ (shifting by $\lceil n/M_{\mathrm{bin}}\rceil$ and writing the result in $d$-bit binary). For any $u \in \{0,\dots,M_{\mathrm{bin}}-1\}$, define $\mathrm{bin}_u(x) := \lfloor (x + u)/M_{\mathrm{bin}} \rfloor$.
+
+Consider the compiled protocol $\Gamma_{\WEC}$:
+\begin{enumerate}
+  \item Alice and Bob run $\Gamma$ to obtain $O_A$ and $O_B$.
+  \item Alice samples an independent offset $u \leftarrow \{0,\dots,M_{\mathrm{bin}}-1\}$ and mask $r_{\mathrm{GL}} \leftarrow \{0,1\}^d$, sends $(u, r_{\mathrm{GL}})$ to Bob, and outputs
+  \[
+    X_{\WEC} := \ip{\mathrm{enc}(\mathrm{bin}_u(O_A))}{r_{\mathrm{GL}}} \bmod 2.
+  \]
+  \item If $O_B = \bot$, Bob outputs $Y_{\WEC} := \bot$; otherwise Bob outputs
+  \[
+    Y_{\WEC} := \ip{\mathrm{enc}(\mathrm{bin}_u(O_B))}{r_{\mathrm{GL}}} \bmod 2.
+  \]
+\end{enumerate}
+
+\proofstep{Accuracy ($\alpha_{\WEC} \le 0.002$).}
+Condition on $O_B \neq \bot$. Take any integers $O_A, O_B$ with $|O_A - O_B| = \Delta \le L$, and write $\min(O_A, O_B) = q M_{\mathrm{bin}} + r_0$ with $r_0 \in \{0,\dots,M_{\mathrm{bin}}-1\}$. Then $\mathrm{bin}_u(O_A) \neq \mathrm{bin}_u(O_B)$ holds if and only if
+\[
+  (r_0 + u) \bmod M_{\mathrm{bin}} \in \{M_{\mathrm{bin}} - \Delta, \dots, M_{\mathrm{bin}} - 1\},
+\]
+which occurs for exactly $\Delta$ values of $u \in \{0,\dots,M_{\mathrm{bin}}-1\}$. Hence
+\[
+  \Pr_u\bigl[\mathrm{bin}_u(O_A) \neq \mathrm{bin}_u(O_B) \;\big|\; O_A, O_B\bigr]
+  = \frac{\Delta}{M_{\mathrm{bin}}} \le 0.001.
+\]
+A union bound with $\Pr[|O_A - O_B| > L \mid O_B \neq \bot] \le 0.001$ yields $\Pr[X_{\WEC} \neq Y_{\WEC} \mid O_B \neq \bot] \le 0.002$.
+
+\proofstep{Alice's security ($p_{\WEC} \le 0.001$).}
+Alice receives only her own independent coins $(u, r_{\mathrm{GL}})$ beyond her $\Gamma$-view, so her erasure-distinguishing advantage remains at most $0.001$.
+
+
+\proofstep{The erased bit has prediction bias at most $0.04$.}
+Work throughout under erasure. Fix a predictor $P$ and draw the offset and its predictor tape $\rho$ independently (the offset is uniform). For fixed Bob view $v$ before hashing and fixed $u,\rho$, tabulate
+\[
+ g(r)=(-1)^{P(v,u,r;\rho)},\qquad
+ b_w=2^{-d}\sum_{r\in\{0,1\}^d}g(r)(-1)^{w\cdot r}.
+\]
+The characters are orthonormal by cancellation in a differing coordinate and there are $2^d$ of them. Hence $\sum_w b_w^2=1$. Sample $w$ with these probabilities by cumulative counts on a grid of size $2^{2d}$. Even a direct double loop costs only polynomial time since $2^d\le 2(2n+3)$.
+
+For the actual $W=\mathrm{enc}(\mathrm{bin}_u(O_A))$, the expectation $\E b_W$ equals twice the predictor's success minus one. The decoder samples $W$ with probability $\E b_W^2\ge(\E b_W)^2$. On a valid decoded index $j$ return $j M_{\mathrm{bin}}-u$, otherwise return zero. Decoding $W$ puts this estimate within $M_{\mathrm{bin}}$ of $O_A$ by the floor definition. Bias above $0.04$ therefore yields success above $0.0016$, contradicting the original $0.001$ guarantee even if the offset is sampled with negligible error. Complementing the predictor handles negative bias.
+
+\subsection{Two weak erasures give a weak transfer}
+Run pairs of independent binary channels, indexed within a pair by $0,1$. Bob announces whether exactly one output survived. Keep the first such pair. Each attempt succeeds with probability $1/2$. Condition for now on success within $\kappa$ attempts. The retained pair has precisely the law conditional on opposite flags. Given the first successful index, the earlier histories are independent draws conditional on failure and independent of the retained pair. In particular these histories and the index are independent of its orientation. We retain all these data in the respective views.
+
+Write $A_0,A_1$ for Alice's bits, $C$ for the surviving index, and $B$ for Bob's surviving bit. Let $V_A,V_B$ denote the full views before chosen inputs are used. Then
+\[
+ \Pr[B\ne A_C]\le0.002,\qquad
+ \operatorname{bias}(C\mid V_A)\le0.002,\qquad
+ \operatorname{bias}(A_{1-C}\mid V_B,A_C)\le0.04 .
+\]
+Here bias means the maximum absolute correlation of the sign of a bit with a sign predictor of the indicated data, with the usual eventual interpretation for polynomial sizes.
+
+Indeed $C$ is fair, so the first prediction bias equals the absolute difference of acceptance probabilities between orientations for a bit test. If $P_0,P_1$ denote Alice's conditional delivery and erasure views, the two laws are $P_0P_1$ and $P_1P_0$. Insert $P_1P_1$ between them. Each change costs at most $0.001$ by fixing the other independent view and history as advice and averaging. For Bob, condition on the orientation. The entire surviving sample, including $A_C$, and all previous histories are independent of the erased sample. Hardwiring them reduces prediction to the erased-bit bound. The error claim follows directly from delivery accuracy.
+
+For Alice inputs $(x_0,x_1)$ and Bob input $c$, Bob sends $d=c\oplus C$. Alice responds with
+\[
+ T_i=x_i\oplus A_{i\oplus d}\qquad(i=0,1).
+\]
+Bob returns $T_c\oplus B$. The chosen ciphertext uses $A_C$, and the other uses $A_{1-C}$. Alice's entire view can be computed from her inputs and $(V_A,C)$ given $c$. Bob's can be computed from his input and $(V_B,A_C,A_{1-C})$ given the two messages. The extra $A_C$ in the analysis is important because Bob can be tested with knowledge of the chosen message.
+
+\subsection{Replacing computational prediction bounds by statistical ones}
+For amplification it would be insufficient to sum the constant prediction bounds over all calls. We give an elementary approximation argument for each party separately.
+
+\begin{lemma}\label{lem:model}
+Let $H\in\{-1,1\}$ and $V$ be a polynomial-length string. Suppose that for each polynomial size bound all sign circuits $g$ of that size satisfy $|\E H g(V)|\le b$ eventually. For any polynomial test size $s$ and positive dyadic inverse-polynomial tolerance $\tau$, at each sufficiently large length there exists a law $(V,H')$ with unchanged $V$ marginal such that
+\[
+ \E|\E[H'\mid V]|\le b+\tau,\qquad
+ |\E D(V,H)-\E D(V,H')|\le\tau
+\]
+for every size-$s$ Boolean test $D$.
+\end{lemma}
+\begin{proof}
+Start with the function $h(V)=0$ and propose a sign of conditional mean $h(V)$. If a test violates the second inequality, then for
+$f(v)=(D(v,1)-D(v,-1))/2$ or its negative we have
+$\E[(H-h(V))f(V)]>\tau$ by writing the two-point test as an affine function. Also allow the update direction $f=-\operatorname{sign}(h)$ whenever it satisfies the same strict inequality, taking $\operatorname{sign}(0)=1$. Update
+\[
+ h\ \longleftarrow\ \mathrm{clip}_{[-1,1]}(h+\tau f).
+\]
+Expanding the square shows that $\E(H-h(V))^2$ decreases by more than $\tau^2$, since $|f|\le1$ and projection only decreases distance to $H$. Thus fewer than $1/\tau^2+1$ updates occur. The final function has polynomial circuit size. Each step stores its previous value once, uses at most two copies of a test or a sign comparison, and operates on multiples of $\tau/2$ in a bounded interval. No efficient search for the tests is required.
+
+At termination the second condition holds. The sign direction gives
+$\E|h|\le \E H\operatorname{sign}(h)+\tau\le b+\tau$ by the original hypothesis for the resulting polynomial size bound. Draw $H'$ with conditional probability $(1+h)/2$ of $+1$. This proves both inequalities.
+\end{proof}
+
+Apply the lemma with $H=(-1)^C,V=V_A$ for Alice and with $H=(-1)^{A_{1-C}},V=(V_B,A_C)$ for Bob. In the statistical case take the original law, since the sign of the conditional mean achieves the expected absolute mean. The two replacement laws need never be coupled to one another. Correctness is always analyzed in the real execution.
+
+For each replacement sample, conditional on $V=v$, mark it bad with probability $|h(v)|$, where $h$ is its conditional mean. On a bad sample take the sign of $h(v)$, otherwise take an independent fair sign. This produces exactly the proposed distribution. The mark is auxiliary and can be revealed for the statistical analysis. With $\tau\le0.001$, the probabilities of bad samples are at most
+\[
+ p_0=0.003\quad\text{for Alice},\qquad q_0=0.041\quad\text{for Bob}.
+\]
+The marks are independent between copies and independent of the chosen inputs. Conditional on a good mark, Alice sees a fair $d$ independent of her sample and hence her view law is identical for both choices. Conditional on a good mark for Bob, the unchosen ciphertext is a fresh fair bit even given the entire chosen side. Thus his view law depends only on $c,x_c$. We use these facts for each fixed pattern of marks, with no restriction on bad views beyond locality and independence of the samples.
+
+
+\subsection{Amplifying the two privacy guarantees and agreement}
+Use independent subcalls with inputs determined before any replies. Let $(p,q,r)$ bound the bad probabilities in Alice's and Bob's separate models and the worst real error over fixed inputs. For each fixed pattern called good for Alice, her view must have identical laws across choices for fixed messages. For each pattern good for Bob, his view must have identical laws across unchosen messages for fixed choice and chosen message. These are precisely the properties just established at the leaves. New marks depend only on the three child marks. The following operations preserve the properties, including all local coins.
+
+\proofstep{Share the messages.}
+For each $i=0,1$ Alice independently draws a uniform triple with XOR $x_i$ by sampling the first two bits and setting the last. She sends the two columns of shares through three transfers, one pair of shares per transfer. Bob uses $c$ each time and XORs his answers. The bounds become
+\[
+ (3p,\ q^3,\ 3r).
+\]
+For Alice require all children good and condition on her shares. For Bob one good child suffices. His chosen triple has the prescribed parity and the unchosen shares in all bad children form independent fair bits, since every strict subset of a uniform parity triple is uniform. Conditional on these values the good views ignore the remaining unchosen shares. Correctness follows unless some answer is wrong.
+
+\proofstep{Share the choice.}
+Bob draws a uniform triple $(c_j)_{j=1}^3$ of parity $c$. Alice independently draws a uniform triple $(u_j)_{j=1}^3$ of parity $x_0$. With $\Delta=x_0\oplus x_1$, child $j$ transfers
+$(u_j,u_j\oplus\Delta)$ at choice $c_j$. Bob XORs the results. The bounds become
+\[
+ (p^3,\ 3q,\ 3r).
+\]
+One good child suffices for Alice, since the choices at bad children are a uniform strict subset independent of $c$ and the good views ignore their choices. For Bob require all children good. For each fixed choice triple the selected vector $(u_j\oplus c_j\Delta)_j$ is uniform of parity $x_0\oplus c\Delta=x_c$ by translation. The views depend only on this vector and the choices. The same parity identity gives correctness when all children are correct.
+
+\proofstep{Correct disagreements.}
+Repeat the identical inputs three times and take majority. Require all children good for each privacy property. With independent child coins at fixed inputs, two specified errors have probability at most $r^2$. A union bound over the three pairs gives
+\[
+ (3p,\ 3q,\ 3r^2).
+\]
+In each construction the parent view is determined by local coins, inputs and child views. Given the shares and marks, child samples are independent. Thus the arguments establish equality of the whole conditional view laws, including the computed answer.
+
+\proofstep{Iteration and cost.}
+Apply message sharing, then choice sharing to three independent instances of that construction, then majority to three independent instances of the result. One level uses $27$ children and has bounds
+\[
+ p'\le81p^3,\qquad q'\le9q^3,\qquad r'\le243r^2 .
+\]
+Starting from $(0.003,0.041,0.002)$, each of $9p,3q,243r$ is below $1/2$ and is at most squared per level. After $t=\lceil\log_2(\kappa+1)\rceil$ levels all three bounds are below $2^{-\kappa}$. There are $N=27^t$ leaves, polynomial in $\kappa$. For fixed root inputs, two views in either privacy comparison have identical distributions on every good root pattern, with common pattern probabilities. Their statistical distance in the corresponding model is therefore at most $2^{-\kappa}$.
+
+\subsection{Returning to real views and bounded coins}
+\proofstep{The hybrid argument.}
+Fix a polynomial-size test of one party's final view and fix the root inputs. In a successful run the view is a polynomial-size function of that party's $N$ independent leaf records listed above and fresh sharing coins. Indeed all child inputs can be generated top down from the two fixed root inputs and sharing coins alone. No child answer determines a later input. The replies and local outputs are computed bottom up. For the computational case choose $s$ large enough for this function followed by the test, including wiring for fixed auxiliary strings. Use Lemma~\ref{lem:model} with a common $\tau$ for that size.
+
+Replace records one at a time. In two consecutive hybrids, all other records, sharing coins and test coins have the same joint distribution independent of the changed record. Fixing them gives a size-$s$ test on that record, even if some fixed strings came from a distribution without an efficient sampler. Averaging costs at most $\tau$ per change. Applying this comparison on both sides of the privacy experiment gives total distinguishing gap at most
+\[
+ 2N\tau+2^{-\kappa}.
+\]
+For every desired inverse polynomial we can choose a smaller dyadic inverse polynomial $\tau$ making this bound eventually smaller than the target. Neither the protocol nor its simulators use $\tau$. For unrestricted statistical tests there are no replacements. This argument avoids assuming statistical secrecy of a computationally unpredictable bit.
+
+\proofstep{Sampling tapes and failures.}
+Run up to $\kappa$ pair attempts per leaf. On exhaustion signal failure and use a fixed default output. The probability of any exhaustion is at most $N2^{-\kappa}$. Conditional on no exhaustion the leaf laws used above are independent, since success is a separate event on each independent sample block.
+
+For a uniform draw from $[M]$ use $\lceil\log_2 M\rceil$ bits per trial, accepting values below $M$ and adding one. For $M=1$ the result is deterministic. Cap each draw at $\kappa$ trials, with a default on exhaustion. The cost in distance is at most $2^{-\kappa}$ per draw by coupling to continued trials. There are polynomially many draws in $n,\kappa$ (in Item~1 one may use $\kappa+n$ trials for a bound uniform in $n$). This comparison also accounts for the party's private tape. Given an ideal uniform value, generate a fresh capped trial block and replace its first accepted value by the specified one, leaving the other trials untouched. Conditional on a success position this is the exact tape law, since the first valid value is uniform independent of all rejected and unused entries. On failure allow an arbitrary discrepancy. Apply this simulation in sequence to the party's own draws, which are present in its ideal view. It is polynomial time and hence preserves computational comparisons. The same procedure covers hidden indices and bin offsets. All remaining sign, mask, sharing and orientation coins are fair or derived from the indicated samples. Independent unused tape bits can be appended locally.
+
+\proofstep{Simulation.}
+For Alice run both honest parties on her inputs and dummy choice zero and retain her full view. For Bob fix his actual choice, use his prescribed output as the chosen input and zero as the unchosen input, then retain his full view. Independent source samples suffice, and for a protocol source both machines can be run locally. The two view comparisons prove indistinguishability from these simulations, since the dummy runs agree on the corrupted party's input and prescribed output. Replacing the real receiver output by the prescribed one in a joint experiment changes probabilities by at most the real error, including failures. This completes Theorem~\ref{prop:compiler} and hence Theorem~\ref{thm:ot}.\hfill$\square$
+
+
+\section{A limit of single-coordinate prediction}
+\label{sec:tight}
+%=============================================================================
+
+Here we bound what can follow from a single-coordinate distinguishing advantage alone. Appendix~\ref{app:barrier} treats a different question about an entire erasure protocol.
+
+\begin{theorem}[Non-Asymptotic Tightness of Theorem~\ref{thm:predictor} for Fixed $\eps > 0$]
+\label{thm:tight-pred}
+For every $\eps > 0$ and every $n \in \N$, there exists a pure $(\eps, 0)$-$\DP$ mechanism $W = \alg{M}(Y)$ on $Y \leftarrow \{-1,1\}^n$ and a linear-time distinguisher $F$ (counting real operations; see Remark~\ref{rem:bitstring} for literal bitstrings) satisfying
+\[
+  \left|\E\bigl[F(R, Y_R, W) - F(R, Y_R^{(I)}, W)\bigr]\right|
+  > \min\!\left(\frac{1}{10},\; \frac{\eps}{20\sqrt{n}}\right).
+\]
+Consequently, no single-coordinate predictor in Theorem~\ref{thm:predictor} can yield a universal contradiction to $(\eps,0)$-$\DP$ from distinguishing advantage $\gamma$ alone when $\gamma \le \min(\frac{1}{10}, \frac{\eps}{20\sqrt{n}})$, matching Theorem~\ref{thm:predictor}'s threshold $\gamma = \Theta(e^\eps/\sqrt{n})$ up to constants for any fixed $\eps > 0$ (the ratio diverges as $\eps \to 0$ or $\eps \to \infty$).
+\end{theorem}
+
+\begin{proof}
+Set $b := 2/\eps$ and let $W := Y + \xi$, where $\xi \leftarrow \Lap(b)^{\otimes n}$ is independent of $Y$. Flipping one coordinate gives $\|Y - Y^{(i)}\|_1 = 2$, so the ratio of the two product densities is at most $e^{2/b}$ by the triangle inequality. Hence $W$ is pure $(\eps,0)$-$\DP$~\cite{DMNS06}. Define the linear-time threshold distinguisher
+\[
+  F(r, z_r, w) := \ind{\ip{w_r}{z_r} \ge |r| - 1}.
+\]
+
+Condition on the event $R_I = 1$ (which occurs with probability $1/2$) and on any realization of $(R, Y)$ with $m := |R| \in [n]$. Set $S_m := \sum_{j : R_j = 1} \xi_j Y_j$. Since $Y_I^{(I)} = -Y_I$, the two masked inner products are
+\begin{align*}
+  \ip{W_R}{Y_R} &= m + S_m, &
+  \ip{W_R}{Y_R^{(I)}} &= m - 2 + S_m',
+\end{align*}
+where
+\[
+  S_m' := S_m - 2\xi_I Y_I = \sum_{j \in R \setminus \{I\}} \xi_j Y_j - \xi_I Y_I.
+\]
+By independence and symmetry of $\xi_j \sim \Lap(b)$, both $S_m$ and $S_m'$ are distributed as a sum of $m$ i.i.d.\ $\Lap(b)$ random variables (a continuous law). Hence
+\[
+  \E\bigl[F(R, Y_R, W) - F(R, Y_R^{(I)}, W) \;\big|\; R_I = 1,\, R,\, Y\bigr]
+  = \Pr[S_m \ge -1] - \Pr[S_m' \ge 1]
+  = \Pr[|S_m| \le 1].
+\]
+
+To lower-bound $\Pr[|S_m| \le 1]$, we combine $\ind{|x| \le 1} \ge (1 - |x|)_+$ with the Fej\'er Fourier identity and the Laplace characteristic function:
+\[
+  (1 - |x|)_+ = \frac{1}{2\pi}\int_{-\infty}^\infty \mathrm{sinc}^2(t/2)\, e^{-itx}\, dt,
+  \qquad
+  \E\bigl[e^{-it\Lap(b)}\bigr] = \frac{1}{1 + b^2 t^2},
+\]
+where $\mathrm{sinc}(x) := \frac{\sin x}{x}$ and $\mathrm{sinc}(0) := 1$. For completeness, the second identity follows by integrating the two exponential tails. For the first, the difference of two independent uniform $[0,1]$ variables has density $K(x)=(1-|x|)_+$ by interval overlap and characteristic function $\mathrm{sinc}^2(t/2)$ by direct integration. Insert $e^{-a|t|}$ into the integral for $a>0$ and substitute this characteristic function as an expectation. Integrating the two half-lines gives $\int K(y)a/(\pi(a^2+(y-x)^2))\,dy$. The kernel has mass one by the arctangent integral, and mass outside $|y-x|<r$ at most $2a/(\pi r)$. Continuity gives the limit $K(x)$ as $a\downarrow0$, while dominated convergence removes the damping in the original integral.
+
+Since $\mathrm{sinc}^2(t/2) \in L^1(\R)$, Fubini's theorem yields
+\[
+  \Pr[|S_m| \le 1]
+  \ge \E\bigl[(1 - |S_m|)_+\bigr]
+  = \frac{1}{2\pi}\int_{-\infty}^\infty \mathrm{sinc}^2(t/2)\,\frac{dt}{(1 + b^2 t^2)^m}.
+\]
+
+The integrand is even and nonnegative, so we may restrict to $|t| \le T := \min(1,\, \frac{1}{b\sqrt{m}})$. On $[-T, T]$, we have the pointwise bounds
+\[
+  \mathrm{sinc}(t/2) \ge 1 - \frac{t^2}{24} \ge \frac{23}{24},
+  \qquad
+  (1 + b^2 t^2)^{-m} \ge e^{-m b^2 t^2} \ge e^{-(t/T)^2}.
+\]
+Substituting $u = t/T$ and using the alternating-series lower bound
+\[
+  \int_0^1 e^{-u^2}\,du
+  \ge \int_0^1 \left(1 - u^2 + \frac{u^4}{2} - \frac{u^6}{6}\right)du
+  = \frac{26}{35},
+\]
+we obtain
+\[
+  \Pr[|S_m| \le 1]
+  \ge \frac{1}{\pi}\!\left(\frac{23}{24}\right)^2 T \int_0^1 e^{-u^2}\,du
+  \ge \frac{529 \cdot 26}{576 \cdot 35\,\pi}\, T
+  > 0.217\, T
+  > \frac{1}{5}\min\!\left(1,\, \frac{\eps}{2\sqrt{m}}\right).
+\]
+
+Finally, let $t_0 := \min(1, \frac{\eps}{2\sqrt{n}})$. Since $m = |R| \le n$, multiplying by $\Pr[R_I = 1] = \frac{1}{2}$ and averaging over $(R, Y)$ gives distinguishing advantage strictly exceeding $0.1085\, t_0 > \min(\frac{1}{10}, \frac{\eps}{20\sqrt{n}})$.
+\end{proof}
+
+\begin{remark}[Finite bitstrings]
+\label{rem:bitstring}
+To obtain literal finite-bitstring outputs at every $n \ge 1$ and $\eps > 0$, round each coordinate $W_j$ to the nearest dyadic mesh point of step $h \le t_0 / (100 n \eps)$ and clip outward beyond $1 + b \ln(1000 n / t_0)$, taking the largest such dyadic step and a mesh-aligned clipping boundary. Post-processing preserves pure $(\eps,0)$-$\DP$.
+
+Clipping occurs with probability at most $n \cdot \frac{t_0}{1000n} = \frac{t_0}{1000}$. Whenever no coordinate is clipped, each inner product shifts by at most $nh/2$. Because every nonempty sum $S_m$ ($m \ge 1$) has density at most $\frac{1}{2b} = \frac{\eps}{4}$ by convolution, both threshold crossings together shift the advantage by at most
+\[
+  2 n h \cdot \frac{\eps}{4} \le \frac{t_0}{200}.
+\]
+Hence the bitstring distinguisher retains advantage strictly exceeding
+\[
+  (0.1085 - 0.006)\, t_0 > 0.1\, t_0 = \min\!\left(\frac{1}{10},\; \frac{\eps}{20\sqrt{n}}\right).
+\]
+
+\end{remark}
+
+
+\appendix
+\section{The \texorpdfstring{$n^{1/4}$}{n\^{}\{1/4\}} Perturbed-Reveal Barrier and Direct OT Extraction}
+\label{app:barrier}
+%=============================================================================
+
+\subsection{Protocol Class and Main Barrier Theorem}
+
+\begin{definition}[Single-call perturbed-reveal $\AWEC$ protocols]
+\label{def:perturbed-reveal}
+Let $\cC$ be a uniform inner-product channel outputting $((X,U),(Y,V))$. A \emph{single-call perturbed-reveal protocol} $\Gamma^{\cC}$ executes:
+\begin{enumerate}
+  \item Sample $((X,U),(Y,V)) \leftarrow \cC$.
+  \item Alice samples a mask $R \in \{0,1\}^n$ from an arbitrary distribution that is \emph{independent of $((X,U),(Y,V))$} (using only Alice's fresh local coins, as in Protocol~6.1 of~\cite{HMSTY25}) and sends $(R, X_R)$ to Bob.
+  \item Bob samples $b \leftarrow \{0,1\}$ and erases \emph{if and only if} $b = 1$:
+  \begin{itemize}
+    \item When $b = 0$, Bob sends $\widehat{Y}_{-R} := Y_{-R}$ and outputs some $O_B \neq \bot$.
+    \item When $b = 1$, Bob sends an arbitrary (possibly randomized, adaptively chosen) vector $\widehat{Y}_{-R} = \widetilde{Y}_{-R} \in \{-1,1\}^{|-R|}$ computed from $(Y, V, R, X_R)$ and Bob's local coins, and outputs $O_B := \bot$.
+  \end{itemize}
+  \item Alice outputs $O_A := \ip{X_{-R}}{\widehat{Y}_{-R}}$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[$n^{1/4}$ Barrier for Single-Call Perturbed-Reveal $\AWEC$ Protocols]
+\label{thm:barrier}
+Fix any $\eps > 0$, $\eta \in (0, 1/2)$, and
+\begin{equation}
+  \label{eq:barrier-ell}
+  \ell \ge \max\!\left(\frac{4 \ln(\max(1000, 4/\eta))}{\eps},\; C_\eta\,\frac{n^{1/4}}{\sqrt{\eps}}\right),
+  \qquad
+  C_\eta := \frac{8\sqrt{2}}{999}\,\eta^{-3/4}.
+\end{equation}
+There exists a uniform pure $(\eps,0)$-$\DP$, $(\ell, 0.999)$-accurate inner-product channel $\cC_{\mathrm{priv,asym}}(\ell)$ such that for \emph{every} single-call perturbed-reveal protocol $\Gamma^{\cC_{\mathrm{priv,asym}}(\ell)}$ (Definition~\ref{def:perturbed-reveal}), there exist attackers using linearly many real operations $\widehat{\alg{A}}$ and $\widehat{\alg{B}}$ whose $\AWEC$ erasure-distinguishing advantage $p$ and erasure-prediction probability $q := \Pr[|\widehat{\alg{B}}(V_B) - O_A| \le 1000\ell \mid b = 1]$ satisfy
+\[
+  p + q \ge 1 - \eta.
+\]
+Consequently, for every fixed constant $\AWEC$ target $(\alpha, p, q)$ with $p + q < 1$ (including $(0.001,\allowbreak 0.001,\allowbreak 0.001)$), choosing $\eta < 1 - (p + q)$ shows that every protocol in this class fails on $\cC_{\mathrm{priv,asym}}(\ell)$ whenever~\eqref{eq:barrier-ell} holds.
+\end{theorem}
+
+\subsection{Proof of Theorem~\ref{thm:barrier}}
+
+Set $\delta_{\mathrm{acc}} := \min(0.001, \eta/4)$ and $\ell' := \ell / \ln(1/\delta_{\mathrm{acc}}) = \ell / \ln(\max(1000, 4/\eta))$. On independent uniform $X, Y \leftarrow \{-1,1\}^n$, sample independent noise $\xi \leftarrow \Lap(4/\eps)^{\otimes n}$ and $e \leftarrow \Lap(\ell')$, and define $\cC_{\mathrm{priv,asym}}(\ell)$ by
+\[
+  U := (U_1, z) \quad\text{with } U_1 := Y + \xi,\; z := \ip{X}{Y} + e,
+  \qquad\text{and}\qquad
+  V := z.
+\]
+
+\proofstep{Privacy and accuracy.}
+By~\eqref{eq:barrier-ell}, $\ell' \ge 4/\eps$. For any fixed $X$, $U_1$ has $\ell_1$-sensitivity $2$ in $Y$ at scale $4/\eps$ (pure $(\eps/2,0)$-$\DP$) and $z$ has sensitivity $2$ in $Y$ at scale $\ell' \ge 4/\eps$ (pure $(\eps/2,0)$-$\DP$), so $U = (U_1, z)$ is pure $(\eps,0)$-$\DP$ in $Y$ by composition. For any fixed $Y$, $V = z$ is pure $(\eps/2,0)$-$\DP$ in $X$.
+
+For accuracy, the Laplace tail gives
+\[
+  \Pr\bigl[|z - \ip{X}{Y}| > \ell\bigr]
+  = \Pr[|e| > \ell]
+  = e^{-\ell/\ell'}
+  = \delta_{\mathrm{acc}}
+  = \min(0.001, \eta/4) \le 0.001.
+\]
+
+Now fix any single-call perturbed-reveal protocol $\Gamma$ (Definition~\ref{def:perturbed-reveal}). Let $m := |-R| \in \{0,\dots,n\}$. When $b = 1$, denote the flipped-coordinate set and Hamming distance by $S := \{i \in -R : \widetilde{Y}_i \neq Y_i\}$ and $d_H := |S| \in \{0,\dots,m\}$. Define the threshold parameters
+\[
+  K := \frac{8}{\sqrt{\eta}},
+  \qquad
+  \tau(m) := \frac{K\sqrt{m}}{\eps},
+  \qquad
+  \beta := \Pr\bigl[d_H > \tau(m) \;\big|\; b = 1\bigr].
+\]
+(Because of strict inequality, $m = 0$ gives $d_H = 0 = \tau(0)$, which lies in the complement $d_H \le \tau(m)$.)
+
+\proofstep{Step 1. Alice's erasure detector $\widehat{\alg{A}}$.}
+Given view $V_A = (X, U_1, z, R, \widehat{Y}_{-R})$, the detector $\widehat{\alg{A}}$ computes $T_A := \ip{U_{1,-R}}{\widehat{Y}_{-R}}$ and outputs $1$ if and only if $T_A < m - \tau(m)$.
+
+Condition on $\mathcal{G} := (b, Y, z, R, X_R, \text{Bob's coins})$. Since $\widehat{Y}_{-R}$ is a deterministic function of $\mathcal{G}$, conditioning on $\mathcal{G}$ fixes $b$, $R$, $m$, $Y$, $\widehat{Y}_{-R}$, and (when $b = 1$) $d_H$. Meanwhile, because $R$ is independent of $(X, Y, \xi, e)$ and $z$ does not depend on $\xi$, the noise vector $\xi$ is \emph{completely independent of $\mathcal{G}$}.
+
+Set $N_A := \sum_{i \in -R} \xi_i \widehat{Y}_i$. Conditioned on $\mathcal{G}$, $N_A$ is symmetric around $0$ with variance $32 m / \eps^2$. For any symmetric mean-$0$ random variable $N_A$ (even with atoms) and any $a > 0$, Chebyshev's inequality gives
+\[
+  \Pr[N_A > a \mid \mathcal{G}]
+  = \Pr[N_A < -a \mid \mathcal{G}]
+  = \frac{1}{2}\Pr[|N_A| > a \mid \mathcal{G}]
+  \le \frac{\Var(N_A \mid \mathcal{G})}{2 a^2}.
+\]
+We apply this bound in the two regimes:
+\begin{itemize}
+  \item \emph{Case $b = 0$:} If $m = 0$, then $T_A = 0 = m - \tau(m)$, so $\Pr[\widehat{\alg{A}}(V_A) = 1 \mid \mathcal{G}] = 0$. If $m \ge 1$, then $T_A = m + N_A$, so
+  \[
+    \Pr\bigl[\widehat{\alg{A}}(V_A) = 1 \;\big|\; \mathcal{G}\bigr]
+    = \Pr\bigl[N_A < -\tau(m) \;\big|\; \mathcal{G}\bigr]
+    \le \frac{16 m}{\eps^2 \tau(m)^2}
+    = \frac{16}{K^2} = \frac{\eta}{4}.
+  \]
+  \item \emph{Case $b = 1$ with $d_H > \tau(m)$:} Necessarily $m \ge 1$ and $\tau(m) > 0$. Here $T_A = (m - 2 d_H) + N_A$, so a miss ($T_A \ge m - \tau(m)$) requires $N_A \ge 2 d_H - \tau(m) > \tau(m)$ (strict inequality even with atoms). Hence
+  \[
+    \Pr\bigl[\widehat{\alg{A}}(V_A) = 1 \;\big|\; \mathcal{G}\bigr]
+    \ge 1 - \Pr\bigl[N_A > \tau(m) \;\big|\; \mathcal{G}\bigr]
+    \ge 1 - \frac{16}{K^2} = 1 - \frac{\eta}{4}.
+  \]
+\end{itemize}
+
+Averaging over $\mathcal{G}$ conditioned on $b = 0$ and on $b = 1$ respectively gives
+\begin{equation}
+  \label{eq:barrier-alice}
+  p
+  \ge \Pr[\widehat{\alg{A}}(V_A) = 1 \mid b = 1] - \Pr[\widehat{\alg{A}}(V_A) = 1 \mid b = 0]
+  \ge \beta\!\left(1 - \frac{\eta}{4}\right) - \frac{\eta}{4}
+  \ge \beta - \frac{\eta}{2}.
+\end{equation}
+
+\proofstep{Step 2. Bob's adaptive linear predictor $\widehat{\alg{B}}$.}
+When $b = 1$, Bob holds $V_B = (Y, z, R, X_R, \widetilde{Y}_{-R})$, which determines $m$ and $d_H$, and outputs
+\[
+  \widehat{\alg{B}}(V_B) :=
+  \begin{cases}
+    0 & \text{if } m = 0,\\
+    \displaystyle \left(1 - \frac{2 d_H}{m}\right)\bigl(z - \ip{X_R}{Y_R}\bigr) & \text{if } m \ge 1.
+  \end{cases}
+\]
+For $m = 0$, we have $O_A = \widehat{\alg{B}}(V_B) = 0$. For $m \ge 1$, set $W := \ip{X_{-R}}{Y_{-R}}$, so that $z - \ip{X_R}{Y_R} = W + e$ and $O_A = W - 2\sum_{i \in S} X_i Y_i$. Subtracting gives the exact error decomposition
+\[
+  O_A - \widehat{\alg{B}}(V_B)
+  = -2\!\left(\sum_{i \in S} X_i Y_i - \frac{d_H}{m} W\right) - \left(1 - \frac{2 d_H}{m}\right) e.
+\]
+
+To analyze the first term, fix $R$ first. Because $R$ is independent of $(X, Y, e, \text{Bob's coins})$, conditioned on $R$ the vector $X_{-R}$ (of fixed length $m$) is uniform on $\{-1,1\}^m$ and independent of $(Y, X_R, e, \text{Bob's coins})$. Now condition on
+\[
+  \mathcal{F} := \bigl(Y,\, R,\, X_R,\, W,\, e,\, \text{Bob's coins}\bigr).
+\]
+Since $z = \ip{X_R}{Y_R} + W + e$ is determined by $\mathcal{F}$, conditioning on $\mathcal{F}$ fixes $V_B$, $\widetilde{Y}_{-R}$, $S$, and $d_H$. Meanwhile, conditioned on $\mathcal{F}$, the product vector $P := (X_i Y_i)_{i \in -R}$ is uniform over $\{v \in \{-1,1\}^m : \sum_{i \in -R} v_i = W\}$.
+
+Consequently, $\sum_{i \in S} P_i = 2H - d_H$ where $H \sim \Hyp(m, \frac{m+W}{2}, d_H)$, which has conditional mean $\frac{d_H}{m} W$ and conditional variance bounded by $d_H$:
+\begin{itemize}
+  \item When $m = 1$ or $d_H = 0$, $\sum_{i \in S} P_i = \frac{d_H}{m} W$ deterministically, so the variance is $0 \le d_H$.
+  \item When $m \ge 2$ and $d_H \ge 1$, each sign has variance $v=1-W^2/m^2$ and every distinct pair has covariance $-v/(m-1)$ by exchangeability and the fixed total. Summing these terms, the variance is $d_H(1 - \frac{W^2}{m^2})\frac{m - d_H}{m - 1} \le d_H$.
+\end{itemize}
+
+Define the three good events
+\begin{align*}
+  E_1 &:= \bigl\{d_H \le \tau(m)\bigr\}, \qquad\qquad
+  E_3 := \bigl\{|e| \le \ell\bigr\}, \\
+  E_2 &:= \{m = 0\} \;\cup\; \left\{m \ge 1 \;\land\; \left|2\!\left(\sum_{i \in S} P_i - \frac{d_H}{m} W\right)\right| \le 999\ell\right\}.
+\end{align*}
+On any $\mathcal{F}$ satisfying $E_1$, we have $d_H \le \tau(n) = \frac{8\sqrt{n}}{\eps\sqrt{\eta}}$, while~\eqref{eq:barrier-ell} implies
+\[
+  (999\ell)^2 \ge \frac{128\sqrt{n}}{\eps\,\eta^{3/2}} \ge \frac{16 d_H}{\eta}.
+\]
+Conditional Chebyshev therefore gives (trivially $0$ when $m = 0$)
+\[
+  \Pr[\neg E_2 \mid \mathcal{F}]
+  \le \frac{4\,\Var(\sum_{i \in S} P_i \mid \mathcal{F})}{(999\ell)^2}
+  \le \frac{4 d_H}{(999\ell)^2}
+  \le \frac{\eta}{4},
+\]
+whence $\Pr[E_1 \cap \neg E_2 \mid b = 1] = \E[\ind{E_1}\Pr[\neg E_2 \mid \mathcal{F}] \mid b = 1] \le \frac{\eta}{4}$.
+
+Since $|1 - 2d_H/m| \le 1$ for every $m \ge 1$, the intersection $E_1 \cap E_2 \cap E_3$ implies $|O_A - \widehat{\alg{B}}(V_B)| \le 1000\ell$ (including the case $m = 0$). Using the unconditional noise tail $\Pr[\neg E_3 \mid b = 1] = \Pr[|e| > \ell] \le \eta/4$, we obtain
+\begin{equation}
+  \label{eq:barrier-bob}
+  \begin{aligned}
+    q
+    &\ge \Pr[E_1 \cap E_2 \cap E_3 \mid b = 1] \\
+    &\ge \Pr[E_1 \mid b = 1] - \Pr[E_1 \cap \neg E_2 \mid b = 1] - \Pr[\neg E_3 \mid b = 1]
+    \ge (1 - \beta) - \frac{\eta}{2}.
+  \end{aligned}
+\end{equation}
+Summing~\eqref{eq:barrier-alice} and~\eqref{eq:barrier-bob} cancels $\beta$ identically and yields $p + q \ge 1 - \eta$. \hfill$\square$
+
+\subsection{Integer-Scale Discrete-Laplace Ideal}
+
+Continuous $\Lap(b)$ draws have real-valued outputs, and for non-integer $\ell$ lying just below an integer, the naive discrete tail $\Pr[|\DLap(e^{-1/\ell'})| > \ell]$ can exceed $e^{-\ell/\ell'}$. We give an ideal integer channel as well. This barrier concerns channel outputs, with no assumption that a plain two-party protocol can generate the channel privately.
+
+\proofstep{Exact bitstring ideal functionality (pure $(\eps,0)$-$\DP$).}
+Require $\lfloor \ell \rfloor \ge \frac{4\ln(\max(1000, 4/\eta))}{\eps}$ (costing at most $1$ unit in $\ell$) alongside $\ell \ge C_\eta n^{1/4}/\sqrt{\eps}$, and set
+\[
+  \ell_{\mathrm{int}}' := \frac{\lfloor \ell \rfloor}{\ln(\max(1000, 4/\eta))} \ge \frac{4}{\eps},
+  \qquad
+  r := e^{-1/\ell_{\mathrm{int}}'}.
+\]
+Sample integer noise $\xi \leftarrow \DLap(e^{-\eps/4})^{\otimes n}$ and $e \leftarrow \DLap(r)$. Because $Y$ and $\ip{X}{Y}$ are integer-valued with $\ell_1$-sensitivity $2$, this untruncated integer channel is pure $(\eps,0)$-$\DP$, outputs exact bitstrings, and satisfies
+\[
+  \Pr[|e| > \ell]
+  = \Pr\bigl[|e| \ge \lfloor \ell \rfloor + 1\bigr]
+  = \frac{2 r^{\lfloor \ell \rfloor + 1}}{1 + r}
+  = \frac{2r}{1+r}\, r^{\lfloor \ell \rfloor}
+  < r^{\lfloor \ell \rfloor}
+  = \delta_{\mathrm{acc}} = \min(0.001, \eta/4).
+\]
+
+Moreover, every $Z \sim \DLap(e^{-1/b})$ is symmetric around $0$ with strictly smaller variance than $\Lap(b)$:
+\[
+  \Var(Z)
+  = \frac{2 e^{-1/b}}{(1 - e^{-1/b})^2}
+  = \frac{1}{2\sinh^2(1/(2b))}
+  < 2 b^2
+  = \Var(\Lap(b)),
+\]
+since $\sinh(x) > x$ for all $x > 0$. Because Step~1 of Theorem~\ref{thm:barrier} handles atoms cleanly, Theorem~\ref{thm:barrier} holds verbatim for all adaptive algorithms given these ideal integer views.
+
+\subsection{Direct \texorpdfstring{$\OT$}{OT} Extraction from \texorpdfstring{$\cC_{\mathrm{priv,asym}}(\ell)$}{C\_\{priv,asym\}(l)}}
+
+Because discarding part of a semi-honest view is not automatically sound, we explicitly verify that $\cC_{\mathrm{priv,asym}}(\ell)$ itself implies $\OT$ directly. This confirms that Theorem~\ref{thm:barrier} is a barrier for the perturbed-reveal $\AWEC$ strategy rather than for closing $[n^{1/4}, o_\eps(\sqrt{n}))$.
+
+\begin{proposition}[Direct Noisy-Channel $\OT$ from $\cC_{\mathrm{priv,asym}}(\ell)$]
+\label{prop:direct-ot}
+For every fixed $\eps > 0$ and $n \ge 2$, $\cC_{\mathrm{priv,asym}}(\ell)$ (either continuous Laplace or ideal integer discrete Laplace) compiles in the ideal channel model into a Binary Symmetric Channel $\BSC(\frac{1}{1+e^\eps})$ with round acceptance probability at least $\frac{1 + e^{-\eps}}{8} > \frac{1}{8}$ (exact for continuous Laplace; $\frac{1+e^{-\eps}}{2(1+e^{-\eps/4})^2}$ for ideal discrete Laplace), and yields semi-honest $\OT$.
+\end{proposition}
+
+\begin{proof}
+\proofstep{Step 1. Protocol and independence of the common estimate $z$.}
+Run $\cC_{\mathrm{priv,asym}}(\ell)$ once to obtain $((X, U_1, z), (Y, z))$, after which Alice publishes $X$ to Bob. Bob checks whether $X_1 Y_1 = -X_2 Y_2$ (which holds with probability $1/2$); if not, the parties abort and restart.
+
+Otherwise, Bob accepts, publishes $(Y_3,\dots,Y_n)$ to Alice, and sets his input bit to $B := X_1 Y_1 \in \{-1,1\}$. Conditioned on Bob accepting, $B$ is a fair bit and $X_1 Y_1 + X_2 Y_2 = 0$, so
+\[
+  \ip{X}{Y} = \sum_{j=3}^n X_j Y_j.
+\]
+Hence the common estimate $z = \ip{X}{Y} + e$ is \emph{completely independent} of $B$.
+
+\proofstep{Step 2. Alice's acceptance rule and continuous Laplace analysis.}
+Alice forms the two sign-corrected private observations
+\[
+  Z_1 := X_1 U_{1,1} = B + X_1 \xi_1,
+  \qquad
+  Z_2 := -X_2 U_{1,2} = B - X_2 \xi_2.
+\]
+By symmetry and independence of $\xi_1, \xi_2 \sim \Lap(4/\eps)$, conditioned on $B$, the pair $(Z_1, Z_2)$ consists of i.i.d.\ copies of $B + \Lap(4/\eps)$ independent of $(X, Y_3,\dots,Y_n, z)$.
+
+Alice accepts the round if and only if $|Z_1| \ge 1$, $|Z_2| \ge 1$, and $\sgn(Z_1) = \sgn(Z_2)$. She sends this single acceptance bit to Bob and outputs $\widehat{B} := \sgn(Z_1)$. With scale $b = 4/\eps$, the single-coordinate tail probabilities are
+\begin{align*}
+  p_+ &:= \Pr\bigl[\sgn(Z_1) = B,\, |Z_1| \ge 1 \mid B\bigr] = \frac{1}{2}, \\
+  p_- &:= \Pr\bigl[\sgn(Z_1) = -B,\, |Z_1| \ge 1 \mid B\bigr] = \frac{1}{2}e^{-2/b} = \frac{1}{2}e^{-\eps/2}.
+\end{align*}
+
+Thus Alice accepts with probability $p_+^2 + p_-^2 = \frac{1 + e^{-\eps}}{4}$ independent of $B$ (yielding overall round acceptance $\frac{1 + e^{-\eps}}{8} > \frac{1}{8}$), so acceptance does not bias $B$. Moreover, on each tail $\{Z \ge 1\}$ and $\{Z \le -1\}$, the Laplace likelihood ratio
+\[
+  \frac{f_{Z \mid B=+1}(w)}{f_{Z \mid B=-1}(w)} = e^{\pm 2/b} = e^{\pm \eps/2}
+\]
+is constant in $w$. Consequently, the excess magnitudes $(|Z_1|-1, |Z_2|-1)$ are independent of $(B, \widehat{B})$ and leak no further information to Alice.
+
+\proofstep{Step 3. Ideal discrete Laplace analysis and conclusion.}
+The exact same memoryless-tail calculation holds for ideal $\DLap(q)$ with $q := e^{-\eps/4}$, where
+\[
+  p_+^{\mathrm{disc}} = \frac{1}{1+q},
+  \qquad
+  p_-^{\mathrm{disc}} = \frac{q^2}{1+q} = e^{-\eps/2} p_+^{\mathrm{disc}}.
+\]
+The tail likelihood ratio is identically $q^{\mp 2} = e^{\pm \eps/2}$, and the overall round acceptance probability is $\frac{1 + e^{-\eps}}{2(1+q)^2} > \frac{1 + e^{-\eps}}{8}$.
+
+In both cases, each accepted round realizes an exact $\BSC$ with crossover probability
+\[
+  \frac{p_-^2}{p_+^2 + p_-^2} = \frac{1}{1 + e^\eps} \in \left(0, \frac{1}{2}\right),
+\]
+with the sender Bob and the receiver Alice. In particular Bob's remaining data conditional on $B$ give no further information on the crossover, since the two corrected noises have the same law at every fixed $X,Y$ and are independent of the estimate noise. Alice's remaining coordinates are independent of $B$ given the public data and her accepted sign, by the zero-sum condition and the tail calculation. Prior rejected rounds are independent of the accepted record.
+
+\proofstep{Step 4. Obtaining the weak transfer directly.}
+Write $w$ for the crossover probability and identify signs with bits. In a block of even length $s$ the sender with independent bits $D_1,\ldots,D_s$ publishes $D_j\oplus D_1$ for every $j$. After applying these masks the receiver has $s$ independent noisy copies of $D_1$ conditional on $D_1$. Call unanimity delivery, a tie erasure, and all other cases unusable. Conditional on delivery, the common bit has error
+\[
+ \frac{w^s}{w^s+(1-w)^s}\le0.002
+\]
+for a sufficiently large fixed even $s$. Conditional on a tie, each corrected string has equal likelihood under either value of $D_1$. The published differences are independent of $D_1$, and the extra views just analyzed reveal no further information. Both types have strictly positive probability and depend only on independent crossover bits, hidden from the sender.
+
+Take two independent blocks and have the receiver announce only whether there is one of each type. Upon success the orientation is fair and independent of the sender's view, and the erased first bit is fair given the receiver's view and the delivered first bit. This is the pair required in Section~\ref{sec:compile} with zero prediction biases. Apply its chosen-input conversion and amplification with roles interchanged. For fixed $\eps>0$ the success probabilities of the channel and block trials are positive constants. Capping each at $\kappa$ attempts adds at most a polynomial times $(1-c)^\kappa$ for some fixed $c>0$, by independence and a union bound. 
+\end{proof}
+
+\subsection{Scope}
+The lower bound addresses the specific channel interface and output rule in Definition~\ref{def:perturbed-reveal}. It leaves open whether every private inner-product protocol with error $o(\sqrt n)$ at fixed privacy implies efficient transfer. The dependence on a growing privacy parameter in Theorem~\ref{thm:ot} also differs from that in the barrier.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{DMNS06}
+C.~Dwork, F.~McSherry, K.~Nissim, and A.~Smith.
+\newblock Calibrating noise to sensitivity in private data analysis.
+\newblock In \emph{TCC 2006}, LNCS 3876, pp.~265--284. Springer, 2006.
+
+\bibitem{HMST22}
+I.~Haitner, N.~Mazor, J.~Silbak, and E.~Tsfadia.
+\newblock On the complexity of two-party differential privacy.
+\newblock In \emph{STOC 2022}, pp.~1392--1405. ACM, 2022.
+\newblock Full version: \href{https://arxiv.org/abs/2108.07664}{arXiv:2108.07664} (v3).
+
+\bibitem{HMSTY25}
+I.~Haitner, N.~Mazor, J.~Silbak, E.~Tsfadia, and C.~Yan.
+\newblock Computationally differentially private inner product protocols imply oblivious transfer.
+\newblock In \emph{CRYPTO 2025}, Part~IV, LNCS, pp.~174--206. Springer, 2025.
+\newblock Full version: \href{https://arxiv.org/abs/2502.15629}{arXiv:2502.15629} (v2).
+
+\bibitem{MPRV09}
+I.~Mironov, O.~Pandey, O.~Reingold, and S.~Vadhan.
+\newblock Computational differential privacy.
+\newblock In \emph{CRYPTO 2009}, LNCS 5677, pp.~126--142. Springer, 2009.
+
+\bibitem{Wul09}
+J.~Wullschleger.
+\newblock Oblivious transfer from weak noisy channels.
+\newblock In \emph{TCC 2009}. \href{https://eprint.iacr.org/2008/420}{IACR ePrint 2008/420}.
+
+\end{thebibliography}}
+
+\end{document}
+

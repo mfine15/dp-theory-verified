@@ -1,0 +1,574 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!40!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Ball}{\mathbb B}
+\newcommand{\law}{\mathcal L}
+\newcommand{\risk}{\mathcal R}
+\setlength{\emergencystretch}{1em}
+\title{Storage and Transcript Privacy in\\Certified Machine Unlearning}
+\author{}\date{\vspace{-2.8em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+How much information must a learner retain to handle deletions, and how much
+accuracy does it lose when the entire release history must be private?
+For smooth convex population risk, we show that a learner with excess risk
+$\alpha\le m/(80n)$ needs $\Omega(e^{-\eps}d/\alpha)$ bits to support up to
+$m$ deletions without access to the surviving records when
+$d \gtrsim \log(1/\alpha) + \eps$. The proof uses
+deletions that reveal no secret themselves but determine which of many
+independent vectors an accurate model must recover.
+Separately, for linear losses and a differentially private transcript, we
+show that matching fresh retraining conditionally on past outputs costs a
+factor $\sqrt m$ in the privacy term, up to logarithms, before saturation.
+Matching only the marginal law for each fixed deletion sequence permits
+correlated noise. A padded binary tree achieves that guarantee online.
+\end{abstract}
+
+\section{Two questions about deletion}
+A deletion certificate compares the updated model with the result of training
+again on the survivors~\cite{guo}. Two resources enter this comparison.
+The updater may have discarded the data it needs to simulate retraining.
+And even with all survivors available, an observer may already have seen many
+models trained on nearly the same sample.
+
+\paragraph{Setup.}
+Write $\Ball^d$ for the Euclidean unit ball. On a domain $\Theta$, let
+$F_{\D}(x)=\E_{z\sim\D}f(x;z)$ and
+$\risk_{\D}(x)=F_{\D}(x)-\min_{\Theta} F_{\D}$.
+Training on an indexed sample $S$ produces a state and a model $\A(S)$,
+where $\A$ denotes just the published component. Starting from $n$ records
+with distinct public IDs, let $S_t$ be the survivors and $x_t$ the release
+after $t$ deletions. Retraining uses the same public parameters, including
+the original $n$ and horizon $m$. Write $P\simeq_{a,b} Q$ when
+$P(E)\le e^a Q(E)+b$ and conversely for every event $E$.
+
+\paragraph{Which law must match?}
+For \emph{marginal oblivious} certification, fix the initial sample and
+any valid deletion list before seeing the learner's coins. At each
+$1\le t\le m$ require $\law(x_t)\simeq_{a,b}\law(\A(S_t))$.
+For \emph{conditional} certification impose this comparison on the law of
+$x_t$ given the sample, requests through $t$ and past outputs, against a
+fresh draw on $S_t$, for almost every history. Requests may then depend on
+earlier outputs. Exact certification means $a=b=0$.
+For a fixed list, exact conditional certification makes the post-deletion
+releases independent given the data. Exact marginals leave their dependence
+unrestricted.
+
+\paragraph{Where privacy enters.}
+Sections~\ref{sec:privacy} and~\ref{sec:upper} require differential privacy (DP).
+Transcript laws for $(x_0,\ldots,x_m)$ on samples differing in one value must
+be $\simeq_{\eps,\delta}$ for each policy choosing distinct IDs from previous
+outputs and indices alone. The observer sees no raw records. We evaluate
+population risk on i.i.d.\ data with fixed deletion indices, so a change in
+risk cannot come from selecting which observations survive.
+The lower bounds already hold for oblivious requests. Adaptivity matters
+when specifying which policies the algorithms must accommodate~\cite{gupta}.
+
+\section{Storage without access to survivors}\label{sec:storage}
+Space bounds for realizability testing~\cite{space} motivate our storage
+question. Radi\'c et al.~\cite[Proposition~4.1]{forget} use the chain rule
+to account for parallel hypothetical deletion requests from the same state.
+We apply this accounting to smooth convex losses under a population-risk
+hypothesis. To obtain the $d/\alpha$ scaling, we construct a distribution
+in which different deletions make different vectors relevant to the optimum.
+
+\begin{theorem}[Data-free storage]\label{thm:storage}
+Let $1\le m\le n/4$, $\eps\ge0$, $0\le\delta\le1/4$ and
+$0<\alpha\le m/(80n)$. Put $T=\lfloor 1/(320\alpha)\rfloor$ and let
+$d=2k\ge\max\{128\ln T,40(\eps+2)\}$.
+Consider convex $C^2$ losses on $\Ball^k\times\Ball^k$ with Lipschitz,
+gradient Lipschitz and Hessian Lipschitz constants at most $1,1,14$,
+respectively. Suppose the learner has expected excess population risk
+at most $\alpha$ uniformly over these problems, all distributions and
+every surviving ID set of size $n-m$ through $n$ filled with i.i.d.\ draws.
+Suppose also that it supports marginal oblivious $(\eps,\delta)$-certified
+deletion. If all training information available to the updater fits in
+$B$ bits and the updater receives only the deleted records and their IDs,
+then
+\[
+ B\ \ge\ \frac{e^{-\eps}d}{40}
+       \left\lfloor\frac{1}{320\alpha}\right\rfloor
+ \ \ge\ \frac{e^{-\eps}d}{25600\alpha}.
+\]
+\end{theorem}
+
+The bit count includes any initial model readable by the updater. The
+guarantee on risk concerns \emph{retraining}. The certificate alone
+transfers the decoding probability. For example, take $m=\lceil80\sqrt n\rceil$
+with $m\le n/4$ and target $\alpha=1/\sqrt n$. At fixed $\eps$ the state
+requires $\Omega(d\sqrt n)$ bits in the stated dimensions. In contrast,
+a Euclidean $1/\sqrt n$-net of the domain encodes one model in $O(d\log n)$
+bits with at most $1/\sqrt n$ additional risk by Lipschitzness.
+
+\begin{proof}
+\textbf{Feasible parameters.}
+The class contains the linear loss $-z x_1$ with $z\in\{-1,1\}$.
+For means $\pm b$, $b=1/(2\sqrt n)$, the divergence in nats between the
+two sample laws is $nb\ln((1+b)/(1-b))\le4nb^2=1$.
+By Pinsker's inequality their total variation is at most $1/\sqrt2$.
+Since $|x_1|\le1$, averaging the risks under the two signs gives at least
+$b(1-1/\sqrt2)>1/(8\sqrt n)$. Thus feasibility alone implies
+\[
+ m\ge10\sqrt n,\qquad n\ge1600,\qquad
+ \frac{n}{8m}\le T\le\frac{\sqrt n}{40}.
+\]
+Indeed $1/(320\alpha)\ge n/(4m)\ge1$ and $\lfloor x\rfloor\ge x/2$
+for $x\ge1$.
+
+\paragraph{A smooth loss with a selectable direction.}
+Fix unit vectors $u_1,\ldots,u_T\in\R^k$ with
+$|\ip{u_r}{u_s}|\le1/4$ for distinct indices. Independent uniform sign
+vectors divided by $\sqrt k$ work with positive probability by Hoeffding's
+inequality, since the failure probability is at most
+$T(T-1)e^{-d/64}<1$. Use the convex gate
+\[
+ \phi(s)=
+ \begin{cases}
+ 0&s\le0,\\
+ 16s^3-32s^4&0<s<1/4,\\
+ s-1/8&s\ge1/4.
+ \end{cases}
+\]
+The pieces agree through two derivatives at both joins. In the middle,
+$\phi''(s)=96s(1-4s)$, so $0\le\phi'\le1$, $0\le\phi''\le6$ and
+$\phi''$ is $96$-Lipschitz. For $(x,y)\in\Ball^k\times\Ball^k$ use
+\begin{align*}
+ f((x,y);r,v)&=\tfrac18\phi\big(\ip{u_r}{x}-\tfrac12-\tfrac14\ip{v}{y}\big)
+                   &&\text{(payload)},\\
+ f((x,y);r,\pm)&=\pm\ip{u_r}{x} &&\text{(selector)}.
+\end{align*}
+Here $v$ is a unit vector. The payload's affine argument has slope norm
+$c=\sqrt{17}/4$. The three regularity bounds are $c/8<1$,
+$6c^2/8<1$ and $96c^3/8<14$.
+
+Draw independent uniform $W_r\in\{-1,1\}^k$ and put $v_r=W_r/\sqrt k$.
+Given the secrets, each record independently chooses $r$ uniformly, then
+the payload $(r,v_r)$ with probability $8/10$ or either selector with
+probability $1/10$ each. The factor eight cancels the scale of the gate.
+For a target $r$, delete every positive selector of index $r$ in ID order.
+The list is determined by the indices and types $Y$ of the records, which
+are independent of the secrets.
+
+\paragraph{Decoding from excess risk.}
+Given the secrets and the deleted ID set, survivors are independent draws
+from the law $\D_r$ excluding $(r,+)$. The other selector pairs cancel, so
+\[
+ (10T-1)F_{\D_r}(x,y)=
+ -\ip{u_r}{x}+\sum_{s=1}^T
+ \phi\big(\ip{u_s}{x}-\tfrac12-\tfrac14\ip{v_s}{y}\big).
+\]
+At $(u_r,v_r)$ all other gates vanish and the target argument is $1/4$.
+Everywhere, the tangent bound $\phi(a)\ge a-1/8$ on the target gate
+cancels the linear term in $x$. Equality holds at $(u_r,v_r)$, proving
+optimality and giving
+\begin{equation}\label{eq:gap}
+ (10T-1)\risk_{\D_r}(x,y)\ \ge\ \tfrac14(1-\ip{v_r}{y}).
+\end{equation}
+Thus $\ip{v_r}{y}\le1/2$ costs more than $1/(80T)$ in excess risk.
+
+\paragraph{A valid request.}
+The deletion count $N_r$ is binomial with mean
+$\mu=n/(10T)\in[4\sqrt n,4m/5]$. An empty list need not produce a new
+model, so count both extremes as failures. The exponential moment bound
+at $\ln(5/4)$ gives
+\[
+ \Pr(N_r=0)+\Pr(N_r>m)
+ \le e^{-\mu}+\exp\{-m(\ln(5/4)-1/5)\}<0.01,
+\]
+using $n\ge1600$ and $m\ge400$. Conditional on the secrets and any valid
+nonempty deleted ID set, Markov's inequality and~\eqref{eq:gap} give
+fresh retraining success probability at least $1-80T\alpha\ge3/4$.
+Apply the certificate first to each fixed sample and its fixed list,
+then average over samples with these IDs. This order allows the list to
+depend on record types without observing any training randomness.
+Let $\widehat y_r$ be the updater's second component, set to zero on
+invalid or empty lists. Then
+\[
+ p_r=\Pr(\ip{v_r}{\widehat y_r}>1/2)
+ \ge0.99e^{-\eps}(3/4-\delta)\ge0.49e^{-\eps}.
+\]
+
+\paragraph{Information in the state.}
+Use bits for entropy. For any fixed $y\in\Ball^k$, Hoeffding's inequality
+bounds the fraction of sign vectors satisfying $\ip{W/\sqrt k}{y}>1/2$
+by $e^{-d/16}$. Splitting conditional entropy on success and failure,
+with $h_2$ binary entropy, yields
+\begin{align*}
+ I(W_r;\widehat y_r)
+ &\ge p_r d/(16\ln2)-h_2(p_r)\\
+ &\ge \frac{p_r}{\ln2}\big(d/16-\ln(e/p_r)\big)
+ \ge \frac{e^{-\eps}d}{40}.
+\end{align*}
+Indeed $\ln(e/p_r)\le\eps+2\le d/40$ and
+$0.49(1/16-1/40)/\ln2>1/40$.
+Following the chain-rule argument of Radi\'c et al.~\cite[Proposition~4.1]{forget},
+we generate the hypothetical answers in parallel from the same initial state
+$M$ and $Y$ with independent update coins. No simultaneous release
+guarantee is needed. Independence of the secrets conditional on $Y$ and
+data processing give
+\[
+ B\ge I(M;W_{1:T}\mid Y)
+ \ge\sum_r I(M,Y;W_r)
+ \ge\sum_r I(\widehat y_r;W_r).
+\]
+This proves the claim.
+\end{proof}
+
+\section{The cost of matching fresh retraining}\label{sec:privacy}
+We now allow full storage. To isolate the effect of conditioning, consider
+the same family of losses for both certificates. We take
+\[
+ f_\gamma(x;z)=\tfrac{\gamma}{2}\norm{x}^2-\ip{x}{z},
+ \qquad x,z\in\Ball^d,\qquad 0\le\gamma\le1.
+\]
+Write $g_\gamma(s)=\min\{1,s,s^2/\gamma\}$, omitting the last term when
+$\gamma=0$. For fixed deletions of IDs $1,\ldots,m$ put
+\[
+ R_\gamma=\sup_{\D}\frac1m\sum_{t=1}^m
+ \E_{S_0\sim\D^n,\,\A}\risk_{\D}(\A(S_t)).
+\]
+This measures average retraining risk. It also measures average released
+risk under exact marginal or conditional certification.
+
+\begin{theorem}[Conditional lower bound]\label{thm:conditional}
+Let $1\le m\le n/2$, $d\ge1$ and $0<\eps\le1$. Suppose the transcript is
+$(\eps,\delta)$-DP and conditional certification is exact. If
+$\delta\le\min\{\eps^2/16,1/(4d)\}$, then
+\[
+ R_\gamma=\Omega\left(g_\gamma(1/\sqrt n)+
+             g_\gamma\left(\frac{\sqrt{md}}{\eps n}\right)\right).
+\]
+In fact it suffices that the product of the $m$ fresh retraining laws
+on the fixed deletion path be $(\eps,\delta)$-DP.
+\end{theorem}
+
+For linear losses the privacy contribution is $\sqrt{md}/(\eps n)$
+until it reaches a constant. For quadratic losses in the interior regime
+it is $md/(\gamma\eps^2 n^2)$. The proof bounds a single correlation
+directly, without requiring the same accuracy at every round.
+
+\begin{proof}
+Fix the initial sample. Exact conditional certification factors the
+joint law after discarding $x_0$ into the product of the retraining laws.
+Post-processing therefore gives the required product privacy.
+
+\paragraph{One privacy budget across rounds.}
+For two neighboring samples let $P_t,Q_t$ be the respective retraining
+laws. Write $H^2(P,Q)=1-\int\sqrt{dP\,dQ}$. If $P\simeq_{\eps,\delta}Q$,
+their affinity is at least $(1-\delta)/\cosh(\eps/2)$, as in the
+extremal pair for DP composition~\cite{kov}. Indeed, for densities $p,q$
+with a common dominating measure, set
+$p'=\min(p,e^\eps q)$ and $q'=\min(q,e^\eps p)$. Both integrate to at
+least $1-\delta$, and $p'+q'\le2\cosh(\eps/2)\sqrt{p'q'}$ pointwise.
+Apply this to the product laws. Affinities multiply, so
+\begin{equation}\label{eq:budget}
+ \sum_t H^2(P_t,Q_t)
+ \le\ln\cosh(\eps/2)-\ln(1-\delta)
+ \le\eps^2/8+2\delta\le\eps^2/4.
+\end{equation}
+
+\paragraph{A fingerprinting identity.}
+Draw $p$ uniformly on $[-1,1]^d$. Given $p$, independently generate
+each record as $z_i=B_i X_i/\sqrt d$, where $B_i$ is Bernoulli with
+mean $\eta\in(0,1]$ and $X_i$ has independent signs of means $p_j$,
+independent of $B_i$. The population mean is $\eta p/\sqrt d$.
+For any functions $a_t$ of the retrained outputs with values in $\Ball^d$,
+write $A_t=a_t(\A(S_t))$. Then
+\begin{equation}\label{eq:identity}
+ 2\sum_t\E\ip{p}{A_t}
+   =\sum_i\sum_t\E B_i\ip{A_t}{X_i-p}.
+\end{equation}
+To see this, condition on the indicators and on $p$ except for $p_j$.
+Differentiating $q(s)=\E[A_{t,j}\mid p_j=s]$ under this conditioning
+gives $(1-s^2)q'(s)=\E[A_{t,j}\sum_{i>t}B_i(X_{ij}-s)\mid p_j=s]$
+by the sign likelihood. Integrating over the uniform coordinate gives
+$2\E[p_j A_{t,j}]$ by parts, since $q$ is a bounded polynomial.
+Deleted rows have zero expected contribution.
+
+\paragraph{Bounding the correlation.}
+Replace row $i$ by a fresh unconditional draw from the same population
+given $p$, including a fresh indicator. Use $P_t,Q_t$ for the original
+and replaced laws conditional on all data and latent variables. Set
+$Y_t(x)=B_i\ip{a_t(x)}{X_i-p}$. Under replacement the output is independent
+of $(B_i,X_i)$ given $p$, hence
+\[
+ \E\E_{Q_t}Y_t=0,\qquad
+ \E\E_{Q_t}Y_t^2\le\eta
+\]
+by the diagonal covariance of $X_i$ and the unit norm bound.
+Since $Y_t^2\le4dB_i$, marginal DP gives
+$\E\E_{P_t}Y_t^2\le(e^\eps+4d\delta)\eta$.
+Factoring the difference of densities into a difference and sum of
+square roots and applying Cauchy--Schwarz gives
+\[
+ |\E_{P_t}Y_t-\E_{Q_t}Y_t|
+ \le 2 B_i H(P_t,Q_t)
+       \sqrt{\E_{P_t}Y_t^2+\E_{Q_t}Y_t^2}.
+\]
+Average over the random data and a uniform round. By Cauchy--Schwarz
+again and~\eqref{eq:budget}, the contribution per row satisfies
+\[
+ \frac1m\sum_t\E B_i\ip{A_t}{X_i-p}
+ \le2\sqrt{\frac{\eta\eps^2}{4m}}\sqrt{5\eta}
+ =\frac{\sqrt5\,\eta\eps}{\sqrt m}.
+\]
+The first factor uses the pointwise budget multiplied by $B_i$.
+Combining with~\eqref{eq:identity} and taking
+$\eta=\min\{1,\sqrt{md}/(16\eps n)\}$ gives
+\begin{equation}\label{eq:correlation}
+ \frac1m\sum_t\E\frac{\ip{p}{A_t}}{\sqrt d}
+ \le\frac{\sqrt5\,n\eta\eps}{2\sqrt{md}}\le\frac1{12}.
+\end{equation}
+
+\paragraph{From correlation to risk.}
+Take $r=\min\{1,\eta/\gamma\}$, with $r=1$ for $\gamma=0$.
+Project each model onto $r\Ball^d$ and divide by $r$ to obtain $A_t$.
+Projection cannot increase risk because for $r<1$ the quadratic minimizer
+$\eta p/(\gamma\sqrt d)$ belongs to this smaller ball. By~\eqref{eq:correlation}
+the projected models have average expected objective at least $-\eta r/12$.
+The comparator $rp/\sqrt d$ has expected objective
+$(\gamma r^2/2-\eta r)/3\le-\eta r/6$. The gap is at least
+$\eta r/12=g_\gamma(\eta)/12$.
+
+For the sampling term, use the two signs of mean $\pm b$ from the proof
+of Theorem~\ref{thm:storage}, supported on the first coordinate.
+Testing the sign by each model's first coordinate errs with average
+probability at least $(1-1/\sqrt2)/2$, even given all $n$ samples.
+A wrong sign costs at least $g_\gamma(b)/2$ by comparison with
+the optimum on that axis. Average over rounds and take the larger of
+the two lower bounds.
+\end{proof}
+
+\paragraph{Approximate conditional certification.}
+For per-round parameters $(a,b)$, adaptive composition~\cite{boost}
+compares the real post-deletion sequence to the product law with
+\[
+ c=a\sqrt{2m\ln(1/s)}+ma(e^a-1),\qquad q=mb+s,\quad 0<s<1.
+\]
+Here one may condition on the initial output, simulate each kernel on
+the same history in the two experiments and then average over that
+initial output. Null histories can use the fresh kernel.
+Chaining product to real, across neighbors, and back to product gives
+\[
+ \eps_*=\eps+2c,\qquad
+ \delta_*=e^c\delta+(1+e^{c+\eps})q.
+\]
+Theorem~\ref{thm:conditional} applies to retraining risk with these
+parameters whenever they meet its hypotheses. The released risk need
+not equal retraining risk in this approximate case.
+
+\section{Fresh and correlated Gaussian releases}\label{sec:upper}
+Both upper bounds use the same estimator. Given a noisy survivor mean
+$v$, publish a minimizer of $\gamma\norm{x}^2/2-\ip{x}{v}$ on $\Ball^d$
+with a fixed tie rule. The distinction is how randomness is shared.
+
+\begin{proposition}[Two private transcripts]\label{prop:tree}
+Let $1\le m\le n/2$, $0<\eps\le1$ and $0<\delta<1/2$. Both mechanisms
+below satisfy joint $(\eps,\delta)$-DP against index-only adaptive policies.
+For each fixed deletion order and every $0\le t\le m$, expected released
+risk is at most
+\[
+ O\left(g_\gamma\left(\frac1{\sqrt n}+
+       \frac{L\sqrt{d\ln(2/\delta)}}{\eps n}\right)\right),
+ \quad L=
+ \begin{cases}
+ \sqrt{m+1}&\text{fresh, exact conditional},\\
+ 2+\lfloor\log_2 m\rfloor&\text{tree, exact marginal oblivious}.
+ \end{cases}
+\]
+Neither algorithm needs advance knowledge of the deletion order.
+\end{proposition}
+
+\begin{proof}
+Consider a sequence of vector sums with independent $N(0,\sigma^2 I_d)$
+noise. Suppose on every common output history two neighboring inputs give
+conditional means differing by at most $2$ per sum, with at most $J$
+affected sums on any path. Use
+$\sigma=4\sqrt{J\ln(2/\delta)}/\eps$.
+For clarity, let $v_j$ be the squared mean difference divided by $\sigma^2$
+at step $j$. Under the first input the conditional log likelihood ratio
+increment is Gaussian with mean $v_j/2$ and variance $v_j$. The centered
+increments have conditional moment generating functions
+$\exp(\lambda^2 v_j/2)$. Iterating after subtracting these log moments,
+and using $\sum_j v_j\le V=4J/\sigma^2$, bounds the total privacy loss
+by $V/2+\sqrt{2V\ln(1/\delta)}\le\eps$ except with probability $\delta$.
+The same reasoning applies in reverse. One may fix the policy and padding
+coins first. On a common noisy history the policy then chooses the same
+IDs. The published models are post-processing of these noisy sums.
+
+\paragraph{Fresh releases.}
+Release the estimator on an independently perturbed survivor sum divided
+by $n-t$ at every round, including training, with $J=m+1$. Fresh coins
+give exact conditional certification. The standard deviation on each
+sum coordinate is $4\sqrt{(m+1)\ln(2/\delta)}/\eps$.
+
+\paragraph{Padded binary tree.}
+Use the continual-observation construction~\cite{continual,chan} on the
+stream of deleted records. Perturb the initial sum once. Whenever an
+aligned dyadic interval of deletion times finishes, form its noisy sum
+once and cache it. Each record affects the initial sum and at most one
+interval per level, so take $J=2+\lfloor\log_2 m\rfloor$. Subtract the
+cached sums for the disjoint dyadic cover of $[1,t]$ from the noisy
+initial sum. If the cover uses $k_t$ nodes, add $J-1-k_t$ independent
+fresh noise vectors, including at $t=0$ when $k_0=0$.
+
+For a fixed list and sample the result is exactly
+\[
+ \sum_{(i,z_i)\in S_t}z_i+\xi_t,\qquad
+ \xi_t\sim N(0,J\sigma^2 I_d),
+\]
+where the sum ranges over surviving IDs. This is the retraining law
+using the same public horizon and padding at initialization. Reuse of
+the initial noise correlates the sums across rounds. Conditioning on past
+outputs can therefore change the next law. Padding equalizes the variance
+for every prefix, regardless of its dyadic cover size.
+
+\paragraph{Utility.}
+For a fixed order, $n-t\ge n/2$ independent records remain.
+Writing $\mu=\E z$, the mean squared error $\E\norm{v-\mu}^2$ is at most
+$2/n+64L^2d\ln(2/\delta)/(\eps^2 n^2)$ in either case. By optimality for
+$v$, excess risk is at most $\norm{v-\mu}\norm{x-x^*}$, where $x^*$
+minimizes the population objective. The diameter gives $2\norm{v-\mu}$.
+For $\gamma>0$, strong convexity at the estimated optimum also subtracts
+$\gamma\norm{x-x^*}^2/2$, yielding $\norm{v-\mu}^2/(2\gamma)$.
+The loss range is bounded by $5/2$. Taking expectations proves the claim.
+\end{proof}
+
+\paragraph{Size of the separation.}
+For $\gamma=0$, fresh releases match Theorem~\ref{thm:conditional} up to
+$\sqrt{\ln(2/\delta)}$. The tree replaces $\sqrt m$ by $O(\log(m+1))$
+at the same transcript privacy level. Conversely, each marginal is private
+by post-processing. Applying the correlation argument to one round at
+a time with $\eta=\min\{1,\sqrt d/(16\eps n)\}$ gives the same hard prior
+at every round, hence a marginal lower bound of
+$\Omega(\min\{1,\sqrt d/(\eps n)\})$ under the hypotheses of
+Theorem~\ref{thm:conditional} on $\eps,\delta$. Thus both privacy terms
+are sharp up to logarithms.
+
+For instance, take $d=n$,
+$\eps=1$, $\delta=n^{-2}$ and $m=\lfloor\sqrt n\rfloor$ for large $n$.
+Conditional risk is $\Omega(n^{-1/4})$, while marginal risk is
+$O(n^{-1/2}\ln^{3/2}n)$. This comparison concerns the fresh conditional
+benchmark. Kuang and Xia~\cite{kuang} show that, for certifying Newton
+updates with count-based bounds over $M$ releases, independent Gaussian
+noise needs a factor of order $M$ more variance than a random walk.
+Theorem~\ref{thm:conditional} instead gives a lower bound for all mechanisms
+with a private transcript and exact conditional certification.
+
+\section{A full-storage baseline without transcript privacy}
+Deterministic index-sharded averaging (DISA) combines SISA's local
+retraining~\cite{sisa} with the shard averaging used by Neel, Roth and
+Sharifi-Malvajerdi~\cite{neel,zhang}. It illustrates what retaining the
+records buys when no transcript privacy is required.
+
+Partition initial IDs $1,\ldots,n$ by residue modulo $K\le n/2$ and
+use the same rule for fresh external IDs. Store the current records in
+canonical order and one deterministic model per shard. Recompute the
+affected model from scratch and aggregate in a fixed order. With a fixed
+empty-shard rule, this state and output agree with retraining after every
+adaptive edit by induction. A one-pass solver uses $O(n/K)$ record
+evaluations per deletion and $O(nd)$ words overall for $d$-vector records.
+For up to $m\le n/2$ mixed edits, the time bound assumes \emph{each shard
+receives at most $O(n/K)$ insertions}. Adversarial IDs can violate this
+condition. Exactness still holds. A fixed summation tree adds
+$O(d\log(2K))$ arithmetic per edit.
+
+\paragraph{Matching one-pass retraining.}
+For convex losses with globally $\beta$-Lipschitz gradients and gradient norm
+at most $L$ on a closed convex domain of diameter $D$, average the shard models
+equally. Each model averages the pre-update iterates of one pass of
+projected gradient descent in ID order from a fixed point. With
+$\eta=\min\{1/\beta,(D/L)\sqrt{K/[n(1+m/K)]}\}$ the expected risk after
+$m$ adaptive edits is
+\[
+ O\left(LD\sqrt{(K+m)/n}+\beta D^2 K/n\right).
+\]
+Indeed, on an initial i.i.d.\ shard of size $b\ge n/(2K)$, summing the
+squared-distance recursion against a population minimizer bounds expected
+risk by $D^2/(2\eta b)+\eta L^2/2$. For a shard with $q$ edits, align
+the two passes on common IDs. Shared gradient steps are nonexpansive
+by cocoercivity and projection, and each unmatched step adds at most
+$\eta L$ to the distance. The model averages therefore differ by at most
+$q\eta L+2Dq/b$. Matched iterates differ by at most $q\eta L$ and the
+unmatched mass, including renormalization, is at most $2q/b$. This also
+covers empty shards. Average over shards, use convexity and Lipschitzness
+and use $\sum q=m$ to obtain the bound. Taking $K=m$ for $1\le m\le n/2$
+matches the $K=1$ retraining bound for fixed problem constants, with
+$O(n/m)$ gradient calls per edit.
+
+\newpage
+\paragraph{Quadratic example.}
+For the quadratic loss above with $\gamma=1$, use each shard's mean
+and weight it by its current size, assigning zero weight to empty shards.
+This recovers the full empirical mean, so it matches the $O(1/n)$
+retraining risk for fixed deletions. Even for $m$ data-dependent edits
+with all records in $\Ball^d$, the mean moves by at most $2m/(n-m)$
+from its initial value. Since risk is half the squared distance to
+$\E z$, the expected risk is $O(1/n+m^2/n^2)$. Theorem~\ref{thm:storage} concerns a worst-case
+smooth loss class, and the sharded baseline retains all survivors.
+Whether the bit bound is attainable for that class remains open.
+\begingroup
+\begin{thebibliography}{99}
+\bibitem{guo}
+C.~Guo, T.~Goldstein, A.~Hannun, and L.~van~der Maaten.
+\newblock Certified data removal from machine learning models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2020.
+\bibitem{space}
+Y.~Cherapanamjeri, S.~Garg, N.~Rajaraman, A.~Sekhari, and A.~Shetty.
+\newblock The space complexity of learning-unlearning algorithms.
+\newblock In \emph{Conference on Learning Theory (COLT)}, 2025.
+\bibitem{forget}
+L.~Radi\'c, V.~Singhal, and A.~Sanyal.
+\newblock Why forget-only unlearning needs memorization.
+\newblock \emph{Preprint}, \texttt{arXiv:2610.10519}, 2026.
+\bibitem{gupta}
+V.~Gupta, C.~Jung, S.~Neel, A.~Roth, S.~Sharifi-Malvajerdi, and C.~Waites.
+\newblock Adaptive machine unlearning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+\bibitem{kov}
+P.~Kairouz, S.~Oh, and P.~Viswanath.
+\newblock The composition theorem for differential privacy.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2015.
+\bibitem{boost}
+C.~Dwork, G.~N. Rothblum, and S.~Vadhan.
+\newblock Boosting and differential privacy.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)}, 2010.
+\bibitem{continual}
+C.~Dwork, M.~Naor, T.~Pitassi, and G.~N. Rothblum.
+\newblock Differential privacy under continual observation.
+\newblock In \emph{ACM Symposium on Theory of Computing (STOC)}, 2010.
+\bibitem{chan}
+T.-H.~H. Chan, E.~Shi, and D.~Song.
+\newblock Private and continual release of statistics.
+\newblock \emph{ACM Transactions on Information and System Security (TISSEC)}, 14(3):1--24, 2011.
+\bibitem{kuang}
+Q.~Kuang and Y.~Xia.
+\newblock Minimax Gaussian mechanisms for continual machine unlearning.
+\newblock \emph{Preprint}, \texttt{arXiv:2610.11628}, 2026.
+\bibitem{sisa}
+L.~Bourtoule, V.~Chandrasekaran, C.~A. Choquette-Choo, H.~Jia, A.~Travers, B.~Zhang, D.~Lie, and N.~Papernot.
+\newblock Machine unlearning.
+\newblock In \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2021.
+\bibitem{neel}
+S.~Neel, A.~Roth, and S.~Sharifi-Malvajerdi.
+\newblock Descent-to-delete: Gradient-based methods for machine unlearning.
+\newblock In \emph{Algorithmic Learning Theory (ALT)}, 2021.
+\bibitem{zhang}
+Y.~Zhang, J.~C. Duchi, and M.~J. Wainwright.
+\newblock Communication-efficient algorithms for statistical optimization.
+\newblock \emph{Journal of Machine Learning Research (JMLR)}, 14:3321--3363, 2013.
+\end{thebibliography}\endgroup
+\end{document}

@@ -1,0 +1,1125 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,
+  pdftitle={Private Heavy-Tailed Mean Estimation with Unknown Covariance},
+  pdfauthor={}]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+
+% Theorem environments (declared after cleveref)
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}[section]
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\Pr}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\clip}{\mathrm{clip}}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\avg}{\mathop{\mathrm{avg}}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\smin}{s_{\mathrm{min}}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\tv}{\mathrm{TV}}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Private Heavy-Tailed Mean Estimation\\[3pt]
+with Unknown Covariance\par}
+\medskip
+{\large A finite-iteration scatter and Huber procedure}
+\end{center}
+\begin{abstract}
+Let $d\ge1$, $0<\alpha\le1$, $0<\beta\le1/4$, $\eps>0$ and
+$0<\delta\le e^{-1}$. For unknown $\Sigma\succ0$ and real $k>2$,
+assume every standardized central projection has $L_k$ norm at most
+a public $C\ge1$. We give a range-free $(\eps,\delta)$-private estimator
+with Mahalanobis error at most $\alpha$ with probability $1-\beta$.
+For fixed $k,C$ a sufficient sample size has order
+\[
+ \frac{d\log(1/\beta)}{\alpha^2}+
+ \frac{d}{\alpha^{k/(k-1)}}\left(\log(d/\beta)+
+ \frac{\log(1/(\delta\beta))}{\eps}\right).
+\]
+The explicit bounds in Theorem~\ref{main} use scatter radius squared
+$25hd$, with $h=1$ for $C=1$ and
+$h\le\max\{25^{2/k}C^2,0.4^{-2/(k-2)}C^{2k/(k-2)}\}$.
+The cost can still be exponential in $1/(k-2)$ for fixed $C>1$.
+A deletion loop and finitely many reweightings attain relative residual at most
+$0.001R^2/m$ on every relevant neighboring scatter block of size $m$.
+Privacy holds for every real dataset. Time is polynomial in sample size
+and dimension on a real RAM with exact arithmetic and continuous sampling.
+We make no floating-point or bit-complexity guarantee.
+At known directional scale the Euclidean result includes $k=2$.
+Unknown scalar scale requires an additional spread condition in our construction.
+The case $k=2$ with unrestricted unknown anisotropic covariance remains open here.
+\end{abstract}
+
+\section{Guarantees and parameters}
+Two inputs of the same public length are neighbors if they differ in at
+most one row. Differential privacy means that for every ordered neighboring
+pair and measurable event $E$, including events containing the failure
+symbol $\bot$, the output laws satisfy
+$P_D(E)\le e^\eps P_{D'}(E)+\delta$~\cite{DMNS06}.
+All norms are Euclidean unless marked. Write
+$\|v\|_{S^{-1}}=\|S^{-1/2}v\|$ and use $\preceq$ for positive
+semidefinite order. All logarithms are natural unless indicated.
+
+We use the parameters of the abstract throughout. In the covariance problem
+$X$ has mean $\mu$, covariance $\Sigma\succ0$, and
+\begin{equation}\label{moment}
+ \sup_{\|v\|=1}\|\langle v,\Sigma^{-1/2}(X-\mu)\rangle\|_{L_k}\le C .
+\end{equation}
+Only $k,C$ are needed from this model. Define
+\begin{align}
+ p&=k/2,\qquad
+ a=\min\{.04,\;(.4^p/(C^k-.6^p))^{1/(p-1)}\},\nonumber\\
+ h&=\begin{cases}1&C=1,\\ \min\{1/a,C^2a^{-1/p}\}&C>1,\end{cases}
+ \qquad R^2=25hd. \label{radius}
+\end{align}
+For a location block use the following public parameters, with
+$K=\sqrt{2}\,C$ here and $K=1$ in the known-scale problem:
+\begin{align}
+ b&=\max\{12,\;(16K^k/\alpha)^{1/(k-1)},\;
+ (8K^k/(.47^{k-2}\alpha))^{1/(k-1)}\},\quad
+ B=b\sqrt d,\quad U=\alpha b .\label{B}
+\end{align}
+For known scale omit the third term. Use a single private test with
+budget $e_t=\eps/3$ and reserve $e_g=\eps-e_t$ for noise. Put
+\begin{equation}\label{test}
+ L=\ln(2/\delta),\quad x=\ln(8/\beta),\quad
+ H=1+\frac{\ln(1/(2\delta))+\ln(4/\beta)}{e_t},\qquad
+ D_g=\sqrt d+\sqrt{2x}.
+\end{equation}
+The split of $\eps$ can be changed to any two positive parts.
+Use $m$ disjoint pairs for scatter and $\ell$ fresh rows for location.
+The following quantities specify both the privacy calibration and the
+sample requirements:
+\begin{align}
+ r&=R^2/m,\quad \eta=4.5r,\quad
+ s_P=13.6/\ell+5\eta,\qquad s_Q=8.6B^2/\ell+28\eta,\nonumber\\
+ s_N&=17.1B^2/\ell+(7.5+11U)\eta,\qquad
+ \Delta=\max\{3.76B/\ell,\ .016B/\ell+1.624\eta U/B\}, \label{sens}\\
+ J&=e^\eta\{\eta^2/4+\eta(\sqrt L+L)\},\qquad
+ z=\frac{2(e_g-J)e^{-\eta}}{\sqrt{2L+2(e_g-J)e^{-\eta}}+\sqrt{2L}},
+ \qquad \tau=\Delta/z . \label{noise}
+\end{align}
+Use $z,\tau$ only if $J<e_g$. Below, a public check that fails
+returns $\bot$. Only $r\le.01$, $\ell\ge64$ and $J<e_g$ are
+required to run the covariance algorithm.
+
+\begin{theorem}[Unknown covariance]\label{main}
+For every $n$ and every public split $2m+\ell\le n$, the procedure
+in Section~\ref{procedure} is $(\eps,\delta)$-DP on all real inputs.
+Empty blocks return $\bot$. With i.i.d.\ observations satisfying
+\eqref{moment}, it returns a vector with $\|\hat\mu-\mu\|_{\Sigma^{-1}}
+\le\alpha$ with probability at least $1-\beta$ under the public checks
+and the following sufficient inequalities:
+\begin{align}
+ m&\ge 96R^2\ln(8d/\beta),\quad 11rH\le .08,\quad
+ s_PH\le .20,\quad s_QH\le1.7,\quad s_NH\le .75 U,\label{req1}\\
+ \ell&\ge \max\{28x,\ B/(2\alpha),\ 5B^2\ln(8d/\beta),\
+                  (10/3)B^2\ln(8d/\beta)/U\}, \label{req2}\\
+ \sqrt{4d\ln(16/\beta)/\ell}
+    &+\frac{4B\ln(16/\beta)}{3\ell}\le.17\alpha,\qquad
+ \tau D_g\le.60\alpha .\label{req3}
+\end{align}
+The algorithm uses $O((m+\log(md+1))(md^2+d^3)+
+\ell d^2+d^3\log(\ell+1)+\ell d(\sqrt d+\log(\ell+1)))$
+real operations on nonempty blocks. No bound on input magnitude,
+precision or condition number enters the iteration counts.
+\end{theorem}
+
+\begin{theorem}[Known scale]\label{known}
+Suppose the observations are i.i.d., $k\ge2$, and $\sup_{\|v\|=1}\|\langle v,X-\mu\rangle\|_{L_k}
+\le\sigma$, where $\sigma>0$ is known. Divide the observations by
+$\sigma$, use $S=I$, $\ell=n$, $\eta=J=0$, omit scatter and both matrix
+scores, and multiply the released vector by $\sigma$.
+Use $L=\ln(1/\delta)$ in \eqref{noise}. Privacy holds for all inputs
+(return $\bot$ if $n<64$). For accuracy $\alpha\sigma$ in Euclidean
+norm with probability $1-\beta$ it suffices that $s_PH\le.20$,
+$n\ge\max\{64,28x,B/(2\alpha)\}$ and \eqref{req3} holds with
+the radicand coefficient $4$ replaced by $2$ and $.60$ by $.68$. Time is
+$O(nd(\sqrt d+\log(n+1)))$.
+\end{theorem}
+
+\paragraph{Context.}
+The construction combines robust scatter weighting~\cite{Mar76}
+with propose--test--release (PTR)~\cite{DL09}. Related approaches include
+private estimation with bounded moments at a supplied scale~\cite{KSU20},
+high-dimensional PTR~\cite{LKO22}, and adaptive private estimation
+under stronger tail hypotheses~\cite{BHS23,KDH23}. Our focus is the
+finite computation required to justify the test, especially for
+$2<k<4$. A residual check alone could reveal a change of solver behavior.
+We prove that a sufficiently large score forces the adjacent computation
+to return an accurate iterate as well. A second issue is that perturbing
+the scatter changes every clipped row. The directional second moment
+of just the long residuals controls this change.
+
+
+\section{Procedure}\label{procedure}
+Write $[t]_0^1=\max(0,\min(1,t))$. All empirical averages include
+zero terms and retain their original denominators. A clipped zero
+vector stays zero. All weights of the form $\min(1,a/0)$
+with $a>0$ are defined as one. All computations before the final test are internal.
+
+\paragraph{Scatter.}
+Form $Z_j=(X_{2j-1}-X_{2j})/\sqrt2$ and set
+\begin{align*}
+ t_j(S)&=Z_j^\top S^{-1}Z_j/R^2,\quad
+ T(S)=m^{-1}\sum_j\min(1,1/t_j(S)) Z_jZ_j^\top,\\
+ w(t)&=[2-t/.16]_0^1,\quad
+ M(S)=m^{-1}\sum_jw(t_j(S))Z_jZ_j^\top,\quad
+ A(S)=\lambda_{\min}(S^{-1/2}M(S)S^{-1/2}).
+\end{align*}
+Start with all pairs retained. Recompute $W=m^{-1}\sum_{\rm retained}
+Z_jZ_j^\top$. If singular, fail. Delete simultaneously all retained
+indices with $t_j(W)>1$ and repeat until none qualify. Starting at the
+last $W$, which is positive definite, apply $T$ on the \emph{full} block exactly
+\[
+ q=\left\lceil\frac{\ln(3000\sqrt d/r)}{\ln(1/.68)}\right\rceil
+\]
+times, obtaining $S$. All iterates are positive definite since the
+retained rows span and all weights are positive. Require
+\begin{equation}\label{res}
+ \|S^{-1/2}T(S)S^{-1/2}-I\|_F\le .001r,\qquad A(S)>.34 .
+\end{equation}
+The first quantity is a stationarity residual. Indeed the derivative
+of $m^{-1}\sum_j f(Z_j^\top PZ_j)-\ln\det P$ at
+$P=S^{-1}$ in direction $S^{-1/2}HS^{-1/2}$ is the inner product
+of the matrix in \eqref{res} with $H$ when $f' (u)=\min(1,R^2/u)$.
+Neither this objective nor its minimum value needs to be evaluated.
+
+\paragraph{Location.}
+In coordinates $x_i=S^{-1/2}X_i$ on the fresh block, define
+$c(u)=u\min(1,B/\|u\|)$, $g(y)=\ell^{-1}\sum_i c(x_i-y)$.
+Start at the coordinatewise lower median and perform
+\[
+ y\gets y+g(y)\qquad
+ \left\lceil 4\sqrt d\right\rceil+
+ \left\lceil\log_2(100\ell)\right\rceil\quad\text{times}.
+\]
+Set $a_0=S^{1/2}y$, $u_i=x_i-y$. With $t=\|u\|/B$ put
+\[
+ f_P(t)=[(.65-t)/.30]_0^1,\quad \rho(t)=[(t-.5)/.4]_0^1,\quad
+ Q(u)=c(u)c(u)^\top,\quad N(u)=\rho(t)Q(u).
+\]
+Write $P=\avg_i f_P(\|u_i\|/B)$, $Q=\|\avg_iQ(u_i)\|_{\op}$,
+$N=\|\avg_iN(u_i)\|_{\op}$, distinguishing matrices from scores by
+their arguments. Require $\|g(y)\|\le .005B/\ell$ and $P>.55$.
+Set
+\begin{equation}\label{score}
+ G=\max\left(0,\min\left\{\frac{A(S)-.34}{11r},
+ \frac{P-.55}{s_P},\frac{6-Q}{s_Q},\frac{1.4U-N}{s_N}\right\}\right).
+\end{equation}
+Keep only the $P$ term at known scale. Any internal failure sets $G=0$.
+
+\paragraph{Test and release.}
+Return $\bot$ if $G=0$ or if
+$G+\Lap(1/e_t)<1+\ln(1/(2\delta))/e_t$.
+Otherwise release $a_0+\tau S^{1/2}Z$ for independent $Z\sim\calN(0,I)$.
+Here $\Lap(1/e_t)$ has density $(e_t/2)\exp(-e_t|u|)$.
+Only the vector or $\bot$ is observable.
+
+\paragraph{Arithmetic convention.}
+The real RAM counts arithmetic, comparisons, square roots, public scalar
+powers and logarithms, integer rounding and exact independent standard
+Gaussian and Laplace draws. The unknown-scale extension also counts
+logarithms and scalar exponentials on data-dependent arguments. Whitenings can use any deterministic factor
+$S=FF^\top$ with $F^{-1}$ in place of $S^{-1/2}$ and $F$ for
+unwhitening. In particular a relative matrix for $Y$ is computed as
+$F^{-1}YF^{-\top}$. Cholesky suffices. Matrix extrema in scores can be
+computed by the following fixed bisections, which we specify as part
+of the algorithm. After the residual test $A\in[0,2]$ since $M\preceq T$.
+Use its lower enclosure endpoint with width $.01r$ or less, including
+in the certificate. For $Q,N\in[0,B^2]$ use upper endpoints of width
+$.01B^2/\ell$ or less. Bisect by testing positive definiteness of an
+appropriate shifted matrix by Cholesky, retaining equality in the closed
+interval. The notation $A,Q,N$ in proofs denotes the true values unless
+an endpoint is specified. The bounds below include these errors.
+The scatter computation commutes with invertible linear changes, and
+the procedure is translation equivariant. Coordinatewise initialization
+can depend on the whitening rotation, so we do not claim exact affine
+equivariance of the finite location algorithm.
+
+\section{A uniform bound on the scatter computation}
+\begin{lemma}[From a protected set to a residual]\label{iterate}
+Suppose, in some coordinates, a set of indices has unweighted
+scatter $C_0$ (divisor $m$), with $C_0\succeq cI$, each squared norm at
+most $cR^2$, and $T(b_0I)\preceq b_0I$ for $b_0\ge c>0$.
+Suppose also $c/b_0\ge.32$. The deletion loop succeeds.
+There exists $F_*$ with $T(F_*)=F_*$ and
+\[
+ cI\preceq W\preceq S\preceq F_*\preceq b_0I,\qquad
+ S\succeq(1-.68^q)F_* .
+\]
+In particular the residual test passes.
+\end{lemma}
+\begin{proof}
+The protected rows remain by induction since while present they give
+$W\succeq cI$ and $t_j(W)\le1$. At termination $W\preceq T(W)$.
+The map $T$ is order preserving by inversion and the scalar weight rule.
+For $\lambda\ge1$ it satisfies
+\[
+ T(\lambda b_0I)\preceq\lambda T(b_0I)-(\lambda-1)C_0
+\]
+because the protected terms are constant and every other weight grows
+by at most $\lambda$. If $\lambda=\lambda_{\max}(W)/b_0>1$,
+then $W\preceq T(\lambda b_0I)\prec\lambda b_0I$, a contradiction.
+The increasing iterates $W_j=T^j(W)$ are bounded by $b_0I$, hence
+converge by convergence of quadratic forms and polarization. Continuity
+on this interval gives the stated fixed point.
+If $W_j\succeq(1-u)F_*$, each unprotected weight is at least
+$1-u$ times its limiting weight, and the protected terms stay constant.
+Thus $W_{j+1}\succeq(1-u)F_*+u C_0\succeq(1-.68u)F_*$.
+Start with $u=1$. Now $S\preceq T(S)\preceq F_*$, so the residual
+is at most $\sqrt d\, .68^q/(1-.68^q)<.001r$.
+\end{proof}
+
+\begin{lemma}[Neighbor completeness]\label{neighbor}
+Suppose the scatter checks pass on one block. For any one replacement,
+the other block completes deletion and passes the residual test. Call
+its iterate $S'$. Then, with $D=S^{-1/2}S'S^{-1/2}$,
+\[
+ \|\log D\|_F\le\eta,\qquad |A(S)-A'(S')|\le 10.5r .
+\]
+The two lower endpoints differ by less than $11r$. In particular if
+the first term of \eqref{score} exceeds one, the other scatter check
+also passes.
+\end{lemma}
+\begin{proof}
+Work in coordinates $S=I$. Congruence preserves the weights, and
+relative matrices under a change of whitening are orthogonally similar.
+A single summand of $T(I)$ lies between $0$ and $R^2 I$ and has rank
+at most one. For two such summands $Y,Z$, $\tr(YZ)\ge0$, so their
+difference has Frobenius norm at most $\sqrt2 R^2$ and operator norm
+at most $R^2$. Consequently
+\[
+ \|T'(I)-I\|_{\op}\le1.001r,\qquad
+ \|T'(I)-I\|_F\le(\sqrt2+.001)r .
+\]
+Primes designate the changed block. Unchanged rows of squared norm
+at most $.32R^2$ have scatter at least $(.34-.32r)I\succeq.336I$,
+by dropping one term of $M$. Use $c=.336$. The scaling argument at $I$ gives
+$T'(b_0I)\preceq[b_0(1+1.001r)- (b_0-1)c]I$ for $b_0\ge1$.
+Choose
+\[
+ b_0=1+3.1r,\qquad b_0(1.001)\le1.031(1.001)<3.1c .
+\]
+Thus $c/b_0>.32$ and Lemma~\ref{iterate} applies.
+If $s=\lambda_{\min}(F_*)<1$, then $s\ge c$ and the protected terms
+are unclipped at $sI$. Hence
+$s\ge s(1-1.001r)+(1-s)c$, giving $s\ge1-1.001r/c$.
+Since $.68^q\le r/3000$, $1.001/.336+1/3000<3$ and
+$-\ln(1-3r)\le3r/(1-3r)$, it follows that
+\[
+ (1-3r)I\preceq D\preceq(1+3.1r)I,\qquad
+ \|\log D\|_{\op}\le3.1r .
+\]
+
+To get a dimension-free Frobenius estimate put $H_0=-\log D$,
+$P_t=\exp(tH_0)$ for $0\le t\le1$. For the changed block, denote the new rows by $Z_j$ and
+use the scalar function $f$ from the residual calculation. Set
+\[
+ V(t)=m^{-1}\sum_j f(Z_j^\top P_t Z_j)-t\tr H_0 .
+\]
+For $u(t)=Z_j^\top P_t Z_j$ we have
+$u''=\|H_0P_t^{1/2}Z_j\|^2$ and $(u')^2\le u u''$ by Cauchy--Schwarz.
+Thus $(f(u))''$ is $u''$ below the cutoff and
+$R^2(uu''-(u')^2)/u^2\ge0$ above. The first derivative is continuous
+and absolutely continuous on this compact interval (the scalar weight
+is Lipschitz). Each $u$ is analytic, so boundary contacts are isolated unless
+$u$ is constant, when its derivatives vanish.
+Protected terms stay below cutoff throughout, giving
+\[
+ V''(t)\ge\tr(H_0^2 P_t^{1/2}C_0 P_t^{1/2})
+ \ge(c/1.031)\|H_0\|_F^2\quad\text{a.e.}
+\]
+At either endpoint $V'$ is the inner product with $H_0$ of the relative
+residual, since $P_t$ commutes with $H_0$. Integration yields
+$(c/1.031)\|H_0\|_F^2\le(\sqrt2+.002)r\|H_0\|_F$,
+which proves the claim including $H_0=0$.
+
+Finally at $I$ the replacement costs at most $.32r$ in $M$.
+The function $w$ has slope at most $2$ in absolute value in log
+coordinates. A weight changing between $I$ and $D$ has original
+$t_j(I)\le .32e^{3.1r}<1$, so its full outer product is included in
+$T'(I)$. Summing the two-sided matrix inequalities gives
+$\|M'(D)-M'(I)\|_{\op}\le6.2r(1+1.001r)$.
+Normalization at $D$ changes the minimum eigenvalue of $M'(D)$
+by at most $(e^{3.1r}-1)\|M'(D)\|_{\op}$ by the Rayleigh quotient.
+Here $M'(D)\preceq T'(I)$ since its support is unclipped at $I$.
+Thus the total is at most
+$.32r+(6.2r+e^{3.1r}-1)(1+1.001r)<10.5r$.
+Endpoint errors add at most $.01r$.
+\end{proof}
+
+
+\section{Clipping, optimization error and the location scores}
+The Huber loss is $h_B(v)=\|v\|^2/2$ inside radius $B$ and
+$B\|v\|-B^2/2$ outside. It is convex with gradient $c(v)$.
+Projection onto the ball is nonexpansive, as is $I-c$: indeed
+$\langle u-c(u),w-c(u)\rangle\le0$ for every $w$ in the ball.
+Apply this at $u,v$ with $w=c(v),c(u)$ respectively and add to get
+$\|c(u)-c(v)\|^2\le\langle c(u)-c(v),u-v\rangle$.
+Expansion proves both assertions. Thus the average loss in $y$
+has $1$-Lipschitz gradient $-g(y)$.
+
+\begin{lemma}[Finite location computation]\label{gd}
+If at a minimizer $y_*$ more than half the rows have distance at most
+$.65B$, then that minimizer is unique and the stated iteration returns
+$\|y-y_*\|\le .005 B/\ell$ and $\|g(y)\|\le.005 B/\ell$.
+\end{lemma}
+\begin{proof}
+These rows remain quadratic within $.35B$, giving strict convexity
+there, which excludes another minimizer by convexity. At initialization
+each coordinate is within $.65B$ of its target. The update map is the
+average of $x_i+(I-c)(y-x_i)$, and fixes $y_*$. Every summand is
+nonexpansive and the indicated majority is constant on the first
+$.35B$ of a segment out of $y_*$. At distance $v$ the next distance
+is therefore at most $v-\frac12\min(v,.35B)$. In at most
+$\lceil4\sqrt d\rceil$ updates we reach $.35B$ and thereafter halve
+the distance each time. Lipschitz continuity gives the residual bound.
+\end{proof}
+
+\begin{lemma}[Clipping coupling at a computed center]\label{couple}
+Suppose $\ell\ge64$, $P>.55$, $\|g(y)\|\le .005B/\ell$.
+Change at most $j$ rows, $j\in\{0,1\}$, and change the metric in
+the original whitened coordinates to $M=e^H$, $H$ symmetric,
+$\|H\|_F\le\eta\le.045$. Let $v_*$ denote the new loss minimizer
+relative to the old computed center, expressed in the old coordinates.
+Then it exists uniquely and
+\begin{equation}\label{shift}
+ \|v_*\|\le \frac{e^\eta}{.55-1/\ell}
+  \left((.005+2j)B/\ell+.59\eta N/B\right).
+\end{equation}
+If the new computation is within $.005B/\ell$ of this minimizer
+in its own coordinates, the displacement $v$ between computed centers
+in old coordinates satisfies
+\[
+ \|v\|\le4B/\ell+1.16\eta N/B .
+\]
+\end{lemma}
+\begin{proof}
+Keep the old computed center fixed at zero. First vary the metric
+alone, using residuals $u_i$. For $u\ne0$ write $r_u=\|u\|$,
+$w_u=u/r_u$, $E=M-I$, $\xi=w_u^\top E w_u$.
+By diagonalization $e^{-\eta}\le1+\xi\le e^\eta$ and
+$\|E\|_F\le e^\eta\|H\|_F$ by the scalar mean value theorem.
+The old and new scalar multipliers are
+\[
+ \gamma=\min(1,B/r_u),\qquad
+ \gamma'=\min(1,(B/r_u)(1+\xi)^{-1/2}).
+\]
+If $r_u\le Be^{-\eta/2}$, both multipliers are one by the spectral bound,
+including the convention at zero. Otherwise the map $t\mapsto\min(1,t)$
+is nonexpansive and
+\[
+ |\gamma'-\gamma|r_u
+ \le B\left|(1+\xi)^{-1/2}-1\right|
+ \le \tfrac12 B e^{3\eta/2}|\xi| .
+\]
+This covers crossings of the clipping boundary in either direction.
+
+Let $\mathcal I=\{i:\|u_i\|>Be^{-\eta/2}\}$, $w_i=w_{u_i}$ on this set and
+$D_0=\ell^{-1}\sum_{i\in\mathcal I}w_iw_i^\top$.
+For $i\in\mathcal I$, $\rho=1$ and $\|c(u_i)\|\ge Be^{-\eta/2}>.9B$, so
+ $e^{-\eta} B^2D_0\preceq\ell^{-1}\sum_iN(u_i)$.
+For every unit vector $a$ the change $b_0=\ell^{-1}\sum_i
+(\gamma'_i-\gamma_i)u_i$ thus obeys
+\begin{align*}
+ |a^\top b_0|
+ &\le \frac{Be^{3\eta/2}}{2\ell}
+    \sum_{i\in\mathcal I}|a^\top w_i|\,|w_i^\top Ew_i|\\
+ &\le \tfrac12 Be^{3\eta/2}(a^\top D_0a)^{1/2}
+ \left(\ell^{-1}\sum_{i\in\mathcal I}(w_i^\top Ew_i)^2\right)^{1/2}.
+\end{align*}
+Cauchy--Schwarz gives $(w_i^\top Ew_i)^2\le w_i^\top E^2w_i$.
+The average of these upper bounds is $\tr(E^2D_0)$, at most
+$\|D_0\|_{\op}\tr(E^2)$ since $E^2\succeq0$. The first factor
+under a square root is also bounded by $\|D_0\|_{\op}$. Taking
+the supremum gives
+\[
+ \|b_0\|\le\tfrac12Be^{3\eta/2}\|D_0\|_{\op}\|E\|_F
+ \le\tfrac12e^{7\eta/2}\eta N/B\le .59\eta N/B .
+\]
+In the new coordinates the loss is the average of
+$h_B(M^{1/2}u_i-y')$, where $y'$ measures displacement from the old
+center. Since $c(M^{1/2}u)=\gamma'M^{1/2}u$,
+the residual vector before row changes
+is $M^{1/2}(g(y)+b_0)$. Replacing a clipped row changes the average
+by at most $2B/\ell$. Hence the norm of the new gradient at zero is at
+most
+$D_1=e^{\eta/2}((.005+2j)B/\ell+.59\eta N/B)$.
+The unchanged rows with old radius at most $.65B$ have fraction at least
+$c_1=.55-1/\ell$ and new radius at most $.65e^{\eta/2}B$.
+Throughout the new ball of radius $.30B$ they are quadratic since
+$.65e^{.045/2}+.30<1$. The remaining terms are convex. Thus along
+each ray of unit speed the outward derivative at distance $s\le.30B$
+is at least $-D_1+c_1s$. Since $N\le B^2$,
+\[
+ D_1/B\le e^{.045/2}(2.005/64+.59\cdot.045)<.061
+ <.30(.55-1/64).
+\]
+The minimum on the closed ball is interior, hence globally minimizing
+and unique by local strict convexity. Its distance is at most $D_1/c_1$.
+Converting back costs at most $e^{\eta/2}$, proving \eqref{shift}.
+The second conclusion uses
+$2.005e^{.045}/(.55-1/64)+.005e^{.045/2}<4$
+and $.59e^{.045}/(.55-1/64)<1.16$.
+No independence or probabilistic assertion was used in this lemma.
+\end{proof}
+
+\begin{lemma}[Transfer of the location checks]\label{transfer}
+If $G>1$ then on the neighboring dataset the location computation
+passes its checks, the computed centers differ by at most $\Delta$
+in the original whitened norm, and each location score in the minimum
+changes by at most one after division by its denominator.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{neighbor} ensures the new whitening exists. Up to an
+orthogonal map its action on old whitened differences is $M^{1/2}$
+with $M=D^{-1}$ and $\|\log M\|_F\le\eta$. The scores are unchanged
+by this orthogonal map. In applying Lemma~\ref{couple} at known scale
+take $M=I$ and discard all terms multiplied by $\eta$.
+
+For any displacement $v$, the $P$ score changes by at most
+\[
+ j/\ell+\|v\|/(.30B)+(.65/.30)\eta/2 .
+\]
+Indeed a replacement costs $1/\ell$, translation uses the ordinary
+slope and the linear map changes log lengths by at most $\eta/2$,
+with log slope at most $.65/.30$ (zero stays zero).
+For a location replacement take $j=1$ and use zero metric change.
+For a scatter replacement take $j=0$. In these respective cases,
+both the minimizer displacement and the displacement after a successful
+computation are bounded by
+\[
+ 3.76 B/\ell,\qquad .016 B/\ell+1.16\eta N/B,
+\]
+since $2.005/(.55-1/64)+.005<3.76$ and
+$.005(e^{.045}/(.55-1/64)+e^{.045/2})<.016$.
+At $v_*$, use \eqref{shift} and $N\le B^2$ to obtain a change at most
+$13.6/\ell+5\eta=s_P$. Since $P>.55+s_P$, the new minimizer
+has score above $.55$. Lemma~\ref{gd} therefore guarantees convergence
+from the actual new median, even if the axes have rotated.
+The same $P$ estimate holds at the new iterate by the case bounds above. The residual passes and $P'>.55$.
+Also $N<1.4U$ gives the asserted $\Delta$.
+
+For clarity we detail both matrix scores. A replacement at fixed center
+costs at most $B^2/\ell$ in either matrix by positive semidefinite
+order. Translation costs at most $2B\|v\|$ for $Q$ by expanding
+the outer products and using nonexpansiveness. For $N$ the cost is at
+most $4.25B\|v\|$: along a line the extra derivative of $\rho$ is
+at most $1/(.4B)$ times speed and is supported at radii at most
+$.9B$, giving at most $.81B/.4$ times speed in addition to $2B$.
+These continuous piecewise smooth bounds integrate across all cutoffs.
+Thus for the intermediate scores $\bar Q,\bar N$ after a location replacement
+and translation, the changes are at most $8.52B^2/\ell$ and
+$16.98B^2/\ell$, respectively. There is then no change of metric,
+and even with endpoint errors these are within the stated margins.
+For a scatter replacement there is only translation before the metric
+change. Using $N\le Q<6$ and $N<1.4U$,
+\begin{align*}
+ |\bar Q-Q|&\le .032B^2/\ell+\min(13.92,3.248U)\eta,\\
+ |\bar N-N|&\le.068B^2/\ell+6.902U\eta .
+\end{align*}
+For any fixed weights $a_i\ge0$, let $V=\avg_i a_i Q(z_i)$ and
+$V'=\avg_i a_i Q(M^{1/2}z_i)$, with $z_i$ the translated residuals.
+Then
+\[
+ e^{-\eta}M^{1/2}VM^{1/2}\preceq V'\preceq
+ e^\eta M^{1/2}VM^{1/2}.
+\]
+This follows termwise because
+$\|M^{1/2}u\|^2/\|u\|^2\in[e^{-\eta},e^\eta]$ for nonzero $u$,
+so the ratio of squared clipping multipliers is in that same interval. The largest
+eigenvalue of the congruence lies between $e^{\pm\eta}$ times the old
+maximum by the Rayleigh quotient. For $N$ first freeze $\rho$.
+As a function of log radius its slope is at most $.9/.4$, so unfreezing adds at most
+$1.125\eta e^{2\eta}\bar Q$ in operator norm. Indeed,
+$|\rho(\|M^{1/2}z_i\|/B)-\rho(\|z_i\|/B)|\le(.9/.4)\eta/2$
+for every row. Multiplying by the positive matrix $Q(M^{1/2}z_i)$
+and averaging bounds the extra matrix above and below by
+$\pm1.125\eta V'$ with all $a_i=1$.
+Consequently
+\begin{align*}
+ |Q'-Q|&\le (e^{2\eta}-1)Q+e^{2\eta}|\bar Q-Q|,\\
+ |N'-N|&\le(e^{2\eta}-1)N+e^{2\eta}(|\bar N-N|+1.125\eta\bar Q).
+\end{align*}
+
+
+Here $e^{2\eta}\le1.095$ and $e^{2\eta}-1\le2.094\eta$.
+The coefficient of $\eta$ for $Q$ is at most
+$6(2.094)+1.095(13.92)<28$.
+For $N$ use $\bar Q\le6+.032 B^2/\ell+3.248U\eta$.
+In the coefficient of $\eta$, the part independent of $U$ is at most $1.095(1.125)6<7.5$ and that of
+$U$ is at most
+$2.094(1.4)+1.095(6.902+1.125\cdot3.248\cdot.045)<11$.
+The remaining coefficients of $B^2/\ell$ are each below $.1$
+even with $.01$ endpoint error. This proves all score bounds.
+\end{proof}
+
+\section{Privacy for arbitrary inputs}
+\begin{lemma}[Gaussian comparison]\label{gauss}
+Two releases with scatter matrices at relative log Frobenius distance
+at most $\eta$ and centers at distance at most $\Delta$ in the first
+whitening satisfy $(e_g,\delta)$-privacy in both directions under
+\eqref{noise}.
+\end{lemma}
+\begin{proof}
+Whiten and center at the first law, dividing by $\tau$. The two
+laws become $\calN(0,I)$ and $\calN(v,A)$ with
+$\|\log A\|_F\le\eta$, $\|v\|\le z$.
+In either orientation, after normalizing the generating law, the
+other precision $M$ has $\|\log M\|_F\le\eta$. The relative mean
+$w$ obeys $w^\top Mw\le e^\eta z^2$, $\|Mw\|\le e^\eta z$:
+in the forward direction use $M=A^{-1},w=v$, in reverse use
+$M=A,w=-A^{-1/2}v$. For a standard Gaussian $Z$ the log density
+ratio is
+\begin{align*}
+ &\tfrac12\tr(M-I-\log M)+\tfrac12w^\top Mw-w^\top MZ\\
+ &\hspace{20mm}+\tfrac12\{Z^\top(M-I)Z-\tr(M-I)\}.
+\end{align*}
+The first term is at most $e^\eta\eta^2/4$ by Taylor's formula
+on the log eigenvalues. The linear random term exceeds
+$e^\eta z\sqrt{2L}$ with probability at most $e^{-L}$ by the
+normal moment generating function.
+
+For any real coefficients $a_i$, independent standard normals $Z_i$,
+$V=\sum a_i^2$, $b_*=\max |a_i|$ and $0<t<1/(2b_*)$, the log
+moment generating function of $\sum a_i(Z_i^2-1)$ is
+\[
+ \sum_i[-ta_i-\tfrac12\ln(1-2ta_i)]
+ \le t^2V/(1-2tb_*).
+\]
+This follows by bounding absolute values in the log series from
+degree two on. Markov's inequality at
+$t=\sqrt L/(\sqrt V+2b_*\sqrt L)$ gives an upper tail of at most
+$e^{-L}$ above $2\sqrt{VL}+2b_*L$ (zero coefficients are trivial).
+For the quadratic random term use the eigenvalues of $(M-I)/2$,
+so $\sqrt V,b_*\le e^\eta\eta/2$. Except on probability $\delta$,
+the log ratio is at most
+$J+e^\eta(z^2/2+z\sqrt{2L})=e_g$.
+At known scale there is no quadratic term and the single tail costs
+$e^{-L}=\delta$. Integrating the density comparison off the exceptional
+set proves the claim.
+\end{proof}
+
+\paragraph{Finishing the privacy proof.}
+Fix any pair passing the public checks. If both scores are at most
+one, the chance of any release on each side is at most
+$\frac12\exp(-\ln(1/(2\delta)))=\delta$. The output laws share
+at least $1-\delta$ mass at $\bot$, so their total variation is at most
+$\delta$. Otherwise orient the pair from a score above one.
+Lemmas~\ref{neighbor} and \ref{transfer} show both scores are positive,
+differ by at most one (take the minimum), and the actual computed
+parameters satisfy Lemma~\ref{gauss}. This covers a singular or failed
+neighbor by ruling it out in this case. The Laplace density ratio
+bound gives pure $e_t$ privacy for the pass bit. For an event of
+vectors multiply the Gaussian inequality by the first pass probability
+and bound that probability by $e^{e_t}$ times the other one.
+The additive loss is at most $\delta$. For events also containing
+$\bot$ add the corresponding pure comparison for failure. This gives
+$\eps=e_t+e_g$ in both directions. The rare-release and Gaussian
+cases are disjoint for each pair, so the same $\delta$ suffices for
+both. This argument uses no sampling model for the data.
+
+\section{Concentration tools}
+Here and below tail inequalities are for independent observations.
+We include details to identify the variance parameters and logarithms.
+
+\paragraph{Bounded positive matrices.}
+For i.i.d.\ $0\preceq Y_i\preceq b_* I$ define
+$D(t,u)=t\ln(t/u)-t+u$ for positive $t,u$.
+If $\E Y_i\preceq uI$ and $t>u$, then
+\begin{equation}\label{chernoff}
+ \Prob\{\lambda_{\max}(\avg_i Y_i)\ge t\}
+ \le d\exp[-mD(t,u)/b_*]
+\end{equation}
+for $m$ terms. For $\E Y_i\succeq uI$ and $t<u$ the same bound holds
+for $\lambda_{\min}\le t$. For a fixed symmetric matrix $A$ and $0\preceq Y\preceq b_* I$,
+write $f(s)=\tr e^{A+sY}$ and $K_s=A+sY$. Differentiation of the
+absolutely convergent exponential series and cyclicity give
+\[
+ f'(s)=\tr(Ye^{K_s}),\qquad
+ f''(s)=\int_0^1\tr(Ye^{tK_s}Ye^{(1-t)K_s})\,dt .
+\]
+For the latter identity expand both exponentials and integrate
+$t^i(1-t)^j$ to $i!j!/(i+j+1)!$. In the eigenbasis of $K_s$
+the integrand is a sum of $Y_{ij}^2 e^{t\lambda_j+(1-t)\lambda_i}$.
+Convexity bounds the exponential by
+$t e^{\lambda_j}+(1-t)e^{\lambda_i}$, giving
+$f''(s)\le\tr(Y^2 e^{K_s})\le b_* f'(s)$.
+Thus $e^{-b_*s}f'(s)$ is nonincreasing. Integrating from zero
+in either direction gives
+$f(s)\le f(0)+f'(0)(e^{sb_*}-1)/b_*$.
+With $A=s\sum_{i<j}Y_i$, condition on the past and take $Y=Y_j$.
+For positive $s$ use the upper expectation bound, for negative $s$
+the lower one. Each step multiplies the expected trace by at most
+$\exp((e^{sb_*}-1)u/b_*)$ using $1+v\le e^v$.
+Consequently $\E\tr\exp(s\sum_iY_i)$ is bounded
+by $d\exp(m(e^{sb_*}-1)u/b_*)$. On the specified event the trace
+is at least $e^{smt}$. Take $s=\ln(t/u)/b_*$. This form of matrix
+Chernoff~\cite{Tro12} uses no fourth moment.
+
+
+\paragraph{Bounded vectors.}
+
+\begin{lemma}[Dimension-free Hilbert-space Bernstein inequality; cf.\ Pinelis~\cite{Pin94}]
+\label{lem:hilbert-bernstein}
+Let $V_1, \dots, V_m \in \R^d$ be independent random vectors with $\E[V_i] = 0$, $\|V_i\|_2 \le M$ almost surely, and $\sum_{i=1}^m \E[\|V_i\|_2^2] \le \sigma_V^2$.
+Assume positive bounds (the zero case is immediate). Then for all $t > 0$,
+\[
+  \Prob\!\left[\left\|\sum_{i=1}^m V_i\right\|_2 \ge t\right] \le 2\exp\!\left(-\frac{t^2}{2\sigma_V^2 + \frac{2}{3} M t}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $S_j := \sum_{i=1}^j V_i$ ($S_0 := 0$) and fix $\lambda > 0$.
+Define $\phi(s) := \cosh(\lambda r(s))$ for $s \in [0, 1]$, where $r(s) := \|S_{j-1} + s V_j\|_2$.
+Whenever $r(s) > 0$,
+\[
+  r'(s) = \frac{\langle S_{j-1} + s V_j, V_j\rangle}{r(s)}, \qquad
+  r''(s) = \frac{\|V_j\|_2^2 - (r'(s))^2}{r(s)} \ge 0.
+\]
+Differentiating $\phi(s)$ twice yields
+\begin{align*}
+  \phi'(s) &= \lambda \frac{\sinh(\lambda r(s))}{r(s)} \langle S_{j-1} + s V_j, V_j\rangle, \\
+  \phi''(s) &= \lambda^2 \cosh(\lambda r(s))(r'(s))^2 + \lambda^2 \frac{\sinh(\lambda r(s))}{\lambda r(s)}\left(\|V_j\|_2^2 - (r'(s))^2\right).
+\end{align*}
+Since $\frac{\sinh u}{u} \le \cosh u$ for all $u \ge 0$ (term-by-term: $\frac{u^{2\ell}}{(2\ell+1)!} \le \frac{u^{2\ell}}{(2\ell)!}$) and $\|V_j\|_2^2 - (r'(s))^2 \ge 0$, the $(r'(s))^2$ terms cancel, giving
+\[
+  \phi''(s) \le \lambda^2 \cosh(\lambda r(s)) \|V_j\|_2^2.
+\]
+(Where $r(s) = 0$, the bound also holds because $x \mapsto \cosh(\lambda\|x\|_2) = \sum_{\ell=0}^\infty \frac{\lambda^{2\ell}}{(2\ell)!}\|x\|_2^{2\ell}$ is $C^2$ everywhere on $\R^d$.)
+By the triangle inequality $r(s) \le r(0) + s\|V_j\|_2$ and the elementary inequality $\cosh(a+b) \le e^b\cosh(a)$ for $a,b \ge 0$ (as $e^{a+b} + e^{-a-b} \le e^{a+b} + e^{-a+b} = e^b(e^a + e^{-a})$),
+\[
+  \phi''(s) \le \lambda^2 \|V_j\|_2^2 e^{\lambda s \|V_j\|_2} \cosh(\lambda r(0)).
+\]
+Integrating Taylor's identity $\phi(1) - \phi(0) - \phi'(0) = \int_0^1 (1-s)\phi''(s)\,ds$ yields
+\[
+  \cosh(\lambda \|S_j\|_2) - \cosh(\lambda \|S_{j-1}\|_2) - \phi'(0)
+  \le \cosh(\lambda \|S_{j-1}\|_2)\left(e^{\lambda \|V_j\|_2} - 1 - \lambda\|V_j\|_2\right).
+\]
+Since $\E[V_j] = 0$ and $V_j$ is independent of $S_{j-1}$, $\E[\phi'(0) \mid S_{j-1}] = 0$.
+Moreover, $x \mapsto (e^{\lambda x} - 1 - \lambda x)/x^2$ is increasing on $(0, M]$, so $e^{\lambda \|V_j\|_2} - 1 - \lambda\|V_j\|_2 \le \frac{\|V_j\|_2^2}{M^2}(e^{\lambda M} - 1 - \lambda M)$.
+Taking conditional expectation and applying $1 + u \le e^u$,
+\[
+  \E\!\left[\cosh(\lambda \|S_j\|_2) \mid S_{j-1}\right]
+  \le \cosh(\lambda \|S_{j-1}\|_2)\exp\!\left(\frac{\E[\|V_j\|_2^2]}{M^2}(e^{\lambda M} - 1 - \lambda M)\right).
+\]
+Inducting from $j = 1$ to $m$ (with $\cosh(0) = 1$) and applying Markov's inequality with $\frac{1}{2}e^{\lambda t} \le \cosh(\lambda t)$ gives
+\[
+  \Prob[\|S_m\|_2 \ge t] \le 2\exp\!\left(-\lambda t + \frac{\sigma_V^2}{M^2}(e^{\lambda M} - 1 - \lambda M)\right).
+\]
+Choosing $\lambda = \frac{1}{M}\ln(1 + M t / \sigma_V^2)$ yields $2\exp(-\frac{\sigma_V^2}{M^2} h(Mt/\sigma_V^2))$, where $h(u) := (1+u)\ln(1+u) - u \ge \frac{u^2}{2(1 + u/3)}$ for all $u\ge0$. Indeed the difference vanishes to first order at zero
+and has second derivative $1/(1+u)-(1+u/3)^{-3}\ge0$.
+\end{proof}
+
+
+\section{Accuracy and sample size}\label{accuracy}
+\subsection{Scatter with a retained variance bound}
+For this proof only, whiten by $\Sigma$ and let $Y=\Sigma^{-1/2}(X-\mu)$.
+Minkowski in $L_p$ applied to $\sum_iY_i^2$ gives
+$\E\|Y\|^k\le d^p C^k$ and $\E\|Y\|^2=d$.
+Write $E=\{\|Y\|^2>hd\}$ and $q_0=\Prob(E)$.
+For $C>1$, Markov with the second and $k$th moments gives
+$q_0\le\min(1/h,C^k/h^p)\le a$. For $C=1$, equality in Jensen
+forces $Y_i^2=1$ almost surely for each coordinate, so $q_0=0$.
+For any unit $v$ put $V=v^\top Y$, $t=\E[V^2\ind_E]$. When $q_0>0$,
+conditional Jensen gives
+\[
+ C^k\ge\E|V|^k\ge t^p q_0^{1-p}+(1-t)^p(1-q_0)^{1-p}
+ \ge t^p a^{1-p}+(1-t)^p .
+\]
+The rightmost expression at $.4$ is at least $C^k$ by \eqref{radius}
+and it increases strictly for $t\ge.4$ since $t/a>1-t$.
+Thus $t\le.4$ in all cases. Keeping the complement term here
+reduces the radius when $C$ is close to one.
+
+For an independent copy $Y'$ and $Z=(Y-Y')/\sqrt2$, keep the pair
+if both observations are outside $E$ (use the corresponding event $E'$
+for $Y'$). Its squared norm is then at most $2hd=.08R^2$.
+The expected contribution in direction $v$ is
+\begin{align*}
+ \E[(v^\top Z)^2\ind_{E^c}\ind_{(E')^c}]
+ &=(1-q_0)(1-t)-(\E[V\ind_{E^c}])^2\\
+ &\ge(1-q_0)(1-t)-q_0t=1-q_0-t\ge.56 .
+\end{align*}
+Here centering changes the cross term to $(\E[V\ind_E])^2$,
+bounded by $q_0t$ by Cauchy--Schwarz.
+These pairs serve solely as witnesses, requiring no knowledge of
+$\mu$ or $\Sigma$ by the algorithm.
+
+Apply \eqref{chernoff} to their scatter (zero for excluded pairs),
+then to the summands of $T(1.16I)$, which are bounded above by
+$1.16R^2I$ and have expectation at most $I$ since $\E ZZ^\top=I$.
+The two exponents per $m/R^2$ are
+$D(.50,.56)/.08>.041$ and $D(1.16,1)/1.16>.01048$.
+Hence except on probability $2\beta/8$ we may use
+Lemma~\ref{iterate} with $c=.50,b_0=1.16$. In original coordinates,
+\begin{equation}\label{spectral}
+ .50\Sigma\preceq S\preceq1.16\Sigma .
+\end{equation}
+All witness pairs have $t_j(S)\le .16$ and weight one.
+Therefore the lower score endpoint is at least
+$.50/1.16-.01r>.42$. By \eqref{req1} the scatter term is at least $H$.
+
+\subsection{Location and clipping scores on the fresh block}
+Condition on any such scatter block. Write $v_i=S^{-1/2}(X_i-\mu)$,
+using the normalized centered observations at known scale.
+The $v_i$ are independent with mean zero,
+$\E v_iv_i^\top\preceq V_0 I$ and directional $L_k$ norm at most
+$K$, where $V_0=2$ by \eqref{spectral}, or $1$ at known scale by
+monotonicity of moment norms.  Again $\E\|v_i\|^k\le K^k d^{k/2}$.
+For a generic row $v$ and a unit vector $u$, centering, H\"older and
+Markov give
+\[
+ |u^\top\E c(v)|\le \E[|u^\top v|\ind_{\{\|v\|>B\}}]
+ \le K\Prob(\|v\|>B)^{1-1/k}\le K^k/b^{k-1}\le\alpha/16 .
+\]
+The centered clipped rows have norm bounded by $2B$ and expected
+squared norm at most $V_0d$. Lemma~\ref{lem:hilbert-bernstein}
+at log factor $\ln(16/\beta)$ bounds the deviation of their average
+from zero by
+$\sqrt{2V_0d\ln(16/\beta)/\ell}+4B\ln(16/\beta)/(3\ell)$
+except on probability $\beta/8$ (substitute in the quadratic tail).
+The gradient norm at the true mean is then at most $.2325\alpha$.
+
+Also $\Prob(\|v\|>.32 B)\le2/(.32\cdot12)^2<.136$.
+Apply \eqref{chernoff} to these indicators with $u=.136,t=.25$,
+$D(.25,.136)>.037$. Except on probability $\beta/8$ at least
+three quarters of the rows have radius at most $.32B$.
+Their losses are quadratic on the ball of radius $.6B$ about the
+true mean. The outward derivative argument in Lemma~\ref{couple}
+puts the minimizer within $.2325\alpha/.75=.31\alpha$.
+The same rows remain within $.65B$ there. Lemma~\ref{gd} and
+$\ell\ge B/(2\alpha)$ give a computed shift $a_1$ from the true
+mean in these coordinates satisfying
+\[
+ \|a_1\|\le.31\alpha+.005 B/\ell\le.32\alpha,\qquad
+ .32 B+.32\alpha\le.35 B .
+\]
+Thus $P\ge.75$, the residual passes and the $P$ term is at least $H$.
+
+\paragraph{The two matrix scores.}
+It is important that $a_1$ is computed from these same observations.
+We first bound averages of functions of the unshifted rows and then
+apply a simultaneous deterministic inequality for all allowed shifts.
+Set $B_+=B+.32\alpha$, $w_v=\min(1,B_+/\|v\|)$, and
+\[
+ Y_Q(v)=w_v^2 vv^\top,\qquad
+ Y_N(v)=\ind_{\{\|v\|>.47 B\}}Y_Q(v).
+\]
+Both are bounded by $B_+^2I\preceq1.055 B^2 I$.
+Clearly $\E Y_Q\preceq 2I$. For any unit $u$, applying H\"older
+with conjugate exponents $k/2,k/(k-2)$ gives
+\begin{align*}
+ u^\top\E Y_N u
+ &\le(\E|u^\top v|^k)^{2/k}
+       \Prob(\|v\|>.47 B)^{(k-2)/k}\\
+ &\le K^2(K/(.47 b))^{k-2}
+   = K^k/(.47 b)^{k-2}\le\alpha b/8=U/8 .
+\end{align*}
+Here $k>2$ and the final inequality uses the third term in \eqref{B}.
+By \eqref{chernoff}, $D(3,2)/1.055>.20$ and
+$D(U/2,U/8)/1.055>.30U$ give
+\[
+ \|\avg_iY_Q(v_i)\|_{\op}\le3,\qquad
+ \|\avg_iY_N(v_i)\|_{\op}\le U/2
+\]
+with failures at most $\beta/8$ each by \eqref{req2}.
+
+For any $\|a_1\|\le.32\alpha$ the clipping multiplier at $v-a_1$
+is at most $w_v$. This is immediate up to $B_+$, and above $B_+$
+follows from $B/(\|v\|-.32\alpha)\le B_+/\|v\|$.
+A nonzero $\rho$ also implies
+$\|v\|>B/2-.32\alpha>.47 B$. Thus for $Q$ use $I_v=1$, and
+for $N$ use $I_v=\ind_{\{\|v\|>.47B\}}$. The square root of the
+empirical quadratic form in direction $u$ is bounded, respectively, by
+\[
+ \left(\avg_i I_{v_i} w_{v_i}^2 |u^\top(v_i-a_1)|^2\right)^{1/2}
+ \le \left(\avg_i I_{v_i}w_{v_i}^2|u^\top v_i|^2\right)^{1/2}
+       +\|a_1\|.
+\]
+This is the triangle inequality in the empirical Euclidean norm.
+Taking suprema yields
+$Q\le(\sqrt3+.32)^2<4.22$ and
+$N\le(\sqrt{U/2}+.32\alpha)^2<.64U$ since $U\ge12\alpha$.
+Since \eqref{req2} gives
+$.01B^2/\ell\le\min(.002,.003U)/\ln(8d/\beta)$, the upper
+enclosure endpoints are at most $4.3$ and $.65U$, respectively. Hence both terms in \eqref{score}
+are at least $H$. This step completes the probabilistic part of the
+coupling argument without conditioning on a fitted location.
+
+\paragraph{Test, noise and total probability.}
+Given $G\ge H$, the test fails with probability at most
+$\frac12 e^{-\ln(4/\beta)}=\beta/8$.
+The quadratic tail calculation in Lemma~\ref{gauss} with all
+coefficients one gives $\|Z\|^2\le d+2\sqrt{dx}+2x\le D_g^2$
+except on probability $\beta/8$. Consequently the error is at most
+$\sqrt{1.16}(.32+.60)\alpha<\alpha$ by \eqref{spectral};
+at known scale it is at most $(.32+.68)\alpha\sigma$.
+Adding the two scatter tails, two location tails, two matrix tails,
+test and noise tails gives $\beta$. At known scale only the two
+location tails, test and noise are needed. In that case one can
+replace $\beta$ by $2\beta$ in $x,H$ and in the deviation logarithm
+in \eqref{req3}, since each of the four tails can cost $\beta/4$. All conditional estimates
+are uniform over the preceding successful blocks, so integrating and
+adding these failure probabilities is valid.
+
+\subsection{Rates and operation counts}
+A public choice $m=\lfloor n/4\rfloor$, $\ell=n-2m$ suffices for
+the asymptotic statement. For fixed $k,C$, $B$ has order
+$\sqrt d\,\alpha^{-1/(k-1)}$ and $U$ has order
+$\alpha^{(k-2)/(k-1)}$. In particular $B^2/U$ has order
+$d\alpha^{-k/(k-1)}$ and $U/B=\alpha/\sqrt d$ exactly.
+The terms involving $r$ in the score constraints cost at most a
+constant times $R^2H(1+1/U)$. Taking $m$ at least a sufficiently
+large constant times $R^2(1+L/\eps)$ ensures $J\le e_g/2$.
+Then $1/z=O(\sqrt L/\eps+1/\sqrt\eps)$ by \eqref{noise}, so
+the noise requirement follows if
+\[
+ \ell\gtrsim (B/\alpha)D_g(\sqrt L/\eps+1/\sqrt\eps),\qquad
+ m\gtrsim R^2(D_g/\sqrt d)(\sqrt L/\eps+1/\sqrt\eps).
+\]
+For $\eps\le L$ the first summand in parentheses dominates.
+For $\eps>L\ge1$ the second is at most one. Using
+$\sqrt{xL}\le(x+L)/2$ shows that these conditions and
+\eqref{req1}--\eqref{req3} follow at the order in the abstract.
+For the known-scale result, $b=O(\alpha^{-1/(k-1)})$ uniformly
+over $k\ge2$ and the same reasoning gives the sufficient order
+\[
+ \frac{d\ln(1/\beta)}{\alpha^2}+
+ \frac{(d+\sqrt{d\ln(1/\beta)})\sqrt{\ln(1/\delta)}}
+ {\eps\alpha^{k/(k-1)}}+
+ \frac{\ln(1/(\delta\beta))}{\eps}.
+\]
+
+The deletion loop has at most $m+1$ passes, each costing
+$O(md^2+d^3)$ with a fresh factorization and triangular solves.
+Each of the $q=O(\log(md+1))$ full updates has the same cost.
+Bisection needs $O(\log(m+1))$ tests for scatter and
+$O(\log(\ell+1))$ for each location matrix, each costing $O(d^3)$.
+Whitening and forming the scores cost $O(\ell d^2+d^3)$.
+Sorting by coordinate costs $O(\ell d\log(\ell+1))$ and each
+location update costs $O(\ell d)$. At known scale only the vector
+operations and sorting remain. These bounds prove the runtime claims
+even on failed inputs. The iteration limits and bisections approximate
+optimization and spectral scores, while arithmetic on real observations
+is exact. Rounding inputs, sampling on a grid or a numerical rank test
+would require separate privacy and accuracy analyses.
+
+
+\section{An unknown scalar scale}
+\begin{corollary}\label{scalar}
+In Theorem~\ref{known} allow $\sigma>0$ to be unknown, and assume
+for independent $X,X'$ and public $0<c,\gamma\le1$ that
+\[
+ \Prob(\|X-X'\|\ge c\sqrt d\,\sigma)\ge\gamma .
+\]
+Put $l_0=1+\lceil\log_2(2/(c\sqrt\gamma))\rceil$,
+$q_0=\gamma/(2l_0)$,
+$w_0=(2/\eps)\ln(1+(e^{\eps/2}-1)/\delta)$ and
+$F=8/(c\sqrt{q_0})$.
+Use $2m_0$ additional rows, with
+\[
+ m_0 q_0 \ge \max\{30\ln(4/\beta),\ 4(1+w_0)\}.
+\]
+It suffices to meet the known-scale conditions on the remaining
+rows at accuracy $\alpha/F$ and failure $\beta/2$, using the original
+privacy parameters. The resulting error is at most $\alpha\sigma$
+with probability $1-\beta$.
+\end{corollary}
+\begin{proof}
+Bin the $m_0$ independent pair distances in
+$[2^j,2^{j+1})$, $j\in\mathbb Z$, ignoring zeros.
+To each occupied count add independent noise with density proportional
+to $e^{-\eps|t|/2}$ on $[-w_0,w_0]$. Keep bins with noisy count
+strictly above $m_0q_0/2$. If none survive, return $\bot$.
+For the largest surviving index $j$ set
+$\tilde\sigma=2^{j+1}/(c\sqrt d)$ and use this scale in Theorem~\ref{known}.
+The finite list can be sorted in $O(m_0\log(m_0+1))$ operations.
+One can sample the truncated noise by inverse transform using an
+independent uniform real (obtainable by the Laplace distribution
+function applied to a Laplace draw).
+
+One replacement affects at most two bins by one. A singleton never
+survives. For common occupied bins the density ratio on common support
+is at most $e^\eps$ by the triangle inequality. Each affected common
+bin loses a boundary strip of length one, of probability
+$(e^{\eps/2}-1)/(2(e^{\eps w_0/2}-1))=\delta/2$, since $w_0\ge1$.
+Thus the histogram is $(\eps,\delta)$-private. For a change on the
+first block, subsequent processing uses fixed remaining data. For
+a change on the second, condition on the unchanged histogram and
+use Theorem~\ref{known}. This explains the full budget on each block.
+
+The squared distance has expectation at most $2d\sigma^2$.
+Markov puts probability at least $\gamma/2$ between $c\sqrt d\,\sigma$
+and $2\sqrt d\,\sigma/\sqrt\gamma$. This interval meets at most
+$l_0$ bins, one of mass at least $q_0$. The entire region above
+$4\sqrt d\,\sigma/\sqrt{q_0}$ has mass at most $q_0/8$.
+By \eqref{chernoff} the first count exceeds $3m_0q_0/4$ and the
+second is below $m_0q_0/4$ except with probability at most
+$2\exp(-m_0q_0/30)$, since $D(.75,1)>.034$ and $D(.25,.125)>.048$.
+The bounded noise then preserves the first bin and excludes all
+bins starting in the upper region. Thus
+$\sigma\le\tilde\sigma\le F\sigma$. Conditioning and using the
+fresh observations gives the result.
+\end{proof}
+
+The spread condition implies $\tr\Sigma\ge\gamma c^2d\sigma^2/2$
+by the same second moment identity. Conversely, if
+$\tr\Sigma\ge c'd\sigma^2$ with $0<c'\le1$ and $k>2$, then
+$Y=\|X-X'\|^2$ satisfies $\|Y\|_{L_{k/2}}\le4d\sigma^2$ by
+Minkowski. Since $\E[Y\ind_{\{Y\ge c'd\sigma^2\}}]\ge c'd\sigma^2$,
+H\"older gives the condition with $c=\sqrt{c'}$ and
+$\gamma=(c'/4)^{k/(k-2)}$.
+
+\section{Constants and limits of the method}
+\paragraph{Radius comparison.}
+For $C>1$, using $h\le C^2a^{-1/p}$ and dropping the subtracted
+$.6^p$ gives
+\[
+ h\le\max\{25^{1/p}C^2,\ .4^{-1/(p-1)}C^{2p/(p-1)}\}.
+\]
+For $k=2.1,C=1$, the earlier choice $4(16C^2)^{k/(k-2)}$
+is $4\cdot16^{21}\simeq7.74\cdot10^{25}$, whereas $R^2/d=25$.
+This boundary case is restrictive: all unit projections then have
+absolute value one almost surely, incompatible in $d>1$ with the
+two coordinate directions and their normalized sum. For nonboundary
+values the explicit formula \eqref{radius} matters. For example, the following values compare squared radius divided by
+dimension, rounded to three significant figures.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$k$ & $C$ & $4(16C^2)^{k/(k-2)}$ & $25h$\\
+\midrule
+$2.1$ & $1.1$ & $4.24\cdot10^{27}$ & $5.07\cdot10^5$\\
+$2.1$ & $2$ & $3.40\cdot10^{38}$ & $6.12\cdot10^{20}$\\
+$3$ & $2$ & $1.05\cdot10^{6}$ & $9.23\cdot10^3$\\
+$4$ & $2$ & $1.64\cdot10^4$ & $989$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The multiplier can still be very large. It is a cost for estimating scatter,
+and the entire sample bound also includes the location and privacy
+terms.
+
+\paragraph{Why the variance assumption alone is insufficient for scatter.}
+Fix an approximation factor $M\ge1$, and take a scalar coordinate
+equal to a symmetric sign times $s$, with $0<s<1/M$.
+In a second law replace it independently with probability $q$ by
+a symmetric sign times $\sqrt{(1-(1-q)s^2)/q}$. The variances
+are $s^2$ and $1$. Append identical independent standard Gaussian
+coordinates if desired. The intervals for the first diagonal entry
+of an $M$-factor Loewner estimate are disjoint, while the two
+$n$-sample laws can be coupled to agree except with probability
+at most $nq$. Success $3/4$ on both would require $nq\ge1/2$
+by comparing the probabilities of the first interval.
+At $k=2$ choose $q$ arbitrarily small. For $k>2$ and
+$C\ge2\|g\|_{L_k}$, $g$ standard normal, choose
+$q=(C/2)^{-2k/(k-2)}$. In the second law the first coordinate
+has $k$th moment
+\[
+ (1-q)s^k+q^{1-k/2}(1-(1-q)s^2)^{k/2}
+ \le q^{1-k/2}=(C/2)^k,
+\]
+since $s^k\le s^2$ and $(1-u)^{k/2}\le1-u$ on $[0,1]$.
+In either law the normalized first coordinate and any unit projection
+of the remaining coordinates have $L_k$ norm at most $C/2$.
+Minkowski gives \eqref{moment}. This proves the scatter lower bound
+$n\ge(C/2)^{2k/(k-2)}/2$. Already in dimension one the choice
+$q=C^{-2k/(k-2)}$ works for $C\ge1$ without the Gaussian coordinates.
+
+For the second law a normalized pair difference $Z$
+involves a replacement with probability at most $2q$. For any positive
+definite population fixed point $S$ of the clipped map, the first
+diagonal contribution of such a pair is at most $R^2 S_{11}$
+by $Z_1^2\le S_{11}(Z^\top S^{-1}Z)$, where $Z=(X-X')/\sqrt2$. The remaining pairs contribute at most
+$(1-q)^2s^2$ in expectation. Hence
+$S_{11}\le(1-q)^2s^2/(1-2qR^2)$ when $2qR^2<1$.
+At fixed $q$ this tends to zero as $s$ decreases although the
+variance remains one. This statement needs neither existence of a
+fixed point nor an assumed transition threshold for its score.
+These arguments concern scatter. They leave open a polynomial-time
+private mean estimator with Mahalanobis loss and unrestricted unknown
+covariance at $k=2$.
+
+\paragraph{Pure privacy.}
+For $\delta=0$, chaining the privacy inequality across $n$ replacements
+compares any two datasets by a factor $e^{n\eps}$. Take a maximal
+$3\alpha$-separated packing in a ball of radius $R_0$ at known scale
+one. Its $3\alpha$ balls cover, so there are at least
+$(R_0/(3\alpha))^d$ centers. Use point masses at the centers, which
+satisfy the upper moment bound. Their accuracy balls are disjoint.
+On a fixed input each must receive probability at least
+$(3/4)e^{-n\eps}$, forcing
+$n\eps\ge d\ln(R_0/(3\alpha))+\ln(3/4)$.
+Sending $R_0$ to infinity precludes a uniform finite sample bound.
+Even with bounded means, unrestricted positive scale and relative
+accuracy give arbitrarily many disjoint target balls: in one dimension
+take means $2^{-j}$ and scales $2^{-j}/4$ for $j\ge1$.
+The same comparison applies.
+
+\begin{thebibliography}{99}
+\bibitem{BHS23}
+G.~Brown, S.~B. Hopkins, and A.~Smith.
+\newblock Fast, sample-efficient, affine-invariant private mean and covariance estimation for subgaussian distributions.
+\newblock In \emph{Proceedings of the 36th Annual Conference on Learning Theory (COLT)}, 2023.
+\bibitem{DL09}
+C.~Dwork and J.~Lei.
+\newblock Differential privacy and robust statistics.
+\newblock In \emph{Proceedings of the 41st Annual ACM Symposium on Theory of Computing (STOC)}, pages 371--380, 2009.
+\bibitem{DMNS06}
+C.~Dwork, F.~McSherry, K.~Nissim, and A.~Smith.
+\newblock Calibrating noise to sensitivity in private data analysis.
+\newblock In \emph{Theory of Cryptography Conference (TCC)}, pages 265--284, 2006.
+\bibitem{KSU20}
+G.~Kamath, V.~Singhal, and J.~Ullman.
+\newblock Private mean estimation of heavy-tailed distributions.
+\newblock In \emph{Proceedings of the 33rd Annual Conference on Learning Theory (COLT)}, pages 2204--2235, 2020.
+\bibitem{KDH23}
+R.~Kuditipudi, J.~Duchi, and S.~Haque.
+\newblock A Pretty Fast Algorithm for Adaptive Private Mean Estimation.
+\newblock In \emph{Proceedings of the 36th Annual Conference on Learning Theory (COLT)}, 2023.
+\bibitem{LKO22}
+X.~Liu, W.~Kong, and S.~Oh.
+\newblock Differential privacy and robust statistics in high dimensions.
+\newblock In \emph{Proceedings of the 35th Annual Conference on Learning Theory (COLT)}, pages 1167--1246, 2022.
+\bibitem{Mar76}
+R.~A. Maronna.
+\newblock Robust M-estimators of multivariate location and scatter.
+\newblock \emph{The Annals of Statistics}, 4(1):51--67, 1976.
+\bibitem{Pin94}
+I.~Pinelis.
+\newblock Optimum bounds for the distributions of martingales in Banach spaces.
+\newblock \emph{The Annals of Probability}, 22(4):1679--1706, 1994.
+\bibitem{Tro12}
+J.~A. Tropp.
+\newblock User-friendly tail bounds for sums of random matrices.
+\newblock \emph{Foundations of Computational Mathematics}, 12(4):389--434, 2012.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1481 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning}
+% Standalone layout and mathematical typography
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage[most]{tcolorbox}
+
+\definecolor{dpnavy}{RGB}{0, 48, 120}
+\definecolor{dpslate}{RGB}{60, 60, 60}
+\definecolor{dpbg}{RGB}{255, 255, 255}
+\definecolor{dpwarm}{RGB}{250, 250, 250}
+\definecolor{dpamber}{RGB}{60, 60, 60}
+\definecolor{dprule}{RGB}{180, 180, 180}
+
+\linespread{1.08}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1.5em}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 2pt minus 1pt}%
+}
+
+\setlist{topsep=5pt,itemsep=4pt,parsep=1.5pt,leftmargin=1.8em}
+\setlist[enumerate,1]{label=(\arabic*)}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 2pt}{7pt plus 2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\newcommand{\proofstep}[1]{%
+  \par\addvspace{10pt}%
+  \noindent{\bfseries #1}%
+  \par\nopagebreak\addvspace{3pt}%
+}
+
+\newtcolorbox{dpbox}[1][]{%
+  enhanced, breakable, colback=white, colframe=black!45!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt, #1
+}
+
+\newtcolorbox{dpintuition}[1][Proof Idea]{%
+  enhanced, breakable, colback=black!2!white, colframe=black!35!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  title={\bfseries\small #1}, coltitle=black,
+  attach title to upper={\par\vspace{3pt}}, fontupper=\normalfont
+}
+
+\renewcommand{\arraystretch}{1.22}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+
+% --- Diagram Accent Palette (diagram palette) ---
+\colorlet{wfblue}{dpnavy}
+\definecolor{wfteal}{RGB}{26, 118, 112}
+\colorlet{wforange}{dpamber}
+
+% --- Theorem Environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+% --- Mathematical Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\Clip}{\operatorname{Clip}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\eps}{\varepsilon}
+
+\title{\bfseries Exact Private Reverse Water-Filling:\\[4pt]
+\large Conditional-CMI Frontiers, Group-Size-$b$ Duality, and Strict zCDP Looseness}
+
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, constant-sharp spectral theory of private estimation for an anisotropic Gaussian vector $\theta \sim \Normal(0, \Sigma_0)$ observed through $n$ independent noisy samples $X_1, \dots, X_n \mid \theta \sim \Normal(\theta, \Lambda^{-1})$, where $\Sigma_0 = \diag(\tau_1^2, \dots, \tau_d^2)$ and $\Lambda = \diag(\lambda_1, \dots, \lambda_d)$. Here ``exact'' refers specifically to the relaxed average conditional-CMI mechanism class $\overline{\mathrm{CMI}}_n(\rho)$ (which contains strict $\rho$-zCDP and $\sqrt{2\rho}$-GDP), whereas strict $\rho$-zCDP itself exhibits strict looseness relative to that frontier already at $n = 1$.
+
+Under average conditional leave-one-out mutual information $\overline{\mathrm{CMI}}_n(\rho)$ (which is implied by strict $\rho$-zCDP and $\sqrt{2\rho}$-GDP), we derive the exact finite-sample frontier in terms of the effective sample sizes $a_j \in [0, n)$, solve its KKT system in closed quadratic form, prove exact ratio-$1.0$ attainability within $\overline{\mathrm{CMI}}_n(\rho)$ via unclipped Fisher-preconditioned Gaussian noise, and sandwich the exact frontier within a sharp universal factor of $2$ by linear reverse water-filling. Crucially, this CMI-optimal unclipped reverse water-filling mechanism is \emph{not itself differentially private} (its global sensitivity on $\R^d$ is unbounded); rather, it characterizes the exact conditional mutual information frontier implied by $\rho$-zCDP, which our explicit clipped $\rho$-zCDP mechanisms then match up to logarithmic factors.
+
+Next, removing the conditioning on $\theta$, we prove the exact group-size-$b$ unconditional CMI frontier for every $b \in \{1, \dots, n\}$. The same Fisher-preconditioned Gaussian mechanism attains all $n$ CMI frontiers with exact equality simultaneously, recovering the indirect Gaussian rate--distortion floor at $b = n$.
+
+Finally, we establish two structural results for strict $\rho$-zCDP: convexity in $b$ shows that only the endpoints $b = 1$ and $b = n$ can bind among the quadratic-zCDP distortion inequalities, yet the entire CMI hierarchy is strictly looser than strict $\rho$-zCDP already at $n = 1$. The Appendices develop an explicit strict $\rho$-zCDP two-stage estimator (with non-circular box tuning and a coordinatewise $3$-event tail split) that approaches the CMI reverse water-filling frontier, together with the unknown-eigenbasis sparse-PCA computational separation, power-law scaling laws, and a summary of independent numerical checks.
+\end{abstract}
+
+% ============================================================================
+\section{Setting: Anisotropic Gaussian Estimation Under Privacy}\label{sec:book-setting}
+% ============================================================================
+
+In Shannon's reverse water-filling theorem~\cite{cover2006elements}, an encoder observes an anisotropic Gaussian vector $\theta \sim \Normal(0, \Sigma_0)$ noiselessly and compresses it under a global mutual-information cap $I(M; \theta) \le R$. Rate--distortion formulations of utility--privacy tradeoffs under mutual information constraints were developed in information-theoretic privacy by Sankar, Rajagopalan, and Poor~\cite{sankar2013utility}, while Cuff and Yu~\cite{cuff2016differential} formalized differential privacy as a conditional mutual information constraint; in federated learning, He and He~\cite{he2023minimum} analyzed minimum-variance Gaussian noise allocation under mutual-information-based differential privacy.
+
+In finite-sample differentially private statistical estimation, two additional features arise simultaneously: the learner observes $n$ noisy samples of $\theta$ with anisotropic Fisher precision $\Lambda$, and privacy limits the influence of each individual sample $X_i$ (and each group of $b$ samples) rather than merely the total information conveyed about $\theta$. We characterize the resulting finite-sample conditional and group-size-$b$ CMI frontiers exactly. Importantly, the unclipped Fisher-preconditioned Gaussian mechanism attaining exact equality on these CMI frontiers is \emph{not itself differentially private} (as its global sensitivity on $\R^d$ is infinite); instead, the CMI reverse water-filling frontier serves as a sharp information-theoretic converse implied by $\rho$-zCDP, which our clipped two-stage strict $\rho$-zCDP mechanisms (Appendix~\ref{app:strict-zcdp}) then approach up to polylogarithmic factors.
+
+\subsection*{Statistical Model and Spectral Coordinates}
+
+Let $d \ge 1$ and $n \ge 1$. Draw $\theta \sim \Normal(0, \Sigma_0)$, where $\Sigma_0 = \diag(\tau_1^2, \dots, \tau_d^2)$ with $\tau_j > 0$. Conditioned on $\theta$, draw $n$ independent samples
+\begin{equation}\label{eq:b-model}
+  X_1, \dots, X_n \mid \theta \;\stackrel{\text{i.i.d.}}{\sim}\; \Normal\big(\theta,\, \Lambda^{-1}\big),
+  \qquad
+  \Lambda = \diag(\lambda_1, \dots, \lambda_d), \quad \lambda_j > 0.
+\end{equation}
+
+Write $D = (X_1, \dots, X_n)$ for the dataset and $\bar{X} := \frac{1}{n}\sum_{i=1}^n X_i$ for the sample mean. A randomized mechanism $\calA$ outputs a transcript $M = \calA(D)$, forming the Markov chain $\theta \to D \to M$.
+
+Given positive weights $w_1, \dots, w_d > 0$ (such as parameter MSE $w_j \equiv 1$ or prediction risk $w_j = \lambda_j$), an estimator $\hat{\theta}(M)$ incurs weighted Bayes risk
+\[
+  \mathcal{R}_w(\hat{\theta}) \;:=\; \sum_{j=1}^d w_j r_j,
+  \qquad
+  r_j \;:=\; \E\big[(\hat{\theta}_j(M) - \theta_j)^2\big].
+\]
+
+For each $k \in \{0, 1, \dots, n\}$, denote the $k$-sample conjugate Bayes posterior variance on coordinate $j$ by
+\begin{equation}\label{eq:b-vk}
+  v_{k,j} \;:=\; \big(\tau_j^{-2} + k\lambda_j\big)^{-1}.
+\end{equation}
+In particular, $v_{0,j} = \tau_j^2$ is the prior variance, while $v_{n,j} = (\tau_j^{-2} + n\lambda_j)^{-1}$ defines the non-private Bayes floor
+\[
+  \mathcal{R}_w^{\mathrm{non\text{-}DP}} \;:=\; \sum_{j=1}^d w_j v_{n,j}.
+\]
+
+Every estimator obeys $r_j \ge v_{n,j}$, and replacing $\hat{\theta}_j$ by $0$ on any coordinate with $r_j > \tau_j^2$ strictly improves risk. Every coordinate MSE $r_j > v_{n,j}$ is encoded bijectively on $(v_{n,j}, \tau_j^2]$ by two dimensionless spectral variables:
+\begin{equation}\label{eq:b-aq}
+  a_j \;:=\; \frac{\min(r_j, \tau_j^2)^{-1} - \tau_j^{-2}}{\lambda_j} \;\in\; [0, n),
+  \qquad
+  q_j \;:=\; \frac{a_j}{n(n - a_j)} \;\in\; [0, \infty).
+\end{equation}
+
+Inversely, the effective sample size and clipped MSE are recovered from $q_j$ and $a_j$ by
+\[
+  a_j \;=\; \frac{n^2 q_j}{1 + n q_j},
+  \qquad
+  \min(r_j, \tau_j^2) \;=\; \big(\tau_j^{-2} + \lambda_j a_j\big)^{-1}.
+\]
+Here $a_j$ measures the \emph{effective sample size} learned in mode $j$ ($0$ for the prior, $n$ for the noiseless sample mean), while $q_j$ is the exact per-sample leave-one-out signal-to-noise ratio.
+
+\subsection*{Privacy Classes}
+
+Two datasets $D, D' \in (\R^d)^n$ are replace-one adjacent (written $D \sim D'$) if their Hamming distance satisfies $d_H(D, D') = 1$. For a privacy budget $\rho > 0$, we study three nested information-theoretic and privacy constraints on a mechanism $\calA$:
+\begin{itemize}
+  \item \textbf{Strict $\rho$-zCDP}~\cite{bun2016concentrated} ($\calA \in \mathrm{zCDP}(\rho)$): for all $D \sim D'$ and all $\alpha \in (1, \infty)$,
+  \[
+    D_\alpha\big(\calA(D) \,\|\, \calA(D')\big) \;\le\; \alpha\rho.
+  \]
+  This condition is implied by $\sqrt{2\rho}$-GDP~\cite{dong2022gaussian} and by $\sqrt{2\rho}$-DP.
+
+  \item \textbf{Conditional average leave-one-out CMI} ($\calA \in \overline{\mathrm{CMI}}_n(\rho)$):
+  \[
+    \frac{1}{n}\sum_{i=1}^n I(M; X_i \mid X_{-i}, \theta) \;\le\; \rho.
+  \]
+
+  \item \textbf{Group-size-$b$ unconditional CMI} ($b \in \{1, \dots, n\}$): writing $X_S := (X_i)_{i \in S}$ and $X_{-S} := (X_i)_{i \notin S}$,
+  \[
+    C_b(M) \;:=\; \binom{n}{b}^{-1}\sum_{|S|=b} I(M; X_S \mid X_{-S}),
+  \]
+  which specializes to $C_n(M) = I(M; D)$ at $b = n$.
+\end{itemize}
+
+The next lemma records the standard contractions linking strict $\rho$-zCDP to these CMI quantities. Its short, self-contained H\"older proof is given in Appendix~\ref{app:prelim}.
+
+\begin{lemma}[Privacy-to-CMI Contractions]\label{lem:b-zcdp}
+If $\calA \in \mathrm{zCDP}(\rho)$, then:
+\begin{enumerate}
+  \item[\textup{(i)}] $\KL(\calA(D) \| \calA(D')) \le k^2\rho$ whenever $d_H(D, D') \le k$;
+  \item[\textup{(ii)}] $\calA \in \overline{\mathrm{CMI}}_n(\rho)$, and $C_b(M) \le b^2\rho$ for every $b \in \{1, \dots, n\}$;
+  \item[\textup{(iii)}] adaptive composition of mechanisms in $\mathrm{zCDP}(\rho_1)$ and $\mathrm{zCDP}(\rho_2)$ lies in $\mathrm{zCDP}(\rho_1 + \rho_2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.84, >=Stealth]
+  \draw[->, thick] (0,0) -- (10.5,0);
+  \node[below, font=\footnotesize] at (5.25,-0.45) {Eigenmodes $j = 1, \dots, d$ (sorted by prior prediction energy $e_j^{\mathrm{prior}} = \lambda_j \tau_j^2$)};
+  \draw[->, thick] (0,0) -- (0,4.2) node[above, font=\footnotesize] {Prediction error $e_j = \lambda_j r_j$};
+  \def\wlevel{1.35}
+  \foreach \x/\hp/\hs/\lbl in {0.6/3.45/0.36/1, 1.8/2.80/0.32/2, 3.0/2.20/0.28/3, 4.2/1.72/0.25/4}{
+    \pgfmathsetmacro{\xr}{\x+0.8}\pgfmathsetmacro{\xm}{\x+0.4}
+    \fill[gray!14, draw=gray!55] (\x,0) rectangle (\xr,\hp);
+    \fill[wfblue!26, draw=wfblue!85, thick] (\x,0) rectangle (\xr,\wlevel);
+    \fill[wfteal!45, draw=wfteal!90] (\x,0) rectangle (\xr,\hs);
+    \draw[->, wfblue, thick] (\xm,\hp-0.07) -- (\xm,\wlevel+0.07);
+    \node[below, font=\scriptsize] at (\xm, -0.04) {$j=\lbl$};
+  }
+  \foreach \x/\hp/\hs/\lbl in {5.7/1.08/0.20/5, 6.9/0.70/0.16/6, 8.1/0.42/0.12/7}{
+    \pgfmathsetmacro{\xr}{\x+0.8}\pgfmathsetmacro{\xm}{\x+0.4}
+    \fill[wforange!22, draw=wforange!85, thick] (\x,0) rectangle (\xr,\hp);
+    \fill[wfteal!40, draw=wfteal!85] (\x,0) rectangle (\xr,\hs);
+    \node[below, font=\scriptsize] at (\xm, -0.04) {$j=\lbl$};
+  }
+  \node[font=\footnotesize, gray!60!black] at (9.45, 0.42) {$\cdots$};
+  \draw[dashed, ultra thick, wfblue] (0,\wlevel) -- (10.1,\wlevel);
+  \node[above left, font=\scriptsize\bfseries, text=wfblue] at (10.1,\wlevel+0.03) {Water level $\sqrt{\nu}$};
+  \draw[decorate, decoration={brace, amplitude=4pt, raise=2pt}, thick, wfblue]
+    (0.6, 3.55) -- (5.0, 3.55) node[midway, above=5pt, font=\scriptsize\bfseries, text=wfblue] {Active modes ($a_j > 0$, Fisher-whitened)};
+  \draw[decorate, decoration={brace, amplitude=4pt, raise=2pt}, thick, wforange]
+    (5.7, 1.72) -- (8.9, 1.72) node[midway, above=5pt, font=\scriptsize\bfseries, text=wforange] {Shut-off tail ($a_j = 0$)};
+  \fill[gray!14, draw=gray!55] (6.15, 3.80) rectangle (6.48, 4.02);
+  \node[right, font=\scriptsize] at (6.55, 3.91) {Learned signal ($e_j^{\mathrm{prior}} - e_j^*$)};
+  \fill[wfblue!26, draw=wfblue!85] (6.15, 3.47) rectangle (6.48, 3.69);
+  \node[right, font=\scriptsize] at (6.55, 3.58) {Optimal private residual $e_j^*$};
+  \fill[wfteal!45, draw=wfteal!90] (6.15, 3.14) rectangle (6.48, 3.36);
+  \node[right, font=\scriptsize] at (6.55, 3.25) {Non-private floor $\lambda_j v_{n,j}$};
+  \fill[wforange!22, draw=wforange!85] (6.15, 2.81) rectangle (6.48, 3.03);
+  \node[right, font=\scriptsize] at (6.55, 2.92) {Zero-budget tail ($e_j^* = e_j^{\mathrm{prior}}$)};
+\end{tikzpicture}
+\caption{Private reverse water-filling geometry ($w_j = \lambda_j$). High-energy modes are Fisher-preconditioned down to the water level; weak tail modes receive zero privacy budget.}
+\label{fig:b-wf}
+\end{figure}
+
+% ============================================================================
+\section{Exact Conditional-CMI Private Reverse Water-Filling}\label{sec:book-cond}
+% ============================================================================
+
+Our first main theorem characterizes anisotropic Gaussian estimation under $\overline{\mathrm{CMI}}_n(\rho)$ with zero constant-factor slack. The geometry of the optimal allocation is illustrated in Figure~\ref{fig:b-wf}.
+
+\begin{theorem}[Exact Conditional-CMI Private Reverse Water-Filling]\label{thm:b-exact}
+Under the model~\eqref{eq:b-model} with positive weights $w_1, \dots, w_d$, sample size $n \ge 1$, and budget $\rho > 0$, define the strictly convex per-coordinate CMI cost
+\[
+  \phi_n(a) \;:=\; \frac{1}{2}\ln\!\left(1 + \frac{a}{n(n - a)}\right),
+  \qquad a \in [0, n).
+\]
+\begin{enumerate}
+  \item \textbf{Exact Converse:} Every mechanism $M \in \overline{\mathrm{CMI}}_n(\rho)$ and estimator $\hat{\theta}(M)$ with effective sample sizes $a_j \in [0, n)$ from~\eqref{eq:b-aq} must satisfy
+  \begin{equation}\label{eq:b-cmi}
+    \sum_{j=1}^d \phi_n(a_j)
+    \;=\; \frac{1}{2}\sum_{j=1}^d \ln\!\left(1 + \frac{a_j}{n(n - a_j)}\right)
+    \;\le\; \rho.
+  \end{equation}
+  In particular, $r_j > v_{n,j}$ holds strictly for every $j \in [d]$.
+
+  \item \textbf{Closed-Form Quadratic KKT Solution:} Minimizing $\sum_{j=1}^d w_j(\tau_j^{-2} + \lambda_j a_j)^{-1}$ subject to~\eqref{eq:b-cmi} has a unique optimum $a^*(\rho, n)$ of value $D_{\mathrm{WF}}^{\mathrm{exact}}(\rho, n)$. Set
+  \[
+    B_j \;:=\; \tau_j^{-2},
+    \qquad
+    S_j \;:=\; n\big(\tau_j^{-2} + n\lambda_j\big),
+    \qquad
+    K_j \;:=\; \frac{w_j\lambda_j}{\nu_{\mathrm{ex}}}.
+  \]
+  Then the optimal leave-one-out SNRs $q_j^* = \frac{a_j^*}{n(n - a_j^*)}$ are given by
+  \begin{equation}\label{eq:b-kkt}
+    q_j^*(\nu_{\mathrm{ex}}) \;=\;
+    \begin{cases}
+      0, & K_j \le B_j^2, \\[6pt]
+      \dfrac{K_j - 2 B_j S_j + \sqrt{K_j\big(K_j + 4 S_j(S_j - B_j)\big)}}{2 S_j^2}, & K_j > B_j^2,
+    \end{cases}
+  \end{equation}
+  where $\nu_{\mathrm{ex}} \in (0, \max_j w_j\lambda_j\tau_j^4)$ is the unique water level solving
+  \[
+    \frac{1}{2}\sum_{j=1}^d \ln\!\big(1 + q_j^*(\nu_{\mathrm{ex}})\big) \;=\; \rho.
+  \]
+  Equivalently, on every active mode ($a_j^* > 0$),
+  \begin{gather*}
+    r_j^* \;=\; \sqrt{\frac{\nu_{\mathrm{ex}}\,\psi_n(a_j^*)}{w_j\lambda_j}}, \\[4pt]
+    \psi_n(a) \;:=\; \frac{\phi_n'(a)}{\phi_n'(0)}
+    \;=\; \frac{n^3}{(n - a)\big(n^2 - (n - 1)a\big)}
+    \;=\; \frac{(1 + nq)^2}{1 + q} \;\ge\; 1.
+  \end{gather*}
+
+  \item \textbf{Exact Simultaneous Attainability (Ratio $1.0$):} For \emph{every} feasible $a \in [0, n)^d$ obeying~\eqref{eq:b-cmi}, release nothing on coordinates with $a_j = 0$, and on active modes ($a_j > 0$) release
+  \begin{equation}\label{eq:b-mech}
+    M_j \;=\; \bar{X}_j + \xi_j,
+    \qquad
+    \xi_j \;\sim\; \Normal(0, \eta_j^2),
+    \qquad
+    \eta_j^2 \;:=\; \frac{n - a_j}{n\lambda_j a_j} \;=\; \frac{1}{n^2 \lambda_j q_j},
+  \end{equation}
+  paired with the Bayes shrinkage estimator
+  \[
+    \hat{\theta}_j(M_j) \;=\; \frac{\lambda_j a_j}{\tau_j^{-2} + \lambda_j a_j}\,M_j.
+  \]
+  This mechanism attains exact coordinate MSE $r_j = (\tau_j^{-2} + \lambda_j a_j)^{-1}$ and exact per-sample CMI $I(M; X_i \mid X_{-i}, \theta) = \sum_{j=1}^d \phi_n(a_j) \le \rho$ for all $i \in [n]$. Hence
+  \[
+    \inf_{\calA \in \overline{\mathrm{CMI}}_n(\rho),\,\hat{\theta}} \mathcal{R}_w\big(\hat{\theta}(\calA(D))\big)
+    \;=\; D_{\mathrm{WF}}^{\mathrm{exact}}(\rho, n)
+  \]
+  identically.
+
+  \item \textbf{Linear Stein Relaxation and Sharp Factor-of-$2$ Sandwich:} Because $\phi_n(a) \ge \frac{a}{2n^2}$ on $[0, n)$,~\eqref{eq:b-cmi} implies the linear budget $\sum_{j=1}^d a_j \le 2n^2\rho$. Its reverse water-filling optimum
+  \[
+    D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n) \;:=\; \sum_{j=1}^d w_j r_j^{\mathrm{loc}}(\nu),
+    \qquad
+    r_j^{\mathrm{loc}}(\nu) \;=\; \clip\!\left(\sqrt{\frac{\nu}{w_j\lambda_j}},\, v_{n,j},\, \tau_j^2\right),
+  \]
+  satisfies the sharp universal sandwich
+  \begin{equation}\label{eq:b-sandwich}
+    D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)
+    \;\le\; D_{\mathrm{WF}}^{\mathrm{exact}}(\rho, n)
+    \;\le\; D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n) + \mathcal{R}_w^{\mathrm{non\text{-}DP}}
+    \;\le\; 2\,D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n).
+  \end{equation}
+  Moreover, the factor of $2$ is asymptotically tight as $n \to \infty$ at $d = 1$, $\lambda = \tau^2 = 1$, and $\rho = \frac{1}{2n}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We establish all four parts in sequence.
+
+\proofstep{Part 1: Exact converse}
+
+First, replace $\hat{\theta}(M)$ by the Bayes estimator $\tilde{\theta}(M) := \E[\theta \mid M]$ without altering $M$ or its CMI. Its coordinate MSEs satisfy $\tilde{r}_j := \E[(\tilde{\theta}_j - \theta_j)^2] \le \min(r_j, \tau_j^2)$.
+
+We claim that $\tilde{r}_j > v_{n,j}$ strictly for every $j \in [d]$. Indeed, equality $\tilde{r}_j = v_{n,j}$ would force $M$ to determine $\E[\theta_j \mid D]$---and hence $\bar{X}_j$---almost surely. Conditioned on $(X_{-i}, \theta)$, the transcript $M$ would then determine the continuous Gaussian variable $X_{i,j}$ almost surely, giving $I(M; X_i \mid X_{-i}, \theta) = +\infty > \rho$, a contradiction.
+
+Thus $\tilde{a}_j := \lambda_j^{-1}(\tilde{r}_j^{-1} - \tau_j^{-2})$ obeys $0 \le a_j \le \tilde{a}_j < n$. By orthogonality of conditional expectation,
+\begin{equation}\label{eq:b-ortho}
+  \E[\tilde{\theta}_j^2] \;=\; \E[\tilde{\theta}_j \theta_j] \;=\; \tau_j^2 - \tilde{r}_j \;=\; \lambda_j \tau_j^2 \tilde{a}_j \tilde{r}_j.
+\end{equation}
+
+Next, we decouple the $d$ coordinates. Because $\Lambda$ is diagonal, the coordinates $X_{i,1}, \dots, X_{i,d}$ are conditionally independent given $(X_{-i}, \theta)$. Applying the chain rule of differential entropy and using that conditioning reduces entropy gives
+\begin{equation}\label{eq:b-decouple}
+  \rho \;\ge\; \frac{1}{n}\sum_{i=1}^n I(M; X_i \mid X_{-i}, \theta)
+  \;\ge\; \sum_{j=1}^d \left(\frac{1}{n}\sum_{i=1}^n I(M; X_{i,j} \mid X_{-i}, \theta)\right).
+\end{equation}
+
+Fix a single coordinate $j$ and drop the index $j$. The case $\tilde{a} = 0$ yields $\phi_n(0) = 0$ trivially, so assume $\tilde{a} \in (0, n)$. Introduce the centered observation noises and their sums:
+\[
+  Z_i \;:=\; X_i - \theta \;\stackrel{\text{i.i.d.}}{\sim}\; \Normal(0, \lambda^{-1}),
+  \qquad
+  S \;:=\; \sum_{i=1}^n Z_i \;=\; n(\bar{X} - \theta),
+  \qquad
+  S_{-i} \;:=\; S - Z_i.
+\]
+
+By conjugate Gaussian updating, $\E[\theta \mid D] = \frac{n\lambda}{\tau^{-2} + n\lambda}\bar{X}$, which implies
+\[
+  \E[S \mid D] \;=\; n\bar{X} - n\E[\theta \mid D]
+  \;=\; \frac{n\tau^{-2}}{\tau^{-2} + n\lambda}\bar{X}
+  \;=\; \frac{1}{\lambda\tau^2}\,\E[\theta \mid D].
+\]
+Since $M \perp \theta \mid D$, multiplying both sides by $\tilde{\theta}(M)$ and applying the tower property together with~\eqref{eq:b-ortho} yields the \emph{conjugate Stein identity}:
+\begin{equation}\label{eq:b-stein}
+  \E\big[\tilde{\theta}(M)\, S\big] \;=\; \frac{1}{\lambda\tau^2}\,\E\big[\tilde{\theta}(M)\,\theta\big] \;=\; \tilde{a}\tilde{r},
+  \qquad
+  \frac{1}{n}\sum_{i=1}^n \E\big[\tilde{\theta}(M)\, Z_i\big] \;=\; \frac{\tilde{a}\tilde{r}}{n}.
+\end{equation}
+
+To extract the sharpest possible mutual-information lower bound, we orthogonalize $\tilde{\theta}(M)$ against $(\theta, S_{-i})$. Form the $(M, X_{-i}, \theta)$-measurable residual
+\[
+  U_i \;:=\; \tilde{\theta}(M) - c^*\theta - \gamma^* S_{-i},
+  \qquad
+  c^* \;:=\; \lambda\tilde{a}\tilde{r} \;=\; 1 - \frac{\tilde{r}}{\tau^2},
+  \qquad
+  \gamma^* \;:=\; \frac{\lambda\tilde{a}\tilde{r}}{n}.
+\]
+
+Because $Z_i$ is centered and independent of $(\theta, S_{-i})$, the conjugate Stein identity~\eqref{eq:b-stein} gives the exact average cross-covariance:
+\[
+  C \;:=\; \frac{1}{n}\sum_{i=1}^n \E[Z_i U_i] \;=\; \frac{\tilde{a}\tilde{r}}{n}.
+\]
+
+Next we compute the average second moment $V := \frac{1}{n}\sum_{i=1}^n \E[U_i^2]$. Expand
+\[
+  U_i^2 \;=\; (\tilde{\theta} - c^*\theta)^2 - 2\gamma^*(\tilde{\theta} - c^*\theta)S_{-i} + (\gamma^*)^2 S_{-i}^2.
+\]
+Average over $i \in [n]$ using the identity $\E[(\tilde{\theta} - c^*\theta)^2] = \lambda\tilde{a}\tilde{r}^2$ from~\eqref{eq:b-ortho}, together with $\frac{1}{n}\sum_{i=1}^n S_{-i} = \frac{n-1}{n}S$, orthogonality $\E[\theta S] = 0$, the Stein identity~\eqref{eq:b-stein}, and $\E[S_{-i}^2] = \frac{n-1}{\lambda}$. The three terms collapse to
+\begin{align*}
+  V \;=\; \frac{1}{n}\sum_{i=1}^n \E[U_i^2]
+  &\;=\; \lambda\tilde{a}\tilde{r}^2
+       - 2\lambda\tilde{a}^2\tilde{r}^2\,\frac{n-1}{n^2}
+       + \lambda\tilde{a}^2\tilde{r}^2\,\frac{n-1}{n^2} \\
+  &\;=\; \lambda\tilde{a}\tilde{r}^2\,\frac{n^2 - (n - 1)\tilde{a}}{n^2} \;>\; 0,
+\end{align*}
+where positivity holds because $n^2 - (n-1)\tilde{a} \ge n > 0$.
+
+Now invoke Gaussian maximum entropy. For any $\alpha \in \R$, translation invariance of differential entropy gives
+\begin{align*}
+  I(M; X_i \mid X_{-i}, \theta)
+  &\;=\; h(Z_i \mid X_{-i}, \theta) - h(Z_i - \alpha U_i \mid M, X_{-i}, \theta) \\
+  &\;\ge\; \frac{1}{2}\ln\!\left(\frac{\lambda^{-1}}{\E\big[(Z_i - \alpha U_i)^2\big]}\right).
+\end{align*}
+Averaging over $i \in [n]$ and applying Jensen's inequality to the convex map $v \mapsto \frac{1}{2}\ln(\lambda^{-1}/v)$ yields
+\[
+  \frac{1}{n}\sum_{i=1}^n I(M; X_i \mid X_{-i}, \theta)
+  \;\ge\; \frac{1}{2}\ln\!\left(\frac{\lambda^{-1}}{\lambda^{-1} - 2\alpha C + \alpha^2 V}\right).
+\]
+
+Evaluating at the minimizing slope $\alpha^* = C/V$, we compute
+\[
+  \frac{\lambda C^2}{V} \;=\; \frac{\tilde{a}}{n^2 - (n - 1)\tilde{a}},
+  \qquad
+  \frac{\lambda^{-1}}{\lambda^{-1} - C^2/V}
+  \;=\; \frac{1}{1 - \frac{\tilde{a}}{n^2 - (n-1)\tilde{a}}}
+  \;=\; 1 + \frac{\tilde{a}}{n(n - \tilde{a})}.
+\]
+Because $\phi_n$ is strictly increasing and $\tilde{a}_j \ge a_j$, summing over $j \in [d]$ in~\eqref{eq:b-decouple} proves~\eqref{eq:b-cmi}.
+
+\proofstep{Part 2: Quadratic KKT solution}
+
+Each objective term $w_j(\tau_j^{-2} + \lambda_j a_j)^{-1}$ is strictly convex and strictly decreasing in $a_j$. Meanwhile, the constraint function $\phi_n$ satisfies $\phi_n(0) = 0$, $\phi_n(n^-) = +\infty$, and
+\[
+  \phi_n'(a) \;=\; \frac{n}{2(n - a)\big(n^2 - (n - 1)a\big)} \;>\; 0,
+\]
+which is strictly increasing on $[0, n)$. Slater's condition holds strictly at $a = (\eps, \dots, \eps)$ for small $\eps > 0$, so the KKT conditions are both necessary and sufficient for the unique global optimum.
+
+Let $\mu > 0$ be the Lagrange multiplier for the binding constraint~\eqref{eq:b-cmi}, and define the scaled water level $\nu_{\mathrm{ex}} := \mu \phi_n'(0) = \frac{\mu}{2n^2} > 0$. KKT stationarity states that $a_j^* = 0$ if and only if $w_j\lambda_j\tau_j^4 \le \nu_{\mathrm{ex}}$ (equivalently $K_j \le B_j^2$), and otherwise
+\[
+  \psi_n(a_j^*)\,(r_j^*)^{-2} \;=\; K_j.
+\]
+
+Re-expressing both factors in terms of $q_j = \frac{a_j}{n(n-a_j)}$ gives
+\[
+  \psi_n(a_j) \;=\; \frac{(1 + nq_j)^2}{1 + q_j},
+  \qquad
+  r_j^{-1} \;=\; \frac{B_j + S_j q_j}{1 + nq_j}.
+\]
+When we substitute these into $\psi_n(a_j) r_j^{-2} = K_j$, the factor $(1 + nq_j)^2$ cancels identically:
+\[
+  \frac{(B_j + S_j q_j)^2}{1 + q_j} \;=\; K_j
+  \quad\Longleftrightarrow\quad
+  S_j^2 q_j^2 + (2 B_j S_j - K_j) q_j + (B_j^2 - K_j) \;=\; 0.
+\]
+
+Whenever $K_j > B_j^2$, the constant term $B_j^2 - K_j$ is strictly negative, so this quadratic has a unique positive root. Its discriminant factors cleanly as
+\[
+  (2 B_j S_j - K_j)^2 - 4 S_j^2 (B_j^2 - K_j)
+  \;=\; K_j\big(K_j + 4 S_j(S_j - B_j)\big),
+\]
+producing~\eqref{eq:b-kkt}. Since each $q_j^*(\nu_{\mathrm{ex}})$ is continuous and strictly decreasing on its active range, the budget equation $\frac{1}{2}\sum_{j=1}^d \ln(1 + q_j^*(\nu_{\mathrm{ex}})) = \rho$ determines $\nu_{\mathrm{ex}}$ uniquely.
+
+\proofstep{Part 3: Exact simultaneous attainability}
+
+Consider the mechanism~\eqref{eq:b-mech} on any active coordinate ($a_j > 0$). Conditioned on $\theta_j$, the release $M_j = \bar{X}_j + \xi_j$ is Gaussian with mean $\theta_j$ and variance
+\[
+  \frac{1}{n\lambda_j} + \eta_j^2
+  \;=\; \frac{1}{n\lambda_j} + \frac{n - a_j}{n\lambda_j a_j}
+  \;=\; \frac{1}{\lambda_j a_j}.
+\]
+Its Bayes estimator $\hat{\theta}_j(M_j) = \frac{\lambda_j a_j}{\tau_j^{-2} + \lambda_j a_j} M_j$ therefore achieves exact MSE $r_j = (\tau_j^{-2} + \lambda_j a_j)^{-1}$.
+
+Next, condition on $(X_{-i}, \theta)$. Then $M_j$ is a scalar additive Gaussian channel for $\frac{1}{n}X_{i,j}$ with signal variance $\frac{1}{n^2\lambda_j}$ and independent noise variance $\eta_j^2$. Its signal-to-noise ratio is
+\[
+  \frac{1/(n^2\lambda_j)}{\eta_j^2} \;=\; \frac{a_j}{n(n - a_j)},
+\]
+so summing across independent coordinates gives $I(M; X_i \mid X_{-i}, \theta) = \sum_{j=1}^d \phi_n(a_j) \le \rho$ identically for every $i \in [n]$.
+
+\proofstep{Part 4: Linear Stein relaxation and factor-of-$2$ sandwich}
+
+To prove the lower bound $\phi_n(a) \ge \frac{a}{2n^2}$, set $t := a/n \in [0, 1)$ and define $h(t) := 2\phi_n(nt) - \frac{t}{n}$. Then $h(0) = 0$ and
+\[
+  h'(t) \;=\; \frac{1}{(1 - t)\big(n - (n - 1)t\big)} - \frac{1}{n} \;\ge\; 0,
+\]
+because $(1-t)(n - (n-1)t) \le n$ on $[0, 1)$. Hence~\eqref{eq:b-cmi} implies the linear constraint $\sum_{j=1}^d a_j \le 2n^2\rho$, whose KKT solution $r_j^{\mathrm{loc}}(\nu) = \clip(\sqrt{\nu/(w_j\lambda_j)}, v_{n,j}, \tau_j^2)$ yields $D_{\mathrm{WF}}^{\mathrm{loc}} \le D_{\mathrm{WF}}^{\mathrm{exact}}$.
+
+For the upper bound, test the Gaussian mechanism with noise variance $\eta_j^2 := (\lambda_j a_j^{\mathrm{loc}})^{-1}$ on the active modes of $a^{\mathrm{loc}}$. It is feasible for~\eqref{eq:b-cmi} because $\ln(1 + x) \le x$ gives
+\[
+  \sum_{j : a_j^{\mathrm{loc}} > 0} \frac{1}{2}\ln\!\left(1 + \frac{a_j^{\mathrm{loc}}}{n^2}\right)
+  \;\le\; \frac{1}{2n^2}\sum_{j=1}^d a_j^{\mathrm{loc}}
+  \;\le\; \rho.
+\]
+
+Fix a coordinate $j$ and write $A := (r_j^{\mathrm{loc}})^{-1}$, $B := \tau_j^{-2}$, and $S := v_{n,j}^{-1}$, so that $S \ge A \ge B > 0$. This test mechanism achieves coordinate MSE
+\[
+  r_j^{\mathrm{test}} \;=\; \frac{S + A - 2B}{AS - B^2},
+\]
+which obeys the exact algebraic inequality
+\[
+  \frac{1}{A} + \frac{1}{S} - \frac{S + A - 2B}{AS - B^2}
+  \;=\; \frac{B\big(A(S - B) + S(A - B)\big)}{AS(AS - B^2)} \;\ge\; 0.
+\]
+Hence $r_j^{\mathrm{test}} \le r_j^{\mathrm{loc}} + v_{n,j}$ coordinatewise. Multiplying by $w_j$ and summing over $j \in [d]$ establishes~\eqref{eq:b-sandwich}.
+
+Finally, consider the sharpness point $d = 1$, $\lambda = \tau^2 = 1$, and $\rho = \frac{1}{2n}$. Here the linear budget is $2n^2\rho = n$, so $D_{\mathrm{WF}}^{\mathrm{loc}} = (1 + n)^{-1}$. Meanwhile, the exact frontier satisfies
+\[
+  q^* \;=\; e^{1/n} - 1 \;=\; \frac{1}{n} + O(n^{-2}),
+  \qquad
+  a^* \;=\; \frac{n^2 q^*}{1 + n q^*} \;=\; \frac{n}{2} + O(1),
+\]
+which gives $D_{\mathrm{WF}}^{\mathrm{exact}} = (1 + a^*)^{-1} = \frac{2}{n} + O(n^{-2})$ and therefore $D_{\mathrm{WF}}^{\mathrm{exact}} / D_{\mathrm{WF}}^{\mathrm{loc}} \to 2$ as $n \to \infty$.
+\end{proof}
+
+% ============================================================================
+\section{Exact Group-Size-\texorpdfstring{$b$}{b} Unconditional CMI Frontier}\label{sec:book-group}
+% ============================================================================
+
+Conditioning on $\theta$ isolates local leave-one-out sensitivity, but it hides the global range of the prior on $\theta$. Removing the conditioning on $\theta$ produces an exact family of $n$ unconditional leave-$b$-out CMI frontiers across every group size $b \in \{1, \dots, n\}$.
+
+Remarkably, the \emph{exact same} Fisher-preconditioned Gaussian mechanism~\eqref{eq:b-mech} attains all $n$ frontiers simultaneously with exact equality.
+
+\begin{theorem}[Exact Group-Size-$b$ Unconditional CMI Frontier]\label{thm:b-group}
+Under the model~\eqref{eq:b-model}, let $M = \calA(D)$ be any mechanism and $\hat{\theta}(M)$ any estimator with effective sample sizes $a_j \in [0, n)$ from~\eqref{eq:b-aq}, and recall $v_{k,j} = (\tau_j^{-2} + k\lambda_j)^{-1}$.
+\begin{enumerate}
+  \item \textbf{Exact Converse for Every $b \in \{1, \dots, n\}$:} For every group size $b \in \{1, \dots, n\}$,
+  \begin{equation}\label{eq:b-group}
+    C_b(M) \;\ge\; \frac{1}{2}\sum_{j=1}^d \ln\!\left(1 + \frac{b\big(1 + b\lambda_j v_{n-b,j}\big)a_j}{n(n - a_j)}\right).
+  \end{equation}
+  \item \textbf{Simultaneous Exact Equality:} For any fixed distortion vector $a \in [0, n)^d$, the independent Gaussian mechanism~\eqref{eq:b-mech} attains~\eqref{eq:b-group} with \textbf{exact equality simultaneously for every $b \in \{1, \dots, n\}$} (and indeed for every individual subset $S \subseteq [n]$ of size $b$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $b \in \{1, \dots, n\}$ and assume without loss of generality that $C_b(M) < \infty$.
+
+\proofstep{Part 1: Exact converse}
+
+As in Theorem~\ref{thm:b-exact}, replace $\hat{\theta}$ by the Bayes estimator $\tilde{\theta} := \E[\theta \mid M]$, so that $0 \le a_j \le \tilde{a}_j < n$ and $\E[\tilde{\theta}_j^2] = \E[\tilde{\theta}_j\theta_j] = \lambda_j\tau_j^2\tilde{a}_j\tilde{r}_j$.
+
+Because both $\Sigma_0$ and $\Lambda$ are diagonal, the coordinate trajectories $(X_{1,j}, \dots, X_{n,j})$ are mutually independent unconditionally across $j \in [d]$. Therefore $X_{S,1}, \dots, X_{S,d}$ are conditionally independent given $X_{-S}$, and the chain rule decouples the coordinates:
+\[
+  C_b(M) \;\ge\; \sum_{j=1}^d \binom{n}{b}^{-1}\sum_{|S|=b} I(M; X_{S,j} \mid X_{-S}).
+\]
+
+Fix a single coordinate $j$ and drop the index $j$; assume $\tilde{a} \in (0, n)$ (as $\tilde{a} = 0$ is trivial). For each subset $S \subseteq [n]$ of size $b$, define the $(n - b)$-sample posterior mean and the centered block innovation:
+\[
+  \mu_{-S} \;:=\; \E[\theta \mid X_{-S}] \;=\; \lambda v_{n-b}\sum_{i \notin S} X_i,
+  \qquad
+  W_S \;:=\; \sum_{i \in S} X_i - b\,\mu_{-S},
+\]
+with the convention $\mu_{-[n]} := 0$.
+
+Conditioned on $X_{-S}$, conjugate Gaussian updating gives $\theta \mid X_{-S} \sim \Normal(\mu_{-S}, v_{n-b})$ independently of $(X_i - \theta)_{i \in S}$. Hence $W_S$ is conditionally centered Gaussian with variance
+\begin{equation}\label{eq:b-sigmas}
+  \sigma_S^2 \;=\; b^2 v_{n-b} + \frac{b}{\lambda}
+  \;=\; \frac{b}{\lambda}\big(1 + b\lambda v_{n-b}\big)
+  \;=\; \frac{b\,v_{n-b}}{\lambda\,v_n},
+\end{equation}
+where the final equality uses the precision-difference identity
+\begin{equation}\label{eq:b-vnb}
+  1 + b\lambda v_{n-b} \;=\; \frac{\tau^{-2} + n\lambda}{\tau^{-2} + (n - b)\lambda} \;=\; \frac{v_{n-b}}{v_n}.
+\end{equation}
+
+Because the conditional law of $W_S$ given $X_{-S}$ has constant mean $0$ and constant variance $\sigma_S^2$, the innovation $W_S \sim \Normal(0, \sigma_S^2)$ is independent of $X_{-S}$; in particular, $\E[W_S \mu_{-S}] = 0$. Moreover, by the law of total variance,
+\[
+  \E[\mu_{-S}^2] \;=\; \tau^2 - v_{n-b} \;=\; (n - b)\lambda\tau^2 v_{n-b}.
+\]
+
+Now average $\mu_{-S}$ and $W_S$ over all $\binom{n}{b}$ subsets of size $b$. Write $\mu_D := \E[\theta \mid D] = n\lambda v_n \bar{X}$. Counting incidences over $|S| = b$ gives
+\[
+  \binom{n}{b}^{-1}\sum_{|S|=b}\mu_{-S}
+  \;=\; \frac{(n - b)v_{n-b}}{n v_n}\,\mu_D,
+\]
+and applying $1 - (n - b)\lambda v_{n-b} = \tau^{-2} v_{n-b}$ gives
+\[
+  \binom{n}{b}^{-1}\sum_{|S|=b} W_S
+  \;=\; b\tau^{-2} v_{n-b}\bar{X}
+  \;=\; \frac{b\,v_{n-b}}{n\lambda\tau^2 v_n}\,\mu_D.
+\]
+
+Since $\E[\tilde{\theta}\mu_D] = \E[\tilde{\theta}\theta] = \lambda\tau^2\tilde{a}\tilde{r}$, multiplying by $\tilde{\theta}(M)$ and taking expectations produces the exact averaged moments
+\[
+  \binom{n}{b}^{-1}\sum_{|S|=b}\E[\tilde{\theta} W_S] \;=\; \frac{b\,v_{n-b}}{n v_n}\,\tilde{a}\tilde{r},
+  \qquad
+  \binom{n}{b}^{-1}\sum_{|S|=b}\E[\tilde{\theta}\mu_{-S}] \;=\; \frac{(n - b)v_{n-b}}{n v_n}\,\lambda\tau^2\tilde{a}\tilde{r}.
+\]
+
+Next, form the $(M, X_{-S})$-measurable residual using a $b$-independent slope:
+\[
+  \gamma^* \;:=\; \frac{\tilde{a}\tilde{r}}{n v_n},
+  \qquad
+  U_S \;:=\; \tilde{\theta}(M) - \gamma^*\mu_{-S}.
+\]
+Because $\E[W_S\mu_{-S}] = 0$, the average cross-covariance is
+\[
+  c_b \;:=\; \binom{n}{b}^{-1}\sum_{|S|=b}\E[W_S U_S]
+  \;=\; \frac{b\,v_{n-b}}{n v_n}\,\tilde{a}\tilde{r} \;>\; 0.
+\]
+Moreover, $\gamma^*\E[\mu_{-S}^2]$ matches the average of $\E[\tilde{\theta}\mu_{-S}]$ identically, so the average second moment $V_b := \binom{n}{b}^{-1}\sum_{|S|=b}\E[U_S^2]$ simplifies to
+\[
+  V_b \;=\; \E[\tilde{\theta}^2] - (\gamma^*)^2\E[\mu_{-S}^2]
+  \;=\; \lambda\tau^2\tilde{a}\tilde{r}\!\left(1 - \frac{(n - b)v_{n-b}}{n^2 v_n^2}\,\tilde{a}\tilde{r}\right).
+\]
+
+We now compute the signal-to-noise ratio from $V_b$ and $c_b^2/\sigma_S^2 = \frac{\lambda b v_{n-b}}{n^2 v_n}(\tilde{a}\tilde{r})^2$. Substitute the three identities
+\[
+  \frac{\tau^2}{\tilde{r}} \;=\; 1 + \lambda\tau^2\tilde{a},
+  \qquad
+  \frac{\tau^2}{v_n} \;=\; 1 + n\lambda\tau^2,
+  \qquad
+  (n - b)(1 + n\lambda\tau^2) + b \;=\; \frac{n\tau^2}{v_{n-b}}.
+\]
+The $\pm n^2\lambda\tau^2\tilde{a}$ terms cancel identically:
+\begin{align*}
+  \frac{V_b}{c_b^2/\sigma_S^2} - 1
+  &\;=\; \frac{n^2 v_n(1 + \lambda\tau^2\tilde{a}) - \tilde{a}\,n\tau^2}{\tilde{a}\,b\,v_{n-b}} \\
+  &\;=\; \frac{n^2(1 + \lambda\tau^2\tilde{a}) - \tilde{a}\,n\tau^2(\tau^{-2} + n\lambda)}{\tilde{a}\,b\,(v_{n-b}/v_n)} \\
+  &\;=\; \frac{n(n - \tilde{a})}{b(1 + b\lambda v_{n-b})\tilde{a}} \;>\; 0.
+\end{align*}
+
+Finally, apply the data-processing inequality $I(M; X_S \mid X_{-S}) \ge I(M; W_S \mid X_{-S})$, Gaussian maximum entropy on $W_S - \alpha U_S$, Jensen's inequality over $|S| = b$, and minimize at $\alpha^* = c_b/V_b$:
+\[
+  \binom{n}{b}^{-1}\sum_{|S|=b} I(M; X_S \mid X_{-S})
+  \;\ge\; \frac{1}{2}\ln\!\left(1 + \frac{1}{\frac{V_b}{c_b^2/\sigma_S^2} - 1}\right)
+  \;=\; \frac{1}{2}\ln\!\left(1 + \frac{b(1 + b\lambda v_{n-b})\tilde{a}}{n(n - \tilde{a})}\right).
+\]
+Summing over $j \in [d]$ and using monotonicity in $\tilde{a}_j \ge a_j$ yields~\eqref{eq:b-group}.
+
+\proofstep{Part 2: Simultaneous exact equality}
+
+On each active mode of~\eqref{eq:b-mech}, rewrite the released coordinate as
+\[
+  M_j \;=\; \left(\frac{1}{n}\sum_{i \notin S} X_{i,j} + \frac{b}{n}\mu_{-S,j}\right) + \frac{1}{n}W_{S,j} + \xi_j.
+\]
+Conditioned on $X_{-S,j}$, the parenthesized shift is constant, $W_{S,j} \sim \Normal(0, \sigma_{S,j}^2)$, and $\xi_j \sim \Normal(0, \eta_j^2)$ is independent. Hence
+\[
+  I(M; X_S \mid X_{-S})
+  \;=\; \sum_{j : a_j > 0} \frac{1}{2}\ln\!\left(1 + \frac{\sigma_{S,j}^2/n^2}{\eta_j^2}\right)
+  \;=\; \frac{1}{2}\sum_{j=1}^d \ln\!\left(1 + \frac{b(1 + b\lambda_j v_{n-b,j})a_j}{n(n - a_j)}\right),
+\]
+matching~\eqref{eq:b-group} with exact equality for every $b \in \{1, \dots, n\}$ and every subset $S$ of size $b$.
+\end{proof}
+
+Combining Theorem~\ref{thm:b-group} with Lemma~\ref{lem:b-zcdp}(ii) yields a nested hierarchy of $n$ distortion bounds under strict $\rho$-zCDP.
+
+\begin{corollary}[Quadratic zCDP Group Hierarchy and Strengthened Global Floor]\label{cor:b-global}
+Every $\calA \in \mathrm{zCDP}(\rho)$ and estimator $\hat{\theta}(\calA(D))$ must simultaneously obey, for all $b \in \{1, \dots, n\}$,
+\begin{equation}\label{eq:b-hierarchy}
+  \frac{1}{2}\sum_{j=1}^d \ln\!\left(1 + \frac{b\big(1 + b\lambda_j v_{n-b,j}\big)a_j}{n(n - a_j)}\right) \;\le\; C_b(M) \;\le\; b^2\rho.
+\end{equation}
+At $b = n$, write $\bar{r}_j := \min(r_j, \tau_j^2)$. The algebraic identity
+\[
+  \frac{\tau_j^2 - v_{n,j}}{\bar{r}_j - v_{n,j}}
+  \;=\; \frac{n(1 + \lambda_j\tau_j^2 a_j)}{n - a_j}
+  \;=\; 1 + \frac{n(1 + n\lambda_j\tau_j^2)a_j}{n(n - a_j)}
+\]
+transforms~\eqref{eq:b-hierarchy} into the indirect Gaussian rate--distortion floor~\cite{wolf1970transmission,kipnis2016distortion}:
+\begin{equation}\label{eq:b-strengthened}
+  \frac{1}{2}\sum_{j=1}^d \ln\!\left(\frac{\tau_j^2 - v_{n,j}}{\min(r_j, \tau_j^2) - v_{n,j}}\right) \;\le\; I(M; D) \;\le\; n^2\rho.
+\end{equation}
+This strictly dominates the classical rate--distortion floor $\frac{1}{2}\sum_{j=1}^d \ln(\tau_j^2/\bar{r}_j) \le n^2\rho$ whenever $\bar{r}_j < \tau_j^2$.
+\end{corollary}
+
+% ============================================================================
+\section{Two Structural Jewels: Endpoint Dominance and Strict \texorpdfstring{$n = 1$}{n=1} Looseness}\label{sec:book-jewels}
+% ============================================================================
+
+Two natural questions arise immediately from Corollary~\ref{cor:b-global}: \emph{Which group sizes $b \in \{1, \dots, n\}$ actually constrain the distortion vector $a$?} And \emph{is the resulting CMI hierarchy tight for strict $\rho$-zCDP?} Both questions admit unexpectedly short, complete answers.
+
+\begin{proposition}[Endpoint Dominance for the Quadratic-zCDP Distortion Inequalities]\label{prop:b-endpoint}
+For any distortion vector $a \in [0, n)^d$, define the normalized group-size-$b$ lower bound
+\[
+  F_a(b) \;:=\; \frac{1}{2 b^2}\sum_{j=1}^d \ln\!\left(1 + \frac{b(1 + b\lambda_j v_{n-b,j})a_j}{n(n - a_j)}\right),
+  \qquad b \in [1, n].
+\]
+Then $b \mapsto F_a(b)$ is convex on $[1, n]$ (strictly convex whenever $a \neq 0$). Consequently, among the $n$ distortion lower-bound inequalities $F_a(b) \le \rho$ ($b \in \{1, \dots, n\}$) implied by $C_b(M) \le b^2\rho$, \textbf{only the endpoints $b = 1$ and $b = n$ can bind}:
+\[
+  \max_{b \in \{1, \dots, n\}} F_a(b) \;=\; \max\big\{F_a(1),\, F_a(n)\big\} \;\le\; \rho.
+\]
+Moreover, $F_a(1) \le \rho$ strictly implies the conditional-CMI bound~\eqref{eq:b-cmi} whenever $a \neq 0$. (The same endpoint dominance holds for linear group-budget distortion inequalities $b F_a(b) \le \rho$.)
+\end{proposition}
+
+\begin{proof}
+Fix a coordinate $j \in [d]$ and set
+\[
+  s \;:=\; \lambda_j v_{n,j} \;\in\; (0, 1/n),
+  \qquad
+  q \;:=\; \frac{a_j}{n(n - a_j)} \;\ge\; 0.
+\]
+By the precision-difference identity~\eqref{eq:b-vnb}, we have $1 + b\lambda_j v_{n-b,j} = v_{n-b,j}/v_{n,j} = (1 - bs)^{-1}$, with $1 - bs > 0$ on $[1, n]$. This gives the exact integral representation
+\[
+  \frac{1}{b^2}\ln\!\left(1 + \frac{b(1 + b\lambda_j v_{n-b,j})a_j}{n(n - a_j)}\right)
+  \;=\; \frac{1}{b^2}\ln\!\left(\frac{1 + b(q - s)}{1 - bs}\right)
+  \;=\; \int_{-s}^{q - s} \frac{dx}{b(1 + bx)}.
+\]
+
+For every $x \in [-s, q - s]$ and every $b \in [1, n]$, we have $1 + bx \ge 1 - bs > 0$. Differentiating the integrand twice in $b$ yields
+\[
+  \frac{\partial^2}{\partial b^2}\!\left(\frac{1}{b(1 + bx)}\right)
+  \;=\; \frac{2(1 + 3bx + 3b^2 x^2)}{b^3(1 + bx)^3}
+  \;=\; \frac{2\big(3(bx + \tfrac{1}{2})^2 + \tfrac{1}{4}\big)}{b^3(1 + bx)^3} \;>\; 0.
+\]
+
+Integrating over $x \in [-s, q - s]$ (an interval of length $q \ge 0$) and summing over $j \in [d]$ gives $F_a''(b) \ge 0$, with strict inequality whenever $a \neq 0$. A convex function on $[1, n]$ attains its maximum at an endpoint, proving $\max_{b \in \{1,\dots,n\}} F_a(b) = \max\{F_a(1), F_a(n)\}$.
+
+Since $1 + \lambda_j v_{n-1,j} > 1$, we also have $F_a(1) > \sum_{j=1}^d \phi_n(a_j)$ strictly whenever $a \neq 0$. For linear group budgets $b F_a(b) \le \rho$, the corresponding integrand $(1 + bx)^{-1}$ has second derivative $2x^2(1 + bx)^{-3} \ge 0$, so convexity and endpoint dominance hold identically.
+\end{proof}
+
+Even the strongest member of the CMI hierarchy is strictly loose compared with strict $\rho$-zCDP, as we now demonstrate in the scalar one-sample case.
+
+\begin{proposition}[Strict Looseness of the CMI Hierarchy vs.\ Strict $\rho$-zCDP at $n = 1$]\label{prop:b-loose}
+In the scalar one-sample model ($d = n = 1$, arbitrary $\lambda, \tau^2, \rho > 0$), write $\tilde{X} := X/\sqrt{\tau^2 + \lambda^{-1}} \sim \Normal(0, 1)$. For any strict $\rho$-zCDP mechanism $M = \calA(X)$ and Bayes estimator $H := \E[\tilde{X} \mid M]$ with $h := \E[H^2] \in [0, 1)$,
+\begin{equation}\label{eq:b-strict-n1}
+  -\frac{1}{2}\ln(1 - h) + \frac{h^4}{32} \;\le\; \rho.
+\end{equation}
+Consequently, letting $h_{\max}(\rho) \in (0, 1 - e^{-2\rho})$ be the unique root of $-\frac{1}{2}\ln(1 - h) + \frac{h^4}{32} = \rho$, every strict $\rho$-zCDP estimator obeys
+\[
+  \E\big[(\hat{\theta}(M) - \theta)^2\big]
+  \;\ge\; \tau^2 - (\tau^2 - v_1)\,h_{\max}(\rho)
+  \;>\; v_1 + (\tau^2 - v_1)e^{-2\rho}
+  \;=\; D_{\mathrm{glob}}(\rho, 1).
+\]
+Thus the entire CMI hierarchy~\eqref{eq:b-hierarchy} is \textbf{strictly looser} than strict $\rho$-zCDP already at $n = 1$.
+\end{proposition}
+
+\begin{proof}
+Let $P := P_{\tilde{X}, M}$ be the joint law of $(\tilde{X}, M)$ and $Q := P_{\tilde{X}} \otimes P_M$ the product of its marginals.
+
+\proofstep{Step 1: Symmetrized KL bound}
+
+By Lemma~\ref{lem:b-zcdp}(i), $\KL(P_{M \mid \tilde{X}=x} \| P_{M \mid \tilde{X}=x'}) \le \rho$ for all $x, x' \in \R$. Averaging over independent draws $\tilde{X}, \tilde{X}' \sim \Normal(0, 1)$ and adding and subtracting $\ln dP_M$ yields the symmetrized KL sum:
+\begin{align*}
+  \rho
+  &\;\ge\; \E_{\tilde{X}, \tilde{X}'}\!\big[\KL(P_{M \mid \tilde{X}} \| P_{M \mid \tilde{X}'})\big] \\
+  &\;=\; \E_{\tilde{X}}\!\big[\KL(P_{M \mid \tilde{X}} \| P_M)\big]
+       + \E_{\tilde{X}'}\!\big[\KL(P_M \| P_{M \mid \tilde{X}'})\big] \\
+  &\;=\; \KL(P \| Q) + \KL(Q \| P).
+\end{align*}
+
+\proofstep{Step 2: Bounding the forward and reverse KL terms}
+
+For the forward term, Gaussian maximum entropy yields
+\[
+  \KL(P \| Q) \;=\; I(M; \tilde{X}) \;\ge\; -\frac{1}{2}\ln(1 - h),
+\]
+which in particular forces $h < 1$.
+
+For the reverse term, define the test function $f(\tilde{X}, M) := \tilde{X} H$. Using Cauchy--Schwarz and conditional Jensen's inequality ($\E[H^4] \le \E[\tilde{X}^4] = 3$), its first and second moments under $P$ and $Q$ satisfy
+\begin{align*}
+  \E_P[f] - \E_Q[f] &\;=\; \E[\tilde{X}H] - 0 \;=\; \E[H^2] \;=\; h, \\
+  \E_P[f^2] &\;=\; \E[\tilde{X}^2 H^2] \;\le\; \big(\E[\tilde{X}^4]\,\E[H^4]\big)^{1/2} \;\le\; \E[\tilde{X}^4] \;=\; 3, \\
+  \E_Q[f^2] &\;=\; \E[\tilde{X}^2]\,\E[H^2] \;=\; h \;\le\; 1.
+\end{align*}
+
+Set $p := \frac{dP}{d(P+Q)}$ and $q := \frac{dQ}{d(P+Q)}$, so that $|p - q| \le p + q = 1$. Applying Cauchy--Schwarz against $P + Q$ gives
+\begin{align*}
+  h^2 \;=\; \left(\int f(p - q)\,d(P+Q)\right)^2
+  &\;\le\; \left(\int f^2 |p - q|\,d(P+Q)\right)\!\left(\int |p - q|\,d(P+Q)\right) \\
+  &\;\le\; \big(\E_P[f^2] + \E_Q[f^2]\big) \cdot 2\,\TV(P, Q)
+  \;\le\; 8\,\TV(P, Q).
+\end{align*}
+By Pinsker's inequality, $\KL(Q \| P) \ge 2\,\TV(P, Q)^2 \ge h^4 / 32$. Combining the forward and reverse bounds proves~\eqref{eq:b-strict-n1}.
+
+\proofstep{Step 3: Translation to Bayes risk}
+
+Since $\E[\theta \mid X] = \sqrt{\tau^2 - v_1}\,\tilde{X}$, the Bayes estimator $\E[\theta \mid M] = \sqrt{\tau^2 - v_1}\,H$ achieves MSE $\tau^2 - (\tau^2 - v_1)h$. Because $h_{\max}(\rho) < 1 - e^{-2\rho}$ strictly for every $\rho > 0$ and $\tau^2 - v_1 > 0$, the strict separation follows.
+\end{proof}
+
+Table~\ref{tab:b-progression} illustrates the progression of lower bounds at $d = n = \lambda = 1$ and $\rho = 0.5$. Local conditional CMI is exact for Fisher-preconditioned Gaussian noise, whereas strict $\rho$-zCDP incurs a $24\times$ wide-prior localization barrier at $n = 1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Scalar lower-bound progression ($d = n = \lambda = 1$, $\rho = 0.5$) contrasting unit ($\tau^2 = 1$) and wide ($\tau^2 = 100$) priors.}
+\label{tab:b-progression}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Regime} & \textbf{Non-DP} $v_1$ & \textbf{Lin.\ Stein} & \textbf{Cond.\ CMI} & \textbf{Naive RD} & \textbf{Global $b = n$} & \textbf{Prop.~\ref{prop:b-loose} zCDP} \\
+\midrule
+Unit ($\tau^2 = 1$)   & $0.5000$ & $0.5000$ & $0.6127$ & $0.3679$ (vac.) & $0.6839$ & $\mathbf{0.6857}$ \\
+Wide ($\tau^2 = 100$) & $0.9901$ & $0.9901$ & $1.5573$ & $36.7879$       & $37.4138$ & $\mathbf{37.7708}$ ($24.3\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Roadmap to the Appendices}
+
+The Appendices develop the complete finite-sample architecture beyond these core frontiers:
+\begin{itemize}
+  \item \textbf{Appendix~\ref{app:prelim}} supplies the self-contained proofs of Lemma~\ref{lem:b-zcdp} and the auxiliary $\chi^2$ tail and bounded-range Gibbs privacy lemmas.
+  \item \textbf{Appendix~\ref{app:strict-zcdp}} constructs and analyzes an explicit strict $\rho$-zCDP two-stage estimator with non-circular $K_{\mathrm{wide}}/B$ tuning and a coordinatewise $3$-event zero-$d$ tail split.
+  \item \textbf{Appendix~\ref{app:unknown-basis}} establishes the unknown-eigenbasis harmonic-mean collapse, the sparse-PCA complexity separation (Theorem~\ref{thm:app-unknown}(2)), and the capped power-law spectral scaling laws.
+  \item \textbf{Appendix~\ref{app:numerics}} summarizes the five independent numerical verification suites.
+\end{itemize}
+Characterizing the exact finite-sample strict $\rho$-zCDP Bayes-optimal risk---even in the scalar one-sample case $n = d = 1$---remains an intriguing open problem.
+
+% ============================================================================
+\clearpage
+\appendix
+\section{Self-Contained Privacy, Tail, and Gibbs Lemmas}\label{app:prelim}
+% ============================================================================
+
+This appendix provides complete, self-contained proofs of Lemma~\ref{lem:b-zcdp} and two technical lemmas used in the strict $\rho$-zCDP constructions of Appendices~\ref{app:strict-zcdp} and~\ref{app:unknown-basis}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:b-zcdp}]
+We prove each contraction in turn.
+
+\proofstep{Part (i): Group privacy via R\'enyi H\"older interpolation}
+
+We first show a two-step triangle inequality: if $D_\gamma(P_0 \| P_1) \le \gamma\rho_1$ and $D_\gamma(P_1 \| P_2) \le \gamma\rho_2$ for all $\gamma > 1$, then $D_\alpha(P_0 \| P_2) \le \alpha(\sqrt{\rho_1} + \sqrt{\rho_2})^2$ for all $\alpha > 1$.
+
+Fix $\alpha > 1$ and introduce the interpolation parameters
+\[
+  c \;:=\; \frac{\sqrt{\rho_2}}{\alpha\sqrt{\rho_1}},
+  \qquad
+  p \;:=\; 1 + c(\alpha - 1) \;>\; 1,
+  \qquad
+  q \;:=\; \frac{p}{p - 1},
+\]
+together with the shifted R\'enyi orders
+\[
+  a \;:=\; \alpha p,
+  \qquad
+  b \;:=\; 1 + (\alpha - 1)q \;=\; \alpha + c^{-1}.
+\]
+
+Writing densities against a common dominating measure, we factor the integrand identically as
+\[
+  \frac{p_0^\alpha}{p_2^{\alpha - 1}}
+  \;=\; \left(\frac{p_0^a}{p_1^{a - 1}}\right)^{1/p}
+        \left(\frac{p_1^b}{p_2^{b - 1}}\right)^{1/q}.
+\]
+Applying H\"older's inequality with conjugate exponents $(p, q)$ gives
+\[
+  \int p_0^\alpha p_2^{1 - \alpha}
+  \;\le\; \exp\!\left(\frac{a - 1}{p}\,D_a(P_0 \| P_1) + \frac{b - 1}{q}\,D_b(P_1 \| P_2)\right).
+\]
+Taking logarithms and dividing by $\alpha - 1$ yields
+\[
+  D_\alpha(P_0 \| P_2)
+  \;\le\; \frac{1 + c\alpha}{p}(\alpha p\rho_1) + (\alpha + c^{-1})\rho_2
+  \;=\; \alpha\big(\sqrt{\rho_1} + \sqrt{\rho_2}\big)^2.
+\]
+
+Inducting along a Hamming path of length $k$ between $D$ and $D'$ gives $D_\alpha(\calA(D) \| \calA(D')) \le \alpha k^2\rho$ for every $\alpha > 1$. Letting $\alpha \to 1^+$ yields $\KL(\calA(D) \| \calA(D')) \le k^2\rho$.
+
+\proofstep{Part (ii): Unconditional and conditional CMI bounds}
+
+For any subset $S \subseteq [n]$ of size $b$, replacing $X_S$ by an independent draw $X'_S \sim P_{X_S \mid X_{-S}}$ alters at most $b$ records. By convexity of $\KL$ in its second argument and Part~(i),
+\[
+  I(M; X_S \mid X_{-S})
+  \;\le\; \E\Big[\KL\big(\calA(X_S, X_{-S}) \,\|\, \calA(X'_S, X_{-S})\big)\Big]
+  \;\le\; b^2\rho,
+\]
+and averaging over $|S| = b$ gives $C_b(M) \le b^2\rho$.
+
+Conditioning additionally on $\theta$ at $b = 1$ and using the Markov property $M \perp \theta \mid D$ gives $I(M; X_i \mid X_{-i}, \theta) \le \rho$ for every $i \in [n]$, hence $\calA \in \overline{\mathrm{CMI}}_n(\rho)$.
+
+\proofstep{Part (iii): Adaptive composition}
+
+Factoring the joint output density as $p(m_1, m_2) = p_1(m_1)\,p_2(m_2 \mid m_1)$ inside the R\'enyi moment integral multiplies the conditional moment bounds $e^{(\alpha - 1)\alpha\rho_2}$ and $e^{(\alpha - 1)\alpha\rho_1}$, yielding $D_\alpha \le \alpha(\rho_1 + \rho_2)$.
+\end{proof}
+
+\begin{lemma}[Weighted $\chi^2$ Tail Bound~\cite{laurent2000adaptive}]\label{lem:app-chi2}
+Let $g_1, \dots, g_m \stackrel{\text{i.i.d.}}{\sim} \Normal(0, 1)$, let $v_1, \dots, v_m \ge 0$ with $S_1 := \sum_{j=1}^m v_j > 0$, and set $Y := \sum_{j=1}^m v_j g_j^2$. Then for all $t > 0$,
+\[
+  \P\!\left[Y \;\ge\; S_1\big(1 + \sqrt{2t}\big)^2\right] \;\le\; e^{-t}.
+\]
+\end{lemma}
+
+\begin{proof}
+For any $s \in (0, (2S_1)^{-1})$, the cumulant generating function of $Y - S_1$ satisfies
+\[
+  \ln \E\big[e^{s(Y - S_1)}\big]
+  \;=\; \sum_{j=1}^m \sum_{r=2}^\infty \frac{(2s v_j)^r}{2r}
+  \;\le\; \frac{s^2 S_1^2}{1 - 2s S_1}.
+\]
+
+Reparameterize by $u := 2s S_1 \in (0, 1)$. For any $\delta > 0$, Chernoff's bound gives
+\[
+  \P[Y - S_1 \ge \delta]
+  \;\le\; \exp\!\left(\inf_{u \in (0, 1)} \left\{\frac{u^2}{4(1 - u)} - \frac{u\delta}{2S_1}\right\}\right)
+  \;=\; \exp\!\left(-\frac{1}{4}\left(\sqrt{1 + \frac{2\delta}{S_1}} - 1\right)^2\right).
+\]
+Choosing $\delta := S_1(2\sqrt{t} + 2t)$ makes the exponent equal to $-t$, and $S_1 + \delta = S_1(1 + 2\sqrt{t} + 2t) \le S_1(1 + \sqrt{2t})^2$.
+\end{proof}
+
+\begin{lemma}[Bounded-Range Gibbs $\rho$-zCDP]\label{lem:app-gibbs}
+Let $\mathcal{U}$ be finite, let $s : \calX \times \mathcal{U} \to [0, 1]$, and define $\hat{L}_D(u) := \frac{1}{n}\sum_{i=1}^n s(X_i, u)$. For any $\eta > 0$, the Gibbs distribution $P_D(u) \propto \exp(\eta \hat{L}_D(u))$ satisfies exact $\left(\frac{\eta^2}{2n^2}\right)$-zCDP under replace-one adjacency.
+\end{lemma}
+
+\begin{proof}
+Consider adjacent datasets $D \sim D'$ differing in record $i$, and define the score difference
+\[
+  \psi(u) \;:=\; \frac{\eta}{n}\big(s(X_i, u) - s(X'_i, u)\big) \;\in\; \left[-\frac{\eta}{n},\; \frac{\eta}{n}\right].
+\]
+
+Let $g(t) := \ln \E_{P_{D'}}[e^{t\psi}]$, and write $Q_t$ for the exponentially tilted law $Q_t(u) \propto e^{t\psi(u)} P_{D'}(u)$. Because $\psi$ lies in an interval of width $2\eta/n$, Popoviciu's inequality bounds its variance uniformly for all $t \in \R$:
+\[
+  g''(t) \;=\; \Var_{Q_t}(\psi) \;\le\; \frac{\eta^2}{n^2}.
+\]
+Hence for every $\alpha > 1$,
+\[
+  D_\alpha(P_D \| P_{D'})
+  \;=\; \frac{g(\alpha) - \alpha g(1)}{\alpha - 1}
+  \;=\; \frac{1}{\alpha - 1}\int_1^\alpha\!\!\int_0^1\!\!\int_s^t g''(u)\,du\,ds\,dt
+  \;\le\; \frac{\alpha\eta^2}{2n^2}. \qedhere
+\]
+\end{proof}
+
+% ============================================================================
+\section{Explicit Strict \texorpdfstring{$\rho$}{rho}-zCDP Bounds, Non-Circular Tuning, and 3-Event Tail Split}\label{app:strict-zcdp}
+% ============================================================================
+
+Unclipped Gaussian mechanisms have infinite global sensitivity on $\R^d$, and Corollary~\ref{cor:b-global} shows that wide priors ($\tau_j^2 \gg \lambda_j^{-1}$) force a strict localization barrier ($37.41$ vs.\ $1.56$ at $n = \lambda = 1$, $\tau^2 = 100$, $\rho = 0.5$).
+
+We now state and prove the complete, non-circular projected two-stage strict $\rho$-zCDP estimator. Throughout this section, we use the standard Gaussian density, cumulative distribution function, scalar box projection, and Euclidean ball clipping:
+\begin{align*}
+  \varphi(z) &\;:=\; (2\pi)^{-1/2} e^{-z^2/2},
+  & \Phi(z) &\;:=\; \int_{-\infty}^z \varphi(t)\,dt, \\
+  \Pi_{[a,b]}(x) &\;:=\; \clip(x, a, b),
+  & \Clip_C(z) &\;:=\;
+  \begin{cases}
+    z, & \|z\|_2 \le C, \\
+    \dfrac{C}{\|z\|_2}\,z, & \|z\|_2 > C,
+  \end{cases}
+\end{align*}
+with the convention $\Clip_C(0) := 0$.
+
+\begin{theorem}[Projected Two-Stage Strict $\rho$-zCDP Estimator]\label{thm:app-zcdp}
+Under the Gaussian spectral model~\eqref{eq:b-model} with strict $\rho$-zCDP ($\rho > 0$):
+\begin{enumerate}
+  \item \textbf{Well-Localized Regime (Single-Stage Ellipsoidal Clipping with Box Projection):}
+  Fix $\beta_0 \in (0, 1)$ and $B \ge 2$, and set
+  \[
+    L_{\mathrm{well}} \;:=\; \left(2 + 2\sqrt{2\ln(2n/\beta_0)}\right)^2,
+    \qquad
+    \rho_{\mathrm{eff}}^{\mathrm{well}} \;:=\; \frac{\rho}{4 L_{\mathrm{well}}}.
+  \]
+  Let $u_j := a_j^{\mathrm{loc}}(\rho_{\mathrm{eff}}^{\mathrm{well}}, n)$ be the linear reverse water-filling allocation at budget $\rho_{\mathrm{eff}}^{\mathrm{well}}$, with active set $\calA := \{j : u_j > 0\}$. Suppose $\tau_j^2 \le \lambda_j^{-1}$ for every $j \in \calA$.
+
+  Run zero-centered ellipsoidal-clipped Fisher preconditioning with
+  \begin{align*}
+    A &\;=\; \diag(\eta_j^{-1})_{j \in \calA},
+    & \eta_j^2 &\;:=\; (\lambda_j u_j)^{-1}, \\
+    C &\;:=\; n\sqrt{\rho/2},
+    & \tilde{\xi} &\;\sim\; \Normal(0, I_{|\calA|}),
+  \end{align*}
+  and apply shrinkage and coordinatewise box projection:
+  \[
+    a_j^{\mathrm{id}} \;:=\; \frac{n u_j}{n + u_j},
+    \qquad
+    \kappa_j \;:=\; \frac{\lambda_j a_j^{\mathrm{id}}}{\tau_j^{-2} + \lambda_j a_j^{\mathrm{id}}},
+    \qquad
+    \hat{\theta}_j \;:=\;
+    \begin{cases}
+      \Pi_{[-B\tau_j,\, B\tau_j]}(\kappa_j M_j), & j \in \calA, \\
+      0, & j \notin \calA.
+    \end{cases}
+  \]
+  Then $\hat{\theta}$ satisfies \textbf{exact $\rho$-zCDP} and achieves
+  \begin{equation}\label{eq:app-well}
+    \mathcal{R}_w(\hat{\theta})
+    \;\le\; D_{\mathrm{WF}}^{\mathrm{loc}}\big(\rho_{\mathrm{eff}}^{\mathrm{well}}, n\big) + \mathcal{R}_w^{\mathrm{non\text{-}DP}}
+    + \Big[4 B^2 \beta_0 + 8\big(B\varphi(B) + 1 - \Phi(B)\big)\Big]\sum_{j=1}^d w_j\tau_j^2.
+  \end{equation}
+
+  \item \textbf{General Wide-Prior Regime (Non-Circular $K_{\mathrm{wide}}/B$ Tuning and Projected Two-Stage Mechanism):}
+  Define the allocation-independent wide set and count
+  \[
+    \calW_{\mathrm{wide}}^{\mathrm{all}} \;:=\; \big\{j \in [d] : \tau_j^2 > \lambda_j^{-1}\big\},
+    \qquad
+    K_{\mathrm{wide}} \;:=\; \max\big(1,\, |\calW_{\mathrm{wide}}^{\mathrm{all}}|\big).
+  \]
+  Fix upfront $\beta_0, \beta_1 \in (0, \frac{1}{2})$ and $B \ge 2$, and set
+  \[
+    L_{\mathrm{clip}} \;:=\; \left(4 + 2\sqrt{2\ln(2n/\beta_0)}\right)^2,
+    \qquad
+    \rho_{\mathrm{eff}} \;:=\; \frac{\rho}{8 L_{\mathrm{clip}}}.
+  \]
+  Compute \emph{once} $u_j := a_j^{\mathrm{loc}}(\rho_{\mathrm{eff}}, n)$ with active set $\calA := \{j : u_j > 0\}$, active wide set $\calW_{\mathrm{wide}} := \calA \cap \calW_{\mathrm{wide}}^{\mathrm{all}}$, and count $k_{\mathrm{wide}} := |\calW_{\mathrm{wide}}| \le K_{\mathrm{wide}}$.
+  \begin{itemize}
+    \item \emph{Skip-pilot branch ($\calW_{\mathrm{wide}} = \emptyset$):} Keep this exact $u$ and $\calA$ (do not re-solve at a larger budget), skip Stage~1 ($\hat{\theta}_0 \equiv 0$, waiving~\eqref{eq:app-thresh} and setting $\beta_{\mathrm{loc}} := 0$), and run Stage~2 below with full budget $\rho$ and clip radius $C := n\sqrt{\rho/2}$.
+
+    \item \emph{Two-stage branch ($k_{\mathrm{wide}} \ge 1$):} For each $j \in \calW_{\mathrm{wide}}$, fix the data-independent grid on $[-K_j\lambda_j^{-1/2}, K_j\lambda_j^{-1/2}) \supseteq [-B\tau_j, B\tau_j)$ consisting of $M_j := 2 K_j \ge 4$ bins $I_{j,m}$ of width $\lambda_j^{-1/2}$, where
+    \[
+      K_j \;:=\; \big\lceil B\tau_j\sqrt{\lambda_j}\big\rceil \;\ge\; 2,
+      \qquad
+      M_{\mathrm{tot}} \;:=\; \sum_{j \in \calW_{\mathrm{wide}}} M_j.
+    \]
+    \begin{enumerate}[label=\textup{(\alph*)}]
+      \item \emph{Stage 1 ($(\rho/2)$-zCDP All-Bin Histogram):} Compute bin counts
+      \[
+        N_{j,m} \;:=\; \sum_{i=1}^n \Ind\{X_{i,j} \in I_{j,m}\},
+      \]
+      add independent noise $\zeta_{j,m} \sim \Normal(0, 2k_{\mathrm{wide}}/\rho)$ to \textbf{all} $M_j$ bins, and set $\hat{\theta}_{0,j}$ to the center of $\arg\max_{m \in [M_j]}(N_{j,m} + \zeta_{j,m})$ (with $\hat{\theta}_{0,j} := 0$ for $j \notin \calW_{\mathrm{wide}}$).
+
+      \item \emph{Stage 2 ($(\rho/2)$-zCDP Projected Clipping):} With $A = \diag(\eta_j^{-1})_{j \in \calA}$, $\eta_j^2 := (\lambda_j u_j)^{-1}$, $C := \frac{n\sqrt{\rho}}{2}$, and $\tilde{\xi} \sim \Normal(0, I_{|\calA|})$, release
+      \[
+        M_{\mathrm{S2}} \;:=\; \hat{\theta}_{0,\calA} + A^{-1}\!\left(\frac{1}{n}\sum_{i=1}^n \Clip_C\!\big(A(X_{i,\calA} - \hat{\theta}_{0,\calA})\big) + \tilde{\xi}\right),
+      \]
+      and output $\hat{\theta}_j := \Pi_{[-B\tau_j, B\tau_j]}(\kappa_j M_{\mathrm{S2}, j})$ for $j \in \calA$ (and $0$ for $j \notin \calA$).
+    \end{enumerate}
+  \end{itemize}
+  Then $\hat{\theta}$ satisfies \textbf{strict $\rho$-zCDP}. Whenever either $k_{\mathrm{wide}} = 0$ ($\beta_{\mathrm{loc}} := 0$), or $k_{\mathrm{wide}} \ge 1$ and the sample-size threshold
+  \begin{equation}\label{eq:app-thresh}
+    n \;\ge\; \max\!\left\{79 \ln\!\left(\frac{4 M_{\mathrm{tot}}}{\beta_1}\right),\;\; 40\sqrt{\frac{k_{\mathrm{wide}}}{\rho}\ln\!\left(\frac{4 M_{\mathrm{tot}}}{\beta_1}\right)}\right\}
+  \end{equation}
+  holds (setting $\beta_{\mathrm{loc}} := 2 k_{\mathrm{wide}} e^{-(B-1)^2/2} + \beta_1$), the expected weighted risk obeys
+  \begin{equation}\label{eq:app-twostage}
+  \begin{aligned}
+    \mathcal{R}_w(\hat{\theta})
+    \;\le\;& D_{\mathrm{WF}}^{\mathrm{loc}}(\rho_{\mathrm{eff}}, n) + \mathcal{R}_w^{\mathrm{non\text{-}DP}} \\
+    &+ \Big[4 B^2(\beta_{\mathrm{loc}} + \beta_0) + 8\big(B\varphi(B) + 1 - \Phi(B)\big)\Big]\sum_{j=1}^d w_j\tau_j^2,
+  \end{aligned}
+  \end{equation}
+  where
+  \begin{gather*}
+    D_{\mathrm{WF}}^{\mathrm{loc}}(\rho_{\mathrm{eff}}, n) \;\le\; 8 L_{\mathrm{clip}}\, D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n), \\[3pt]
+    8\big(B\varphi(B) + 1 - \Phi(B)\big) \;\le\; \frac{8(B + B^{-1})}{\sqrt{2\pi}}\,e^{-B^2/2}.
+  \end{gather*}
+  Finally, for any tolerance $\delta_{\mathrm{tol}} > 0$, choosing upfront
+  \begin{align*}
+    \gamma &\;:=\; \min\!\left(1,\; \frac{\delta_{\mathrm{tol}}\, D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)}{\sum_{j=1}^d w_j\tau_j^2}\right),
+    & B &\;:=\; 2 + 2\sqrt{2\ln\!\left(\frac{64 K_{\mathrm{wide}}}{\gamma}\right)}, \\
+    \beta_0 &\;:=\; \frac{\gamma}{16 B^2},
+    & \beta_1 &\;:=\; \frac{1}{2}\beta_0
+  \end{align*}
+  makes the failure and tail excess risk at most $\delta_{\mathrm{tol}}\, D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)$ with zero circularity.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first prove Part~(2) in the two-stage branch ($k_{\mathrm{wide}} \ge 1$), then verify the $\delta_{\mathrm{tol}}$ tuning recipe, the skip-pilot branch, and Part~(1).
+
+\proofstep{Step 1: Strict $\rho$-zCDP}
+
+In Stage~1, changing a single record alters at most two bin counts by $\pm 1$ in each coordinate $j \in \calW_{\mathrm{wide}}$. The $\ell_2$ sensitivity of the full histogram across all active wide modes is therefore $\Delta_{\mathrm{hist}} \le \sqrt{2 k_{\mathrm{wide}}}$. Adding independent $\Normal(0, 2k_{\mathrm{wide}}/\rho)$ noise to every bin achieves $(\rho/2)$-zCDP.
+
+Conditioned on $\hat{\theta}_0$, each clipped term in Stage~2 has $\ell_2$ norm at most $C$, so the clipped average has $\ell_2$ sensitivity
+\[
+  \Delta_{\mathrm{S2}} \;=\; \frac{2C}{n} \;=\; \sqrt{\rho}.
+\]
+Adding unit isotropic Gaussian noise $\tilde{\xi} \sim \Normal(0, I_{|\calA|})$ therefore satisfies $(\rho/2)$-zCDP. By adaptive composition (Lemma~\ref{lem:b-zcdp}(iii)) and post-processing, $\hat{\theta}$ satisfies exact $\rho$-zCDP.
+
+\proofstep{Step 2: Stage-1 localization event $\calE_1$}
+
+Define the prior localization event
+\[
+  \calE_{\mathrm{prior}} \;:=\; \Big\{\forall j \in \calW_{\mathrm{wide}},\; |\theta_j| \le (B - 1)\tau_j\Big\},
+\]
+which fails with probability at most $2 k_{\mathrm{wide}} e^{-(B - 1)^2/2}$.
+
+On $\calE_{\mathrm{prior}}$, each $\theta_j$ ($j \in \calW_{\mathrm{wide}}$) lies in an interior bin $I_{j,m^*}$ whose bin probability satisfies
+\[
+  p_{j,m^*}(\theta_j) \;\ge\; \Phi(1) - \Phi(0) \;>\; 0.3413.
+\]
+By contrast, every bin whose center lies at distance strictly greater than $2\lambda_j^{-1/2}$ from $\theta_j$ has probability
+\[
+  p_{j,m}(\theta_j) \;\le\; \Phi(2.5) - \Phi(1.5) \;<\; 0.0606.
+\]
+
+Now introduce the empirical-count and privacy-noise concentration events over all $M_{\mathrm{tot}}$ bins:
+\begin{align*}
+  \calE_{\mathrm{samp}} &\;:=\; \Big\{\max_{j,m}\big|N_{j,m} - n p_{j,m}(\theta_j)\big| < 0.08n\Big\}, \\
+  \calE_{\mathrm{noise}} &\;:=\; \Big\{\max_{j,m}|\zeta_{j,m}| < 0.05n\Big\}.
+\end{align*}
+Under the sample-size threshold~\eqref{eq:app-thresh}, Hoeffding's inequality and the Gaussian tail bound (combined with a union bound over all $M_{\mathrm{tot}}$ bins) ensure that $\calE_{\mathrm{samp}}$ and $\calE_{\mathrm{noise}}$ each fail with probability at most $\frac{1}{2}\beta_1$.
+
+On the intersection $\calE_1 := \calE_{\mathrm{prior}} \cap \calE_{\mathrm{samp}} \cap \calE_{\mathrm{noise}}$, every distant bin is strictly dominated by $I_{j,m^*}$:
+\[
+  N_{j,m^*} + \zeta_{j,m^*} \;>\; 0.2113n \;>\; 0.1906n \;>\; N_{j,m} + \zeta_{j,m}.
+\]
+Consequently, $|\hat{\theta}_{0,j} - \theta_j| \le 2\lambda_j^{-1/2}$ holds for every $j \in \calW_{\mathrm{wide}}$, and $\P[\calE_1^c] \le \beta_{\mathrm{loc}}$.
+
+\proofstep{Step 3: Unclipped event $\calE_{\mathrm{good}}$ and algebraic cancellation of $\hat{\theta}_0$}
+
+Let $S_1 := \sum_{j \in \calA} u_j$. By feasibility of the linear reverse water-filling allocation at budget $\rho_{\mathrm{eff}}$,
+\[
+  S_1 \;\le\; 2n^2 \rho_{\mathrm{eff}} \;=\; \frac{n^2\rho}{4 L_{\mathrm{clip}}}.
+\]
+
+Define two $\chi^2$-concentration events for the sample noise and for the well-localized prior modes:
+\begin{align*}
+  \calE_{\mathrm{clip}} &\;:=\; \left\{\max_{i \in [n]}\big\|A(X_{i,\calA} - \theta_{\calA})\big\|_2 \;\le\; \sqrt{S_1}\left(1 + \sqrt{2\ln(2n/\beta_0)}\right)\right\}, \\
+  \calE_{\mathrm{well}} &\;:=\; \left\{\big\|A_{\calA \setminus \calW_{\mathrm{wide}}}\theta_{\calA \setminus \calW_{\mathrm{wide}}}\big\|_2 \;\le\; \sqrt{S_1}\left(1 + \sqrt{2\ln(2/\beta_0)}\right)\right\},
+\end{align*}
+where $\calE_{\mathrm{well}}$ is vacuous if $\calA \setminus \calW_{\mathrm{wide}} = \emptyset$. By Lemma~\ref{lem:app-chi2} (using $\tau_j^2 \le \lambda_j^{-1}$ on $\calA \setminus \calW_{\mathrm{wide}}$), each of $\calE_{\mathrm{clip}}$ and $\calE_{\mathrm{well}}$ fails with probability at most $\frac{1}{2}\beta_0$.
+
+Set $\calE_{\mathrm{good}} := \calE_1 \cap \calE_{\mathrm{clip}} \cap \calE_{\mathrm{well}}$, so $\P[\calE_{\mathrm{good}}^c] \le \beta_{\mathrm{loc}} + \beta_0$. On $\calE_1$, the wide-mode pilot error obeys $\|A_{\calW_{\mathrm{wide}}}(\theta - \hat{\theta}_0)\|_2 \le 2\sqrt{S_1}$. By the triangle inequality, every sample $i \in [n]$ satisfies
+\[
+  \big\|A(X_{i,\calA} - \hat{\theta}_{0,\calA})\big\|_2
+  \;\le\; \sqrt{S_1}\left(4 + 2\sqrt{2\ln(2n/\beta_0)}\right)
+  \;=\; \sqrt{S_1 L_{\mathrm{clip}}} \;\le\; C.
+\]
+
+Therefore, on $\calE_{\mathrm{good}}$, no sample is clipped and the pilot $\hat{\theta}_0$ cancels identically from $M_{\mathrm{S2}}$:
+\[
+  M_{\mathrm{S2}} \;=\; \bar{X}_{\calA} + A^{-1}\tilde{\xi} \;=:\; M_{\mathrm{ideal}}.
+\]
+Defining $\hat{\theta}_{\mathrm{ideal},j} := \kappa_j M_{\mathrm{ideal},j}$ for $j \in \calA$ (and $0$ otherwise), Theorem~\ref{thm:b-exact}(4) gives
+\[
+  \sum_{j=1}^d w_j r_j^{\mathrm{ideal}} \;\le\; D_{\mathrm{WF}}^{\mathrm{loc}}(\rho_{\mathrm{eff}}, n) + \mathcal{R}_w^{\mathrm{non\text{-}DP}}.
+\]
+
+\proofstep{Step 4: Coordinatewise 3-event tail split (zero $d$-dependence)}
+
+For each active coordinate $j \in \calA$, define the coordinate event $\calB_j := \{|\theta_j| \le B\tau_j\}$ and partition the probability space into three disjoint pieces---with \emph{no union bound over $d$ coordinates}:
+\begin{enumerate}
+  \item \emph{Good and in-box ($\calE_{\mathrm{good}} \cap \calB_j$):} Because $1$-Lipschitz projection onto $[-B\tau_j, B\tau_j]$ contracts toward $\theta_j \in [-B\tau_j, B\tau_j]$ pathwise under the shared noise $\tilde{\xi}_j$, we have $|\hat{\theta}_j - \theta_j| \le |\hat{\theta}_{\mathrm{ideal},j} - \theta_j|$. Thus
+  \[
+    \E\Big[(\hat{\theta}_j - \theta_j)^2\,\Ind[\calE_{\mathrm{good}} \cap \calB_j]\Big] \;\le\; r_j^{\mathrm{ideal}}.
+  \]
+
+  \item \emph{Bad and in-box ($\calE_{\mathrm{good}}^c \cap \calB_j$):} Both $\hat{\theta}_j$ and $\theta_j$ lie in $[-B\tau_j, B\tau_j]$, so $|\hat{\theta}_j - \theta_j| \le 2B\tau_j$ deterministically. This piece contributes at most
+  \[
+    4B^2\tau_j^2\,\P[\calE_{\mathrm{good}}^c] \;\le\; 4B^2(\beta_{\mathrm{loc}} + \beta_0)\tau_j^2.
+  \]
+
+  \item \emph{Out-of-box ($\calB_j^c$):} Since $|\hat{\theta}_j| \le B\tau_j < |\theta_j|$, we have $(\hat{\theta}_j - \theta_j)^2 \le 4\theta_j^2$. Integration by parts yields
+  \[
+    \E\Big[(\hat{\theta}_j - \theta_j)^2\,\Ind[\calB_j^c]\Big]
+    \;\le\; 8\tau_j^2 \int_B^\infty z^2\varphi(z)\,dz
+    \;=\; 8\tau_j^2\big(B\varphi(B) + 1 - \Phi(B)\big).
+  \]
+\end{enumerate}
+
+Multiplying by $w_j$ and summing the three bounds over $j \in [d]$ proves~\eqref{eq:app-twostage}.
+
+\proofstep{Step 5: Monotonicity factor and non-circular $\delta_{\mathrm{tol}}$ recipe}
+
+Scaling the linear allocation $a^{\mathrm{loc}}(\rho, n)$ by $(8 L_{\mathrm{clip}})^{-1}$ produces a feasible allocation at budget $\rho_{\mathrm{eff}}$ whose risk is at most $8 L_{\mathrm{clip}}\, D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)$, giving $D_{\mathrm{WF}}^{\mathrm{loc}}(\rho_{\mathrm{eff}}, n) \le 8 L_{\mathrm{clip}}\, D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)$.
+
+For the $\delta_{\mathrm{tol}}$ tuning recipe, let $L := \ln(64 K_{\mathrm{wide}}/\gamma) \ge \ln 64$. Then
+\[
+  \frac{1}{2}(B - 1)^2 \;>\; L + 2\ln B \;=\; \ln\!\left(\frac{4 K_{\mathrm{wide}}}{\beta_0}\right),
+\]
+which implies $2 k_{\mathrm{wide}} e^{-(B - 1)^2/2} \le \frac{1}{2}\beta_0$. Combining this with $\beta_1 = \frac{1}{2}\beta_0$ gives
+\[
+  4B^2(\beta_{\mathrm{loc}} + \beta_0) \;\le\; \frac{\gamma}{2},
+  \qquad
+  8\big(B\varphi(B) + 1 - \Phi(B)\big) \;\le\; \frac{8(B + B^{-1})}{\sqrt{2\pi}}\,e^{-B^2/2} \;\le\; \frac{\gamma}{2},
+\]
+so the entire excess risk is at most $\gamma \sum_{j=1}^d w_j\tau_j^2 \le \delta_{\mathrm{tol}}\, D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)$.
+
+\proofstep{Step 6: Skip-pilot branch and Part~(1)}
+
+In the skip-pilot branch ($k_{\mathrm{wide}} = 0$ under $u = a^{\mathrm{loc}}(\rho_{\mathrm{eff}}, n)$), keeping the exact same $u$ and $\calA$ with $\hat{\theta}_0 \equiv 0$, $\beta_{\mathrm{loc}} = 0$, and $C = n\sqrt{\rho/2} > n\sqrt{\rho}/2$ yields exact $\rho$-zCDP and $\max_{i \in [n]} \|A X_{i,\calA}\|_2 \le \sqrt{S_1 L_{\mathrm{clip}}} < C$ on $\calE_{\mathrm{clip}} \cap \calE_{\mathrm{well}}$. Hence~\eqref{eq:app-twostage} holds with $\beta_{\mathrm{loc}} = 0$.
+
+Part~(1) follows by the exact same argument, replacing $L_{\mathrm{clip}}$ and $\rho_{\mathrm{eff}}$ with $L_{\mathrm{well}}$ and $\rho_{\mathrm{eff}}^{\mathrm{well}}$ under its well-localized active-set hypothesis.
+\end{proof}
+
+% ============================================================================
+\section[Unknown-Eigenbasis Barriers, Sparse PCA, and Power-Law Scaling]{Unknown-Eigenbasis Barriers, Sparse PCA,\\ and Power-Law Scaling}\label{app:unknown-basis}
+% ============================================================================
+
+We now record the complete unknown-eigenbasis results, including the harmonic-mean collapse of spherical noise, the sparse-PCA complexity separation in the composite $k^2 \ll N \ll k^2/(\lambda^2\ln N) \ll d$ regime, and the finite-$d$ / Jensen power-law scaling laws.
+
+\begin{theorem}[Unknown-Eigenbasis Barriers, Sparse PCA, and Power-Law Scaling]\label{thm:app-unknown}
+The following three structural results hold:
+\begin{enumerate}
+  \item \textbf{Harmonic-Mean Collapse of Spherical Sample-Mean Noise:}
+  For any orthogonal matrix $U \in O(d)$ and precision matrix $\Lambda = U\diag(\lambda_1, \dots, \lambda_d)U^\top$, every additive spherical noise mechanism $M = \bar{X} + \Normal(0, \eta^2 I_d)$ lying in $\overline{\mathrm{CMI}}_n(\rho)$ obeys
+  \begin{equation}\label{eq:app-harm}
+    \eta^2 \;\ge\; \frac{d}{n^2(e^{2\rho} - 1)}\,\bar{\lambda}_H^{-1},
+    \qquad
+    \bar{\lambda}_H \;:=\; \left(\frac{1}{d}\sum_{j=1}^d \lambda_j^{-1}\right)^{-1}.
+  \end{equation}
+  For $\rho = O(1)$, this bound is matched up to constants by $\eta^2 = \frac{d}{2n^2\rho}\bar{\lambda}_H^{-1}$, inflicting a $(d/k)^{\alpha + 1}$ blowup on power-law spectra $\lambda_j = j^{-\alpha}$.
+
+  \item \textbf{Strict $\rho$-zCDP Sparse Spiked Covariance ($2 \le k \ll \sqrt{d}$):}
+  Consider the spiked-covariance model
+  \begin{gather*}
+    X_1, \dots, X_n \;\stackrel{\text{i.i.d.}}{\sim}\; \Normal\big(0,\, I_d + \tilde{\lambda} v v^\top\big), \\[3pt]
+    \tilde{\lambda} \in [\lambda, 1],
+    \qquad
+    v \in \mathcal{S}_{d,k} := \big\{v \in S^{d-1} : \|v\|_0 \le k\big\},
+  \end{gather*}
+  with $\lambda \in (0, 1]$ and unknown $(\tilde{\lambda}, v)$. Consider recovery achieving
+  \[
+    \sup_{v \in \mathcal{S}_{d,k},\; \tilde{\lambda} \in [\lambda, 1]} \E\big[\|\hat{v}\hat{v}^\top - vv^\top\|_F^2\big] \;\le\; \frac{1}{4}.
+  \]
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item \emph{Strict $\rho$-zCDP upper bounds:} An exponential-time truncated-score Gibbs mechanism over a $\frac{1}{8}$-net of $\mathcal{S}_{d,k}$ satisfies strict $\rho$-zCDP and succeeds with
+    \begin{equation}\label{eq:app-nit}
+      n_{\mathrm{IT}}^{\mathrm{UB}} \;=\; O\!\left(\frac{k \ln^2(64/\lambda)\ln(ed/k)}{\lambda^2} + \frac{k \ln(64/\lambda)\ln(ed/k)}{\lambda\sqrt{\rho}}\right).
+    \end{equation}
+    In $O(nd + nk^2 + k^3)$ arithmetic operations, a sample-split strict $\rho$-zCDP estimator ($k$-round Gibbs diagonal peeling on $D_1$, followed by row-clipped Frobenius Gaussian second-moment release on $D_2$) succeeds with
+    \begin{equation}\label{eq:app-npoly}
+    \begin{aligned}
+      n_{\mathrm{poly}}^{\mathrm{UB}} \;=\; O\!\Bigg(
+        &\frac{k^2 \ln^2(64k/\lambda)\ln d}{\lambda^2} \\
+        &+ \frac{k^{3/2}\ln(64k/\lambda)\ln d + \sqrt{k}\ln(2 + k/(\lambda\sqrt{\rho}))}{\lambda\sqrt{\rho}}
+      \Bigg).
+    \end{aligned}
+    \end{equation}
+
+    \item \emph{Quantized composite detection hypothesis and polynomial-regime separation:}
+    Fix exponents $\gamma \in (0, \frac{1}{2})$, $\delta \in (0, \frac{1}{2} - \gamma)$ (so $\delta > 0$ and $k^2 \ll k^2/\lambda^2 \ll d$), and $\eta \in [0, \min(2\gamma + 2\delta,\, 2 - 3\gamma + 2\delta))$, and set
+    \[
+      k \;=\; \Theta(d^\gamma),
+      \qquad
+      \lambda \;=\; \Theta(d^{-\delta}),
+      \qquad
+      \rho \;=\; \Theta(d^{-\eta}).
+    \]
+    State the following computational hypothesis:
+    \begin{quote}
+      \textbf{Hypothesis SDH.} \emph{For any $N = N(d)$ with $k^2 \ll N \ll \frac{k^2}{\lambda^2\ln N}$ ($N \ll d$), consider testing}
+      \begin{align*}
+        H_0 &: \Normal(0, I_d)^{\otimes N} \\
+        \text{\emph{vs.\ composite}}\quad
+        H_1 &: \Big\{\Normal(0, I_d + \tilde{\lambda} v v^\top)^{\otimes N} : v \in \mathcal{S}_{d,k},\; \tilde{\lambda} \in [\lambda, 1]\Big\},
+      \end{align*}
+      \emph{where each coordinate is truncated to $[-M_{\mathrm{cut}}, M_{\mathrm{cut}}]$ with $M_{\mathrm{cut}} := 4\sqrt{\ln(dN)}$ and rounded to mesh $\Delta_q \le \frac{\lambda}{64 d M_{\mathrm{cut}}}$ ($O(\ln d)$ bits per entry). No randomized $\mathrm{poly}(d, N)$-time bit-model test achieves worst-case total error}
+      \[
+        \sup_{P \in H_1}\big(\P_{H_0}[\text{reject}] + \P_P[\text{accept}]\big) \;=\; o(1).
+      \]
+    \end{quote}
+    (This exact regime $k \ll \sqrt{N}$, $\lambda \ll k/\sqrt{N\ln N}$, $N \ll d$ matches the composite sparse-PCA Planted Clique reduction of Brennan and Bresler~\cite[Cor.~8.1]{brennan2019optimal}; see also~\cite{berthet2013complexity,kunisky2019notes,schramm2022computational}.)
+
+    Under Hypothesis~SDH, no randomized $\mathrm{poly}(d, n)$-time bit-model estimator---outputting $\tilde{u}$ with $|\|\tilde{u}\|_2 - 1| \le \Delta_v \le \frac{\lambda}{96 d M_{\mathrm{cut}}^2}$ and $\hat{v} := \tilde{u}/\|\tilde{u}\|_2$---achieves $\sup_{v,\tilde{\lambda}}\E[\|\hat{v}\hat{v}^\top - vv^\top\|_F^2] \le \frac{1}{4}$ for $n \le d^{2\gamma + 2\delta - \eps}$ ($\eps > 0$). Together with the separate non-sparse dense-PCA minimax bound $n_{\mathrm{dense}}^{\mathrm{LB}} = \Omega(d/\lambda^2) = \Omega(d^{1+2\delta})$~\cite{cai2013sparse}, we obtain the strict separations
+    \begin{align*}
+      n_{\mathrm{IT}}^{\mathrm{UB}}
+      &\;=\; O\!\big(d^{\gamma + 2\delta}\ln^3 d + d^{\gamma + \delta + \eta/2}\ln^2 d\big) \\
+      &\;\ll\; n_{\mathrm{poly}}^{\mathrm{LB}} \;=\; d^{2\gamma + 2\delta - o(1)}
+      \qquad\text{(under SDH)}, \\[4pt]
+      n_{\mathrm{poly}}^{\mathrm{UB}}
+      &\;=\; O\!\big(d^{2\gamma + 2\delta}\ln^3 d + d^{\frac{3}{2}\gamma + \delta + \eta/2}\ln^2 d\big) \\
+      &\;\ll\; n_{\mathrm{dense}}^{\mathrm{LB}} \;=\; \Omega\big(d^{1+2\delta}\big)
+      \qquad\text{(uncond., dense PCA)}.
+    \end{align*}
+  \end{enumerate}
+
+  \item \textbf{Capped Power-Law Spectral Scaling:}
+  Let $\lambda_j = j^{-\alpha}$, $\lambda_j\tau_j^2 = j^{-\beta}$, and $w_j = \lambda_j$, with $\alpha, \beta > 1$, $d \in [\lceil n^{1/\beta}\rceil, \infty]$, $Z_d(\beta) := \sum_{j=1}^d j^{-\beta}$, and $\rho = O(1)$. Then $\mathcal{R}^{\mathrm{non\text{-}DP}}(n) = \Theta_\beta(n^{-\frac{\beta-1}{\beta}})$, and
+  \begin{align}
+    D_{\mathrm{WF}}^{\mathrm{exact}}(\rho, n)
+    &\;=\; \Theta_\beta\!\left(\min\!\left\{Z_d(\beta),\; n^{-\frac{\beta-1}{\beta}} + (n\sqrt{\rho})^{-\frac{2(\beta-1)}{\beta+1}}\right\}\right), \label{eq:app-plwf} \\
+    \mathcal{R}^{\mathrm{zCDP}}(\rho, n)
+    &\;=\; O_\beta\!\left(\min\!\left\{Z_d(\beta),\; n^{-\frac{\beta-1}{\beta}} + \left(\frac{n\sqrt{\rho}}{\ln(2 + n/\rho)}\right)^{-\frac{2(\beta-1)}{\beta+1}}\right\}\right), \label{eq:app-plzcdp} \\
+    \mathcal{R}_{\mathrm{iso}}^*(\rho, n)
+    &\;=\; \Theta_{\alpha,\beta}\!\left(\min\!\left\{Z_d(\beta),\; n^{-\frac{\beta-1}{\beta}} + (n\sqrt{\rho})^{-\frac{2(\beta-1)}{\alpha+\beta}}\right\}\right), \label{eq:app-pliso}
+  \end{align}
+  with an explicitly calibrated strict $\rho$-zCDP truncated-$k$ isotropic bound replacing $\sqrt{\rho}$ by $\sqrt{\rho}/\ln(2 + n/\rho)$.
+
+  For fixed $\rho > 0$, Fisher whitening matches the non-private scaling order past $n_{\mathrm{cross}} = \tilde{\Theta}_\beta(\rho^{-\frac{\beta}{\beta-1}})$. By contrast, when $\alpha > \beta$, truncated-$k$ isotropic noise permanently flattens the scaling exponent to $\frac{2(\beta-1)}{\alpha+\beta} < \frac{\beta-1}{\beta}$, and shifts order-optimal compute-budget ($C \asymp nk$, $C\sqrt{\rho} = \Omega(1)$) dimension scaling from $k \asymp C^{\frac{1}{\beta+1}}$ to $k_{\mathrm{iso}} \asymp (C\sqrt{\rho})^{\frac{2}{\alpha+\beta+2}}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove each part in sequence.
+
+\proofstep{Part (1): Harmonic-mean collapse}
+
+By rotational invariance of the spherical noise $\Normal(0, \eta^2 I_d)$, the conditional-CMI constraint becomes
+\[
+  \rho \;\ge\; \frac{1}{2}\sum_{j=1}^d \ln(1 + x_j),
+  \qquad
+  x_j \;:=\; \frac{1}{n^2 \lambda_j \eta^2} \;\in\; (0,\, e^{2\rho} - 1].
+\]
+By concavity of $x \mapsto \ln(1 + x)$ on $[0, e^{2\rho} - 1]$, each term satisfies
+\[
+  \ln(1 + x_j) \;\ge\; \frac{2\rho}{e^{2\rho} - 1}\,x_j.
+\]
+Summing over $j \in [d]$ and canceling $2\rho$ yields~\eqref{eq:app-harm}.
+
+\proofstep{Part (2a): Exponential-time strict $\rho$-zCDP upper bound ($n_{\mathrm{IT}}^{\mathrm{UB}}$)}
+
+Let $\calN_0$ be a $\frac{1}{8}$-net of $\mathcal{S}_{d,k}$, which has cardinality obeying $\ln|\calN_0| \le k\ln(25 ed/k)$. Set the truncation level, bounded score, and Gibbs inverse temperature to
+\[
+  B_{\mathrm{tr}} \;:=\; 16\ln(64/\lambda),
+  \qquad
+  s(x, u) \;:=\; \frac{1}{B_{\mathrm{tr}}}\min\!\big((u^\top x)^2,\, B_{\mathrm{tr}}\big),
+  \qquad
+  \eta \;:=\; n\sqrt{2\rho}.
+\]
+By Lemma~\ref{lem:app-gibbs}, the Gibbs mechanism with score $\hat{L}_D(u) = \frac{1}{n}\sum_{i=1}^n s(X_i, u)$ satisfies exact $\rho$-zCDP.
+
+For any $\tilde{\lambda} \in [\lambda, 1]$ and any $u \in S^{d-1}$, the variance $\sigma_u^2 := 1 + \tilde{\lambda}(u^\top v)^2$ lies in $[1, 2]$, so truncating $(u^\top X)^2$ at $B_{\mathrm{tr}}$ introduces bias at most $\frac{\lambda}{512 B_{\mathrm{tr}}}$.
+
+Pick $u^* \in \calN_0$ with $\|u^* - v\|_2 \le \frac{1}{8}$; then $(u^{*\top} v)^2 > 0.984$. Conversely, every bad point $u \in \calN_0$ with $\|uu^\top - vv^\top\|_F^2 > \frac{1}{8}$ satisfies $(u^\top v)^2 < 0.9375$. Hence the expected score gap between $u^*$ and every bad point exceeds $\frac{0.042\lambda}{B_{\mathrm{tr}}}$.
+
+Combining Hoeffding's inequality with a union bound over $\calN_0$ and the Gibbs partition sum makes the failure probability at most $\frac{1}{16}$ under~\eqref{eq:app-nit}. Because $\|uu^\top - vv^\top\|_F^2 \le 2$ always, the expected loss obeys $\E[\|\hat{v}\hat{v}^\top - vv^\top\|_F^2] \le \frac{1}{8} + 2\cdot\frac{1}{16} = \frac{1}{4}$.
+
+\proofstep{Part (2a): Polynomial-time strict $\rho$-zCDP upper bound ($n_{\mathrm{poly}}^{\mathrm{UB}}$)}
+
+Split the dataset $D = (D_1, D_2)$ into two halves of sizes $n_1 = \lceil n/2\rceil$ and $n_2 = \lfloor n/2\rfloor$.
+
+\emph{Stage 1 (Support peeling on $D_1$, $(\rho/2)$-zCDP).} Set
+\[
+  B_{\mathrm{diag}} \;:=\; 16\ln\!\left(\frac{64k}{\lambda}\right),
+  \qquad
+  \hat{L}_{D_1}(j) \;:=\; \frac{1}{n_1}\sum_{i \in D_1} \frac{1}{B_{\mathrm{diag}}}\min\!\big(X_{i,j}^2,\, B_{\mathrm{diag}}\big),
+  \qquad
+  \eta_{\mathrm{peel}} \;:=\; n_1\sqrt{\frac{\rho}{k}}.
+\]
+Peel $k$ distinct coordinates $\hat{S} = \{j_1, \dots, j_k\}$ sequentially via the Gibbs mechanism with inverse temperature $\eta_{\mathrm{peel}}$. By Lemmas~\ref{lem:app-gibbs} and~\ref{lem:b-zcdp}(iii), $k$ adaptive rounds consume exact $(\rho/2)$-zCDP.
+
+Define the heavy-coordinate set $S_{\mathrm{big}} := \{j : v_j^2 \ge \frac{1}{64k}\}$ and event $\calE_S := \{S_{\mathrm{big}} \subseteq \hat{S}\}$. By Hoeffding's inequality and a union bound over the $k$ rounds, $\P[\calE_S^c] \le \frac{1}{32}$ once
+\[
+  n_1 \;\ge\; C_1\,\frac{k^2 B_{\mathrm{diag}}^2\ln d}{\lambda^2}
+             + C_2\,\frac{k^{3/2} B_{\mathrm{diag}}\ln(dk)}{\lambda\sqrt{\rho}}.
+\]
+
+\emph{Stage 2 (Restricted second-moment release on $D_2$, $(\rho/2)$-zCDP).} Conditioned on $\hat{S}$, the restricted observations satisfy $X_{i,\hat{S}} \stackrel{\text{i.i.d.}}{\sim} \Normal(0, \Sigma_{\hat{S}})$ with $\Sigma_{\hat{S}} = I_k + \tilde{\lambda} v_{\hat{S}} v_{\hat{S}}^\top$. On $\calE_S$, we have $\|v_{\hat{S}}\|_2^2 \ge \frac{63}{64} > 0$, so the normalized direction $\tilde{v} := v_{\hat{S}}/\|v_{\hat{S}}\|_2 \in S^{k-1}$ is well-defined and satisfies
+\[
+  \tilde{\lambda}_{\hat{S}} \;:=\; \tilde{\lambda}\|v_{\hat{S}}\|_2^2 \;\in\; \left[\frac{63}{64}\lambda,\; 1\right],
+  \qquad
+  \big\|\tilde{v}\tilde{v}^\top - vv^\top\big\|_F^2 \;\le\; \frac{1}{32}.
+\]
+
+Clip each restricted sample $Y_i := \Clip_R(X_{i,\hat{S}})$ at radius $R := \sqrt{k} + 2\sqrt{2\ln(288 n_2)}$, define the public Frobenius sensitivity $\Delta_F := \frac{2R^2}{n_2}$, and release
+\[
+  \tilde{\Sigma}_{\hat{S}} \;:=\; \frac{1}{n_2}\sum_{i \in D_2} Y_i Y_i^\top + W,
+  \qquad
+  W \;\stackrel{d}{=}\; \frac{\sigma_W}{2}(G + G^\top),
+  \qquad
+  \sigma_W \;:=\; \frac{\Delta_F}{\sqrt{\rho}},
+\]
+where $G_{ab} \stackrel{\text{i.i.d.}}{\sim} \Normal(0, 1)$. In the Frobenius orthonormal basis of symmetric $k \times k$ matrices $\mathbb{S}^k$, the coordinates of $W$ are i.i.d.\ $\Normal(0, \sigma_W^2)$, so Stage~2 satisfies exact $(\rho/2)$-zCDP.
+
+Define the three concentration events on $D_2$:
+\begin{align*}
+  \calE_{\mathrm{row}} &\;:=\; \big\{\forall i \in D_2,\; \|X_{i,\hat{S}}\|_2 \le R\big\}, \\
+  \calE_W &\;:=\; \big\{\|W\|_{\mathrm{op}} \le \tilde{\lambda}_{\hat{S}}/32\big\}, \\
+  \calE_{\mathrm{cov}} &\;:=\; \big\{\|\Sigma_{\hat{S}}^{\mathrm{emp}} - \Sigma_{\hat{S}}\|_{\mathrm{op}} \le \tilde{\lambda}_{\hat{S}}/32\big\},
+\end{align*}
+where $\Sigma_{\hat{S}}^{\mathrm{emp}} := \frac{1}{n_2}\sum_{i \in D_2} X_{i,\hat{S}} X_{i,\hat{S}}^\top$. By Gaussian Lipschitz norm concentration~\cite{vershynin2018high}, $\P[\calE_{\mathrm{row}}^c] \le \frac{1}{96}$. By Gaussian matrix concentration~\cite{vershynin2018high} on $W$ and $\Sigma_{\hat{S}}^{\mathrm{emp}}$---absorbing $\ln n_2$ via $n_2 \ge C_3 x(k + \ln(2 + \sqrt{k}x))$ for $x := \frac{\sqrt{k}}{\lambda\sqrt{\rho}}$---each of $\calE_W$ and $\calE_{\mathrm{cov}}$ also fails with probability at most $\frac{1}{96}$.
+
+On the intersection $\calE_S \cap \calE_{\mathrm{row}} \cap \calE_W \cap \calE_{\mathrm{cov}}$ (which fails with probability at most $\frac{1}{16}$), the Davis--Kahan theorem~\cite{yu2015useful} yields
+\[
+  \big\|\hat{v}_{\hat{S}}\hat{v}_{\hat{S}}^\top - \tilde{v}\tilde{v}^\top\big\|_F^2 \;\le\; \frac{1}{32},
+  \qquad
+  \big\|\hat{v}\hat{v}^\top - vv^\top\big\|_F^2 \;\le\; \frac{1}{8},
+\]
+and therefore an expected squared Frobenius loss of at most $\frac{1}{4}$.
+
+\proofstep{Part (2b): Reduction from quantized sparse-PCA detection (Hypothesis SDH)}
+
+Fix $\eps > 0$ and pass to $\eps_0 := \min(\eps, \gamma, \delta) > 0$. Suppose for contradiction that a $\mathrm{poly}(d, n)$-time bit-model estimator succeeds on $n \le d^{2\gamma + 2\delta - \eps}$ quantized samples.
+
+Construct a test using $L$ disjoint blocks of size $n' + m$, with total sample budget $N_{\mathrm{tot}} := L(n' + m)$ defined by
+\[
+  n' \;:=\; \max\!\big(n,\, \lceil d^{2\gamma + \delta}\rceil\big),
+  \qquad
+  m \;:=\; \left\lceil \frac{4096}{\lambda^2}\right\rceil,
+  \qquad
+  L \;:=\; \lceil 32\ln d\rceil.
+\]
+On each block $\ell \in [L]$, run the estimator on the first $n$ quantized samples to obtain $\tilde{u}_\ell$ (with unit normalization $\hat{v}_\ell := \tilde{u}_\ell / \|\tilde{u}_\ell\|_2$), evaluate the validation statistic on the $m$ fresh quantized samples $\widetilde{X}'_{\ell,1}, \dots, \widetilde{X}'_{\ell,m}$,
+\[
+  \widetilde{T}_\ell \;:=\; \frac{1}{m}\sum_{i=1}^m \big(\tilde{u}_\ell^\top \widetilde{X}'_{\ell,i}\big)^2,
+  \qquad
+  Z_\ell \;:=\; \Ind\!\left\{\widetilde{T}_\ell > 1 + \frac{\lambda}{4}\right\},
+\]
+and reject $H_0$ if and only if $\frac{1}{L}\sum_{\ell=1}^L Z_\ell > \frac{1}{4}$.
+
+Consider the cutoff event $\calE_{\mathrm{cut}} := \{\max_{i,j}|X_{i,j}| \le M_{\mathrm{cut}}\}$, which fails with probability at most $2/(d N_{\mathrm{tot}})^3$. Comparing $\widetilde{T}_\ell$ with its unquantized counterpart $T_\ell := \frac{1}{m}\sum_{i=1}^m (\hat{v}_\ell^\top X'_{\ell,i})^2$ and using $\|\tilde{u}_\ell\|_2 + \|\hat{v}_\ell\|_2 \le 3$, we have on $\calE_{\mathrm{cut}}$
+\[
+  \big|\widetilde{T}_\ell - T_\ell\big|
+  \;\le\; 2 d M_{\mathrm{cut}}\Delta_q + 3 d M_{\mathrm{cut}}^2\Delta_v
+  \;\le\; \frac{\lambda}{16}.
+\]
+
+We now analyze the block indicators under $H_0$ and under $H_1$:
+\begin{itemize}
+  \item \emph{Under $H_0$:} Conditioned on $\hat{v}_\ell$, we have $\E[T_\ell \mid \hat{v}_\ell] = 1$ and $\Var(T_\ell \mid \hat{v}_\ell) = 2/m$. Chebyshev's inequality gives
+  \[
+    \P_{H_0}\!\left[T_\ell > 1 + \frac{3\lambda}{16}\right]
+    \;\le\; \frac{512}{9 m\lambda^2} \;<\; \frac{1}{64},
+  \]
+  and therefore $\P_{H_0}[Z_\ell = 1] \le \frac{1}{32}$.
+
+  \item \emph{Under any $(\tilde{\lambda}, v) \in [\lambda, 1] \times \mathcal{S}_{d,k}$:} Markov's inequality on the estimation guarantee gives $(\hat{v}_\ell^\top v)^2 \ge \frac{1}{2}$ with probability at least $\frac{3}{4}$. On this good event, the projected variance $\sigma_\ell^2 = 1 + \tilde{\lambda}(\hat{v}_\ell^\top v)^2$ lies in $[1 + \frac{\lambda}{2}, 2]$, so Chebyshev's inequality gives
+  \[
+    \P\!\left[T_\ell \le 1 + \frac{5\lambda}{16} \,\Big|\, \text{good}\right]
+    \;\le\; \frac{2048}{9 m\lambda^2} \;<\; \frac{1}{16},
+  \]
+  and therefore $\P_P[Z_\ell = 1] \ge \frac{5}{8}$.
+\end{itemize}
+
+Applying Hoeffding's inequality across the $L$ independent blocks drives the worst-case total testing error to $O(d^{-3}) = o(1)$. Because $\eps_0 \le \min(\gamma, \delta)$, the total sample count satisfies
+\[
+  k^2 \;\ll\; d^{2\gamma + \delta} \;\le\; N_{\mathrm{tot}}
+  \;=\; O\!\big(d^{2\gamma + 2\delta - \eps_0}\ln d\big)
+  \;\ll\; \frac{k^2}{\lambda^2\ln N_{\mathrm{tot}}}
+  \;\ll\; d,
+\]
+contradicting Hypothesis~SDH. Direct comparison of exponents then yields both separations: under Hypothesis~SDH for the first, and unconditionally against $n_{\mathrm{dense}}^{\mathrm{LB}}$ for the second.
+
+\proofstep{Part (3): Capped power-law spectral scaling}
+
+The non-private rate $\mathcal{R}^{\mathrm{non\text{-}DP}}(n) = \Theta_\beta(n^{-\frac{\beta-1}{\beta}})$ follows directly from the statistical cutoff $k_{\mathrm{stat}} := \lfloor n^{1/\beta}\rfloor \le d$.
+
+\emph{Exact and strict-zCDP water-filling rates~\eqref{eq:app-plwf}--\eqref{eq:app-plzcdp}.} Using the factor-of-$2$ sandwich from Theorem~\ref{thm:b-exact}(4), it suffices to evaluate $D_{\mathrm{WF}}^{\mathrm{loc}}(\rho, n)$. Define
+\[
+  t_* \;:=\; (2n^2\rho)^{\frac{1}{\beta + 1}},
+  \qquad
+  k \;:=\; \lfloor t_* \rfloor.
+\]
+We analyze the three regimes of $t_*$:
+\begin{itemize}
+  \item If $t_* < 2$, mode~$1$ contributes $\Omega_\beta(1)$ while the zero allocation achieves $Z_d(\beta)$.
+  \item If $2 \le t_* \le n^{1/\beta}$ (so $k \le d$), the feasible allocation $a_j = t_*^\beta - j^\beta \in (0, n]$ for $j \le k$ (and $0$ otherwise) obeys $\sum_{j=1}^k a_j \le k t_*^\beta \le 2n^2\rho$ and gives risk $O_\beta(t_*^{-(\beta-1)})$. For the matching lower bound, Jensen's inequality on the first $k$ modes yields
+  \[
+    \sum_{j=1}^d \frac{1}{j^\beta + a_j}
+    \;\ge\; \frac{k}{k^\beta + 2n^2\rho / k}
+    \;\ge\; \frac{1}{6}\,t_*^{-(\beta - 1)}.
+  \]
+  \item If $t_* > n^{1/\beta}$, allocating $a_j = n$ on $j \le k_{\mathrm{stat}}$ is feasible and matches $\mathcal{R}^{\mathrm{non\text{-}DP}}(n)$.
+\end{itemize}
+This proves~\eqref{eq:app-plwf}. Applying Theorem~\ref{thm:app-zcdp}(1) with $\gamma = \min(1, D_{\mathrm{WF}}^{\mathrm{loc}} / Z_d(\beta))$ yields~\eqref{eq:app-plzcdp}.
+
+\emph{Truncated-$k$ isotropic scaling~\eqref{eq:app-pliso}.} Consider any cutoff $k \in \{1, \dots, d\}$. By Part~(1), spherical noise on the first $k$ modes enforces $\eta^2 = \Omega_\alpha(k^{\alpha + 1}/(n^2\rho))$. The risk is bounded below by the maximum of three quantities: the non-private floor $S := n^{-\frac{\beta-1}{\beta}}$, the mode-$1$ risk $\Omega_\alpha(\min(1, k^{\alpha + 1}/(n^2\rho)))$, and (whenever $k \le d/2$) the discarded tail $\Omega_\beta(k^{-(\beta - 1)})$.
+
+If $k \le d/2$, optimizing over $k$ yields $\Omega_{\alpha,\beta}(\min(1, (n\sqrt{\rho})^{-\frac{2(\beta - 1)}{\alpha + \beta}}))$. If instead $k > d/2 \ge \frac{1}{2}n^{1/\beta}$, mode~$1$ yields $A_0 := \frac{n^{(\alpha + 1)/\beta}}{n^2\rho}$, and the weighted geometric-mean identity
+\[
+  A_0^{\frac{\beta - 1}{\alpha + \beta}}\, S^{\frac{\alpha + 1}{\alpha + \beta}}
+  \;=\; (n\sqrt{\rho})^{-\frac{2(\beta - 1)}{\alpha + \beta}}
+\]
+forces $\max(S, \min(1, A_0)) \ge \min(1, (n\sqrt{\rho})^{-\frac{2(\beta - 1)}{\alpha + \beta}})$.
+
+For the matching upper bound, set the capped cutoff and isotropic noise variance
+\[
+  k \;:=\; \min\!\Big(d,\; \big\lfloor (n\sqrt{\rho})^{\frac{2}{\alpha + \beta}}\big\rfloor\Big)
+  \quad\text{($0$ if $< 1$)},
+  \qquad
+  \eta^2 \;:=\; \frac{1}{2n^2\rho}\sum_{j=1}^k j^\alpha,
+\]
+which establishes~\eqref{eq:app-pliso}. Calibrating $\eta^2 := \frac{2L_{\mathrm{well}}}{n^2\rho}\sum_{j=1}^k j^\alpha$ (so that $\sum_{j=1}^k (\lambda_j\eta^2)^{-1} = \frac{n^2\rho}{2L_{\mathrm{well}}}$) and repeating Steps~1--4 of Theorem~\ref{thm:app-zcdp}(1) yields the strict $\rho$-zCDP counterpart. Finally, balancing the sample and dimension errors under a compute budget $C \asymp nk$ for fixed $\rho > 0$ produces the stated dimension scaling shift.
+\end{proof}
+
+% ============================================================================
+\section{Summary of Independent Numerical Verification}\label{app:numerics}
+% ============================================================================
+
+The companion pure-Python script (included at \texttt{code/verify\_paper1.py}) independently verifies all analytical Gaussian, group-CMI, two-stage strict-zCDP, and power-law results across five test suites, with exit code~$0$ and zero failed assertions. Table~\ref{tab:app-num} summarizes the scope and quantitative outcomes of each suite.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of independent verification across Suites~1--5 (\texttt{code/verify\_paper1.py}, exit $0$, zero violations).}
+\label{tab:app-num}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{6.8cm} @{}}
+\toprule
+\textbf{Suite} & \textbf{Scope / Check} & \textbf{Verified Result} \\
+\midrule
+\textbf{Suite 1}\newline (Thm.~\ref{thm:b-exact}) & $10{,}000$ random tuples + $6$ edge cases + $\rho = \frac{1}{2n}$ sharpness & Rel.\ CMI $\le 1.05\times 10^{-13}$ (edge $8.78\times 10^{-12}$), MSE $\le 6.30\times 10^{-16}$, $0$ sandwich violations, ratio $\to 1.9998$ \\
+\textbf{Suite 2}\newline (Benchmarks) & 1D unit, 1D wide ($\tau^2=100$), 2D anisotropic & Matches Table~\ref{tab:b-progression}; $+45.5\%$ / $+38.8\%$ full-$d$ isotropic penalty \\
+\textbf{Suite 3}\newline (Thm.~\ref{thm:app-zcdp}) & $1{,}000$-trial strict $\rho$-zCDP MC ($d=6$, $3$ wide modes, $174$ / $208$ bins) & Heuristic: $13.5\times$--$117.6\times$ gain over zero-clip; Certified ($n=1000,2000$): $0.0513, 0.0166 \ll 376.46$ UB \\
+\textbf{Suite 4}\newline (Thm.~\ref{thm:app-unknown}) & $1{,}000$ harmonic spectra + infinite power law ($\alpha=1.8, \beta=1.35$) & $0/1{,}000$ violations; slopes ND $0.2591$ ($-0.06\%$), Iso $0.2246$ ($+1.09\%$), WF $0.2778$ ($1.30\times \to 1.11\times$) \\
+\textbf{Suite 5}\newline (Thm.~\ref{thm:b-group}, Props.~\ref{prop:b-endpoint}--\ref{prop:b-loose}) & $2{,}000$ Cholesky MI ($34$-digit), $2{,}000$ endpoint checks, $200$ $n=1$ roots & Rel.\ MI err $\le 3.74\times 10^{-14}$, $0/2{,}000$ endpoint violations ($\min g'' = 1.15\times 10^{-5}$), $0/200$ root violations \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{berthet2013complexity} Q.~Berthet and P.~Rigollet. \emph{Complexity Theoretic Lower Bounds for Sparse Principal Component Detection}. COLT, 2013.
+\bibitem{brennan2019optimal} M.~Brennan and G.~Bresler. \emph{Optimal Average-Case Reductions to Sparse PCA: From Weak Assumptions to Strong Hardness}. COLT, PMLR 99:469--470, 2019 (arXiv:1902.07380).
+\bibitem{bun2016concentrated} M.~Bun and T.~Steinke. \emph{Concentrated Differential Privacy: Simplifications, Extensions, and Lower Bounds}. TCC, 2016.
+\bibitem{cai2013sparse} T.~T.~Cai, Z.~Ma, and Y.~Wu. \emph{Sparse PCA: Optimal Rates and Adaptive Estimation}. Ann.\ Statist., 41(6):3074--3110, 2013.
+\bibitem{cover2006elements} T.~M.~Cover and J.~A.~Thomas. \emph{Elements of Information Theory}, 2nd ed. Wiley, 2006.
+\bibitem{cuff2016differential} P.~Cuff and L.~Yu. \emph{Differential Privacy as a Mutual Information Constraint}. In Proc.\ ACM CCS, pages 43--54, 2016.
+\bibitem{dong2022gaussian} J.~Dong, A.~Roth, and W.~J.~Su. \emph{Gaussian Differential Privacy}. JRSS-B, 84(1):3--37, 2022.
+\bibitem{he2023minimum} H.~He and Z.~He. \emph{Minimum Gaussian Noise Variance of Federated Learning in the Presence of Mutual Information Based Differential Privacy}. IEEE Access, 11:111212--111225, 2023.
+\bibitem{kipnis2016distortion} A.~Kipnis, A.~J.~Goldsmith, Y.~C.~Eldar, and T.~Weissman. \emph{Distortion Rate Function of Sub-Nyquist Sampled Gaussian Sources}. IEEE Trans.\ Inform.\ Theory, 62(1):401--429, 2016.
+\bibitem{kunisky2019notes} D.~Kunisky, A.~S.~Wein, and A.~S.~Bandeira. \emph{Notes on Computational Hardness of Hypothesis Testing: Predictions Using the Low-Degree Likelihood Ratio}. In Mathematical Analysis, its Applications and Computation (ISAAC 2019), Springer, pages 1--50, 2022 (arXiv:1907.11636).
+\bibitem{laurent2000adaptive} B.~Laurent and P.~Massart. \emph{Adaptive Estimation of a Quadratic Functional by Model Selection}. Ann.\ Statist., 28(5):1302--1338, 2000.
+\bibitem{sankar2013utility} L.~Sankar, S.~R.~Rajagopalan, and H.~V.~Poor. \emph{Utility-Privacy Tradeoffs in Databases: An Information-Theoretic Approach}. IEEE Trans.\ Inform.\ Forensics Security, 8(6):838--852, 2013.
+\bibitem{schramm2022computational} T.~Schramm and A.~S.~Wein. \emph{Computational Barriers to Estimation from Low-Degree Polynomials}. Ann.\ Statist., 50(3):1833--1858, 2022.
+\bibitem{vershynin2018high} R.~Vershynin. \emph{High-Dimensional Probability}. Cambridge University Press, 2018.
+\bibitem{wolf1970transmission} J.~K.~Wolf and J.~Ziv. \emph{Transmission of Noisy Information to a Noisy Receiver with Minimum Distortion}. IEEE Trans.\ Inform.\ Theory, 16(4):406--411, 1970.
+\bibitem{yu2015useful} Y.~Yu, T.~Wang, and R.~J.~Samworth. \emph{A Useful Variant of the Davis--Kahan Theorem for Statisticians}. Biometrika, 102(2):315--323, 2015.
+\end{thebibliography}
+
+\end{document}

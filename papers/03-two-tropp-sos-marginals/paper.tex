@@ -1,0 +1,1328 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+% Standalone layout and mathematical typography
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=1in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage[most]{tcolorbox}
+
+\definecolor{dpnavy}{RGB}{0, 48, 120}
+\definecolor{dpslate}{RGB}{60, 60, 60}
+\definecolor{dpbg}{RGB}{255, 255, 255}
+\definecolor{dpwarm}{RGB}{250, 250, 250}
+\definecolor{dpamber}{RGB}{60, 60, 60}
+\definecolor{dprule}{RGB}{180, 180, 180}
+
+\linespread{1.08}
+\setlength{\parskip}{4.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{4pt}
+\setlength{\emergencystretch}{1.5em}
+
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{9pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 2pt minus 1pt}%
+}
+
+\setlist{topsep=5pt,itemsep=4pt,parsep=1.5pt,leftmargin=1.8em}
+\setlist[enumerate,1]{label=(\arabic*)}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 2pt}{7pt plus 2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{13pt plus 2pt minus 1pt}{5pt plus 1pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\newcommand{\proofstep}[1]{%
+  \par\addvspace{10pt}%
+  \noindent{\bfseries #1}%
+  \par\nopagebreak\addvspace{3pt}%
+}
+
+\newtcolorbox{dpbox}[1][]{%
+  enhanced, breakable, colback=white, colframe=black!45!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt, #1
+}
+
+\newtcolorbox{dpintuition}[1][Proof Idea]{%
+  enhanced, breakable, colback=black!2!white, colframe=black!35!white,
+  boxrule=0.5pt, arc=1pt, outer arc=1pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  title={\bfseries\small #1}, coltitle=black,
+  attach title to upper={\par\vspace{3pt}}, fontupper=\normalfont
+}
+
+\renewcommand{\arraystretch}{1.22}
+\usepackage[colorlinks=true,linkcolor=dpnavy,citecolor=dpnavy,urlcolor=dpnavy]{hyperref}
+
+% Theorem environments: Theorem 1, Corollary 1, Theorem 2
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+% Macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pE}{\widetilde{\mathbb{E}}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\blockdiag}{\mathrm{blockdiag}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\F}{\mathrm{F}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\clip}{\mathrm{clip}}
+\newcommand{\med}{\mathrm{median}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\val}{\mathrm{val}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\RC}{\mathrm{RC}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\SoS}{\mathrm{SoS}}
+\newcommand{\tO}{\widetilde{O}}
+\newcommand{\tOm}{\widetilde{\Omega}}
+\newcommand{\Sym}{\mathbb{S}}
+
+\title{\bfseries Uniform Weighted SoS Width via\\Two Matrix Gaussian Series:\\[6pt]
+\large Optimal Semi-Random Odd $k$-XOR Refutation and Vadhan's Open Problem~7.9}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a short, self-contained proof of a sharp uniform bound on the weighted Gaussian width of the degree-$4r$ Sum-of-Squares (SoS) relaxation $\cK_{\SoS, 4r}^{(k)}$ of the odd-$k$ parity polytope ($k = 2r + 1 \ge 3$). Setting $h := \sum_{j=0}^r \binom{d}{j}$, for \emph{every} probability distribution $W$ on nonempty subsets $U \subseteq [d]$ of size at most $k$ and independent $\widetilde{G}_U \sim \cN(0, W_U)$,
+\[
+\E_{\widetilde{G}}\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{1 \le |U| \le k} \widetilde{G}_U Y_U\right]
+\le 14 \, d^{1/4}\sqrt{h\ln(2h)}.
+\]
+
+The proof needs no dyadic bucketing, no random $k$-partite coloring (avoiding any $e^k$ factor), no matrix truncation, no Matrix Bernstein inequality, and no coincidence-regime split. Instead, it encodes each scope uniquely via its minimum element, peels two heavy pair classes via Grothendieck's inequality, centers and diagonally preconditions the full Kronecker square, decouples by an orthogonal Gaussian rotation, and applies Tropp's Matrix Gaussian Series inequality twice.
+
+Two consequences follow immediately:
+\begin{enumerate}
+\item \emph{Semi-random odd $k$-XOR refutation.} Degree-$4r$ SoS strongly refutes semi-random odd $k$-XOR on arbitrary simple hypergraphs and multi-hypergraphs with fresh signs in $O(km) + d^{O(k)}\poly(\log m, \log(1/\varepsilon))$ time using
+\[
+m = O\!\left(\frac{\sqrt{d}\,h\ln(2h) + \ln(1/\delta_{\mathrm{fail}})}{\varepsilon^2}\right)
+\]
+clauses---for $k = 3$, $m = O\bigl((d^{3/2}\log d + \ln(1/\delta_{\mathrm{fail}}))/\varepsilon^2\bigr)$---answering the constant-degree polynomial-time case of an open question of Hsieh, Kothari, and Mohanty (SODA~2023).
+\item \emph{Private $3$-way marginals (Vadhan's Open Problem~7.9).} Weighted SoS perturb-and-project with zCDP-composed boosting releases all $3$-way marginals of a dataset $D \in (\{-1,+1\}^d)^n$ to $\ell_\infty$ error $\alpha$ in $\poly(d, n, \allowbreak \log(1/\beta), \allowbreak \log(1/\delta), \allowbreak \log(1/\varepsilon))$ time with sample complexity
+\begin{align*}
+n = O\!\Bigg(\frac{\sqrt{\log(1/\delta)}}{\varepsilon\alpha^2}\bigg(&d^{3/4}\log^2 d \\
+&+ \bigl(\alpha\log^{3/2} d + \sqrt{\log d}\bigr)\sqrt{\log\!\left(\frac{\log d}{\beta}\right)}\bigg)\Bigg).
+\end{align*}
+At $\varepsilon = \Theta(1)$, $\beta = d^{-2}$, $\delta = e^{-\ln^2 d}$, and $\alpha = d^{-1/10}$, this yields $n = O(d^{0.95}\log^3 d) = o(d)$, affirmatively resolving Vadhan's Open Problem~7.9 (with an analogous bound for every constant odd $k$).
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Answering all $k$-way marginal queries on a binary dataset $D = (x_1, \dots, x_n) \in (\{-1,+1\}^d)^n$ under differential privacy is a central benchmark for the gap between statistical and computational efficiency. For a subset $S \subseteq [d]$ with $|S| \le k$ and a target pattern $b \in \{-1,+1\}^S$, the marginal query
+\[
+q_{S, b}(D) := \frac{1}{n}\sum_{i=1}^n \1\!\left[x_{i,j} = b_j \ \forall j \in S\right]
+\]
+counts the fraction of rows matching $b$ on $S$.
+
+Exponential-time mechanisms achieve worst-case ($\ell_\infty$) additive error $\alpha$ with far fewer samples than naive Gaussian perturbation of every query:
+\[
+n_{\mathrm{exp}} = \tO\!\left(\frac{k\sqrt{d\log(1/\delta)}}{\varepsilon\alpha^2}\right)
+\qquad\text{versus}\qquad
+n_{\mathrm{Gauss}} = \tO\!\left(\frac{d^{k/2}}{\varepsilon\alpha}\right).
+\]
+
+For $k = 2$, Dwork, Nikolov, and Talwar~\cite{DNT15} combined geometric perturb-and-project~\cite{NTZ13} with private boosting~\cite{DRV10} to achieve sublinear sample complexity
+\[
+n = \tO\!\left(\frac{\sqrt{d\log(1/\delta)}}{\varepsilon\alpha^2}\right) = o(d)
+\]
+in $\poly(d, n)$ time. Their algorithm projects noisy empirical correlations onto the elliptope and invokes Grothendieck's inequality uniformly over all query distributions $W$.
+
+For $k = 3$, flattening a $3$-tensor into a $d \times d^2$ matrix~\cite{DNT15} yields width $O(d)$ and sample complexity $n = \tOm(d)$, failing to beat $d$. Likewise, the polynomial-approximation mechanism of Thaler, Ullman, and Vadhan~\cite{TUV12} runs in time $d^{O(\sqrt{k})}$ and offers no sublinear bound for $k = 3$. Achieving $n = o(d)$ in worst-case $\ell_\infty$ error for $3$-way marginals in polynomial time was highlighted as Open Problem~7.9 in Vadhan's monograph~\cite{Vad17}.
+
+Recently, Cohen-Addad, d'Orsi, Epasto, Mirrokni, and Zhong~\cite{CDEMZ24} used degree-$4$ Sum-of-Squares (SoS) certificates for \emph{uniform i.i.d.} Gaussian tensors to achieve $n = \tO(d^{3/4}/(\varepsilon\alpha^2))$ for \emph{average ($\ell_2$) error}. Extending this sublinear sample complexity to worst-case ($\ell_\infty$) error and arbitrary query weights remained open.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Arity $k$ & Naive ($\ell_\infty$) & DNT15~\cite{DNT15} ($\ell_\infty$) & CDEMZ24~\cite{CDEMZ24} ($\ell_2$) & \textbf{This Work ($\ell_\infty$, poly-time)} \\
+\midrule
+$k = 2$ & $\tO(d/\alpha)$ & $\tO(d^{1/2}/\alpha^2)$ & $\tO(d^{1/2}/\alpha^2)$ & $\tO(d^{1/2}/\alpha^2)$ \\
+$k = 3$ & $\tO(d^{3/2}/\alpha)$ & $\tO(d/\alpha^2)$ & $\tO(d^{3/4}/\alpha^2)$ & $\mathbf{O(d^{3/4}\log^2 d/\alpha^2) = o(d)}$ \\
+$k = 4$ & $\tO(d^2/\alpha)$ & $\tO(d/\alpha^2)$ & $\tO(d/\alpha^2)$ & $\tO(d/\alpha^2)$ \\
+$k = 5$ & $\tO(d^{5/2}/\alpha)$ & $\tO(d^{3/2}/\alpha^2)$ & $\tO(d^{5/4}/\alpha^2)$ & $\mathbf{O(d^{5/4}\log^2 d/\alpha^2)}$ \\
+$k = 2r+1$ & $\tO(d^{k/2}/\alpha)$ & $\tO(d^{(k+1)/4}/\alpha^2)$ & $\tO(d^{k/4}/\alpha^2)$ & $\mathbf{O_k(d^{k/4}\log^2 d/\alpha^2)}$ \\
+\bottomrule
+\end{tabular}
+\caption{Sample complexity of polynomial-time differentially private $k$-way marginal release (suppressing $\sqrt{\log(1/\delta)}/\varepsilon$ and failure-probability terms; exact bounds appear in Theorem~\ref{thm:dp}). Exponential-time mechanisms achieve $n = \tO(k d^{1/2}/\alpha^2)$.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Connection to Semi-Random Odd \texorpdfstring{$k$}{k}-XOR Refutation}
+
+Upgrading uniform average error~\cite{CDEMZ24} to worst-case $\ell_\infty$ error via private boosting reduces to bounding the degree-$4r$ SoS Gaussian width uniformly over \emph{arbitrary} probability distributions $W$ on subsets of size at most $k = 2r + 1$.
+
+This weighted width is closely tied to \emph{strong refutation of semi-random odd $k$-XOR}, where an adversary chooses an arbitrary $k$-uniform hypergraph of $m$ clauses and nature assigns independent uniform right-hand signs $\xi \in \{-1,+1\}^m$. Prior polynomial-time algorithms for semi-random $3$-XOR achieved $m = \tO(d^{3/2}/\poly(\varepsilon))$~\cite{AGK21}, $m = \tO(d^{3/2}/\varepsilon^5)$~\cite{GKM22}, and $m = \tO(d^{3/2}/\varepsilon^4)$~\cite{HKM23}. Hsieh, Kothari, and Mohanty~\cite[Remark~4.2]{HKM23} explicitly posed attaining the optimal $1/\varepsilon^2$ dependence for odd arities as an open question.
+
+\subsection{Main Results}
+\label{sec:results}
+
+Throughout the paper, write
+\[
+\cQ_{\le k} := \{U \subseteq [d] : 1 \le |U| \le k\}
+\]
+and set $\log d := \ln(2d)$ inside asymptotic expressions (so $\log d > 1$ for every $d \ge 2$). Let $\cK_{\SoS, 2\ell}^{(k)} \subset \R^{\cQ_{\le k}}$ denote the degree-$2\ell$ SoS relaxation of the parity polytope, formally defined in Section~\ref{sec:prelims}.
+
+\begin{theorem}[Uniform Weighted Degree-$4r$ SoS Gaussian Width]
+\label{thm:width}
+Let $d \ge 2$ and $r \ge 1$ be integers, let $k := 2r + 1$, and set $h := \sum_{j=0}^{r} \binom{d}{j}$. For every probability distribution $W$ on $\cQ_{\le k}$ (with $W_U \ge 0$ and $\sum_{U \in \cQ_{\le k}} W_U = 1$) and mutually independent centered Gaussians $\widetilde{G}_U \sim \cN(0, W_U)$,
+\[
+\E_{\widetilde{G}}\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{U \in \cQ_{\le k}} \widetilde{G}_U Y_U\right]
+\le 14 \, d^{1/4}\sqrt{h\ln(2h)}.
+\]
+In particular, for $k = 3$ ($r = 1$, $h = d + 1$), the uniform weighted degree-$4$ SoS Gaussian width is at most
+\[
+14 \, d^{1/4}\sqrt{(d+1)\ln(2d+2)} \le 20 \, d^{3/4}\sqrt{\ln(2d)}.
+\]
+\end{theorem}
+
+Because $h = \sum_{j=0}^r \binom{d}{j} = \frac{d^r}{r!}(1 + O(r^2/d))$, Theorem~\ref{thm:width} incurs \emph{no} exponential $e^k$ overhead (improving over $d^{k/4}$ by $1/\sqrt{r!}$) and only a single $\sqrt{\ln(2h)}$ factor. A four-line comparison yields optimal $1/\varepsilon^2$ semi-random odd $k$-XOR refutation.
+
+\begin{corollary}[Semi-Random Odd $k$-XOR Strong Refutation at $1/\varepsilon^2$]
+\label{cor:xor}
+Let $k = 2r + 1 \ge 3$ and $d \ge k$, and set $h := \sum_{j=0}^r \binom{d}{j}$. Let $\mathcal{I} = (H, \xi)$ be a semi-random $k$-XOR instance consisting of an arbitrary sequence $H = (e_1, \dots, e_m)$ of $m$ scopes $e_j \in \binom{[d]}{k}$ (simple hypergraphs or arbitrary multi-hypergraphs) with independent uniform signs $\xi_1, \dots, \xi_m \in \{-1,+1\}$. Define
+\begin{align*}
+\val(\mathcal{I}) &:= \max_{y \in \{-1,+1\}^d} \frac{1}{m}\sum_{j=1}^m \1\!\left[\prod_{i \in e_j} y_i = \xi_j\right], \\
+\alg(\mathcal{I}) &:= \frac{1}{2} + \frac{1}{2m}\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{j=1}^m \xi_j Y_{e_j}.
+\end{align*}
+Then in $O(km) + d^{O(k)}\poly(\log m, \log(1/\varepsilon))$ time, a degree-$4r$ SoS SDP outputs a deterministically sound upper bound $\widehat{\alg}(\mathcal{I}) \ge \alg(\mathcal{I}) \ge \val(\mathcal{I})$ such that for every $\varepsilon \in (0, 1/2)$ and $\delta_{\mathrm{fail}} \in (0, 1)$,
+\[
+\Prb_\xi\!\left[\widehat{\alg}(\mathcal{I}) \le \frac{1}{2} + \varepsilon\right] \ge 1 - \delta_{\mathrm{fail}}
+\quad\text{whenever}\quad
+m \ge \frac{196\pi\,\sqrt{d}\,h\ln(2h) + 4\ln(1/\delta_{\mathrm{fail}})}{\varepsilon^2}.
+\]
+In particular, for $k = 3$, $m = O\!\bigl((d^{3/2}\log d + \ln(1/\delta_{\mathrm{fail}}))/\varepsilon^2\bigr)$ clauses suffice.
+\end{corollary}
+
+Plugging Theorem~\ref{thm:width} into weighted SoS perturb-and-project with zCDP-composed private boosting resolves Vadhan's Open Problem~7.9 and extends to all constant odd arities.
+
+\begin{theorem}[Sublinear-Sample Polynomial-Time $\ell_\infty$ Release of Odd $k$-Way Marginals]
+\label{thm:dp}
+There exists an absolute constant $C > 0$ such that for every odd integer $k = 2r + 1 \ge 3$, every $d \ge 2$, and all rational public parameters $\varepsilon \in (0, 1]$, $\delta \in (0, 1/2)$, $\alpha \in (0, 1)$, and $\beta \in (0, 1/2)$, there is an $(\varepsilon, \delta)$-differentially private Turing-machine algorithm $\cA_k$ taking $D \in (\{-1,+1\}^d)^n$ (for any $n \ge 1$) with the following guarantees:
+\begin{enumerate}
+\item \emph{Runtime and query evaluation.} $\cA_k$ runs in $d^{O(k)}\poly(n, \allowbreak \log(1/\beta), \allowbreak \log(1/\delta), \allowbreak \log(1/\varepsilon))$ bit operations and outputs a data structure of $O(k d^k \log d)$ words. Any $k$-way marginal can be evaluated in $O(2^k k \log d)$ arithmetic operations (or $O(2^k)$ operations if medians are precomputed).
+\item \emph{Accuracy.} Setting $h := \sum_{j=0}^r \binom{d}{j}$, the output answers \emph{all} $k$-way marginals simultaneously to $\ell_\infty$ error at most $\alpha$ with probability at least $1 - \beta$, whenever
+\begin{align*}
+n \ge C \cdot \frac{\sqrt{\log(1/\delta)}}{\varepsilon \alpha^2} \Bigg(&k^{3/2}\, d^{1/4}\sqrt{h\ln(2h)}\,\log^{3/2} d \\
+&+ \bigl(\alpha k^{3/2}\log^{3/2} d + \sqrt{k\log d}\bigr)\sqrt{\log\!\left(\frac{k\log d}{\beta}\right)}\Bigg).
+\end{align*}
+\end{enumerate}
+In particular, for $k = 3$ ($h = d + 1$), $\cA_3$ runs in $\poly\bigl(d, n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$ time, answers any $3$-way marginal in $O(\log d)$ operations, and succeeds whenever
+\[
+n \ge C \cdot \frac{\sqrt{\log(1/\delta)}}{\varepsilon \alpha^2} \left(d^{3/4} \log^2 d + \bigl(\alpha \log^{3/2} d + \sqrt{\log d}\bigr)\sqrt{\log\!\left(\frac{\log d}{\beta}\right)}\right).
+\]
+Thus whenever $\alpha = \omega\bigl(d^{-1/8}\varepsilon^{-1/2}\log d\,\log^{1/4}(1/\delta)\bigr)$ and the confidence term is $o(d)$ (e.g., $\ln(1/\beta) = O(\polylog\, d)$), $\cA_3$ achieves $n = o(d)$ in polynomial time. At $\varepsilon = \Theta(1)$, $\beta = d^{-2}$, $\delta = e^{-\ln^2 d}$, and $\alpha = d^{-1/10}$, this gives $n = O(d^{0.95}\log^3 d) = o(d)$, affirmatively resolving Vadhan's Open Problem~7.9.
+\end{theorem}
+
+\subsection{Why the Two-Tropp Proof Avoids Bucketing}
+
+Earlier semi-random $k$-XOR analyses~\cite{AGK21,GKM22,HKM23} partitioned clauses into unweighted dyadic weight, degree, and variance buckets. That partitioning loses powers of $1/\varepsilon$ because concentration is applied to sub-instances of size as small as $\varepsilon m$ and combined with coarse single-slice norm bounds.
+
+Working directly with weighted Gaussians eliminates bucketing entirely. Three structural ideas compress Theorem~\ref{thm:width} into four elementary steps:
+\begin{itemize}
+\item \emph{Canonical unique encoding.} Indexing each scope $U$ by its minimum element $a = \min U$ handles every arity $1 \le |U| \le k$ simultaneously with no random $k$-partite coloring.
+\item \emph{Exact diagonal preconditioning and Gaussian rotation.} After peeling two heavy pair classes via Grothendieck's inequality, weighted SoS Cauchy--Schwarz and diagonal preconditioning bound the squared residual width pointwise by
+\[
+2\sum_{a} \frac{d_a}{\alpha_a} + 4d\,\bigl\|X(g,g) - \E X(g,g)\bigr\|_{\op}
+\]
+over \emph{all} ordered pairs (including diagonals). An orthogonal Gaussian rotation $s = (g+g')/\sqrt{2}$, $t = (g-g')/\sqrt{2}$ then decouples the quadratic form via $X(g,g) - X(g',g') = X(s,t) + X(t,s)$.
+\item \emph{Two Matrix Gaussian Series.} Applying Tropp's inequality twice reduces the operator norm to four elementary contractions: two are strictly diagonal, and two split into disjoint rank-one blocks whose squared norms collapse to $1/\lambda$.
+\end{itemize}
+
+\section{Preliminaries}
+\label{sec:prelims}
+
+\subsection{Marginals and Empirical Parities}
+
+For a dataset $D = (x_1, \dots, x_n) \in (\{-1,+1\}^d)^n$ and a nonempty subset $U \subseteq [d]$, define the empirical parity
+\[
+\mu_U(D) := \frac{1}{n}\sum_{i=1}^n \prod_{j \in U} x_{i,j} \in [-1, 1].
+\]
+Two datasets $D, D'$ are \emph{neighbors} if they differ in at most one row; changing a single row alters every coordinate $\mu_U(D)$ by at most $2/n$.
+
+Every marginal query $q_{S,b}(D)$ (with $|S| \le k$ and $b \in \{-1,+1\}^S$) expands in the Fourier basis as
+\begin{equation}
+\label{eq:fourier}
+q_{S,b}(D) = \frac{1}{2^{|S|}}\left(1 + \sum_{\emptyset \neq U \subseteq S}\left(\prod_{j \in U} b_j\right)\mu_U(D)\right).
+\end{equation}
+Consequently, any parity estimates $(\bar{T}_U)_{U \in \cQ_{\le k}}$ satisfying $\|\bar{T} - \mu(D)\|_\infty \le \alpha$ answer every $k$-way marginal via~\eqref{eq:fourier} to additive error at most $(1 - 2^{-|S|})\alpha < \alpha$, with no $2^k$ error blow-up. Moreover, the number of nonempty scopes of size at most $k$ satisfies
+\[
+m_{\cQ} := |\cQ_{\le k}| = \sum_{s=1}^k \binom{d}{s} \le \min(d^k, 2^d - 1)
+\]
+for all $d \ge 2$ and $k \ge 1$.
+
+\subsection{Degree-\texorpdfstring{$2\ell$}{2l} Sum-of-Squares Parity Relaxation}
+
+A linear functional $\pE : \R[y_1, \dots, y_d]_{\le 2\ell} \to \R$ is a \emph{degree-$2\ell$ pseudoexpectation} satisfying the Boolean constraints $\{y_i^2 = 1 : i \in [d]\}$ if:
+\begin{itemize}
+\item $\pE[1] = 1$;
+\item $\pE[p(y)^2] \ge 0$ for every polynomial $p$ of degree at most $\ell$;
+\item $\pE[q(y)(y_i^2 - 1)] = 0$ for every $i \in [d]$ and every polynomial $q$ of degree at most $2\ell - 2$.
+\end{itemize}
+
+Writing $y_U := \prod_{j \in U} y_j$ (with $y_\emptyset := 1$), we define for $k \le 2\ell$ the degree-$2\ell$ SoS parity relaxation
+\[
+\cK_{\SoS, 2\ell}^{(k)} := \Bigl\{\bigl(\pE[y_U]\bigr)_{U \in \cQ_{\le k}} : \pE \text{ is a degree-}2\ell\text{ pseudoexpectation satisfying } \{y_i^2 = 1\}\Bigr\}.
+\]
+Equivalently, $Y \in \cK_{\SoS, 2\ell}^{(k)}$ if and only if there exists a positive semidefinite moment matrix $M \in \Sym_+^N$ indexed by subsets $I, J \subseteq [d]$ of size at most $\ell$, where $N = \sum_{s=0}^\ell \binom{d}{s} = O(d^\ell)$, such that $M_{\emptyset,\emptyset} = 1$, $M_{I,J}$ depends only on the symmetric difference $I \oplus J$, and $Y_U = M_{I,J}$ whenever $I \oplus J = U$.
+
+Four basic properties of $\cK_{\SoS, 2\ell}^{(k)}$ will be used throughout:
+\begin{enumerate}
+\item \emph{Boundedness:} $|Y_U| = |M_{I,J}| \le \sqrt{M_{I,I} M_{J,J}} = 1$ for every $U \in \cQ_{\le k}$.
+\item \emph{True parities:} $\mu(D) \in \cK_{\SoS, 2\ell}^{(k)}$ for every dataset $D \in (\{-1,+1\}^d)^n$.
+\item \emph{Strict feasibility:} The identity matrix $M = I_N$ has $\lambda_{\min}(I_N) = 1$ and realizes $0 \in \cK_{\SoS, 2\ell}^{(k)}$.
+\item \emph{Restriction monotonicity:} Whenever $s \le \min(k, 2\ell')$ and $\ell' \le \ell$, the restriction satisfies $\cK_{\SoS, 2\ell}^{(k)}|_{\cQ_{\le s}} \subseteq \cK_{\SoS, 2\ell'}^{(s)}$.
+\end{enumerate}
+
+\subsection{Analytic and Matrix Concentration Tools}
+
+The proof of Theorem~\ref{thm:width} relies on just three classical inequalities:
+\begin{itemize}
+\item \emph{Grothendieck's inequality.} For any matrix $A \in \R^{p \times q}$ and unit vectors $u_1, \dots, u_p \in \R^N$ and $v_1, \dots, v_q \in \R^N$,
+\[
+\sum_{i=1}^p \sum_{j=1}^q A_{ij} \langle u_i, v_j \rangle
+\le K_G \max_{x \in \{-1,+1\}^p,\, z \in \{-1,+1\}^q} \sum_{i=1}^p \sum_{j=1}^q A_{ij} x_i z_j,
+\qquad K_G < 1.783.
+\]
+\item \emph{Gaussian maximum bound.} For centered Gaussians $Z_1, \dots, Z_K$ with $\Var(Z_i) \le \sigma^2$,
+\[
+\E\!\left[\max_{i \in [K]} Z_i\right] \le \sigma\sqrt{2\ln K}.
+\]
+\item \emph{Rectangular Matrix Gaussian Series~\cite[Theorem~4.1.1]{Tro15}.} Let $B_1, \dots, B_m \in \R^{d_1 \times d_2}$ ($d_1 + d_2 \ge 2$) be deterministic matrices and $\gamma_1, \dots, \gamma_m \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0, 1)$. Setting
+\[
+v := \max\!\left\{\left\|\sum_{i=1}^m B_i B_i^\top\right\|_{\op},\; \left\|\sum_{i=1}^m B_i^\top B_i\right\|_{\op}\right\},
+\]
+we have
+\begin{equation}
+\label{eq:tropp}
+\E\!\left[\left\|\sum_{i=1}^m \gamma_i B_i\right\|_{\op}\right] \le \sqrt{2 v \ln(d_1 + d_2)}.
+\end{equation}
+\end{itemize}
+
+\section{The Two-Tropp Proof of Theorem~\ref{thm:width} and Corollary~\ref{cor:xor}}
+\label{sec:book-proof}
+
+\begin{dpintuition}[Proof Roadmap for Theorem~\ref{thm:width}]
+The proof unfolds in four self-contained steps:
+\begin{enumerate}
+\item \textbf{Canonical unique encoding.} Map every scope $U \in \cQ_{\le k}$ injectively to a triple $(a, b, c) \in [d] \times \cB \times \cB$ by setting $a = \min U$ and splitting $U \setminus \{a\}$ into two subsets of size at most $r$.
+\item \textbf{Two pair peels.} Strip out all heavy $(a,b)$ and $(a,c)$ pairs whose marginal weight exceeds $D = 1/(h\sqrt{d})$, bounding each peeled part via Grothendieck's inequality and the Gaussian maximum bound.
+\item \textbf{SoS Cauchy--Schwarz and diagonal preconditioning.} On the regularized remainder, square the objective via degree-$4r$ SoS Cauchy--Schwarz, separate its expectation, and precondition the centered Kronecker matrix $N(g,g) - \E N(g,g)$ by exact diagonal row and column variances $W_1, W_2$.
+\item \textbf{Gaussian rotation and two Tropp calls.} Decouple the bilinear form $X(g,g)$ using an independent copy $g'$ and the orthogonal rotation $(s,t) = \frac{1}{\sqrt{2}}(g+g',\, g-g')$. Apply Tropp's inequality first over $s$ and then over $t$; the four resulting matrix contractions are all bounded by $1/\lambda$.
+\end{enumerate}
+\end{dpintuition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:width}]
+Fix integers $d \ge 2$ and $r \ge 1$, set $k := 2r + 1$, and fix a probability distribution $W$ on $\cQ_{\le k}$. Define the index family and scalar parameters
+\begin{align*}
+\cB &:= \{S \subseteq [d] : |S| \le r\}, &
+h &:= |\cB| = \sum_{j=0}^{r} \binom{d}{j}, &
+l &:= \ln(2h), \\
+A &:= [d] \;\;(|A| = d), &
+B &:= \cB \;\;(|B| = h), &
+C &:= \cB \;\;(|C| = h),
+\end{align*}
+together with the peeling threshold and regularization floor
+\[
+D := \frac{1}{h\sqrt{d}}, \qquad \lambda := \frac{d}{h^2}.
+\]
+Since $d \ge 2$ and $r \ge 1$, we have $h \ge 1 + d > d \ge 2$, and therefore $h \ge 3$ and $l \ge \ln 6 > 1.79 > 1$.
+
+\proofstep{Step 1: Canonical unique encoding.}
+
+We first embed all scopes of arity $1 \le |U| \le k$ injectively into the product set $E := A \times B \times C$. For each nonempty scope $U \in \cQ_{\le k}$, let $a(U) := \min U \in A$, and list the remaining $m := |U| - 1 \in \{0, \dots, 2r\}$ elements of $U \setminus \{a(U)\}$ in increasing order as $u_1 < \dots < u_m$. Define
+\[
+b(U) := \{u_1, \dots, u_{\min(m, r)}\} \in B,
+\qquad
+c(U) := \{u_{\min(m, r)+1}, \dots, u_m\} \in C.
+\]
+For a singleton $U = \{a\}$ this gives $b(U) = c(U) = \emptyset$; for $2 \le |U| \le r + 1$ we have $c(U) = \emptyset$.
+
+On every encoded triple $(a,b,c) = (a(U), b(U), c(U))$, the sets $\{a\}, b, c$ are pairwise disjoint with union $U$. Hence $U \mapsto (a(U), b(U), c(U))$ is injective from $\cQ_{\le k}$ into $E$, and $y_a y_b y_c = y_U$ identically.
+
+Let $\Phi \subseteq E$ denote the image of this encoding. Extend the weights and Gaussians to all of $E$ by setting
+\[
+(W_{abc}, \widetilde{G}_{abc}) :=
+\begin{cases}
+(W_U, \widetilde{G}_U) & \text{if } (a,b,c) = (a(U), b(U), c(U)) \in \Phi, \\
+(0, 0) & \text{if } (a,b,c) \in E \setminus \Phi.
+\end{cases}
+\]
+Realize $\widetilde{G}_{abc} = \sqrt{W_{abc}}\, g_{abc}$ using an i.i.d.\ standard Gaussian vector $g = (g_{abc})_{(a,b,c) \in E} \sim \cN(0, I_{dh^2})$. Then $\sum_{E} W_{abc} = 1$, and for every $Y \in \cK_{\SoS, 4r}^{(k)}$ with pseudoexpectation $\pE$,
+\[
+\sum_{U \in \cQ_{\le k}} \widetilde{G}_U Y_U
+= \sum_{(a,b,c) \in E} \widetilde{G}_{abc}\,\pE[y_a y_b y_c].
+\]
+
+\proofstep{Step 2: Two pair peels via degree-$4r$ Grothendieck.}
+
+Define the $(A, B)$ and $(A, C)$ marginal weights and their heavy-pair sets:
+\begin{align*}
+\Delta_{AB}(a,b) &:= \sum_{c \in C} W_{abc}, &
+P_{AB} &:= \{(a,b) \in A \times B : \Delta_{AB}(a,b) > D\}, \\
+\Delta_{AC}(a,c) &:= \sum_{b \in B} W_{abc}, &
+P_{AC} &:= \{(a,c) \in A \times C : \Delta_{AC}(a,c) > D\}.
+\end{align*}
+Because $\sum_{a,b} \Delta_{AB}(a,b) = \sum_{a,c} \Delta_{AC}(a,c) = 1$, Markov's counting bound gives $|P_{AB}| < 1/D = h\sqrt{d}$ and $|P_{AC}| < 1/D = h\sqrt{d}$.
+
+Partition $E$ into three disjoint subsets:
+\begin{align*}
+E_{P_{AB}} &:= \{(a,b,c) \in E : (a,b) \in P_{AB}\}, \\
+E_{P_{AC}} &:= \{(a,b,c) \in E \setminus E_{P_{AB}} : (a,c) \in P_{AC}\}, \\
+E' &:= E \setminus (E_{P_{AB}} \cup E_{P_{AC}}).
+\end{align*}
+
+We bound the contribution of $E_{P_{AB}}$ via Grothendieck's inequality. Fix any $Y \in \cK_{\SoS, 4r}^{(k)}$ with unit-diagonal PSD moment matrix $M$. Every cell $(a,b,c) \in E_{P_{AB}}$ with nonzero weight lies in $\Phi$ and satisfies $|\{a\} \cup b| \le r + 1 \le 2r$ and $|c| \le r \le 2r$ (since $r \ge 1$).
+
+Let $u_{(a,b)}$ and $v_c$ be the Gram vectors of rows $\{a\}\oplus b$ and $c$ of $M$ (repeating vectors if needed across labels). Then $\|u_{(a,b)}\|_2 = \|v_c\|_2 = 1$ and $\pE[y_a y_b y_c] = \langle u_{(a,b)}, v_c \rangle$ on $\Phi$. Applying Grothendieck's inequality gives
+\[
+\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{(a,b,c) \in E_{P_{AB}}} \widetilde{G}_{abc} \pE[y_a y_b y_c]
+\le K_G \max_{x \in \{\pm 1\}^{|P_{AB}|},\, z \in \{\pm 1\}^{|C|}} \sum_{(a,b,c) \in E_{P_{AB}}} \widetilde{G}_{abc} x_{(a,b)} z_c.
+\]
+
+If $P_{AB} = \emptyset$, the left-hand side is $0$. Otherwise, each sign pair $(x,z)$ defines a centered Gaussian of variance $\sum_{e \in E_{P_{AB}}} W_e \le 1$. The total number of sign pairs is
+\[
+2^{|P_{AB}| + |C|} \le 2^{h\sqrt{d} + h} < 2^{2h\sqrt{d}}
+\]
+(since $\sqrt{d} > 1$). By the Gaussian maximum bound,
+\[
+\E_{\widetilde{G}}\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{e \in E_{P_{AB}}} \widetilde{G}_e \pE[y_a y_b y_c]\right]
+\le K_G \sqrt{2\ln\!\left(2^{2h\sqrt{d}}\right)}
+= 2 K_G \sqrt{\ln 2} \, d^{1/4}\sqrt{h}
+< 3 \, d^{1/4}\sqrt{h}.
+\]
+
+Swapping the roles of $B$ and $C$ (pairing rows $\{a\}\oplus c$ with rows $b$ on $E_{P_{AC}}$) yields the identical bound $< 3\,d^{1/4}\sqrt{h}$ for $E_{P_{AC}}$. Together, both pair peels contribute less than
+\[
+6\,d^{1/4}\sqrt{h} < 6\,d^{1/4}\sqrt{h l}.
+\]
+
+\proofstep{Step 3: Weighted SoS Cauchy--Schwarz, diagonal preconditioning, and centering.}
+
+Restrict the weights and Gaussians to the regularized set $E'$ by setting
+\[
+W'_{abc} := W_{abc}\,\1[(a,b,c) \in E'],
+\qquad
+\widetilde{G}'_{abc} := \sqrt{W'_{abc}}\, g_{abc}.
+\]
+By construction of $E'$, for all $(a,b,c) \in E$,
+\begin{equation}
+\label{eq:reg}
+\sum_{E} W'_{abc} \le 1,
+\qquad
+\Delta'_{AB}(a,b) := \sum_{c \in C} W'_{abc} \le D,
+\qquad
+\Delta'_{AC}(a,c) := \sum_{b \in B} W'_{abc} \le D.
+\end{equation}
+
+For each $a \in A$, define its total residual weight $d_a$ and shifted weight $\alpha_a$ by
+\[
+d_a := \sum_{b \in B,\, c \in C} W'_{abc},
+\qquad
+\alpha_a := d_a + \frac{1}{d} > 0.
+\]
+Then $\alpha_a \ge d_a$, $\alpha_a \ge 1/d$, and $\sum_{a \in A} \alpha_a = \sum_{a \in A} d_a + |A|/d \le 2$.
+
+Next, factor out the variable $y_a$ in the residual polynomial:
+\begin{align*}
+p_a(y) &:= \sum_{b \in B,\, c \in C} \widetilde{G}'_{abc} y_b y_c \qquad (\deg(p_a) \le 2r), \\
+F(y) &:= \sum_{(a,b,c) \in E} \widetilde{G}'_{abc} y_a y_b y_c = \sum_{a \in A} y_a p_a(y), \\
+Z(g) &:= \sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \pE[F(y)] \ge 0 \qquad (\text{since } 0 \in \cK_{\SoS, 4r}^{(k)}).
+\end{align*}
+
+We now apply weighted Cauchy--Schwarz inside degree-$4r$ SoS. For any fixed degree-$4r$ pseudoexpectation $\pE$ and any real $t \in \R$, the polynomial
+\[
+\sum_{a \in A}\bigl(t\sqrt{\alpha_a}\,y_a - \alpha_a^{-1/2} p_a(y)\bigr)^2
+\]
+is a degree-$4r$ sum of squares. Applying $\pE$ (using $\pE[y_a^2] = 1$) gives a nonnegative quadratic in $t$, whose discriminant inequality reads
+\begin{equation}
+\label{eq:sos-cs}
+\pE[F(y)]^2
+\le \left(\sum_{a \in A} \alpha_a\right)\!\left(\sum_{a \in A} \frac{1}{\alpha_a}\pE[p_a(y)^2]\right)
+\le 2 \sum_{(b,b') \in B^2} \sum_{(c,c') \in C^2} N(g, g)_{(b,b'),(c,c')} \, \pE[y_b y_{b'} y_c y_{c'}].
+\end{equation}
+Here, for arbitrary vectors $g, f \in \R^E$, we have defined the $h \times h$ slices $A_a(g) \in \R^{B \times C}$ and the $h^2 \times h^2$ bilinear matrix $N(g, f) \in \R^{B^2 \times C^2}$ by
+\[
+\bigl(A_a(g)\bigr)_{b,c} := \sqrt{W'_{abc}}\, g_{abc},
+\qquad
+N(g, f) := \sum_{a \in A} \frac{1}{\alpha_a} A_a(g) \otimes A_a(f).
+\]
+
+Let us separate the expectation of $N(g,g)$ from its centered fluctuation. Because distinct cells carry independent mean-zero entries $\widetilde{G}'_{abc}$, the entry $\E_g[N(g,g)]_{(b,b'),(c,c')}$ is nonzero only when $b = b'$ and $c = c'$, where it equals $\sum_{a \in A} W'_{abc}/\alpha_a$. Since $y_b^2 y_c^2 \equiv 1 \pmod{\{y_i^2 = 1\}}$, the mean contribution simplifies exactly to
+\begin{equation}
+\label{eq:mean-term}
+2 \sum_{(b,b') \in B^2} \sum_{(c,c') \in C^2} \E_g[N(g,g)]_{(b,b'),(c,c')} \, \pE[y_b y_{b'} y_c y_{c'}]
+= 2 \sum_{a \in A} \frac{d_a}{\alpha_a} \le 2d.
+\end{equation}
+
+To control the centered remainder $\Delta N := N(g,g) - \E[N(g,g)]$, define the row and column variance proxies over \emph{all} ordered pairs (including diagonals):
+\[
+V_1(b,b') := \sum_{a \in A} \frac{\Delta'_{AB}(a,b)\Delta'_{AB}(a,b')}{\alpha_a^2},
+\qquad
+V_2(c,c') := \sum_{a \in A} \frac{\Delta'_{AC}(a,c)\Delta'_{AC}(a,c')}{\alpha_a^2}.
+\]
+Attach the regularization floor $\lambda$ to form the positive diagonal preconditioners
+\begin{align*}
+u_{bb'} &:= V_1(b,b') + \lambda, & W_1 &:= \diag(u_{bb'})_{(b,b') \in B^2}, \\
+v_{cc'} &:= V_2(c,c') + \lambda, & W_2 &:= \diag(v_{cc'})_{(c,c') \in C^2},
+\end{align*}
+and define the preconditioned bilinear matrix and its centered counterpart
+\[
+X(g, f) := W_1^{-1/2} N(g, f) W_2^{-1/2},
+\qquad
+\Delta X := X(g, g) - \E[X(g, g)] = W_1^{-1/2}(\Delta N) W_2^{-1/2}.
+\]
+Because $\alpha_a \ge d_a$, we have $\sum_{(b,b') \in B^2} V_1(b,b') = \sum_{a \in A} d_a^2/\alpha_a^2 \le d$, and hence
+\[
+\tr(W_1) \le d + h^2\lambda = 2d.
+\]
+By symmetry, $\tr(W_2) \le 2d$ as well.
+
+Now form the monomial vectors $m_B(y) := (y_{b \oplus b'})_{(b,b') \in B^2}$ and $m_C(y) := (y_{c \oplus c'})_{(c,c') \in C^2}$, whose entries all have degree at most $2r$. Modulo $\{y_i^2 = 1\}$ within degree $4r$, we have $y_b y_{b'} y_c y_{c'} \equiv y_{b \oplus b'} y_{c \oplus c'}$ and $y_{b \oplus b'}^2 \equiv y_{c \oplus c'}^2 \equiv 1$.
+
+Set $\gamma := \|\Delta X\|_{\op} \ge 0$. The positive semidefinite congruence
+\[
+\begin{pmatrix} \gamma W_1 & -\Delta N \\ -\Delta N^\top & \gamma W_2 \end{pmatrix}
+= \blockdiag(W_1^{1/2}, W_2^{1/2})
+\begin{pmatrix} \gamma I & -\Delta X \\ -\Delta X^\top & \gamma I \end{pmatrix}
+\blockdiag(W_1^{1/2}, W_2^{1/2}) \succeq 0
+\]
+induces a degree-$4r$ SoS quadratic form in $(m_B(y), m_C(y))$. Applying $\pE$ yields
+\[
+2\,\pE\!\left[m_B(y)^\top (\Delta N) m_C(y)\right]
+\le \gamma\bigl(\tr(W_1) + \tr(W_2)\bigr)
+\le 4d\,\|\Delta X\|_{\op}.
+\]
+Combining this with~\eqref{eq:sos-cs}--\eqref{eq:mean-term} and taking $\sup_{Y \in \cK_{\SoS, 4r}^{(k)}}$ yields, \emph{pointwise in $g$},
+\begin{equation}
+\label{eq:pointwise-Z}
+Z(g)^2 \le 2 \sum_{a \in A} \frac{d_a}{\alpha_a} + 4d\,\|X(g, g) - \E[X(g, g)]\|_{\op}
+\le 2d + 4d\,\|X(g, g) - \E[X(g, g)]\|_{\op}.
+\end{equation}
+
+\proofstep{Step 4: Gaussian rotation decoupling and two Matrix Gaussian Series.}
+
+\emph{Decoupling via an orthogonal Gaussian rotation.}
+Let $g' \sim \cN(0, I_{dh^2})$ be an independent copy of $g$. By convexity of the operator norm and Jensen's inequality,
+\[
+\E_g\bigl[\|X(g,g) - \E X(g,g)\|_{\op}\bigr]
+\le \E_{g,g'}\bigl[\|X(g,g) - X(g',g')\|_{\op}\bigr].
+\]
+Rotate the pair $(g, g')$ by $45^\circ$ to define
+\[
+s := \frac{g + g'}{\sqrt{2}}, \qquad t := \frac{g - g'}{\sqrt{2}}.
+\]
+By rotational invariance of the standard Gaussian measure, $s, t \sim \cN(0, I_{dh^2})$ are independent. Substituting $g = (s+t)/\sqrt{2}$ and $g' = (s-t)/\sqrt{2}$ into the bilinear form $X$ cancels both $X(s,s)$ and $X(t,t)$ identically---including all diagonal terms---leaving
+\[
+X(g,g) - X(g',g') = X(s,t) + X(t,s).
+\]
+By the triangle inequality and the symmetry $(s,t) \stackrel{d}{=} (t,s)$, it follows that
+\[
+\E_g\bigl[\|X(g,g) - \E X(g,g)\|_{\op}\bigr]
+\le 2\,\E_{s,t}\bigl[\|X(s,t)\|_{\op}\bigr].
+\]
+
+\emph{Bilinear decomposition of $X(s,t)$.}
+Let $\cJ := E$, so $n := |\cJ| = dh^2$, and write $p := q := h^2$ for the matrix dimensions of $X(s,t)$. Expanding the bilinear map gives
+\[
+X(s, t) = \sum_{i, j \in \cJ} s_i t_j M_{ij},
+\]
+where for $i = (a,b,c)$ and $j = (a',b',c')$, the $p \times q$ matrix $M_{ij}$ is identically zero whenever $a \neq a'$, and when $a = a'$ has at most one nonzero entry, at row $(b,b')$ and column $(c,c')$:
+\begin{equation}
+\label{eq:Mij}
+(M_{ij})_{(b,b'),(c,c')} := \frac{\sqrt{W'_{abc} W'_{ab'c'}}}{\alpha_a \sqrt{u_{bb'} v_{cc'}}}.
+\end{equation}
+
+\emph{First application of Tropp's inequality (over $s$).}
+Condition on $t$ and write $X(s, t) = \sum_{i \in \cJ} s_i H_i(t)$, where $H_i(t) := \sum_{j \in \cJ} t_j M_{ij}$. Stack the coefficient matrices horizontally and vertically into
+\begin{align*}
+R(t) &:= \bigl[H_1(t), \dots, H_n(t)\bigr] \in \R^{p \times nq}, \\
+C(t) &:= \bigl[H_1(t)^\top, \dots, H_n(t)^\top\bigr]^\top \in \R^{np \times q}.
+\end{align*}
+These concatenations satisfy the Gram identities
+\[
+\sum_{i \in \cJ} H_i(t) H_i(t)^\top = R(t) R(t)^\top,
+\qquad
+\sum_{i \in \cJ} H_i(t)^\top H_i(t) = C(t)^\top C(t).
+\]
+Thus the matrix variance parameter of $X(\cdot, t)$ equals $\|\blockdiag(R(t), C(t))\|_{\op}^2$. Applying Tropp's inequality~\eqref{eq:tropp} conditioned on $t$ yields
+\begin{equation}
+\label{eq:tropp-1}
+\E_s\bigl[\|X(s, t)\|_{\op}\bigr]
+\le \sqrt{2\ln(p + q)} \, \bigl\|\blockdiag(R(t), C(t))\bigr\|_{\op}.
+\end{equation}
+
+\emph{Second Matrix Gaussian Series (over $t$) and its four contractions.}
+Observe that the block-diagonal matrix on the right-hand side of~\eqref{eq:tropp-1} is itself a Matrix Gaussian Series in $t$:
+\[
+Y(t) := \blockdiag(R(t), C(t))
+= \sum_{j \in \cJ} t_j\,\blockdiag(R_j, C_j)
+\in \R^{(n+1)p \times (n+1)q},
+\]
+whose deterministic coefficient blocks are
+\begin{align*}
+R_j &:= \bigl[M_{1,j}, \dots, M_{n,j}\bigr] \in \R^{p \times nq}, \\
+C_j &:= \bigl[M_{1,j}^\top, \dots, M_{n,j}^\top\bigr]^\top \in \R^{np \times q}.
+\end{align*}
+Notice that the sum of the two dimensions of $Y(t)$ is $(n+1)(p+q)$.
+
+To compute the variance parameter of $Y(t)$, we evaluate the two block-diagonal Gram sums
+\[
+\sum_{j \in \cJ} \blockdiag\bigl(R_j R_j^\top,\, C_j C_j^\top\bigr)
+\qquad\text{and}\qquad
+\sum_{j \in \cJ} \blockdiag\bigl(R_j^\top R_j,\, C_j^\top C_j\bigr).
+\]
+Their four diagonal blocks are
+\begin{align*}
+\sum_{j \in \cJ} R_j R_j^\top &= \sum_{i,j \in \cJ} M_{ij} M_{ij}^\top, &
+\sum_{j \in \cJ} C_j^\top C_j &= \sum_{i,j \in \cJ} M_{ij}^\top M_{ij}, \\
+\left(\sum_{j \in \cJ} C_j C_j^\top\right)_{\!i,i'} &= \sum_{j \in \cJ} M_{ij} M_{i'j}^\top, &
+\left(\sum_{j \in \cJ} R_j^\top R_j\right)_{\!i,i'} &= \sum_{j \in \cJ} M_{ij}^\top M_{i'j}.
+\end{align*}
+Define the two $np \times nq$ block matrices
+\[
+\cM_{\mathrm{col}} := [M_{ij}]_{i,j \in \cJ},
+\qquad
+\cM_{\mathrm{row}} := [M_{ji}]_{i,j \in \cJ}
+\quad (\text{whose } (j,i)\text{-block is } M_{ij}).
+\]
+Then $\sum_j C_j C_j^\top = \cM_{\mathrm{col}}\cM_{\mathrm{col}}^\top$ and $\sum_j R_j^\top R_j = \cM_{\mathrm{row}}^\top \cM_{\mathrm{row}}$.
+
+We now verify that all four contractions have operator norm at most $1/\lambda$:
+\begin{enumerate}
+\item \emph{Row variance $\sum_{i,j} M_{ij} M_{ij}^\top$.}
+By~\eqref{eq:Mij}, each $M_{ij}$ has at most one nonzero entry, so $\sum_{i,j} M_{ij} M_{ij}^\top$ is strictly diagonal. Using $v_{cc'} \ge \lambda$, its $((b,b'),(b,b'))$-entry satisfies
+\begin{align*}
+\frac{1}{u_{bb'}}\sum_{a \in A}\frac{1}{\alpha_a^2}\sum_{c,c' \in C} \frac{W'_{abc} W'_{ab'c'}}{v_{cc'}}
+&\le \frac{1}{u_{bb'}\lambda}\sum_{a \in A}\frac{\Delta'_{AB}(a,b)\Delta'_{AB}(a,b')}{\alpha_a^2} \\
+&= \frac{V_1(b,b')}{(V_1(b,b')+\lambda)\lambda} \le \frac{1}{\lambda}.
+\end{align*}
+
+\item \emph{Column variance $\sum_{i,j} M_{ij}^\top M_{ij}$.}
+Symmetrically, this matrix is strictly diagonal, with each $((c,c'),(c,c'))$ entry bounded by
+\[
+\frac{V_2(c,c')}{(V_2(c,c')+\lambda)\lambda} \le \frac{1}{\lambda}.
+\]
+
+\item \emph{Mixed block norm $\|\cM_{\mathrm{col}}\|_{\op}^2 = \|[M_{ij}]_{i,j}\|_{\op}^2$.}
+Take the entry of $[M_{ij}]_{i,j}$ indexed by row $(i, (b_1, b_2))$ and column $(j, (c_1, c_2))$, where $i = (a,b,c)$ and $j = (a',b',c')$. By~\eqref{eq:Mij}, this entry can be nonzero only if
+\[
+a = a', \qquad b_1 = b, \qquad b_2 = b', \qquad c_1 = c, \qquad c_2 = c'.
+\]
+Thus an active row $(a,b,c;\, b, b')$ and an active column $(a',b',c';\, c, c')$ each uniquely determine the triple $(a, b', c)$, varying freely only over $b \in B$ and $c' \in C$.
+
+Permuting rows and columns therefore decomposes $[M_{ij}]_{i,j}$ into disjoint $B \times C$ blocks indexed by $(a,b',c)$, and each block has \emph{rank one}:
+\[
+\frac{1}{\alpha_a}
+\left(\frac{\sqrt{W'_{abc}}}{\sqrt{u_{bb'}}}\right)_{\!b \in B}
+\left(\frac{\sqrt{W'_{ab'c'}}}{\sqrt{v_{cc'}}}\right)_{\!c' \in C}^{\!\top}.
+\]
+Using $u_{bb'}, v_{cc'} \ge \lambda$, $\alpha_a \ge 1/d$, and the regularity bounds~\eqref{eq:reg}, the operator norm of block $(a,b',c)$ is at most
+\[
+\frac{1}{\alpha_a}\sqrt{\sum_{b \in B}\frac{W'_{abc}}{\lambda}}\sqrt{\sum_{c' \in C}\frac{W'_{ab'c'}}{\lambda}}
+= \frac{\sqrt{\Delta'_{AC}(a,c)\Delta'_{AB}(a,b')}}{\alpha_a \lambda}
+\le \frac{d D}{\lambda} = \frac{h}{\sqrt{d}} = \frac{1}{\sqrt{\lambda}}.
+\]
+Squaring gives $\|[M_{ij}]_{i,j}\|_{\op}^2 \le 1/\lambda$.
+
+\item \emph{Transposed mixed block norm $\|\cM_{\mathrm{row}}\|_{\op}^2 = \|[M_{ji}]_{i,j}\|_{\op}^2$.}
+Swapping $(b,b') \leftrightarrow (b',b)$ and $(c,c') \leftrightarrow (c',c)$ preserves $u_{bb'}$ and $v_{cc'}$ and maps $M_{ij}$ to $M_{ji}$ (yielding disjoint rank-one blocks keyed by $(a,b,c')$ with $b',c$ varying). The exact same calculation gives $\|[M_{ji}]_{i,j}\|_{\op}^2 \le 1/\lambda$.
+\end{enumerate}
+
+\emph{Second application of Tropp's inequality and final assembly.}
+Let us bound the two logarithmic dimension factors in terms of $l = \ln(2h)$. First, $p + q = 2h^2 < (2h)^2$, so $\ln(p + q) < 2l$. Second, since $h \ge d + 1 \ge 3$, we have $dh^2 + 1 \le (h - 1)h^2 + 1 < h^3$, whence
+\[
+(n + 1)(p + q) = (dh^2 + 1)(2h^2) < 2h^5 < (2h)^5,
+\]
+giving $\ln\bigl((n+1)(p+q)\bigr) < 5l$.
+
+Applying Tropp's inequality~\eqref{eq:tropp} a second time to $Y(t)$ and taking expectations over $t$ in~\eqref{eq:tropp-1} gives
+\[
+\E_{s,t}\bigl[\|X(s,t)\|_{\op}\bigr]
+\le \sqrt{2 \cdot 2l} \cdot \sqrt{2 \cdot \frac{1}{\lambda} \cdot 5l}
+= \sqrt{40}\,\frac{l}{\sqrt{\lambda}}
+= \sqrt{40}\,\frac{h l}{\sqrt{d}}.
+\]
+
+Substituting this into~\eqref{eq:pointwise-Z} and applying Jensen's inequality $\E[Z] \le \sqrt{\E[Z^2]}$, we obtain
+\[
+\E_g[Z(g)]
+\le \sqrt{2d + 8\sqrt{40}\, h\sqrt{d}\, l}
+< 8\, d^{1/4}\sqrt{h l},
+\]
+where we used $2d < 2 h\sqrt{d}\, l$ (as $h > d \ge 2$ and $l > 1$) and $2 + 8\sqrt{40} < 53 < 64$.
+
+Adding the peeling contribution $< 6\, d^{1/4}\sqrt{h} < 6\, d^{1/4}\sqrt{h l}$ from Step~2 completes the general bound:
+\[
+\E_{\widetilde{G}}\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{U \in \cQ_{\le k}} \widetilde{G}_U Y_U\right]
+\le 14\, d^{1/4}\sqrt{h\ln(2h)}.
+\]
+Finally, for $k = 3$ ($h = d + 1$), the condition $d \ge 2$ gives
+\[
+\sqrt{\frac{(d+1)\ln(2d+2)}{d\ln(2d)}}
+\le \sqrt{\frac{3\ln 6}{2\ln 4}} < 1.40,
+\]
+yielding the bound $< 20\,d^{3/4}\sqrt{\ln(2d)}$.
+\end{proof}
+
+\begin{remark}[Sharpness of the Preconditioned Norm]
+For $k = 3$, the $\Theta(\sqrt{d}\log d)$ order of $\E\|X(g,g) - \E X(g,g)\|_{\op}$ is tight for this preconditioned matrix. Placing weight $D$ on $2\lfloor d/5 \rfloor$ disjoint pairs of matching edges (two edges per $a$, with disjoint $b,c$) survives both pair peels and yields
+\[
+\bigl\|X(g,g) - \E X(g,g)\bigr\|_{\op}
+= \Theta\!\left(\sqrt{d}\,\max_{j \le \lfloor d/5\rfloor} |g_j g'_j|\right),
+\]
+whose expectation is $\Theta(\sqrt{d}\log d)$.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:xor}]
+\proofstep{Soundness and computation.}
+
+Every Boolean assignment $y \in \{-1,+1\}^d$ defines a rank-$1$ PSD moment matrix $M_{I,J} = y_I y_J$ yielding $Y(y) \in \cK_{\SoS, 4r}^{(k)}$ with $Y(y)_U = y_U$. Hence $\val(\mathcal{I}) \le \alg(\mathcal{I})$ deterministically.
+
+Scan the clause list $(e_1, \xi_1), \dots, (e_m, \xi_m)$ in $O(km)$ word operations to aggregate the signed counts
+\[
+s_U := \sum_{j : e_j = U} \xi_j \in [-m, m] \qquad \text{for } U \in \binom{[d]}{k}.
+\]
+In symmetric-difference coordinates, $\cK_{\SoS, 4r}^{(k)}$ contains a Euclidean ball of radius $1/N$ around $M = I_N$ and lies inside a ball of radius $N = O(d^{2r})$ (Appendix~\ref{app:finite}). A standard rational SDP solver therefore returns a certified upper bound $\widehat{\alg}(\mathcal{I}) \in [\alg(\mathcal{I}),\, \alg(\mathcal{I}) + \varepsilon/2]$ in $d^{O(k)}\poly(\log m, \log(1/\varepsilon))$ time.
+
+\proofstep{Expectation and concentration.}
+
+Let $Z(\xi) := \sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{j=1}^m \xi_j Y_{e_j}$, and let $g_1, \dots, g_m \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0, 1)$ be independent of $\xi$. Using $\E|g_j| = \sqrt{2/\pi}$, Jensen's inequality on the convex supremum, and $\xi_j |g_j| \stackrel{d}{=} g_j$, we compare Rademacher width to Gaussian width:
+\[
+\E_\xi[Z(\xi)]
+= \E_\xi\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{j=1}^m \xi_j \sqrt{\frac{\pi}{2}}\E[|g_j|]\, Y_{e_j}\right]
+\le \sqrt{\frac{\pi}{2}}\,\E_g\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{j=1}^m g_j Y_{e_j}\right].
+\]
+
+Let $c_U := |\{j \in [m] : e_j = U\}|$ and $W_U := c_U / m$ (so $\sum_U W_U = 1$). Grouping identical scopes gives $\sum_{j : e_j = U} g_j \stackrel{d}{=} \sqrt{m}\,\widetilde{G}_U$ with independent $\widetilde{G}_U \sim \cN(0, W_U)$. Applying Theorem~\ref{thm:width} yields
+\[
+\E_\xi[Z(\xi)] \le A\sqrt{m},
+\qquad\text{where}\qquad
+A := 14\sqrt{\frac{\pi}{2}}\, d^{1/4}\sqrt{h\ln(2h)}.
+\]
+
+Flipping any single sign $\xi_j$ alters $Z(\xi)$ by at most $2|Y_{e_j}| \le 2$. By McDiarmid's inequality, with probability at least $1 - \delta_{\mathrm{fail}}$,
+\[
+Z(\xi) \le \left(A + \sqrt{2\ln(1/\delta_{\mathrm{fail}})}\right)\sqrt{m}.
+\]
+Using $(x + y)^2 \le 2x^2 + 2y^2$, whenever
+\[
+m \ge \frac{2A^2 + 4\ln(1/\delta_{\mathrm{fail}})}{\varepsilon^2}
+= \frac{196\pi\,\sqrt{d}\,h\ln(2h) + 4\ln(1/\delta_{\mathrm{fail}})}{\varepsilon^2},
+\]
+we have $Z(\xi) \le m\varepsilon$ and hence $\alg(\mathcal{I}) = \frac{1}{2} + \frac{Z(\xi)}{2m} \le \frac{1}{2} + \frac{\varepsilon}{2}$. Adding the $\varepsilon/2$ numerical slack gives $\val(\mathcal{I}) \le \alg(\mathcal{I}) \le \widehat{\alg}(\mathcal{I}) \le \frac{1}{2} + \varepsilon$.
+\end{proof}
+
+\begin{remark}[Relation to Prior Work]
+Corollary~\ref{cor:xor} improves polynomial-time semi-random $3$-XOR refutation from $m = \tO(d^{3/2}/\poly(\varepsilon))$~\cite{AGK21}, $m = \tO(d^{3/2}/\varepsilon^5)$~\cite{GKM22}, and $m = \tO(d^{3/2}/\varepsilon^4)$~\cite{HKM23} to $m = O\bigl((d^{3/2}\log d + \ln(1/\delta_{\mathrm{fail}}))/\varepsilon^2\bigr)$, answering the constant-degree polynomial-time case of~\cite[Remark~4.2]{HKM23} (it does not address sub-exponential Kikuchi hierarchy trade-offs). Appendix~\ref{app:obstruction} shows via~\cite{KMOW17} that $m = \tOm(d^{k/2}/\varepsilon^2)$ is tight up to polylogarithmic factors for fixed-degree SoS on multi-hypergraphs.
+\end{remark}
+
+\section{Differentially Private Marginals via Weighted SoS Boosting}
+\label{sec:dp}
+
+We assemble Theorem~\ref{thm:dp} by combining Theorem~\ref{thm:width} with weighted Gaussian perturbation, degree-$4r$ SoS projection, and private exponential-weights boosting~\cite{DRV10,DNT15}, accounted in zero-concentrated differential privacy (zCDP)~\cite{BS16}. The idealized algorithm $\cA_k$ is specified in Figure~\ref{fig:alg}.
+
+\begin{figure}[t]
+\begin{dpbox}[breakable=false, left=10pt, right=10pt, top=7pt, bottom=7pt]
+\small
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 1pt}%
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}%
+\setlength{\parskip}{4pt}%
+{\bfseries\color{dpnavy}Algorithm $\cA_k(D; \varepsilon, \delta, \alpha, \beta)$} \hfill {\itshape\color{dpslate}(Odd $k = 2r + 1 \ge 3$; $k = 3$ for Vadhan~7.9)}
+\vspace{3pt}
+\hrule
+\vspace{5pt}
+
+\textbf{Public parameters:}
+\begin{align*}
+h &:= \sum_{j=0}^r \binom{d}{j}, &
+W_k &:= 14\,d^{1/4}\sqrt{h\ln(2h)}, &
+m_{\cQ} &:= |\cQ_{\le k}|, &
+\eta &:= \frac{1}{2}, \\
+T &:= \lceil 11 \ln m_{\cQ} \rceil, &
+C_S &:= 5 \cdot 10^5, &
+\delta' &:= \frac{\delta}{2}, &
+\beta' &:= \frac{\beta}{2},
+\end{align*}
+\[
+S := \left\lceil C_S\!\left(\frac{W_k^2}{\alpha^2} + \ln\!\frac{4T}{\beta'}\right)\right\rceil,
+\qquad
+n_{\mathrm{priv}} := \left\lceil \frac{32\sqrt{S}\,T^{3/2}\sqrt{\ln(1/\delta')}}{\varepsilon\alpha}\right\rceil,
+\qquad
+\sigma_0 := \frac{8\sqrt{T\ln(1/\delta')}}{\varepsilon n}.
+\]
+
+\textbf{Public threshold check:} If $n < n_{\mathrm{priv}}$, immediately output $\hat{T}^{(1)} = \dots = \hat{T}^{(T)} = 0 \in \R^{\cQ_{\le k}}$ and halt. Otherwise, precompute $\mu(D) \in [-1, 1]^{\cQ_{\le k}}$ and run $T$ rounds.
+
+\textbf{For} $t = 1, \dots, T$:
+\begin{enumerate}[label=\arabic*., itemsep=3pt, topsep=3pt]
+\item \emph{Score and distribution update.} For each $U \in \cQ_{\le k}$ and $s < t$, set
+\[
+\ell_U^{(s)}(D) := \clip_{[0, 1]}\!\left(\frac{|\hat{T}_U^{(s)} - \mu_U(D)| - \alpha/2}{\alpha/4}\right),
+\qquad
+s_U^{(t)}(D) := \sum_{s=1}^{t-1} \ell_U^{(s)}(D),
+\]
+and form the exponential-weights distribution
+\[
+W_U^{(t)}(D) := \frac{\exp\!\bigl(\eta s_U^{(t)}(D)\bigr)}{\sum_{U' \in \cQ_{\le k}} \exp\!\bigl(\eta s_{U'}^{(t)}(D)\bigr)}.
+\]
+\item \emph{Private query sampling.} Draw $S$ i.i.d.\ queries $U_1^{(t)}, \dots, U_S^{(t)} \sim W^{(t)}(D)$ and set $\widehat{W}_U^{(t)} := \frac{1}{S}\bigl|\{i \in [S] : U_i^{(t)} = U\}\bigr|$.
+\item \emph{Weighted Gaussian perturbation.} For each $U$ with $\widehat{W}_U^{(t)} > 0$, release $\tilde{T}_U^{(t)} := \mu_U(D) + G_U^{(t)}$, where $G_U^{(t)} \sim \cN\bigl(0, \sigma_0^2 / \widehat{W}_U^{(t)}\bigr)$ independently.
+\item \emph{Deterministic degree-$4r$ SoS weighted projection.} Using a fixed deterministic SDP solver, compute an $(\alpha^2 / 100)$-approximate minimizer $\hat{T}^{(t)} \in \cK_{\SoS, 4r}^{(k)}$ of
+\[
+\min_{Y \in \cK_{\SoS, 4r}^{(k)}} \sum_{U : \widehat{W}_U^{(t)} > 0} \widehat{W}_U^{(t)}\bigl(Y_U - \tilde{T}_U^{(t)}\bigr)^2.
+\]
+\end{enumerate}
+
+\textbf{Output and query evaluation:} Output $(\hat{T}^{(1)}, \dots, \hat{T}^{(T)})$. To answer a $k$-way marginal $q_{S_q, b}$, set $\bar{T}_U := \med_{t \in [T]}(\hat{T}_U^{(t)})$ (averaging the two middle order statistics when $T$ is even) for each nonempty $U \subseteq S_q$, and return
+\[
+\frac{1}{2^{|S_q|}}\left(1 + \sum_{\emptyset \neq U \subseteq S_q} \left(\prod_{j \in U} b_j\right)\bar{T}_U\right).
+\]
+\end{dpbox}
+\caption{Idealized Weighted SoS Perturb-and-Project with zCDP Private Boosting (Turing-machine realization in Appendix~\ref{app:finite}).}
+\label{fig:alg}
+\end{figure}
+
+\subsection{Overview of the Proof of Theorem~\ref{thm:dp}}
+
+Because the privacy, boosting, and finite-precision arguments are modular consequences of Theorem~\ref{thm:width}, we summarize the three components here and give the complete proofs in Appendices~\ref{app:dp-proof} and~\ref{app:finite}.
+
+\begin{enumerate}
+\item \emph{Privacy (Appendix~\ref{app:dp-proof}).}
+Below $n_{\mathrm{priv}}$, the data-independent zero output is $(0,0)$-DP. For $n \ge n_{\mathrm{priv}}$, fixing the deterministic projection rule makes $(\hat{T}^{(1)}, \dots, \hat{T}^{(T)})$ post-processing of the interleaved transcript $\cM(D) = ((U_1^{(t)}, \dots, U_S^{(t)}, \tilde{T}^{(t)}))_{t=1}^T$.
+
+Conditioned on the past, each query draw is $(8T/(\alpha n), 0)$-DP and hence $\frac{32T^2}{\alpha^2 n^2}$-zCDP~\cite[Proposition~1.4]{BS16}. Conditioned further on $\widehat{W}^{(t)}$, the whitened Gaussian step has $\ell_2$-sensitivity at most $2/(\sigma_0 n)$ and satisfies $\frac{2}{\sigma_0^2 n^2}$-zCDP~\cite[Lemma~2.5]{BS16}. Adaptive zCDP composition~\cite[Lemma~2.3]{BS16} over all $ST$ draws and $T$ Gaussian releases yields
+\[
+\rho_{\mathrm{tot}} = \frac{32 ST^3}{\alpha^2 n^2} + \frac{\varepsilon^2}{32\ln(1/\delta')} \le \frac{\varepsilon^2}{16\ln(1/\delta')},
+\]
+which converts via~\cite[Proposition~1.3]{BS16} to $(\varepsilon, \delta')$-DP.
+
+\item \emph{Accuracy and sample complexity (Appendix~\ref{app:dp-proof}).}
+In round $t$, comparing $\hat{T}^{(t)}$ to $\mu(D) \in \cK_{\SoS, 4r}^{(k)}$, applying Theorem~\ref{thm:width}, and invoking Borell--TIS concentration yield empirical ramp loss at most $1/8$ on $\widehat{W}^{(t)}$ whenever
+\[
+n \ge \frac{1600\sqrt{T\ln(1/\delta')}\bigl(W_k + \sqrt{2\ln(4T/\beta')}\bigr)}{\varepsilon\alpha^2}.
+\]
+Uniform generalization from $\widehat{W}^{(t)}$ to $W^{(t)}$ via symmetrization, Ledoux--Talagrand contraction~\cite{LT91}, Theorem~\ref{thm:width}, and McDiarmid's inequality adds at most $1/8$, giving true weighted loss at most $1/4$ in every round with probability at least $1 - \beta'$.
+
+The boosting potential $\Phi^{(t)} = \sum_U \exp(\eta s_U^{(t)}(D))$ then grows by at most $e^{0.1503}$ per round, so after $T = \lceil 11 \ln m_{\cQ} \rceil$ rounds no coordinate can violate $|\bar{T}_U - \mu_U(D)| \le \alpha$. Combining $n \ge n_{\mathrm{priv}}$ and the empirical-error threshold with $T = O(k\log d)$ and $W_k = 14\,d^{1/4}\sqrt{h\ln(2h)}$ yields Theorem~\ref{thm:dp}, and $n \ge n_{\mathrm{priv}}$ directly implies $S < n^2$ and $\alpha^{-1} < n$.
+
+\item \emph{Finite-precision Turing realization (Appendix~\ref{app:finite}).}
+Rounding and capping each noisy coordinate on a dyadic $\gamma$-grid ($\gamma \le \alpha^2/10^5$) is post-processing of the Gaussian kernel, overflows with probability at most $\beta/4$, and perturbs differences of weighted objectives by at most $4\alpha^2/10^5$.
+
+In symmetric-difference coordinates, $\cK_{\SoS, 4r}^{(k)}$ contains an inner Euclidean ball of radius $1/N$ around $M = I_N$, enabling rational convex optimization via the ellipsoid method. Approximating the finite categorical and rounded-capped normal kernels by dyadic binary search on truncated-series CDFs to total transcript variation
+\[
+\tau \le \min\!\left\{\frac{\beta}{4},\; \frac{\delta}{2(1+e^\varepsilon)}\right\}
+\]
+preserves $(\varepsilon, \delta)$-DP and failure probability at most $\beta$ in $d^{O(k)}\poly(n, \allowbreak \log(1/\beta), \allowbreak \log(1/\delta), \allowbreak \log(1/\varepsilon))$ bit operations.
+\end{enumerate}
+
+\subsection{Open Frontiers}
+
+Two notable problems remain open:
+\begin{itemize}
+\item \emph{Closing the $d^{3/4}$ versus $d^{1/2}$ gap for $3$-way marginals.} Appendix~\ref{app:obstruction} shows via~\cite{KMOW17} that every constant-degree SoS relaxation has worst-case weighted Gaussian width $\tOm(d^{3/4})$, limiting the global-width analysis of Theorem~\ref{thm:dp} to $n = \tO(d^{3/4}/\alpha^2)$. Closing the gap to the information-theoretic $n = \tO(d^{1/2}/\alpha^2)$ in polynomial time---or establishing computational hardness below $d^{3/4}$---remains open.
+\item \emph{Super-constant arity (Vadhan's Open Problem~7.8).} Releasing all $k$-way marginals for super-constant arity $k = \omega(1)$ (for example, $k = O(\log d)$) in $\poly(d, n)$ time with $n = \poly(d)$~\cite{Vad17} remains open on both the algorithmic and lower-bound fronts, as degree-$\Omega(k)$ SoS takes $d^{\Omega(k)}$ time and polynomial approximation~\cite{TUV12} takes $d^{O(\sqrt{k})}$ time.
+\end{itemize}
+
+\clearpage
+\appendix
+
+\section{Complete Privacy, Boosting, and Accuracy Proof of Theorem~\ref{thm:dp}}
+\label{app:dp-proof}
+
+We prove that the idealized Algorithm~$\cA_k$ in Figure~\ref{fig:alg} is $(\varepsilon, \delta')$-DP for every $n \ge 1$ and achieves $\ell_\infty$ error at most $\alpha$ on all $k$-way marginals with probability at least $1 - \beta'$ above the stated sample complexity, where $\delta' = \delta/2$ and $\beta' = \beta/2$. Appendix~\ref{app:finite} converts this to the finite-precision Turing-machine algorithm with parameters $(\varepsilon, \delta, \alpha, \beta)$.
+
+\subsection{zCDP Preliminaries}
+
+Following Bun and Steinke~\cite{BS16}, a randomized mechanism $\cM$ satisfies \emph{$\rho$-zCDP} if for all neighboring datasets $D, D'$ and all $\alpha' \in (1, \infty)$, the R\'enyi divergence obeys
+\[
+D_{\alpha'}\bigl(\cM(D) \,\|\, \cM(D')\bigr) \le \rho \alpha'.
+\]
+We use four standard properties from~\cite{BS16}:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Pure DP to zCDP~\cite[Proposition~1.4]{BS16}.} Every $(\varepsilon_0, 0)$-DP mechanism satisfies $\frac{1}{2}\varepsilon_0^2$-zCDP.
+\item \emph{Gaussian mechanism~\cite[Lemma~2.5]{BS16}.} Releasing $f(D) + \cN(0, \sigma^2 I_m)$ for a vector query $f : \mathcal{X}^n \to \R^m$ with $\ell_2$-sensitivity $\Delta_2 = \sup_{D \sim D'} \|f(D) - f(D')\|_2$ satisfies $(\Delta_2^2/(2\sigma^2))$-zCDP.
+\item \emph{Adaptive composition~\cite[Lemma~2.3]{BS16}.} Adaptively composing mechanisms satisfying $\rho_1$-zCDP, $\dots$, $\rho_K$-zCDP (with arbitrary data-independent post-processing) yields $\bigl(\sum_{j=1}^K \rho_j\bigr)$-zCDP.
+\item \emph{zCDP to approximate DP~\cite[Proposition~1.3]{BS16}.} For every $\delta' \in (0, 1)$, any $\rho$-zCDP mechanism is $\bigl(\rho + 2\sqrt{\rho\ln(1/\delta')},\, \delta'\bigr)$-DP.
+\end{enumerate}
+
+\subsection{Privacy Analysis}
+
+The threshold $n_{\mathrm{priv}}$ depends only on public parameters. If $n < n_{\mathrm{priv}}$, then $\cA_k$ outputs the constant zero synopsis, which is $(0,0)$-DP. Assume henceforth that $n \ge n_{\mathrm{priv}}$.
+
+Fix a deterministic measurable projection rule in Step~4 (depending only on the sampled indices and noisy coordinates). Then $(\hat{T}^{(1)}, \dots, \hat{T}^{(T)})$ is pure post-processing of the interleaved transcript
+\[
+\cM(D) := \bigl(U_1^{(1)}, \dots, U_S^{(1)}, \tilde{T}^{(1)}, \dots, U_1^{(T)}, \dots, U_S^{(T)}, \tilde{T}^{(T)}\bigr).
+\]
+
+Let $D, D'$ be neighboring datasets. Fix any round $t \in [T]$ and condition on the realized transcript of rounds $1, \dots, t - 1$, which fixes $\hat{T}^{(1)}, \dots, \hat{T}^{(t-1)}$ identically on $D$ and $D'$.
+
+\proofstep{Privacy of the query draws.}
+
+Changing one row shifts every empirical parity $\mu_U(D)$ by at most $2/n$. Because each ramp loss $\ell_U^{(s)}(D)$ is $(4/\alpha)$-Lipschitz in $\mu_U(D)$, each term shifts by at most $8/(\alpha n)$, and therefore
+\[
+\bigl|s_U^{(t)}(D) - s_U^{(t)}(D')\bigr| \le \frac{8(t - 1)}{\alpha n} \le \frac{8T}{\alpha n}.
+\]
+With $\eta = 1/2$, both the numerator and the normalizing constant of $W_U^{(t)}(D)$ change by at most a factor of $\exp(\eta \cdot 8T/(\alpha n))$. Consequently,
+\[
+\frac{W_U^{(t)}(D)}{W_U^{(t)}(D')} \in \bigl[e^{-\varepsilon_{\mathrm{draw}}},\, e^{\varepsilon_{\mathrm{draw}}}\bigr],
+\qquad\text{where}\qquad
+\varepsilon_{\mathrm{draw}} := 2\eta \cdot \frac{8T}{\alpha n} = \frac{8T}{\alpha n}.
+\]
+Because $U_1^{(t)}, \dots, U_S^{(t)}$ are drawn independently with replacement conditioned on rounds $1, \dots, t - 1$, each draw $U_i^{(t)}$ (even conditioned on earlier draws in round $t$) is $(\varepsilon_{\mathrm{draw}}, 0)$-DP. By~\cite[Proposition~1.4]{BS16}, each draw satisfies $\frac{1}{2}\varepsilon_{\mathrm{draw}}^2 = \frac{32T^2}{\alpha^2 n^2}$-zCDP.
+
+\proofstep{Privacy of the weighted Gaussian release.}
+
+Condition further on $U_1^{(t)}, \dots, U_S^{(t)}$, so the active support $\{U : \widehat{W}_U^{(t)} > 0\}$ and weights $\widehat{W}_U^{(t)}$ coincide on $D$ and $D'$. Rescaling each active coordinate $U$ by $\sqrt{\widehat{W}_U^{(t)}}/\sigma_0$ converts $\tilde{T}^{(t)}$ bijectively (given $\widehat{W}^{(t)}$) into standard $\cN(0, I)$ perturbation of a vector whose squared $\ell_2$-sensitivity is at most
+\[
+\sum_{U : \widehat{W}_U^{(t)} > 0} \frac{\widehat{W}_U^{(t)}}{\sigma_0^2}\bigl(\mu_U(D) - \mu_U(D')\bigr)^2
+\le \frac{4}{\sigma_0^2 n^2},
+\]
+using $\sum_U \widehat{W}_U^{(t)} = 1$. By~\cite[Lemma~2.5]{BS16}, releasing $\tilde{T}^{(t)}$ satisfies $\frac{2}{\sigma_0^2 n^2}$-zCDP.
+
+\proofstep{Composition and conversion to $(\varepsilon, \delta')$-DP.}
+
+Applying adaptive composition~\cite[Lemma~2.3]{BS16} across all $ST$ query draws and $T$ Gaussian releases yields $\rho_{\mathrm{tot}}$-zCDP with
+\[
+\rho_{\mathrm{tot}}
+= \frac{32 S T^3}{\alpha^2 n^2} + \frac{2 T}{\sigma_0^2 n^2}
+= \frac{32 S T^3}{\alpha^2 n^2} + \frac{\varepsilon^2}{32\ln(1/\delta')}.
+\]
+Since $n \ge n_{\mathrm{priv}}$, the first term is also at most $\frac{\varepsilon^2}{32\ln(1/\delta')}$, so $\rho_{\mathrm{tot}} \le \frac{\varepsilon^2}{16\ln(1/\delta')}$.
+
+For all $\varepsilon \in (0, 1]$ and $\delta' = \delta/2 \in (0, 1/4)$, we have $\ln(1/\delta') > \ln 4 > 1.38$. Applying~\cite[Proposition~1.3]{BS16} gives
+\[
+\rho_{\mathrm{tot}} + 2\sqrt{\rho_{\mathrm{tot}}\ln(1/\delta')}
+\le \frac{\varepsilon^2}{16\ln 4} + \frac{\varepsilon}{2}
+< 0.55\,\varepsilon < \varepsilon,
+\]
+establishing $(\varepsilon, \delta')$-DP of $\cM$ and hence of $\cA_k$.
+
+\subsection{Accuracy Analysis}
+
+Fix a round $t \in [T]$ and condition on rounds $1, \dots, t - 1$, so that $W^{(t)}(D)$ is deterministic and $U_1^{(t)}, \dots, U_S^{(t)} \stackrel{\mathrm{i.i.d.}}{\sim} W^{(t)}(D)$.
+
+\proofstep{Step 1: Empirical error on $\widehat{W}^{(t)}$.}
+
+Condition further on $U_1^{(t)}, \dots, U_S^{(t)}$, and introduce the weighted noise vectors and empirical weighted seminorm:
+\begin{align*}
+\widetilde{G}_U^{(t)} &:= \widehat{W}_U^{(t)} G_U^{(t)}, &
+\overline{G}_U^{(t)} &:= \frac{\widetilde{G}_U^{(t)}}{\sigma_0} \sim \cN\bigl(0, \widehat{W}_U^{(t)}\bigr), &
+\|v\|_{\widehat{W}^{(t)}}^2 &:= \sum_{U \in \cQ_{\le k}} \widehat{W}_U^{(t)} v_U^2,
+\end{align*}
+with $\overline{G}_U^{(t)} := 0$ whenever $\widehat{W}_U^{(t)} = 0$.
+
+Consider the weighted projection objective $f(Y) := \|Y - \mu(D) - G^{(t)}\|_{\widehat{W}^{(t)}}^2$. Because $\mu(D) \in \cK_{\SoS, 4r}^{(k)}$ and the approximate minimizer $\hat{T}^{(t)} \in \cK_{\SoS, 4r}^{(k)}$ satisfies $f(\hat{T}^{(t)}) \le f(\mu(D)) + \alpha^2/100$, expanding the squares and rearranging yields
+\begin{align*}
+\|\hat{T}^{(t)} - \mu(D)\|_{\widehat{W}^{(t)}}^2
+&\le 2\langle \widetilde{G}^{(t)}, \hat{T}^{(t)} - \mu(D) \rangle + \frac{\alpha^2}{100} \\
+&\le 2\sigma_0\left(\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \langle \overline{G}^{(t)}, Y \rangle + \sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \langle -\overline{G}^{(t)}, Y \rangle\right) + \frac{\alpha^2}{100}.
+\end{align*}
+Splitting into $\pm\overline{G}^{(t)}$ avoids assuming sign symmetry of $\cK_{\SoS, 4r}^{(k)}$ on even-degree coordinates.
+
+Write $\overline{G}_U^{(t)} = \sqrt{\widehat{W}_U^{(t)}}\, g_U$ with $g_U \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0,1)$. Because $|Y_U| \le 1$ and $\sum_U \widehat{W}_U^{(t)} = 1$, both maps $g \mapsto \sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \langle \pm \overline{G}^{(t)}(g), Y \rangle$ are $1$-Lipschitz in Euclidean norm. Applying Theorem~\ref{thm:width} and Borell--TIS Gaussian concentration (allocating failure probability $\beta'/(4T)$ to each sign), with conditional probability at least $1 - \beta'/(2T)$ we have
+\[
+\|\hat{T}^{(t)} - \mu(D)\|_{\widehat{W}^{(t)}}^2
+\le 4\sigma_0\left(W_k + \sqrt{2\ln\!\frac{4T}{\beta'}}\right) + \frac{\alpha^2}{100}.
+\]
+
+Substituting $\sigma_0 = 8\sqrt{T\ln(1/\delta')}/(\varepsilon n)$, the right-hand side is at most
+\[
+\left(\frac{32}{1600} + \frac{1}{100}\right)\alpha^2 = 0.03\,\alpha^2 < \frac{\alpha^2}{32}
+\]
+whenever
+\begin{equation}
+\label{eq:n-acc}
+n \ge \frac{1600\sqrt{T\ln(1/\delta')}\bigl(W_k + \sqrt{2\ln(4T/\beta')}\bigr)}{\varepsilon \alpha^2}.
+\end{equation}
+Notice that $\ell_U^{(t)}(D) \le \1[|\hat{T}_U^{(t)} - \mu_U(D)| > \alpha/2] \le \frac{4}{\alpha^2}(\hat{T}_U^{(t)} - \mu_U(D))^2$ holds pointwise (including at equality $|\hat{T}_U^{(t)} - \mu_U(D)| = \alpha/2$, where $\ell_U^{(t)} = 0$). Averaging over the sampled queries therefore gives
+\[
+\frac{1}{S}\sum_{i=1}^S \ell_{U_i^{(t)}}^{(t)}(D)
+\le \frac{4}{\alpha^2}\|\hat{T}^{(t)} - \mu(D)\|_{\widehat{W}^{(t)}}^2
+\le \frac{1}{8}.
+\]
+
+\proofstep{Step 2: Uniform generalization from $\widehat{W}^{(t)}$ to $W^{(t)}$.}
+
+Define the $(4/\alpha)$-Lipschitz loss function
+\[
+\phi_U(z) := \clip_{[0,1]}\!\left(\frac{|z - \mu_U(D)| - \alpha/2}{\alpha/4}\right) \in [0,1].
+\]
+Decompose $\phi_U(z) = \phi_U(0) + \tilde{\phi}_U(z)$, so that $\tilde{\phi}_U(0) = 0$. Since $\Var(\phi_U(0)) \le 1/4$, the constant part satisfies
+\[
+\E\!\left[\left|\E_{W^{(t)}}[\phi_U(0)] - \frac{1}{S}\sum_{i=1}^S \phi_{U_i}(0)\right|\right] \le \frac{1}{2\sqrt{S}}.
+\]
+
+For the centered part $\tilde{\phi}_U$, standard symmetrization (factor $2$), Ledoux--Talagrand contraction with absolute values~\cite[Theorem~4.12]{LT91} (factor $2 \cdot 4/\alpha$), and Rademacher-to-Gaussian comparison (factor $\sqrt{\pi/2}$) yield
+\begin{align*}
+\E\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \left|\E_{W^{(t)}}[\phi_U(Y_U)] - \frac{1}{S}\sum_{i=1}^S \phi_{U_i}(Y_{U_i})\right|\right]
+&\le \frac{1}{2\sqrt{S}} \\
+&\quad + \frac{16}{\alpha}\sqrt{\frac{\pi}{2}}\,\E_{U,g}\!\left[\sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \left|\frac{1}{S}\sum_{i=1}^S g_i Y_{U_i}\right|\right],
+\end{align*}
+where $g_1, \dots, g_S \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0,1)$.
+
+Because $0 \in \cK_{\SoS, 4r}^{(k)}$, we have $\sup_Y |\langle g, Y \rangle| \le \sup_Y \langle g, Y \rangle + \sup_Y \langle -g, Y \rangle$. Conditioned on $(U_1, \dots, U_S)$, grouping copies gives
+\[
+\frac{1}{S}\sum_{i=1}^S g_i Y_{U_i} \stackrel{d}{=} \frac{1}{\sqrt{S}}\sum_{U \in \cQ_{\le k}} \overline{G}_U Y_U,
+\]
+with independent $\overline{G}_U \sim \cN(0, \widehat{W}_U^{(t)})$. Applying Theorem~\ref{thm:width} and noting $W_k/\alpha > 1$ (since $W_k \ge 14 \cdot 2^{1/4}\sqrt{3\ln 6} > 38$ and $\alpha < 1$) yields
+\[
+\frac{1}{2\sqrt{S}} + \frac{32\sqrt{\pi/2}\, W_k}{\alpha\sqrt{S}}
+\le \frac{41\, W_k}{\alpha\sqrt{S}}
+\le \frac{41}{\sqrt{5 \cdot 10^5}} < \frac{1}{16}.
+\]
+
+Replacing any single sample $U_i^{(t)}$ alters the supremum by at most $1/S$. By McDiarmid's inequality, with conditional probability at least $1 - \beta'/(2T)$ the deviation above the mean is at most $\sqrt{\ln(2T/\beta')/(2S)} < 1/16$. Thus the generalization gap is at most $1/8$ uniformly over all $Y \in \cK_{\SoS, 4r}^{(k)}$, and in particular at the data-dependent projection $\hat{T}^{(t)}$.
+
+\proofstep{Step 3: Boosting potential argument.}
+
+By a union bound over all $T$ rounds, with probability at least $1 - \beta'$ every round satisfies
+\[
+\sum_{U \in \cQ_{\le k}} W_U^{(t)}(D)\ell_U^{(t)}(D) \le \frac{1}{8} + \frac{1}{8} = \frac{1}{4}.
+\]
+Define the boosting potential $\Phi^{(t)} := \sum_{U \in \cQ_{\le k}} \exp(\eta s_U^{(t)}(D))$ with $\eta = 1/2$. Using the convexity inequality $e^{\eta z} \le 1 + (e^\eta - 1)z$ on $z \in [0, 1]$ and $\ln\bigl(1 + (e^{1/2} - 1)/4\bigr) = 0.150297\ldots < 0.1503$, we obtain
+\[
+\Phi^{(t+1)}
+= \Phi^{(t)} \sum_{U \in \cQ_{\le k}} W_U^{(t)}(D) e^{\eta \ell_U^{(t)}(D)}
+\le \Phi^{(t)} e^{0.1503},
+\]
+and therefore $\Phi^{(T+1)} \le m_{\cQ} e^{0.1503\,T}$.
+
+Suppose for contradiction that some scope $U^* \in \cQ_{\le k}$ violates $|\bar{T}_{U^*} - \mu_{U^*}(D)| > \alpha$. By definition of the median (for both odd and even $T$: if $\bar{T}_{U^*} > \mu_{U^*}(D) + \alpha$, at least $\lceil T/2 \rceil$ entries exceed $\mu_{U^*}(D) + \alpha$, and symmetrically on the low side), at least $T/2$ rounds $t$ have $|\hat{T}_{U^*}^{(t)} - \mu_{U^*}(D)| > \alpha$.
+
+In every such round $\ell_{U^*}^{(t)}(D) = 1$, so $s_{U^*}^{(T+1)}(D) \ge T/2$. Hence
+\[
+e^{T/4} \le \Phi^{(T+1)} \le m_{\cQ} e^{0.1503\,T}
+\implies 0.0997\,T \le \ln m_{\cQ},
+\]
+contradicting $T = \lceil 11 \ln m_{\cQ} \rceil$ (since $11 \times 0.0997 = 1.0967 > 1$). Therefore $\|\bar{T} - \mu(D)\|_\infty \le \alpha$, and by~\eqref{eq:fourier} every $k$-way marginal query has additive error at most $(1 - 2^{-k})\alpha < \alpha$.
+
+\subsection{Sample Complexity Assembly and Parameter Bounds}
+
+Because $m_{\cQ} \le d^k$ for all $d \ge 2$ and $k \ge 1$, we have $T = \lceil 11\ln m_{\cQ} \rceil = O(k\log d)$ uniformly in $k$ (and $T = \Theta(\log d)$ for $k = 3$). Substituting $\sqrt{S} = O\bigl(W_k/\alpha + \sqrt{\ln(4T/\beta')}\bigr)$, $\ln(1/\delta') = O(\log(1/\delta))$, and $\ln(4T/\beta') = O(\log(T/\beta))$ into $n \ge n_{\mathrm{priv}}$ and~\eqref{eq:n-acc}, both conditions hold simultaneously whenever
+\[
+n \ge C \cdot \frac{\sqrt{\log(1/\delta)}}{\varepsilon\alpha^2}\left(W_k T^{3/2} + \bigl(\alpha T^{3/2} + T^{1/2}\bigr)\sqrt{\log(T/\beta)}\right)
+\]
+for an absolute constant $C > 0$.
+
+Plugging in $W_k = 14\,d^{1/4}\sqrt{h\ln(2h)}$ yields the general odd-$k$ bound in Theorem~\ref{thm:dp}, and setting $k = 3$ ($h = d + 1$, $W_3 = O(d^{3/4}\sqrt{\log d})$, $T = \Theta(\log d)$) gives the $3$-way bound. (No attempt was made to optimize absolute constants such as $C_S = 5 \cdot 10^5$.)
+
+Finally, whenever $n \ge n_{\mathrm{priv}} = \bigl\lceil 32\sqrt{S}\,T^{3/2}\sqrt{\ln(2/\delta)}/(\varepsilon\alpha) \bigr\rceil$, using $\varepsilon, \alpha \le 1$, $T \ge 1$, and $\ln(2/\delta) > 1$ directly gives
+\begin{equation}
+\label{eq:S-bound}
+\sqrt{S} \le \frac{\varepsilon\alpha n}{32 T^{3/2}\sqrt{\ln(2/\delta)}} < n \implies S < n^2,
+\qquad\text{and}\qquad
+\frac{1}{\alpha} \le \sqrt{S} < n.
+\end{equation}
+
+Storing $(\hat{T}^{(1)}, \dots, \hat{T}^{(T)})$ requires $O(T m_{\cQ}) = O(k d^k \log d)$ words. Evaluating any $k$-way marginal via~\eqref{eq:fourier} computes at most $2^k - 1$ medians of $T$ numbers in $O(2^k T) = O(2^k k\log d)$ arithmetic operations ($O(\log d)$ for $k = 3$). Optionally precomputing all $m_{\cQ}$ medians reduces storage to $O(d^k)$ words and query time to $O(2^k)$ additions and bit shifts.
+
+\section{Finite-Precision Turing-Model Implementation}
+\label{app:finite}
+
+An SDP with unbounded continuous Gaussian coefficients has no uniform bit-time guarantee from strict feasibility alone. Here we specify the finite-precision Turing-machine realization of $\cA_k$ and verify that it preserves $(\varepsilon, \delta)$-DP, $\ell_\infty$ accuracy $\alpha$, failure probability at most $\beta$, and bit complexity $d^{O(k)}\poly\bigl(n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$.
+
+Assume $n \ge n_{\mathrm{priv}}$ (otherwise the zero fallback halts in $O(T m_{\cQ})$ bit operations); by~\eqref{eq:S-bound}, $S < n^2$ and $\alpha^{-1} < n$. Round any public parameters conservatively inward to dyadic rationals within a constant factor, giving bit-length $O(\log(n d/(\varepsilon\delta\beta)))$.
+
+\subsection{Rounded-and-Capped Ideal Transcript}
+
+Choose the dyadic grid step $\gamma$ and integer cap $M_{\mathrm{cap}}$ as
+\[
+\gamma := 2^{-\lceil \log_2(10^5/\alpha^2)\rceil} \le \frac{\alpha^2}{10^5},
+\qquad
+M_{\mathrm{cap}} := \left\lceil 1 + \sigma_0\sqrt{S}\sqrt{2\ln\!\left(\frac{8 T m_{\cQ}}{\beta}\right)}\right\rceil.
+\]
+This produces a finite grid of $G_{\mathrm{grid}} := 2 M_{\mathrm{cap}}/\gamma + 1 = \poly\bigl(n, d^k, \log(1/\beta), \log(1/\delta), 1/\varepsilon\bigr)$ points. Define the rounding-and-capping map
+\[
+\RC_{\gamma, M_{\mathrm{cap}}}(x) := \clip_{[-M_{\mathrm{cap}}, M_{\mathrm{cap}}]}\!\left(\gamma \left\lfloor \frac{x}{\gamma} + \frac{1}{2} \right\rfloor\right).
+\]
+
+In the \emph{rounded-capped ideal transcript} $\cM^{\mathrm{rd}}(D)$, each Gaussian release $\tilde{T}_U^{(t)}$ in Step~3 is immediately replaced by $\tilde{T}_U^{(t),\mathrm{rd}} := \RC_{\gamma, M_{\mathrm{cap}}}(\tilde{T}_U^{(t)})$, and Step~4 runs a fixed deterministic rational SDP solver on $\tilde{T}^{(t),\mathrm{rd}}$ to produce $\hat{T}^{(t)}$ (used for all subsequent rounds $t+1, \dots, T$).
+
+Because $\RC_{\gamma, M_{\mathrm{cap}}}$ is data-independent post-processing of each Gaussian step, Appendix~\ref{app:dp-proof} implies that $\cM^{\mathrm{rd}}$ satisfies $(\varepsilon, \delta/2)$-DP.
+
+Conditioned on $\widehat{W}^{(t)}$, every active coordinate $U$ satisfies
+\[
+\widehat{W}_U^{(t)} \ge \frac{1}{S},
+\qquad
+\frac{\sigma_0}{\sqrt{\widehat{W}_U^{(t)}}} \le \sigma_0\sqrt{S},
+\qquad
+|\mu_U(D)| \le 1.
+\]
+Thus $\Prb\bigl[|\tilde{T}_U^{(t)}| > M_{\mathrm{cap}}\bigr] \le \frac{\beta}{4 T m_{\cQ}}$, and a union bound over at most $m_{\cQ}$ active coordinates and $T$ rounds bounds the total overflow probability by $\beta/4$.
+
+On the event of no overflow, $|\tilde{T}_U^{(t),\mathrm{rd}} - \tilde{T}_U^{(t)}| \le \gamma/2 < \gamma \le \alpha^2/10^5$ for every active $U$. For any $Y, Y' \in \cK_{\SoS, 4r}^{(k)}$ (so $|Y_U - Y'_U| \le 2$), the constant squares cancel in the objective difference:
+\[
+\bigl|\bigl(f^{\mathrm{rd}}(Y) - f^{\mathrm{rd}}(Y')\bigr) - \bigl(f(Y) - f(Y')\bigr)\bigr|
+= \left|2\sum_U \widehat{W}_U^{(t)}(Y_U - Y'_U)\bigl(\tilde{T}_U^{(t)} - \tilde{T}_U^{(t),\mathrm{rd}}\bigr)\right|
+\le 4\gamma \le \frac{4\alpha^2}{10^5}.
+\]
+Consequently, computing $\hat{T}^{(t)} \in \cK_{\SoS, 4r}^{(k)}$ with $f^{\mathrm{rd}}(\hat{T}^{(t)}) \le \min_{Y \in \cK_{\SoS, 4r}^{(k)}} f^{\mathrm{rd}}(Y) + \alpha^2/200$ guarantees
+\[
+f(\hat{T}^{(t)}) \le f(\mu(D)) + \frac{\alpha^2}{200} + \frac{4\alpha^2}{10^5} < f(\mu(D)) + \frac{\alpha^2}{100}.
+\]
+Appendix~\ref{app:dp-proof}'s accuracy guarantee therefore holds with failure probability at most $\beta/2 + \beta/4 = 3\beta/4$.
+
+\subsection{Rational SDP Projection in Symmetric-Difference Coordinates}
+
+Parameterize the moment matrix $M \in \Sym_+^N$ ($N = \sum_{s=0}^{2r}\binom{d}{s} = O(d^{2r})$) by the free symmetric-difference coordinates $z = (z_U)_{1 \le |U| \le 4r} \in \R^{m_{\mathrm{free}}}$, where $m_{\mathrm{free}} = \sum_{s=1}^{4r}\binom{d}{s} \le N^2$. Set
+\[
+M(z)_{I,I} := 1,
+\qquad
+M(z)_{I,J} := z_{I \oplus J} \quad (I \neq J),
+\qquad
+\cM_{\mathrm{free}} := \bigl\{z \in \R^{m_{\mathrm{free}}} : M(z) \succeq 0\bigr\}.
+\]
+
+The feasible body $\cM_{\mathrm{free}}$ is cleanly sandwiched between two explicit Euclidean balls:
+\begin{itemize}
+\item \emph{Inner ball $B_2(0, 1/N)$.} For any $z$ with $\|z\|_2 \le 1/N$, the off-diagonal perturbation $E(z) := M(z) - I_N$ has at most $N^2$ entries, each of magnitude at most $\|z\|_2$ (each $z_U$ appears at most $N$ times). Hence $\|E(z)\|_{\op} \le \|E(z)\|_{\F} \le N\|z\|_2 \le 1$, so $M(z) = I_N + E(z) \succeq 0$.
+\item \emph{Outer ball $B_2(0, N)$.} Every $z \in \cM_{\mathrm{free}}$ satisfies $|z_U| \le 1$, and therefore $\|z\|_2 \le \sqrt{m_{\mathrm{free}}} \le N$.
+\end{itemize}
+
+On $B_2(0, N)$, the rational convex quadratic $f^{\mathrm{rd}}(z)$ has coefficients of bit-length $O(\log(S M_{\mathrm{cap}}/\gamma))$, with gradient norm bound and feasibility tolerance
+\[
+L_f := 2\sqrt{m_{\cQ}}(1 + M_{\mathrm{cap}}),
+\qquad
+\eta_{\mathrm{feas}} := \frac{\alpha^2}{1600 N^2(1 + M_{\mathrm{cap}})}.
+\]
+The standard rational ellipsoid method~\cite{GLS88}, paired with a deterministic rational PSD separation oracle (via $LDL^\top$ factorization of $M(z)$), returns a rational point $\tilde{z}$ within Euclidean distance $\eta_{\mathrm{feas}}$ of $\cM_{\mathrm{free}}$ satisfying
+\[
+f^{\mathrm{rd}}(\tilde{z}) \le \min_{z \in \cM_{\mathrm{free}}} f^{\mathrm{rd}}(z) + \frac{\alpha^2}{400}
+\]
+in $\poly(N, \log(M_{\mathrm{cap}}/\alpha)) = d^{O(k)}\poly\bigl(\log n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$ bit operations.
+
+To enforce \emph{exact} feasibility, shrink $\tilde{z}$ radially toward the origin:
+\[
+\hat{z} := (1 - \theta)\tilde{z},
+\qquad\text{where}\qquad
+\theta := \frac{N\eta_{\mathrm{feas}}}{1 + N\eta_{\mathrm{feas}}}.
+\]
+Write $\tilde{z} = z^* + \Delta$ with $z^* \in \cM_{\mathrm{free}}$ and $\|\Delta\|_2 \le \eta_{\mathrm{feas}}$. Then
+\[
+\hat{z} = (1 - \theta)z^* + \theta \cdot \left(\frac{1 - \theta}{\theta}\Delta\right),
+\qquad\text{with}\qquad
+\left\|\frac{1 - \theta}{\theta}\Delta\right\|_2 \le \frac{1}{N}.
+\]
+By convexity of $\cM_{\mathrm{free}}$ and the inclusion $B_2(0, 1/N) \subseteq \cM_{\mathrm{free}}$, we have $\hat{z} \in \cM_{\mathrm{free}}$. Moreover, $|f^{\mathrm{rd}}(\hat{z}) - f^{\mathrm{rd}}(\tilde{z})| \le L_f \theta \|\tilde{z}\|_2 \le \alpha^2/400$, so $\hat{z}$ is both exactly feasible and $(\alpha^2/200)$-optimal.
+
+\subsection{Discrete Sampling and Total-Variation Coupling}
+
+Set the transcript total-variation budget and per-step tolerance to
+\[
+\tau := \min\!\left\{\frac{\beta}{4},\, \frac{\delta}{2(1 + e^\varepsilon)}\right\},
+\qquad
+\tau_{\mathrm{step}} := \frac{\tau}{2 T S}.
+\]
+Across all $T$ rounds there are $TS$ categorical draws and at most $T\min(S, m_{\cQ}) \le TS$ rounded-capped Gaussian draws. We implement each conditional draw within total-variation distance $\tau_{\mathrm{step}}$ of the rounded-capped ideal kernel uniformly over all datasets $D$ and histories:
+
+\begin{itemize}
+\item \emph{Categorical draw.} Since $0 \le \eta s_U^{(t)}(D) \le T/2 = O(k\log d)$, evaluate $\exp(\eta s_U^{(t)}(D))$ via truncated Taylor series to relative accuracy $O(\tau_{\mathrm{step}})$, form dyadic prefix sums of the normalized weights, and invert using a uniform $O(\log(m_{\cQ}/\tau_{\mathrm{step}}))$-bit integer.
+
+\item \emph{Rounded-capped Gaussian draw.} Consider an active coordinate $U$ with rational mean $\mu_U(D)$ and variance $\sigma_U^2 = \sigma_0^2/\widehat{W}_U^{(t)}$. Draw a uniform $B$-bit dyadic fraction $u \in [0, 1)$ with $2^{-B} \le \tau_{\mathrm{step}}/(4 G_{\mathrm{grid}})$, and binary-search over the $G_{\mathrm{grid}} - 1$ interior grid boundaries $b_j = g_j + \gamma/2$ in $O(\log G_{\mathrm{grid}})$ steps.
+
+At each queried boundary, approximate the standard normal CDF $\Phi\bigl((b_j - \mu_U(D))/\sigma_U\bigr)$ to additive error $\tau_{\mathrm{step}}/(4 G_{\mathrm{grid}})$ as follows. Set $R_\Phi := \sqrt{2\ln(8 G_{\mathrm{grid}}/\tau_{\mathrm{step}})}$. For $|z| > R_\Phi$, clamp $\Phi(z)$ to $0$ or $1$ (tail error at most $\tau_{\mathrm{step}}/(8 G_{\mathrm{grid}})$). For $|z| \le R_\Phi$, evaluate the truncated series
+\[
+\Phi(z) = \frac{1}{2} + \frac{1}{\sqrt{2\pi}}\sum_{j=0}^J \frac{(-1)^j z^{2j+1}}{2^j j!(2j+1)}
+\]
+with $J = O\bigl(R_\Phi^2 + \log(G_{\mathrm{grid}}/\tau_{\mathrm{step}})\bigr)$ terms in $\poly\bigl(\log(G_{\mathrm{grid}}/\tau_{\mathrm{step}})\bigr)$ bit operations. By a union bound over all $G_{\mathrm{grid}} - 1$ boundaries, this discrete sampler matches the exact rounded-capped normal distribution within $\TV$ distance $\tau_{\mathrm{step}}$.
+\end{itemize}
+
+By subadditivity of total-variation distance under adaptive composition across all at most $2TS$ draws, the implemented Turing-machine transcript $\widehat{\cM}(D)$ obeys
+\[
+\TV\bigl(\widehat{\cM}(D), \cM^{\mathrm{rd}}(D)\bigr) \le \tau
+\]
+for every dataset $D$. Consequently, for all neighboring $D, D'$ and every measurable event $E$,
+\begin{align*}
+\Prb[\widehat{\cM}(D) \in E]
+&\le \Prb[\cM^{\mathrm{rd}}(D) \in E] + \tau \\
+&\le e^\varepsilon\Prb[\cM^{\mathrm{rd}}(D') \in E] + \frac{\delta}{2} + \tau \\
+&\le e^\varepsilon\Prb[\widehat{\cM}(D') \in E] + \frac{\delta}{2} + (1 + e^\varepsilon)\tau \\
+&\le e^\varepsilon\Prb[\widehat{\cM}(D') \in E] + \delta.
+\end{align*}
+Likewise, the failure probability increases by at most $\tau \le \beta/4$, to at most $3\beta/4 + \beta/4 = \beta$. Every loop count and bit-length is $d^{O(k)}\poly\bigl(n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$.
+
+\section{Fixed-Degree SoS Obstructions (Properly Scoped)}
+\label{app:obstruction}
+
+The following proposition records the exact sense in which the $d^{k/4}$ exponent of Theorem~\ref{thm:width} and the $d^{k/2}/\varepsilon^2$ clause complexity of Corollary~\ref{cor:xor} are tight for constant-degree SoS relaxations.
+
+\begin{proposition}[KMOW Fixed-Degree SoS Obstruction for Width and Multi-Hypergraphs]
+\label{prop:kmow}
+Fix any constant integer $k \ge 3$ and any constant SoS degree $\ell = O(1)$ with $2\ell \ge k$. Then for all sufficiently large $d$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{(Worst-case weighted SoS Gaussian width.)} There exists a probability distribution $W$ on $\binom{[d]}{k}$ such that for independent $\widetilde{G}_U \sim \cN(0, W_U)$,
+\[
+\E_{\widetilde{G}}\!\left[\sup_{Y \in \cK_{\SoS, 2\ell}^{(k)}} \sum_{U \in \binom{[d]}{k}} \widetilde{G}_U Y_U\right] = \tOm(d^{k/4}).
+\]
+\item \emph{(Multi-hypergraph semi-random $k$-XOR.)} For every sufficiently small $\varepsilon > 0$, there exists a deterministic $k$-uniform multi-hypergraph $H$ with $m = \tOm(d^{k/2}/\varepsilon^2)$ clauses such that under independent uniform signs $\xi \in \{-1,+1\}^m$, the degree-$2\ell$ SoS relaxation satisfies $\alg_{2\ell}(H, \xi) > \frac{1}{2} + \varepsilon$ with probability $1 - o_d(1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By~\cite[Theorem~1.2 and Remark~1.3]{KMOW17} and averaging over the random $k$-uniform hypergraph, there exists a deterministic collection of $M = \tOm(d^{k/2})$ distinct scopes $e_1, \dots, e_M \in \binom{[d]}{k}$ such that with probability $1 - o_d(1)$ over uniform $\bar{\xi} \in \{-1,+1\}^M$, there exists $Y \in \cK_{\SoS, 2\ell}^{(k)}$ satisfying $Y_{e_i} = \bar{\xi}_i$ for all $i \in [M]$. On this event,
+\[
+\sup_{Y \in \cK_{\SoS, 2\ell}^{(k)}} \sum_{i=1}^M \bar{\xi}_i Y_{e_i} = M.
+\]
+
+\proofstep{Proof of (1).}
+
+Take $W$ to be the uniform distribution on $\{e_1, \dots, e_M\}$, so $W_{e_i} = 1/M$. Write $\widetilde{G}_{e_i} = g_i/\sqrt{M} \stackrel{d}{=} \bar{\xi}_i |g_i|/\sqrt{M}$, where $g_1, \dots, g_M \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0, 1)$ are independent of $\bar{\xi}$.
+
+Pulling $\E_{|g|}$ inside the convex supremum via Jensen's inequality and using $\E|g_i| = \sqrt{2/\pi}$, we obtain
+\[
+\E_{\widetilde{G}}\!\left[\sup_{Y \in \cK_{\SoS, 2\ell}^{(k)}} \sum_{i=1}^M \widetilde{G}_{e_i} Y_{e_i}\right]
+\ge \sqrt{\frac{2}{\pi M}}\,\E_{\bar{\xi}}\!\left[\sup_{Y \in \cK_{\SoS, 2\ell}^{(k)}} \sum_{i=1}^M \bar{\xi}_i Y_{e_i}\right]
+= \Omega(\sqrt{M}) = \tOm(d^{k/4}).
+\]
+
+\proofstep{Proof of (2).}
+
+Repeat each scope $e_i$ an odd integer $t$ times to form a multi-hypergraph $H_t$ with $m = Mt$ clauses and independent uniform signs $\xi_{i,j} \in \{-1,+1\}$ ($i \in [M]$, $j \in [t]$). For each $i \in [M]$, define the block sum and its sign:
+\[
+S_i := \sum_{j=1}^t \xi_{i,j},
+\qquad
+\bar{\xi}_i := \sgn(S_i) \in \{-1,+1\},
+\qquad
+X_i := |S_i|
+\]
+(noting $S_i \neq 0$ because $t$ is odd).
+
+Since $\bar{\xi} = (\bar{\xi}_1, \dots, \bar{\xi}_M)$ is uniformly distributed on $\{-1,+1\}^M$, with probability $1 - o_d(1)$ there exists $Y \in \cK_{\SoS, 2\ell}^{(k)}$ with $Y_{e_i} = \bar{\xi}_i$ for all $i \in [M]$. This pseudoexpectation achieves signed objective $\sum_{i=1}^M |S_i| = \sum_{i=1}^M X_i$.
+
+To lower-bound $\sum_{i=1}^M X_i$, apply H\"older's inequality to the moments $\E[S_i^2] = t$ and $\E[S_i^4] = 3t^2 - 2t < 3t^2$:
+\[
+t = \E[S_i^2] \le \bigl(\E|S_i|\bigr)^{2/3} \bigl(\E[S_i^4]\bigr)^{1/3}
+\implies
+\E[X_i] \ge \sqrt{\frac{t}{3}}.
+\]
+Since $\Var(X_i) \le \E[X_i^2] = t$ and $X_1, \dots, X_M$ are i.i.d., Chebyshev's inequality yields
+\[
+\Prb\!\left[\sum_{i=1}^M X_i \le \frac{M\sqrt{t}}{2\sqrt{3}}\right]
+\le \frac{M t}{M^2 t / 12}
+= \frac{12}{M} = o_d(1).
+\]
+
+By a union bound, with probability $1 - o_d(1)$ we have $\alg_{2\ell}(H_t, \xi) \ge \frac{1}{2} + \frac{1}{4\sqrt{3t}}$. Choosing $t := 2\bigl\lfloor \frac{1}{100\varepsilon^2}\bigr\rfloor + 1 = \Theta(1/\varepsilon^2)$ (for $\varepsilon \le 1/20$) yields $\frac{1}{4\sqrt{3t}} > \varepsilon$ with $m = Mt = \tOm(d^{k/2}/\varepsilon^2)$ clauses.
+\end{proof}
+
+\begin{remark}[Scope of Proposition~\ref{prop:kmow}]
+Part~(1) limits the global-width proof technique for fixed-degree SoS relaxations; it does \emph{not} lower-bound the risk of arbitrary DP marginal mechanisms or localized projections. Likewise, Part~(2) applies to fixed-degree SoS on \emph{multi-hypergraphs} with repeated scopes; it does \emph{not} imply a matching $d^{k/2}/\varepsilon^2$ lower bound for simple hypergraphs or for arbitrary polynomial-time refutation algorithms.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{AGK21}
+J.~Abascal, V.~Guruswami, and P.~K. Kothari.
+\newblock Strongly refuting all semi-random Boolean CSPs.
+\newblock In \emph{Proceedings of the 2021 Annual ACM--SIAM Symposium on Discrete Algorithms (SODA)}, 2021.
+
+\bibitem{BS16}
+M.~Bun and T.~Steinke.
+\newblock Concentrated differential privacy: Simplifications, extensions, and lower bounds.
+\newblock In \emph{Proceedings of the 14th Theory of Cryptography Conference (TCC)}, pages 635--658, 2016.
+
+\bibitem{CDEMZ24}
+V.~Cohen-Addad, T.~d'Orsi, A.~Epasto, V.~Mirrokni, and P.~Zhong.
+\newblock Perturb-and-project: Differentially private similarities and marginals.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem{DNT15}
+C.~Dwork, A.~Nikolov, and K.~Talwar.
+\newblock Efficient algorithms for privately releasing marginals via convex relaxations.
+\newblock \emph{Discrete \& Computational Geometry}, 53(3):650--673, 2015. (Preliminary version in SoCG~2014.)
+
+\bibitem{DRV10}
+C.~Dwork, G.~N. Rothblum, and S.~Vadhan.
+\newblock Boosting and differential privacy.
+\newblock In \emph{Proceedings of the 51st Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 51--60, 2010.
+
+\bibitem{GKM22}
+V.~Guruswami, P.~K. Kothari, and P.~Manohar.
+\newblock Algorithms and certificates for Boolean CSP refutation: Smoothed is no harder than random.
+\newblock In \emph{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 678--689, 2022.
+
+\bibitem{GLS88}
+M.~Gr\"otschel, L.~Lov\'asz, and A.~Schrijver.
+\newblock \emph{Geometric Algorithms and Combinatorial Optimization}.
+\newblock Springer, 1988.
+
+\bibitem{HKM23}
+J.-T. Hsieh, P.~K. Kothari, and S.~Mohanty.
+\newblock A simple and sharper proof of the hypergraph Moore bound.
+\newblock In \emph{Proceedings of the 2023 Annual ACM--SIAM Symposium on Discrete Algorithms (SODA)}, pages 2324--2344, 2023.
+\newblock Full version: \href{https://arxiv.org/abs/2207.10850}{arXiv:2207.10850}.
+
+\bibitem{KMOW17}
+P.~K. Kothari, R.~Mori, R.~O'Donnell, and D.~Witmer.
+\newblock Sum of squares lower bounds for refuting any CSP.
+\newblock In \emph{Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 132--145, 2017.
+
+\bibitem{LT91}
+M.~Ledoux and M.~Talagrand.
+\newblock \emph{Probability in Banach Spaces: Isoperimetry and Processes}.
+\newblock Springer, 1991.
+
+\bibitem{NTZ13}
+A.~Nikolov, K.~Talwar, and L.~Zhang.
+\newblock The geometry of differential privacy: The sparse and approximate cases.
+\newblock In \emph{Proceedings of the 45th Annual ACM Symposium on Theory of Computing (STOC)}, pages 351--360, 2013.
+
+\bibitem{Tro15}
+J.~A. Tropp.
+\newblock An introduction to matrix concentration inequalities.
+\newblock \emph{Foundations and Trends in Machine Learning}, 8(1--2):1--230, 2015.
+
+\bibitem{TUV12}
+J.~Thaler, J.~Ullman, and S.~Vadhan.
+\newblock Faster algorithms for privately releasing marginals.
+\newblock In \emph{Proceedings of the 39th International Colloquium on Automata, Languages, and Programming (ICALP)}, pages 810--821, 2012.
+
+\bibitem{Vad17}
+S.~Vadhan.
+\newblock The complexity of differential privacy.
+\newblock In Y.~Lindell, editor, \emph{Tutorials on the Foundations of Cryptography}, pages 347--450. Springer, 2017.
+
+\end{thebibliography}
+
+\end{document}

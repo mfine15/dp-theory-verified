@@ -1,0 +1,1265 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+% Theorem environments (shared numbering within sections)
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}{Open Problem}
+
+\crefname{openproblem}{Open Problem}{Open Problems}
+\Crefname{openproblem}{Open Problem}{Open Problems}
+
+% Boxed protocol environment (non-floating for exact placement)
+\newcounter{protocol}[section]
+\renewcommand{\theprotocol}{\thesection.\arabic{protocol}}
+\crefname{protocol}{Protocol}{Protocols}
+\Crefname{protocol}{Protocol}{Protocols}
+\newsavebox{\protocolsavebox}
+
+\newenvironment{protocolbox}[2]{%
+  \par\medskip\noindent%
+  \refstepcounter{protocol}%
+  \label{#2}%
+  \setlength{\fboxsep}{8pt}%
+  \begin{lrbox}{\protocolsavebox}%
+    \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}%
+    \noindent\textbf{Protocol~\theprotocol\ (#1).}\par\smallskip\hrule\smallskip%
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \fbox{\usebox{\protocolsavebox}}%
+  \par\medskip%
+}
+
+% Standard macros
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\LC}{\mathrm{LC}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\NegBin}{\mathrm{NegBin}}
+\newcommand{\DLap}{\mathrm{DLap}}
+\newcommand{\View}{\mathrm{View}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calA}{\mathcal{A}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\MAJ}{\mathrm{MAJ}}
+\newcommand{\SUM}{\mathrm{SUM}}
+\newcommand{\RMSE}{\mathrm{RMSE}}
+\newcommand{\Err}{\mathrm{Err}}
+\newcommand{\negl}{\mathrm{negl}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\artanh}{\operatorname{artanh}}
+
+\title{\textbf{Decentralized Pairwise-Channel, Linear Gossip, and Multi-Party Computational Differential Privacy on Arbitrary Graphs}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study the interplay between communication graph topology, collusion resistance, round complexity, and cryptographic hardness in distributed differential privacy (DP) beyond the central and local models. Our results address two intertwined questions.
+
+First, for \emph{interactive pairwise-channel DP} on an arbitrary connected undirected graph $G = ([n], E)$ against honest-but-curious coalitions of size at most $k \ge 1$, we introduce the cut-based \emph{$k$-isolable packing number} $\nu_k(G)$ and its linear-programming dual, the \emph{fractional $k$-cut hitting number} $\tau_k^*(G)$. Via an inductive submodular uncrossing lemma ($\nu_k(G) \le \tau_k^*(G) \le \tau_k(G) \le (k+1)\nu_k(G)$, with exact leaf-block equality $\nu_1(G) = \tau_1^*(G) = L(G)$ when $k=1$ and $\kappa(G)=1$), a graph-transcript factorization lemma, and a sharp Le Cam divergence bound for $(\eps,\delta)$-DP, we establish minimax upper and lower bounds for binary summation, real mean estimation, and heavy hitters. The bounds are achieved with pure $(\eps,0)$-DP in $\diam(G)+1$ rounds (adapting the infinitely-divisible symmetric Negative-Binomial modular-masking template of Ghazi et al., ITCS~2025) and are tight up to a factor of $O(\sqrt{k+1})$ in the moderate-$\eps$ regime $\eps \ge c/\sqrt{\nu_k(G)}$ (for summation/mean) and $\nu_k(G) \ge C\log D/\eps^2$ (for heavy hitters). This yields a continuous family of graphs interpolating between central DP and local DP and exposes a vertex-connectivity threshold at $k < \min(\kappa(G), n/2)$ versus $k \ge d_{\max}(G)$. Conversely, explicit counterexamples (a clique with pendant leaves, and broom versus spider trees with identical $(n,\nu_1)$) show that $\nu_k(G)$ alone cannot govern the small-$\eps$ regime $\eps \ll 1/\sqrt{\nu_k(G)}$, where component sizes must enter. For \emph{linear gossip DP}, we separate uncorrelated-noise gossip (which plateaus at the local-DP floor under uniform neighbor privacy when $\delta \le c_0\eps^2$ and $r \ge 1$) from correlated edge-noise gossip (which reaches central-DP accuracy in $O(\gamma(G)^{-1}\ln(n\sqrt{d_{\max}R_{\max}^{(k)}}))$ standard rounds and $O(\gamma(G)^{-1/2}\ln(n d_{\max}R_{\max}^{(k)}))$ Chebyshev-accelerated rounds), accompanied by light-cone, spectrum-oblivious Chebyshev, and bounded-weight conductance lower bounds.
+
+Second, for \emph{multi-party computational differential privacy (CDP)} among $m \ge 3$ parties holding $n$-bit inputs over an arbitrary connected graph $G = ([m], E)$ (private pairwise channels or public broadcast) with corruption threshold $t \in \{0,\dots,m-1\}$, we prove a unified three-regime cryptographic classification for common-output generalized inner product ($\IP_m$), $\ell_2^2$ vector-sum norm ($Q_m$), and coordinate-wise majority ($\MAJ_m$): (I) $\kappa_{\mathrm{eff}}(G) \ge t+1$ and $t < m/2$ admits unconditional $O(\Delta_f/\eps)$-error pure DP independent of $n$; (II) $\kappa_{\mathrm{eff}}(G) \le t$ and $t < m/2$ (including public broadcast for all $0 \le t < m/2$) is equivalent to Key Agreement and black-box separated from Oblivious Transfer; and (III) $t \ge \lceil m/2 \rceil$ is equivalent to Oblivious Transfer at error $O_\eps(n^{1/6})$ (even for single-output protocols) and implies Key Agreement at error $O_\eps(\sqrt{n})$, leaving only the intermediate band $\alpha \in (\omega_\eps(n^{1/6}), o_\eps(\sqrt{n}))$ inherited from the two-party setting.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The landscape of differential privacy (DP) has long been anchored by two extremes: the \emph{central model}, in which a single trusted curator aggregates raw data and achieves $O(1/\eps)$ additive error for binary summation, and the \emph{local model}, in which each user randomizes their own input before communicating and incurs $\Theta(\sqrt{n}/\eps)$ error. Between these extremes lie rich distributed architectures---peer-to-peer networks, decentralized gossip averaging, and multi-party protocols---where privacy depends jointly on \emph{network topology}, \emph{collusion thresholds}, \emph{round budgets}, and \emph{computational assumptions}. Despite substantial progress on specific models such as the shuffle model~\cite{CheuSUZZ19,BalleBGN19}, trust graphs~\cite{GhaziKMW25}, decentralized learning~\cite{SabaterBR22,CyffersEB22,AllouahKEJG24}, and two-party computational DP~\cite{McGregorMPRTV10,HaitnerMST22,HaitnerMSTY25}, two fundamental theoretical questions have lacked unified characterizations:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{Decentralized pairwise-channel and gossip DP on arbitrary graphs:} Given an arbitrary connected communication graph $G = ([n], E)$ and a $k$-collusion budget, what graph invariants govern the minimax accuracy of arbitrary interactive pairwise-channel DP protocols, where do those invariants break down, and how do round-constrained linear gossip protocols depend on spectral gap, conductance, and edge-correlated noise?
+  \item \textbf{Multi-party computational DP ($m \ge 3$):} Recent breakthroughs established that accurate two-party CDP inner-product estimation implies Key Agreement~\cite{HaitnerMST22} and, at error $O_\eps(n^{1/6})$, Oblivious Transfer~\cite{HaitnerMSTY25}. For $m \ge 3$ parties holding $n$-bit vectors over an arbitrary graph $G = ([m], E)$ (private pairwise channels or public broadcast) with corruption threshold $t$, how do the cryptographic assumptions required for accurate multi-party CDP depend jointly on $t$ and the connectivity of $G$?
+\end{enumerate}
+
+This paper provides a rigorous, unified analysis of both questions, delineating exact tightness regimes, sharp separations, and the precise boundaries of what remains open.
+
+\subsection{Summary of Results}
+
+\cref{tab:summary} summarizes our main results across all three parts of the paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of main results across interactive pairwise-channel DP, linear gossip DP, and multi-party CDP ($m \ge 3$). Throughout, $\eps \in (0,1]$ in Part~1, $k \ge 1$ is the collusion bound, $\kappa(G)$ is vertex connectivity, $\gamma(G)$ is the gossip spectral gap, and $\kappa_{\mathrm{eff}}(G) = \kappa(G)$ for private P2P channels or $0$ for public broadcast.}
+\label{tab:summary}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.37\textwidth} @{}}
+\toprule
+\textbf{Setting / Problem} & \textbf{Main Bound / Characterization} & \textbf{Exact Regime \& Caveats} \\
+\midrule
+\textbf{Submodular Uncrossing} (\cref{lem:uncrossing}) &
+$\nu_k(G) \le \tau_k^*(G) \le \tau_k(G) \le \sum_{j=0}^k \nu_j(G) \le (k+1)\nu_k(G)$; for $k=1$, $\nu_1(G) = L(G)$ and $\tau_1^*(G) = L(G)$ if $\kappa(G)=1$. &
+Exact for all connected graphs $G$ and $k \ge 0$; odd cliques $K_{2r+1}$ at $k=r$ give $\tau_k^*/\nu_k = \frac{2n}{n+1} \to 2$. \\
+\addlinespace
+\textbf{Interactive Pairwise DP:} Summation \& Mean (\cref{thm:pairwise-minimax}) &
+Sum LB: $\Omega(\min(\nu_k, \frac{\sqrt{\nu_k}}{\eps+\sqrt{\delta}}))$ (any $r \ge 1$). \newline
+Sum UB: $\min(\frac{n}{2}, (1+\beta)\frac{\sqrt{2\tau_k^*}}{\eps})$ pure $(\eps,0)$-DP in $\diam(G)+1$ rounds. &
+Tight up to $O(\sqrt{k+1})$ ($O(1)$ for $k=O(1)$) when $\delta \le c_0\eps^2$ and $\eps \ge c/\sqrt{\nu_k}$. Fails to depend only on $\nu_k$ for $\eps \ll 1/\sqrt{\nu_k}$ (\cref{prop:small-eps}). \\
+\addlinespace
+\textbf{Interactive Pairwise DP:} Heavy Hitters (\cref{thm:pairwise-minimax}) &
+LB: $\Omega(\min(\nu_k, \frac{\sqrt{\nu_k\log D}}{\eps}))$. \newline
+UB: $O(\min(n, \frac{\sqrt{\tau_k^*\log D} + \log D}{\eps}))$ pure $(\eps,0)$-DP in $\diam(G)+1$ rounds. &
+Tight up to $O(\sqrt{k+1})$ when $\nu_k \ge C\frac{\log D}{\eps^2}$ and $\delta \le \frac{\eps\sqrt{\ln D}}{2\sqrt{\nu_k}(1+\ln D)}$. \\
+\addlinespace
+\textbf{Connectivity \& Model Separations} (\cref{cor:thresholds}) &
+$k < \min(\kappa(G), n/2) \Rightarrow$ Central DP $\Theta(1/\eps)$; $k \ge d_{\max}(G) \Rightarrow$ Local DP $\Theta(\sqrt{n}/\eps)$; continuum $\Theta(n^{\alpha/2}/\eps)$ for $k=1$. &
+Sharp one-step transition when $\kappa(G) = d_{\max}(G) < n/2$; public broadcast forces $\Omega(\min(n, \frac{\sqrt{n}}{\eps+\sqrt{\delta}}))$. \\
+\addlinespace
+\textbf{Linear Gossip DP} (\cref{thm:gossip}) &
+Uncorrelated ($r \ge 1, \delta \le c_0\eps^2$): plateaus at LDP floor $\Omega(\frac{\sqrt{\ln(1/\delta)}}{\eps\sqrt{n}})$. \newline
+Correlated ($k < \kappa(G)$): reaches $O(E_{\mathrm{cent}})$ in $O(\frac{1}{\gamma}\ln(n\sqrt{d_{\max}R_{\max}^{(k)}}))$ std.\ / $O(\frac{1}{\sqrt{\gamma}}\ln(n d_{\max}R_{\max}^{(k)}))$ Cheb.\ rounds. &
+Paired with universal light-cone LB ($r < \lfloor\diam/2\rfloor$), spectrum-oblivious Chebyshev LB, and bounded-weight conductance LB (with explicit bypass counterexamples). \\
+\addlinespace
+\textbf{Multi-Party CDP} ($m \ge 3$, $f \in \{\IP_m, Q_m, \MAJ_m\}$, \cref{thm:multiparty-cdp}) &
+\textbf{I} ($\kappa_{\mathrm{eff}} \ge t+1, t < m/2$): Unconditional $O(\Delta_f/\eps)$. \newline
+\textbf{II} ($\kappa_{\mathrm{eff}} \le t < m/2$): $\Leftrightarrow$ Key Agreement, BB-sep.\ from OT. \newline
+\textbf{III} ($t \ge \lceil m/2 \rceil$): $\Leftrightarrow$ OT at $O_\eps(n^{1/6})$; $\Rightarrow$ KA at $O_\eps(\sqrt{n})$. &
+Common-output for KA reductions ($\delta \le 1/n^2$); OT reduction holds even single-output ($\delta \le \frac{1}{3n}$, $\eps \le \frac{1}{2}\log^{0.9} n$, large $n$). Scalar $\SUM_m$ has no barrier in $n$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Part 1A: Interactive Pairwise-Channel DP on Arbitrary Graphs (\cref{sec:invariants,sec:pairwise}).}
+Let $\calC_k(G)$ be the family of non-empty connected vertex subsets $C \subseteq V$ with external vertex boundary $|\partial_V(C)| \le k$. We define the \emph{$k$-isolable packing number} $\nu_k(G)$ as the maximum number of pairwise-disjoint sets in $\calC_k(G)$, the \emph{fractional $k$-cut hitting number} $\tau_k^*(G)$ as the optimum of the covering LP hitting every $C \in \calC_k(G)$, and $\tau_k(G)$ as its integer counterpart. Using submodularity of $|\partial_V(\cdot)|$, we prove an inductive uncrossing inequality (\cref{lem:uncrossing}):
+\[
+  \nu_k(G) \;\le\; \tau_k^*(G) \;\le\; \tau_k(G) \;\le\; \sum_{j=0}^{k} \nu_j(G) \;\le\; (k+1)\nu_k(G),
+\]
+together with an exact $k=1$ block-cut tree characterization: $\nu_1(G) = L(G)$ (the number of leaf blocks), with $\tau_1^*(G) = L(G)$ whenever $\kappa(G) = 1$ and $\tau_1^*(G) = \frac{n}{n-1}$ when $\kappa(G) \ge 2$.
+
+Combining a \emph{Graph-Transcript Factorization Lemma} (\cref{lem:factorization}) with an exact sharp \emph{Le Cam divergence bound} $\LC(P_1, P_0) \le t^2 + (1-t^2)\delta$ for $t = \tanh(\eps/2)$ (\cref{lem:lecam}), we prove round-independent lower bounds for binary summation, mean estimation on $[0,1]^n$, and $\ell_\infty$ heavy hitters over $[D]^n$ (\cref{thm:pairwise-minimax}). On the upper-bound side, adapting the fractional-LP symmetric Negative-Binomial modular-masking protocol of Ghazi, Kumar, Manurangsi, and Wang~\cite{GhaziKMW25} to $\calC_k(G)$ gives pure $(\eps,0)$-DP protocols in $\diam(G)+1$ rounds achieving RMSE at most $\min\!\big(\frac{n}{2}, (1+\beta)\frac{\sqrt{2\tau_k^*(G)}}{\eps}\big)$ for binary summation (with fixed-point scaling for $[0,1]^n$ mean estimation and coordinate-wise application for heavy hitters).
+
+We emphasize two sharp boundaries of this characterization:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Tightness regime:} For $k = O(1)$ and $\delta \le c_0 \eps^2$, upper and lower bounds match up to constant factors whenever $\eps \ge c/\sqrt{\nu_k(G)}$ (summation/mean) or $\nu_k(G) \ge C\log D/\eps^2$ (heavy hitters), and up to $O(\sqrt{k+1})$ for general $k$. This yields a continuous family of $n$-vertex graphs separating central DP ($\Theta(1/\eps)$), intermediate pairwise-channel DP ($\Theta(n^{\alpha/2}/\eps)$ for every $\alpha \in (0,1)$), and local DP ($\Theta(\sqrt{n}/\eps)$) for binary summation, and establishes a connectivity threshold between $k < \min(\kappa(G), n/2)$ (central DP) and $k \ge d_{\max}(G)$ (local DP), which is a sharp one-step transition whenever $\kappa(G) = d_{\max}(G) < n/2$ (\cref{cor:thresholds}).
+  \item \emph{Failure of $\nu_k(G)$ at small $\eps$:} When $\eps \ll 1/\sqrt{\nu_k(G)}$, the condition $\eps \ge c/\sqrt{\nu_k(G)}$ is necessary. We construct two explicit separations (\cref{prop:small-eps}): (i) a clique $K_N$ with $L = \lceil N^{2/3}\rceil$ pendant leaves at $k=1, \eps=1/L$, where ignoring leaves outperforms the unmodified LP protocol by a factor $N^{1/3}$; and (ii) a \emph{broom} versus a \emph{spider} tree with identical $(n, \nu_1 = \tau_1^* = L)$, whose minimax errors separate polynomially ($O(L + 1/\eps)$ versus $\Omega(L^{a+1/2})$ for every $\eps = L^{-a}$ with $a \in (1/2, 1]$), showing that the threshold $\eps \sim 1/\sqrt{\nu_k(G)}$ is sharp and that component sizes $|C_j|$ must enter at small $\eps$.
+\end{itemize}
+
+\paragraph{Part 1B: Linear Gossip DP and Round Complexity (\cref{sec:gossip}).}
+Although spanning-tree modular masking achieves pure $(\eps,0)$-DP in $\diam(G)+1$ rounds, linear gossip protocols remain essential in decentralized learning because they require no spanning-tree construction, root coordination, or modular arithmetic and compose natively with iterative optimization. For $r$-round linear gossip driven by $W = I - \alpha L$ ($\alpha = \frac{1}{2 d_{\max}}$, spectral gap $\gamma(G) = 1 - \lambda_2$), we introduce the \emph{$k$-resilient maximum diagonal Laplacian pseudoinverse} $R_{\max}^{(k)}(G) := \max_{|S|\le k}\max_{u \in V\setminus S}(L_{G\setminus S}^+)_{uu} \le 1/a_k(G)$ (refining the collusion-level algebraic connectivity of DECOR~\cite{AllouahKEJG24}). In \cref{thm:gossip}, we prove:
+\begin{enumerate}[label=(\roman*), leftmargin=*]
+  \item \emph{Uncorrelated-noise gossip:} For any $r \ge 1$ and $\delta \le c_0 \eps^2$, uniform single-node neighbor privacy forces noise $\sigma = \Omega(\sqrt{\ln(1/\delta)}/\eps)$, trapping both node-averaged and worst-node mean RMSE at the local-DP floor $\Omega(\sqrt{\ln(1/\delta)}/(\eps\sqrt{n}))$.
+  \item \emph{Correlated edge-noise gossip:} Combining local noise with pairwise edge-correlated noise ($\Sigma = \sigma_{\mathrm{loc}}^2 I_n + \sigma_{\mathrm{corr}}^2 L$, as in GOPA~\cite{SabaterBR22} and DECOR~\cite{AllouahKEJG24}) guarantees $(k,\eps,\delta)$-DP for all $k < \kappa(G)$ and reaches the central-DP floor $E_{\mathrm{cent}} = 2\sqrt{\frac{n}{n-k}}\,\eps^{-1}\sqrt{\ln(1.25/\delta)}$ in $O(\gamma(G)^{-1}\ln(n\sqrt{d_{\max}R_{\max}^{(k)}}))$ standard rounds (with an exact residual-variance bound holding for all $r \ge 1$) and in $O(\gamma(G)^{-1/2}\ln(n d_{\max}R_{\max}^{(k)}))$ Chebyshev-accelerated rounds.
+  \item \emph{Precisely scoped lower bounds:} We prove a universal light-cone lower bound ($r < \lfloor\diam(G)/2\rfloor$ forces $\Omega(n)$ error), a Chebyshev lower bound for \emph{spectrum-oblivious} polynomial gossip, and a conductance lower bound for \emph{bounded-weight} doubly-stochastic Markovian gossip, showing via minimal-polynomial consensus on $C_n$~\cite{SundaramH07,YuanSSG09} and a 2-round protocol on $K_m \times K_2$ why each structural hypothesis is necessary.
+\end{enumerate}
+
+\paragraph{Part 2: Multi-Party Computational DP for $m \ge 3$ (\cref{sec:multiparty}).}
+Consider $m \ge 3$ probabilistic polynomial-time (PPT) parties holding $n$-bit vectors $x^{(i)} \in \{0,1\}^n$ (or $\{-1,+1\}^n$) over a connected graph $G = ([m], E)$ with effective connectivity $\kappa_{\mathrm{eff}}(G) = \kappa(G)$ (private P2P channels) or $\kappa_{\mathrm{eff}}(G) = 0$ (public broadcast / external eavesdropper) and semi-honest corruption bound $t \in \{0,\dots,m-1\}$. For the three coordinate-wise functionalities $\IP_m$ (generalized inner product), $Q_m$ ($\ell_2^2$ vector-sum norm), and $\MAJ_m$ (coordinate-wise majority), we establish a complete three-regime cryptographic trichotomy (\cref{thm:multiparty-cdp}):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Regime I ($\kappa_{\mathrm{eff}}(G) \ge t+1$ and $t < m/2$, private P2P):} \emph{Unconditional (information-theoretic).} Menger's theorem, semi-honest BGW~\cite{BenOrGW88}, and infinitely-divisible symmetric Negative-Binomial noise yield exact $(\eps,0)$-DP with additive error $O(\Delta_f/\eps)$ independent of $n$ ($O(1/\eps)$ for $\IP_m, \MAJ_m$; $O(m/\eps)$ for $Q_m$).
+  \item \textbf{Regime II ($\kappa_{\mathrm{eff}}(G) \le t$ and $t < m/2$, including public broadcast for all $0 \le t < m/2$):} \emph{Equivalent to Key Agreement and black-box separated from Oblivious Transfer.} Via a vertex-cut reduction (or external-eavesdropper projection) and a zero-overhead fixed-level ($\eps_0 = 10$) Hamming-weight conversion to $\{-1,+1\}^n$ (\cref{lem:embedding}), any common-output $(\eps,\delta)$-CDP protocol achieving error $\frac{\sqrt{n}}{c e^{c\eps}}$ at constant confidence (for $\delta \le 1/n^2$ and large $n$) implies Key Agreement via Haitner, Mazor, Silbak, and Tsfadia~\cite{HaitnerMST22}. Conversely, Key Agreement suffices to emulate private $K_m$ channels and execute Regime~I, yielding a black-box separation from Oblivious Transfer via Gertner et al.~\cite{GertnerKMRV00}.
+  \item \textbf{Regime III ($t \ge \lceil m/2 \rceil$, any connected $G$):} \emph{Equivalent to Oblivious Transfer / MPC at $O_\eps(n^{1/6})$ and implies Key Agreement at $O_\eps(\sqrt{n})$.} A balanced-partition reduction yields a full party-view two-party CDP inner-product protocol over $\{-1,+1\}^n$, implying Oblivious Transfer at error $\frac{n^{1/6}}{c e^{c\eps}}$ with probability $0.9995$ (for $\delta \le \frac{1}{3n}$, $\eps \le \frac{1}{2}\log^{0.9} n$, and large $n$, even for single-output protocols) via Haitner, Mazor, Silbak, Tsfadia, and Yan~\cite{HaitnerMSTY25}, and Key Agreement at error $\frac{\sqrt{n}}{c e^{c\eps}}$ (common-output, $\delta \le 1/n^2$) via~\cite{HaitnerMST22}. Conversely, semi-honest OT implies general dishonest-majority MPC~\cite{GoldreichMW87}, achieving $O(\Delta_f/\eps)$ error.
+\end{itemize}
+By contrast, scalar multi-party summation $\SUM_m$ admits local pre-aggregation and therefore faces \emph{no cryptographic barrier in $n$}, though over private graphs with $\kappa(G) \le t$ or public broadcast it retains an information-theoretic barrier in the number of parties $m$ (\cref{thm:pairwise-minimax,cor:thresholds}).
+
+\subsection{Related Work}
+
+\paragraph{Distributed and Graph-Structured DP.}
+Our closest prior work for Part~1A is Ghazi, Kumar, Manurangsi, and Wang~\cite{GhaziKMW25} (\emph{Differential Privacy on Trust Graphs}), which introduces a fractional hitting-set LP (and a $t$-compromised robust variant), an infinitely-divisible symmetric Negative-Binomial modular-masking protocol over $\Z_M$ achieving MSE $\le 2\Delta^2\mathrm{OPT}_{\mathrm{LP}}/\eps^2$, and packing-number lower bounds in the \emph{trust-graph} model (where privacy constraints are defined by closed neighborhoods $N[v]$). Our work differs in modeling \emph{interactive pairwise-channel protocols} under arbitrary $k$-collusions, where the relevant constraint family is the cut-separated connected family $\calC_k(G)$ rather than neighborhoods. This allows us to leverage exact submodularity of $|\partial_V(\cdot)|$ to prove the universal uncrossing duality $\tau_k(G) \le (k+1)\nu_k(G)$ (\cref{lem:uncrossing}), develop interactive transcript-factorization lower bounds with sharp $(\eps,\delta)$ Le Cam dependence (\cref{lem:factorization,lem:lecam,thm:pairwise-minimax}), and handle heavy hitters. Combinatorially, the integral hitting number $\tau_k(G)$ coincides with the uniform-demand vertex-connectivity $\hat{\kappa}$-source-location problem~\cite{KortsarzN12}.
+
+On the lower-bound side, Beimel, Nissim, and Omri~\cite[Lemma~5.1]{BeimelNO08} introduced the neighborhood-separation paradigm showing that a ``lonely'' party with at most $t$ neighbors inherits local-DP limitations, and Chan, Shi, and Song~\cite{ChanSS12} proved round-independent $\Omega(\sqrt{n})$ lower bounds for sparse communication graphs against coalitions, extending to $(\eps,\delta)$-DP. Our \cref{lem:factorization} and \cref{thm:pairwise-minimax} generalize this paradigm from singletons and sparse graphs to arbitrary connected graphs via $\nu_k(G)$, with explicit public-randomness handling and sharp $(\eps,\delta)$ dependence. In the shuffle model, Cheu et al.~\cite{CheuSUZZ19} achieved central-type $O(\eps^{-1}\log(1/\delta))$ error for \emph{binary} summation (and $O(\sqrt{n})$ for single-message real summation), whereas Balle, Bell, Gasc\'on, and Nissim~\cite{BalleBGN19} proved the tight $\tilde{\Theta}(n^{1/6}/\eps^{2/3})$ rate for single-message \emph{real-valued} summation on $[0,1]^n$.
+
+\paragraph{Decentralized Gossip and Correlated-Noise Learning.}
+Sabater, Bellet, and Ramon~\cite{SabaterBR22} (GOPA) introduced pairwise correlated edge noise plus independent local noise ($\sigma_{\mathrm{loc}}^2 I + \sigma_{\mathrm{corr}}^2 L$) to match central accuracy on sparse graphs, and later studied dropout-robust decentralized mean estimation~\cite{SabaterBMR26}. Cyffers, Even, Bellet, and Massouli\'e~\cite{CyffersEB22} (Muffliato) introduced Pairwise Network DP (PNDP) and Chebyshev-accelerated gossip privacy amplification following Berthier, Bach, and Gaillard~\cite{BerthierBG20} (see also~\cite{MontijanoMS11} for Chebyshev consensus and~\cite{SundaramH07,YuanSSG09} for graph-specific minimal-polynomial finite-time consensus). Allouah et al.~\cite{AllouahKEJG24} (DECOR, Theorem~6) analyzed $q$-collusion correlated-noise decentralized SGD via $a_q(G) = \min_{|S|=q}\mu_2(G\setminus S)$, which our $R_{\max}^{(k)}(G)$ refines from exact-$q$ algebraic connectivity to the at-most-$k$ diagonal Laplacian pseudoinverse. Related recent advances include random-walk PNDP~\cite{CyffersBU24}, reconstruction attacks in decentralized learning~\cite{ElMriniCB24}, $f$-DP accounting for decentralized federated learning~\cite{LiSWLS25}, linear-systems analysis of independent-noise gossip~\cite{KoskelaK25}, matrix-factorization unification via MAFALDA-SGD~\cite{BelletCFGLT26}, and network-aware DP perspectives~\cite{LiZWJ25}.
+
+\paragraph{Computational Differential Privacy.}
+McGregor et al.~\cite{McGregorMPRTV10} proved an information-theoretic $\Omega_\eps(\sqrt{n}/\log n)$ lower bound for two-party inner product via Santha--Vazirani sources. Building on the correlation dichotomy of Haitner et al.~\cite{HaitnerNOSS20}, Haitner, Mazor, Silbak, and Tsfadia~\cite{HaitnerMST22} proved that common-output external-observer two-party CDP inner product over $\{-1,+1\}^n$ with error $\frac{\sqrt{n}}{c e^{c\eps}}$ (and $\delta \le 1/n^2$) implies Key Agreement and established a sharp $\Omega_\eps(\sqrt{n})$ information-theoretic lower bound. Most recently, Haitner, Mazor, Silbak, Tsfadia, and Yan~\cite{HaitnerMSTY25} proved that two-party $(\eps, \frac{1}{3n})$-CDP inner product over $\{-1,+1\}^n$ with error $\frac{n^{1/6}}{c e^{c\eps}}$ implies Oblivious Transfer (even for single-output protocols). Structural separations between computational and statistical DP were also investigated by Ghazi et al.~\cite{GhaziIKKM23}. Our Part~2 extends this two-party foundation to arbitrary $m \ge 3$ parties and network topologies, integrating Menger routing, BGW~\cite{BenOrGW88}, GMW~\cite{GoldreichMW87}, and the black-box separation of Key Agreement from OT~\cite{GertnerKMRV00}.
+
+\section{Technical Overview}
+\label{sec:overview}
+
+We briefly sketch the core technical ideas behind each part of the paper.
+
+\paragraph{Submodular uncrossing and interactive factorization.}
+In an interactive pairwise-channel protocol on $G$, a coalition $S$ with $|S| \le k$ observes every message crossing the boundary of every connected component $C$ of $G \setminus S$. Each such component lies in $\calC_k(G)$ because $|\partial_V(C)| \le |S| \le k$. On the upper-bound side, masking each edge with a uniform $\Z_M$-mask collapses $S$'s view of $C$ to the modular sum $\sum_{u \in C}(x_u + \eta_u) \pmod M$; assigning each vertex $u$ a Negative-Binomial shape weight $w_u \ge 0$ satisfying $\sum_{u \in C} w_u \ge 1$ for all $C \in \calC_k(G)$ ensures by infinite divisibility that every component carries at least one unit of $\DLap(e^{-\eps})$ noise, yielding pure $(\eps,0)$-DP with total variance controlled by $\tau_k^*(G) = \sum_u w_u$.
+
+To relate $\tau_k^*(G)$ to a disjoint packing of $k$-isolable components $\nu_k(G)$, we exploit the exact submodularity of $|\partial_V(\cdot)|$: if $H_{k-1}$ is a minimum hitting set for $\calC_{k-1}(G)$, then any two overlapping inclusion-minimal sets $A, B \in \calC_k(G)$ avoiding $H_{k-1}$ must have $|\partial_V(A \cap B)| \ge k+1$ (by minimality), forcing $|\partial_V(A \cup B)| \le k+k-(k+1) = k-1$ and thus $A \cup B \in \calC_{k-1}(G)$, a contradiction. Hence the unhit minimal sets in $\calC_k(G)$ are pairwise disjoint, giving $\tau_k(G) \le \tau_{k-1}(G) + \nu_k(G)$ and by induction $\tau_k(G) \le (k+1)\nu_k(G)$.
+
+For interactive lower bounds across arbitrary rounds and public randomness $\rho$, we treat pairwise-disjoint components $C_1,\dots,C_{m'} \in \calC_k(G)$ (not containing the output vertex $v^*$) as independent super-parties. Conditioned on $\rho$, the external transcript factorizes as $\tilde{F}_\rho(m_{\mathrm{ext}}, r_{v^*}) \prod_{j=1}^{m'} q_{j,\rho}(m_{\partial C_j} \mid x_{u_j})$ (\cref{lem:factorization}), preserving exact boundary likelihood ratios while keeping $(\rho, M_{\partial C_j})$ a post-processing of $\View(\partial_V(C_j))$. Bounding the KL divergence between a uniform prior and a $\gamma$-biased prior reduces directly to the Le Cam discrimination $\LC(P_{j,1}, P_{j,0})$, for which we prove the exact sharp bound $t^2 + (1-t^2)\delta$ (\cref{lem:lecam}). Large-$\theta$ regimes are handled via posterior conditional independence and a fourth-moment H\"older lower bound on $\ell_1$ error; small $m'$ reduces to central DP on the singleton coalition $\{v^*\}$.
+
+\paragraph{Linear gossip dynamics.}
+For correlated-noise linear gossip $z^{(0)} = x + \eta + B\zeta$, the privacy condition for coalition $S$ reduces to bounding the diagonal entries of $(\sigma_{\mathrm{loc}}^2 I + \sigma_{\mathrm{corr}}^2 L_{G\setminus S})^{-1}$, which splits cleanly into $\frac{1}{(n-k)\sigma_{\mathrm{loc}}^2}$ on the constant eigenvector and $\frac{(L_{G\setminus S}^+)_{uu}}{\sigma_{\mathrm{corr}}^2}$ on the orthogonal complement. For utility, $\one^\top B = 0$ removes correlated noise from the consensus mode, while each non-trivial Laplacian eigenvalue $\mu_i$ contributes $\mu_i(1-\alpha\mu_i)^{2r}$. Maximizing $f(t) = t(1-\alpha t)^{2r}$ yields a universal peak $f(t^*) < d_{\max}/(er)$ for all $r \ge 1$ and the exponential decay $\mu_2(1-\gamma)^{2r}$ once $(2r+1)\gamma \ge 1$. Chebyshev polynomial acceleration contracts all non-trivial modes uniformly by $2e^{-2r\sqrt{\gamma}}$, reducing the round count from $O(1/\gamma)$ to $O(1/\sqrt{\gamma})$ (up to log factors).
+
+\paragraph{Multi-party CDP trichotomy.}
+In Regime~I, Menger's theorem emulates private all-to-all channels over $G$ against any $t$-coalition when $\kappa(G) \ge t+1$, allowing honest-majority BGW to evaluate $f$ and open only $f(x) + \sum_{i=1}^m \eta_i$ with Negative-Binomial shares of weight $\frac{1}{m-t}$. For necessity in Regimes~II and~III, we embed two-party $\{-1,+1\}^n$ inner product into $\IP_m, Q_m, \MAJ_m$ via deterministic dummy inputs on the remaining $m-2$ parties. To bridge $\{0,1\}^n$ and $\{-1,+1\}^n$ without introducing an $O(1/\eps)$ additive error that would break small-$\eps$ reductions, Alice and Bob publicly release Hamming weights with $\DLap(e^{-\eps_0})$ noise at the \emph{fixed} constant level $\eps_0 = 10$: both noises vanish simultaneously with probability $> 1 - 1.82 \times 10^{-4}$, incurring zero additive error while increasing $\eps$ only by an additive $10$ (absorbed into $c e^{c\eps}$). Splitting parties across a vertex cut of size $\le t$ (Regime~II) yields an external-observer two-party CDP protocol (implying Key Agreement via~\cite{HaitnerMST22}); splitting parties into a balanced partition of sizes $\lfloor m/2 \rfloor$ and $\lceil m/2 \rceil$ (Regime~III) yields a full party-view two-party CDP protocol (implying Oblivious Transfer via~\cite{HaitnerMSTY25}).
+
+\section{Preliminaries}
+\label{sec:prelims}
+
+\subsection{Graph and Spectral Notation}
+
+Let $G = (V, E)$ be a connected, simple, undirected graph on $V = [n] = \{1,\dots,n\}$ with $n \ge 2$. For $u \in V$, $N_G(u) := \{v \in V : (u,v) \in E\}$ is its open neighborhood, $d_u = |N_G(u)|$ its degree, and $d_{\max} := \max_{u \in V} d_u$. Denote by $\diam(G)$ the graph diameter and by $\kappa(G)$ the vertex connectivity (the minimum cardinality of a set $S \subset V$ whose removal disconnects $G$, with $\kappa(K_n) := n - 1$). For any subset $C \subseteq V$, its \emph{external vertex boundary} is
+\[
+  \partial_V(C) := \{v \in V \setminus C : \exists u \in C,\ (u,v) \in E\},
+\]
+and $G[C]$ denotes the induced subgraph on $C$.
+
+Fix an arbitrary orientation of $E$, and let $B \in \R^{n \times |E|}$ be the vertex-edge incidence matrix, where for $e = (u,v)$ oriented from $u$ to $v$, $B_{u,e} = +1$, $B_{v,e} = -1$, and all other entries are $0$. Note that $\one^\top B = \zero^\top$. The unnormalized graph Laplacian is $L = L_G = B B^\top \in \R^{n \times n}$, with eigenvalues $0 = \mu_1(G) < \mu_2(G) \le \dots \le \mu_n(G) \le 2 d_{\max}$ and Moore--Penrose pseudoinverse $L^+$. For $\alpha = \frac{1}{2 d_{\max}}$, the lazy symmetric doubly-stochastic gossip matrix $W := I_n - \alpha L$ has eigenvalues
+\[
+  1 = \lambda_1 > \lambda_2 \ge \dots \ge \lambda_n \ge 0,
+\]
+with orthonormal eigenvectors $\psi_1 = \frac{1}{\sqrt{n}}\one, \psi_2, \dots, \psi_n$, and \emph{spectral gap} $\gamma(G) := 1 - \lambda_2 = \alpha \mu_2(G) \in (0, 1]$. For $A \subset V$ with $1 \le |A| \le n/2$, let $E(A, \bar{A})$ be the set of edges between $A$ and $\bar{A} = V \setminus A$. The \emph{modified conductance} is $\tilde{\phi}(G) := \min_{1 \le |A| \le n/2} \frac{|E(A, \bar{A})|}{d_{\max}|A|}$, which equals the standard graph conductance $\phi(G) := \min_{1 \le \mathrm{vol}(A) \le |E|} \frac{|E(A, \bar{A})|}{\mathrm{vol}(A)}$ on $d$-regular graphs (where Cheeger's inequality gives $\frac{\phi(G)^2}{2} \le \frac{\mu_2(G)}{d} \le 2\phi(G)$).
+
+\subsection{Divergences, Differential Privacy, and Discrete Noise}
+
+Two probability distributions $P, Q$ over a measurable space are \emph{$(\eps, \delta)$-indistinguishable} ($\eps \ge 0, \delta \in [0,1]$) if for every measurable event $\calE$,
+\[
+  P(\calE) \le e^\eps Q(\calE) + \delta \qquad \text{and} \qquad Q(\calE) \le e^\eps P(\calE) + \delta.
+\]
+Equivalently, defining the \emph{hockey-stick divergence} by $D_{e^\eps}(P \| Q) := \sup_{\calE} \big(P(\calE) - e^\eps Q(\calE)\big)$, we require $\max\big(D_{e^\eps}(P\|Q),\, D_{e^\eps}(Q\|P)\big) \le \delta$. The \emph{Le Cam (triangular) discrimination} between discrete (or dominated) distributions $P_1, P_0$ is
+\[
+  \LC(P_1, P_0) := \frac{1}{2} \sum_y \frac{(P_1(y) - P_0(y))^2}{P_1(y) + P_0(y)} \;\in\; [0, 1].
+\]
+For shape parameter $r > 0$ and $p \in (0, 1)$, the Negative Binomial distribution $Y \sim \NegBin(r, p)$ supported on $\Z_{\ge 0}$ has probability mass function $\Pr[Y = j] = \binom{j+r-1}{j} p^r (1-p)^j$, mean $\frac{r(1-p)}{p}$, variance $\frac{r(1-p)}{p^2}$, and moment generating function $\E[e^{sY}] = \big(\frac{p}{1 - (1-p)e^s}\big)^r$ for $e^s < \frac{1}{1-p}$. Crucially, $\NegBin(\cdot, p)$ is \emph{infinitely divisible}: if $Y_1 \sim \NegBin(r_1, p)$ and $Y_2 \sim \NegBin(r_2, p)$ are independent, then $Y_1 + Y_2 \sim \NegBin(r_1 + r_2, p)$ (with $\NegBin(0,p) := \delta_0$). At $r = 1$, $Y \sim \NegBin(1, 1-q)$ is geometric with parameter $1-q$ ($\Pr[Y=j] = (1-q)q^j$), and the difference $Y^+ - Y^-$ of two i.i.d.\ $\NegBin(1, 1-q)$ random variables follows the \emph{Discrete Laplace} distribution $\DLap(q)$ with $\Pr[\eta = j] = \frac{1-q}{1+q} q^{|j|}$ for $j \in \Z$. Adding $\DLap(e^{-\eps/\Delta})$ to an integer query of sensitivity $\Delta$ satisfies exact pure $(\eps, 0)$-DP.
+
+\subsection{Distributed Privacy Models}
+
+\begin{definition}[Interactive Pairwise-Channel DP on $G$]
+\label{def:pairwise-dp}
+Each vertex $u \in V = [n]$ holds a private input $x_u \in \calX$ and independent local randomness $R_u$; the protocol may also use public randomness $\rho$ independent of $(x, R_1, \dots, R_n)$. In an \emph{$r$-round interactive pairwise-channel protocol} $\Pi$ on $G = (V, E)$, in each synchronous round $t \in [r]$ every vertex $u$ computes and sends a private message $m^{(t)}_{u \to v}$ to each neighbor $v \in N_G(u)$ along edge $(u,v) \in E$. After round $r$, a designated output vertex $v^* \in V$ (or every vertex $v \in V$) outputs an estimate.
+
+For a corruption budget $k \in \{1, \dots, n-1\}$, $\Pi$ is \emph{$(k, \eps, \delta)$-pairwise-DP on $G$} if for every coalition $S \subseteq V$ with $|S| \le k$, every honest node $u \in V \setminus S$, and every pair of neighboring inputs $x, x' \in \calX^n$ differing only at coordinate $u$, the joint view
+\[
+  \View(S; x) := \Big(\rho,\ x_S,\ R_S,\ \big\{m^{(t)}_{a \to b},\, m^{(t)}_{b \to a} : a \in S,\ (a,b) \in E,\ t \in [r]\big\}\Big),
+\]
+augmented with the final output whenever any node in $S$ receives it, is $(\eps, \delta)$-indistinguishable between $x$ and $x'$.
+\end{definition}
+
+Note that $k = 1$ corresponds to uniform honest-but-curious DP against every individual node $v \neq u$ (including direct neighbors). For $k = 0$, the empty coalition has an empty view, allowing trivial zero-error transmission in the clear; we therefore assume $k \ge 1$ in our interactive pairwise-channel bounds.
+
+For \emph{linear gossip protocols} producing node estimates $z^{(r)} \in \R^n$ of the mean $\bar{x} = \frac{1}{n}\sum_{u=1}^n x_u$ (and sum estimates $\hat{s}_v = n z_v^{(r)}$), we measure accuracy by the node-averaged and worst-node root mean squared errors:
+\[
+  \RMSE_{\mathrm{avg}}^{\mathrm{mean}}(G, r) := \sqrt{\frac{1}{n}\sum_{v=1}^n \E\big[(z_v^{(r)} - \bar{x})^2\big]},
+  \qquad
+  \RMSE_{\max}^{\mathrm{mean}}(G, r) := \max_{v \in V} \sqrt{\E\big[(z_v^{(r)} - \bar{x})^2\big]},
+\]
+and $\RMSE_{\max}^{\mathrm{sum}}(G, r) := n\,\RMSE_{\max}^{\mathrm{mean}}(G, r)$.
+
+\begin{definition}[Multi-Party Computational Differential Privacy]
+\label{def:mp-cdp}
+Consider $m \ge 3$ PPT parties $P_1, \dots, P_m$ holding private vectors $x^{(i)} \in \{0,1\}^n$ (or $\{-1,+1\}^n$) and communicating over a connected graph $G = ([m], E)$. We distinguish:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Private P2P channel model} ($\kappa_{\mathrm{eff}}(G) := \kappa(G) \ge 1$): messages along $(P_i, P_j) \in E$ are private to their endpoints with no external eavesdropper; semi-honest coalitions $T \subset [m]$ satisfy $|T| \le t$ (with $t \in \{1,\dots,m-1\}$ for non-trivial coalitions; $t=0$ requires privacy only of the output and falls trivially in Regime~I).
+  \item \emph{Public broadcast / external-eavesdropper model} ($\kappa_{\mathrm{eff}}(G) := 0$): an external PPT eavesdropper $\mathrm{Eve}$ observes the entire communication transcript and common output; here $t \in \{0, 1, \dots, m-1\}$ is the number of corrupted parties, with $t = 0$ denoting external-observer (transcript) CDP.
+\end{itemize}
+A protocol $\Pi$ is \emph{common-output} if every party learns the output estimate $\hat{z}$ (which is part of the public transcript in the broadcast model). $\Pi$ satisfies \emph{semi-honest $(t, \eps, \delta)$-IND-CDP} if for every coalition $T \subset [m]$ with $|T| \le t$, every honest party $P_i$ ($i \notin T$), every pair of neighboring inputs $x, x'$ differing in a single coordinate of $x^{(i)}$, and every non-uniform PPT distinguisher $\mathcal{D}$ (with security parameter $\lambda = \mathrm{poly}(n)$),
+\[
+  \Pr\big[\mathcal{D}(\View_{\mathrm{adv}}(T; x)) = 1\big] \;\le\; e^\eps \Pr\big[\mathcal{D}(\View_{\mathrm{adv}}(T; x')) = 1\big] + \delta,
+\]
+where $\View_{\mathrm{adv}}(T; x)$ is $\View(T; x)$ in the private P2P model and $(\View(T; x), \mathrm{Transcript})$ in the broadcast model.
+\end{definition}
+
+\section{Combinatorial Graph Invariants and Submodular Uncrossing}
+\label{sec:invariants}
+
+For a connected graph $G = ([n], E)$ and an integer $k \ge 0$, define the family of \emph{$k$-isolable connected subsets}:
+\[
+  \calC_k(G) := \big\{C \subseteq V : C \neq \emptyset,\ G[C] \text{ is connected},\ |\partial_V(C)| \le k\big\}.
+\]
+Associated with $\calC_k(G)$ are three natural combinatorial invariants:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{$k$-isolable packing number:}
+  \[
+    \nu_k(G) := \max\big\{m : \exists\ \text{pairwise-disjoint } C_1, \dots, C_m \in \calC_k(G)\big\}.
+  \]
+  \item \textbf{Fractional $k$-cut hitting number (LP optimum):}
+  \begin{align*}
+    \tau_k^*(G)
+    &:= \min\left\{\sum_{u \in V} w_u : w_u \ge 0,\ \sum_{u \in C} w_u \ge 1\ \forall C \in \calC_k(G)\right\} \\
+    &\phantom{:}= \max\left\{\sum_{C \in \calC_k(G)} y_C : y_C \ge 0,\ \sum_{C \ni u} y_C \le 1\ \forall u \in V\right\}.
+  \end{align*}
+  \item \textbf{Integral $k$-cut hitting number:}
+  \[
+    \tau_k(G) := \min\big\{|H| : H \subseteq V,\ H \cap C \neq \emptyset\ \forall C \in \calC_k(G)\big\}.
+  \]
+\end{enumerate}
+
+\begin{remark}[Connection to Source Location and Trust Graphs]
+\label{rem:source-location}
+By Menger's theorem, a subset $H \subseteq V$ intersects every $C \in \calC_k(G)$ if and only if every vertex $v \in V \setminus H$ has at least $k+1$ paths to $H$ that are pairwise vertex-disjoint except at $v$ (in particular, terminating at distinct vertices of $H$). This coincides with the uniform-demand vertex-connectivity $\hat{\kappa}$-source-location problem~\cite{KortsarzN12}, which admits polynomial-time algorithms for uniform demands. Likewise, the LP defining $\tau_k^*(G)$ parallels the neighborhood-covering LP of Ghazi et al.~\cite{GhaziKMW25}, replacing closed neighborhoods $N[v]$ with the cut-separated connected family $\calC_k(G)$.
+\end{remark}
+
+\begin{lemma}[Exact Submodularity and Inductive Uncrossing Duality]
+\label{lem:uncrossing}
+For every connected graph $G = ([n], E)$ and every integer $k \ge 0$:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \emph{(Submodularity)} For all $A, B \subseteq V$,
+  \[
+    |\partial_V(A \cap B)| + |\partial_V(A \cup B)| \;\le\; |\partial_V(A)| + |\partial_V(B)|.
+  \]
+  \item \emph{(Universal Sandwich)}
+  \[
+    \nu_k(G) \;\le\; \tau_k^*(G) \;\le\; \tau_k(G) \;\le\; \sum_{j=0}^{k} \nu_j(G) \;\le\; (k + 1)\,\nu_k(G).
+  \]
+  \item \emph{(Exact $k = 1$ Leaf-Block Characterization)} Let $L(G)$ be the number of leaf blocks in the block-cut tree of $G$ (setting $L(G) := 1$ if $\kappa(G) \ge 2$). For every connected graph on $n \ge 3$ vertices,
+  \[
+    \nu_1(G) = L(G), \qquad
+    \tau_1^*(G) = \begin{cases}
+      \dfrac{n}{n-1} \in (1, 2], & \text{if } \kappa(G) \ge 2, \\[8pt]
+      L(G), & \text{if } \kappa(G) = 1.
+    \end{cases}
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1)} We verify the indicator inequality $\one_{v \in \partial_V(A \cap B)} + \one_{v \in \partial_V(A \cup B)} \le \one_{v \in \partial_V(A)} + \one_{v \in \partial_V(B)}$ pointwise for every $v \in V$:
+\begin{itemize}[leftmargin=*]
+  \item If $v \in A \cap B$: $v$ belongs to none of the four external boundaries, so $\mathrm{LHS} = 0 = \mathrm{RHS}$.
+  \item If $v \in A \setminus B$: $v \notin \partial_V(A \cup B)$ and $v \notin \partial_V(A)$. If $v \in \partial_V(A \cap B)$, then $v$ has a neighbor in $A \cap B \subseteq B$, so $v \in \partial_V(B)$, giving $\mathrm{LHS} \le 1 = \mathrm{RHS}$.
+  \item If $v \in B \setminus A$: symmetric to $A \setminus B$.
+  \item If $v \notin A \cup B$: if $v \in \partial_V(A \cap B)$, then $v$ has a neighbor in $A \cap B$, so $v \in \partial_V(A) \cap \partial_V(B)$ and $\mathrm{LHS} \le 2 = \mathrm{RHS}$. If $v \notin \partial_V(A \cap B)$ and $v \in \partial_V(A \cup B)$, then $v$ has a neighbor in $A$ or $B$, so $v \in \partial_V(A) \cup \partial_V(B)$ and $\mathrm{LHS} = 1 \le \mathrm{RHS}$.
+\end{itemize}
+Summing over all $v \in V$ proves submodularity.
+
+\emph{(2)} Weak LP duality and integrality immediately give $\nu_k(G) \le \tau_k^*(G) \le \tau_k(G)$. For the upper bound, we induct on $k \ge 0$. At $k = 0$, since $G$ is connected, $\calC_0(G) = \{V\}$, so $\tau_0(G) = \nu_0(G) = 1$.
+
+Now let $k \ge 1$ and let $H_{k-1} \subseteq V$ be a minimum hitting set of $\calC_{k-1}(G)$ of size $\tau_{k-1}(G)$. Because $V \in \calC_{k-1}(G)$ (as $|\partial_V(V)| = 0 \le k-1$), $H_{k-1}$ is non-empty. Let $\calM_k(G)$ be the collection of inclusion-minimal sets in $\calC_k(G)$, and define
+\[
+  \calR_k := \big\{C \in \calM_k(G) : C \cap H_{k-1} = \emptyset\big\}.
+\]
+We claim that the sets in $\calR_k$ are pairwise disjoint. Suppose for contradiction that distinct $A, B \in \calR_k$ satisfy $A \cap B \neq \emptyset$. By inclusion-minimality of $A$ and $B$ in $\calC_k(G)$, $A \cap B$ is a proper non-empty subset of $A$. Every connected component $K$ of $G[A \cap B]$ is a proper non-empty connected subset of $A$, and satisfies $\partial_V(K) \subseteq \partial_V(A \cap B)$ (any neighbor of $K$ outside $K$ cannot lie in $(A \cap B) \setminus K$ since $K$ is a connected component of $G[A \cap B]$). Minimality of $A$ forces $|\partial_V(K)| \ge k + 1$, whence $|\partial_V(A \cap B)| \ge k + 1$. By Part~(1),
+\[
+  |\partial_V(A \cup B)| \;\le\; |\partial_V(A)| + |\partial_V(B)| - |\partial_V(A \cap B)| \;\le\; k + k - (k + 1) = k - 1.
+\]
+Since $G[A]$ and $G[B]$ are connected and $A \cap B \neq \emptyset$, $G[A \cup B]$ is connected and non-empty, so $A \cup B \in \calC_{k-1}(G)$. Consequently $(A \cup B) \cap H_{k-1} \neq \emptyset$, contradicting $A \cap H_{k-1} = B \cap H_{k-1} = \emptyset$.
+
+Thus $\calR_k$ is a pairwise-disjoint subfamily of $\calC_k(G)$, so $|\calR_k| \le \nu_k(G)$. Forming $H_k$ by adding one arbitrary vertex from each $C \in \calR_k$ to $H_{k-1}$ hits every set in $\calM_k(G)$, and hence every set in $\calC_k(G)$ (since every $C \in \calC_k(G)$ contains some inclusion-minimal $C' \in \calM_k(G)$). Therefore $\tau_k(G) \le |H_k| \le \tau_{k-1}(G) + \nu_k(G)$. By induction, $\tau_k(G) \le \sum_{j=0}^k \nu_j(G) \le (k+1)\nu_k(G)$, since $\calC_0(G) \subseteq \dots \subseteq \calC_k(G)$ implies $\nu_0(G) \le \dots \le \nu_k(G)$.
+
+\emph{(3)} Suppose first that $\kappa(G) \ge 2$ and $n \ge 3$. No subset $C$ with $1 \le |C| \le n-2$ can satisfy $|\partial_V(C)| \le 1$, as otherwise $\partial_V(C)$ would be a vertex cut of size at most $1$. Thus $\calM_1(G) = \{V \setminus \{s\} : s \in V\}$. Since $n \ge 3$, any two sets of size $n-1$ intersect, so $\nu_1(G) = 1 = L(G)$. By symmetry, $w_u = \frac{1}{n-1}$ is primal-feasible with value $\frac{n}{n-1}$, and $y_{V\setminus\{s\}} = \frac{1}{n-1}$ is dual-feasible with the same value, proving $\tau_1^*(G) = \frac{n}{n-1}$.
+
+Now suppose $\kappa(G) = 1$. The block-cut tree of $G$ is a tree whose leaves are blocks (maximal 2-connected subgraphs or bridges), and has $L = L(G) \ge 2$ leaf blocks $B_1, \dots, B_L$, each meeting the remainder of $G$ at a unique cut vertex $s_j \in B_j$. The interiors $C_j := B_j \setminus \{s_j\}$ ($j \in [L]$) are non-empty, connected (each $B_j$ is either a bridge or 2-connected), pairwise disjoint, and satisfy $\partial_V(C_j) = \{s_j\}$, so $C_j \in \calC_1(G)$ and $\nu_1(G) \ge L$. Conversely, let $C \in \calC_1(G)$. If $C = V$, then $C_1 \subseteq C$. Otherwise $\partial_V(C) = \{s\}$ for a cut vertex $s$, and $C$ is a union of connected components of $G \setminus \{s\}$. Picking any component $K \subseteq C$ of $G \setminus \{s\}$ and walking away from $s$ in the block-cut tree into the subtree corresponding to $K$ must terminate at a leaf block $B_j$ whose unique cut vertex $s_j$ lies in $K \cup \{s\}$ and separates $C_j$ from $s$ (or $s_j = s$), whence $C_j \subseteq K \subseteq C$. Hence $\calM_1(G) = \{C_1, \dots, C_L\}$ is pairwise disjoint, giving $\nu_1(G) = \tau_1^*(G) = \tau_1(G) = L(G)$.
+\end{proof}
+
+\begin{remark}[Lower Bound on the Fractional Integrality Gap]
+\label{rem:integrality-gap}
+For every odd clique $K_n$ ($n = 2r + 1 \ge 3$) at $k = r$, a subset $C \subseteq V$ belongs to $\calC_r(K_n)$ if and only if $|C| \ge n - r = r + 1 > n/2$. Hence $\nu_r(K_n) = 1$, while by symmetry $\tau_r^*(K_n) = \frac{n}{r+1} = \frac{2n}{n+1} \to 2$. Thus $\sup_{G,k} \tau_k^*(G)/\nu_k(G) \ge 2$.
+\end{remark}
+
+\section{Interactive Pairwise-Channel DP on Arbitrary Graphs}
+\label{sec:pairwise}
+
+\subsection{Transcript Factorization and Sharp Le Cam Divergence}
+
+To prove round-independent lower bounds for arbitrary interactive protocols with public randomness, we establish two general tools.
+
+\begin{lemma}[Graph-Transcript Factorization Lemma]
+\label{lem:factorization}
+Let $\Pi$ be any $r$-round interactive pairwise-channel protocol on $G = (V, E)$ with public randomness $\rho$ and independent vertex randomness $R_1, \dots, R_n$. Let $C_1, \dots, C_m \subseteq V$ be pairwise-disjoint vertex subsets not containing the output vertex $v^*$. For each $j \in [m]$, pick a representative $u_j \in C_j$, and fix all other inputs $x_w$ ($w \notin \{u_1, \dots, u_m\}$). Let $M_{\mathrm{ext}}$ be the transcript of all messages exchanged on edges outside $\bigcup_{j=1}^m E(C_j)$, and let $M_{\partial C_j}$ be the sub-transcript on edges crossing $(C_j, \partial_V(C_j))$. Then:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \emph{(Factorization)} For every realization of $\rho$, there exist non-negative kernels $q_{j,\rho}(\cdot \mid x_{u_j})$ (depending only on $\rho$, $C_j$'s protocol, and $R_{C_j}$) and $\tilde{F}_\rho$ (independent of $x_{u_1}, \dots, x_{u_m}$) such that
+  \[
+    \Pr\big[M_{\mathrm{ext}} = m_{\mathrm{ext}},\ R_{v^*} = r_{v^*} \mid \rho,\, x_{u_1}, \dots, x_{u_m}\big]
+    \;=\; \tilde{F}_\rho(m_{\mathrm{ext}}, r_{v^*}) \prod_{j=1}^{m} q_{j,\rho}\big(m_{\partial C_j} \mid x_{u_j}\big).
+  \]
+  \item \emph{(Boundary Likelihood-Ratio Preservation and Public-Randomness Privacy)} For each $j \in [m]$ and $S_j := \partial_V(C_j)$, for every fixed $x_{-u_j}$, every $\rho$, and every boundary transcript $\mu$ of positive conditional probability,
+  \[
+    \frac{\Pr\big[M_{\partial C_j} = \mu \mid \rho,\, x_{u_j} = a,\, x_{-u_j}\big]}{\Pr\big[M_{\partial C_j} = \mu \mid \rho,\, x_{u_j} = b,\, x_{-u_j}\big]}
+    \;=\; \frac{q_{j,\rho}(\mu \mid a)}{q_{j,\rho}(\mu \mid b)}.
+  \]
+  Moreover, if $|S_j| \le k$ and $\Pi$ is $(k, \eps, \delta)$-pairwise-DP, then the joint laws $P_{j,a} := \calL(\rho, M_{\partial C_j} \mid x_{u_j} = a, x_{-u_j})$ and $P_{j,b} := \calL(\rho, M_{\partial C_j} \mid x_{u_j} = b, x_{-u_j})$ are $(\eps, \delta)$-indistinguishable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1)} Condition on a realization of $\rho$, and view each $C_j$ as a single super-party holding private random tape $R_{C_j} := (R_w)_{w \in C_j}$ and private input $x_{u_j}$ (all other inputs in $C_j$ being fixed). Because $C_1, \dots, C_m$ and the singletons $\{w\}$ ($w \in V \setminus \bigcup_{j=1}^m C_j$) partition $V$, the random variables $R_{C_1}, \dots, R_{C_m}$ and $\{R_w : w \notin \bigcup_{j=1}^m C_j\}$ are mutually independent given $\rho$. For any candidate external transcript $m_{\mathrm{ext}}$ and output tape $r_{v^*}$, the event $\{M_{\mathrm{ext}} = m_{\mathrm{ext}}, R_{v^*} = r_{v^*}\}$ holds if and only if:
+\begin{itemize}[leftmargin=*]
+  \item for each $j \in [m]$, the deterministic execution of the nodes in $C_j$ on $(\rho, x_{u_j}, R_{C_j})$ receiving the incoming messages specified by $m_{\partial C_j}$ produces the outgoing messages specified by $m_{\partial C_j}$ in every round $t \in [r]$ (an event depending solely on $(\rho, x_{u_j}, R_{C_j})$, whose conditional probability we denote $q_{j,\rho}(m_{\partial C_j} \mid x_{u_j})$); and
+  \item for each $w \notin \bigcup_{j=1}^m C_j$, the execution of $w$ on $(\rho, x_w, R_w)$ is consistent with its incident messages in $m_{\mathrm{ext}}$ (and $R_{v^*} = r_{v^*}$), an event independent of $(x_{u_1}, \dots, x_{u_m})$.
+\end{itemize}
+Mutual independence of the random tapes across the partition yields the exact product factorization.
+
+\emph{(2)} Summing Part~(1) over all $(m_{\mathrm{ext}}, r_{v^*})$ whose projection onto the edges crossing $(C_j, S_j)$ equals $\mu$ pulls $q_{j,\rho}(\mu \mid x_{u_j})$ outside the sum:
+\[
+  \Pr\big[M_{\partial C_j} = \mu \mid \rho,\, x_{u_j},\, x_{-u_j}\big] = q_{j,\rho}(\mu \mid x_{u_j}) \cdot \tilde{G}_{j,\rho}(\mu, x_{-u_j}),
+\]
+where $\tilde{G}_{j,\rho}(\mu, x_{-u_j})$ does not depend on $x_{u_j}$. Taking the ratio for $x_{u_j} = a$ and $x_{u_j} = b$ cancels $\tilde{G}_{j,\rho}$ identically. Finally, every edge between $C_j$ and $V \setminus C_j$ has an endpoint in $S_j = \partial_V(C_j)$, so $(\rho, M_{\partial C_j})$ is a deterministic function of $\View(S_j)$. When $|S_j| \le k$, post-processing of $(k, \eps, \delta)$-pairwise-DP implies that $P_{j,a}$ and $P_{j,b}$ are $(\eps, \delta)$-indistinguishable. (This generalizes the single-vertex neighborhood separation of Beimel, Nissim, and Omri~\cite[Lemma~5.1]{BeimelNO08} to arbitrary $k$-isolable components $C_j$.)
+\end{proof}
+
+\begin{lemma}[Sharp Le Cam Divergence Bound for $(\eps, \delta)$-DP]
+\label{lem:lecam}
+For any two $(\eps, \delta)$-indistinguishable probability distributions $P_1, P_0$ ($\eps \ge 0$, $\delta \in [0, 1]$), letting $t := \tanh(\eps/2) = \frac{e^\eps - 1}{e^\eps + 1}$,
+\[
+  \LC(P_1, P_0) \;\le\; t^2 + (1 - t^2)\delta.
+\]
+Equality is attained for every $(\eps, \delta)$ by the mechanism that reveals the bit with probability $\delta$ and otherwise applies $\eps$-DP binary randomized response.
+\end{lemma}
+
+\begin{proof}
+Partition the support into $A_0 := \{y : e^{-\eps} P_0(y) \le P_1(y) \le e^\eps P_0(y)\}$, $A_+ := \{y : P_1(y) > e^\eps P_0(y)\}$, and $A_- := \{y : P_0(y) > e^\eps P_1(y)\}$ (treating $P_1(y) > 0 = P_0(y)$ as belonging to $A_+$, and symmetrically for $A_-$).
+\begin{itemize}[leftmargin=*]
+  \item On $A_0$, $\left|\frac{P_1(y) - P_0(y)}{P_1(y) + P_0(y)}\right| \le \frac{e^\eps - 1}{e^\eps + 1} = t$, so
+  \[
+    \frac{1}{2}\frac{(P_1(y) - P_0(y))^2}{P_1(y) + P_0(y)} \;\le\; \frac{1}{2} t^2 \big(P_1(y) + P_0(y)\big).
+  \]
+  \item On $A_+$, write $P_1(y) = e^\eps P_0(y) + \Delta_+(y)$ with $\Delta_+(y) > 0$. By $(\eps, \delta)$-indistinguishability, we have $\sum_{y \in A_+} \Delta_+(y) = P_1(A_+) - e^\eps P_0(A_+) \le \delta$. Set $c := (e^\eps + 1)P_0(y) \ge 0$ and $b := \Delta_+(y) > 0$, so that $P_1(y) - P_0(y) = tc + b$ and $P_1(y) + P_0(y) = c + b$. Using the algebraic identity
+  \[
+    t^2(c + b) + (1 - t^2)b - \frac{(tc + b)^2}{c + b}
+    \;=\; \frac{b c (1 - t)^2}{c + b} \;\ge\; 0,
+  \]
+  we obtain
+  \[
+    \frac{1}{2}\frac{(P_1(y) - P_0(y))^2}{P_1(y) + P_0(y)} \;\le\; \frac{1}{2} t^2 \big(P_1(y) + P_0(y)\big) + \frac{1}{2}(1 - t^2)\Delta_+(y).
+  \]
+  \item Symmetrically on $A_-$, writing $\Delta_-(y) := P_0(y) - e^\eps P_1(y) > 0$ with $\sum_{y \in A_-} \Delta_-(y) \le \delta$,
+  \[
+    \frac{1}{2}\frac{(P_1(y) - P_0(y))^2}{P_1(y) + P_0(y)} \;\le\; \frac{1}{2} t^2 \big(P_1(y) + P_0(y)\big) + \frac{1}{2}(1 - t^2)\Delta_-(y).
+  \]
+\end{itemize}
+Summing over $A_0 \cup A_+ \cup A_-$ gives
+\[
+  \LC(P_1, P_0) \;\le\; t^2 \cdot \frac{1}{2}\sum_y \big(P_1(y) + P_0(y)\big) + \frac{1}{2}(1 - t^2)(\delta + \delta) \;=\; t^2 + (1 - t^2)\delta.
+\]
+For tightness, the four-point distributions $P_1 = \big(\delta,\, 0,\, (1-\delta)\frac{e^\eps}{e^\eps+1},\, (1-\delta)\frac{1}{e^\eps+1}\big)$ and $P_0 = \big(0,\, \delta,\, (1-\delta)\frac{1}{e^\eps+1},\, (1-\delta)\frac{e^\eps}{e^\eps+1}\big)$ are $(\eps,\delta)$-indistinguishable and achieve $\LC(P_1, P_0) = \delta + (1-\delta)t^2 = t^2 + (1-t^2)\delta$.
+\end{proof}
+
+\subsection{Protocol and Minimax Theorem}
+
+Before stating \cref{thm:pairwise-minimax}, we present the pure $(\eps,0)$-DP modular-masking protocol adapted from Ghazi et al.~\cite{GhaziKMW25} to the $k$-isolable cut family $\calC_k(G)$.
+
+\begin{protocolbox}{Fractional-LP Symmetric Negative-Binomial Modular Masking}{prot:negbin}
+\textbf{Inputs:} Connected graph $G = ([n], E)$, root $v^* \in V$, corruption budget $k \ge 1$, privacy parameter $\eps \in (0, 1]$, wrap-around tolerance $\beta \in (0, 1)$, private bits $x_u \in \{0,1\}$.
+\begin{enumerate}[label=\textbf{Step \arabic*.}, leftmargin=*, itemsep=2pt]
+  \item \textbf{LP Weights and Modulus:} Let $\{w_u \ge 0\}_{u \in V}$ be an optimal solution to the fractional $k$-cut hitting LP with $\sum_{u \in V} w_u = \tau_k^*(G)$ and $\sum_{u \in C} w_u \ge 1$ for all $C \in \calC_k(G)$. If $(1+\beta)\frac{\sqrt{2\tau_k^*(G)}}{\eps} \ge \frac{n}{2}$, output the constant $n/2$ and terminate. Otherwise set $q := e^{-\eps}$, $A := 2n + \frac{4\tau_k^*(G)}{\eps} + 10$, and
+  \[
+    M := 2n + \left\lceil \frac{8}{\eps}\Big(\tau_k^*(G)\ln 4 + 4\ln A + \ln(1/\beta)\Big)\right\rceil.
+  \]
+  \item \textbf{Round 1 (Pairwise Edge-Mask Exchange):} Along each edge $e = (u, v) \in E$ ($u < v$), $u$ and $v$ independently sample $z_{u \to v}, z_{v \to u} \sim \Unif(\Z_M)$, exchange them over $(u,v)$, and compute the shared mask $z_e := z_{u \to v} + z_{v \to u} \pmod M$.
+  \item \textbf{Local Noise and Masking:} Each node $u \in V$ independently draws $Y_u^+, Y_u^- \sim \NegBin(w_u, 1-q)$ (zero if $w_u = 0$), sets $\eta_u := Y_u^+ - Y_u^-$, and computes
+  \[
+    y_u := x_u + \eta_u + \sum_{v \in N_G(u)} \sgn(v - u)\, z_{(u,v)} \pmod M.
+  \]
+  \item \textbf{Rounds $2, \dots, \diam(G)+1$ (Spanning-Tree Aggregation):} Nodes aggregate $\sum_{u \in V} y_u \pmod M$ bottom-up along a BFS spanning tree rooted at $v^*$. Vertex $v^*$ unwraps the resulting sum to the unique representative $\hat{s} \in [-M/2, M/2)$ and outputs $\hat{s}$.
+\end{enumerate}
+\end{protocolbox}
+
+\begin{theorem}[Minimax Bounds for Interactive Pairwise-Channel DP on Arbitrary Graphs]
+\label{thm:pairwise-minimax}
+Let $G = ([n], E)$ be any connected graph ($n \ge 2$), $k \in \{1, \dots, n-1\}$, $\eps \in (0, 1]$, and $\delta \ge 0$.
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{Binary Summation} ($x \in \{0,1\}^n$, estimate $S(x) = \sum_{u=1}^n x_u$):
+  \begin{itemize}[leftmargin=*]
+    \item \emph{Lower Bound (any round count $r \ge 1$):} For any $(k, \eps, \delta)$-pairwise-DP protocol with $\delta \le \min(\frac{1}{4}, \frac{\eps}{4})$ (in particular whenever $\delta \le c_0 \eps^2$),
+    \[
+      \inf_{\Pi} \sup_{x \in \{0,1\}^n} \E\big|\hat{s} - S(x)\big| \;=\; \Omega\!\left(\min\!\left(\nu_k(G),\; \frac{\sqrt{\nu_k(G)}}{\eps + \sqrt{\delta}}\right)\right).
+    \]
+    When $\nu_k(G) \ge 257$, this lower bound holds for all $\delta \in [0, 1/4]$ without requiring $\delta \le \eps/4$.
+    \item \emph{Upper Bound (pure $(\eps,0)$-DP in $r = \diam(G)+1$ rounds):} For every $\beta \in (0,1)$, \cref{prot:negbin} is $(k,\eps,0)$-pairwise-DP with $O\!\big(\log\frac{n + \tau_k^*(G)/\eps}{\beta}\big)$-bit edge messages and satisfies
+    \[
+      \sqrt{\E\big[(\hat{s} - S(x))^2\big]}
+      \;\le\; \min\!\left(\frac{n}{2},\; (1 + \beta)\frac{\sqrt{2\,\tau_k^*(G)}}{\eps}\right)
+      \;\le\; \min\!\left(\frac{n}{2},\; (1 + \beta)\frac{\sqrt{2(k+1)\,\nu_k(G)}}{\eps}\right).
+    \]
+    \item \emph{Tightness Regime:} For $k = O(1)$ (with exact LP equality $\tau_1^*(G) = \nu_1(G)$ when $k=1$ and $\kappa(G)=1$, and $\tau_1^*(G) = \frac{n}{n-1}\nu_1(G)$ when $\kappa(G) \ge 2$), $\delta \le c_0 \eps^2$, and $\eps \ge c/\sqrt{\nu_k(G)}$, upper and lower bounds match up to constant factors: $\Theta(\sqrt{\nu_k(G)}/\eps)$ (and up to $O(\sqrt{k+1})$ for general $k$).
+  \end{itemize}
+  \item \textbf{Mean Estimation} ($x \in [0,1]^n$, estimate $\bar{x} = \frac{1}{n}\sum_{u=1}^n x_u$): Under the same $\delta$ condition,
+  \[
+    \Omega\!\left(\frac{1}{n}\min\!\left(\nu_k(G),\; \frac{\sqrt{\nu_k(G)}}{\eps + \sqrt{\delta}}\right)\right)
+    \;\le\; \Err_{\mathrm{mean}}(G; k, \eps, \delta)
+    \;\le\; O\!\left(\min\!\left(\frac{1}{2},\; \frac{\sqrt{\tau_k^*(G)}}{\eps n}\right)\right),
+  \]
+  achieved with pure $(\eps,0)$-DP in $\diam(G)+1$ rounds via fixed-point scaling, matching up to $O(\sqrt{k+1})$ when $\eps \ge c/\sqrt{\nu_k(G)}$ and $\delta \le c_0\eps^2$.
+  \item \textbf{Heavy Hitters} ($x \in [D]^n$, $D \ge 16$, estimate frequency vector $f \in \Z_{\ge 0}^D$ in $\ell_\infty$):
+  \begin{itemize}[leftmargin=*]
+    \item \emph{Lower Bound (any $r \ge 1$):} Whenever $\nu_k(G) \ge C_0 \ln D$ (for a universal constant $C_0$) and $\delta \le \frac{\eps\sqrt{\ln D}}{2\sqrt{\nu_k(G)}(1 + \ln D)}$,
+    \[
+      \inf_{\Pi} \sup_{x \in [D]^n} \E\big\|\hat{f} - f\big\|_\infty \;=\; \Omega\!\left(\min\!\left(\nu_k(G),\; \frac{\sqrt{\nu_k(G)\log D}}{\eps}\right)\right).
+    \]
+    (For $\nu_k(G) < C_0 \ln D$, central-DP packing on $S = \{v^*\}$ gives $\Omega\!\big(\min(n, \frac{\min(\log D, \log(1/\delta))}{\eps})\big)$, matching whenever $\delta \le D^{-c}$.)
+    \item \emph{Upper Bound (pure $(\eps,0)$-DP in $r = \diam(G)+1$ rounds):}
+    \[
+      \E\big\|\hat{f} - f\big\|_\infty \;=\; O\!\left(\min\!\left(n,\; \frac{\sqrt{\tau_k^*(G)\log D} + \log D}{\eps}\right)\right).
+    \]
+    \item \emph{Tightness Regime:} Upper and lower bounds match up to $O(\sqrt{k+1})$ whenever $\nu_k(G) \ge C\frac{\log D}{\eps^2}$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We establish the lower bounds for summation/mean and heavy hitters, followed by the upper bounds.
+
+\paragraph{Lower Bound (Summation and Mean).}
+Set $t := \tanh(\eps/2)$ and $\theta := t^2 + (1 - t^2)\delta$. For $\eps \in (0, 1]$ and $\delta \in [0, 1/4]$, $t \le \tanh(1/2) < 0.4622$, so $\theta < 0.2136 + 0.7864 \cdot 0.25 < 0.411 < 1/2$, and $\theta = \Theta(\eps^2 + \delta)$. Let $m' := \nu_k(G) - 1$. We analyze three exhaustive cases.
+
+\smallskip\noindent\emph{Case 1: $m' < 256$ (i.e., $\nu_k(G) \le 256$).}
+Since $k \ge 1$, the singleton coalition $S = \{v^*\}$ satisfies $|S| = 1 \le k$, so the final estimate $\hat{s}$ (a function of $\View(v^*)$) is centrally $(\eps, \delta)$-DP with respect to every coordinate $u \in V \setminus \{v^*\}$. Set $g := \min\big(n - 1,\, \lfloor \frac{1}{4\eps} \rfloor\big)$ when $\eps \le 1/4$, and $g := 1$ when $\eps \in (1/4, 1]$. Comparing $x = \zero^n$ with $x'$ having $g$ ones on vertices in $V \setminus \{v^*\}$, group privacy over $g$ coordinates yields
+\[
+  \TV\big(\hat{s}(x), \hat{s}(x')\big) \;\le\; (e^{g\eps} - 1) + g e^{g\eps}\delta.
+\]
+When $\eps \le 1/4$ and $\delta \le \eps/4$, we have $g\eps \le 1/4$ and $g e^{g\eps}\delta \le \frac{e^{1/4}}{16} < 0.09$, so $\TV(\hat{s}(x), \hat{s}(x')) < e^{1/4} - 1 + 0.09 < 0.38$, forcing worst-case error at least $\frac{1}{2}(1 - 0.38)\frac{g}{2} = \Omega(\min(n - 1, 1/\eps))$. When $\eps \in (1/4, 1]$ and $\delta \le 1/4$, $g = 1$ gives $\TV(\hat{s}(x), \hat{s}(x')) \le 1 - \frac{1-\delta}{e^\eps + 1} \le 1 - \frac{3/4}{e+1} < 0.80$, forcing worst-case error $\Omega(1) = \Omega(\min(n - 1, 1/\eps))$. Because $\nu_k(G) \le \min(256, n)$ and $n - 1 \ge \nu_k(G)/2$, we have $\min\big(\nu_k(G), \frac{\sqrt{\nu_k(G)}}{\eps + \sqrt{\delta}}\big) \le 256\min(n-1, 1/\eps)$, completing Case~1.
+
+\smallskip\noindent\emph{Case 2: $m' \ge 256$ and $\theta \le 1/256$.}
+Choose $\nu_k(G)$ pairwise-disjoint sets in $\calC_k(G)$ and discard the at most one set containing $v^*$, leaving pairwise-disjoint sets $C_1, \dots, C_{m'} \in \calC_k(G)$ disjoint from $\{v^*\}$. Pick representatives $u_j \in C_j$, set $U := \{u_1, \dots, u_{m'}\}$, and fix $x_w = 0$ for all $w \notin U$. Define two product priors over $x_U \in \{0,1\}^{m'}$:
+\[
+  H_0:\; x_{u_j} \stackrel{\text{i.i.d.}}{\sim} \Bern(\tfrac{1}{2}),
+  \qquad
+  H_1:\; x_{u_j} \stackrel{\text{i.i.d.}}{\sim} \Bern(\tfrac{1}{2} + \gamma),
+  \qquad
+  \gamma := \min\!\left(\frac{1}{4},\; \frac{1}{4\sqrt{m'\theta}}\right).
+\]
+Let $V_{\mathrm{ext}} := (\rho, M_{\mathrm{ext}}, R_{v^*})$. Conditioned on $\rho$, \cref{lem:factorization}(1) gives the exact likelihood ratio
+\[
+  \frac{P_{H_1|\rho}(m_{\mathrm{ext}}, r_{v^*})}{P_{H_0|\rho}(m_{\mathrm{ext}}, r_{v^*})}
+  \;=\; \prod_{j=1}^{m'} \Big(1 + 2\gamma\,\Delta_{j,\rho}(m_{\partial C_j})\Big),
+  \qquad
+  \Delta_{j,\rho}(\mu) := \frac{q_{j,\rho}(\mu \mid 1) - q_{j,\rho}(\mu \mid 0)}{q_{j,\rho}(\mu \mid 1) + q_{j,\rho}(\mu \mid 0)} \in [-1, 1].
+\]
+Since $2\gamma \Delta_{j,\rho} \ge -1/2 > -1$, the inequality $\ln(1 + z) \le z$ yields
+\[
+  \KL(P_{H_1} \| P_{H_0})
+  \;=\; \E_{\rho}\big[\KL(P_{H_1|\rho} \| P_{H_0|\rho})\big]
+  \;\le\; 2\gamma \sum_{j=1}^{m'} \E_{H_1}\!\left[\Delta_{j,\rho}(M_{\partial C_j})\right].
+\]
+For each $j \in [m']$, condition on $x_{-u_j} \sim H_1$ and $\rho$, and write $\tilde{P}_{j,b|\rho}(\mu) := \Pr[M_{\partial C_j} = \mu \mid \rho, x_{u_j} = b, x_{-u_j}]$. By \cref{lem:factorization}(2), $\Delta_{j,\rho}(\mu) = \frac{\tilde{P}_{j,1|\rho}(\mu) - \tilde{P}_{j,0|\rho}(\mu)}{\tilde{P}_{j,1|\rho}(\mu) + \tilde{P}_{j,0|\rho}(\mu)}$. Averaging over $x_{u_j} \sim \Bern(\frac{1}{2} + \gamma)$ gives
+\begin{align*}
+  \E_{x_{u_j}}\!\left[\Delta_{j,\rho}(M_{\partial C_j}) \mid \rho, x_{-u_j}\right]
+  &= \frac{1}{2}\sum_\mu \big(\tilde{P}_{j,1|\rho}(\mu) - \tilde{P}_{j,0|\rho}(\mu)\big)
+     + \gamma \sum_\mu \frac{(\tilde{P}_{j,1|\rho}(\mu) - \tilde{P}_{j,0|\rho}(\mu))^2}{\tilde{P}_{j,1|\rho}(\mu) + \tilde{P}_{j,0|\rho}(\mu)} \\
+  &= 2\gamma\,\LC\big(\tilde{P}_{j,1|\rho},\, \tilde{P}_{j,0|\rho}\big).
+\end{align*}
+Since $\rho$ is independent of $x$, averaging over $\rho$ satisfies the exact identity $\E_\rho[\LC(\tilde{P}_{j,1|\rho}, \tilde{P}_{j,0|\rho})] = \LC(P_{j,1}, P_{j,0})$, where $P_{j,b} = \calL(\rho, M_{\partial C_j} \mid x_{u_j} = b, x_{-u_j})$. By \cref{lem:factorization}(2) and \cref{lem:lecam}, $\LC(P_{j,1}, P_{j,0}) \le \theta$. Summing over $j \in [m']$ and applying Pinsker's inequality gives
+\[
+  \KL(P_{H_1} \| P_{H_0}) \;\le\; 4\gamma^2 m' \theta \;\le\; \frac{1}{4},
+  \qquad
+  \TV(P_{H_1}, P_{H_0}) \;\le\; \sqrt{\frac{\KL(P_{H_1}\|P_{H_0})}{2}} \;\le\; \sqrt{\frac{1}{8}} \;<\; 0.354.
+\]
+Meanwhile, because $m' \ge 256$ and $\theta \le 1/256$, we have $\gamma m' \ge 4\sqrt{m'}$ in both branches of $\gamma$. Set $T := \frac{m'}{2} + \frac{1}{2}\gamma m'$, $E_0 := \{S(x) \le \frac{m'}{2} + \frac{1}{4}\gamma m'\}$, and $E_1 := \{S(x) \ge \frac{m'}{2} + \frac{3}{4}\gamma m'\}$. Since $\Var_{H_b}(S(x)) \le m'/4$ and $\frac{1}{4}\gamma m' \ge \sqrt{m'}$, Cantelli's one-sided inequality gives $\Pr_{H_0}[E_0^c] \le \frac{m'/4}{m'/4 + m'} = \frac{1}{5}$ and $\Pr_{H_1}[E_1^c] \le \frac{1}{5}$. Letting $B := \{\hat{s}(V_{\mathrm{ext}}) > T\}$,
+\begin{align*}
+  \frac{1}{2}\Pr_{H_0}\!\left[|\hat{s} - S(x)| \ge \tfrac{1}{4}\gamma m'\right]
+  + \frac{1}{2}\Pr_{H_1}\!\left[|\hat{s} - S(x)| \ge \tfrac{1}{4}\gamma m'\right]
+  &\ge \frac{1}{2}\Big(\Pr_{H_0}[B \cap E_0] + \Pr_{H_1}[B^c \cap E_1]\Big) \\
+  &\ge \frac{1}{2}\Big(1 - \big(\Pr_{H_1}[B] - \Pr_{H_0}[B]\big) - \frac{2}{5}\Big) \\
+  &\ge \frac{3/5 - 0.354}{2} \;>\; 0.123.
+\end{align*}
+Hence $\sup_{x \in \{0,1\}^n} \E|\hat{s} - S(x)| > 0.03\,\gamma m' = \Omega\!\big(\min(\nu_k(G), \frac{\sqrt{\nu_k(G)}}{\eps + \sqrt{\delta}})\big)$.
+
+\smallskip\noindent\emph{Case 3: $m' \ge 256$ and $\theta > 1/256$ (covering all $\eps \in (2\artanh(1/16), 1] \supset [0.13, 1]$ and all $\delta \in (1/256, 1/4]$).}
+Under the uniform prior $H_0$ ($x_{u_j} \stackrel{\text{i.i.d.}}{\sim} \Bern(1/2)$), \cref{lem:factorization}(1) implies that $x_{u_1}, \dots, x_{u_{m'}}$ are conditionally independent given $V_{\mathrm{ext}} = (\rho, M_{\mathrm{ext}}, R_{v^*})$, with posterior mean $p_j(V_{\mathrm{ext}}) = \frac{1 + \Delta_{j,\rho}(M_{\partial C_j})}{2}$ and conditional variance $p_j(V_{\mathrm{ext}})(1 - p_j(V_{\mathrm{ext}})) = \frac{1}{4}(1 - \Delta_{j,\rho}(M_{\partial C_j})^2)$. Under $H_0$, averaging over $x_{u_j} \sim \Bern(1/2)$ and $\rho$ yields
+\[
+  \E_{H_0}\!\left[\Delta_{j,\rho}(M_{\partial C_j})^2\right]
+  \;=\; \E_{x_{-u_j}}\!\left[\E_{\rho}\big[\LC(\tilde{P}_{j,1|\rho}, \tilde{P}_{j,0|\rho})\big]\right]
+  \;=\; \E_{x_{-u_j}}\!\left[\LC(P_{j,1}, P_{j,0})\right]
+  \;\le\; \theta.
+\]
+Thus the posterior variance $\sigma^2(V_{\mathrm{ext}}) := \Var(S(x) \mid V_{\mathrm{ext}}) = \sum_{j=1}^{m'} p_j(V_{\mathrm{ext}})(1 - p_j(V_{\mathrm{ext}}))$ satisfies $\E[\sigma^2(V_{\mathrm{ext}})] \ge \frac{1-\theta}{4} m'$. To pass to $\ell_1$ error, draw an independent copy $S' = \sum_{j=1}^{m'} x'_{u_j}$ from the posterior $\calL(x_U \mid V_{\mathrm{ext}})$ and set $W := S(x) - S' = \sum_{j=1}^{m'} D_j$, where $D_j := x_{u_j} - x'_{u_j} \in \{-1, 0, 1\}$ are conditionally independent given $V_{\mathrm{ext}}$, symmetric, and satisfy $\E[D_j^4 \mid V_{\mathrm{ext}}] = \E[D_j^2 \mid V_{\mathrm{ext}}] = 2 p_j(V_{\mathrm{ext}})(1 - p_j(V_{\mathrm{ext}}))$. Let $v_0 := \E[W^2 \mid V_{\mathrm{ext}}] = 2\sigma^2(V_{\mathrm{ext}}) \le m'/2$. Then
+\[
+  \E[W^4 \mid V_{\mathrm{ext}}]
+  \;=\; \sum_{j=1}^{m'} \E[D_j^4 \mid V_{\mathrm{ext}}] + 6\sum_{i < j} \E[D_i^2 \mid V_{\mathrm{ext}}]\,\E[D_j^2 \mid V_{\mathrm{ext}}]
+  \;\le\; v_0 + 3 v_0^2.
+\]
+By H\"older's inequality, $\E[W^2 \mid V_{\mathrm{ext}}] \le (\E[|W| \mid V_{\mathrm{ext}}])^{2/3}(\E[W^4 \mid V_{\mathrm{ext}}])^{1/3}$, whence
+\[
+  \E[|W| \mid V_{\mathrm{ext}}]
+  \;\ge\; \frac{v_0^{3/2}}{\sqrt{v_0 + 3v_0^2}}
+  \;=\; \frac{v_0}{\sqrt{1 + 3v_0}}
+  \;\ge\; \frac{2\sigma^2(V_{\mathrm{ext}})}{\sqrt{1 + \frac{3}{2}m'}}
+  \;\ge\; \frac{2\sigma^2(V_{\mathrm{ext}})}{\sqrt{\frac{5}{2}m'}}.
+\]
+By the triangle inequality, $2\E[|\hat{s}(V_{\mathrm{ext}}) - S(x)| \mid V_{\mathrm{ext}}] \ge \E[|W| \mid V_{\mathrm{ext}}]$. Taking expectations over $V_{\mathrm{ext}}$ yields
+\[
+  \sup_{x \in \{0,1\}^n} \E|\hat{s} - S(x)|
+  \;\ge\; \frac{\E[\sigma^2(V_{\mathrm{ext}})]}{\sqrt{\frac{5}{2}m'}}
+  \;\ge\; \frac{1 - \theta}{2\sqrt{10}}\sqrt{m'}
+  \;=\; \Omega(\sqrt{\nu_k(G)})
+  \;=\; \Omega\!\left(\min\!\left(\nu_k(G),\, \frac{\sqrt{\nu_k(G)}}{\eps + \sqrt{\delta}}\right)\right),
+\]
+since $\theta \in (1/256, 1/2)$ implies $\eps + \sqrt{\delta} = \Theta(1)$. Dividing by $n$ yields the mean-estimation lower bound.
+
+\paragraph{Lower Bound (Heavy Hitters).}
+If $D < 2^{16}$, then $\log D = O(1)$ and reducing binary summation on $\{0,1\}^n$ to symbols $\{1, 2\} \subseteq [D]$ yields $\Omega\big(\min(\nu_k(G), \frac{\sqrt{\nu_k(G)\log D}}{\eps})\big)$. Assume now that $D \ge 2^{16}$ and $m' = \nu_k(G) - 1 \ge C_0 \ln(8 D')$ where $D' := D - 1$ and $C_0 := 2^{18}$. Fix all $x_w$ ($w \notin U$) to the legal symbol $1 \in [D]$, and set $\calA := \{2, \dots, D\}$ ($|\calA| = D'$). Define hypotheses over $x_U \in \calA^{m'}$: under $H_0$, $x_{u_j} \stackrel{\text{i.i.d.}}{\sim} \Unif(\calA)$; under $H_a$ ($a \in \calA$), $x_{u_j} \stackrel{\text{i.i.d.}}{\sim} (1 - \gamma)\Unif(\calA) + \gamma \delta_a$, where
+\[
+  \gamma := \min\!\left(\frac{1}{2},\; \frac{\sqrt{\ln D'}}{8\sqrt{m'}(e^\eps - 1)}\right).
+\]
+Notice that frequencies $f_b$ for $b \in \calA$ depend solely on $x_U$. Writing $\bar{P}_{j|\rho} := \frac{1}{D'}\sum_{b \in \calA} \tilde{P}_{j,b|\rho}$ and $r_{j,\rho}(\mu) := \frac{\tilde{P}_{j,a|\rho}(\mu)}{\bar{P}_{j|\rho}(\mu)} \in [0, D']$, \cref{lem:factorization}(1)--(2) and $\E_{\bar{P}_{j|\rho}}[r_{j,\rho} - 1] = 0$ give
+\[
+  \KL(P_{H_a} \| P_{H_0})
+  \;=\; \sum_{j=1}^{m'} \E_{x_{-u_j} \sim H_a}\!\left[\E_{\rho,\, \mu \sim \bar{P}_{j|\rho}}\big[g(r_{j,\rho}(\mu))\big]\right],
+\]
+where $g(r) := \big(1 + \gamma(r - 1)\big)\ln\!\big(1 + \gamma(r - 1)\big) - \gamma(r - 1)$.
+Observe that $g$ is convex on $[0, \infty)$ with $g(1) = 0$ and $g'(r) = \gamma \ln(1 + \gamma(r-1))$. Moreover, for all $z \ge -1/2$, $h(z) := z^2 - (1+z)\ln(1+z) + z$ satisfies $h(0) = h'(0) = 0$ and $h''(z) = 2 - \frac{1}{1+z} \ge 0$, so $(1+z)\ln(1+z) - z \le z^2$. Hence for all $\gamma \in (0, 1/2]$ and $r \in [0, D']$:
+\begin{itemize}[leftmargin=*]
+  \item On $r \in [e^{-\eps}, e^\eps]$: $g(r) \le \gamma^2(r - 1)^2 \le \gamma^2(e^\eps - 1)^2$.
+  \item On $r \in [0, e^{-\eps})$: writing $1 - r = (1 - e^{-\eps}) + e^{-\eps}(1 - e^\eps r) \le (e^\eps - 1) + (1 - e^\eps r)$ and noting $0 \le 1 - e^\eps r \le 1$, we have $g(r) \le \gamma^2(1 - r)^2 \le 2\gamma^2(e^\eps - 1)^2 + 2\gamma^2(1 - e^\eps r)_+$.
+  \item On $r \in (e^\eps, D']$: by convexity of $g$, $g(r) \le g(e^\eps) + g'(r)(r - e^\eps) \le \gamma^2(e^\eps - 1)^2 + \gamma\ln(1 + \gamma D')(r - e^\eps)_+$.
+\end{itemize}
+By convexity of the hockey-stick divergence on the joint distribution $(\rho, M_{\partial C_j})$ (\cref{lem:factorization}(2)), $\E_{\rho, \bar{P}_{j|\rho}}[(r_{j,\rho} - e^\eps)_+] = D_{e^\eps}(P_{j,a} \| \bar{P}_j) \le \delta$ and $\E_{\rho, \bar{P}_{j|\rho}}[(1 - e^\eps r_{j,\rho})_+] = D_{e^\eps}(\bar{P}_j \| P_{j,a}) \le \delta$. Therefore, for $\delta \le \frac{\eps\sqrt{\ln D}}{2\sqrt{\nu_k(G)}(1 + \ln D)}$ (noting $2\gamma \le 1$, $\ln(1+\gamma D') \le \ln D$, and $e^\eps - 1 \ge \eps$),
+\[
+  \KL(P_{H_a} \| P_{H_0})
+  \;\le\; m'\Big(2\gamma^2(e^\eps - 1)^2 + \big(2\gamma^2 + \gamma\ln(1 + \gamma D')\big)\delta\Big)
+  \;\le\; \frac{1}{32}\ln D' + \frac{1}{8}\ln D' \;<\; \frac{1}{4}\ln D'.
+\]
+For Fano decoding, under $H_a$, $f_a \sim \Bin(m', \gamma + \frac{1-\gamma}{D'})$ has mean $\mu_a = m'(\gamma + \frac{1-\gamma}{D'})$, while each $f_b$ ($b \in \calA \setminus \{a\}$) has $f_b \sim \Bin(m', \frac{1-\gamma}{D'})$ with mean $\mu_b = \frac{m'(1-\gamma)}{D'}$. Because $m' \ge 2^{18}\ln(8D')$, $D' \ge 2^{16}-1$, and $e^\eps - 1 \le 2$, our choice of $\gamma$ ensures both $\gamma m' \ge 20\ln(8D')$ and $\gamma^2 m' D' \ge 64\ln(8D')$. By Bernstein's inequality,
+\begin{align*}
+  \Pr_{H_a}\!\left[f_b - \mu_b \ge \tfrac{1}{4}\gamma m'\right] &\le \exp\!\left(-\frac{(\gamma m'/4)^2}{2(\frac{m'}{D'} + \frac{\gamma m'}{12})}\right) \le \frac{1}{8D'} \qquad (\forall b \in \calA \setminus \{a\}), \\
+  \Pr_{H_a}\!\left[\mu_a - f_a \ge \tfrac{1}{4}\gamma m'\right] &\le \exp\!\left(-\frac{(\gamma m'/4)^2}{2(m'\gamma + \frac{m'}{D'} + \frac{\gamma m'}{12})}\right) \le \frac{1}{8}.
+\end{align*}
+By a union bound, with probability at least $3/4$, $f_a - \max_{b \in \calA \setminus \{a\}} f_b \ge (\mu_a - \mu_b) - \frac{1}{2}\gamma m' = \frac{1}{2}\gamma m'$. If an estimator achieved $\sup_x \E\|\hat{f} - f\|_\infty \le \frac{1}{16}\gamma m'$, Markov's inequality would yield $\|\hat{f} - f\|_\infty < \frac{1}{4}\gamma m'$ with probability at least $3/4$, so $\hat{A} := \arg\max_{b \in \calA} \hat{f}_b$ would recover uniform $A \in \calA$ with probability at least $1/2$. By Fano's inequality, this forces $\frac{1}{D'}\sum_{a \in \calA} \KL(P_{H_a} \| P_{H_0}) \ge \frac{1}{2}\ln(D'-1) - \ln 2 \ge \frac{1}{4}\ln D'$, a contradiction. Thus $\sup_x \E\|\hat{f} - f\|_\infty > \frac{1}{16}\gamma m' = \Omega\big(\min(\nu_k(G), \frac{\sqrt{\nu_k(G)\ln D}}{\eps})\big)$.
+
+\paragraph{Upper Bound (Privacy and Utility of \cref{prot:negbin}).}
+For privacy, let $S \subseteq V$ be any coalition with $|S| \le k$, and let $C_1, \dots, C_q$ be the connected components of $G \setminus S$. Each component $C_j$ satisfies $|\partial_V(C_j)| \le |S| \le k$, so $C_j \in \calC_k(G)$ and $w_{C_j} := \sum_{u \in C_j} w_u \ge 1$. Pick a spanning tree $T_j$ of $G[C_j]$: the $|C_j|-1$ edge masks $\{z_e : e \in T_j\}$ are uniformly random in $\Z_M$ and independent of $S$'s view. Hence, even if every $y_u$ ($u \in V$) is revealed publicly after Step~3, the joint distribution of $\{y_u : u \in C_j\}$ conditioned on $S$'s view is statistically equivalent to the single modular component sum $\sum_{u \in C_j}(x_u + \eta_u) \pmod M$. By infinite divisibility of the Negative Binomial distribution,
+\[
+  \sum_{u \in C_j} \eta_u
+  \;=\; \sum_{u \in C_j} (Y_u^+ - Y_u^-)
+  \;\stackrel{d}{=}\; \underbrace{(\tilde{Y}^+ - \tilde{Y}^-)}_{\sim\,\DLap(e^{-\eps})}
+  \;+\; \underbrace{(R^+ - R^-)}_{\text{indep.\ }\NegBin(w_{C_j}-1, 1-q) - \NegBin(w_{C_j}-1, 1-q)}.
+\]
+Adding $\DLap(e^{-\eps})$ to a sensitivity-$1$ integer query satisfies exact pure $(\eps, 0)$-DP; adding independent $(R^+ - R^-)$ and reducing modulo $M$ are post-processings, preserving exact pure $(\eps, 0)$-DP.
+
+For utility, every edge mask appears once with $+1$ and once with $-1$ in $\sum_{u \in V} y_u \pmod M$, canceling identically. Set $\tau := \tau_k^*(G) \ge 1$. The unwrapped global noise $Z := \sum_{u=1}^n \eta_u \stackrel{d}{=} Y^+ - Y^-$ with $Y^+, Y^- \stackrel{\text{i.i.d.}}{\sim} \NegBin(\tau, 1-q)$ has zero mean and exact variance
+\[
+  \Var(Z) \;=\; \frac{2\tau e^{-\eps}}{(1 - e^{-\eps})^2} \;=\; \frac{\tau}{2\sinh^2(\eps/2)} \;<\; \frac{2\tau}{\eps^2} \qquad (\forall \eps > 0).
+\]
+Let $E_{\mathrm{wrap}} := \{|Z| \ge M/2 - n\}$. On $E_{\mathrm{wrap}}^c$, $|S(x) + Z| \le n + |Z| < M/2$, so unwrapping recovers $\hat{s} = S(x) + Z$ exactly; on $E_{\mathrm{wrap}}$, $|\hat{s} - S(x)| \le M/2 + n < M + n$. Evaluating the MGF of $Y^+$ at $s = \frac{3\eps}{4}$ gives
+\[
+  \E\big[e^{(3\eps/4)Y^+}\big]
+  \;=\; \left(\frac{1 - e^{-\eps}}{1 - e^{-\eps/4}}\right)^\tau
+  \;=\; \big(1 + e^{-\eps/4} + e^{-\eps/2} + e^{-3\eps/4}\big)^\tau
+  \;\le\; 4^\tau.
+\]
+By Markov's inequality and $M/2 - n \ge \frac{4}{\eps}(\tau\ln 4 + 4\ln A + \ln(1/\beta))$ (where $A = 2n + \frac{4\tau}{\eps} + 10 \ge 18$),
+\[
+  \Pr[E_{\mathrm{wrap}}] \;\le\; 2\Pr\big[Y^+ \ge M/2 - n\big] \;\le\; 2 \cdot 4^\tau e^{-(3\eps/4)(M/2 - n)} \;\le\; 2 \cdot 4^{-2\tau} A^{-12} \beta^3.
+\]
+For all $\eps \in (0, 1]$, $\tau \ge 1$, $n \ge 2$, and $\beta \in (0, 1)$, we have $M + n \le \frac{10 A + 8\ln(1/\beta)}{\eps}$ (since $3n+1 \le 1.5 A/\eps$, $8\tau\ln 4 \le 2.78 A$, and $32\ln A \le 5.15 A$ for $A \ge 18$). Using $\sup_{\beta \in (0,1)} \beta\ln^2(1/\beta) = 4e^{-2} < 1$ and $4^{-2\tau} \le 1/16$,
+\[
+  (M + n)^2 \Pr[E_{\mathrm{wrap}}]
+  \;\le\; \frac{200 A^2 + 128\ln^2(1/\beta)}{\eps^2} \cdot \frac{2}{16} A^{-12}\beta^3
+  \;\le\; \beta^2 \frac{2\tau}{\eps^2}.
+\]
+Hence $\E[(\hat{s} - S(x))^2] \le \Var(Z) + (M+n)^2 \Pr[E_{\mathrm{wrap}}] \le (1 + \beta^2)\frac{2\tau}{\eps^2} \le (1 + \beta)^2\frac{2\tau}{\eps^2}$. Combined with the constant-output cap $n/2$ and \cref{lem:uncrossing}(2), this yields Part~(1).
+
+\paragraph{Fixed-Point Scaling for Mean Estimation on $[0,1]^n$.}
+If $(1+\beta)\frac{\sqrt{2\tau_k^*(G)}}{\eps n} \ge \frac{1}{2}$, output $\frac{1}{2}$ (error at most $\frac{1}{2}$). Otherwise set $Q := \lceil n \rceil$, discretize $\tilde{x}_u := \lfloor Q x_u \rfloor \in \{0, \dots, Q\}$ (sensitivity $Q$), execute \cref{prot:negbin} with privacy parameter $\eps/Q$ ($q = e^{-\eps/Q}$) and modulus $M = 2Qn + \lceil\frac{8Q}{\eps}(\tau_k^*(G)\ln 4 + 4\ln(2Qn + \frac{4Q\tau_k^*(G)}{\eps} + 10) + \ln(1/\beta))\rceil$ (still $O(\log\frac{n}{\eps\beta})$ bits per message), and output $\hat{\bar{x}} := \hat{s}/(Qn)$. Adding $\DLap(e^{-\eps/Q})$ to a sensitivity-$Q$ integer sum gives exact pure $(\eps,0)$-DP, while discretization error is at most $1/Q \le 1/n$ and noise RMSE is at most $(1+\beta)\frac{\sqrt{2\tau_k^*(G)}}{\eps n}$, yielding total RMSE $O\!\big(\min(\frac{1}{2}, \frac{\sqrt{\tau_k^*(G)}}{\eps n})\big)$.
+
+\paragraph{Upper Bound (Heavy Hitters).}
+If $n \le \frac{\sqrt{\tau\log D} + \log D}{\eps}$, output $\hat{f} = \zero^D$ for error at most $n$. Otherwise, apply \cref{prot:negbin} independently to each coordinate $a \in [D]$ of the one-hot vector $e_{x_u} \in \{0,1\}^D$ with privacy parameter $\eps/2$ and wrap-around tolerance $\beta = \frac{1}{nD}$. Changing one user's input alters at most two coordinates by $\pm 1$, so basic composition gives exact pure $(\eps,0)$-DP. For each coordinate $a \in [D]$, the unwrapped noise $Z_a = Y_a^+ - Y_a^-$ ($Y_a^+, Y_a^- \sim \NegBin(\tau, 1-e^{-\eps/2})$) satisfies, for all $|s| \le \eps/8$,
+\[
+  \E[e^{s Z_a}] \;=\; \left(1 - \frac{2e^{-\eps/2}(\cosh s - 1)}{(1 - e^{-\eps/2})^2}\right)^{-\tau}
+  \;\le\; \exp\!\left(\frac{C_1 \tau s^2}{\eps^2}\right)
+\]
+for a universal constant $C_1 > 0$ (as $\frac{2e^{-\eps/2}(\cosh s - 1)}{(1-e^{-\eps/2})^2} < \frac{1}{2}$ for $|s| \le \eps/8$ and $\eps \in (0,1]$). Thus $Z_a$ is sub-exponential with variance proxy $O(\tau/\eps^2)$ and scale $O(1/\eps)$, so a standard union bound over $a \in [D]$ and integration of the tail (plus the $O(1/n)$ wrap-around contribution) yields $\E\|\hat{f} - f\|_\infty = O\!\big(\frac{\sqrt{\tau\log D} + \log D}{\eps}\big)$.
+\end{proof}
+
+\subsection{Failure of $\nu_k(G)$ in the Small-$\eps$ Regime}
+
+The tightness condition $\eps \ge c/\sqrt{\nu_k(G)}$ in \cref{thm:pairwise-minimax} is not an artefact of our analysis: once $\eps \ll 1/\sqrt{\nu_k(G)}$, $\nu_k(G)$ no longer determines minimax error because the sizes $|C_j|$ of $k$-isolable components enter via group privacy.
+
+\begin{proposition}[Sharpness of the $\eps \sim 1/\sqrt{\nu_k(G)}$ Threshold]
+\label{prop:small-eps}
+Fix $k = 1$ and $\delta = 0$ for binary summation on $\{0,1\}^n$.
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \emph{(Protocol Suboptimality at Small $\eps$)} Let $G$ be the clique $K_N$ with $L = \lceil N^{2/3} \rceil$ pendant leaves attached to distinct vertices of $K_N$, and let $\eps = 1/L$. Then $\nu_1(G) = \tau_1^*(G) = L$, so \cref{prot:negbin} (without the $n/2$ cap) incurs RMSE $\Theta(\sqrt{L}/\eps) = \Theta(N)$, whereas ignoring the $L$ leaves (estimating their sum as $L/2$) and running \cref{prot:negbin} on $K_N$ alone achieves pure $(1, \eps, 0)$-DP with error at most $L/2 + O(1/\eps) = O(N^{2/3})$---a polynomial improvement of $N^{1/3}$.
+  \item \emph{(Broom vs.\ Spider Tree Separation)} For every sufficiently large $n$, let $L := \lceil n^{2/3} \rceil$ and $\eps := L^{-a}$ with any $a \in (1/2, 1]$. There exist two $n$-vertex trees $T_{\mathrm{broom}}$ and $T_{\mathrm{spider}}$ with the exact same invariants $\nu_1 = \tau_1^* = \tau_1 = L$, such that:
+  \begin{align*}
+    \Err_{\mathrm{sum}}(T_{\mathrm{broom}}; 1, \eps, 0) &\;=\; O\!\left(L + \frac{1}{\eps}\right) \;=\; O(L), \\
+    \Err_{\mathrm{sum}}(T_{\mathrm{spider}}; 1, \eps, 0) &\;=\; \Omega\!\left(\min\!\left(n,\, \frac{\sqrt{L}}{\eps}\right)\right) \;=\; \Omega\big(\min(n, L^{a+1/2})\big).
+  \end{align*}
+  In particular, at $a = 1$ ($\eps = 1/L$), the minimax errors are $O(n^{2/3})$ versus $\Omega(n)$, and for every $a \in (1/2, 1]$, $L^{a+1/2} \gg L$, proving that $\eps \sim 1/\sqrt{\nu_1(G)}$ is the exact threshold below which $\nu_1(G)$ ceases to characterize minimax error.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} Every pendant leaf forms a leaf block of $G$, and the clique $K_N$ is an internal block, so by \cref{lem:uncrossing}(3), $\nu_1(G) = \tau_1^*(G) = L$. Running \cref{prot:negbin} on $K_N$ alone (where $\tau_1^*(K_N) = \frac{N}{N-1}$) while discarding all leaf inputs and adding $L/2$ to the estimate satisfies pure $(1,\eps,0)$-DP (leaves never transmit) and incurs worst-case error at most $L/2 + O(1/\eps) = O(N^{2/3})$.
+
+\emph{(2)} Construct the two $n$-vertex trees with exact leaf count $L = \lceil n^{2/3} \rceil$ as follows:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Broom $T_{\mathrm{broom}}$:} Take a path of $n - L + 1$ vertices and attach $L - 1$ pendant leaves to one endpoint. The other endpoint of the path is the $L$-th leaf, giving $n$ vertices and exactly $L$ leaves, hence $\nu_1(T_{\mathrm{broom}}) = \tau_1^*(T_{\mathrm{broom}}) = L$. Ignoring the $L - 1$ pendant leaves (estimating their sum as $(L-1)/2$) and running \cref{prot:negbin} on the remaining path (which has $\tau_1^* = 2$) achieves pure $(1,\eps,0)$-DP with error at most $\frac{L-1}{2} + O(1/\eps) = O(L + 1/\eps) = O(L)$ for $a \in (1/2, 1]$.
+  \item \textbf{Spider $T_{\mathrm{spider}}$:} Take a central hub vertex $h$ and attach $L$ disjoint legs whose lengths are either $s := \lfloor (n-1)/L \rfloor = \Theta(n^{1/3})$ or $s + 1$, summing to $n - 1$ (padding the remainder $r = (n-1) \bmod L$ onto $r$ legs). Then $T_{\mathrm{spider}}$ has $n$ vertices and exactly $L$ leaves, so $\nu_1(T_{\mathrm{spider}}) = \tau_1^*(T_{\mathrm{spider}}) = L$. Each leg $C_j$ ($j \in [L]$) has $\partial_V(C_j) = \{h\}$ and $|C_j| \ge s$. Fix any padded $(s+1)$-st vertices and the hub $h$ to $0$, and tie the first $s$ vertices of each leg $j$ to a single shared bit $b_j \in \{0,1\}$, so $S(x) = s \sum_{j=1}^L b_j$. By group privacy over $s$ vertices, flipping $b_j$ alters $\View(h)$ in an $(s\eps, 0)$-indistinguishable manner. Note that for $a \in (1/2, 1]$, $s\eps = \Theta(L^{1/2 - a}) = O(1)$ (and $s\eps \le 1$ for sufficiently large $n$). Applying the exact proof of \cref{thm:pairwise-minimax}(1) to the $L - 1$ legs not containing $v^*$ at privacy parameter $\eps' = s\eps$ yields
+  \[
+    \sup_x \E|\hat{s} - S(x)|
+    \;=\; \Omega\!\left(s \cdot \min\!\left(L,\, \frac{\sqrt{L}}{s\eps}\right)\right)
+    \;=\; \Omega\!\left(\min\!\left(s L,\, \frac{\sqrt{L}}{\eps}\right)\right)
+    \;=\; \Omega\!\left(\min\!\left(n,\, \frac{\sqrt{L}}{\eps}\right)\right). \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+\subsection{Connectivity Thresholds, Model Separations, and Public Broadcast}
+
+\begin{corollary}[Connectivity Thresholds, Continuous Model Separations, and Public Broadcast]
+\label{cor:thresholds}
+Let $G = ([n], E)$ be a connected graph ($n \ge 3$), $\eps \in (0, 1]$, and $\delta \le c_0 \eps^2$.
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{Vertex-Connectivity Threshold:} Whenever $k < \min(\kappa(G), n/2)$, we have $\nu_k(G) = 1$ and $\tau_k^*(G) \le \frac{n}{n-k} < 2$, yielding \emph{Central DP} binary summation error $\Theta(1/\eps)$ (for $\eps \ge c$). The condition $k < n/2$ is sharp: on $K_n$ ($\kappa(K_n) = n-1$), $\nu_k(K_n) = \lfloor \frac{n}{n-k} \rfloor$, so $K_4$ at $k = 2 < \kappa(K_4) = 3$ has $\nu_2(K_4) = 2$. Conversely, whenever $k \ge d_{\max}(G)$, every singleton $\{u\}$ lies in $\calC_k(G)$, so $\nu_k(G) = \tau_k^*(G) = n$ and error collapses to \emph{Local DP} $\Theta(\sqrt{n}/\eps)$ (for $\eps \ge c/\sqrt{n}$). In particular, on graphs with $\kappa(G) = d_{\max}(G) < n/2$ (such as $d$-regular vertex-transitive expanders, e.g., the Petersen graph), there is a sharp one-step transition from Central DP ($k = d-1$) directly to Local DP ($k = d$); when $\kappa(G) < d_{\max}(G)$, $\nu_k(G)$ can grow gradually between $\kappa(G)$ and $d_{\max}(G)$.
+  \item \textbf{Continuous Separation of Central, Pairwise-Channel, and Local DP for Binary Summation:} For $k = 1$ and $\eps \ge c\,n^{-\alpha/2}$, \cref{lem:uncrossing}(3) and \cref{thm:pairwise-minimax}(1) yield a continuum of binary summation error rates $\Theta(n^{\alpha/2}/\eps)$:
+  \begin{itemize}[leftmargin=*]
+    \item $\alpha = 0$: the cycle $C_n$ (non-tree, $\nu_1 = 1$, $\tau_1^* = \frac{n}{n-1}$) or the path $P_n$ (a tree with $L = 2$ leaves, $\nu_1 = \tau_1^* = 2$) gives $\Theta(1/\eps)$ (\emph{Central DP}) for $\eps \ge c$;
+    \item $\alpha \in (0, 1)$ (for $n$ large enough that $2 \le \lceil n^\alpha \rceil \le n-1$): any $n$-vertex tree $T_{n,L}$ with $L = \lceil n^\alpha \rceil$ leaves has $\nu_1 = \tau_1^* = L = \Theta(n^\alpha)$, strictly separating intermediate \emph{Pairwise-Channel Graph DP} regimes at error $\Theta(n^{\alpha/2}/\eps)$;
+    \item $\alpha = 1$: the star $K_{1, n-1}$ ($L = n - 1$ leaves, $\nu_1 = \tau_1^* = n - 1$) gives $\Theta(\sqrt{n}/\eps)$ (\emph{Local DP}) for $\eps \ge c/\sqrt{n}$.
+  \end{itemize}
+  \item \textbf{Public Broadcast / External-Eavesdropper Lower Bound:} In the public broadcast / external-eavesdropper model ($\kappa_{\mathrm{eff}} = 0$, where an adversary observes the entire communication transcript), every interactive $(\eps,\delta)$-DP binary summation protocol (with $\delta \le \min(\frac{1}{4}, \frac{\eps}{4})$, or $\delta \le 1/4$ when $n \ge 257$) incurs worst-case error $\Omega\!\big(\min(n, \frac{\sqrt{n}}{\eps + \sqrt{\delta}})\big)$, matching~\cite{BeimelNO08,ChanSS12}.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\emph{(1)} If $k < \min(\kappa(G), n/2)$ and $C \in \calC_k(G)$, then $C \cup \partial_V(C) = V$ (else $\partial_V(C)$ would be a vertex cut of size $\le k < \kappa(G)$), so $|C| \ge n - k > n/2$. Thus no two sets in $\calC_k(G)$ are disjoint ($\nu_k(G) = 1$), and uniform weights $w_u = \frac{1}{n-k}$ are LP-feasible with $\tau_k^*(G) \le \frac{n}{n-k} < 2$. Conversely, if $k \ge d_{\max}(G)$, then $|\partial_V(\{u\})| = d_u \le k$ for every $u \in V$, so all $n$ singletons lie in $\calC_k(G)$, forcing $\nu_k(G) = \tau_k^*(G) = n$.
+
+\emph{(2)} Immediate from \cref{lem:uncrossing}(3) and \cref{thm:pairwise-minimax}(1). (Note that for binary summation, the shuffle model already achieves central-type $O(\frac{1}{\eps}\log(1/\delta))$ error~\cite{CheuSUZZ19}; the celebrated $\tilde{\Theta}(n^{1/6}/\eps^{2/3})$ shuffle-model rate of Balle et al.~\cite{BalleBGN19} applies to single-message \emph{real-valued} summation on $[0,1]^n$, a distinct task.)
+
+\emph{(3)} Take the $n-1$ singleton sets $C_j = \{u_j\}$ ($u_j \in V \setminus \{v^*\}$). In \cref{lem:factorization}, $(\rho, M_{\partial C_j})$ is a deterministic function of the public transcript observed by the adversary, so $P_{j,1}$ and $P_{j,0}$ are $(\eps,\delta)$-indistinguishable for every $j \in [n-1]$. Running the exact proof of \cref{thm:pairwise-minimax}(1) with $m' = n - 1$ yields the stated bound.
+\end{proof}
+
+\section{Linear Gossip DP: Spectral Gap, Conductance, and Rounds}
+\label{sec:gossip}
+
+Although \cref{prot:negbin} achieves pure $(\eps,0)$-DP at Central-DP accuracy in $\diam(G)+1$ rounds whenever $k < \min(\kappa(G), n/2)$, linear gossip protocols remain central to decentralized DP and decentralized optimization~\cite{SabaterBR22,CyffersEB22,AllouahKEJG24,BelletCFGLT26} because they operate without global spanning-tree construction, root coordination, or modular arithmetic, deliver simultaneous all-node consensus via symmetric local neighbor averages, and compose directly inside iterative decentralized SGD.
+
+Consider $r$-round linear gossip protocols on $G = ([n], E)$ driven by $W = I_n - \alpha L$ ($\alpha = \frac{1}{2 d_{\max}}$, spectral gap $\gamma(G) = 1 - \lambda_2 = \alpha \mu_2(G)$). For $k < \kappa(G)$, define the \emph{$k$-resilient maximum diagonal Laplacian pseudoinverse}:
+\[
+  R_{\max}^{(k)}(G) \;:=\; \max_{|S| \le k}\, \max_{u \in V \setminus S}\, \big(L_{G \setminus S}^+\big)_{uu}
+  \;\le\; \max_{|S| \le k} \frac{1}{\mu_2(G \setminus S)} \;=\; \frac{1}{a_k(G)},
+\]
+where $a_k(G) := \min_{|S| \le k} \mu_2(G \setminus S)$ adapts the collusion-level-$q$ algebraic connectivity $\min_{|S| = q} \mu_2(G \setminus S)$ of DECOR~\cite[Theorem~6]{AllouahKEJG24} from exact-$q$ to at-most-$k$ vertex deletions. Note that $(L_{G'}^+)_{uu}$ is a diagonal pseudoinverse entry (the resistance-to-average of $u$) rather than a pairwise effective resistance $R_{\mathrm{eff}}(u,v) = (L^+)_{uu} + (L^+)_{vv} - 2(L^+)_{uv}$, and strictly refines $1/a_k(G)$.
+
+\begin{protocolbox}{Correlated Edge-Noise Linear Gossip: Standard and Chebyshev-Accelerated}{prot:gossip}
+\textbf{Inputs:} Connected graph $G = ([n], E)$, collusion bound $k < \kappa(G)$, privacy parameters $(\eps, \delta)$, round budget $r \ge 1$, private inputs $x_u \in [0,1]$, gossip matrix $W = I_n - \frac{1}{2 d_{\max}} L$ with spectral gap $\gamma = \gamma(G)$.
+\begin{enumerate}[label=\textbf{Step \arabic*.}, leftmargin=*, itemsep=2pt]
+  \item \textbf{Correlated Initialization:} Set
+  \[
+    \sigma_{\mathrm{loc}}^2 := \frac{4\ln(1.25/\delta)}{(n-k)\eps^2},
+    \qquad
+    \sigma_{\mathrm{corr}}^2 := \frac{4 R_{\max}^{(k)}(G)\ln(1.25/\delta)}{\eps^2}.
+  \]
+  Each vertex $u \in V$ independently draws $\eta_u \sim \calN(0, \sigma_{\mathrm{loc}}^2)$. Along each oriented edge $e = (u,v) \in E$, endpoints $u$ and $v$ establish an independent shared edge noise $\zeta_e \sim \calN(0, \sigma_{\mathrm{corr}}^2)$ (e.g., $\zeta_e = \zeta_{u \to v} + \zeta_{v \to u}$ with variance $\sigma_{\mathrm{corr}}^2/2$ each). Each node forms $z_u^{(0)} := x_u + \eta_u + (B\zeta)_u$.
+  \item \textbf{Linear Gossip Averaging ($r$ Rounds):}
+  \begin{itemize}[leftmargin=*]
+    \item \emph{Standard gossip:} For $t = 1, \dots, r$, each node updates $z^{(t)} = W z^{(t-1)}$ using local neighbor messages.
+    \item \emph{Chebyshev-accelerated gossip~\cite{BerthierBG20,CyffersEB22} (for $G \neq K_2$, i.e., $\gamma < 1$):} Let $c_1 := \frac{2}{1-\gamma}$, $c_2 := \frac{1+\gamma}{1-\gamma}$, $\omega_0 := 1$, $\omega_1 := c_2$, and set $z^{(1)} = \frac{1}{c_2}(c_1 W - I)z^{(0)}$. For $t = 2, \dots, r$, set $\omega_{t} = 2 c_2 \omega_{t-1} - \omega_{t-2}$ and perform the local 3-term update $z^{(t)} = \frac{2\omega_{t-1}}{\omega_t}\big((c_1 W - I)z^{(t-1)}\big) - \frac{\omega_{t-2}}{\omega_t} z^{(t-2)}$, realizing $z^{(r)} = P_r(W) z^{(0)}$ where $P_r(\lambda) = \frac{T_r(\frac{2\lambda}{1-\gamma} - 1)}{T_r(\frac{1+\gamma}{1-\gamma})}$. (On $G = K_2$, $\gamma(K_2) = 1$ makes $1-\gamma = 0$ singular, and standard $1$-round gossip with $W = \frac{1}{2}J$ already achieves exact consensus in $r = 1$ round.)
+  \end{itemize}
+  \item \textbf{Output:} Every vertex $v \in V$ outputs mean estimate $z_v^{(r)}$ and sum estimate $\hat{s}_v := n z_v^{(r)}$.
+\end{enumerate}
+\end{protocolbox}
+
+\begin{theorem}[Round-Complexity Separation of Uncorrelated vs.\ Correlated Linear Gossip DP]
+\label{thm:gossip}
+Fix a connected graph $G = ([n], E)$, $k < \kappa(G)$, $\eps \in (0, 1]$, $\delta \in (0, 1/4)$, and round budget $r \ge 1$.
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{Uncorrelated-Noise Linear Gossip (Uniform Neighbor Privacy):} Assume $\delta \le c_0 \eps^2$ for a sufficiently small universal constant $c_0 \in (0, 1/4)$. If $z^{(0)} = x + \eta$ ($\eta_u \stackrel{\text{i.i.d.}}{\sim} \calN(0, \sigma^2)$) and $z^{(r)} = W^r z^{(0)}$ ($r \ge 1$) satisfies $(1, \eps, \delta)$-DP against every individual node $v \neq u$ (including direct neighbors, who observe $z_u^{(0)}$ in round~$1$), then $\sigma = \Omega(\sqrt{\ln(1/\delta)}/\eps)$ is forced, yielding the lower bound
+  \[
+    \sup_{x \in [0,1]^n} \RMSE_{\mathrm{avg}}^{\mathrm{mean}}(G, r)
+    \;\ge\; \Omega\!\left(\frac{\sqrt{\ln(1/\delta)}}{\eps\sqrt{n}}\sqrt{1 + \sum_{i=2}^n \lambda_i^{2r}}\right).
+  \]
+  Conversely, under calibrated Gaussian noise $\sigma = \Theta(\sqrt{\ln(1/\delta)}/\eps)$ (specifically $\sigma = \frac{\sqrt{2\ln(1.25/\delta)}}{\eps}$, which achieves $(1,\eps,\delta)$-DP; an uncalibrated $\sigma \gg \sqrt{\ln(1/\delta)}/\eps$ remains private with arbitrarily large RMSE), we obtain the matching upper bounds
+  \[
+    \sup_{x \in [0,1]^n} \RMSE_{\mathrm{avg}}^{\mathrm{mean}}(G, r)
+    \;\le\; \frac{1}{2}(1 - \gamma(G))^r + O\!\left(\frac{\sqrt{\ln(1/\delta)}}{\eps\sqrt{n}}\sqrt{1 + \sum_{i=2}^n \lambda_i^{2r}}\right)
+  \]
+  and worst-node mean RMSE
+  \[
+    \sup_{x \in [0,1]^n} \RMSE_{\max}^{\mathrm{mean}}(G, r)
+    \;\le\; \frac{\sqrt{n}}{2}(1 - \gamma(G))^r + O\!\left(\frac{\sqrt{\ln(1/\delta)}}{\eps}\sqrt{\frac{1}{n} + (1 - \gamma(G))^{2r}}\right).
+  \]
+  In both metrics, error plateaus at the \emph{Local DP floor} $\Omega\big(\frac{\sqrt{\ln(1/\delta)}}{\eps\sqrt{n}}\big)$ for every $r \ge 1$ (i.e., $\Omega(\sqrt{n\ln(1/\delta)}/\eps)$ for summation; at $r=0$ no messages are sent so no noise is forced). When the Fiedler vector $\psi_2$ is delocalized ($\|\psi_2\|_1 = \Theta(\sqrt{n})$), the bias $\Omega((1-\gamma(G))^r)$ is also attained.
+
+  \item \textbf{Correlated-Noise Linear Gossip (\cref{prot:gossip}):} \cref{prot:gossip} guarantees $(k, \eps, \delta)$-DP against all $k$-collusions (even if $S$ observes the entire vector $z^{(0)}$ and all incident masks). Let $E_{\mathrm{cent}} := \sqrt{n}\sigma_{\mathrm{loc}} = 2\sqrt{\frac{n}{n-k}}\frac{\sqrt{\ln(1.25/\delta)}}{\eps}$ (which is $O(\sqrt{\ln(1/\delta)}/\eps)$ whenever $k \le (1-\Omega(1))n$).
+  \begin{itemize}[leftmargin=*]
+    \item \emph{Standard $r$-round gossip:} For every node $v \in V$,
+    \[
+      \RMSE_{\max}^{\mathrm{sum}}(G, r) \;\le\; E_{\mathrm{cent}} + n\big(\tfrac{\sqrt{n}}{2} + \sigma_{\mathrm{loc}}\big)(1 - \gamma(G))^r + n\sigma_{\mathrm{corr}}\,B_{\mathrm{corr}}(G, r),
+    \]
+    where
+    \[
+      B_{\mathrm{corr}}(G, r) := \begin{cases}
+        \sqrt{\dfrac{d_{\max}}{e r}}, & \text{if } 1 \le r < \dfrac{1}{2\gamma(G)}, \\[10pt]
+        \min\!\left(\sqrt{\dfrac{d_{\max}}{e r}},\; \sqrt{\mu_2(G)}\,(1 - \gamma(G))^r\right), & \text{if } r \ge \dfrac{1}{2\gamma(G)}.
+      \end{cases}
+    \]
+    This reaches $O(E_{\mathrm{cent}})$ in $r = O\!\big(\frac{1}{\gamma(G)}\ln(n\sqrt{d_{\max} R_{\max}^{(k)}(G)})\big)$ rounds (which is $O(\frac{\ln n}{\phi(G)^2})$ on $d$-regular graphs).
+    \item \emph{Chebyshev-accelerated $r$-round gossip (for $G \neq K_2$, i.e., $\gamma(G) < 1$):}
+    \[
+      \RMSE_{\max}^{\mathrm{sum}}(G, r) \;\le\; E_{\mathrm{cent}} + 2n\Big(\tfrac{\sqrt{n}}{2} + \sigma_{\mathrm{loc}} + \sigma_{\mathrm{corr}}\sqrt{2 d_{\max}}\Big) e^{-2r\sqrt{\gamma(G)}},
+    \]
+    reaching $O(E_{\mathrm{cent}})$ in $r = O\!\big(\frac{1}{\sqrt{\gamma(G)}}\ln(n d_{\max} R_{\max}^{(k)}(G))\big)$ rounds (which is $O(\frac{\ln n}{\phi(G)})$ on $d$-regular graphs). (On $G = K_2$, $\gamma(K_2) = 1$ and standard $1$-round gossip already reaches $E_{\mathrm{cent}}$ in $r = 1$ round.)
+  \end{itemize}
+
+  \item \textbf{Round-Complexity Lower Bounds for $r$-Round Gossip:}
+  \begin{itemize}[leftmargin=*]
+    \item \emph{(Light-Cone Bound --- any protocol)} If $r < \lfloor \diam(G)/2 \rfloor$, every $r$-round protocol in which all nodes output the sum incurs worst-case additive error at least $n/4 = \Omega(n)$.
+    \item \emph{(Spectrum-Oblivious Chebyshev Lower Bound)} For any \emph{spectrum-oblivious} degree-$r$ polynomial gossip $z^{(r)} = p_r(W) z^{(0)}$ with $p_r(1) = 1$ (whose polynomial $p_r$ depends only on the spectral-gap promise $\lambda_2, \dots, \lambda_n \in [0, 1-\gamma]$ rather than the exact spectrum of $W$),
+    \[
+      \sup_{\lambda \in [0, 1-\gamma]} |p_r(\lambda)|
+      \;\ge\; \frac{1}{T_r\!\left(\frac{1+\gamma}{1-\gamma}\right)}
+      \;\ge\; e^{-2r\sqrt{\gamma}/(1-\gamma)},
+    \]
+    so achieving worst-case $\ell_2$-bias contraction at most $\alpha$ uniformly over symmetric matrices with spectral gap $\gamma \in (0, 1/2]$ requires $r = \Omega(\frac{1}{\sqrt{\gamma}}\ln\frac{1}{\alpha})$. (By contrast, for a known fixed graph $G$ whose $W$ has $m_{\mathrm{spec}}$ distinct non-trivial eigenvalues---e.g., $C_n$ has $\lfloor n/2 \rfloor$---a graph-specific minimal polynomial of degree $m_{\mathrm{spec}}$ averages \emph{exactly} in $m_{\mathrm{spec}}$ rounds independent of $\alpha$~\cite{SundaramH07,YuanSSG09}; cf.~\cite{MontijanoMS11} for Chebyshev consensus.)
+    \item \emph{(Bounded-Weight Conductance Lower Bound)} For any time-varying Markovian linear gossip $z^{(t)} = W_t z^{(t-1)}$ where each $W_t$ is doubly stochastic, supported on $E(G) \cup \{(u,u)\}$, and satisfies $(W_t)_{uv} \le \frac{c}{d_{\max}}$ for all $(u,v) \in E$, achieving worst-node sum error $o(n)$ (or mean error $< 1/4$) requires $r = \Omega(1/\tilde{\phi}(G))$ (which is $\Omega(1/\phi(G))$ on $d$-regular graphs). Without the edge-weight bound, $G = K_m \times K_2$ ($d = m$, $\phi \le 1/m$) achieves exact consensus in $r = 2$ rounds by placing weight $1/2$ on matching edges in round~$1$ and $1/m$ within each clique in round~$2$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(Part 1 --- Uncorrelated Gossip).}
+Since $r \ge 1$ and $G$ is connected, every node $u$ has a neighbor $v$ that observes $z_u^{(0)} = x_u + \eta_u$ in round~$1$, so $\calN(1, \sigma^2)$ and $\calN(0, \sigma^2)$ must be $(\eps, \delta)$-indistinguishable. The exact hockey-stick divergence is
+\[
+  D_{e^\eps}\big(\calN(1, \sigma^2) \| \calN(0, \sigma^2)\big)
+  \;=\; \frac{1}{\sqrt{2\pi}} \int_{\tau}^{\infty} e^{-z^2/2}\Big(1 - e^{-(z - \tau)/\sigma}\Big)\,dz,
+  \qquad \tau := \eps\sigma - \frac{1}{2\sigma},
+\]
+which is strictly decreasing in $\sigma > 0$ by Gaussian post-processing. (Note that $\delta \le c_0\eps^2$ is necessary: for fixed $\delta > 0$ and $\eps \to 0$, constant $\sigma$ suffices.) We show $\sigma = \Omega(\sqrt{\ln(1/\delta)}/\eps)$ whenever $\delta \le c_0\eps^2$ for sufficiently small $c_0$. First, at $\sigma_0 := \frac{3}{2\eps} \ge \frac{3}{2}$, we have $\tau_0 = \frac{3}{2} - \frac{\eps}{3} \in [\frac{7}{6}, \frac{3}{2}]$. Restricting the integral to $z \in [\tau_0, \tau_0 + \frac{1}{2}]$ (where $z \le 2$ and $1 - e^{-(z-\tau_0)/\sigma_0} \ge \frac{z-\tau_0}{2\sigma_0}$ since $\frac{1}{2\sigma_0} \le \frac{1}{3}$) yields
+\[
+  D_{e^\eps}(\sigma_0) \;\ge\; \frac{e^{-2}}{\sqrt{2\pi}} \int_0^{1/2} \frac{s}{2\sigma_0}\,ds \;=\; \frac{e^{-2}}{16\sqrt{2\pi}\,\sigma_0} \;=\; \frac{e^{-2}}{24\sqrt{2\pi}}\,\eps.
+\]
+Choosing $c_0 < \frac{e^{-2}}{24\sqrt{2\pi}}$ ensures $D_{e^\eps}(\sigma_0) > c_0\eps \ge c_0\eps^2 \ge \delta$, forcing $\sigma > \sigma_0 = \frac{3}{2\eps}$, whence $\tau > 1$ and $\sigma > 1/\tau$. Now restricting the integral to $z \in [\tau, \tau + 1/\tau]$ (where $z^2/2 \le \tau^2/2 + 3/2$ and $(z-\tau)/\sigma \le 1/(\tau\sigma) \le 1$, so $1 - e^{-(z-\tau)/\sigma} \ge \frac{z-\tau}{2\sigma}$) gives
+\[
+  \delta \;\ge\; D_{e^\eps}(\sigma)
+  \;\ge\; \frac{e^{-3/2}}{\sqrt{2\pi}}\,e^{-\tau^2/2} \int_0^{1/\tau} \frac{s}{2\sigma}\,ds
+  \;=\; \frac{e^{-3/2}}{4\sqrt{2\pi}}\,\frac{e^{-\tau^2/2}}{\sigma \tau^2}
+  \;\ge\; \frac{e^{-3/2}}{4\sqrt{2\pi}}\,\frac{\eps}{\tau^2(\tau + \frac{1}{2\sigma})} e^{-\tau^2/2}.
+\]
+Since $\tau > 1$ and $\frac{1}{2\sigma} < \frac{1}{3}$, we have $\tau^2(\tau + \frac{1}{2\sigma}) \le \frac{4}{3}\tau^3$, and using $\eps \ge \sqrt{\delta/c_0}$ gives
+\[
+  \sqrt{\delta} \;\ge\; \frac{3 e^{-3/2}}{16\sqrt{2\pi c_0}}\,\tau^{-3} e^{-\tau^2/2}
+  \implies \frac{\tau^2}{2} + 3\ln\tau \;\ge\; \frac{1}{2}\ln\frac{1}{\delta} - C.
+\]
+Because $3\ln\tau \le \frac{\tau^2}{4} + 3$ for all $\tau > 1$, we obtain $\eps\sigma > \tau = \Omega(\sqrt{\ln(1/\delta)})$, i.e., $\sigma = \Omega(\sqrt{\ln(1/\delta)}/\eps)$.
+
+Expanding $z^{(r)} - \bar{x}\one = (W^r - \frac{1}{n}J)x + W^r \eta$ in the orthonormal eigenbasis $\{\psi_i\}_{i=1}^n$ of $W$ ($\psi_1 = \one/\sqrt{n}$, $J = \one\one^\top$),
+\[
+  \frac{1}{n}\sum_{v=1}^n \E\big[(z_v^{(r)} - \bar{x})^2\big]
+  \;=\; \frac{1}{n}\sum_{i=2}^n \lambda_i^{2r}\langle \psi_i, x\rangle^2 + \frac{\sigma^2}{n}\left(1 + \sum_{i=2}^n \lambda_i^{2r}\right).
+\]
+Since $\|x - \bar{x}\one\|_2^2 \le n/4$ for $x \in [0,1]^n$, the average bias squared is at most $\frac{1}{4}(1-\gamma)^{2r}$, giving the $\RMSE_{\mathrm{avg}}^{\mathrm{mean}}$ bounds. For any individual vertex $v$, $|((W^r - \frac{1}{n}J)x)_v| \le \|(W^r - \frac{1}{n}J)x\|_2 \le \frac{\sqrt{n}}{2}(1-\gamma)^r$ and $\Var((W^r\eta)_v) = \sigma^2(\frac{1}{n} + \sum_{i=2}^n \lambda_i^{2r}\psi_i(v)^2) \le \sigma^2(\frac{1}{n} + (1-\gamma)^{2r})$, yielding the $\RMSE_{\max}^{\mathrm{mean}}$ bound.
+
+\emph{(Part 2 --- Correlated Gossip).}
+Let $S \subseteq V$ be any coalition with $|S| \le k < \kappa(G)$, and set $G' := G \setminus S$ ($n' := n - |S| \ge n - k$). Because $k < \kappa(G)$, $G'$ is connected. Subtracting $S$'s known inputs and all masks on edges incident to $S$ from $z^{(0)}_{V \setminus S}$ leaves $\tilde{z}_{V \setminus S} \sim \calN(x_{V \setminus S}, \Sigma_{G'})$, where $\Sigma_{G'} = \sigma_{\mathrm{loc}}^2 I_{n'} + \sigma_{\mathrm{corr}}^2 L_{G'}$. Since $z^{(1)}, \dots, z^{(r)}$ are deterministic linear post-processings of $z^{(0)}$, privacy reduces to bounding the Gaussian Mahalanobis sensitivity for every $u \in V \setminus S$:
+\begin{align*}
+  e_u^\top \Sigma_{G'}^{-1} e_u
+  &\;=\; \frac{1}{n'\sigma_{\mathrm{loc}}^2} + \sum_{i=2}^{n'} \frac{\psi_i'(u)^2}{\sigma_{\mathrm{loc}}^2 + \sigma_{\mathrm{corr}}^2 \mu_i(G')}
+  \;\le\; \frac{1}{(n-k)\sigma_{\mathrm{loc}}^2} + \frac{(L_{G'}^+)_{uu}}{\sigma_{\mathrm{corr}}^2} \\
+  &\;\le\; \frac{\eps^2}{4\ln(1.25/\delta)} + \frac{\eps^2}{4\ln(1.25/\delta)} \;=\; \frac{\eps^2}{2\ln(1.25/\delta)},
+\end{align*}
+which guarantees $(k, \eps, \delta)$-DP by the standard Gaussian mechanism analysis~\cite{DworkR14}.
+
+For utility, $\one^\top B = \zero^\top$ annihilates the correlated noise on the consensus mode $\psi_1 = \one/\sqrt{n}$. For standard gossip, the bias is at most $n \cdot \frac{\sqrt{n}}{2}(1-\gamma)^r$ and the local-noise standard deviation is at most $n\sigma_{\mathrm{loc}}\sqrt{\frac{1}{n} + (1-\gamma)^{2r}} \le E_{\mathrm{cent}} + n\sigma_{\mathrm{loc}}(1-\gamma)^r$. For the correlated noise,
+\[
+  \Var\big((W^r B\zeta)_v\big)
+  \;=\; \sigma_{\mathrm{corr}}^2\, e_v^\top W^r L W^r e_v
+  \;=\; \sigma_{\mathrm{corr}}^2 \sum_{i=2}^n \mu_i (1 - \alpha\mu_i)^{2r} \psi_i(v)^2
+  \;\le\; \sigma_{\mathrm{corr}}^2 \max_{t \in [\mu_2, 1/\alpha]} f(t),
+\]
+where $f(t) := t(1 - \alpha t)^{2r}$. Differentiating gives $f'(t) = (1 - \alpha t)^{2r-1}(1 - (2r+1)\alpha t)$, so $f$ is strictly increasing on $[0, t^*]$ and strictly decreasing on $[t^*, 1/\alpha]$, with unique maximizer $t^* := \frac{1}{\alpha(2r+1)}$.
+\begin{itemize}[leftmargin=*]
+  \item For every $r \ge 1$, the global maximum on $[0, 1/\alpha]$ satisfies
+  \[
+    f(t^*) \;=\; \frac{1}{\alpha(2r+1)}\left(\frac{2r}{2r+1}\right)^{2r}
+    \;=\; \frac{1}{2r\alpha}\left(1 - \frac{1}{2r+1}\right)^{2r+1}
+    \;<\; \frac{1}{2 e r \alpha} \;=\; \frac{d_{\max}}{e r},
+  \]
+  using $(1 - 1/m)^m < e^{-1}$ for $m > 1$ and $\alpha = \frac{1}{2 d_{\max}}$.
+  \item Whenever $r \ge \frac{1}{2\gamma(G)}$ (so $(2r+1)\gamma(G) > 1$), we have $\mu_2 = \gamma/\alpha > t^*$, so $f$ is strictly decreasing on $[\mu_2, 1/\alpha]$ and $\max_{t \in [\mu_2, 1/\alpha]} f(t) = f(\mu_2) = \mu_2(1 - \gamma(G))^{2r}$.
+\end{itemize}
+Multiplying by $n$ yields the standard-gossip bound. Note that $\sigma_{\mathrm{corr}}/E_{\mathrm{cent}} \le \sqrt{R_{\max}^{(k)}(G)}$, $\mu_2 \le 2 d_{\max}$, and $d_{\max} R_{\max}^{(k)}(G) \ge \frac{1}{4}$ (as $\tr(L_G^+) \ge \frac{n-1}{2 d_{\max}}$), so $r = O\!\big(\frac{1}{\gamma(G)}\ln(n\sqrt{d_{\max} R_{\max}^{(k)}(G)})\big)$ makes all transient terms $O(E_{\mathrm{cent}})$.
+
+For Chebyshev acceleration, write $\frac{1+\gamma}{1-\gamma} = \cosh\theta$ with $e^\theta = \frac{1+\sqrt{\gamma}}{1-\sqrt{\gamma}} \ge e^{2\sqrt{\gamma}}$, so $T_r(\frac{1+\gamma}{1-\gamma}) = \cosh(r\theta) \ge \frac{1}{2}e^{2r\sqrt{\gamma}}$, giving $|P_r(\lambda)| \le 2e^{-2r\sqrt{\gamma}}$ uniformly on $[0, 1-\gamma]$. Bounding $\mu_i \le 2 d_{\max}$ gives
+\[
+  \RMSE_{\max}^{\mathrm{sum}}(G, r) \;\le\; E_{\mathrm{cent}} + 2n\Big(\tfrac{\sqrt{n}}{2} + \sigma_{\mathrm{loc}} + \sigma_{\mathrm{corr}}\sqrt{2 d_{\max}}\Big) e^{-2r\sqrt{\gamma(G)}},
+\]
+which reaches $O(E_{\mathrm{cent}})$ in $r = O\!\big(\frac{1}{\sqrt{\gamma(G)}}\ln(n d_{\max} R_{\max}^{(k)}(G))\big)$ rounds. On $d$-regular graphs, $\gamma = \frac{\mu_2}{2d} \ge \frac{\phi^2}{4}$ and $R_{\max}^{(k)} \le n$ (since $G \setminus S$ is connected), giving $O(\frac{\ln n}{\phi^2})$ and $O(\frac{\ln n}{\phi})$ rounds respectively.
+
+\emph{(Part 3 --- Lower Bounds).}
+\begin{itemize}[leftmargin=*]
+  \item \emph{Light-Cone:} Let $a, b \in V$ be at graph distance $D = \diam(G)$. For $r < \lfloor D/2 \rfloor$, the $r$-hop balls $B_G(a, r)$ and $B_G(b, r)$ are disjoint, so $\min(|B_G(a, r)|, |B_G(b, r)|) \le n/2$. Choose $v^* \in \{a, b\}$ with $|V \setminus B_G(v^*, r)| \ge n/2$. Because $v^*$'s output is independent of all inputs outside $B_G(v^*, r)$, flipping those $\ge n/2$ bits from $0$ to $1$ shifts $S(x)$ by at least $n/2$ without changing $\hat{s}_{v^*}$, forcing worst-case error at least $n/4$.
+  \item \emph{Spectrum-Oblivious Chebyshev:} By classical Chebyshev extremality on $[0, 1-\gamma]$,
+  \[
+    \min_{p_r(1) = 1}\,\max_{\lambda \in [0, 1-\gamma]} |p_r(\lambda)| \;=\; \frac{1}{T_r\!\left(\frac{1+\gamma}{1-\gamma}\right)}.
+  \]
+  Since $\theta = \ln\frac{1+\sqrt{\gamma}}{1-\sqrt{\gamma}} \le \frac{2\sqrt{\gamma}}{1-\gamma}$ for $\gamma \in (0, 1)$, we have $T_r(\frac{1+\gamma}{1-\gamma}) = \cosh(r\theta) \le e^{r\theta} \le e^{2r\sqrt{\gamma}/(1-\gamma)}$, establishing the lower bound.
+  \item \emph{Bounded-Weight Conductance:} Let $A \subset V$ ($1 \le |A| \le n/2$) achieve $\tilde{\phi}(G) = \frac{|E(A, \bar{A})|}{d_{\max}|A|}$, and set $x = \one_A$ (true mean $\bar{x} = |A|/n \le 1/2$). Because each $W_t$ is doubly stochastic, $z^{(t)} \in [0,1]^n$ for all $t$, and in each round the total mass leaving $A$ is at most $\sum_{u \in A, v \in \bar{A}} (W_t)_{vu} z_u^{(t-1)} \le \frac{c}{d_{\max}}|E(A, \bar{A})| = c\,\tilde{\phi}(G)|A|$. After $r$ rounds, $\sum_{u \in A} z_u^{(r)} \ge |A|(1 - c r \tilde{\phi}(G))$, so by averaging there exists $u \in A$ with $z_u^{(r)} - \bar{x} \ge (1 - c r \tilde{\phi}(G)) - \frac{1}{2} = \frac{1}{2} - c r \tilde{\phi}(G)$, forcing $|\hat{s}_u - S(x)| \ge n(\frac{1}{2} - c r \tilde{\phi}(G))$. Achieving error $o(n)$ therefore requires $r = \Omega(1/\tilde{\phi}(G))$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Multi-Party Computational Differential Privacy ($m \ge 3$)}
+\label{sec:multiparty}
+
+\subsection{Functionalities and Contrast with Scalar Summation}
+
+Consider $m \ge 3$ PPT parties $P_1, \dots, P_m$ over a connected graph $G = ([m], E)$ (private P2P with $\kappa_{\mathrm{eff}}(G) = \kappa(G)$, or public broadcast with $\kappa_{\mathrm{eff}}(G) = 0$) and corruption threshold $t \in \{0, 1, \dots, m-1\}$. We study three canonical coordinate-wise functionalities on $n$-bit vectors:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item \textbf{$m$-Party Generalized Inner Product ($\IP_m$):}
+  $\IP_m(x^{(1)}, \dots, x^{(m)}) := \sum_{j=1}^n \prod_{i=1}^m x_j^{(i)}$ over $\{0,1\}^n$ (set-intersection cardinality, $\Delta = 1$) or over $\{-1,+1\}^n$ (shifted parity-sum $\sum_j \bigoplus_i b_j^{(i)} = \frac{n - \IP_m}{2}$, $\Delta = 2$).
+  \item \textbf{$m$-Party $\ell_2^2$ Vector-Sum Norm ($Q_m$):}
+  \[
+    Q_m(x^{(1)}, \dots, x^{(m)}) := \Big\|\sum_{i=1}^m x^{(i)}\Big\|_2^2 = \sum_{i=1}^m \|x^{(i)}\|_1 + 2\sum_{1 \le a < b \le m} \langle x^{(a)}, x^{(b)} \rangle
+  \]
+  over $\{0,1\}^n$ (sensitivity $\Delta = 2m - 1$).
+  \item \textbf{$m$-Party Majority Coordinate-Sum ($\MAJ_m$):}
+  \[
+    \MAJ_m(x^{(1)}, \dots, x^{(m)}) := \sum_{j=1}^n \one\!\left[\sum_{i=1}^m x_j^{(i)} \ge \lceil m/2 \rceil\right]
+  \]
+  over $\{0,1\}^n$ (sensitivity $\Delta = 1$).
+\end{enumerate}
+
+\begin{remark}[Contrast with Scalar Multi-Party Summation]
+\label{rem:scalar-sum}
+For scalar multi-party summation $\SUM_m(x^{(1)}, \dots, x^{(m)}) = \sum_{i=1}^m \sum_{j=1}^n x_j^{(i)}$, each party can locally pre-aggregate $s_i = \sum_{j=1}^n x_j^{(i)} \in \{0, \dots, n\}$ (sensitivity $1$) before running any protocol. Consequently, there is \emph{no cryptographic barrier in the input length $n$}: unconditional $(\eps,0)$-DP (\cref{prot:negbin}) achieves error $O(\sqrt{\tau_t^*(G)}/\eps) \le O(\sqrt{m}/\eps)$ completely independent of $n$. Nevertheless, information-theoretic protocols still face a barrier in the \emph{number of parties $m$}: on private P2P graphs with $\kappa(G) \le t$, \cref{thm:pairwise-minimax}(1) imposes $\Omega(\min(\nu_t(G), \sqrt{\nu_t(G)}/\eps))$, and over a public broadcast channel ($\kappa_{\mathrm{eff}} = 0$), \cref{cor:thresholds}(3) imposes $\Omega(\min(m, \sqrt{m}/\eps))$---whereas Key Agreement plus pairwise masking achieves $O(1/\eps)$ computationally. For nonlinear coordinate-wise functionalities ($\IP_m, Q_m, \MAJ_m$), local pre-aggregation is impossible, producing cryptographic barriers in $n$ itself.
+\end{remark}
+
+\subsection{Zero-Overhead Algebraic Embedding over $\{-1,+1\}^n$}
+
+Both the two-party Key Agreement theorem~\cite{HaitnerMST22} and the two-party Oblivious Transfer theorem~\cite{HaitnerMSTY25} are formulated for inner product over $\{-1,+1\}^n \times \{-1,+1\}^n$. The following lemma embeds $\{-1,+1\}^n$ inner product into every $f \in \{\IP_m, Q_m, \MAJ_m\}$ with \emph{zero} additive $O(1/\eps)$ overhead, valid uniformly across all $\eps > 0$.
+
+\begin{lemma}[Universal Embedding with Fixed-Level Weights]
+\label{lem:embedding}
+Fix $m \ge 3$, $f \in \{\IP_m, Q_m, \MAJ_m\}$, and distinct parties $P_\alpha, P_\beta \in [m]$. Suppose $\Pi$ is an $m$-party protocol for $f$ achieving additive error $\alpha$ with probability at least $1 - \beta_\Pi$. Given Alice's input $u \in \{-1,+1\}^n$ and Bob's input $v \in \{-1,+1\}^n$, set $a := \frac{u + \one}{2} \in \{0,1\}^n$ and $b := \frac{v + \one}{2} \in \{0,1\}^n$. Define the following two-party embedding:
+\begin{itemize}[leftmargin=*]
+  \item \emph{$\IP_m$ over $\{-1,+1\}^n$:} Place $u$ at $P_\alpha$, $v$ at $P_\beta$, and $x^{(i)} = \one^n$ for all $i \notin \{\alpha, \beta\}$; then $\IP_m(x) = \langle u, v \rangle$ identically. Output $\widehat{\IP}_{\pm 1} := \hat{z}$.
+  \item \emph{$\IP_m$ or $\MAJ_m$ over $\{0,1\}^n$:} Place $a$ at $P_\alpha$ and $b$ at $P_\beta$. For $\IP_m$, set $x^{(i)} = \one^n$ for all $i \notin \{\alpha, \beta\}$. For $\MAJ_m$, set $\lceil m/2 \rceil - 2$ dummy parties to $\one^n$ and the remaining $\lfloor m/2 \rfloor$ dummy parties to $\zero^n$ (valid for all $m \ge 3$ since $(\lceil m/2 \rceil - 2) + \lfloor m/2 \rfloor = m - 2$). In both cases $f(x) = \langle a, b \rangle$. In addition to running $\Pi$ to obtain $\hat{z}$, Alice and Bob publicly exchange noisy Hamming weights $\hat{w}_a := \|a\|_1 + \eta_a$ and $\hat{w}_b := \|b\|_1 + \eta_b$ with independent $\eta_a, \eta_b \sim \DLap(e^{-\eps_0})$ at the \emph{fixed level $\eps_0 := 10$}, and output $\widehat{\IP}_{\pm 1} := 4\hat{z} - 2\hat{w}_a - 2\hat{w}_b + n$.
+  \item \emph{$Q_m$ over $\{0,1\}^n$:} Place $a$ at $P_\alpha$, $b$ at $P_\beta$, and $x^{(i)} = \zero^n$ for all $i \notin \{\alpha, \beta\}$, so $Q_m(x) = \|a\|_1 + \|b\|_1 + 2\langle a, b \rangle$. Using the same fixed-level ($\eps_0 = 10$) public release of $\hat{w}_a, \hat{w}_b$, output $\widehat{\IP}_{\pm 1} := 2\hat{z} - 4\hat{w}_a - 4\hat{w}_b + n$.
+\end{itemize}
+Then:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+  \item $\widehat{\IP}_{\pm 1}$ estimates $\langle u, v \rangle$ within additive error at most $4\alpha$ (at most $2\alpha$ for $Q_m$, and $\alpha$ for $\IP_m$ over $\{-1,+1\}^n$) with probability at least $1 - \beta_\Pi - 0.0005$.
+  \item Releasing $(\hat{w}_a, \hat{w}_b)$ adds at most $(10, 0)$-DP loss per party by basic composition (and $(0,0)$ for $\IP_m$ over $\{-1,+1\}^n$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $u_j = 2a_j - 1$ and $v_j = 2b_j - 1$,
+\[
+  \langle u, v \rangle \;=\; \sum_{j=1}^n (2a_j - 1)(2b_j - 1) \;=\; 4\langle a, b \rangle - 2\|a\|_1 - 2\|b\|_1 + n.
+\]
+For $\MAJ_m$, $\sum_{i=1}^m x_j^{(i)} = a_j + b_j + \lceil m/2 \rceil - 2 \ge \lceil m/2 \rceil \iff a_j + b_j = 2 \iff a_j b_j = 1$, so $\MAJ_m(x) = \langle a, b \rangle$. For $Q_m$, $Q_m(x) = \|a\|_1 + \|b\|_1 + 2\langle a, b \rangle$, yielding $\langle u, v \rangle = 2 Q_m(x) - 4\|a\|_1 - 4\|b\|_1 + n$.
+
+Because $\eta_a, \eta_b \stackrel{\text{i.i.d.}}{\sim} \DLap(e^{-10})$,
+\[
+  \Pr\big[\eta_a \neq 0 \text{ or } \eta_b \neq 0\big] \;\le\; 2 \cdot \frac{2 e^{-10}}{1 + e^{-10}} \;<\; 1.82 \times 10^{-4} \;<\; 0.0005.
+\]
+On the event $\{\eta_a = \eta_b = 0\}$, $\hat{w}_a = \|a\|_1$ and $\hat{w}_b = \|b\|_1$ are exact, so the conversion introduces zero additive error and $|\widehat{\IP}_{\pm 1} - \langle u, v \rangle| \le 4|\hat{z} - f(x)|$ ($2|\hat{z} - f(x)|$ for $Q_m$). By a union bound with the failure event of $\Pi$, error at most $4\alpha$ holds with probability at least $1 - \beta_\Pi - 0.0005$. Finally, flipping one coordinate of $u$ changes $\|a\|_1$ by $\pm 1$, so $\hat{w}_a$ is $(10, 0)$-DP in $u$ and independent of $v$ (and symmetrically for $\hat{w}_b$); basic composition of IND-CDP gives Part~(2).
+\end{proof}
+
+\subsection{The Three-Regime Cryptographic Classification Theorem}
+
+\begin{protocolbox}{Unconditional Menger--BGW--NegBin Protocol for Regime I}{prot:bgw}
+\textbf{Inputs:} Connected graph $G = ([m], E)$ of private P2P channels with $\kappa(G) \ge t + 1$ and $t < m/2$, functionality $f \in \{\IP_m, Q_m, \MAJ_m\}$ with sensitivity $\Delta_f$, privacy parameter $\eps > 0$, wrap-around parameter $\beta \in (0,1)$, private inputs $x^{(i)}$.
+\begin{enumerate}[label=\textbf{Step \arabic*.}, leftmargin=*, itemsep=2pt]
+  \item \textbf{Menger Private-Channel Emulation:} For every pair $(P_a, P_b)$, fix $t + 1$ internally vertex-disjoint paths in $G$ (guaranteed by Menger's theorem since $\kappa(G) \ge t + 1$). To send any field element $s \in \F_p$ privately from $P_a$ to $P_b$, $P_a$ samples uniform additive shares $s_1, \dots, s_{t+1} \in \F_p$ subject to $\sum_{\ell=1}^{t+1} s_\ell = s \pmod p$ and routes $s_\ell$ along path $\ell$.
+  \item \textbf{Distributed Noise Generation:} Choose a prime $p > 2 m^2 n + \frac{40\Delta_f}{\eps}\ln(n/\beta)$. Each party $P_i$ independently draws $Y_i^+, Y_i^- \sim \NegBin\big(\frac{1}{m-t},\, 1 - e^{-\eps/\Delta_f}\big)$ and sets $\eta_i := Y_i^+ - Y_i^- \pmod p$.
+  \item \textbf{BGW Evaluation and Single Scalar Opening:} Using the emulated private all-to-all channels and degree-$t$ Shamir secret sharing over $\F_p$, parties execute the semi-honest BGW protocol~\cite{BenOrGW88} to compute shares of $f(x^{(1)}, \dots, x^{(m)}) + \sum_{i=1}^m \eta_i \pmod p$ (via an $O(\log m)$-depth arithmetic circuit), and reconstruct \emph{only} this single noisy scalar $\hat{z}$ to all parties (unwrapped to $[-p/2, p/2)$).
+\end{enumerate}
+\end{protocolbox}
+
+\begin{theorem}[Cryptographic Trichotomy for Common-Output $m$-Party CDP, $m \ge 3$]
+\label{thm:multiparty-cdp}
+Let $m \ge 3$, $f \in \{\IP_m, Q_m, \MAJ_m\}$, $G = ([m], E)$ be a connected graph of private P2P channels ($\kappa_{\mathrm{eff}}(G) = \kappa(G)$) or a public broadcast channel ($\kappa_{\mathrm{eff}}(G) = 0$), and $t \in \{0, 1, \dots, m - 1\}$ be the semi-honest corruption threshold (with $t \ge 1$ for non-trivial private P2P coalitions, and $t \ge 0$ for public broadcast). Consider common-output $(t, \eps, \delta)$-IND-CDP protocols. Then the cryptographic complexity of achieving accurate estimation partitions exhaustively into the three regimes summarized in \cref{tab:trichotomy}:
+\begin{enumerate}[label=\textbf{Regime \Roman*:}, wide, labelindent=0pt, itemsep=4pt]
+  \item \textbf{$\kappa_{\mathrm{eff}}(G) \ge t + 1$ and $t < m/2$ (private P2P).} Unconditionally (with zero cryptographic assumptions), \cref{prot:bgw} achieves pure $(t, \eps, 0)$-DP with additive RMSE $O(\Delta_f/\eps)$ independent of $n$ ($O(1/\eps)$ for $\IP_m, \MAJ_m$; $O(m/\eps)$ for $Q_m$).
+  \item \textbf{$\kappa_{\mathrm{eff}}(G) \le t$ and $t < m/2$ (includes public broadcast for all $0 \le t < m/2$).}
+  \begin{itemize}[leftmargin=*]
+    \item \emph{Necessity:} There exists a universal constant $c > 0$ such that any common-output $(t, \eps, \delta)$-IND-CDP protocol achieving additive error at most $\frac{\sqrt{n}}{c e^{c\eps}}$ with sufficiently high constant confidence, for $\delta \le 1/n^2$ and sufficiently large $n$, implies Key Agreement.
+    \item \emph{Sufficiency:} Key Agreement implies a common-output $(t, \eps, \negl(\lambda))$-IND-CDP protocol with additive error $O(\Delta_f/\eps)$ independent of $n$.
+    \item \emph{Black-Box Separation from OT:} No black-box reduction can construct Oblivious Transfer from an $m$-party ($m \ge 3$) CDP protocol for $f$ in Regime~II, even at error $O(1/\eps)$.
+  \end{itemize}
+  \item \textbf{$t \ge \lceil m/2 \rceil$ (any connected $G$, private P2P or public broadcast).}
+  \begin{itemize}[leftmargin=*]
+    \item \emph{OT Necessity (even single-output):} There exists a universal constant $c > 0$ such that any $(t, \eps, \delta)$-IND-CDP protocol (single- or common-output) achieving additive error at most $\frac{n^{1/6}}{c e^{c\eps}}$ with probability at least $0.9995$, for $\delta \le \frac{1}{3n}$, $\eps \le \frac{1}{2}\log^{0.9} n$, and sufficiently large $n$, implies Oblivious Transfer (and general semi-honest MPC).
+    \item \emph{KA Necessity and IT Bound:} Any common-output $(t, \eps, \delta)$-IND-CDP protocol with error at most $\frac{\sqrt{n}}{c e^{c\eps}}$ at constant confidence ($\delta \le 1/n^2$, large $n$) implies Key Agreement; unconditionally, every information-theoretic $(t, \eps, \delta)$-DP protocol incurs error $\Omega_\eps(\sqrt{n})$ at constant confidence.
+    \item \emph{Sufficiency:} Semi-honest Oblivious Transfer implies a $(t, \eps, \negl(\lambda))$-IND-CDP protocol with additive error $O(\Delta_f/\eps)$ independent of $n$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Three-regime cryptographic classification for common-output $m$-party CDP ($m \ge 3$, $f \in \{\IP_m, Q_m, \MAJ_m\}$).}
+\label{tab:trichotomy}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{} l >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} @{}}
+\toprule
+\textbf{Regime} & \textbf{Topology \& Corruption} & \textbf{Cryptographic Complexity} & \textbf{Accuracy \& Parameters} \\
+\midrule
+\textbf{I} & $\kappa_{\mathrm{eff}}(G) \ge t + 1$ and $t < m/2$ (private P2P) & Unconditional (information-theoretic; strictly below OWF) & $O(\Delta_f/\eps)$ error independent of $n$ ($O(1/\eps)$ for $\IP_m, \MAJ_m$; $O(m/\eps)$ for $Q_m$) \\
+\addlinespace
+\textbf{II} & $\kappa_{\mathrm{eff}}(G) \le t$ and $t < m/2$ (incl.\ public broadcast, $0 \le t < m/2$) & Equivalent to Key Agreement; black-box separated from OT~\cite{GertnerKMRV00} & KA nec.: $\le \frac{\sqrt{n}}{c e^{c\eps}}$ (const.\ conf., $\delta \le 1/n^2$, large $n$); KA suff.: $O(\Delta_f/\eps)$ \\
+\addlinespace
+\textbf{III} & $t \ge \lceil m/2 \rceil$ (any connected $G$, P2P or broadcast) & Equivalent to OT / MPC at $O_\eps(n^{1/6})$ (even single-output); $\Rightarrow$ KA at $O_\eps(\sqrt{n})$ & OT nec.: $\le \frac{n^{1/6}}{c e^{c\eps}}$ w.p.\ $0.9995$, $\delta \le \frac{1}{3n}$, $\eps \le \frac{1}{2}\log^{0.9} n$; KA nec.: $\le \frac{\sqrt{n}}{c e^{c\eps}}$ ($\delta \le 1/n^2$); OT suff.: $O(\Delta_f/\eps)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+We prove each regime in turn. Note that the common-output convention is used only in the Key Agreement reductions via~\cite{HaitnerMST22} (which require the estimate to be computable from the public transcript); the Oblivious Transfer reduction in Regime~III via~\cite{HaitnerMSTY25} holds even for single-output protocols.
+
+\paragraph{Part A: Regime I ($\kappa(G) \ge t + 1$ and $t < m/2$, Private P2P).}
+In Step~1 of \cref{prot:bgw}, any semi-honest coalition $T \subset [m]$ with $|T| \le t$ intersects at most $t$ of the $t + 1$ internally vertex-disjoint paths between any pair of honest parties $(P_a, P_b)$, so at least one additive share $s_\ell$ is completely unobserved by $T$, yielding information-theoretically private point-to-point channels on the complete graph $K_m$.
+
+In Step~3, because $2t < m$, semi-honest BGW~\cite{BenOrGW88} over $\F_p$ with degree-$t$ Shamir secret sharing evaluates the $O(\log m)$-depth arithmetic circuit for $f(x) + \sum_{i=1}^m \eta_i \pmod p$ with perfect information-theoretic security: any coalition $T$ with $|T| \le t$ learns nothing beyond $(x_T, \eta_T, \hat{z})$, which is statistically equivalent to $f(x) + \sum_{i \notin T} \eta_i \pmod p$. Because $|[m] \setminus T| \ge m - t$, the honest noise shape weights satisfy $\sum_{i \notin T} \frac{1}{m-t} \ge 1$. By infinite divisibility of the Negative Binomial distribution, $\sum_{i \notin T} \eta_i$ decomposes into $\DLap(e^{-\eps/\Delta_f})$ plus independent noise, establishing exact unconditional pure $(t, \eps, 0)$-DP. The unwrapped global noise variance satisfies
+\[
+  \Var\!\left(\sum_{i=1}^m \eta_i\right)
+  \;=\; \frac{m}{m - t} \cdot \frac{2 e^{-\eps/\Delta_f}}{(1 - e^{-\eps/\Delta_f})^2}
+  \;\le\; \frac{4\Delta_f^2}{\eps^2}
+  \qquad \left(\text{since } t < \frac{m}{2} \implies \frac{m}{m - t} < 2\right),
+\]
+and the choice of $p > 2 m^2 n + \frac{40\Delta_f}{\eps}\ln(n/\beta)$ makes modular wrap-around negligible (by the same MGF bound as in \cref{thm:pairwise-minimax}), yielding RMSE $O(\Delta_f/\eps)$ completely independent of $n$.
+
+\paragraph{Part B: Regime II ($\kappa_{\mathrm{eff}}(G) \le t$ and $t < m/2$).}
+\emph{Necessity ($\implies$ Key Agreement).}
+We consider the two subcases of $\kappa_{\mathrm{eff}}(G) \le t$:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Private P2P graph with $\kappa(G) \le t$:} There exists a vertex cut $S \subset [m]$ of size $|S| \le t$ such that $G \setminus S$ has at least two connected components $C_1, C_2$. Pick $P_\alpha \in C_1$ and $P_\beta \in C_2$, apply \cref{lem:embedding}, and define the two-party protocol $\Pi_2(u, v)$ in which Alice emulates $C_1$ and Bob emulates $[m] \setminus C_1 = S \cup C_2 \cup \dots$. Every edge between $C_1$ and $[m] \setminus C_1$ has an endpoint in $S$; hence the entire two-party transcript $T_{A \leftrightarrow B}$ (including $\hat{w}_a, \hat{w}_b$ and the common output $\hat{z}$, which every party---in particular $S$---receives) is a polynomial-time deterministic function of $(\View(S), \hat{w}_a, \hat{w}_b)$. Since $|S| \le t$ and $P_\alpha, P_\beta \notin S$, $\View(S)$ is $(\eps, \delta)$-IND-CDP in $u$ and in $v$. By \cref{lem:embedding}(2), $T_{A \leftrightarrow B}$ (containing the common output $\widehat{\IP}_{\pm 1}$) is $(\eps + 10, \delta)$-IND-CDP against any PPT external observer.
+  \item \emph{Public broadcast channel ($0 \le t < m/2$):} Set Alice $= \{P_1\}$ ($P_\alpha = P_1$) and Bob $= \{P_2, \dots, P_m\}$ ($P_\beta = P_2$). Because $m \ge 3$, $P_3 \notin \{P_1, P_2\}$. The public broadcast transcript $T$ (including the common output $\hat{z}$) is a deterministic projection of $\View(P_3)$ when $t \ge 1$ and of $\View(\mathrm{Eve})$ when $t = 0$. By \cref{lem:embedding}(2), $(T, \hat{w}_a, \hat{w}_b)$ is $(\eps + 10, \delta)$-IND-CDP against any PPT external observer in both $u$ and $v$.
+\end{itemize}
+In both subcases, if $\Pi$ has error at most $\alpha = \frac{\sqrt{n}}{c' e^{c'\eps}}$ at sufficiently high constant confidence, then by \cref{lem:embedding}(1) $\Pi_2(u, v)$ is a common-output external-observer $(\eps + 10, \delta)$-IND-CDP protocol estimating $\langle u, v \rangle$ over $\{-1,+1\}^n \times \{-1,+1\}^n$ within error $4\alpha \le \frac{\sqrt{n}}{c e^{c(\eps + 10)}}$ (absorbing $4 e^{10 c}$ into $c'$) at constant confidence. For $\delta \le 1/n^2$ and sufficiently large $n$, Haitner, Mazor, Silbak, and Tsfadia~\cite[Theorem~1.3]{HaitnerMST22} imply that Key Agreement exists.
+
+\emph{Sufficiency (Key Agreement $\implies$ $O(\Delta_f/\eps)$ error).}
+Given any two-party Key Agreement protocol, every non-adjacent pair $(P_i, P_j)$ executes Key Agreement routed over $G$ (or over the public broadcast channel) to establish a shared secret key $K_{ij}$, uses CPA-secure symmetric-key encryption (constructed from OWF/PRG, implied by Key Agreement) to emulate private P2P channels on $K_m$, and then runs the Regime~I BGW protocol (\cref{prot:bgw}). This achieves $(t, \eps, \negl(\lambda))$-IND-CDP with additive error $O(\Delta_f/\eps)$.
+
+\emph{Black-Box Separation from Oblivious Transfer.}
+Because Key Agreement suffices to construct a $(t, \eps, \negl(\lambda))$-IND-CDP protocol for $f$ in Regime~II achieving error $O(\Delta_f/\eps)$ (and $O(1/\eps)$ for $\IP_m, \MAJ_m$), while Key Agreement does not black-box imply Oblivious Transfer~\cite{GertnerKMRV00}, no black-box reduction can construct Oblivious Transfer from an $m$-party ($m \ge 3$) CDP protocol for $f$ in Regime~II.
+
+\paragraph{Part C: Regime III ($t \ge \lceil m/2 \rceil$, Any Connected $G$).}
+\emph{Necessity.}
+Partition $[m]$ into $A := \{1, \dots, \lfloor m/2 \rfloor\}$ and $B := \{\lfloor m/2 \rfloor + 1, \dots, m\}$, so that
+\[
+  |A| = \lfloor m/2 \rfloor \le t, \qquad |B| = \lceil m/2 \rceil \le t.
+\]
+Choose $P_\alpha = P_1 \in A$ and $P_\beta = P_{\lfloor m/2 \rfloor + 1} \in B$, and apply \cref{lem:embedding}. Define $\Pi_2(u, v)$ where Alice emulates all parties in $A$ (including all internal P2P channels within $A$), Bob emulates all parties in $B$ (including all internal P2P channels within $B$), and messages crossing $(A, B)$ together with $(\hat{w}_a, \hat{w}_b)$ form the two-party transcript. Because $|A| \le t$ and $P_\beta \notin A$, Alice's full view in $\Pi_2$ is $(\eps + 10, \delta)$-IND-CDP in $v$. Symmetrically, because $|B| \le t$ and $P_\alpha \notin B$, Bob's full view in $\Pi_2$ is $(\eps + 10, \delta)$-IND-CDP in $u$. Hence $\Pi_2$ is a \emph{full party-view} two-party $(\eps + 10, \delta)$-IND-CDP inner-product protocol over $\{-1,+1\}^n \times \{-1,+1\}^n$ (even if $\Pi$ used private P2P channels). Applying the two-party results directly yields:
+\begin{itemize}[leftmargin=*]
+  \item \emph{Oblivious Transfer (even single-output):} If $\Pi$ achieves error $\alpha \le \frac{n^{1/6}}{c' e^{c'\eps}}$ with probability at least $0.9995$ (so $\beta_\Pi \le 0.0005$), $\delta \le \frac{1}{3n}$, and $\eps \le \frac{1}{2}\log^{0.9} n$, then for all sufficiently large $n$ we have $\eps + 10 \le \log^{0.9} n$ and by \cref{lem:embedding}(1) $\Pi_2$ achieves error at most $4\alpha \le \frac{n^{1/6}}{c e^{c(\eps + 10)}}$ with probability at least $0.999$. By Haitner, Mazor, Silbak, Tsfadia, and Yan~\cite[Theorem~1.3 and Theorem~5.3]{HaitnerMSTY25}, Oblivious Transfer exists (even if only one party outputs $\hat{z}$).
+  \item \emph{Key Agreement and Information-Theoretic Lower Bound:} For common-output $\Pi$, $\delta \le 1/n^2$, and error at most $\frac{\sqrt{n}}{c' e^{c'\eps}}$ at constant confidence, Haitner, Mazor, Silbak, and Tsfadia~\cite[Theorem~1.3]{HaitnerMST22} imply Key Agreement, and unconditionally establish the sharp $\Omega_\eps(\sqrt{n})$ constant-confidence information-theoretic lower bound (tightening the $\Omega_\eps(\sqrt{n}/\log n)$ bound of McGregor et al.~\cite{McGregorMPRTV10}).
+\end{itemize}
+
+\emph{Sufficiency (OT $\implies O(\Delta_f/\eps)$ error).}
+Semi-honest Oblivious Transfer implies general dishonest-majority $m$-party MPC~\cite{GoldreichMW87} for all $t \le m - 1$. Parties execute GMW to evaluate $f(x) + \eta$, where $\eta \sim \DLap(e^{-\eps/\Delta_f})$ is sampled inside MPC from collectively XORed private coins (or via distributed Negative-Binomial shares of weight $\frac{1}{m-t}$, giving error $O(\Delta_f \eps^{-1}\sqrt{\frac{m}{m-t}})$). This yields a $(t, \eps, \negl(\lambda))$-IND-CDP protocol with error $O(\Delta_f/\eps)$ independent of $n$.
+\end{proof}
+
+\section{Scope, Boundaries, and Open Problems}
+\label{sec:open}
+
+We conclude by explicitly delimiting the scope of our results and stating four sharp open problems left by this work.
+
+\paragraph{Summary of Exact Scope.}
+\begin{itemize}[leftmargin=*]
+  \item In \cref{thm:pairwise-minimax}, our characterization in terms of $\nu_k(G)$ is tight up to $O(\sqrt{k+1})$ (hence $O(1)$ for $k = O(1)$) specifically in the moderate-$\eps$ regime $\eps \ge c/\sqrt{\nu_k(G)}$ (summation/mean, with $\delta \le c_0\eps^2$) and $\nu_k(G) \ge C\log D/\eps^2$ (heavy hitters). Below $\eps \sim 1/\sqrt{\nu_k(G)}$, \cref{prop:small-eps} proves that $\nu_k(G)$ alone does not determine minimax error.
+  \item In \cref{thm:gossip}, the local-DP floor for uncorrelated gossip requires $r \ge 1$ and $\delta \le c_0\eps^2$ (constant $\sigma$ suffices as $\eps \to 0$ with fixed $\delta$); the Chebyshev and conductance lower bounds require spectrum-obliviousness and bounded edge weights respectively, as witnessed by minimal-polynomial consensus on $C_n$ and 2-round averaging on $K_m \times K_2$.
+  \item In \cref{thm:multiparty-cdp}, Key Agreement necessity uses the common-output hypothesis and $\delta \le 1/n^2$ from~\cite{HaitnerMST22}, while Oblivious Transfer necessity in Regime~III holds even for single-output protocols under $\delta \le \frac{1}{3n}$, $\eps \le \frac{1}{2}\log^{0.9} n$, and error $O_\eps(n^{1/6})$ from~\cite{HaitnerMSTY25}.
+\end{itemize}
+
+\begin{openproblem}[Exact Size-Weighted Invariant for the Small-$\eps$ Regime]
+\label{op:small-eps}
+\cref{prop:small-eps} demonstrates that when $\eps \ll 1/\sqrt{\nu_k(G)}$, the minimax error of interactive pairwise-channel binary summation depends on the sizes $|C_j|$ of $k$-isolable components in addition to their number $\nu_k(G)$. What size-weighted combinatorial invariant---analogous to $\max_{\text{disjoint } C_j \in \calC_k(G)} \sum_j \min(|C_j|, 1/\eps)$ or its $\ell_2$ counterpart---tightly characterizes minimax error uniformly across all $\eps \in (0, 1]$?
+\end{openproblem}
+
+\begin{openproblem}[Uniform Integrality Gap of Fractional $k$-Cut Hitting Sets]
+\label{op:integrality}
+\cref{lem:uncrossing} proves $\nu_k(G) \le \tau_k^*(G) \le (k+1)\nu_k(G)$ for all connected graphs $G$ and all $k \ge 0$, while \cref{rem:integrality-gap} shows via odd cliques $K_{2r+1}$ at $k = r$ that $\sup_{G,k} \tau_k^*(G)/\nu_k(G) \ge 2$. Is $\sup_{G,k} \tau_k^*(G)/\nu_k(G) = 2$ (or $O(1)$ uniformly in $k$)? An affirmative answer would tighten \cref{thm:pairwise-minimax} to an absolute constant factor uniformly in $k$ throughout the $\eps \ge c/\sqrt{\nu_k(G)}$ regime.
+\end{openproblem}
+
+\begin{openproblem}[Intermediate Dishonest-Majority OT Band]
+\label{op:ot-band}
+By our balanced-partition reduction (\cref{thm:multiparty-cdp}, Regime~III), determining whether dishonest-majority ($t \ge \lceil m/2 \rceil$) $m$-party CDP protocols for $\IP_m, Q_m, \MAJ_m$ achieving error $\alpha \in (\omega_\eps(n^{1/6}), o_\eps(\sqrt{n}))$ imply Oblivious Transfer (rather than only Key Agreement) reduces directly to closing the $(n^{1/6}, o_\eps(\sqrt{n}))$ gap left open for $m = 2$ by Haitner et al.~\cite{HaitnerMSTY25}.
+\end{openproblem}
+
+\begin{openproblem}[Broadcast Scalar Summation and Key Agreement]
+\label{op:broadcast-sum}
+For $m$-party scalar summation $\SUM_m$ over a public broadcast channel ($\kappa_{\mathrm{eff}} = 0$, $t < m/2$), \cref{cor:thresholds}(3) (cf.~\cite{ChanSS12}) establishes an $\Omega(\sqrt{m}/\eps)$ information-theoretic lower bound (for $\eps \ge c/\sqrt{m}$), whereas Key Agreement plus pairwise masking achieves $O(1/\eps)$ error. Does every $m$-party CDP scalar summation protocol over a public broadcast channel achieving error $o(\sqrt{m}/\eps)$ imply Key Agreement?
+\end{openproblem}
+
+\begin{thebibliography}{99}
+
+\bibitem{AllouahKEJG24}
+Y.~Allouah, A.~Koloskova, A.~El~Firdoussi, M.~Jaggi, and R.~Guerraoui.
+\newblock The privacy power of correlated noise in decentralized learning.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024.
+\newblock \href{https://arxiv.org/abs/2405.01031}{arXiv:2405.01031}.
+
+\bibitem{BalleBGN19}
+B.~Balle, J.~Bell, A.~Gasc\'on, and K.~Nissim.
+\newblock The privacy blanket of the shuffle model.
+\newblock In \emph{Advances in Cryptology --- CRYPTO 2019}, pages 638--667, 2019.
+\newblock \href{https://arxiv.org/abs/1903.02837}{arXiv:1903.02837}.
+
+\bibitem{BeimelNO08}
+A.~Beimel, K.~Nissim, and E.~Omri.
+\newblock Distributed private data analysis: Simultaneously solving how and what.
+\newblock In \emph{Advances in Cryptology --- CRYPTO 2008}, pages 451--468, 2008.
+\newblock \href{https://arxiv.org/abs/1103.2626}{arXiv:1103.2626}.
+
+\bibitem{BelletCFGLT26}
+A.~Bellet, E.~Cyffers, D.~Frey, R.~Gaudel, D.~Ler\'ev\'erend, and F.~Ta\"iani.
+\newblock Unified privacy guarantees for decentralized learning via matrix factorization.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2026.
+\newblock \href{https://arxiv.org/abs/2510.17480}{arXiv:2510.17480}.
+
+\bibitem{BenOrGW88}
+M.~Ben-Or, S.~Goldwasser, and A.~Wigderson.
+\newblock Completeness theorems for non-cryptographic fault-tolerant distributed computation.
+\newblock In \emph{Proceedings of the 20th Annual ACM Symposium on Theory of Computing (STOC)}, pages 1--10, 1988.
+
+\bibitem{BerthierBG20}
+R.~Berthier, F.~Bach, and P.~Gaillard.
+\newblock Accelerated gossip in networks of given dimension using {Jacobi} polynomial iterations.
+\newblock \emph{SIAM Journal on Mathematics of Data Science}, 2(1):24--47, 2020.
+\newblock \href{https://arxiv.org/abs/1805.08531}{arXiv:1805.08531}.
+
+\bibitem{ChanSS12}
+T.-H.~H.~Chan, E.~Shi, and D.~Song.
+\newblock Optimal lower bound for differentially private multi-party aggregation.
+\newblock In \emph{Proceedings of the 20th Annual European Symposium on Algorithms (ESA)}, pages 277--288, 2012.
+
+\bibitem{CheuSUZZ19}
+A.~Cheu, A.~Smith, J.~Ullman, D.~Zeber, and M.~Zhilyaev.
+\newblock Distributed differential privacy via shuffling.
+\newblock In \emph{Advances in Cryptology --- EUROCRYPT 2019}, pages 375--403, 2019.
+\newblock \href{https://arxiv.org/abs/1808.01394}{arXiv:1808.01394}.
+
+\bibitem{CyffersBU24}
+E.~Cyffers, A.~Bellet, and J.~Upadhyay.
+\newblock Differentially private decentralized learning with random walks.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024.
+\newblock \href{https://arxiv.org/abs/2402.07471}{arXiv:2402.07471}.
+
+\bibitem{CyffersEB22}
+E.~Cyffers, M.~Even, A.~Bellet, and L.~Massouli\'e.
+\newblock Muffliato: Peer-to-peer privacy amplification for decentralized optimization and averaging.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+\newblock \href{https://arxiv.org/abs/2206.05091}{arXiv:2206.05091}.
+
+\bibitem{DworkR14}
+C.~Dwork and A.~Roth.
+\newblock The algorithmic foundations of differential privacy.
+\newblock \emph{Foundations and Trends in Theoretical Computer Science}, 9(3--4):211--407, 2014.
+
+\bibitem{ElMriniCB24}
+A.~El~Mrini, E.~Cyffers, and A.~Bellet.
+\newblock Privacy attacks in decentralized learning.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML)}, 2024.
+\newblock \href{https://arxiv.org/abs/2402.10001}{arXiv:2402.10001}.
+
+\bibitem{GertnerKMRV00}
+Y.~Gertner, S.~Kannan, T.~Malkin, O.~Reingold, and M.~Viswanathan.
+\newblock The relationship between public key encryption and oblivious transfer.
+\newblock In \emph{Proceedings of the 41st Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 325--335, 2000.
+
+\bibitem{GhaziIKKM23}
+B.~Ghazi, R.~Ilango, P.~Kamath, R.~Kumar, and P.~Manurangsi.
+\newblock Towards separating computational and statistical differential privacy.
+\newblock In \emph{Proceedings of the 64th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2023.
+\newblock \href{https://arxiv.org/abs/2301.00104}{arXiv:2301.00104}.
+
+\bibitem{GhaziKMW25}
+B.~Ghazi, R.~Kumar, P.~Manurangsi, and S.~Wang.
+\newblock Differential privacy on trust graphs.
+\newblock In \emph{Proceedings of the 16th Innovations in Theoretical Computer Science Conference (ITCS)}, 2025.
+\newblock \href{https://arxiv.org/abs/2410.12045}{arXiv:2410.12045}.
+
+\bibitem{GoldreichMW87}
+O.~Goldreich, S.~Micali, and A.~Wigderson.
+\newblock How to play any mental game.
+\newblock In \emph{Proceedings of the 19th Annual ACM Symposium on Theory of Computing (STOC)}, pages 218--229, 1987.
+
+\bibitem{HaitnerMST22}
+I.~Haitner, N.~Mazor, J.~Silbak, and E.~Tsfadia.
+\newblock On the complexity of two-party differential privacy.
+\newblock In \emph{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 1392--1405, 2022.
+\newblock \href{https://arxiv.org/abs/2108.07664}{arXiv:2108.07664}.
+
+\bibitem{HaitnerMSTY25}
+I.~Haitner, N.~Mazor, J.~Silbak, E.~Tsfadia, and C.~Yan.
+\newblock Computationally differentially private inner product protocols imply oblivious transfer.
+\newblock In \emph{Advances in Cryptology --- CRYPTO 2025}, 2025.
+\newblock \href{https://arxiv.org/abs/2502.15629}{arXiv:2502.15629}.
+
+\bibitem{HaitnerNOSS20}
+I.~Haitner, K.~Nissim, E.~Omri, R.~Shaltiel, and J.~Silbak.
+\newblock Computational two-party correlation: A dichotomy for key-agreement protocols.
+\newblock \emph{SIAM Journal on Computing}, 49(6):1041--1082, 2020.
+\newblock Preliminary version in FOCS 2018.
+
+\bibitem{KortsarzN12}
+G.~Kortsarz and Z.~Nutov.
+\newblock Approximating source location and star survivable network problems.
+\newblock \emph{arXiv preprint}, 2012.
+\newblock \href{https://arxiv.org/abs/1210.4728}{arXiv:1210.4728}.
+
+\bibitem{KoskelaK25}
+A.~Koskela and T.~Kulkarni.
+\newblock Differential privacy of decentralized learning: Centralized rate conditions and nearly tight guarantees.
+\newblock \emph{arXiv preprint}, 2025 (rev.\ 2026).
+\newblock \href{https://arxiv.org/abs/2505.19969}{arXiv:2505.19969}.
+
+\bibitem{LiSWLS25}
+X.~Li, B.~Su, C.~Wang, Q.~Long, and W.~J.~Su.
+\newblock Mitigating privacy-utility trade-off in decentralized federated learning via $f$-differential privacy.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2025.
+\newblock \href{https://arxiv.org/abs/2510.19934}{arXiv:2510.19934}.
+
+\bibitem{LiZWJ25}
+Z.~Li, Y.~Zheng, T.~Wang, and S.-W.~Jun.
+\newblock Network-aware differential privacy.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock \href{https://arxiv.org/abs/2509.04710}{arXiv:2509.04710}.
+
+\bibitem{McGregorMPRTV10}
+A.~McGregor, I.~Mironov, T.~Pitassi, O.~Reingold, K.~Talwar, and S.~Vadhan.
+\newblock The limits of two-party differential privacy.
+\newblock In \emph{Proceedings of the 51st Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 81--90, 2010.
+
+\bibitem{MontijanoMS11}
+E.~Montijano, J.~I.~Montijano, and C.~Sagu\'es.
+\newblock Chebyshev polynomials in distributed consensus applications.
+\newblock \emph{arXiv preprint}, 2011.
+\newblock \href{https://arxiv.org/abs/1111.4825}{arXiv:1111.4825}.
+
+\bibitem{SabaterBR22}
+C.~Sabater, A.~Bellet, and J.~Ramon.
+\newblock An accurate, scalable and verifiable protocol for federated differentially private averaging.
+\newblock \emph{Machine Learning}, 111(11):4249--4293, 2022.
+\newblock \href{https://arxiv.org/abs/2006.07218}{arXiv:2006.07218}.
+
+\bibitem{SabaterBMR26}
+C.~Sabater, S.~Ben~Mokhtar, and J.~Ramon.
+\newblock Dropout-robust mechanisms for differentially private and fully decentralized mean estimation.
+\newblock \emph{Proceedings on Privacy Enhancing Technologies (PoPETs)}, 2026.
+\newblock \href{https://arxiv.org/abs/2506.03746}{arXiv:2506.03746}.
+
+\bibitem{SundaramH07}
+S.~Sundaram and C.~N.~Hadjicostis.
+\newblock Finite-time distributed consensus in graphs with time-invariant topologies.
+\newblock In \emph{Proceedings of the American Control Conference (ACC)}, pages 711--716, 2007.
+
+\bibitem{YuanSSG09}
+Y.~Yuan, G.-B.~Stan, L.~Shi, and J.~Gon\c{c}alves.
+\newblock Decentralised final state convergence for time-invariant linear systems with limited communication.
+\newblock In \emph{Proceedings of the 48th IEEE Conference on Decision and Control (CDC)}, pages 2919--2924, 2009.
+
+\end{thebibliography}
+
+\end{document}

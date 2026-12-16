@@ -1,0 +1,1659 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom algorithm float environment (clean TCS boxed style, no extra dependencies)
+\newcounter{algctr}
+\renewcommand{\thealgctr}{\arabic{algctr}}
+\crefname{algctr}{Algorithm}{Algorithms}
+\Crefname{algctr}{Algorithm}{Algorithms}
+
+\newsavebox{\algboxsave}
+\newenvironment{algbox}[2]{%
+  \begin{figure}[htbp]%
+  \centering%
+  \refstepcounter{algctr}%
+  \label{#2}%
+  \begin{lrbox}{\algboxsave}%
+    \begin{minipage}{0.95\linewidth}%
+      \small%
+      \textbf{Algorithm~\thealgctr:} #1\par\vspace{4pt}%
+      \hrule\vspace{5pt}%
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \fboxsep=8pt\fboxrule=0.6pt\fbox{\usebox{\algboxsave}}%
+  \end{figure}%
+}
+
+% Standard notation macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Lap}{\mathrm{Lap}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\Vol}{\mathrm{Vol}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\range}{\mathrm{range}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\lcm}{\mathrm{lcm}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\VC}{\mathrm{VC}}
+\newcommand{\LDim}{\mathrm{LDim}}
+\newcommand{\PRDim}{\mathrm{PRDim}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\err}{\mathrm{err}}
+\newcommand{\mult}{\mathrm{mult}}
+\newcommand{\score}{\mathrm{score}}
+\newcommand{\LINE}{\mathrm{LINE}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\Rpred}{\mathcal{R}_{\mathrm{pred}}}
+\newcommand{\Rparam}{\mathcal{R}_{\mathrm{param}}}
+\newcommand{\RGLM}{\mathcal{R}_{\mathrm{GLM}}}
+\newcommand{\TSNR}{\Theta_{\mathrm{SNR}}}
+\newcommand{\TEuc}{\Theta_{\mathrm{Euc}}}
+\newcommand{\Otilde}{\widetilde{O}}
+\newcommand{\Thetatilde}{\widetilde{\Theta}}
+\newcommand{\Omegatilde}{\widetilde{\Omega}}
+
+\title{\textbf{Pure-DP Design-Adaptive Linear Regression, Canonical GLMs, and Spectrum-Adaptive Risk}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the statistical limits of differentially private high-dimensional regression and generalized linear models (GLMs) under unknown ill-conditioned covariate covariance $\Sigma \in \cS(\kappa) := \{\Sigma \succ 0 : \frac{1}{\kappa} I_d \preceq \Sigma \preceq I_d\}$, with an emphasis on pure $\varepsilon$-differential privacy (DP) and its contrast with approximate $(\varepsilon,\delta)$-DP.
+
+First, for $K$-sub-Gaussian design linear regression with unknown $\Sigma \in \cS(\kappa)$, $\sigma$-sub-Gaussian noise, and affine-invariant signal-to-noise bound $\|\Sigma^{1/2}\theta^*\|_2 \le \Gamma\sigma$, we design an exponential-time continuous concentric $\Sigma$-shell resilience mechanism (taking public inputs $(\sigma, \kappa, \Gamma)$) achieving prediction error $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ with pure $\varepsilon$-DP in
+\[
+  O_K\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{(d + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon}\right)
+\]
+samples for $d \ge 2$. This simultaneously attains linear-in-$d$ sample complexity in $1/\alpha^2$ for general sub-Gaussian designs and decouples the condition-number and signal-radius cost $d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon$ from $1/\alpha$. A spherical-cap packing over spiked covariances establishes a matching lower bound $\Omega(\frac{d+\log(1/\beta)}{\alpha^2} + \frac{d+\log(1/\beta)}{\alpha\varepsilon} + \frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon})$, including the $\Omega(d\log\kappa/\varepsilon)$ term at constant $\Gamma = O(1)$, leaving a $\log(1/\alpha)$ gap in the $1/(\alpha\varepsilon)$ term. Surprisingly, at $d = 1$ the condition-number dependence drops exponentially from $\Theta(d\log\kappa/\varepsilon)$ to $\Theta(\log\log(\kappa+2)/\varepsilon)$, achieved via a two-stage scale-localization mechanism.
+
+Second, we clarify the geometric role of $\kappa$ and characterize minimax expected prediction risk. Over a Euclidean ball $\|\theta^*\|_2 \le R$ with $0 \preceq \Sigma \preceq I_d$ (allowing singular $\Sigma$), pure $\varepsilon$-DP incurs zero $\kappa$-dependence, showing that $\log((\Gamma+1)\sqrt{\kappa})$ reflects the implied Euclidean prior radius rather than ill-conditioning per se. Using a pure-DP one-dimensional distance-gating conversion from high-probability to expected risk and a noise-inflation construction, we establish a three-regime characterization of minimax expected prediction risk: a trivial regime $\Theta(\Gamma^2\sigma^2)$ up to $n \asymp d\log\kappa/\varepsilon$, an exponential-decay regime $\Gamma^2\kappa\sigma^2\exp(-\Theta(n\varepsilon/d))$ up to $n \asymp d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon$, and a fine regime $\Thetatilde_K(\sigma^2(d/n + d^2/(n^2\varepsilon^2)))$ thereafter. When $\kappa$ or $\Gamma$ is unbounded, we also prove an elementary $(\varepsilon,\delta)$-DP lower bound $\Omega(\log(\varepsilon/\delta)/\varepsilon)$.
+
+Third, via a global convexity-coercivity and Paley--Zygmund anti-concentration lemma, we extend the exponential-time concentric $\Sigma$-shell mechanism (again with public $(\sigma,\kappa,\Gamma)$) to regular canonical GLMs, obtaining a pure $\varepsilon$-DP upper bound of $O_K(\frac{d+\log(1/\beta)}{\alpha^2} + \frac{(d+\log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{d\log\kappa + \log(1/\beta)}{\varepsilon})$ (and a general-parameter refinement) matched up to the $\log(1/\alpha)$ factor by a lower bound proved for canonical logistic regression. For approximate $(\varepsilon,\delta)$-DP GLMs with bounded link derivative and Gaussian covariates, composing constant-factor spectral preconditioning with whitened noisy projected gradient descent eliminates $\kappa$ at cost $O(d^{3/2}\sqrt{\log(1/\delta)}/\varepsilon)$; companion work in this collection (Paper~06, \emph{Condition-Number-Free Private Nonlinear GLMs Without Covariance Release}) bypasses covariance release to achieve polynomial-time, linear-in-$d$ sample complexity $\Otilde(d/\alpha^2 + d/(\alpha\varepsilon))$ at constant signal norm $\Gamma = O(1)$, while removing the $\exp(\Theta(\Gamma))$ link-saturation dependence and extending polynomial-time linear-in-$d$ rates to pure $\varepsilon$-DP remain open.
+
+Fourth, for known $\Sigma \succ 0$ and Gaussian covariates in the post-threshold regime, we characterize the spectrum-adaptive minimax Euclidean parameter risk up to logarithmic factors as
+\[
+  \Thetatilde\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{n^2\varepsilon^2}\right)\right)
+\]
+under both pure $\varepsilon$-DP and $(\varepsilon,\delta)$-DP, using a sample-split dyadic spectral block decomposition with data-independent threshold fallback and a diagonal-$\Sigma$ cosine-prior score-attack lower bound. Finally, as clearly labeled background material, Appendix~A records a self-contained exposition of agnostic private PAC learning---crediting the headline decoupling and $\LINE_p$ separation to prior work---together with an elementary one-shot Radon--Nikodym mechanism and a Fourier--Dirichlet proof that $\PRDim(\LINE_{\Q}) = \infty$.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+\label{sec:intro}
+
+High-dimensional linear regression and generalized linear models (GLMs) are foundational statistical estimation problems whose behavior under differential privacy (DP) depends delicately on covariate geometry, prior parameter bounds, and whether privacy is enforced in the pure ($\varepsilon$-DP) or approximate ($(\varepsilon,\delta)$-DP) regime. Suppose we observe $n$ i.i.d.\ pairs $S = \{(x_i, y_i)\}_{i=1}^n \subset \R^d \times \R$, where $x_i$ has unknown covariance $\Sigma = \E[x_i x_i^\top]$ satisfying $\frac{1}{\kappa} I_d \preceq \Sigma \preceq I_d$, and $y_i = \langle x_i, \theta^* \rangle + \xi_i$ with $\sigma$-sub-Gaussian noise $\xi_i \perp x_i$. To evaluate an estimator $\hat\theta$ in an affine-invariant manner, one measures its \emph{design-adaptive prediction risk}
+\[
+  \Rpred(\hat\theta; \theta^*, \Sigma) := \|\hat\theta - \theta^*\|_\Sigma^2 = \E_{x}\!\left[\langle x, \hat\theta - \theta^*\rangle^2\right]
+\]
+under the affine-invariant signal-to-noise (SNR) constraint $\|\Sigma^{1/2}\theta^*\|_2 \le \Gamma\sigma$.
+
+Without privacy, ordinary least squares achieves $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ in $O((d + \log(1/\beta))/\alpha^2)$ samples, completely independent of both the condition number $\kappa$ and the SNR radius $\Gamma$. Under approximate $(\varepsilon,\delta)$-DP, a rich line of recent work~\cite{LiuKongOh2021,BrownEtAl2024,AndersonEtAl2025} has shown that both $\kappa$ and $\Gamma$ can likewise be eliminated, at the price of a $\log(1/\delta)$-dependent additive or multiplicative term. Under \emph{pure} $\varepsilon$-DP, however, packing arguments preclude complete invariance to unbounded parameter domains, and three basic questions arise:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item What is the sharp pure $\varepsilon$-DP sample complexity of design-adaptive linear regression and canonical GLMs for general sub-Gaussian designs as a function of $(d, \kappa, \Gamma, \alpha, \beta, \varepsilon)$---and does the dependence on $\kappa$ decouple from $1/\alpha$ while keeping sample complexity linear in $d$?
+  \item How does the minimax \emph{expected} prediction risk under pure $\varepsilon$-DP transition across sample sizes $n$, and what is the true geometric origin of the $\log\kappa$ penalty?
+  \item When the covariance $\Sigma \succ 0$ is \emph{known}, how does the minimax \emph{Euclidean} parameter risk $\E[\|\hat\theta - \theta^*\|_2^2]$ adapt to the full eigenvalue spectrum of $\Sigma$ under pure and approximate DP?
+\end{enumerate}
+
+This paper provides sharp answers to all three questions for pure-DP linear regression, pure-DP canonical GLMs, and known-covariance spectrum-adaptive regression, while clearly delineating the remaining open frontiers for approximate-DP GLMs and polynomial-time computation.
+
+\subsection{Summary of Main Results}
+\label{sec:summary}
+
+We summarize our main theorems below; a compact comparison with known approximate-DP rates and prior work appears in \cref{tab:summary}. Throughout, we consider replacement-adjacency differential privacy with $\alpha \in (0, 1/8)$, $\beta \in (0, 1/4)$, $\varepsilon \in (0, 1]$, and $\Gamma \ge 1$.
+
+\paragraph{1. Pure-DP design-adaptive sub-Gaussian linear regression and the $d = 1$ dichotomy (\cref{thm:linear-reg}).}
+For $K$-sub-Gaussian whitened covariates $z_i = \Sigma^{-1/2} x_i$, unknown $\Sigma \in \cS(\kappa)$, $\sigma$-sub-Gaussian noise $\xi_i \perp x_i$, and $\|\Sigma^{1/2}\theta^*\|_2 \le \Gamma\sigma$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item For every $d \ge 2$, our continuous concentric $\Sigma$-shell resilience mechanism (\cref{alg:shell-reg}) achieves $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ with probability at least $1 - \beta$ under pure $\varepsilon$-DP using
+  \[
+    O_K\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{(d + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon}\right)
+  \]
+  samples. Conversely, for $d \ge 2$, $\kappa \ge 16$, and Gaussian covariates/noise, every pure $\varepsilon$-DP estimator requires
+  \[
+    \Omega\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{d + \log(1/\beta)}{\alpha\varepsilon} + \frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon}\right)
+  \]
+  samples. The upper bound simultaneously achieves $d/\alpha^2$ (rather than $d^2/\alpha^2$) for general $K$-sub-Gaussian designs and decouples $d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon$ from $1/\alpha$, while the lower bound establishes the tight $\Omega(d\log\kappa/\varepsilon)$ dependence even at constant $\Gamma = O(1)$.
+  \item For $d = 1$, the dependence on the condition number drops \emph{exponentially} from $\Theta(d\log\kappa/\varepsilon)$ to $\Theta(\log\log(\kappa+2)/\varepsilon)$:
+  \begin{align*}
+    n_{\mathrm{pred}}^{\mathrm{pure}}(1, \kappa, \Gamma; \alpha, \beta, \varepsilon)
+    = \Thetatilde_K\!\left(\frac{1 + \log(1/\beta)}{\alpha^2} + \frac{1 + \log(1/\beta)}{\alpha\varepsilon} + \frac{\log(\Gamma+1) + \log\log(\kappa+2)}{\varepsilon}\right).
+  \end{align*}
+  The upper bound is achieved by a two-stage mechanism (\cref{alg:1d-two-stage}): Stage~1 localizes $\Sigma$ to a constant factor over a dyadic grid of size $O(\log(\kappa+2))$ at cost $O_K((\log\log(\kappa+2) + \log(1/\beta))/\varepsilon)$ without any $1/\alpha$ factor, and Stage~2 runs the continuous $d = 1$ Lebesgue-shell mechanism over the localized interval, where $\kappa$ cancels completely from the volume ratio.
+\end{itemize}
+
+\paragraph{2. Euclidean-ball $\kappa$-independence, three-regime risk decay, and approximate-DP comparison (\cref{lem:hp-to-exp,thm:ball-regimes}).}
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Zero $\kappa$-dependence on a Euclidean ball:} If instead $\theta^* \in \TEuc(R) := \{\theta \in \R^d : \|\theta\|_2 \le R\}$ ($R \ge \sigma$) and $0 \preceq \Sigma \preceq I_d$ (allowing arbitrarily ill-conditioned or rank-deficient $\Sigma$, $\kappa = \infty$), pure $\varepsilon$-DP achieves prediction error $\alpha\sigma$ in $\Thetatilde_K(\frac{d+\log(1/\beta)}{\alpha^2} + \frac{d+\log(1/\beta)}{\alpha\varepsilon} + \frac{d\log(R/\sigma+1)}{\varepsilon})$ samples, completely independent of $\kappa$ (with the matching lower bound following from~\cite[Theorem~C.1]{AndersonEtAl2025}). Thus the $\log((\Gamma+1)\sqrt{\kappa})$ cost in \cref{thm:linear-reg} is precisely the logarithm of the implied Euclidean prior radius $\Gamma\sqrt{\kappa}\sigma$, not an intrinsic cost of ill-conditioning.
+  \item \emph{Three-regime expected prediction risk:} Via a pure-DP one-dimensional distance-gating lemma (\cref{lem:hp-to-exp}) that converts high-probability bounds into expected risk without leaking $\log\kappa$, $\log\Gamma$, or $\log(1/\varepsilon)$ into the post-threshold rate, together with a noise-inflation argument, we show that for $d \ge 2$ and $\kappa \ge 16$, the minimax expected prediction risk $\Rpred^{\mathrm{pure}}(n)$ exhibits three sharp regimes:
+  \begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt]
+    \item \emph{Trivial regime} ($n \le c_1 d\log\kappa/\varepsilon$): $\Rpred^{\mathrm{pure}}(n) = \Theta(\Gamma^2\sigma^2)$ (notably independent of $\Gamma$ in the threshold);
+    \item \emph{Exponential-decay regime} ($C_1(d + \frac{d\log(2\sqrt{\kappa})}{\varepsilon}) \le n \le c_2 \frac{d\log(\Gamma\sqrt{\kappa})}{\varepsilon}$, $\Gamma \ge 2$):
+    \[
+      \Omega\!\left(\Gamma^2\kappa\sigma^2 e^{-2n\varepsilon/(d-1)}\right) \le \Rpred^{\mathrm{pure}}(n) \le O\!\left(\Gamma^2\kappa\sigma^2 e^{-2c_0 n\varepsilon/d}\right);
+    \]
+    \item \emph{Fine regime} ($n \ge C_2(d + \frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon})$):
+    \[
+      \Omega\!\left(\sigma^2\!\left(\frac{d}{n} + \frac{d^2}{n^2\varepsilon^2}\right)\right) \le \Rpred^{\mathrm{pure}}(n) \le \Otilde_K\!\left(\sigma^2\!\left(\frac{d}{n} + \frac{d^2}{n^2\varepsilon^2}\right)\right).
+    \]
+  \end{enumerate}
+  \item \emph{Approximate-DP group-privacy lower bound:} When $\kappa$ or $\Gamma$ is unbounded and $\delta \le \varepsilon/4$, we prove an elementary $(\varepsilon,\delta)$-DP lower bound $n \ge \frac{\ln(1 + 3\varepsilon/(4\delta))}{\varepsilon} = \Omega(\frac{\log(\varepsilon/\delta)}{\varepsilon})$.
+\end{itemize}
+
+\paragraph{3. Pure-DP design-adaptive canonical GLMs (\cref{lem:glm-coercivity,thm:glm,prop:approx-glm}).}
+For canonical exponential-family GLMs with $L_\psi$-smooth, locally $\mu_0$-strongly convex cumulant $\psi$, dispersion $\phi = \Theta(1)$, and $K$-sub-Gaussian covariates with unknown $\Sigma \in \cS(\kappa)$, we prove a global convexity-coercivity and Paley--Zygmund anti-concentration lemma (\cref{lem:glm-coercivity}) showing $(\psi'(t+s) - \psi'(t))s \ge \mu_0\min(s^2, |s|)$ and $\RGLM(\theta; \theta^*) \ge \frac{\mu_0}{512 K^4}\min(\|\theta-\theta^*\|_\Sigma^2, \|\theta-\theta^*\|_\Sigma)$. Plugging this into the concentric $\Sigma$-shell mechanism (\cref{alg:shell-glm}) yields a pure $\varepsilon$-DP upper bound of
+\[
+  O_K\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{(d + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{d\log\kappa + \log(1/\beta)}{\varepsilon}\right)
+\]
+for $\Gamma, \phi, L_\psi, \mu_0, \sigma = \Theta(1)$ and $\alpha \in (0, c_0)$ (plus an explicit general-$(\sigma, L_\psi, \mu_0, \Gamma)$ bound), matched by a lower bound proved for canonical logistic regression (and extending to any regular canonical GLM with $\phi, L_\psi, \mu_0(1) = \Theta(1)$).
+
+For approximate $(\varepsilon,\delta)$-DP canonical GLMs with bounded $\|\psi'\|_\infty \le c_1$ (such as logistic regression, excluding unbounded-$\psi'$ GLMs like Gaussian regression) and Gaussian covariates, we record in \cref{prop:approx-glm} a short composition of constant-factor \emph{spectral}-norm covariance preconditioning~\cite{BrownHopkinsSmith2023}---which costs $O(d + \frac{d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta)}{\varepsilon})$ samples---with norm-truncated whitened noisy projected gradient descent~\cite{CaiWangZhang2020}, giving $\kappa$-free sample complexity
+\[
+  \Otilde\!\left(\frac{d}{\alpha^2} + \frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon} + \frac{d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta)}{\varepsilon}\right).
+\]
+This separates approximate DP from pure DP's $\Omega(d\log\kappa/\varepsilon)$ whenever $\log\kappa \gg \sqrt{d\log(1/\delta)} + \log(1/\delta)$. Closing the remaining gap from $d^{3/2}$ down to \emph{linear-in-$d$}, $\kappa$-free $(\varepsilon,\delta)$-DP GLMs (and removing bounded-$\psi'$ and Gaussian-covariate assumptions) remains open.
+
+\paragraph{4. Spectrum-adaptive Euclidean parameter risk for known $\Sigma$ (\cref{thm:spectrum-adaptive}).}
+For \emph{known} $\Sigma \succ 0$ and Gaussian covariates $x_i \sim \N(0, \Sigma)$ in the post-threshold regime ($n \ge C(d + \frac{d\log(\Gamma+1)}{\varepsilon})$ for pure $\varepsilon$-DP, or $n \ge \widetilde{C}(d + \frac{d + \log(1/\delta) + \log(\Gamma+1)}{\varepsilon})$ for $(\varepsilon,\delta)$-DP), we prove the linear-regression analogue of the known-covariance mean estimation characterization of Dagan, Jordan, Yang, Zakynthinou, and Zhivotovskiy~\cite{DaganEtAl2024}:
+\begin{multline*}
+  \Omega\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{(1+\ln d)^2 n^2\varepsilon^2}\right)\right)
+  \le \inf_{\cM} \sup_{\|\Sigma^{1/2}\theta^*\|_2 \le \Gamma\sigma} \E\!\left[\|\hat\theta - \theta^*\|_2^2\right] \\
+  \le \Otilde\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{n^2\varepsilon^2}\right)\right)
+\end{multline*}
+for both pure $\varepsilon$-DP and $(\varepsilon,\delta)$-DP (with $\delta \le \frac{c\varepsilon}{d\log(ed/\varepsilon)}$ in the lower bound). The upper bound uses a sample-split dyadic spectral block decomposition with a data-independent threshold-fallback rule (\cref{alg:spectral-blocks}), and the $(\varepsilon,\delta)$-DP lower bound gives an explicit diagonal-$\Sigma$ Stein-lemma / score-attack argument using a cosine prior.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of sample complexity and minimax risk rates. Here $\Otilde, \Thetatilde$ suppress $\mathrm{polylog}(1/\alpha, 1/\beta, d, n, 1/\varepsilon)$ factors; $O_K, \Thetatilde_K$ suppress dependence on the sub-Gaussian constant $K$.}
+\label{tab:summary}
+\vspace{4pt}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.21\linewidth}@{}}
+\toprule
+\textbf{Setting} & \textbf{Pure $\varepsilon$-DP Rate} & \textbf{Approx.\ $(\varepsilon,\delta)$-DP Rate} & \textbf{Status / Source} \\
+\midrule
+Lin.\ Reg.\ Prediction ($d \ge 2$, $\Sigma \in \cS(\kappa)$, SNR $\le \Gamma$, sub-Gaussian) &
+$\Thetatilde_K\!\Big(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon}\Big)$ &
+$\Otilde(\frac{d}{\alpha^2}+\frac{d+\log(1/\delta)}{\alpha\varepsilon})$~\cite{LiuKongOh2021};
+$\Otilde(\frac{d}{\alpha^2}+\frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon}+\frac{d\log^2(1/\delta)}{\varepsilon^2})$~\cite{BrownEtAl2024};
+$\Otilde(\frac{d^2}{\alpha^2}+\frac{d}{\alpha\varepsilon}+\frac{d+\log(1/\delta)}{\varepsilon})$~\cite{AndersonEtAl2025} &
+\cref{thm:linear-reg} (new $d/\alpha^2$ sub-Gaussian UB \& $\log\kappa$ LB at $\Gamma=O(1)$); \cref{thm:ball-regimes}(2) ($\Omega(\frac{\log(\varepsilon/\delta)}{\varepsilon})$ LB) \\
+\addlinespace[3pt]
+Lin.\ Reg.\ Prediction ($d = 1$, SNR $\le \Gamma$) &
+$\Thetatilde_K\!\Big(\frac{1}{\alpha^2} + \frac{1}{\alpha\varepsilon} + \frac{\log(\Gamma+1) + \log\log(\kappa+2)}{\varepsilon}\Big)$ &
+$\kappa$- and $\Gamma$-free &
+\cref{thm:linear-reg}(3) (new exponential drop via 2-stage localization) \\
+\addlinespace[3pt]
+Lin.\ Reg.\ Prediction (Euc.\ ball $\|\theta^*\|_2 \le R$, $0 \preceq \Sigma \preceq I_d$) &
+$\Thetatilde_K\!\Big(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{d\log(R/\sigma+1)}{\varepsilon}\Big)$ (zero $\kappa$) &
+$\kappa$- and $R$-free &
+\cref{thm:ball-regimes}(1) (UB over singular $\Sigma$; LB from~\cite[Thm.~C.1]{AndersonEtAl2025}) \\
+\addlinespace[3pt]
+Known-$\Sigma$ Euclidean Risk (post-threshold, Gaussian $x_i$) &
+$\Thetatilde\!\Big(\sigma^2\Big(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{n^2\varepsilon^2}\Big)\Big)$ &
+$\Thetatilde\!\Big(\sigma^2\Big(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{n^2\varepsilon^2}\Big)\Big)$ &
+\cref{thm:spectrum-adaptive} (regression analogue of~\cite{DaganEtAl2024}; unknown-$\Sigma$ mean impossible~\cite{GaucherEtAl2026}) \\
+\addlinespace[3pt]
+Canonical GLMs / Logistic ($d \ge 2$, $\Sigma \in \cS(\kappa)$, $\Gamma,\phi,L_\psi,\mu_0 = \Theta(1)$) &
+$\Thetatilde_K\!\Big(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{d\log\kappa}{\varepsilon}\Big)$ (LB proved for logistic) &
+$\Otilde\!\Big(\frac{d}{\alpha^2} + \frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon} + \frac{d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta)}{\varepsilon}\Big)$ (bounded $\psi'$, Gaussian $x_i$) &
+\cref{thm:glm} (new pure-DP rate); \cref{prop:approx-glm} (BHS+CWZ); $d^{3/2}\!\to\! d$ approx DP \& poly-time pure DP \textbf{open} \\
+\addlinespace[3pt]
+Agnostic PAC Learning ($\VC = d$, $\LDim = \ell$, $\PRDim = r$) &
+$\Thetatilde\!\Big(\frac{d}{\alpha^2} + \frac{r}{\alpha\varepsilon}\Big)$ &
+$\Otilde(\frac{d}{\alpha^2}) + n_{\mathrm{real}}^{\mathrm{approx}}(\ell)$ ($O(\ell\log\ell)$ in~\cite{MoranYan2026}) &
+Prior work~\cite{LiWangYe2024,LiWangYe2025}; one-shot RN exposition in \cref{prop:rn-agnostic} \\
+\addlinespace[3pt]
+Agnostic PAC on $\LINE_p$ / $\LINE_{\Q}$ &
+$\Thetatilde\!\Big(\frac{1}{\alpha^2} + \frac{\log p}{\alpha\varepsilon}\Big)$ / $\infty$ &
+$\Otilde\!\Big(\frac{1}{\alpha^2} + \frac{\log(1/\delta)}{\alpha\varepsilon}\Big)$ (finite on $\Q$) &
+Prior work~\cite{FeldmanXiao2014} ($\LINE_p$); Fourier proof for $\LINE_{\Q}$ in \cref{prop:line-sep} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Related Work and Attribution}
+\label{sec:related}
+
+\paragraph{Private linear regression, covariance estimation, and GLMs.}
+Cai, Wang, and Zhang~\cite{CaiWangZhang2021,CaiWangZhang2020} established minimax $(\varepsilon,\delta)$-DP rates $\Theta(\sigma^2(d/n + d^2/(n^2\varepsilon^2)))$ for well-conditioned linear regression and bounded-derivative GLMs via Stein's lemma tracing attacks and noisy projected gradient descent; Arora et al.~\cite{AroraEtAl2022} tightened convex GLM rates in terms of the design rank, while Varshney, Thakurta, and Jain~\cite{VarshneyThakurtaJain2022}, Liu et al.~\cite{LiuJainKongOhSuggala2023}, Brown et al.~\cite{BrownDvijothamEtAl2024}, and Chen et al.~\cite{ChenLiRakhlinSimchiLevi2025} studied sub-Gaussian and ill-conditioned regression under various noise and covariate assumptions.
+
+To eliminate condition-number dependence under $(\varepsilon,\delta)$-DP, Liu, Kong, and Oh~\cite[Corollary~4.16]{LiuKongOh2021} introduced the High-dimensional Propose-Test-Release (HPTR) framework, obtaining $\Otilde(d/\alpha^2 + (d+\log(1/\delta))/(\alpha\varepsilon))$ in exponential time via resilience conditions; Brown et al.~\cite[Theorem~5]{BrownEtAl2024} achieved polynomial-time, linear-in-$d$, $\kappa$-free $(\varepsilon,\delta)$-DP least squares via stable leverage filtering at sample complexity $\Otilde(d/\alpha^2 + \allowbreak d\sqrt{\log(1/\delta)}/(\alpha\varepsilon) + \allowbreak d\log^2(1/\delta)/\varepsilon^2)$; and Anderson, Bakshi, Majid, and Tiegel~\cite[Theorem~E.5]{AndersonEtAl2025} obtained $\Otilde(d^2/\alpha^2 + \allowbreak d/(\alpha\varepsilon) + \allowbreak (d+\log(1/\delta))/\varepsilon)$ in polynomial time for Gaussian designs via Sum-of-Squares resilience (subject to a statistical-query barrier). For pure $\varepsilon$-DP linear regression, Asi, Ullman, and Zakynthinou~\cite[Corollary~6.4]{AsiUllmanZakynthinou2023} achieved linear-in-$d$ sample complexity $\Otilde(d/\alpha^2 + d\log(R+\kappa)/(\alpha\varepsilon))$, and Anderson et al.~\cite[Theorem~5.1]{AndersonEtAl2025} decoupled $d\log(R\sqrt{L})/\varepsilon$ from $1/\alpha$ for Gaussian designs at polynomial-time cost $d^2/\alpha^2$, while proving a matching pure-DP lower bound covering the parameter-radius term~\cite[Theorem~C.1]{AndersonEtAl2025}. Our \cref{thm:linear-reg} combines the volume-ratio principle of Hopkins, Kamath, Majid, and Narayanan~\cite{HopkinsEtAl2023} (see also Alabi et al.~\cite{AlabiEtAl2023} and d'Orsi et al.~\cite{dOrsiEtAl2026} for pure-DP covariance estimation), the geometry-aware score of~\cite{AndersonEtAl2025}, and the resilience conditions of HPTR~\cite{LiuKongOh2021} to obtain $d/\alpha^2$ together with the decoupled $d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon$ term for general $K$-sub-Gaussian designs, alongside a new $\Omega(d\log\kappa/\varepsilon)$ lower bound at constant $\Gamma$ and the $d = 1$ dichotomy.
+
+For approximate-DP covariance preconditioning, Brown, Hopkins, and Smith~\cite[Theorems~4 and~43]{BrownHopkinsSmith2023} gave the first $o(d^2)$ affine-invariant spectral-norm covariance estimator for Gaussian data, costing $O(d + (d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta))/\varepsilon)$ samples (compared to $\Otilde(d^2\,\mathrm{polylog}(1/\delta)/\varepsilon)$ in Frobenius norm), which yields our \cref{prop:approx-glm} when composed with~\cite{CaiWangZhang2020}. For spectrum-adaptive estimation under known $\Sigma$, Dagan, Jordan, Yang, Zakynthinou, and Zhivotovskiy~\cite{DaganEtAl2024} established the dimension-free mean estimation rate $\tr(\Sigma^{1/2})/(\alpha\varepsilon)$ that directly parallels our \cref{thm:spectrum-adaptive}; Gaucher et al.~\cite{GaucherEtAl2026} showed that spectrum adaptivity fails when $\Sigma$ is unknown for Gaussian mean estimation, suggesting by analogy why known $\Sigma$ is essential here. See also Aryanfard, Henzinger, and Rostamkhani~\cite{AryanfardEtAl2026} for recent box-constrained pure-DP lower bounds.
+
+\paragraph{Agnostic private PAC learning (background in \cref{app:pac}).}
+In discrete private PAC learning, the probabilistic representation dimension $\PRDim(\cC)$ introduced by Beimel, Nissim, and Stemmer~\cite{BeimelNissimStemmer2019} characterizes realizable pure-DP learning, while Littlestone dimension $\LDim(\cC)$ characterizes $(\varepsilon,\delta)$-DP learnability~\cite{BunLivniMoran2020,AlonEtAl2022,MoranYan2026}; see also~\cite{AlonBeimelMoranStemmer2020,HannekeEtAl2025}. The decoupling of $\PRDim(\cC)$ from $1/\alpha^2$ in agnostic pure-DP PAC learning ($\Thetatilde(\VC(\cC)/\alpha^2 + \PRDim(\cC)/(\alpha\varepsilon))$) was established by Li, Wang, and Ye~\cite[Theorem~3.4]{LiWangYe2024} and strictly sharpened in~\cite[Theorem~3.6]{LiWangYe2025} (removing $\log(1/\alpha)$ from $\VC/\alpha^2$). Likewise, the unbounded pure-vs-approximate separation on affine lines $\LINE_p$ over $\F_p^2$ ($\LDim = 2$, $\PRDim = \Theta(\log p)$) is due to Feldman and Xiao~\cite[Theorems~1.3 and~5.3]{FeldmanXiao2014} (crediting Aaronson and Zhang; see also Dharangutte and Sanyal~\cite{DharangutteSanyal2026} for product classes). We do not claim those headline PAC results as new; \cref{app:pac} provides a self-contained background exposition recording an elementary one-shot Radon--Nikodym mechanism (\cref{prop:rn-agnostic}) and a self-contained Fourier--Dirichlet proof that $\PRDim(\LINE_{\Q}) = \infty$ (\cref{prop:line-sep}).
+
+\subsection{Organization}
+\label{sec:org}
+\cref{sec:overview} outlines the main proof techniques, and \cref{sec:prelims} fixes notation and statistical models. \cref{sec:linear} proves \cref{thm:linear-reg} (pure-DP design-adaptive linear regression and the $d = 1$ dichotomy), and \cref{sec:regimes} proves \cref{lem:hp-to-exp} and \cref{thm:ball-regimes} (expected-risk conversion, Euclidean-ball $\kappa$-independence, approximate-DP lower bound, and three-regime risk decay). \cref{sec:glm} proves \cref{lem:glm-coercivity}, \cref{thm:glm}, and \cref{prop:approx-glm} (canonical GLMs). \cref{sec:spectrum} proves \cref{thm:spectrum-adaptive} (spectrum-adaptive Euclidean risk for known $\Sigma$). \cref{sec:open} summarizes open problems, and \cref{app:pac} gives the background exposition for agnostic private PAC learning.
+
+% ============================================================================
+\section{Technical Overview}
+\label{sec:overview}
+
+We briefly highlight the five technical mechanisms driving our proofs.
+
+\paragraph{1. Concentric $\Sigma$-shell integration and decoupling from $1/\alpha$.}
+In \cref{thm:linear-reg}(1), we define a sensitivity-$1$ Hamming-distance score $\score(\theta; S) = -\min\{d_H(S, S') : S' \text{ is }\theta\text{-good}\}$, where $\theta$-goodness enforces three empirical conditions on $S'$: (i) small $\hat\Sigma(S')^{-1/2}$-normalized empirical gradient ($\le \tau = \alpha\sigma/2$), (ii) $\eta_0$-fraction covariate resilience in the $\hat\Sigma(S')$-norm, and (iii) multi-scale cross-term resilience for all subset sizes $k \in \{1, \dots, \lfloor \eta_0 n \rfloor\}$. Sampling $\hat\theta$ from the continuous Exponential Mechanism with Lebesgue measure on the Euclidean ball $B_2(2R_{\mathrm{eff}})$ (where $R_{\mathrm{eff}} = (\Gamma+1)\sqrt{\kappa}\sigma$) is exact pure $\varepsilon$-DP because the base measure is data-independent.
+
+The key to achieving both $d/\alpha^2$ sample complexity and decoupling $d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon$ from $1/\alpha$ lies in the geometry of the failure region. Under standard sub-Gaussian concentration, every $\theta$ in the true $\Sigma$-ellipsoid $G = \{\theta : \|\theta - \theta^*\|_\Sigma \le \alpha\sigma/4\}$ has $\score(\theta; S) = 0$. Meanwhile, comparing the quadratic form $Q = \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}}(y_i - \langle x_i, \theta\rangle)\langle x_i, \theta^* - \theta\rangle$ on $S$ and on a $\theta$-good neighbor $S'$ at distance $k \le \eta_0 n$ yields a multi-scale soundness bound $\|\theta - \theta^*\|_\Sigma \le 5 C_0\sigma(\frac{k}{n}\ln(\frac{en}{k}) + 2\alpha)$. Consequently:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item On dyadic inner $\Sigma$-shells $B_j$ at radius $r_j \in [r_{\min}, r_0]$, both $B_j$ and $G$ are concentric $\Sigma$-ellipsoids, so $\det(\Sigma)^{-1/2}$ \emph{cancels identically} in $\Vol(B_j)/\Vol(G) \le (160 C_0 2^j)^d$, and the score penalty scales proportionally to $r_j n / \ln(c_2/r_j)$, costing only $O_K((d+\log(1/\beta))\log(1/\alpha)/(\alpha\varepsilon))$.
+  \item On the outer region $B_{\mathrm{out}} = \{\|\theta-\theta^*\|_\Sigma > \max(r_{\min}, r_0)\sigma\}$, no $\theta$-good neighbor exists within distance $\eta_0 n$, so every $\theta \in B_{\mathrm{out}}$ incurs a constant-fraction penalty $\score(\theta; S) \le -\eta_0 n$. Although $\Vol(B_{\mathrm{out}})/\Vol(G)$ introduces $((\Gamma+1)\sqrt{\kappa}/\alpha)^d$, dividing by $\varepsilon\eta_0$ completely decouples $d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon$ from $1/\alpha$.
+\end{itemize}
+Over a Euclidean ball $\cB = B_2(2(R+\sigma))$ (\cref{thm:ball-regimes}(1)), where $\Sigma$ may even be singular, $\det(\Sigma)$ cancellation is replaced by the elementary convexity inclusion $(\theta^* + \lambda(G-\theta^*)) \cap \cB \subseteq \theta^* + \lambda((G\cap\cB) - \theta^*)$ for $\lambda \ge 1$.
+
+\paragraph{2. Spiked-covariance packing and the $d = 1$ dimensional dichotomy.}
+For $d \ge 2$, the matching $\Omega(d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon)$ lower bound places $\theta_u = \Gamma\sqrt{\kappa}\sigma u$ along the weak eigendirection of the spiked covariance $\Sigma_u = (I_d - uu^\top) + \frac{1}{\kappa} uu^\top$. Because directions orthogonal to $u$ have variance $1$ while $u$ has variance $1/\kappa$, achieving $\|\hat\theta - \theta_u\|_{\Sigma_u} \le \alpha\sigma$ forces the unit direction $\hat\theta/\|\hat\theta\|_2$ within angular distance $O(\alpha/(\Gamma\sqrt{\kappa}))$ of $u$. Packing $S^{d-1}$ at angular separation $\Theta(1/(\Gamma\sqrt{\kappa}))$ yields $(\Gamma\sqrt{\kappa}/2)^{d-1}$ pairwise disjoint acceptance sets, forcing $n = \Omega(d\log((\Gamma+1)\sqrt{\kappa})/\varepsilon)$ by group privacy. At $d = 1$, however, $S^0 = \{\pm 1\}$ has no continuous angular directions: $\Sigma$ is a single scalar, so Stage~1 of \cref{alg:1d-two-stage} localizes $\Sigma$ up to a constant factor on a dyadic grid of size $O(\log\kappa)$ in $O_K(\log\log(\kappa+2)/\varepsilon)$ samples, and Stage~2 cancels $\kappa$ completely.
+
+\paragraph{3. One-dimensional distance gating and noise inflation.}
+Naively converting Theorem~1's high-probability guarantee into expected squared risk by setting $\beta = 1/((\Gamma+1)^2\kappa n^2)$ would leak $\log\kappa$ and $\log\Gamma$ into the post-threshold rate via $\log(1/\beta)/(\alpha\varepsilon)$. \cref{lem:hp-to-exp} avoids all parameter leakage via a three-way sample split $(S_1, S_2, S_3)$: $S_1$ computes a coarse estimator $\hat\theta_A$ at constant accuracy $\alpha_A = 1/16$ and ultra-small failure probability $\beta_A \propto d^2/((\Gamma+1)^2\kappa n^2\varepsilon^2)$ (requiring no $1/\alpha$ amplification of $\log(1/\beta_A)$), $S_2$ computes a fine estimator $\hat\theta_B$ at $\beta_B = \Theta(d/n + d^2/(n^2\varepsilon^2))$, and $S_3$ runs a sensitivity-$1$ Laplace distance gate on the single vector $\Delta_{AB} = \hat\theta_B - \hat\theta_A$. Because $\Delta_{AB}$ is fixed conditioned on $(S_1, S_2)$, one-dimensional sub-exponential concentration gives an exponential gate error $2e^{-c'_K \varepsilon n}$ that absorbs the $O(\Gamma^2\kappa\sigma^2)$ worst-case radius automatically. For the intermediate regime $d\log\kappa/\varepsilon \lesssim n \lesssim d\log(\Gamma\sqrt{\kappa})/\varepsilon$, we exploit the fact that $\sigma$-sub-Gaussian noise is also $\sigma'$-sub-Gaussian for any $\sigma' \ge \sigma$: inflating the working noise level to $\sigma' = \Gamma\sigma/\Gamma'$ shrinks the effective SNR to $\Gamma' = \frac{1}{\sqrt{\kappa}}e^{c_0 n\varepsilon/d}$, matching the exponential-decay lower bound.
+
+\paragraph{4. Global coercivity and anti-concentration for canonical GLMs.}
+For canonical GLMs, the cumulant $\psi$ is only \emph{locally} strongly convex on $[-(B+1), B+1]$ (e.g., for logistic regression, $\psi''(t) \to 0$ exponentially as $|t| \to \infty$), so linear-regression quadratic forms do not directly lower-bound large deviations $\|\theta - \theta^*\|_\Sigma \gg 1$. \cref{lem:glm-coercivity} shows that monotonicity of $\psi'$ automatically upgrades local strong convexity to the global coercivity $(\psi'(t+s) - \psi'(t))s \ge \mu_0\min(s^2, |s|)$ for $t \in [-B, B]$ and all $s \in \R$. Combining this with Paley--Zygmund anti-concentration on $\langle z, u\rangle^2$ and uniform VC convergence over $S^{d-1}$ yields a uniform empirical lower bound $\Omega(\mu_0 K^{-4}\min(\|\Delta\|_\Sigma, 1))$ on the goodness quadratic form, allowing the exact same concentric $\Sigma$-shell architecture to succeed for all regular canonical GLMs.
+
+\paragraph{5. Dyadic spectral blocks with threshold fallback and diagonal-$\Sigma$ fingerprinting.}
+For known $\Sigma = \diag(\lambda_1, \dots, \lambda_d)$ (\cref{thm:spectrum-adaptive}), we split the sample into disjoint halves $S_1, S_2$. Stage~1 on $S_1$ whitens the covariates and localizes $\theta^*$ to $\Sigma$-error $\sigma/16$. Conditioned on $\hat\theta_1$, Stage~2 on $S_2$ partitions coordinates into $L = \lceil\log_2(2d)\rceil$ dyadic blocks $B_m$ of comparable inverse standard deviations $a_j = \lambda_j^{-1/2} \approx 2^{-m}a_{\max}$ plus a tail block $B_{\mathrm{tail}}$, allocating privacy budget $\varepsilon_m \propto d_m 2^{-m} / S_{\mathrm{act}}$. Because Gaussian covariates are independent across orthogonal blocks and $S_2 \perp \hat\theta_1$, each block reduces to an independent well-conditioned regression problem. Crucially, whenever a block's allocated budget $\varepsilon_m$ makes $n_2 < C_0(d_m + d_m/\varepsilon_m)$, our \emph{data-independent threshold fallback} skips Stage~2 on $B_m$ and keeps $\hat\delta_{B_m} = 0$; this inequality itself implies $2^{-m} < 8C_0 S_{\mathrm{act}}/(n\varepsilon)$, so the retained Stage-1 error already satisfies the target $(\tr(\Sigma^{-1/2}))^2/(n^2\varepsilon^2)$ bound. For the matching $(\varepsilon,\delta)$-DP lower bound, we restrict to the $k$ smallest eigenvalues and run an explicit score-attack / Stein-lemma argument against a coordinatewise cosine prior $\pi(t) = \frac{1}{r}\cos^2(\frac{\pi t}{2r})$ (whose density vanishes smoothly at $\pm r$), then optimize over $k \in \{1, \dots, d\}$ via the harmonic inequality $\sum_{k=1}^d a_k \le (1+\ln d)\max_k k a_k$.
+
+% ============================================================================
+\section{Preliminaries and Model Setup}
+\label{sec:prelims}
+
+\paragraph{Notation.}
+For a positive integer $m$, write $[m] := \{1, \dots, m\}$. For a vector $v \in \R^d$ and a positive semidefinite matrix $A \succeq 0$, let $\|v\|_2 := (\sum_{j=1}^d v_j^2)^{1/2}$ and $\|v\|_A := (v^\top A v)^{1/2}$. Denote the unit sphere by $S^{d-1} := \{u \in \R^d : \|u\|_2 = 1\}$ and the closed Euclidean ball of radius $r$ around $x$ by $B_2(x, r) := \{w \in \R^d : \|w - x\|_2 \le r\}$, with $B_2(r) := B_2(0, r)$ and $B_2^d := B_2(1)$. For a matrix $M$, $\|M\|_{\op}$ and $\|M\|_F$ denote its operator and Frobenius norms, and $M^\dagger$ denotes its Moore--Penrose pseudoinverse. For two datasets $S, S' \in \mathcal{Z}^n$, $d_H(S, S') := |\{i \in [n] : S_i \neq S'_i\}|$ is the Hamming distance; $S$ and $S'$ are \emph{neighboring} (written $S \sim S'$) if $d_H(S, S') \le 1$. The sub-Gaussian norm of a real random variable $X$ is $\|X\|_{\psi_2} := \inf\{t > 0 : \E[\exp(X^2/t^2)] \le 2\}$. We write $O_K(\cdot), \Thetatilde_K(\cdot)$ when implicit constants depend only on the sub-Gaussian constant $K$, and $\Otilde(\cdot), \Thetatilde(\cdot)$ when hiding polylogarithmic factors.
+
+\paragraph{Differential privacy.}
+A randomized mechanism $\cM : \mathcal{Z}^n \to \mathcal{O}$ is \emph{$(\varepsilon, \delta)$-differentially private} ($(\varepsilon,\delta)$-DP) under replacement adjacency if for all neighboring datasets $S, S' \in \mathcal{Z}^n$ with $d_H(S, S') \le 1$ and every measurable event $E \subseteq \mathcal{O}$,
+\[
+  \Pr[\cM(S) \in E] \le e^\varepsilon \Pr[\cM(S') \in E] + \delta.
+\]
+When $\delta = 0$, $\cM$ is \emph{pure $\varepsilon$-DP}. We use four standard properties~\cite{DworkMcSherryNissimSmith2006,McSherryTalwar2007}:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+  \item \emph{Post-processing:} If $\cM$ is $(\varepsilon,\delta)$-DP and $f$ is any data-independent randomized map, then $f \circ \cM$ is $(\varepsilon,\delta)$-DP.
+  \item \emph{Basic and parallel composition:} Running $\cM_1, \dots, \cM_m$ with privacy parameters $(\varepsilon_j, \delta_j)$ on the same dataset is $(\sum_j \varepsilon_j, \sum_j \delta_j)$-DP; running them on pairwise disjoint index subsets of $S$ (even adaptively in sequence, where $\cM_j$ depends on earlier outputs) is $(\max_j \varepsilon_j, \max_j \delta_j)$-DP.
+  \item \emph{Group privacy:} If $d_H(S, S') \le k$ and $\cM$ is $(\varepsilon,\delta)$-DP, then for every measurable event $E$,
+  \[
+    \Pr[\cM(S) \in E] \le e^{k\varepsilon} \Pr[\cM(S') \in E] + \frac{e^{k\varepsilon} - 1}{e^\varepsilon - 1}\,\delta.
+  \]
+  \item \emph{Continuous Exponential Mechanism:} Given a data-independent $\sigma$-finite base measure $\mu$ on $\mathcal{O}$ and a score function $q : \mathcal{O} \times \mathcal{Z}^n \to \R$ with sensitivity $\Delta_q := \sup_{\theta, S \sim S'} |q(\theta; S) - q(\theta; S')| < \infty$ such that $\int_{\mathcal{O}} \exp(\frac{\varepsilon}{2\Delta_q} q(\theta; S))\,d\mu(\theta) \in (0, \infty)$ for all $S$, sampling $\hat\theta$ from density proportional to $\exp(\frac{\varepsilon}{2\Delta_q} q(\theta; S))$ with respect to $\mu$ is pure $\varepsilon$-DP.
+\end{enumerate}
+
+\paragraph{Covariate design and linear regression.}
+We observe $n$ i.i.d.\ samples $S = \{(x_i, y_i)\}_{i=1}^n \subset \R^d \times \R$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Covariate design:} $x_i \sim \cD_X$ has $\E[x_i] = 0$, unknown covariance $\Sigma = \E[x_i x_i^\top]$ belonging to the condition-number class
+  \[
+    \cS(\kappa) := \left\{\Sigma \in \R^{d \times d} : \frac{1}{\kappa} I_d \preceq \Sigma \preceq I_d\right\} \qquad (\kappa \ge 1),
+  \]
+  and its whitened vector $z_i := \Sigma^{-1/2} x_i$ is $K$-sub-Gaussian, meaning $\|\langle z_i, u \rangle\|_{\psi_2} \le K$ for all $u \in S^{d-1}$ (for $x_i \sim \N(0, \Sigma)$, $K = O(1)$). Note that $1 = \E[\langle z_i, u\rangle^2] \le C K^2$, so $K \ge c > 0$.
+  \item \emph{Linear regression model:} $y_i = \langle x_i, \theta^*\rangle + \xi_i$, where $\xi_i$ is independent of $x_i$, zero-mean, and $\sigma$-sub-Gaussian ($\|\xi_i\|_{\psi_2} \le \sigma$).
+  \item \emph{Parameter domains:} We consider both the \emph{affine-invariant SNR ball}
+  \[
+    \TSNR(\Sigma, \Gamma) := \{\theta \in \R^d : \|\Sigma^{1/2}\theta\|_2 \le \Gamma\sigma\} \qquad (\Gamma \ge 1),
+  \]
+  for which $\Sigma \in \cS(\kappa)$ implies $\|\theta^*\|_2 \le \Gamma\sqrt{\kappa}\sigma$, and the \emph{Euclidean ball}
+  \[
+    \TEuc(R) := \{\theta \in \R^d : \|\theta\|_2 \le R\} \qquad (R \ge \sigma).
+  \]
+  \item \emph{Risk metrics:} The design-adaptive prediction risk is $\Rpred(\hat\theta; \theta^*, \Sigma) := \|\hat\theta - \theta^*\|_\Sigma^2$ (with high-probability target $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$), and the Euclidean parameter risk is $\Rparam(\hat\theta; \theta^*) := \|\hat\theta - \theta^*\|_2^2$.
+\end{itemize}
+
+\paragraph{Canonical generalized linear models.}
+In \cref{sec:glm}, we study canonical exponential-family GLMs with known dispersion parameter $\phi > 0$:
+\begin{equation}
+  p(y \mid x; \theta^*) = h(y)\exp\!\left(\frac{y\langle x, \theta^*\rangle - \psi(\langle x, \theta^*\rangle)}{\phi}\right),
+  \label{eq:glm-model}
+\end{equation}
+where $\psi : \R \to \R$ is convex and $C^3$. The negative log-likelihood loss (scaled by $\phi$) is $\ell(\theta; x, y) := \psi(\langle x, \theta\rangle) - y\langle x, \theta\rangle$, and the excess population risk is
+\[
+  \RGLM(\hat\theta; \theta^*) := \E[\ell(\hat\theta; x, y) - \ell(\theta^*; x, y)] = \phi\,\E_x\!\left[\KL\!\left(p(\cdot \mid x; \theta^*) \,\|\, p(\cdot \mid x; \hat\theta)\right)\right].
+\]
+We work under the following regularity conditions.
+
+\begin{assumption}[Regular Canonical GLM]
+\label{assump:glm}
+The model~\eqref{eq:glm-model} satisfies:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=1pt]
+  \item $x_i \sim \cD_X$ is zero-mean with $\Sigma \in \cS(\kappa)$ and $K$-sub-Gaussian $z_i = \Sigma^{-1/2} x_i$, and $\|\Sigma^{1/2}\theta^*\|_2 \le \Gamma$ ($\Gamma \ge 1$).
+  \item Global smoothness: $\psi''(t) \le L_\psi$ for all $t \in \R$, and the conditional residual $\xi_i := y_i - \psi'(\langle x_i, \theta^*\rangle)$ is $\sigma$-sub-Gaussian given $x_i$ (with $\E[\xi_i \mid x_i] = 0$).
+  \item Local strong convexity: $\psi''(t) \ge \mu_0(\Gamma) > 0$ for all $t \in [-(B+1), B+1]$, where $B = C_K \Gamma$ is chosen so that $\Pr[|\langle x, \theta^*\rangle| > B] \le \frac{1}{256 K^4}$.
+\end{enumerate}
+\end{assumption}
+For canonical logistic regression, $\phi = 1$, $\psi(t) = \ln(1 + e^t)$, $L_\psi = 1/4$, and $\mu_0(\Gamma) = \Theta(e^{-C_K \Gamma})$; the bounded residual $\xi_i = y_i - \psi'(\langle x_i, \theta^*\rangle) \in [-1, 1]$ has Hoeffding variance proxy $1/4$ (MGF sub-Gaussian parameter $1/2$) and satisfies the Orlicz bound $\|\xi_i\|_{\psi_2} \le \sigma := 1/\sqrt{\ln 2}$ (since $\E[\exp(\xi_i^2 \ln 2)] \le 2$ for every $x_i$, whereas $t = 1/2$ fails at $\langle x_i, \theta^*\rangle = 0$). Note that $\mu_0 \le L_\psi$ holds automatically.
+
+% ============================================================================
+\section{Pure-DP Design-Adaptive Linear Regression and the \texorpdfstring{$d = 1$}{d = 1} Dichotomy}
+\label{sec:linear}
+
+In this section we establish the tight pure $\varepsilon$-DP sample complexity of design-adaptive linear regression under unknown $\Sigma \in \cS(\kappa)$ for both $d \ge 2$ and $d = 1$.
+
+\begin{definition}[$\theta$-Good Dataset for Linear Regression]
+\label{def:theta-good}
+Fix constants $\eta_0 = \eta_0(K) \in (0, 1/100]$ and $C_0 = C_0(K) \ge 1$, and set $\tau := \alpha\sigma/2$. Given $S' = \{(x'_i, y'_i)\}_{i=1}^n$, let $\hat\Sigma(S') := \frac{1}{n}\sum_{i=1}^n x'_i (x'_i)^\top$. We say that $S'$ is \emph{$\theta$-good} if $\hat\Sigma(S') \succ 0$ and the following three conditions hold:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Empirical design-normalized gradient:}
+  \[
+    \left\|\hat\Sigma(S')^{-1/2} \cdot \frac{1}{n}\sum_{i=1}^n (y'_i - \langle x'_i, \theta\rangle) x'_i\right\|_2 \le \tau.
+  \]
+  \item \emph{Covariate resilience at $\eta_0$:}
+  \[
+    \sup_{|T| \le \eta_0 n} \sup_{\|v\|_{\hat\Sigma(S')} = 1} \frac{1}{n}\sum_{i \in T} \langle x'_i, v\rangle^2 \le \frac{1}{4}.
+  \]
+  \item \emph{Multi-scale cross-term resilience:} For every integer $k \in \{1, \dots, \lfloor \eta_0 n \rfloor\}$,
+  \[
+    \sup_{|T| = k} \sup_{\|v\|_{\hat\Sigma(S')} = 1} \left|\frac{1}{n}\sum_{i \in T} (y'_i - \langle x'_i, \theta\rangle)\langle x'_i, v\rangle\right| \le C_0 \sigma\!\left(\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \alpha\right).
+  \]
+\end{enumerate}
+\end{definition}
+
+\begin{algbox}{Continuous Concentric $\Sigma$-Shell Resilience Mechanism (Linear Regression)}{alg:shell-reg}
+\textbf{Input:} Dataset $S = \{(x_i, y_i)\}_{i=1}^n$, privacy parameter $\varepsilon > 0$, accuracy $\alpha \in (0, 1/8)$, noise scale $\sigma$, condition bound $\kappa \ge 1$, SNR bound $\Gamma \ge 1$, sub-Gaussian parameters $\eta_0(K), C_0(K)$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Set $R_{\mathrm{eff}} := (\Gamma + 1)\sqrt{\kappa}\sigma$ and $\tau := \alpha\sigma/2$.
+  \item For each $\theta \in B_2(2R_{\mathrm{eff}})$, define the Hamming-distance score
+  \[
+    \score(\theta; S) := -\min\!\left\{d_H(S, S') : S' \in (\R^d \times \R)^n \text{ is }\theta\text{-good (\cref{def:theta-good})}\right\} \in \{-n, \dots, 0\},
+  \]
+  with the convention $\score(\theta; S) := -n$ if no $\theta$-good dataset exists.
+  \item Sample and output $\hat\theta \in B_2(2R_{\mathrm{eff}})$ from the continuous Exponential Mechanism with respect to Lebesgue measure on $B_2(2R_{\mathrm{eff}})$:
+  \[
+    p(\theta \mid S) \propto \exp\!\left(\frac{\varepsilon}{2}\,\score(\theta; S)\right)\cdot \Ind_{\theta \in B_2(2R_{\mathrm{eff}})}.
+  \]
+\end{enumerate}
+\end{algbox}
+
+For $d = 1$, instead of sampling directly over $[-2R_{\mathrm{eff}}, 2R_{\mathrm{eff}}]$, we first localize the scalar variance $\Sigma$ up to a constant factor on a dyadic grid of size $O(\log(\kappa+2))$ and then invoke \cref{alg:shell-reg} on the localized interval.
+
+\begin{algbox}{Two-Stage Scale-Localization Mechanism for $d = 1$}{alg:1d-two-stage}
+\textbf{Input:} Dataset $S = \{(x_i, y_i)\}_{i=1}^n \subset \R \times \R$, parameters $\varepsilon, \alpha, \beta, \sigma, \kappa, \Gamma$, resilience constant $\eta_0(K)$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Partition $S$ by fixed indices into disjoint halves $S_1, S_2$ of sizes $n_1 = \lfloor n/2 \rfloor$ and $n_2 = \lceil n/2 \rceil$.
+  \item \textbf{Stage 1 (Constant-factor variance localization on $S_1$):} Define the dyadic grid $\cG_\Sigma := \{2^{-j} : j = 0, 1, \dots, \lceil \log_2 \kappa \rceil\}$. Call a dataset $S'_1$ of size $n_1$ \emph{$s$-variance-good} if $\frac{1}{4}s \le \hat\Sigma(S'_1) \le 4s$ and $\sup_{|T| \le \eta_0 n_1} \frac{1}{n_1}\sum_{i \in T} (x'_i)^2 \le \frac{1}{4}\hat\Sigma(S'_1)$. Set
+  \[
+    \score_\Sigma(s; S_1) := -\min\!\left\{d_H(S_1, S'_1) : S'_1 \text{ is } s\text{-variance-good}\right\} \in \{-n_1, \dots, 0\},
+  \]
+  and sample $\hat\Sigma_1 \in \cG_\Sigma$ with $\Pr[\hat\Sigma_1 = s] \propto \exp(\frac{\varepsilon}{2}\,\score_\Sigma(s; S_1))$.
+  \item \textbf{Stage 2 (Localized continuous shell mechanism on $S_2$):} Set $R_1 := \frac{4(\Gamma + 1)\sigma}{\sqrt{\hat\Sigma_1}}$ and run \cref{alg:shell-reg} on $S_2$ with privacy parameter $\varepsilon$, accuracy $\alpha$, and support interval $[-2R_1, 2R_1]$ (replacing $B_2(2R_{\mathrm{eff}})$). Output the resulting $\hat\theta$.
+\end{enumerate}
+\end{algbox}
+
+\begin{theorem}[Pure-DP Design-Adaptive Linear Regression with Unknown $\Sigma \in \cS(\kappa)$]
+\label{thm:linear-reg}
+Consider $K$-sub-Gaussian design linear regression with unknown $\Sigma \in \cS(\kappa)$ and $\theta^* \in \TSNR(\Sigma, \Gamma)$, where $\Gamma \ge 1$, $\alpha \in (0, 1/8)$, $\beta \in (0, 1/4)$, and $\varepsilon \in (0, 1]$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+  \item \emph{(Upper Bound for all $d \ge 1$):} \cref{alg:shell-reg} is exact pure $\varepsilon$-DP and achieves $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ with probability at least $1 - \beta$ using
+  \begin{align*}
+    n_{\mathrm{pred}}^{\mathrm{pure}}(d, \kappa, \Gamma; \alpha, \beta, \varepsilon)
+    = O_K\!\Bigg(&\frac{d + \log(1/\beta)}{\alpha^2} + \frac{(d + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} \\
+    &+ \frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon}\Bigg)
+  \end{align*}
+  samples (after rescaling $\alpha$ by a constant depending only on $K$).
+  \item \emph{(Matching Lower Bound for $d \ge 2$):} For $d \ge 2$, $\kappa \ge 16$, and Gaussian covariates and noise ($x_i \sim \N(0, \Sigma)$, $\xi_i \sim \N(0, \sigma^2)$, so $K = O(1)$), every pure $\varepsilon$-DP estimator achieving $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ with probability at least $1 - \beta$ over all $\Sigma \in \cS(\kappa)$ and $\theta^* \in \TSNR(\Sigma, \Gamma)$ requires
+  \[
+    n_{\mathrm{pred}}^{\mathrm{pure}}(d, \kappa, \Gamma; \alpha, \beta, \varepsilon)
+    = \Omega\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{d + \log(1/\beta)}{\alpha\varepsilon} + \frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon}\right).
+  \]
+  \item \emph{(Dimensional Dichotomy at $d = 1$):} For $d = 1$, \cref{alg:1d-two-stage} is exact pure $\varepsilon$-DP and achieves $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ with probability at least $1 - \beta$ using
+  \[
+    O_K\!\left(\frac{1 + \log(1/\beta)}{\alpha^2} + \frac{(1 + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{\log(\Gamma+1) + \log\log(\kappa+2) + \log(1/\beta)}{\varepsilon}\right)
+  \]
+  samples. Conversely, for $d = 1$, $\kappa \ge 16$, and Gaussian design and noise, every pure $\varepsilon$-DP estimator requires
+  \[
+    \Omega\!\left(\frac{1 + \log(1/\beta)}{\alpha^2} + \frac{1 + \log(1/\beta)}{\alpha\varepsilon} + \frac{\log(\Gamma+1) + \log\log(\kappa+2) + \log(1/\beta)}{\varepsilon}\right)
+  \]
+  samples.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove each part in turn.
+
+\medskip
+\noindent\textbf{Proof of Part (1).}
+\emph{Exact pure $\varepsilon$-DP.}
+By the triangle inequality for Hamming distance $d_H$, $|\score(\theta; S) - \score(\theta; S')| \le 1$ for every neighboring pair $S \sim S'$ and every $\theta \in \R^d$. Since the base measure $\Ind_{\theta \in B_2(2R_{\mathrm{eff}})}\,d\theta$ is finite and data-independent, and $\score(\theta; S) \in [-n, 0]$ is bounded, the normalizing constant is strictly positive and finite for every dataset $S$. Thus \cref{alg:shell-reg} is exact pure $\varepsilon$-DP.
+
+\emph{Completeness (all $\theta \in G$ have $\score(\theta; S) = 0$).}
+Define the true good ellipsoid
+\[
+  G := \left\{\theta \in \R^d : \|\theta - \theta^*\|_\Sigma \le \frac{\alpha\sigma}{4}\right\}.
+\]
+Every $\theta \in G$ satisfies $\|\theta\|_2 \le \|\theta^*\|_2 + \sqrt{\kappa}\,\|\theta - \theta^*\|_\Sigma \le (\Gamma + \frac{\alpha}{4})\sqrt{\kappa}\sigma < 2R_{\mathrm{eff}}$, so $G \subset B_2(2R_{\mathrm{eff}})$ completely.
+
+For the i.i.d.\ sample $S$, consider four standard sub-Gaussian concentration events (see, e.g., \cite{Vershynin2018}):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item $\cE_1$: $\frac{1}{2}\Sigma \preceq \hat\Sigma(S) \preceq \frac{3}{2}\Sigma$. By covariance concentration for $K$-sub-Gaussian isotropic vectors $z_i = \Sigma^{-1/2} x_i$, $\Pr[\cE_1] \ge 1 - \beta/8$ whenever $n \ge C_K(d + \log(1/\beta))$.
+  \item $\cE_2$: $\|\hat\Sigma(S)^{-1/2} \frac{1}{n}\sum_{i=1}^n \xi_i x_i\|_2 \le \frac{\alpha\sigma}{8}$. Conditioned on the design matrix $X$ (assuming $\hat\Sigma(S) \succ 0$), for any $u \in S^{d-1}$ the vector $w_i := \langle \hat\Sigma(S)^{-1/2} x_i, u \rangle$ satisfies $\frac{1}{n}\sum_{i=1}^n w_i^2 = 1$, so $\frac{1}{n}\sum_{i=1}^n \xi_i w_i$ is zero-mean $(\sigma/\sqrt{n})$-sub-Gaussian. A standard $(1/2)$-net argument over $S^{d-1}$ shows $\Pr[\cE_2 \mid \cE_1] \ge 1 - \beta/8$ whenever $n \ge C(d + \log(1/\beta))/\alpha^2$.
+  \item $\cE_3$: $\sup_{|T| \le \eta_0 n} \sup_{\|u\|_2 = 1} \frac{1}{n}\sum_{i \in T} \langle z_i, u\rangle^2 \le \frac{1}{8}$. For any fixed $u \in S^{d-1}$ and $T \subseteq [n]$ with $|T| = \lfloor \eta_0 n \rfloor$, $\langle z_i, u\rangle^2 - 1$ is zero-mean $O(K^2)$-sub-exponential. Applying Bernstein's inequality and taking a union bound over a $(1/4)$-net of $S^{d-1}$ (of size at most $9^d$) and all $\binom{n}{\lfloor \eta_0 n \rfloor} \le (e/\eta_0)^{\eta_0 n}$ subsets shows that choosing $\eta_0 = \eta_0(K) \in (0, 1/100]$ small enough that $C'_K \eta_0 \ln(e/\eta_0) \le 1/16$ gives $\Pr[\cE_3] \ge 1 - \beta/8$ whenever $n \ge C_K(d + \log(1/\beta))$. On $\cE_1 \cap \cE_3$, every $v \in \R^d$ with $\|v\|_{\hat\Sigma(S)} = 1$ has $\|v\|_\Sigma \le \sqrt{2}$, so
+  \[
+    \sup_{|T| \le \eta_0 n} \sup_{\|v\|_{\hat\Sigma(S)} = 1} \frac{1}{n}\sum_{i \in T} \langle x_i, v\rangle^2 \le 2 \cdot \frac{1}{8} = \frac{1}{4}.
+  \]
+  \item $\cE_4$: For every integer $k \in \{1, \dots, \lfloor \eta_0 n \rfloor\}$,
+  \[
+    \sup_{|T| = k} \sup_{\|u\|_2 = 1} \left|\frac{1}{n}\sum_{i \in T} \xi_i \langle z_i, u\rangle\right| \le C_2 K\sigma\!\left(\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \alpha\right).
+  \]
+  Indeed, since $\xi_i \perp z_i$, each product $\xi_i\langle z_i, u\rangle$ is zero-mean and $O(K\sigma)$-sub-exponential. Bernstein's inequality together with a union bound over a $(1/4)$-net of $S^{d-1}$ of size $9^d$, all $\binom{n}{k} \le (en/k)^k$ subsets of size $k$, and all $k \le n$ implies that with probability at least $1 - \beta/8$,
+  \[
+    \sup_{|T|=k}\sup_{\|u\|_2=1}\left|\frac{1}{n}\sum_{i \in T} \xi_i\langle z_i, u\rangle\right|
+    \le C_1 K\sigma\!\left(\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \sqrt{\frac{k(d + \ln(n/\beta))}{n^2}} + \frac{d + \ln(n/\beta)}{n}\right).
+  \]
+  By AM--GM, $\sqrt{\frac{k}{n}\cdot \frac{d+\ln(n/\beta)}{n}} \le \frac{k}{n} + \frac{d+\ln(n/\beta)}{n} \le \frac{k}{n}\ln(\frac{en}{k}) + \frac{d+\ln(n/\beta)}{n}$, and $\frac{d+\ln(n/\beta)}{n} \le \alpha$ holds whenever $n \ge C(\frac{d+\ln(1/\beta)}{\alpha} + \frac{\ln(1/\alpha)}{\alpha})$, yielding $\cE_4$ with $C_2 := 2C_1$.
+\end{itemize}
+By a union bound, $\cE := \cE_1 \cap \cE_2 \cap \cE_3 \cap \cE_4$ holds with probability at least $1 - \beta/2$ when $n \ge C_K(\frac{d+\log(1/\beta)}{\alpha^2} + \frac{\log(1/\alpha)}{\alpha})$.
+
+Condition on $\cE$, and fix any $\theta \in G$. Writing $y_i - \langle x_i, \theta\rangle = \xi_i + \langle x_i, \theta^* - \theta\rangle$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Condition~(1):} By $\cE_1$ and $\cE_2$,
+  \begin{align*}
+    \left\|\hat\Sigma(S)^{-1/2} \frac{1}{n}\sum_{i=1}^n (y_i - \langle x_i, \theta\rangle) x_i\right\|_2
+    &\le \left\|\hat\Sigma(S)^{-1/2}\frac{1}{n}\sum_{i=1}^n \xi_i x_i\right\|_2 + \|\theta^* - \theta\|_{\hat\Sigma(S)} \\
+    &\le \frac{\alpha\sigma}{8} + \sqrt{\frac{3}{2}}\,\frac{\alpha\sigma}{4} < \frac{\alpha\sigma}{2} = \tau.
+  \end{align*}
+  \item \emph{Condition~(2):} Holds directly on $\cE_1 \cap \cE_3$.
+  \item \emph{Condition~(3):} For any $|T| = k \le \eta_0 n$ and $\|v\|_{\hat\Sigma(S)} = 1$, we have $\|v\|_\Sigma \le \sqrt{2}$, so $\cE_4$ bounds $|\frac{1}{n}\sum_{i \in T}\xi_i\langle x_i, v\rangle|$ by $\sqrt{2} C_2 K\sigma(\frac{k}{n}\ln(\frac{en}{k}) + \alpha)$. For the bias term, Cauchy--Schwarz and Condition~(2) yield
+  \begin{align*}
+    \left|\frac{1}{n}\sum_{i \in T} \langle x_i, \theta^* - \theta\rangle \langle x_i, v\rangle\right|
+    &\le \left(\frac{1}{n}\sum_{i \in T}\langle x_i, \theta^*-\theta\rangle^2\right)^{1/2}\!\left(\frac{1}{n}\sum_{i \in T}\langle x_i, v\rangle^2\right)^{1/2} \\
+    &\le \frac{1}{4}\|\theta^* - \theta\|_{\hat\Sigma(S)} \le \frac{\sqrt{3/2}}{16}\alpha\sigma < \alpha\sigma.
+  \end{align*}
+  Setting $C_0 := \sqrt{2} C_2 K + 1 \ge 1$ ensures Condition~(3) holds for every $\theta \in G$.
+\end{itemize}
+Hence $S$ itself is $\theta$-good for every $\theta \in G$, so $\score(\theta; S) = 0$ on $G$, and
+\begin{equation}
+  \int_G \exp\!\left(\frac{\varepsilon}{2}\,\score(\theta; S)\right) d\theta = \Vol(G) = \frac{(\alpha\sigma/4)^d}{\sqrt{\det(\Sigma)}}\,\Vol(B_2^d).
+  \label{eq:thm1-volG}
+\end{equation}
+
+\emph{Multi-scale soundness.}
+Continue conditioning on $\cE$. Suppose $\theta \in B_2(2R_{\mathrm{eff}})$ satisfies $\score(\theta; S) = -k$ with $k \le \eta_0 n$, witnessed by a $\theta$-good dataset $S'$ with $d_H(S, S') = k$. Let $G_{\mathrm{idx}} := \{i \in [n] : (x_i, y_i) = (x'_i, y'_i)\}$, $B_{\mathrm{idx}} := [n] \setminus G_{\mathrm{idx}}$ (so $|B_{\mathrm{idx}}| = k \le \eta_0 n$), and $\Delta := \theta^* - \theta \neq 0$.
+
+Applying Condition~(2) to $B_{\mathrm{idx}}$ on both $S$ and $S'$ gives
+\[
+  \frac{3}{4}\|\Delta\|_{\hat\Sigma(S)}^2 \le \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} \langle x_i, \Delta\rangle^2 = \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} \langle x'_i, \Delta\rangle^2 \le \|\Delta\|_{\hat\Sigma(S')}^2,
+\]
+and symmetrically $\frac{3}{4}\|\Delta\|_{\hat\Sigma(S')}^2 \le \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} \langle x_i, \Delta\rangle^2 \le \|\Delta\|_{\hat\Sigma(S)}^2$, whence
+\begin{equation}
+  \frac{3}{4}\|\Delta\|_{\hat\Sigma(S)}^2 \le \|\Delta\|_{\hat\Sigma(S')}^2 \le \frac{4}{3}\|\Delta\|_{\hat\Sigma(S)}^2.
+  \label{eq:cov-stability}
+\end{equation}
+Now evaluate $Q := \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} (y_i - \langle x_i, \theta\rangle)\langle x_i, \Delta\rangle$ in two ways:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Lower bound via $S$:} Since $y_i - \langle x_i, \theta\rangle = \langle x_i, \Delta\rangle + \xi_i$ on $G_{\mathrm{idx}}$, writing $\sum_{i \in G_{\mathrm{idx}}} \xi_i\langle x_i, \Delta\rangle = \sum_{i=1}^n \xi_i\langle x_i, \Delta\rangle - \sum_{i \in B_{\mathrm{idx}}} \xi_i\langle x_i, \Delta\rangle$ and applying $\cE_2$ and $\cE_4$ (with $\sqrt{2} C_2 K \le C_0$) gives
+  \[
+    Q \ge \frac{3}{4}\|\Delta\|_{\hat\Sigma(S)}^2 - \left(\frac{\alpha\sigma}{8} + C_0\sigma\!\left(\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \alpha\right)\right)\|\Delta\|_{\hat\Sigma(S)}.
+  \]
+  \item \emph{Upper bound via $S'$:} Since $(x_i, y_i) = (x'_i, y'_i)$ on $G_{\mathrm{idx}}$, writing $\sum_{i \in G_{\mathrm{idx}}} = \sum_{i=1}^n - \sum_{i \in B_{\mathrm{idx}}}$, applying Conditions~(1) and~(3) on $S'$, and using $\|\Delta\|_{\hat\Sigma(S')} \le \frac{2}{\sqrt{3}}\|\Delta\|_{\hat\Sigma(S)}$ from~\eqref{eq:cov-stability} yields
+  \[
+    Q \le \left(\frac{\alpha\sigma}{2} + C_0\sigma\!\left(\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \alpha\right)\right)\frac{2}{\sqrt{3}}\|\Delta\|_{\hat\Sigma(S)}.
+  \]
+\end{itemize}
+Comparing the two bounds, dividing by $\|\Delta\|_{\hat\Sigma(S)}$, and using $\|\Delta\|_\Sigma \le \sqrt{2}\|\Delta\|_{\hat\Sigma(S)}$ from $\cE_1$, we obtain
+\[
+  \|\Delta\|_\Sigma \le \frac{4\sqrt{2}}{3}\!\left[\left(1 + \frac{2}{\sqrt{3}}\right)C_0\sigma\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \left(\frac{1}{8} + \frac{1}{\sqrt{3}} + \left(1 + \frac{2}{\sqrt{3}}\right)C_0\right)\alpha\sigma\right].
+\]
+Evaluating the numerical constants gives $\frac{4\sqrt{2}}{3}(1 + \frac{2}{\sqrt{3}}) \approx 4.063 < 5$, and using $C_0 \ge 1$ gives $\frac{4\sqrt{2}}{3}(\frac{1}{8} + \frac{1}{\sqrt{3}} + (1 + \frac{2}{\sqrt{3}})C_0) \le 5.388\,C_0 < 10 C_0$. Therefore,
+\begin{equation}
+  \|\theta - \theta^*\|_\Sigma \le 5 C_0\sigma\!\left(\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + 2\alpha\right).
+  \label{eq:thm1-soundness}
+\end{equation}
+
+Set $r_{\min} := 20 C_0 \alpha$ and $r_0 := 10 C_0 \eta_0 \ln(e/\eta_0) = \Theta_K(1)$. Consider any $\theta \in B_2(2R_{\mathrm{eff}})$ with $\|\theta - \theta^*\|_\Sigma = r\sigma$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Outer region ($r > \max(r_{\min}, r_0)$):} For any $k \le \eta_0 n$, monotonicity of $u \mapsto u\ln(e/u)$ on $(0, 1]$ gives $5 C_0 \frac{k}{n}\ln(\frac{en}{k}) + 10 C_0 \alpha \le \frac{r_0}{2} + \frac{r_{\min}}{2} < r$, contradicting~\eqref{eq:thm1-soundness}. Hence necessarily $\score(\theta; S) < -\eta_0 n$.
+  \item \emph{Inner range ($r \in [r_{\min}, r_0]$):} Either $k > \eta_0 n$, or $k \le \eta_0 n$ and~\eqref{eq:thm1-soundness} forces $5 C_0\frac{k}{n}\ln(\frac{en}{k}) \ge r - 10 C_0 \alpha \ge r/2$, i.e., $\frac{k}{n}\ln(\frac{en}{k}) \ge y := \frac{r}{10 C_0} \le \eta_0\ln(e/\eta_0) < 1$. Setting $u_0 := \frac{y}{2\ln(2e/y)} \in (0, 1)$, we have
+  \[
+    u_0 \ln\!\left(\frac{e}{u_0}\right) = \frac{y}{2}\left(1 + \frac{\ln\ln(2e/y)}{\ln(2e/y)}\right) < y \le \eta_0\ln(e/\eta_0),
+  \]
+  where the strict inequality uses $\ln t < t$ for $t = \ln(2e/y) > 1$. Because $u \mapsto u\ln(e/u)$ is strictly increasing on $(0, 1]$, this implies both $u_0 < \eta_0$ and $k/n > u_0$. Thus in both cases ($k > \eta_0 n$ and $k \le \eta_0 n$),
+  \begin{equation}
+    \score(\theta; S) \le -c_1 \frac{r}{\ln(c_2 / r)}\,n, \qquad c_1 := \frac{1}{20 C_0}, \quad c_2 := 20 e C_0.
+    \label{eq:thm1-inner-score}
+  \end{equation}
+\end{itemize}
+
+\emph{Concentric $\Sigma$-ellipsoidal shell integration.}
+Partition $\{\theta \in B_2(2R_{\mathrm{eff}}) : \|\theta - \theta^*\|_\Sigma > r_{\min}\sigma\}$ into dyadic $\Sigma$-shells
+\[
+  B_j := \left\{\theta \in B_2(2R_{\mathrm{eff}}) : r_{\min} 2^j \sigma < \|\theta - \theta^*\|_\Sigma \le r_{\min} 2^{j+1}\sigma\right\}, \qquad j = 0, 1, \dots, J := \lceil \log_2(r_0 / r_{\min}) \rceil
+\]
+(empty if $r_{\min} \ge r_0$), together with the outer region $B_{\mathrm{out}} := \{\theta \in B_2(2R_{\mathrm{eff}}) : \|\theta - \theta^*\|_\Sigma > \max(r_{\min}, r_0)\sigma\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Inner shells $B_j$:} Because both $B_j$ and $G$ are concentric $\Sigma$-ellipsoids, $\det(\Sigma)^{-1/2}$ cancels identically:
+  \[
+    \frac{\Vol(B_j)}{\Vol(G)} \le \frac{(r_{\min} 2^{j+1}\sigma)^d / \sqrt{\det(\Sigma)}}{(\alpha\sigma/4)^d / \sqrt{\det(\Sigma)}} = (160 C_0 \cdot 2^j)^d.
+  \]
+  Combining with~\eqref{eq:thm1-volG} and~\eqref{eq:thm1-inner-score} (at $r_j := r_{\min} 2^j$),
+  \[
+    \frac{\int_{B_j} e^{\frac{\varepsilon}{2}\score(\theta; S)}\,d\theta}{\Vol(G)}
+    \le \exp\!\left(d\ln(160 C_0 \cdot 2^j) - \frac{c_1 \varepsilon r_{\min} 2^j}{2\ln(c_2 / (r_{\min} 2^j))}\,n\right).
+  \]
+  Since $\frac{\ln(160 C_0 \cdot 2^j)\ln(c_2/(r_{\min} 2^j))}{2^j} \le C_3 \ln(e/\alpha)$ uniformly over all $j \ge 0$ with $r_{\min} 2^j \le r_0$, choosing $n \ge C_4 \frac{(d + \ln(1/\beta))\ln(e/\alpha)}{\alpha\varepsilon}$ makes each $j$-th term at most $\frac{\beta}{8}\cdot 2^{-j}$, so the entire sum over $j = 0, \dots, J$ is at most $\beta/4$.
+  \item \emph{Outer region $B_{\mathrm{out}}$:} Since $\Sigma \preceq I_d$, we have $\det(\Sigma) \le 1$, and therefore
+  \[
+    \frac{\Vol(B_{\mathrm{out}})}{\Vol(G)} \le \frac{(2R_{\mathrm{eff}})^d \sqrt{\det(\Sigma)}}{(\alpha\sigma/4)^d} \le \left(\frac{8(\Gamma + 1)\sqrt{\kappa}}{\alpha}\right)^d.
+  \]
+  Because $\score(\theta; S) \le -\eta_0 n$ throughout $B_{\mathrm{out}}$,
+  \[
+    \frac{\int_{B_{\mathrm{out}}} e^{\frac{\varepsilon}{2}\score(\theta; S)}\,d\theta}{\Vol(G)}
+    \le \exp\!\left(d\ln\!\left(\frac{8(\Gamma+1)\sqrt{\kappa}}{\alpha}\right) - \frac{\varepsilon\eta_0}{2}n\right) \le \frac{\beta}{4}
+  \]
+  whenever $n \ge \frac{2}{\varepsilon\eta_0}(d\ln(\frac{8(\Gamma+1)\sqrt{\kappa}}{\alpha}) + \ln(4/\beta))$.
+\end{enumerate}
+Summing the inner and outer failure ratios yields $\Pr[\|\hat\theta - \theta^*\|_\Sigma > r_{\min}\sigma \mid \cE] \le \beta/2$, so unconditionally $\Pr[\|\hat\theta - \theta^*\|_\Sigma \le 20 C_0 \alpha\sigma] \ge 1 - \beta$. Absorbing $\frac{d\ln(1/\alpha)}{\varepsilon} \le \frac{d\ln(1/\alpha)}{\alpha\varepsilon}$ and rescaling $\alpha \leftarrow \alpha / (20 C_0)$ completes the proof of Part~(1).
+
+\medskip
+\noindent\textbf{Proof of Part (2).}
+The non-private lower bound $\Omega(\frac{d + \log(1/\beta)}{\alpha^2})$ is standard for Gaussian linear regression with $\Sigma = I_d$. The local privacy lower bound $\Omega(\frac{d + \log(1/\beta)}{\alpha\varepsilon})$ follows by packing $\{\theta \in \R^d : \|\theta\|_2 \le 4\alpha\sigma\}$ with $\Sigma = I_d$ (where $\KL(P_\theta \| P_0) = \frac{\|\theta\|_2^2}{2\sigma^2} \le 8\alpha^2$, hence $\TV(P_\theta, P_0) \le 2\alpha$ by Pinsker's inequality, and applying pure-DP packing/coupling).
+
+It remains to prove the condition-number and SNR lower bound $\Omega(\frac{d\log((\Gamma+1)\sqrt{\kappa}) + \log(1/\beta)}{\varepsilon})$ for $d \ge 2$, $\kappa \ge 16$, $\Gamma \ge 1$, and $\alpha \in (0, 1/8)$. For every unit vector $u \in S^{d-1}$, define
+\[
+  \Sigma_u := (I_d - uu^\top) + \frac{1}{\kappa} uu^\top \in \cS(\kappa),
+  \qquad \theta_u := \Gamma\sqrt{\kappa}\,\sigma\, u \in \TSNR(\Sigma_u, \Gamma).
+\]
+Notice that $\|\theta_u\|_{\Sigma_u} = \frac{1}{\sqrt{\kappa}}\|\theta_u\|_2 = \Gamma\sigma$. Let $E_u := \{\hat\theta \in \R^d : \|\hat\theta - \theta_u\|_{\Sigma_u} \le \alpha\sigma\}$ be the acceptance region for $(\Sigma_u, \theta_u)$. Writing any $\hat\theta \in E_u$ as $\hat\theta = t u + w$ with $w \perp u$, we have
+\[
+  \|\hat\theta - \theta_u\|_{\Sigma_u}^2 = \frac{1}{\kappa}(t - \Gamma\sqrt{\kappa}\sigma)^2 + \|w\|_2^2 \le \alpha^2\sigma^2.
+\]
+This implies $|t - \Gamma\sqrt{\kappa}\sigma| \le \alpha\sqrt{\kappa}\sigma$---so $t \ge (\Gamma - \alpha)\sqrt{\kappa}\sigma \ge \frac{3}{4}\Gamma\sqrt{\kappa}\sigma > 0$---and $\|w\|_2 \le \alpha\sigma$. Hence the normalized direction $\hat u := \hat\theta / \|\hat\theta\|_2$ satisfies
+\[
+  \|\hat u - u\|_2 = \left\|\frac{t u + w}{\sqrt{t^2 + \|w\|_2^2}} - u\right\|_2 \le \frac{2\|w\|_2}{t} \le \frac{8\alpha}{3\Gamma\sqrt{\kappa}} \le \frac{2}{3\Gamma\sqrt{\kappa}}
+\]
+(using $\alpha \le 1/4$). Now let $\{u_1, \dots, u_M\} \subset S^{d-1}$ be a maximal $\delta_{\mathrm{ang}}$-packing of $S^{d-1}$ with $\delta_{\mathrm{ang}} := \frac{2}{\Gamma\sqrt{\kappa}} \le \frac{1}{2}$. By the standard spherical-cap volume bound (covering $S^{d-1}$ by $M$ balls of radius $\delta_{\mathrm{ang}}$), $M \ge (\frac{1}{\delta_{\mathrm{ang}}})^{d-1} = (\frac{\Gamma\sqrt{\kappa}}{2})^{d-1}$. For all $j \neq \ell$, $\|u_j - u_\ell\|_2 \ge \frac{2}{\Gamma\sqrt{\kappa}} > \frac{4}{3\Gamma\sqrt{\kappa}}$, so by the triangle inequality $E_{u_j} \cap E_{u_\ell} = \emptyset$.
+
+Fix the reference distribution $P_0 := \N(0, I_d) \times \N(0, \sigma^2)$ and let $P_j$ denote the distribution of $(x, y)$ under $(\Sigma_{u_j}, \theta_{u_j})$. By pure $\varepsilon$-DP group privacy across $n$ samples, $\Pr_{S_0 \sim P_0^n}[\cM(S_0) \in E_{u_j}] \ge e^{-\varepsilon n}\Pr_{S \sim P_j^n}[\cM(S) \in E_{u_j}] \ge (1-\beta)e^{-\varepsilon n}$ for each $j \in [M]$. Summing over the pairwise disjoint events $E_{u_1}, \dots, E_{u_M}$ yields
+\[
+  1 \ge \sum_{j=1}^M \Pr_{S_0 \sim P_0^n}[\cM(S_0) \in E_{u_j}] \ge M(1 - \beta) e^{-\varepsilon n},
+\]
+whence $n \ge \frac{\ln(M(1-\beta))}{\varepsilon} = \Omega(\frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon})$ (using $d \ge 2$, $\kappa \ge 16$, and $\Gamma \ge 1$, so $\frac{\Gamma\sqrt{\kappa}}{2} \ge 2$ and $\ln(\frac{\Gamma\sqrt{\kappa}}{2}) = \Theta(\ln((\Gamma+1)\sqrt{\kappa}))$). Note that the $\Gamma$-dependent part of this bound also follows from~\cite[Theorem~C.1]{AndersonEtAl2025}, while the spiked-covariance construction above establishes the $\Omega(d\log\kappa/\varepsilon)$ bound even at constant $\Gamma = 1$.
+
+\medskip
+\noindent\textbf{Proof of Part (3).}
+\emph{Lower bound at $d = 1$.}
+For the $\log\log(\kappa+2)$ term, define $\Sigma_j := 4^{-j} \in [1/\kappa, 1]$ and $\theta_j := \Gamma\sigma \cdot 2^j \in \TSNR(\Sigma_j, \Gamma)$ for $j = 0, 1, \dots, J := \lfloor \log_4 \kappa \rfloor$. The acceptance intervals are $E_j = [(\Gamma - \alpha)\sigma 2^j, (\Gamma + \alpha)\sigma 2^j]$. Because $\alpha < 1/8$ and $\Gamma \ge 1$, we have $(\Gamma + \alpha) 2^j < (\Gamma - \alpha) 2^{j+1}$ (equivalently $3\alpha < \Gamma$), so $E_0, \dots, E_J$ are pairwise disjoint. Pure $\varepsilon$-DP group privacy relative to $P_0 = \N(0, 1) \times \N(0, \sigma^2)$ gives
+\[
+  n \ge \frac{\ln((J + 1)(1 - \beta))}{\varepsilon} = \Omega\!\left(\frac{\log\log(\kappa + 2)}{\varepsilon}\right).
+\]
+Separately, fixing $\Sigma = 1$ and packing $[-\Gamma\sigma, \Gamma\sigma]$ at spacing $4\alpha\sigma$ (or spacing $\sigma$ for the $\log(\Gamma+1)/\varepsilon$ term) gives $\Omega(\frac{\log(\Gamma+1)}{\varepsilon})$, while standard 1D regression lower bounds give $\Omega(\frac{1+\log(1/\beta)}{\alpha^2} + \frac{1+\log(1/\beta)}{\alpha\varepsilon})$.
+
+\emph{Upper bound at $d = 1$ (\cref{alg:1d-two-stage}).}
+\emph{Exact pure $\varepsilon$-DP:} Because $S_1$ and $S_2$ are disjoint index subsets, changing one row in $S_1$ leaves $S_2$ untouched and preserves pure $\varepsilon$-DP by post-processing of Stage~1's output $\hat\Sigma_1$ (since $\score_\Sigma(s; S_1)$ has sensitivity $1$ and $\cG_\Sigma$ is finite and data-independent). Changing one row in $S_2$ leaves $\hat\Sigma_1$ (and hence the support interval $[-2R_1, 2R_1]$) fixed, so Stage~2 is pure $\varepsilon$-DP conditioned on $S_1$. Thus \cref{alg:1d-two-stage} is exact pure $\varepsilon$-DP.
+
+\emph{Stage~1 utility:} Note that $|\cG_\Sigma| = \lceil \log_2 \kappa \rceil + 1 = O(\log(\kappa + 2))$. Condition on the event $\cE_1^{(1)} \cap \cE_3^{(1)}$ for $S_1$: $\frac{1}{2}\Sigma \le \hat\Sigma(S_1) \le \frac{3}{2}\Sigma$ and $\sup_{|T|\le \eta_0 n_1} \frac{1}{n_1}\sum_{i\in T} x_i^2 \le \frac{1}{4}\hat\Sigma(S_1)$, which holds with probability at least $1 - \beta/4$ when $n_1 \ge C_K(1 + \log(1/\beta))$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Completeness:} Pick $s^* := 2^{-\lfloor \log_2(1/\Sigma) \rfloor} \in \cG_\Sigma$. Since $\Sigma \in [1/\kappa, 1]$, we have $s^* \in [\Sigma, 2\Sigma]$, so $\frac{1}{4}s^* \le \frac{1}{2}\Sigma \le \hat\Sigma(S_1) \le \frac{3}{2}\Sigma \le \frac{3}{2}s^* < 4s^*$. Thus $S_1$ itself is $s^*$-variance-good, giving $\score_\Sigma(s^*; S_1) = 0$.
+  \item \emph{Soundness:} Suppose $s \in \cG_\Sigma$ has $\score_\Sigma(s; S_1) = -k$ with $k \le \eta_0 n_1$, witnessed by an $s$-variance-good dataset $S'_1$. Applying the 1D covariate resilience condition to both $S_1$ and $S'_1$ yields $\frac{3}{4}\hat\Sigma(S_1) \le \hat\Sigma(S'_1) \le \frac{4}{3}\hat\Sigma(S_1)$, and hence $\frac{3}{8}\Sigma \le \hat\Sigma(S'_1) \le 2\Sigma$. Combining with $\frac{1}{4}s \le \hat\Sigma(S'_1) \le 4s$ forces $\frac{1}{16}\Sigma < \frac{3}{32}\Sigma \le s \le 8\Sigma$. Consequently, every $s \in \cG_\Sigma \setminus [\frac{1}{16}\Sigma, 8\Sigma]$ has $\score_\Sigma(s; S_1) < -\eta_0 n_1$.
+\end{itemize}
+Therefore,
+\[
+  \Pr\!\left[\hat\Sigma_1 \notin \left[\tfrac{1}{16}\Sigma, 8\Sigma\right] \,\middle|\, \cE_1^{(1)} \cap \cE_3^{(1)}\right]
+  \le |\cG_\Sigma| \exp\!\left(-\frac{\varepsilon}{2}\eta_0 n_1\right) \le \frac{\beta}{4}
+\]
+as soon as $n_1 \ge \frac{2}{\varepsilon\eta_0}(\ln|\cG_\Sigma| + \ln(4/\beta)) = O_K(\frac{\log\log(\kappa+2) + \log(1/\beta)}{\varepsilon})$.
+
+\emph{Stage~2 utility:} Condition on the event $\hat\Sigma_1 \in [\frac{1}{16}\Sigma, 8\Sigma]$ (which is independent of $S_2$). Then
+\[
+  |\theta^*| \le \frac{\Gamma\sigma}{\sqrt{\Sigma}} \le \frac{4\Gamma\sigma}{\sqrt{\hat\Sigma_1}},
+  \qquad \frac{\alpha\sigma}{4\sqrt{\Sigma}} \le \frac{\alpha\sigma}{\sqrt{\hat\Sigma_1}},
+\]
+so every $\theta$ in the good interval $G = [\theta^* - \frac{\alpha\sigma}{4\sqrt{\Sigma}}, \theta^* + \frac{\alpha\sigma}{4\sqrt{\Sigma}}]$ satisfies $|\theta| \le \frac{(4\Gamma + \alpha)\sigma}{\sqrt{\hat\Sigma_1}} < 2R_1$, i.e., $G \subset [-2R_1, 2R_1]$ completely. Repeating the Part~(1) analysis on $S_2$ with failure probability $\beta/2$, every inner-shell ratio $\Vol(B_j)/\Vol(G) \le 160 C_0 \cdot 2^j$ is unchanged, while the outer-region ratio cancels $\Sigma$ completely via $\sqrt{\Sigma/\hat\Sigma_1} \le 4$:
+\[
+  \frac{\Vol(B_{\mathrm{out}})}{\Vol(G)} \le \frac{4 R_1}{\alpha\sigma / (2\sqrt{\Sigma})} = \frac{32(\Gamma + 1)}{\alpha}\sqrt{\frac{\Sigma}{\hat\Sigma_1}} \le \frac{128(\Gamma + 1)}{\alpha}.
+\]
+Thus Stage~2 succeeds with probability at least $1 - \beta/2$ using $n_2 = O_K(\frac{1+\log(1/\beta)}{\alpha^2} + \frac{(1+\log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{\log(\Gamma+1) + \log(1/\beta)}{\varepsilon})$ samples. A union bound over Stages~1 and~2 concludes the proof.
+\end{proof}
+
+% ============================================================================
+\section{Expected-Risk Conversion, Euclidean Balls, and Three-Regime Risk Decay}
+\label{sec:regimes}
+
+We now convert \cref{thm:linear-reg}(1) into \emph{expected} squared prediction risk with zero parameter leakage, establish $\kappa$-independence over Euclidean balls, compare with approximate $(\varepsilon,\delta)$-DP, and derive the three-regime decay of pure-DP expected risk.
+
+\begin{algbox}{Pure-DP 1D Distance-Gating Estimator (High Probability to Expectation)}{alg:gating}
+\textbf{Input:} Dataset $S$ of size $n \ge C_1(K)(d + \frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon})$, parameters $\varepsilon, \sigma, \kappa, \Gamma$, resilience constant $\eta_0(K)$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Split $S$ by fixed indices into three disjoint thirds $S_1, S_2, S_3$ of size $m = \lfloor n/3 \rfloor$.
+  \item \textbf{Coarse estimator on $S_1$:} Run \cref{alg:shell-reg} on $S_1$ with accuracy $\alpha_A = 1/16$ and failure probability $\beta_A := \frac{d^2}{25(\Gamma+1)^2\kappa (n\varepsilon)^2}$ to obtain $\hat\theta_A \in B_2(2R_{\mathrm{eff}})$.
+  \item \textbf{Fine estimator on $S_2$:} Set $\beta_B := \min(\frac{1}{4}, \frac{d}{n} + \frac{d^2}{n^2\varepsilon^2})$ and $\alpha_B := C_2(K)(\sqrt{\frac{d + \ln(en/d)}{n}} + \frac{(d + \ln(en\varepsilon/d))\ln(en\varepsilon/d)}{n\varepsilon})$. If $\alpha_B \ge 1/8$, output $\hat\theta_A$. Otherwise run \cref{alg:shell-reg} on $S_2$ with accuracy $\alpha_B$ and failure probability $\beta_B$ to obtain $\hat\theta_B \in B_2(2R_{\mathrm{eff}})$.
+  \item \textbf{Private 1D distance gate on $S_3$:} Set $\Delta_{AB} := \hat\theta_B - \hat\theta_A$. Call a dataset $S'_3$ of size $m$ \emph{close} if $\|\Delta_{AB}\|_{\hat\Sigma(S'_3)} \le \sigma$ and $\sup_{|T| \le \eta_0 m} \frac{1}{m}\sum_{i \in T}\langle x'_i, \Delta_{AB}\rangle^2 \le \frac{1}{4}\|\Delta_{AB}\|_{\hat\Sigma(S'_3)}^2$. Set $q(S_3) := \min\{d_H(S_3, S'_3) : S'_3 \text{ is close}\}$, draw $Z \sim \Lap(1/\varepsilon)$, and output $\hat\theta = \hat\theta_B$ if $q(S_3) + Z \le \frac{1}{2}\eta_0 m$, else output $\hat\theta = \hat\theta_A$.
+\end{enumerate}
+\end{algbox}
+
+\begin{lemma}[Pure-DP High-Probability-to-Expectation Conversion via 1D Distance Gating]
+\label{lem:hp-to-exp}
+Under the setting of \cref{thm:linear-reg}, suppose $n \ge C_1(K)(d + \frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon})$ for a sufficiently large constant $C_1(K)$. Then \cref{alg:gating} is exact pure $\varepsilon$-DP and achieves expected prediction risk
+\begin{align*}
+  \E\!\left[\|\hat\theta - \theta^*\|_\Sigma^2\right]
+  &= O_K\!\left(\sigma^2\!\left(\frac{d + \log(en/d)}{n} + \frac{(d + \log(en\varepsilon/d))^2 \log^2(en\varepsilon/d)}{n^2\varepsilon^2}\right)\right) \\
+  &= \Otilde_K\!\left(\sigma^2\!\left(\frac{d}{n} + \frac{d^2}{n^2\varepsilon^2}\right)\right).
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+\emph{Exact pure $\varepsilon$-DP.}
+Because $S_1, S_2, S_3$ are pairwise disjoint, $\hat\theta_A$ and $\hat\theta_B$ are each pure $\varepsilon$-DP functions of $S_1$ and $S_2$ respectively, and conditioned on $(\hat\theta_A, \hat\theta_B)$ the distance $q(S_3)$ has sensitivity $1$ in $S_3$, so adding $Z \sim \Lap(1/\varepsilon)$ is pure $\varepsilon$-DP in $S_3$. Parallel composition and post-processing give exact pure $\varepsilon$-DP.
+
+\emph{Validity of Stages~1 and~2.}
+For $\hat\theta_A$ on $S_1$, $\ln(1/\beta_A) = \ln 25 + 2\ln((\Gamma+1)\sqrt{\kappa}) + 2\ln(n\varepsilon/d)$. Writing $x := n\varepsilon/d \ge C_1(K)$, we have $\frac{2\ln x}{\varepsilon} = \frac{2\ln x}{x}\cdot\frac{n}{d} \le \frac{m}{10 C_K}$ for $C_1(K)$ sufficiently large, so \cref{thm:linear-reg}(1) applies at $\alpha_A = 1/16$ and yields $A := \{\|\hat\theta_A - \theta^*\|_\Sigma \le \sigma/16\}$ with $\Pr[A^c] \le \beta_A$. Always $\hat\theta_A, \hat\theta_B \in B_2(2R_{\mathrm{eff}})$ and $\Sigma \preceq I_d$, so deterministically
+\[
+  \|\hat\theta_A - \theta^*\|_\Sigma,\; \|\hat\theta_B - \theta^*\|_\Sigma \le 2R_{\mathrm{eff}} + \Gamma\sigma \le 5(\Gamma+1)\sqrt{\kappa}\,\sigma.
+\]
+If $\alpha_B \ge 1/8$, returning $\hat\theta_A$ directly gives $\E[\|\hat\theta_A - \theta^*\|_\Sigma^2] \le (\frac{\sigma}{16})^2 + \beta_A \cdot 25(\Gamma+1)^2\kappa\sigma^2 = O(\sigma^2) = O(\alpha_B^2\sigma^2)$. Otherwise $\alpha_B < 1/8$, and noting that $\ln(1/\beta_B) \le \ln(en/d)$ and $\ln(1/\beta_B) \le 2\ln(en\varepsilon/d)$, choosing $C_2(K)$ sufficiently large ensures \cref{thm:linear-reg}(1) applies to $S_2$ and yields $B := \{\|\hat\theta_B - \theta^*\|_\Sigma \le \alpha_B\sigma\}$ with $\Pr[B^c] \le \beta_B$.
+
+\emph{1D gate concentration.}
+Condition on fixed $(\hat\theta_A, \hat\theta_B)$ (so $\Delta_{AB}$ is fixed and independent of $S_3$). By 1D sub-exponential concentration for $\langle x_i, \Delta_{AB}\rangle^2$ and 1D covariate resilience over $\binom{m}{\lfloor \eta_0 m \rfloor}$ subsets, the event $\cE_{\mathrm{gate}}$ that $\frac{1}{2}\|\Delta_{AB}\|_\Sigma^2 \le \|\Delta_{AB}\|_{\hat\Sigma(S_3)}^2 \le \frac{3}{2}\|\Delta_{AB}\|_\Sigma^2$ and $\sup_{|T|\le \eta_0 m}\frac{1}{m}\sum_{i\in T}\langle x_i, \Delta_{AB}\rangle^2 \le \frac{1}{4}\|\Delta_{AB}\|_{\hat\Sigma(S_3)}^2$ holds with probability at least $1 - e^{-c_K n}$. On $\cE_{\mathrm{gate}}$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item If $\|\Delta_{AB}\|_\Sigma \le \frac{1}{2}\sigma$, then $\|\Delta_{AB}\|_{\hat\Sigma(S_3)} \le \frac{\sqrt{3/2}}{2}\sigma < \sigma$, so $S_3$ itself is close ($q(S_3) = 0$). Hence $\Pr[\text{reject }\hat\theta_B \mid S_1, S_2] \le e^{-c_K n} + \Pr[Z > \frac{1}{2}\eta_0 m] = e^{-c_K n} + \frac{1}{2}e^{-\frac{1}{2}\varepsilon\eta_0 m} \le 2e^{-c'_K \varepsilon n}$.
+  \item If $\|\Delta_{AB}\|_\Sigma > 2\sigma$, then for any dataset $S'_3$ with $d_H(S_3, S'_3) \le \eta_0 m$ satisfying 1D covariate resilience, the same inequality as~\eqref{eq:cov-stability} gives $\|\Delta_{AB}\|_{\hat\Sigma(S'_3)} \ge \frac{\sqrt{3}}{2}\|\Delta_{AB}\|_{\hat\Sigma(S_3)} \ge \sqrt{\frac{3}{8}}\|\Delta_{AB}\|_\Sigma > \sqrt{\frac{3}{2}}\sigma > \sigma$. Thus $q(S_3) > \eta_0 m$, and $\Pr[\text{accept }\hat\theta_B \mid S_1, S_2] \le e^{-c_K n} + \Pr[Z < -\frac{1}{2}\eta_0 m] \le 2e^{-c'_K \varepsilon n}$.
+\end{itemize}
+
+\emph{Expected squared risk.}
+Since $n \ge C_1(K)(d + \frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon})$ for large $C_1(K)$, we have $2e^{-c'_K \varepsilon n}\cdot 25(\Gamma+1)^2\kappa \le O(\frac{d^2}{n^2\varepsilon^2})$. Decompose $\E[\|\hat\theta - \theta^*\|_\Sigma^2]$ over three disjoint events:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{On $A \cap B$:} We have $\|\Delta_{AB}\|_\Sigma \le \frac{\sigma}{16} + \alpha_B\sigma < \frac{\sigma}{2}$, so $\hat\theta_B$ is accepted except with probability $\le 2e^{-c'_K\varepsilon n}$ (in which case $\hat\theta_A$ has error $\le \sigma^2/256$). Total contribution: at most $\alpha_B^2\sigma^2 + 2e^{-c'_K\varepsilon n}\sigma^2$.
+  \item \emph{On $A \cap B^c$:} Split into two subcases:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item If $\|\Delta_{AB}\|_\Sigma \le 2\sigma$, then both candidates satisfy $\|\hat\theta_A - \theta^*\|_\Sigma \le \sigma/16$ and $\|\hat\theta_B - \theta^*\|_\Sigma \le (2 + \frac{1}{16})\sigma < 3\sigma$, contributing at most $\Pr[B^c]\cdot 9\sigma^2 \le 9\sigma^2(\frac{d}{n} + \frac{d^2}{n^2\varepsilon^2})$.
+    \item If $\|\Delta_{AB}\|_\Sigma > 2\sigma$, then $\hat\theta_B$ is accepted with probability at most $2e^{-c'_K\varepsilon n}$ (with worst-case squared error $\le 25(\Gamma+1)^2\kappa\sigma^2$), while $\hat\theta_A$ incurs squared error $\le \sigma^2/256$ on $B^c$, contributing at most $2e^{-c'_K\varepsilon n}\cdot 25(\Gamma+1)^2\kappa\sigma^2 + \beta_B\sigma^2$.
+  \end{itemize}
+  \item \emph{On $A^c$:} Worst-case squared error is at most $25(\Gamma+1)^2\kappa\sigma^2$, contributing at most $\beta_A \cdot 25(\Gamma+1)^2\kappa\sigma^2 = \frac{d^2\sigma^2}{n^2\varepsilon^2}$.
+\end{enumerate}
+Summing all three contributions yields the claimed expected risk bound.
+\end{proof}
+
+We now collect the Euclidean-ball dichotomy, approximate-DP comparison, and three-regime pure-DP expected risk characterization in \cref{thm:ball-regimes}.
+
+\begin{theorem}[Euclidean-Ball $\kappa$-Independence, Approximate-DP Comparison, and Three-Regime Risk Decay]
+\label{thm:ball-regimes}
+Under $K$-sub-Gaussian design linear regression with $\alpha \in (0, 1/8)$, $\beta \in (0, 1/4)$, and $\varepsilon \in (0, 1]$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+  \item \emph{(Euclidean Ball --- Zero $\kappa$-Dependence under Pure DP):} Suppose $\theta^* \in \TEuc(R) = \{\|\theta\|_2 \le R\}$ ($R \ge \sigma$) and $0 \preceq \Sigma \preceq I_d$ (allowing arbitrarily ill-conditioned or singular $\Sigma$, $\kappa = \infty$). Running \cref{alg:shell-reg} over the convex ball $\cB := B_2(2(R+\sigma))$---replacing $\hat\Sigma(S')^{-1/2}$ by the Moore--Penrose pseudoinverse $\hat\Sigma(S')^{\dagger/2}$ and taking Conditions~(2)--(3) of \cref{def:theta-good} over $v \in \range(\hat\Sigma(S'))$---is exact pure $\varepsilon$-DP and achieves $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ with probability at least $1 - \beta$ using
+  \begin{align*}
+    n_{\mathrm{pred,Euc}}^{\mathrm{pure}}(d, R; \alpha, \beta, \varepsilon)
+    = O_K\!\Bigg(&\frac{d + \log(1/\beta)}{\alpha^2} + \frac{(d + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} \\
+    &+ \frac{d\log(R/\sigma + 1) + \log(1/\beta)}{\varepsilon}\Bigg)
+  \end{align*}
+  samples, completely independent of $\kappa$. A matching lower bound $\Omega(\frac{d+\log(1/\beta)}{\alpha^2} + \frac{d+\log(1/\beta)}{\alpha\varepsilon} + \frac{d\log(R/(\alpha\sigma)) + \log(1/\beta)}{\varepsilon})$ holds by~\cite[Theorem~C.1]{AndersonEtAl2025} instantiated at $L = 1$.
+
+  \item \emph{($(\varepsilon,\delta)$-DP Group-Privacy Lower Bound in $\log(\varepsilon/\delta)/\varepsilon$):} Whenever either $\kappa$ or $\Gamma$ is unbounded and $\delta \le \varepsilon/4$, every $(\varepsilon,\delta)$-DP estimator achieving $\|\hat\theta - \theta^*\|_\Sigma \le \alpha\sigma$ ($\alpha \le 1/4$) with probability at least $3/4$ over all valid instances requires
+  \[
+    n \ge \frac{\ln\!\left(1 + \frac{3\varepsilon}{4\delta}\right)}{\varepsilon} = \Omega\!\left(\frac{\log(\varepsilon/\delta)}{\varepsilon}\right).
+  \]
+  (In addition, in the fingerprinting regime $\delta \le \frac{c\varepsilon}{d\log(ed/\varepsilon)}$---see \cref{thm:spectrum-adaptive}---or $\delta < n^{-1-\omega}$ as in~\cite{LiuKongOh2021}, the standard $\Omega(\frac{d}{\alpha^2} + \frac{d}{\alpha\varepsilon})$ lower bound also applies.)
+
+  \item \emph{(Three-Regime Minimax Expected Prediction Risk under Pure DP):} Let $d \ge 2$, $\kappa \ge 16$, $\Gamma \ge 1$, and define
+  \[
+    \Rpred^{\mathrm{pure}}(n) := \inf_{\cM \in \mathrm{DP}_{\varepsilon, 0}} \sup_{\Sigma \in \cS(\kappa),\; \theta^* \in \TSNR(\Sigma, \Gamma)} \E\!\left[\|\hat\theta - \theta^*\|_\Sigma^2\right].
+  \]
+  There exist constants $0 < c_1 < c_2$ and $C_1, C_2, c_0 > 0$ (depending only on $K$) such that:
+  \begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+    \item \emph{Trivial regime} ($n \le c_1 \frac{d\log\kappa}{\varepsilon}$): $\Rpred^{\mathrm{pure}}(n) = \Theta(\Gamma^2\sigma^2)$ (no $\Gamma$-dependence in the trivial-risk threshold).
+    \item \emph{Exponential-decay regime} ($C_1(d + \frac{d\log(2\sqrt{\kappa})}{\varepsilon}) \le n \le c_2 \frac{d\log(\Gamma\sqrt{\kappa})}{\varepsilon}$, for $\Gamma \ge 2$):
+    \[
+      \Omega\!\left(\Gamma^2\kappa\sigma^2 \exp\!\left(-\frac{2n\varepsilon}{d - 1}\right)\right)
+      \le \Rpred^{\mathrm{pure}}(n)
+      \le O\!\left(\Gamma^2\kappa\sigma^2 \exp\!\left(-\frac{2 c_0 n\varepsilon}{d}\right)\right).
+    \]
+    \item \emph{Fine regime} ($n \ge C_2(d + \frac{d\log((\Gamma+1)\sqrt{\kappa})}{\varepsilon})$):
+    \[
+      \Omega\!\left(\sigma^2\!\left(\frac{d}{n} + \frac{d^2}{n^2\varepsilon^2}\right)\right)
+      \le \Rpred^{\mathrm{pure}}(n)
+      \le \Otilde_K\!\left(\sigma^2\!\left(\frac{d}{n} + \frac{d^2}{n^2\varepsilon^2}\right)\right).
+    \]
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Comparison with Known Approximate-DP Upper Bounds]
+Under $(\varepsilon,\delta)$-DP with arbitrary unknown $\Sigma \succ 0$ ($\kappa$ unbounded) and arbitrary $\theta^* \in \R^d$ ($\Gamma$ unbounded), prior work eliminates both $\kappa$ and $\Gamma$ at the following rates:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item \emph{HPTR}~\cite[Corollary~4.16]{LiuKongOh2021}: $\Otilde(\frac{d}{\alpha^2} + \frac{d + \log(1/\delta)}{\alpha\varepsilon})$ (exponential time, up to $\log(1/\alpha)$); note its $\log(1/\delta)/(\alpha\varepsilon)$ scaling vs.\ \cref{thm:ball-regimes}(2)'s $\Omega(\log(\varepsilon/\delta)/\varepsilon)$.
+  \item \emph{Brown et al.}~\cite[Theorem~5]{BrownEtAl2024}: $\Otilde(\frac{d}{\alpha^2} + \frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon} + \frac{d\log^2(1/\delta)}{\varepsilon^2})$ (polynomial time, linear in $d$).
+  \item \emph{Anderson et al.}~\cite[Theorem~E.5]{AndersonEtAl2025}: $\Otilde(\frac{d^2}{\alpha^2} + \frac{d}{\alpha\varepsilon} + \frac{d + \log(1/\delta)}{\varepsilon})$ (polynomial time, Gaussian covariates; optimal subject to a statistical-query barrier).
+\end{itemize}
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:ball-regimes}]
+\textbf{Part (1).}
+Privacy is identical to \cref{thm:linear-reg}(1) since $\cB = B_2(2(R+\sigma))$ is data-independent. For rank-deficient $\Sigma$, work on $V := \range(\Sigma)$: on $\cE_1$ (taken on $V$), $\range(\hat\Sigma(S)) = V$ and $\frac{1}{2}\Sigma \preceq \hat\Sigma(S) \preceq \frac{3}{2}\Sigma$. For any neighbor $S'$ at distance $k \le \eta_0 n$, every uncorrupted row $x_i = x'_i$ ($i \in G_{\mathrm{idx}}$) lies in $\range(\hat\Sigma(S'))$; writing $\Delta = \Delta_\parallel + \Delta_\perp$ relative to $\range(\hat\Sigma(S'))$, we have $\langle x'_i, \Delta_\perp\rangle = 0$ for all $i \in [n]$, so $\frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} \langle x_i, \Delta\rangle^2 = \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} \langle x'_i, \Delta_\parallel\rangle^2 \le \|\Delta_\parallel\|_{\hat\Sigma(S')}^2 = \|\Delta\|_{\hat\Sigma(S')}^2$. Thus~\eqref{eq:cov-stability} and the multi-scale soundness bound~\eqref{eq:thm1-soundness} hold verbatim.
+
+Because $G := \{\theta \in \R^d : \|\theta - \theta^*\|_\Sigma \le \frac{\alpha\sigma}{4}\}$ may be truncated by $\cB$, we replace $\det(\Sigma)$ cancellation in the inner-shell volume ratio by convexity. Since $\cB$ is convex and $\theta^* \in \cB$, for every $\lambda \ge 1$ and every $x \in (\theta^* + \lambda(G - \theta^*)) \cap \cB$, the convex combination
+\[
+  y := \left(1 - \frac{1}{\lambda}\right)\theta^* + \frac{1}{\lambda} x
+\]
+lies in both $G$ (since $\|y - \theta^*\|_\Sigma = \frac{1}{\lambda}\|x - \theta^*\|_\Sigma \le \frac{\alpha\sigma}{4}$) and $\cB$ (by convexity of $\cB$). Hence $(\theta^* + \lambda(G - \theta^*)) \cap \cB \subseteq \theta^* + \lambda((G \cap \cB) - \theta^*)$, and therefore
+\[
+  \Vol\!\left((\theta^* + \lambda(G - \theta^*)) \cap \cB\right) \le \lambda^d\,\Vol(G \cap \cB).
+\]
+Applying this with $\lambda_j = 160 C_0 \cdot 2^j$ bounds every inner-shell ratio $\Vol(B_j \cap \cB)/\Vol(G \cap \cB) \le (160 C_0 \cdot 2^j)^d$ identically to \cref{thm:linear-reg}(1). For the outer region $B_{\mathrm{out}} \cap \cB$, since $\Sigma \preceq I_d$ and $\|\theta^*\|_2 \le R$, the Euclidean ball $B_2(\theta^*, \frac{\alpha\sigma}{4})$ is contained in $G \cap \cB$, whence
+\[
+  \frac{\Vol(B_{\mathrm{out}} \cap \cB)}{\Vol(G \cap \cB)} \le \frac{\Vol(B_2(2(R+\sigma)))}{\Vol(B_2(\theta^*, \alpha\sigma/4))} = \left(\frac{8(R + \sigma)}{\alpha\sigma}\right)^d.
+\]
+Integrating as in \cref{thm:linear-reg}(1) yields the $\kappa$-free upper bound.
+
+\medskip
+\noindent\textbf{Part (2).}
+Fix any integer $M \ge 2$. Because either $\kappa$ or $\Gamma$ is unbounded, the packing construction of \cref{thm:linear-reg}(2) (taking unbounded $\kappa$ at fixed $\Gamma = 1$ when $d \ge 2$, unbounded $\kappa$ via \cref{thm:linear-reg}(3) when $d = 1$, or unbounded $\Gamma$ at fixed $\Sigma = I_d$) produces $M$ distributions $P_1, \dots, P_M$ with pairwise disjoint acceptance regions $E_1, \dots, E_M$ such that $\Pr_{S \sim P_j^n}[\cM(S) \in E_j] \ge 3/4$ for all $j \in [M]$. By $(\varepsilon,\delta)$-DP group privacy over $n$ rows relative to a fixed reference law $P_0$,
+\[
+  \frac{3}{4} \le \Pr_{P_j^n}[\cM(S) \in E_j] \le e^{n\varepsilon}\Pr_{P_0^n}[\cM(S_0) \in E_j] + \frac{e^{n\varepsilon} - 1}{e^\varepsilon - 1}\,\delta.
+\]
+Rearranging and summing over the pairwise disjoint events $E_1, \dots, E_M$ gives
+\[
+  1 \ge \sum_{j=1}^M \Pr_{P_0^n}[\cM(S_0) \in E_j] \ge M e^{-n\varepsilon}\!\left(\frac{3}{4} - \frac{e^{n\varepsilon} - 1}{e^\varepsilon - 1}\,\delta\right).
+\]
+Since this holds for arbitrarily large $M$ for a fixed mechanism $\cM$ and fixed $n$, letting $M \to \infty$ forces $\frac{e^{n\varepsilon} - 1}{e^\varepsilon - 1}\,\delta \ge \frac{3}{4}$. Thus $e^{n\varepsilon} \ge 1 + \frac{3(e^\varepsilon - 1)}{4\delta} \ge 1 + \frac{3\varepsilon}{4\delta}$, yielding $n \ge \frac{1}{\varepsilon}\ln(1 + \frac{3\varepsilon}{4\delta})$.
+
+\medskip
+\noindent\textbf{Part (3).}
+\emph{Lower bounds (trivial and exponential-decay regimes).}
+Take the spiked-covariance family $\Sigma_u = (I_d - uu^\top) + \frac{1}{\kappa} uu^\top$ and $\theta_u = \Gamma\sqrt{\kappa}\,\sigma\,u$ from \cref{thm:linear-reg}(2). Fix any target error radius $r \in [\sigma, \frac{1}{4}\Gamma\sigma]$, and define $E_u(r) := \{\hat\theta \in \R^d : \|\hat\theta - \theta_u\|_{\Sigma_u} \le r\}$. Writing $\hat\theta = tu + w$ ($w \perp u$), any $\hat\theta \in E_u(r)$ satisfies $t \ge (\Gamma\sigma - r)\sqrt{\kappa} \ge \frac{3}{4}\Gamma\sqrt{\kappa}\,\sigma$ and $\|w\|_2 \le r$, so the unit direction $\hat u = \hat\theta / \|\hat\theta\|_2$ satisfies $\|\hat u - u\|_2 \le \frac{2r}{t} \le \frac{8r}{3\Gamma\sqrt{\kappa}\,\sigma}$.
+
+Packing $S^{d-1}$ at angular separation $\delta_{\mathrm{ang}} := \frac{8r}{\Gamma\sqrt{\kappa}\,\sigma} \le \frac{2}{\sqrt{\kappa}} \le \frac{1}{2}$ yields $M \ge (\frac{\Gamma\sqrt{\kappa}\,\sigma}{8r})^{d-1}$ pairwise disjoint acceptance sets $E_{u_1}(r), \dots, E_{u_M}(r)$. Note that even at the corner $d = 2, \kappa = 16, r = \frac{1}{4}\Gamma\sigma$, we have $M \ge 2$. Suppose $\Rpred^{\mathrm{pure}}(n) \le r^2/8$. By Markov's inequality, $\Pr_{S \sim P_j^n}[\cM(S) \in E_{u_j}(r)] \ge 7/8$ for every $j \in [M]$. Pure $\varepsilon$-DP group privacy relative to $P_0$ therefore requires
+\[
+  1 \ge \frac{7}{8} M e^{-\varepsilon n} \ge \frac{7}{8}\!\left(\frac{\Gamma\sqrt{\kappa}\,\sigma}{8r}\right)^{d-1} e^{-\varepsilon n},
+\]
+which rearranges to
+\[
+  r \ge \frac{\Gamma\sqrt{\kappa}\,\sigma}{8}\exp\!\left(-\frac{n\varepsilon + \ln(8/7)}{d - 1}\right).
+\]
+At $r = \frac{1}{4}\Gamma\sigma$, the factor $\Gamma$ cancels identically and we obtain a strict contradiction whenever $n\varepsilon < (d - 1)\ln(\sqrt{\kappa}/2) - \ln(8/7)$. Because $d \ge 2$ and $\kappa \ge 16$, we have $(d - 1)\ln(\sqrt{\kappa}/2) \ge \ln 2 > 5\ln(8/7)$, so for a universal constant $c_1 > 0$, every $n \le c_1 \frac{d\log\kappa}{\varepsilon}$ forces $\Rpred^{\mathrm{pure}}(n) > r^2/8 = \frac{1}{128}\Gamma^2\sigma^2$ (matched by the trivial zero estimator $\hat\theta \equiv 0$, which incurs $\le \Gamma^2\sigma^2$). For larger $n$ in the intermediate regime, taking $r \in [\sigma, \frac{1}{4}\Gamma\sigma]$ just below the right-hand side yields $\Rpred^{\mathrm{pure}}(n) = \Omega(\Gamma^2\kappa\sigma^2 \exp(-\frac{2n\varepsilon}{d-1}))$.
+
+\emph{Upper bound in the exponential-decay regime (noise inflation).}
+Observe that any $\sigma$-sub-Gaussian noise variable $\xi_i$ is automatically $\sigma'$-sub-Gaussian for every $\sigma' \ge \sigma$. In the regime $C_1(d + \frac{d\log(2\sqrt{\kappa})}{\varepsilon}) \le n \le c_2 \frac{d\log(\Gamma\sqrt{\kappa})}{\varepsilon}$ (with $\Gamma \ge 2$), set
+\[
+  \Gamma' := \frac{1}{\sqrt{\kappa}}\exp\!\left(\frac{c_0 n\varepsilon}{d}\right),
+  \qquad \sigma' := \frac{\Gamma\sigma}{\Gamma'}.
+\]
+Choosing $c_0 = c_0(K) > 0$ small enough (with $C_1 \ge 1/c_0$ and $c_2 \le 1/c_0$) ensures $\Gamma' \in [1, \Gamma]$, hence $\sigma' \ge \sigma$ and $\|\Sigma^{1/2}\theta^*\|_2 \le \Gamma\sigma = \Gamma'\sigma'$. Run \cref{alg:shell-reg} with working noise level $\sigma'$, SNR bound $\Gamma'$, constant accuracy $\alpha' = 1/16$, and failure probability $\beta := \frac{1}{25(\Gamma')^2\kappa}$. Because
+\[
+  \ln(1/\beta) = \ln 25 + 2\ln(\Gamma'\sqrt{\kappa}) = \ln 25 + \frac{2 c_0 n\varepsilon}{d} \le O\!\left(d\ln((\Gamma'+1)\sqrt{\kappa})\right)
+\]
+depends only on $\Gamma'\sqrt{\kappa} = \exp(\frac{c_0 n\varepsilon}{d})$ (and not on $\Gamma$), choosing $c_0(K)$ sufficiently small guarantees that the sample requirement of \cref{thm:linear-reg}(1) is satisfied whenever $n \ge C_1(K)(d + \frac{d\log(2\sqrt{\kappa})}{\varepsilon})$. Since the output lies in $B_2(2R'_{\mathrm{eff}})$ with $R'_{\mathrm{eff}} = (\Gamma'+1)\sqrt{\kappa}\sigma'$, on the failure event (probability $\le \beta$) we have $\|\hat\theta - \theta^*\|_\Sigma^2 \le 25(\Gamma')^2\kappa(\sigma')^2$, and therefore
+\[
+  \E\!\left[\|\hat\theta - \theta^*\|_\Sigma^2\right]
+  \le \left(\frac{\sigma'}{16}\right)^2 + \beta \cdot 25(\Gamma')^2\kappa(\sigma')^2
+  \le 2(\sigma')^2 = 2\Gamma^2\kappa\sigma^2 \exp\!\left(-\frac{2 c_0 n\varepsilon}{d}\right).
+\]
+
+\emph{Fine regime.}
+The upper bound is \cref{lem:hp-to-exp}; the lower bound follows from standard non-private Gauss--Markov and local private Assouad/Fano arguments at $\Sigma = I_d$.
+\end{proof}
+
+% ============================================================================
+\section{Pure-DP Design-Adaptive Canonical Generalized Linear Models}
+\label{sec:glm}
+
+We now extend the concentric $\Sigma$-shell framework to regular canonical GLMs satisfying \cref{assump:glm}, and analyze the status of approximate $(\varepsilon,\delta)$-DP GLMs.
+
+\begin{lemma}[Global Convexity Coercivity, Anti-Concentration, and Risk Lower Bound]
+\label{lem:glm-coercivity}
+Under \cref{assump:glm}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+  \item For every $t \in [-B, B]$ and every $s \in \R$,
+  \[
+    \left(\psi'(t + s) - \psi'(t)\right) s \ge \mu_0 \min\!\left(s^2,\, |s|\right).
+  \]
+  \item For every unit vector $u \in S^{d-1}$ and $K$-sub-Gaussian $z$ with $\E[\langle z, u\rangle^2] = 1$, the event
+  \[
+    E(u) := \left\{|\langle x, \theta^*\rangle| \le B \;\text{ and }\; |\langle z, u\rangle| \ge \frac{1}{\sqrt{2}}\right\}
+  \]
+  satisfies $\Pr[E(u)] \ge \frac{3}{256 K^4}$. Consequently, for every $\Delta = \theta - \theta^* \neq 0$,
+  \[
+    \E\!\left[\left(\psi'(\langle x, \theta\rangle) - \psi'(\langle x, \theta^*\rangle)\right)\frac{\langle x, \Delta\rangle}{\|\Delta\|_\Sigma}\right]
+    \ge \frac{\mu_0}{256 K^4}\min\!\left(\|\Delta\|_\Sigma,\, 1\right),
+  \]
+  and integrating along the ray $\theta^* + t\Delta$ ($t \in [0, 1]$) yields
+  \[
+    \RGLM(\theta; \theta^*) \ge \frac{\mu_0}{512 K^4}\min\!\left(\|\Delta\|_\Sigma^2,\, \|\Delta\|_\Sigma\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part (1).}
+If $|s| \le 1$, then both $t$ and $t + s$ lie in $[-(B+1), B+1]$, so by the mean value theorem and \cref{assump:glm}(c), $(\psi'(t+s) - \psi'(t))s = \psi''(\zeta) s^2 \ge \mu_0 s^2$ for some $\zeta$ between $t$ and $t + s$. If $|s| > 1$, then by convexity of $\psi$ ($\psi'$ is non-decreasing), $|\psi'(t + s) - \psi'(t)| \ge |\psi'(t + \sgn(s)) - \psi'(t)| \ge \mu_0$, and since $\psi'(t+s) - \psi'(t)$ has the same sign as $s$, $(\psi'(t+s) - \psi'(t))s \ge \mu_0 |s|$.
+
+\emph{Part (2).}
+Let $W := \langle z, u\rangle^2$. Then $\E[W] = 1$, and because $\|\langle z, u\rangle\|_{\psi_2} \le K$, standard sub-Gaussian moment bounds give $\E[W^2] = \E[\langle z, u\rangle^4] \le 16 K^4$ (indeed $\E[\exp(W/K^2)] \le 2$ implies $\frac{1}{2}\E[(W/K^2)^2] \le 2 \implies \E[W^2] \le 4 K^4 \le 16 K^4$). By the Paley--Zygmund inequality,
+\[
+  \Pr\!\left[W \ge \frac{1}{2}\right] \ge \frac{(1 - 1/2)^2 \E[W]^2}{\E[W^2]} \ge \frac{1}{64 K^4}.
+\]
+Subtracting $\Pr[|\langle x, \theta^*\rangle| > B] \le \frac{1}{256 K^4}$ (\cref{assump:glm}(c)) gives $\Pr[E(u)] \ge \frac{3}{256 K^4}$.
+
+Now fix $\Delta = \theta - \theta^* \neq 0$ and set $u := \Sigma^{1/2}\Delta / \|\Delta\|_\Sigma \in S^{d-1}$. Since $(\psi'(\langle x, \theta\rangle) - \psi'(\langle x, \theta^*\rangle))\langle x, \Delta\rangle \ge 0$ everywhere by monotonicity of $\psi'$, we may restrict the expectation to $E(u)$, where $|s| := |\langle x, \Delta\rangle| = |\langle z, u\rangle|\,\|\Delta\|_\Sigma \ge \frac{1}{\sqrt{2}}\|\Delta\|_\Sigma$ and $|\langle x, \theta^*\rangle| \le B$. By Part~(1), on $E(u)$,
+\[
+  \frac{(\psi'(\langle x, \theta\rangle) - \psi'(\langle x, \theta^*\rangle))\langle x, \Delta\rangle}{\|\Delta\|_\Sigma}
+  \ge \mu_0 \frac{\min(s^2, |s|)}{\|\Delta\|_\Sigma}
+  \ge \frac{\mu_0}{2}\min\!\left(\|\Delta\|_\Sigma,\, 1\right),
+\]
+using $\min(a^2, a) \ge \frac{1}{2}\min(b^2, b)$ whenever $a \ge b/\sqrt{2}$. Multiplying by $\Pr[E(u)] \ge \frac{3}{256 K^4} > \frac{2}{256 K^4}$ yields the directional lower bound. Finally, since $\E[y \mid x] = \psi'(\langle x, \theta^*\rangle)$, the fundamental theorem of calculus gives
+\begin{align*}
+  \RGLM(\theta^* + \Delta; \theta^*)
+  &= \E\!\left[\psi(\langle x, \theta^* + \Delta\rangle) - \psi(\langle x, \theta^*\rangle) - \psi'(\langle x, \theta^*\rangle)\langle x, \Delta\rangle\right] \\
+  &= \int_0^1 \frac{1}{t}\,\E\!\left[\left(\psi'(\langle x, \theta^* + t\Delta\rangle) - \psi'(\langle x, \theta^*\rangle)\right)\langle x, t\Delta\rangle\right] dt \\
+  &\ge \frac{\mu_0}{256 K^4} \int_0^1 \|\Delta\|_\Sigma \min\!\left(t\|\Delta\|_\Sigma,\, 1\right) dt.
+\end{align*}
+Evaluating the integral directly: if $\|\Delta\|_\Sigma \le 1$, it equals $\frac{1}{2}\|\Delta\|_\Sigma^2$; if $\|\Delta\|_\Sigma > 1$, it equals
+\[
+  \int_0^{1/\|\Delta\|_\Sigma} t\|\Delta\|_\Sigma^2\,dt + \int_{1/\|\Delta\|_\Sigma}^1 \|\Delta\|_\Sigma\,dt = \frac{1}{2} + \|\Delta\|_\Sigma - 1 \ge \frac{1}{2}\|\Delta\|_\Sigma.
+\]
+Thus $\RGLM(\theta; \theta^*) \ge \frac{\mu_0}{512 K^4}\min(\|\Delta\|_\Sigma^2, \|\Delta\|_\Sigma)$.
+\end{proof}
+
+\begin{algbox}{Pure-DP Concentric $\Sigma$-Shell Mechanism for Canonical GLMs}{alg:shell-glm}
+\textbf{Input:} Dataset $S = \{(x_i, y_i)\}_{i=1}^n$, privacy $\varepsilon > 0$, accuracy $\alpha \in (0, \sqrt{L_\psi}]$, parameters $(\kappa, \Gamma, L_\psi, \mu_0, \sigma, K)$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Set $\tilde\alpha := \alpha / \sqrt{L_\psi} \le 1$, $R_{\mathrm{eff}} := (\Gamma + 1)\sqrt{\kappa}$, $\tau := c\mu_0\tilde\alpha$ (with $c = c(K) \in (0, 1)$ specified in the proof of \cref{thm:glm}), and $\eta_0 := \frac{c_K}{1 + (\sigma/\mu_0)\ln(e + \sigma/\mu_0)} \in (0, \frac{1}{512 K^4}]$.
+  \item Call $S' = \{(x'_i, y'_i)\}_{i=1}^n$ \emph{GLM-$\theta$-good} if $\hat\Sigma(S') \succ 0$ and, with $r'_i(\theta) := y'_i - \psi'(\langle x'_i, \theta\rangle)$:
+  \begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+    \item $\|\hat\Sigma(S')^{-1/2}\frac{1}{n}\sum_{i=1}^n r'_i(\theta) x'_i\|_2 \le \tau$;
+    \item $\sup_{|T|\le \eta_0 n}\sup_{\|v\|_{\hat\Sigma(S')}=1} \frac{1}{n}\sum_{i \in T}\langle x'_i, v\rangle^2 \le \frac{1}{4}$;
+    \item For every $k \in \{1, \dots, \lfloor \eta_0 n \rfloor\}$, $\sup_{|T|=k}\sup_{\|v\|_{\hat\Sigma(S')}=1} |\frac{1}{n}\sum_{i \in T} r'_i(\theta)\langle x'_i, v\rangle| \le C_0(\sigma\frac{k}{n}\ln(\frac{en}{k}) + \tau)$.
+  \end{enumerate}
+  \item Set $\score_{\mathrm{GLM}}(\theta; S) := -\min\{d_H(S, S') : S' \text{ is GLM-}\theta\text{-good}\} \in \{-n, \dots, 0\}$ and sample $\hat\theta \in B_2(2R_{\mathrm{eff}})$ from $p(\theta \mid S) \propto \exp(\frac{\varepsilon}{2}\,\score_{\mathrm{GLM}}(\theta; S))\cdot \Ind_{\theta \in B_2(2R_{\mathrm{eff}})}$.
+\end{enumerate}
+\end{algbox}
+
+\begin{theorem}[Pure-DP Design-Adaptive Canonical GLMs]
+\label{thm:glm}
+Consider a canonical GLM satisfying \cref{assump:glm} with unknown $\Sigma \in \cS(\kappa)$ ($\kappa \ge 16$), $d \ge 2$, $\varepsilon \in (0, 1]$, and $\beta \in (0, 1/4)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+  \item \emph{(Pure $\varepsilon$-DP Upper Bound --- All Regular Canonical GLMs):} For arbitrary $(\sigma, L_\psi, \mu_0, \Gamma)$ (noting $\mu_0 \le L_\psi$) and every $\alpha \in (0, \sqrt{L_\psi}]$, \cref{alg:shell-glm} is exact pure $\varepsilon$-DP and achieves excess population risk $\RGLM(\hat\theta; \theta^*) \le \alpha^2$ with probability at least $1 - \beta$ using
+  \begin{align*}
+    n_{\mathrm{GLM}}^{\mathrm{pure}} = O_K\!\Bigg(
+      &\left(1 + \frac{\sigma^2 L_\psi}{\mu_0^2 \alpha^2}\right)(d + \log(1/\beta))
+      + \frac{\sigma\sqrt{L_\psi}}{\mu_0\alpha\varepsilon}\!\left(d\ln\!\left(\frac{e L_\psi}{\mu_0}\right) + \ln(1/\beta)\right)\ln\!\left(e + \frac{\sigma\sqrt{L_\psi}}{\mu_0\alpha}\right) \\
+      &+ \left(1 + \frac{\sigma}{\mu_0}\ln\!\left(e + \frac{\sigma}{\mu_0}\right)\right)\frac{d\ln\!\left(e + \frac{(\Gamma+1)\sqrt{\kappa}\, L_\psi^{3/2}}{\mu_0\alpha}\right) + \ln(1/\beta)}{\varepsilon}
+    \Bigg)
+  \end{align*}
+  samples, where every logarithm is strictly at least $1$. In particular, when $\phi, \Gamma, L_\psi, \mu_0, \sigma = \Theta(1)$ and $\alpha \in (0, c_0)$ for a sufficiently small constant $c_0 = c_0(K, \mu_0, L_\psi) > 0$,
+  \[
+    n_{\mathrm{GLM}}^{\mathrm{pure}} = O_K\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{(d + \log(1/\beta))\log(1/\alpha)}{\alpha\varepsilon} + \frac{d\log\kappa + \log(1/\beta)}{\varepsilon}\right).
+  \]
+  \item \emph{(Matching Lower Bound --- Proved for Canonical Logistic Regression):} For canonical logistic regression ($\psi(t) = \ln(1+e^t)$, $\phi = 1$, $\Gamma = 1$, Gaussian design $x_i \sim \N(0, \Sigma)$) and $\alpha \in (0, c_0)$, every pure $\varepsilon$-DP estimator achieving $\RGLM(\hat\theta; \theta^*) \le \alpha^2$ with probability at least $1 - \beta$ over all $\Sigma \in \cS(\kappa)$ requires
+  \[
+    n_{\mathrm{GLM}}^{\mathrm{pure}} = \Omega\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{d + \log(1/\beta)}{\alpha\varepsilon} + \frac{d\log\kappa + \log(1/\beta)}{\varepsilon}\right).
+  \]
+  The same proof extends verbatim to every regular canonical GLM satisfying \cref{assump:glm} with $\phi, L_\psi, \mu_0(1) = \Theta(1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part (1).}
+\emph{Exact pure $\varepsilon$-DP} holds identically to \cref{thm:linear-reg}(1), as $\score_{\mathrm{GLM}}(\theta; S)$ has sensitivity $1$ and $B_2(2R_{\mathrm{eff}})$ is data-independent.
+
+\emph{Completeness.}
+Define the good ellipsoid $G := \{\theta \in \R^d : \|\theta - \theta^*\|_\Sigma \le r_G\}$ with radius
+\[
+  r_G := \frac{c\mu_0\tilde\alpha}{4 L_\psi} = \frac{\tau}{4 L_\psi}.
+\]
+Because $c < 1$, $\mu_0 \le L_\psi$, and $\tilde\alpha = \alpha/\sqrt{L_\psi} \le 1$, we have $r_G < 1$ and $\|\theta\|_2 \le \|\theta^*\|_2 + \sqrt{\kappa}\,r_G < (\Gamma + 1)\sqrt{\kappa} < 2R_{\mathrm{eff}}$ for every $\theta \in G$, so $G \subset B_2(2R_{\mathrm{eff}})$.
+
+Consider five concentration events on $S$ (holding simultaneously with probability $\ge 1 - \beta/2$):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item $\cE_1$: $\frac{1}{2}\Sigma \preceq \hat\Sigma(S) \preceq \frac{3}{2}\Sigma$ (needs $n \ge C_K(d + \ln(1/\beta))$).
+  \item $\cE_2$: $\|\hat\Sigma(S)^{-1/2}\frac{1}{n}\sum_{i=1}^n \xi_i x_i\|_2 \le \frac{\tau}{4}$. Conditioned on $X$, the residuals $\xi_i$ are independent zero-mean $\sigma$-sub-Gaussian, so this requires $n \ge C_K\frac{\sigma^2(d + \ln(1/\beta))}{\tau^2} = C_K\frac{\sigma^2 L_\psi}{\mu_0^2}\frac{d + \ln(1/\beta)}{\alpha^2}$.
+  \item $\cE_3$: Covariate resilience at $\eta_0$, giving $\sup_{|T|\le \eta_0 n}\sup_{\|v\|_{\hat\Sigma(S)}=1}\frac{1}{n}\sum_{i\in T}\langle x_i, v\rangle^2 \le \frac{1}{4}$ on $\cE_1 \cap \cE_3$ (needs $n \ge C_K(d + \ln(1/\beta))$ since $C'_K \eta_0\ln(e/\eta_0) \le 1/16$).
+  \item $\cE_4$: For every $k \in \{1, \dots, \lfloor \eta_0 n \rfloor\}$,
+  \[
+    \sup_{|T|=k}\sup_{\|v\|_{\hat\Sigma(S)}=1}\left|\frac{1}{n}\sum_{i \in T} \xi_i\langle x_i, v\rangle\right| \le \sqrt{2} C_2 K\!\left(\sigma\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \tau\right),
+  \]
+  which holds via Bernstein's inequality (replacing $\alpha\sigma$ by $\tau$) when $n \ge C_K\frac{\sigma}{\tau}(d + \ln(1/\beta) + \ln(e + \sigma/\tau))$.
+  \item $\cE_5$: Uniform VC convergence for the indicator class $\{\Ind[|\langle x, \theta^*\rangle| \le B,\; |\langle z, u\rangle| \ge \frac{1}{\sqrt{2}}] : u \in S^{d-1}\}$, which has VC dimension $O(d)$. Combining with $\Pr[E(u)] \ge \frac{3}{256 K^4}$ from \cref{lem:glm-coercivity}(2), for $n \ge C_K(d + \ln(1/\beta))$, simultaneously for all $u \in S^{d-1}$,
+  \[
+    \frac{1}{n}\sum_{i=1}^n \Ind[E_i(u)] \ge \frac{1}{256 K^4},
+    \qquad E_i(u) := \left\{|\langle x_i, \theta^*\rangle| \le B,\; |\langle z_i, u\rangle| \ge \frac{1}{\sqrt{2}}\right\}.
+  \]
+\end{itemize}
+
+Condition on $\cE := \bigcap_{j=1}^5 \cE_j$ and fix any $\theta \in G$. Write $r_i(\theta) = y_i - \psi'(\langle x_i, \theta\rangle) = \xi_i + w_i$, where $w_i := \psi'(\langle x_i, \theta^*\rangle) - \psi'(\langle x_i, \theta\rangle)$. By global $L_\psi$-smoothness, $|w_i| \le L_\psi|\langle x_i, \theta - \theta^*\rangle|$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Condition~(i):} For every $u \in S^{d-1}$ with $v := \hat\Sigma(S)^{-1/2} u$ (so $\|v\|_{\hat\Sigma(S)} = 1$), Cauchy--Schwarz gives
+  \[
+    \left|\frac{1}{n}\sum_{i=1}^n w_i\langle x_i, v\rangle\right| \le \left(\frac{1}{n}\sum_{i=1}^n w_i^2\right)^{1/2} \le L_\psi \|\theta - \theta^*\|_{\hat\Sigma(S)} \le \sqrt{\frac{3}{2}}\,L_\psi r_G = \frac{\sqrt{3/2}}{4}\tau.
+  \]
+  Adding $\cE_2$ yields
+  \[
+    \left\|\hat\Sigma(S)^{-1/2}\frac{1}{n}\sum_{i=1}^n r_i(\theta) x_i\right\|_2 \le \frac{\tau}{4} + \frac{\sqrt{3/2}}{4}\tau = \frac{1 + \sqrt{3/2}}{4}\tau < 0.56\,\tau < \tau.
+  \]
+  \item \emph{Condition~(iii):} For any $|T| = k \le \eta_0 n$ and $\|v\|_{\hat\Sigma(S)} = 1$, Cauchy--Schwarz and $\cE_3$ yield
+  \begin{align*}
+    \left|\frac{1}{n}\sum_{i \in T} w_i\langle x_i, v\rangle\right|
+    &\le L_\psi \left(\frac{1}{n}\sum_{i \in T}\langle x_i, \theta-\theta^*\rangle^2\right)^{1/2}\!\left(\frac{1}{n}\sum_{i \in T}\langle x_i, v\rangle^2\right)^{1/2} \\
+    &\le \frac{1}{4}L_\psi\|\theta - \theta^*\|_{\hat\Sigma(S)} \le \frac{\sqrt{3/2}}{16}\tau < \tau.
+  \end{align*}
+  Adding $\cE_4$ satisfies Condition~(iii) with $C_0 := \sqrt{2} C_2 K + 1$.
+\end{itemize}
+Thus $S$ itself is GLM-$\theta$-good for every $\theta \in G$, so $\score_{\mathrm{GLM}}(\theta; S) = 0$ on $G$.
+
+\emph{Soundness.}
+Define $C'_K := (\sqrt{3/2} + \sqrt{2})C_0 + \frac{\sqrt{3/2}}{4} + \sqrt{2}$ and choose $\eta_0 = \frac{c_K}{1 + (\sigma/\mu_0)\ln(e + \sigma/\mu_0)} \in (0, \frac{1}{512 K^4}]$ so that both $C''_K \eta_0\ln(e/\eta_0) \le 1/16$ (for $\cE_3$) and
+\[
+  C'_K \sigma \eta_0 \ln(e/\eta_0) \le \frac{\mu_0}{4096 K^4}.
+\]
+Now suppose $\theta \in B_2(2R_{\mathrm{eff}})$ has $\score_{\mathrm{GLM}}(\theta; S) = -k$ with $k \le \eta_0 n$, witnessed by a GLM-$\theta$-good neighbor $S'$ with $d_H(S, S') = k$. Let $G_{\mathrm{idx}} := \{i : (x_i, y_i) = (x'_i, y'_i)\}$, $B_{\mathrm{idx}} := [n] \setminus G_{\mathrm{idx}}$, $\Delta := \theta - \theta^* \neq 0$, and $u := \Sigma^{1/2}\Delta / \|\Delta\|_\Sigma \in S^{d-1}$. Evaluate
+\[
+  Q := \frac{1}{n}\sum_{i \in G_{\mathrm{idx}}} \left(\psi'(\langle x_i, \theta\rangle) - y_i\right)\langle x_i, \Delta\rangle
+\]
+in two ways:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Lower bound via $S$:} Write $\psi'(\langle x_i, \theta\rangle) - y_i = (\psi'(\langle x_i, \theta\rangle) - \psi'(\langle x_i, \theta^*\rangle)) - \xi_i$. By convexity of $\psi$, every term $(\psi'(\langle x_i, \theta\rangle) - \psi'(\langle x_i, \theta^*\rangle))\langle x_i, \Delta\rangle$ is nonnegative. Restricting the sum to $G_{\mathrm{idx}} \cap \{i : E_i(u)\text{ holds}\}$ retains at least $(\frac{1}{256 K^4} - \eta_0)n \ge \frac{1}{512 K^4}n$ indices (by $\cE_5$ and $\eta_0 \le \frac{1}{512 K^4}$), each contributing at least $\frac{\mu_0}{2}\|\Delta\|_\Sigma\min(\|\Delta\|_\Sigma, 1)$ by \cref{lem:glm-coercivity}(1). Meanwhile, the noise contribution on $G_{\mathrm{idx}}$ is bounded via $\cE_2$, $\cE_4$, and $\|\Delta\|_{\hat\Sigma(S)} \le \sqrt{3/2}\|\Delta\|_\Sigma$ by
+  \[
+    \sqrt{\frac{3}{2}}\!\left(\frac{\tau}{4} + C_0\!\left(\sigma\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \tau\right)\right)\|\Delta\|_\Sigma.
+  \]
+  \item \emph{Upper bound via $S'$:} By Conditions~(i) and~(iii) on $S'$ and $\|\Delta\|_{\hat\Sigma(S')} \le \frac{2}{\sqrt{3}}\|\Delta\|_{\hat\Sigma(S)} \le \sqrt{2}\|\Delta\|_\Sigma$ (from~\eqref{eq:cov-stability}),
+  \[
+    Q \le \sqrt{2}\!\left(\tau + C_0\!\left(\sigma\frac{k}{n}\ln\!\left(\frac{en}{k}\right) + \tau\right)\right)\|\Delta\|_\Sigma.
+  \]
+\end{itemize}
+Combining both bounds and dividing by $\|\Delta\|_\Sigma$ gives
+\[
+  \frac{\mu_0}{1024 K^4}\min\!\left(\|\Delta\|_\Sigma,\, 1\right) \le C'_K\!\left(\tau + \sigma\frac{k}{n}\ln\!\left(\frac{en}{k}\right)\right).
+\]
+Set $c := \frac{1}{4096 K^4 C'_K}$ so that $C'_K\tau = \frac{\mu_0}{4096 K^4}\tilde\alpha$, and define
+\[
+  r_{\min} := \sqrt{2}\tilde\alpha, \qquad r_0 := \frac{2048 K^4 C'_K \sigma}{\mu_0}\eta_0\ln(e/\eta_0) \le \frac{1}{2}.
+\]
+Then for any $\theta \in B_2(2R_{\mathrm{eff}})$ with $r := \|\Delta\|_\Sigma$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item If $r > \max(r_{\min}, r_0)$, then $\min(r, 1) > \max(\frac{r_{\min}}{2}, r_0) \ge \frac{1}{2}\tilde\alpha + \frac{r_0}{2}$ contradicts $k \le \eta_0 n$ (as $\frac{1024 K^4 C'_K}{\mu_0}(\tau + \sigma\eta_0\ln(e/\eta_0)) = \frac{1}{4}\tilde\alpha + \frac{r_0}{2}$), so $\score_{\mathrm{GLM}}(\theta; S) < -\eta_0 n$.
+  \item If $r \in [r_{\min}, r_0]$, then either $k > \eta_0 n$ or $\frac{k}{n}\ln(\frac{en}{k}) \ge y := \frac{\mu_0 r}{2048 K^4 C'_K \sigma} \le \eta_0\ln(e/\eta_0)$, so by the same inversion as~\eqref{eq:thm1-inner-score}, $\score_{\mathrm{GLM}}(\theta; S) \le -\frac{y}{2\ln(2e/y)}n$.
+\end{itemize}
+
+\emph{Concentric $\Sigma$-shell integration.}
+Partition $\{\theta \in B_2(2R_{\mathrm{eff}}) : \|\theta - \theta^*\|_\Sigma > r_{\min}\}$ into inner dyadic $\Sigma$-shells $B_j$ ($r_j = r_{\min} 2^j \le r_0$) and $B_{\mathrm{out}} = \{\|\Delta\|_\Sigma > \max(r_{\min}, r_0)\}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Inner shells $B_j$:} Canceling $\det(\Sigma)^{-1/2}$ gives
+  \[
+    \frac{\Vol(B_j)}{\Vol(G)} \le \left(\frac{r_{\min} 2^{j+1}}{r_G}\right)^d = \left(\frac{8\sqrt{2}\,L_\psi}{c\mu_0} 2^j\right)^d.
+  \]
+  With $y_j := \frac{\mu_0 r_{\min} 2^j}{2048 K^4 C'_K \sigma} = \Theta_K(\frac{\mu_0\alpha}{\sigma\sqrt{L_\psi}} 2^j)$, ensuring $\sum_j \exp(d\ln(\frac{8\sqrt{2}L_\psi}{c\mu_0} 2^j) - \frac{\varepsilon y_j}{4\ln(2e/y_j)}n) \le \beta/4$ requires
+  \[
+    n \ge C_K\frac{\sigma\sqrt{L_\psi}}{\mu_0\alpha\varepsilon}\!\left(d\ln\!\left(\frac{e L_\psi}{\mu_0}\right) + \ln(1/\beta)\right)\ln\!\left(e + \frac{\sigma\sqrt{L_\psi}}{\mu_0\alpha}\right).
+  \]
+  \item \emph{Outer region $B_{\mathrm{out}}$:} Using $\det(\Sigma) \le 1$,
+  \[
+    \frac{\Vol(B_{\mathrm{out}})}{\Vol(G)} \le \left(\frac{2R_{\mathrm{eff}}}{r_G}\right)^d = \left(\frac{8(\Gamma+1)\sqrt{\kappa}\,L_\psi^{3/2}}{c\mu_0\alpha}\right)^d.
+  \]
+  Since $\score_{\mathrm{GLM}}(\theta; S) \le -\eta_0 n$ on $B_{\mathrm{out}}$ and $\frac{1}{\eta_0} = \Theta_K(1 + \frac{\sigma}{\mu_0}\ln(e + \frac{\sigma}{\mu_0}))$, ensuring $\exp(d\ln(\frac{2R_{\mathrm{eff}}}{r_G}) - \frac{\varepsilon\eta_0}{2}n) \le \beta/4$ requires
+  \[
+    n \ge C_K\!\left(1 + \frac{\sigma}{\mu_0}\ln\!\left(e + \frac{\sigma}{\mu_0}\right)\right)\frac{d\ln\!\left(e + \frac{(\Gamma+1)\sqrt{\kappa}\,L_\psi^{3/2}}{\mu_0\alpha}\right) + \ln(1/\beta)}{\varepsilon}.
+  \]
+\end{enumerate}
+Combining the requirements for $\cE_1$--$\cE_5$ with the inner and outer shell bounds establishes the general-parameter sample complexity (and note that the $\cE_4$ term is absorbed by the inner-shell term since $\varepsilon \le 1$). On the good event $\|\hat\theta - \theta^*\|_\Sigma \le r_{\min} = \sqrt{2}\alpha/\sqrt{L_\psi}$, global $L_\psi$-smoothness gives
+\[
+  \RGLM(\hat\theta; \theta^*) \le \frac{L_\psi}{2}\|\hat\theta - \theta^*\|_\Sigma^2 \le \alpha^2.
+\]
+Specializing to $\phi, \Gamma, L_\psi, \mu_0, \sigma = \Theta(1)$ and $\alpha \le c_0$ (absorbing $\frac{d\ln(1/\alpha)}{\varepsilon} \le \frac{d\ln(1/\alpha)}{\alpha\varepsilon}$) yields the headline bound.
+
+\medskip
+\noindent\textbf{Part (2).}
+\emph{Condition-number term $\Omega(\frac{d\log\kappa}{\varepsilon})$.}
+Take the spiked-covariance packing $\Sigma_u = (I_d - uu^\top) + \frac{1}{\kappa} uu^\top \in \cS(\kappa)$ and $\theta_u = \sqrt{\kappa}\,u$ ($\Gamma = 1$). By \cref{lem:glm-coercivity}(2), $\RGLM(\hat\theta; \theta_u) \le \alpha^2$ implies $\frac{\mu_0}{512 K^4}\min(\|\hat\theta - \theta_u\|_{\Sigma_u}^2, \|\hat\theta - \theta_u\|_{\Sigma_u}) \le \alpha^2$. Taking $\alpha \le c_0 := \frac{1}{4}\sqrt{\mu_0 / (512 K^4)}$ forces $\|\hat\theta - \theta_u\|_{\Sigma_u} \le \frac{1}{4}$. By the exact same spherical-cap calculation as \cref{thm:linear-reg}(2), there exist $M \ge (\frac{\sqrt{\kappa}}{2})^{d-1}$ unit vectors with pairwise disjoint acceptance sets $E_{u_j} = \{\hat\theta : \RGLM(\hat\theta; \theta_{u_j}) \le \alpha^2\}$. Pure $\varepsilon$-DP group privacy relative to $P_0 = \N(0, I_d) \times p(\cdot \mid 0)$ (for logistic regression, $\N(0, I_d) \times \Bern(1/2)$) gives $n \ge \frac{\ln(M(1-\beta))}{\varepsilon} = \Omega(\frac{d\log\kappa}{\varepsilon})$.
+
+\emph{Local terms $\Omega(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{d + \log(1/\beta)}{\alpha\varepsilon})$.}
+Fix $\Sigma = I_d$ and pack $\{\theta \in \R^d : \|\theta\|_2 \le c\alpha\}$ around $0$. By $L_\psi$-smoothness and $\phi = \Theta(1)$,
+\[
+  \KL(P_\theta \| P_0) = \frac{1}{\phi}\E_x\!\left[\psi(\langle x, \theta\rangle) - \psi(0) - \psi'(0)\langle x, \theta\rangle\right] \le \frac{L_\psi}{2\phi}\|\theta\|_2^2 = O(\alpha^2),
+\]
+while \cref{lem:glm-coercivity}(2) ensures $\RGLM(\hat\theta; \theta) = \Omega(\|\hat\theta - \theta\|_2^2)$ for $\|\theta\|_2 \le 1$. Standard non-private Fano and private packing/coupling arguments complete the proof.
+\end{proof}
+
+\subsection{Status of Approximate \texorpdfstring{$(\varepsilon,\delta)$}{(epsilon, delta)}-DP for Canonical GLMs}
+\label{sec:approx-glm}
+
+While \cref{thm:glm} tightly characterizes pure $\varepsilon$-DP canonical GLMs, the approximate $(\varepsilon,\delta)$-DP picture exhibits a striking gap between what follows from known covariance preconditioning and linear-in-$d$ sample complexity.
+
+\begin{proposition}[Approximate-DP Canonical GLMs via Spectral Preconditioning Composition]
+\label{prop:approx-glm}
+Consider a regular canonical GLM (\cref{assump:glm}) with $\phi, \Gamma, L_\psi, \mu_0, \sigma = \Theta(1)$, bounded derivative $\|\psi'\|_\infty \le c_1$ (such as canonical logistic regression, where $|\psi'| \le 1$), Gaussian covariates $x_i \sim \N(0, \Sigma)$ with arbitrary unknown $\Sigma \succ 0$ ($\kappa$ unbounded), and $\varepsilon, \delta, \alpha, \beta \in (0, 1/4)$. Composing the affine-invariant spectral covariance estimator of Brown, Hopkins, and Smith~\cite[Theorems~4 and~43]{BrownHopkinsSmith2023} with norm-truncated whitened noisy projected gradient descent of Cai, Wang, and Zhang~\cite{CaiWangZhang2020} on disjoint sample halves yields an $(\varepsilon,\delta)$-DP estimator achieving $\RGLM(\hat\theta; \theta^*) \le \alpha^2$ with probability at least $1 - \beta$ using
+\[
+  n = \Otilde\!\left(\frac{d}{\alpha^2} + \frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon} + \frac{d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta)}{\varepsilon}\right)
+\]
+samples (completely independent of $\kappa$).
+\end{proposition}
+
+\begin{proof}
+Split $S$ by fixed indices into disjoint halves $S_1, S_2$ of sizes $n_1, n_2$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Stage~1 (Constant-factor spectral preconditioning on $S_1$):} Run the $(\varepsilon/2, \delta/2)$-DP affine-invariant covariance estimator of~\cite[Theorems~4 and~43]{BrownHopkinsSmith2023} on $S_1$. For Gaussian data, once $n_1 \gtrsim d\log(1/\delta)/\varepsilon$, this achieves spectral-norm error $O(\sqrt{d/n_1} + d^{3/2}\sqrt{\log(1/\delta)}/(\varepsilon n_1))$ (note that $d^2$ is their Frobenius-norm rate, whereas preconditioning needs only constant-factor spectral accuracy). Hence $n_1 = O(d + \frac{d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta)}{\varepsilon})$ samples (omitting $\log(1/\beta)$ factors) suffice to output $\hat\Sigma \succ 0$ satisfying $\frac{1}{2}\Sigma \preceq \hat\Sigma \preceq 2\Sigma$ with probability at least $1 - \beta/2$.
+  \item \emph{Stage~2 (Whitened norm-truncated GLM estimation on $S_2$):} Conditioned on $\hat\Sigma$, form whitened covariates $\tilde x_i := \hat\Sigma^{-1/2} x_i$ for $i \in S_2$, whose population covariance $\hat\Sigma^{-1/2}\Sigma\hat\Sigma^{-1/2} \in [\frac{1}{2}I_d, 2I_d]$ is well-conditioned. Truncate each $\tilde x_i$ in $\ell_2$-norm at $C\sqrt{d\log(n_2/\beta)}$; by Gaussian norm concentration, with probability at least $1 - \beta/4$ no sample in $S_2$ is altered, satisfying the bounded-covariate condition (D1) of~\cite{CaiWangZhang2020} up to $\sqrt{\log(n_2/\beta)}$, while $\|\psi'\|_\infty \le c_1$ satisfies their condition (G1). Run $(\varepsilon/2, \delta/2)$-DP noisy projected gradient descent~\cite{CaiWangZhang2020} over the reparameterized ball $\|\phi\|_2 \le \sqrt{2}\Gamma$ (since $\|\hat\Sigma^{1/2}\theta^*\|_2 \le \sqrt{2}\|\Sigma^{1/2}\theta^*\|_2 \le \sqrt{2}\Gamma$) and output $\hat\theta := \hat\Sigma^{-1/2}\hat\phi$.
+\end{enumerate}
+By parallel composition and post-processing, the composed mechanism is $(\varepsilon,\delta)$-DP, and Stage~2 requires $\Otilde(\frac{d}{\alpha^2} + \frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon})$ samples. Combining $n_1$ and $n_2$ gives the claimed bound.
+\end{proof}
+
+\begin{remark}[Separation Threshold and the Open $d^{3/2} \to d$ Gap]
+\label{rem:glm-open}
+\cref{prop:approx-glm} already separates approximate $(\varepsilon,\delta)$-DP from pure $\varepsilon$-DP's $\Omega(d\log\kappa/\varepsilon)$ whenever $\log\kappa \gg \sqrt{d\log(1/\delta)} + \log(1/\delta)$. However, condition (G1) ($\|\psi'\|_\infty \le c_1$) excludes unbounded-$\psi'$ models such as Gaussian regression, and Stage~1 pays $d^{3/2}\sqrt{\log(1/\delta)}/\varepsilon$. Achieving \emph{linear-in-$d$}, $\kappa$-free $(\varepsilon,\delta)$-DP sample complexity for canonical GLMs remains open. We note in particular that naive Propose-Test-Release on maximum leverage scores fails on every dataset: replacing a single row $x_i$ by $M x_i$ with $M \to \infty$ sends its leverage score $x_i^\top (X^\top X)^{-1} x_i$ arbitrarily close to $1$, so the local stability distance to high leverage is at most $1$ on every dataset.
+\end{remark}
+
+% ============================================================================
+\section{Spectrum-Adaptive Euclidean Risk for Known Covariance}
+\label{sec:spectrum}
+
+We now turn to Euclidean parameter risk $\E[\|\hat\theta - \theta^*\|_2^2]$ when the covariate covariance $\Sigma \succ 0$ is \emph{known}. Because $\Sigma$ is known, one can whiten to $\kappa = 1$, eliminating $\kappa$ entirely from the sample threshold; the remaining question is how the post-threshold Euclidean risk depends on the full eigenvalue spectrum $\lambda_1 \ge \dots \ge \lambda_d > 0$ of $\Sigma$.
+
+\begin{algbox}{Sample-Split Dyadic Spectral Block Estimator with Threshold Fallback}{alg:spectral-blocks}
+\textbf{Input:} Dataset $S = \{(x_i, y_i)\}_{i=1}^n$, known covariance $\Sigma \succ 0$, noise scale $\sigma$, SNR bound $\Gamma \ge 1$, privacy parameters $(\varepsilon, \delta)$ ($\delta = 0$ for pure DP).
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Rotate to the known eigenbasis so $\Sigma = \diag(\lambda_1, \dots, \lambda_d)$; set $a_j := \lambda_j^{-1/2}$ and $a_{\max} := \max_j a_j$. Split $S$ by fixed indices into disjoint halves $S_1, S_2$ of sizes $n_1 = \lfloor n/2 \rfloor$ and $n_2 = \lceil n/2 \rceil$.
+  \item \textbf{Stage 1 (Whitened localization on $S_1$):} Form $z_i = \Sigma^{-1/2} x_i$ ($i \in S_1$) and set $\beta_1 := \frac{1}{112(\Gamma+1)^2 (n\varepsilon)^2}$.
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{Pure $\varepsilon$-DP:} Run \cref{alg:shell-reg} on $\{(z_i, y_i)\}_{i \in S_1}$ with $\kappa = 1$, $\alpha_1 = 1/16$, failure probability $\beta_1$.
+    \item \emph{Approx.\ $(\varepsilon,\delta)$-DP:} Run $\kappa = 1$ HPTR~\cite[Corollary~4.16]{LiuKongOh2021} on $\{(z_i, y_i)\}_{i \in S_1}$ at $\alpha_1 = 1/16$, failure probability $\zeta = \beta_1$, mapping any $\perp$ output to $0$.
+  \end{itemize}
+  Project the resulting $\phi$-estimate onto $B_2(\Gamma\sigma)$ to obtain $\hat\phi_1$, and set $\hat\theta_1 := \Sigma^{-1/2}\hat\phi_1$.
+  \item \textbf{Stage 2 (Independent block refinement with threshold fallback on $S_2$):} Define residual responses $\tilde y_i := y_i - \langle x_i, \hat\theta_1\rangle$ ($i \in S_2$) and data-independently partition $[d]$ with $L := \lceil \log_2(2d) \rceil$ into:
+  \begin{align*}
+    B_m &:= \left\{j \in [d] : 2^{-m-1} a_{\max} < a_j \le 2^{-m} a_{\max}\right\} \qquad (m = 0, \dots, L-1), \\
+    B_{\mathrm{tail}} &:= \left\{j \in [d] : a_j \le 2^{-L} a_{\max}\right\}.
+  \end{align*}
+  Let $d_m := |B_m|$, $S_{\mathrm{act}} := \sum_{m=0}^{L-1} d_m 2^{-m}$, $\varepsilon_m := \frac{\varepsilon}{2}\frac{d_m 2^{-m}}{S_{\mathrm{act}}}$, and $\varepsilon_{\mathrm{tail}} := \frac{\varepsilon}{2}$. Let $C_0$ be the absolute threshold constant of \cref{thm:linear-reg}(1) for $\kappa = 1, \Gamma = 1, K = O(1)$.
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item For each active block $B_m$ ($d_m \ge 1$): if $n_2 < C_0(d_m + \frac{d_m}{\varepsilon_m})$, set $\hat\delta_{B_m} := 0$ (\emph{fallback}). Otherwise set $u_m := \frac{n_2\varepsilon_m}{d_m}$, $\beta_m := \min(\frac{1}{4}, \frac{d_m}{n_2} + \frac{d_m^2}{n_2^2\varepsilon_m^2})$, and $\alpha_m := C_3(\sqrt{\frac{d_m + \ln(en_2/d_m)}{n_2}} + \frac{(d_m + 2\ln(eu_m))\ln(eu_m)}{n_2\varepsilon_m})$; if $\alpha_m \ge 1/8$ set $\hat\delta_{B_m} := 0$, else run whitened \cref{alg:shell-reg} on $\{(z_{i, B_m}, \tilde y_i)\}_{i \in S_2}$ with budget $\varepsilon_m$, $\kappa = 1$, $\Gamma = 1$, noise $\sqrt{2}\sigma$, accuracy $\alpha_m$, failure probability $\beta_m$, and map back via $\Sigma_{B_m}^{-1/2}$ to obtain $\hat\delta_{B_m}$.
+    \item For $B_{\mathrm{tail}}$: run whitened \cref{alg:shell-reg} on $\{(z_{i, B_{\mathrm{tail}}}, \tilde y_i)\}_{i \in S_2}$ with budget $\varepsilon_{\mathrm{tail}} = \frac{\varepsilon}{2}$, $\kappa = 1$, $\Gamma = 1$, noise $\sqrt{2}\sigma$, and map back via $\Sigma_{B_{\mathrm{tail}}}^{-1/2}$ to obtain $\hat\delta_{B_{\mathrm{tail}}}$.
+  \end{itemize}
+  \item Output $\hat\theta := \hat\theta_1 + \hat\delta$.
+\end{enumerate}
+\end{algbox}
+
+\begin{theorem}[Spectrum-Adaptive Euclidean Risk for Known $\Sigma$]
+\label{thm:spectrum-adaptive}
+Let $\Sigma \succ 0$ be a \emph{known} covariance matrix with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_d > 0$, let $x_i \sim \N(0, \Sigma)$ be Gaussian covariates, and let $\xi_i \perp x_i$ be $\sigma$-sub-Gaussian noise ($\xi_i \sim \N(0, \sigma^2)$ for the lower bound), with $\Gamma \ge 1$ and $\varepsilon \in (0, 1]$. Suppose we are in the post-threshold regime
+\begin{align*}
+  n &\ge C\!\left(d + \frac{d\log(\Gamma + 1)}{\varepsilon}\right) \qquad\text{(pure $\varepsilon$-DP)}, \\
+  \text{or}\qquad
+  n &\ge \widetilde{C}\!\left(d + \frac{d + \log(1/\delta) + \log(\Gamma + 1)}{\varepsilon}\right) \qquad\text{($(\varepsilon,\delta)$-DP)},
+\end{align*}
+and assume $\delta \le \frac{c\varepsilon}{d\log(ed/\varepsilon)}$ for a sufficiently small universal constant $c > 0$ in the $(\varepsilon,\delta)$-DP lower bound. Then
+\begin{multline*}
+  \Omega\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{(1 + \ln d)^2\, n^2\varepsilon^2}\right)\right)
+  \le \inf_{\cM} \sup_{\theta^* \in \TSNR(\Sigma, \Gamma)} \E\!\left[\|\hat\theta - \theta^*\|_2^2\right] \\
+  \le \Otilde\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})}{n} + \frac{(\tr(\Sigma^{-1/2}))^2}{n^2\varepsilon^2}\right)\right),
+\end{multline*}
+where $\Otilde$ hides at most $\log(2d)\log^4(en\varepsilon) + \log(en)$ factors.
+\end{theorem}
+
+\begin{remark}[Role of Known Covariance]
+\cref{thm:spectrum-adaptive} is the linear-regression analogue of Dagan, Jordan, Yang, Zakynthinou, and Zhivotovskiy~\cite{DaganEtAl2024} for known-covariance anisotropic mean estimation. For Gaussian mean estimation, Gaucher et al.~\cite{GaucherEtAl2026} show that spectrum adaptivity fails when $\Sigma$ is unknown, suggesting by analogy why knowledge of $\Sigma$ is essential here. Notice also that in the $(\varepsilon,\delta)$-DP threshold, the $\log(\Gamma+1)$ dependence is reduced by a factor of $d$ compared to pure DP's $d\log(\Gamma+1)/\varepsilon$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:spectrum-adaptive}]
+We prove the lower bound first (for both pure and approximate DP), then the upper bound.
+
+\medskip
+\noindent\textbf{1. Lower Bound.}
+Sort eigenvalues in \emph{increasing} order $\lambda_{(1)} \le \lambda_{(2)} \le \dots \le \lambda_{(d)}$ and rotate to the eigenbasis so $\Sigma = \diag(\lambda_{(1)}, \dots, \lambda_{(d)})$. The non-private Gauss--Markov / van Trees lower bound immediately gives $\Omega(\sigma^2\tr(\Sigma^{-1})/n)$. For the privacy term, fix any $k \in \{1, \dots, d\}$ and restrict to the subspace $V_k := \{\theta \in \R^d : \theta_j = 0 \text{ for all } j > k\}$, where $\Sigma|_{V_k} \preceq \lambda_{(k)} I_k$.
+
+\emph{Pure $\varepsilon$-DP lower bound.}
+Let $\{v^{(1)}, \dots, v^{(M)}\} \subset \{-1, +1\}^k$ be a Gilbert--Varshamov code with $M = 2^{\Omega(k)}$ and pairwise Hamming distance at least $k/4$, and set $\theta^{(m)} := \gamma v^{(m)} \in V_k$. Then $\|\theta^{(m)} - \theta^{(m')}\|_2^2 \ge \frac{k}{4}\gamma^2$ and $\KL(P_{\theta^{(m)}} \| P_0) \le \frac{k\lambda_{(k)}\gamma^2}{2\sigma^2}$, so private Fano's inequality yields $\E[\|\hat\theta - \theta^*\|_2^2] = \Omega(\frac{\sigma^2 k^2}{\lambda_{(k)} n^2 \varepsilon^2})$.
+
+\emph{Approximate $(\varepsilon,\delta)$-DP lower bound (diagonal-$\Sigma$ score attack / Stein's lemma).}
+Following the tracing-attack methodology of~\cite{CaiWangZhang2021}, set
+\[
+  r := \frac{\sigma\sqrt{k}}{n\varepsilon\sqrt{\lambda_{(k)}}}.
+\]
+Because $n \ge C\frac{d}{\varepsilon} \ge C\frac{k}{\varepsilon}$ and $\Gamma \ge 1$, every $\theta \in [-r, r]^k \times \{0\}^{d-k}$ satisfies
+\[
+  \|\Sigma^{1/2}\theta\|_2^2 \le r^2\sum_{j=1}^k \lambda_{(j)} \le k\lambda_{(k)} r^2 = \frac{k^2\sigma^2}{n^2\varepsilon^2} \le \Gamma^2\sigma^2,
+\]
+so $[-r, r]^k \times \{0\}^{d-k} \subseteq \TSNR(\Sigma, \Gamma)$. Draw $\theta^*_1, \dots, \theta^*_k \stackrel{\mathrm{i.i.d.}}{\sim} \pi$ with the smooth cosine density
+\[
+  \pi(t) := \frac{1}{r}\cos^2\!\left(\frac{\pi t}{2r}\right) \quad \text{on } [-r, r],
+\]
+which satisfies $\pi(\pm r) = 0$ and has Fisher information
+\[
+  I(\pi) = \int_{-r}^r \frac{(\pi'(t))^2}{\pi(t)}\,dt = \frac{\pi^2}{r^2}.
+\]
+For any $(\varepsilon,\delta)$-DP estimator $\hat\theta$, clip $\hat\theta_{1:k}(S)$ coordinatewise to $[-r, r]$ (which preserves privacy by post-processing and only reduces $\|\hat\theta - \theta^*\|_2^2$). Define the per-sample score vector $s_i(\theta^*) := \nabla_{\theta_{1:k}}\log p(x_i, y_i \mid \theta^*) = \frac{\xi_i x_{i, 1:k}}{\sigma^2}$, the inner product $A_i := \langle \hat\theta_{1:k}(S) - \theta^*_{1:k},\, s_i(\theta^*)\rangle$, and $A := \sum_{i=1}^n A_i$.
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Lower bound on $\E[A]$ via integration by parts:} For each $j \in [k]$ and fixed $\theta^*$, differentiating the identity $\E_S[\hat\theta_j(S) - \theta^*_j] = \int (\hat\theta_j(S) - \theta^*_j) p(S \mid \theta^*)\,dS$ with respect to $\theta^*_j$ yields
+  \[
+    \E_S\!\left[(\hat\theta_j(S) - \theta^*_j)\sum_{i=1}^n s_{i, j}(\theta^*)\right] = 1 + \frac{\partial}{\partial \theta^*_j}\E_S\!\left[\hat\theta_j(S) - \theta^*_j\right].
+  \]
+  Integrating against $\pi(\theta^*_j)$ (boundary terms vanish because $\pi(\pm r) = 0$), summing over $j \in [k]$, and applying Cauchy--Schwarz gives
+  \begin{align}
+    \E[A] &= k - \sum_{j=1}^k \E\!\left[(\hat\theta_j(S) - \theta^*_j)\frac{\pi'(\theta^*_j)}{\pi(\theta^*_j)}\right] \nonumber \\
+    &\ge k - \sqrt{k\, I(\pi)}\sqrt{\E\!\left[\|\hat\theta_{1:k} - \theta^*_{1:k}\|_2^2\right]}
+    = k - \frac{\pi\sqrt{k}}{r}\sqrt{\E\!\left[\|\hat\theta_{1:k} - \theta^*_{1:k}\|_2^2\right]}.
+    \label{eq:stein-lb}
+  \end{align}
+
+  \item \emph{Upper bound on $\E[A]$ via $(\varepsilon,\delta)$-DP:} For each $i \in [n]$, let $S^{(-i)}$ replace row $i$ of $S$ by an independent draw from $P_{\theta^*}$, and define $\tilde A_i := \langle \hat\theta_{1:k}(S^{(-i)}) - \theta^*_{1:k},\, s_i(\theta^*)\rangle$. Because $\hat\theta(S^{(-i)})$ is independent of $(x_i, \xi_i)$, we have $\E[\tilde A_i] = 0$ and
+  \[
+    \E[\tilde A_i^2] = \frac{1}{\sigma^2}\sum_{j=1}^k \lambda_{(j)}\E\!\left[(\hat\theta_j(S^{(-i)}) - \theta^*_j)^2\right]
+    \le \frac{\lambda_{(k)}}{\sigma^2}\E\!\left[\|\hat\theta_{1:k} - \theta^*_{1:k}\|_2^2\right].
+  \]
+  Since $S$ and $S^{(-i)}$ are neighboring datasets, $(\varepsilon,\delta)$-DP implies that for every threshold $T > 0$ (integrating the tail identities $\Pr[A_i > t] \le e^\varepsilon \Pr[\tilde A_i > t] + \delta$ on $[0, T]$ and $\Pr[A_i < -t] \ge e^{-\varepsilon}(\Pr[\tilde A_i < -t] - \delta)$ on $[0, T]$),
+  \[
+    \E[A_i] \le (e^\varepsilon - 1)\E[|\tilde A_i|] + 2\delta T + \int_T^\infty \Pr[A_i > t]\,dt + \int_T^\infty \Pr[\tilde A_i < -t]\,dt.
+  \]
+  Because $\|\hat\theta_{1:k} - \theta^*_{1:k}\|_2 \le 2r\sqrt{k}$ (by clipping) and $\|x_{i, 1:k}\|_2 \le \sqrt{\lambda_{(k)}}\,\|z_{i, 1:k}\|_2$ with $\|z_{i, 1:k}\|_2^2 \sim \chi^2_k$ independent of $\xi_i/\sigma \sim \N(0, 1)$, both $|A_i|$ and $|\tilde A_i|$ are bounded by $M_0 \frac{|\xi_i|}{\sigma}\|z_{i, 1:k}\|_2$, where $M_0 := \frac{2r\sqrt{k\lambda_{(k)}}}{\sigma}$. For all $u \ge 4k$,
+  \[
+    \Pr\!\left[\frac{|\xi_i|}{\sigma}\|z_{i, 1:k}\|_2 > u\right]
+    \le \Pr\!\left[\frac{\xi_i^2}{\sigma^2} > \frac{u}{\sqrt{k}}\right] + \Pr\!\left[\chi^2_k > u\sqrt{k}\right]
+    \le 2e^{-u/(2\sqrt{k})} + e^{-u/(2\sqrt{k})} = 3e^{-u/(2\sqrt{k})},
+  \]
+  where the $\chi^2_k$ bound uses Laurent--Massart for $u\sqrt{k} \ge 4k^{3/2} \ge k + 2\sqrt{k\cdot \frac{u}{2\sqrt{k}}} + \frac{u}{\sqrt{k}}$. Setting $T := 4 M_0(k + \sqrt{k}\ln(1/\delta))$ gives $\frac{T}{M_0} \ge 4k$ and
+  \begin{align*}
+    \int_T^\infty \left(\Pr[A_i > t] + \Pr[\tilde A_i < -t]\right) dt
+    &\le 6 M_0 \int_{T/M_0}^\infty e^{-u/(2\sqrt{k})}\,du \\
+    &= 12 M_0\sqrt{k}\, e^{-T/(2 M_0\sqrt{k})} \le 12 M_0\sqrt{k}\,\delta^2.
+  \end{align*}
+  Summing over $i \in [n]$ and using $e^\varepsilon - 1 \le 2\varepsilon$ (for $\varepsilon \in (0, 1]$) and $\E[|\tilde A_i|] \le \sqrt{\E[\tilde A_i^2]}$, we obtain
+  \begin{equation}
+    \E[A] \le \frac{2n\varepsilon\sqrt{\lambda_{(k)}}}{\sigma}\sqrt{\E\!\left[\|\hat\theta_{1:k} - \theta^*_{1:k}\|_2^2\right]}
+    + 20 n\delta\frac{r\sqrt{k\lambda_{(k)}}}{\sigma}\!\left(k + \sqrt{k}\ln(1/\delta)\right).
+    \label{eq:stein-ub}
+  \end{equation}
+  Substituting $r = \frac{\sigma\sqrt{k}}{n\varepsilon\sqrt{\lambda_{(k)}}}$, the second term of~\eqref{eq:stein-ub} equals $20\frac{\delta}{\varepsilon}k(k + \sqrt{k}\ln(1/\delta)) \le \frac{k}{4}$ whenever $\delta \le \frac{c\varepsilon}{d\log(ed/\varepsilon)}$ for a sufficiently small universal constant $c > 0$ (note that $\log(ed/\varepsilon) \ge 1$ even at $d = \varepsilon = 1$). Combining~\eqref{eq:stein-lb} and~\eqref{eq:stein-ub} gives
+  \[
+    \frac{(\pi + 2)n\varepsilon\sqrt{\lambda_{(k)}}}{\sigma}\sqrt{\E\!\left[\|\hat\theta_{1:k} - \theta^*_{1:k}\|_2^2\right]} \ge \frac{3k}{4}
+    \implies
+    \E\!\left[\|\hat\theta - \theta^*\|_2^2\right] \ge \frac{9}{16(\pi + 2)^2}\cdot \frac{\sigma^2 k^2}{\lambda_{(k)} n^2 \varepsilon^2}.
+  \]
+\end{itemize}
+
+\emph{Harmonic equivalence.}
+Let $a_k := \lambda_{(k)}^{-1/2}$ (non-increasing) and $M_* := \max_{1 \le k \le d} k a_k$. Then
+\[
+  \tr(\Sigma^{-1/2}) = \sum_{k=1}^d a_k \le M_*\sum_{k=1}^d \frac{1}{k} \le (1 + \ln d) M_*,
+\]
+whence $\max_{1 \le k \le d} \frac{k^2}{\lambda_{(k)}} = M_*^2 \ge \frac{(\tr(\Sigma^{-1/2}))^2}{(1 + \ln d)^2}$. Maximizing over $k \in [d]$ completes the lower bound.
+
+\medskip
+\noindent\textbf{2. Upper Bound (\cref{alg:spectral-blocks}).}
+\emph{Privacy.}
+Stage~1 operates solely on $S_1$ and is pure $\varepsilon$-DP (or $(\varepsilon,\delta)$-DP in the approximate-DP variant), followed by data-independent projection onto $B_2(\Gamma\sigma)$ and multiplication by $\Sigma^{-1/2}$. Conditioned on $\hat\theta_1$, Stage~2 runs only on the disjoint half $S_2$: the block partition $(B_0, \dots, B_{L-1}, B_{\mathrm{tail}})$, the budgets $(\varepsilon_m, \varepsilon_{\mathrm{tail}})$, and the fallback decisions ($n_2 < C_0(d_m + d_m/\varepsilon_m)$) depend solely on $(n, d, \varepsilon, \Sigma)$ and are completely data-independent. By basic composition on $S_2$, Stage~2 is pure $(\varepsilon_{\mathrm{tail}} + \sum_{m \notin \mathrm{fallback}} \varepsilon_m)$-DP $\subseteq$ pure $\varepsilon$-DP. By parallel composition across disjoint $(S_1, S_2)$, \cref{alg:spectral-blocks} is exact pure $\varepsilon$-DP (or $(\varepsilon,\delta)$-DP if Stage~1 uses HPTR).
+
+\emph{Stage~1 utility and combined error bound on $E_1^c$.}
+Let $E_1 := \{\|\hat\theta_1 - \theta^*\|_\Sigma \le \sigma/16\}$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Pure $\varepsilon$-DP Stage~1:} On whitened data $z_i \sim \N(0, I_d)$ ($\kappa = 1$, $\|\phi^*\|_2 \le \Gamma\sigma$), $\alpha_1 = 1/16 \in (0, 1/8)$ and $\ln(1/\beta_1) = O(\ln(\Gamma+1) + \ln(n\varepsilon))$. Because $\frac{\ln(n\varepsilon)}{\varepsilon} = \frac{\ln(n\varepsilon)}{n\varepsilon} n \ll n$ for $n \ge C\frac{d}{\varepsilon}$, \cref{thm:linear-reg}(1) gives $\Pr[E_1^c] \le \beta_1$ whenever $n \ge C(d + \frac{d\log(\Gamma+1)}{\varepsilon})$. Projecting $\hat\phi_1$ onto the convex ball $B_2(\Gamma\sigma) \ni \phi^*$ only reduces $\|\hat\phi_1 - \phi^*\|_2 = \|\hat\theta_1 - \theta^*\|_\Sigma$.
+  \item \emph{Approximate $(\varepsilon,\delta)$-DP Stage~1:} Running $\kappa = 1$ HPTR~\cite[Corollary~4.16]{LiuKongOh2021} at $\alpha_1 = 1/16$ and failure probability $\zeta = \beta_1$ requires $\Otilde(d + \frac{d + \log(1/(\delta\beta_1))}{\varepsilon})$ samples; since $\log(1/(\delta\beta_1)) = \log(1/\delta) + O(\log(\Gamma+1) + \log(n\varepsilon))$, this gives $\Pr[E_1^c] \le \beta_1$ whenever $n \ge \widetilde{C}(d + \frac{d + \log(1/\delta) + \log(\Gamma+1)}{\varepsilon})$.
+\end{itemize}
+To control the contribution of $E_1^c$ to the \emph{combined} estimator $\hat\theta = \hat\theta_1 + \hat\delta$, observe that deterministically (even on $E_1^c$): (i) since $\hat\phi_1 \in B_2(\Gamma\sigma)$, $\|\hat\theta_1 - \theta^*\|_2^2 \le a_{\max}^2 \|\hat\phi_1 - \phi^*\|_2^2 \le 4\Gamma^2 a_{\max}^2 \sigma^2$; and (ii) in Stage~2, every active block $B_m$ and $B_{\mathrm{tail}}$ outputs either $0$ or a vector whose whitened norm lies in \cref{alg:shell-reg}'s support ball of radius $2(\Gamma_B + 1)\sqrt{\kappa_B}\,\sigma_B = 4\sqrt{2}\sigma$ (with $\Gamma_B = 1, \kappa_B = 1, \sigma_B = \sqrt{2}\sigma$), so
+\[
+  \|\hat\delta\|_2^2 \le \left(\sum_{m=0}^{L-1} 4^{-m} + \frac{1}{4d^2}\right) 32 a_{\max}^2\sigma^2 \le \left(\frac{4}{3} + \frac{1}{4}\right) 32 a_{\max}^2\sigma^2 < 52 a_{\max}^2\sigma^2.
+\]
+Hence on $E_1^c$,
+\[
+  \|\hat\theta - \theta^*\|_2^2 \le 2\|\hat\theta_1 - \theta^*\|_2^2 + 2\|\hat\delta\|_2^2 \le (8\Gamma^2 + 104) a_{\max}^2\sigma^2 \le 112(\Gamma + 1)^2 a_{\max}^2\sigma^2,
+\]
+contributing at most $\beta_1 \cdot 112(\Gamma + 1)^2 a_{\max}^2\sigma^2 = \frac{a_{\max}^2\sigma^2}{n^2\varepsilon^2} \le \frac{(\tr(\Sigma^{-1/2}))^2\sigma^2}{n^2\varepsilon^2}$ to $\E[\|\hat\theta - \theta^*\|_2^2]$.
+
+\emph{Stage~2 utility conditioned on $E_1$.}
+Condition on $\hat\theta_1$ satisfying $E_1$, which is independent of $S_2$. Let $\delta^* := \theta^* - \hat\theta_1$, so $\|\delta^*\|_\Sigma \le \sigma/16 < \sigma$. Notice that
+\[
+  S_{\mathrm{act}} a_{\max} = \sum_{m=0}^{L-1} d_m 2^{-m} a_{\max} < 2\sum_{m=0}^{L-1} \sum_{j \in B_m} a_j \le 2\,\tr(\Sigma^{-1/2}).
+\]
+Because $x_i \sim \N(0, \Sigma)$ has independent coordinates in the eigenbasis and $S_2 \perp \hat\theta_1$, for any coordinate block $B \subseteq [d]$ we have $\tilde y_i = \langle x_{i, B}, \delta^*_B\rangle + \tilde\xi_{i, B}$, where $\tilde\xi_{i, B} := \xi_i + \sum_{j \notin B} x_{i, j}\delta^*_j$ is independent of $x_{i, B}$, zero-mean, and $\sqrt{2}\sigma$-sub-Gaussian (since $\sum_{j \notin B} \lambda_j (\delta^*_j)^2 \le \|\delta^*\|_\Sigma^2 \le \sigma^2$), with block SNR $\|\delta^*_B\|_{\Sigma_B} \le \sigma < \sqrt{2}\sigma$ ($\Gamma_B = 1$, $\kappa_B = 1$). We bound the squared Euclidean error on each block:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Active block $B_m$ ($d_m \ge 1$) in fallback Case~1 ($n_2 < C_0(d_m + \frac{d_m}{\varepsilon_m})$):} Since $n \ge 4 C_0 d$ implies $n_2 \ge 2 C_0 d \ge 2 C_0 d_m$, the condition $n_2 < C_0(d_m + \frac{d_m}{\varepsilon_m})$ forces $n \le 2n_2 < 4 C_0\frac{d_m}{\varepsilon_m} = 8 C_0\frac{S_{\mathrm{act}}}{\varepsilon \cdot 2^{-m}}$, i.e., $2^{-m} < \frac{8 C_0 S_{\mathrm{act}}}{n\varepsilon}$. Therefore, the fallback $\hat\delta_{B_m} = 0$ incurs deterministic Euclidean squared error on $E_1$ at most
+  \begin{align*}
+    \|\delta^*_{B_m}\|_2^2
+    &\le (2^{-m} a_{\max})^2 \|\delta^*_{B_m}\|_{\Sigma_{B_m}}^2
+    \le (2^{-m} a_{\max})^2\sigma^2 \\
+    &< \frac{64 C_0^2 (S_{\mathrm{act}} a_{\max})^2 \sigma^2}{n^2\varepsilon^2}
+    \le \frac{256 C_0^2 (\tr(\Sigma^{-1/2}))^2 \sigma^2}{n^2\varepsilon^2}.
+  \end{align*}
+  \item \emph{Active block $B_m$ ($d_m \ge 1$) in Case~2 ($n_2 \ge C_0(d_m + \frac{d_m}{\varepsilon_m})$):} If $\alpha_m \ge 1/8$, setting $\hat\delta_{B_m} = 0$ incurs squared error at most $(2^{-m}a_{\max})^2\sigma^2 \le 64\alpha_m^2 (2^{-m}a_{\max})^2\sigma^2$, matching the bound below. Otherwise \cref{thm:linear-reg}(1) applies with $\kappa = 1, \Gamma = 1$, noise $\sqrt{2}\sigma$, accuracy $\alpha_m$, and failure probability $\beta_m = \min(\frac{1}{4}, \frac{d_m}{n_2} + \frac{d_m^2}{n_2^2\varepsilon_m^2})$. Because $\kappa = 1, \Gamma = 1$, even on the $\beta_m$-failure event the whitened squared error is at most $(4\sqrt{2} + 1)^2\sigma^2 < 50\sigma^2$, giving
+  \begin{align*}
+    \E\!\left[\|\hat\delta_{B_m} - \delta^*_{B_m}\|_2^2 \,\middle|\, E_1\right]
+    \le (2^{-m} a_{\max})^2 \cdot O\!\Bigg(\sigma^2\!\Bigg(&\frac{d_m + \ln(en/d_m)}{n} \\
+    &+ \frac{(d_m + \ln(eu_m))^2 \ln^2(eu_m)}{n^2\varepsilon_m^2}\Bigg)\Bigg).
+  \end{align*}
+  Using $\tr(\Sigma_{B_m}^{-1}) = \sum_{j \in B_m} a_j^2 \ge \frac{1}{4} d_m (2^{-m} a_{\max})^2$, $\frac{d_m 2^{-m} a_{\max}}{\varepsilon_m} = \frac{2 S_{\mathrm{act}} a_{\max}}{\varepsilon} \le \frac{4\tr(\Sigma^{-1/2})}{\varepsilon}$, and $u_m = \frac{n_2\varepsilon_m}{d_m} \le n\varepsilon$, this simplifies to
+  \[
+    O\!\left(\sigma^2\!\left(\frac{\tr(\Sigma_{B_m}^{-1})\log(en)}{n} + \frac{(\tr(\Sigma^{-1/2}))^2 \log^4(en\varepsilon)}{n^2\varepsilon^2}\right)\right).
+  \]
+  \item \emph{Tail block $B_{\mathrm{tail}}$:} Here $\varepsilon_{\mathrm{tail}} = \frac{\varepsilon}{2}$ so $n_2 \ge C_0(d + \frac{d}{\varepsilon_{\mathrm{tail}}})$ always holds. Running whitened \cref{alg:shell-reg} and converting to Euclidean norm via $\max_{j \in B_{\mathrm{tail}}} a_j^2 \le \frac{a_{\max}^2}{4d^2}$ (noting $a_{\max}^2 \le \tr(\Sigma^{-1})$ and $a_{\max} \le \tr(\Sigma^{-1/2})$) yields
+  \begin{align*}
+    \E\!\left[\|\hat\delta_{B_{\mathrm{tail}}} - \delta^*_{B_{\mathrm{tail}}}\|_2^2 \,\middle|\, E_1\right]
+    &\le \frac{a_{\max}^2}{4d^2}\cdot O\!\left(\sigma^2\!\left(\frac{d_{\mathrm{tail}} + \ln(en)}{n} + \frac{d_{\mathrm{tail}}^2 \log^4(en\varepsilon)}{n^2\varepsilon^2}\right)\right) \\
+    &= O\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})\log(en)}{n} + \frac{(\tr(\Sigma^{-1/2}))^2 \log^4(en\varepsilon)}{n^2\varepsilon^2}\right)\right).
+  \end{align*}
+\end{enumerate}
+Summing over the $L = \lceil \log_2(2d) \rceil = O(\log(2d))$ active blocks, the tail block, and the $E_1^c$ contribution gives
+\[
+  \E\!\left[\|\hat\theta - \theta^*\|_2^2\right]
+  = O\!\left(\sigma^2\!\left(\frac{\tr(\Sigma^{-1})\log(en)}{n} + \frac{(\tr(\Sigma^{-1/2}))^2 \log(2d)\log^4(en\varepsilon)}{n^2\varepsilon^2}\right)\right),
+\]
+completing the proof.
+\end{proof}
+
+% ============================================================================
+\section{Open Problems and Future Directions}
+\label{sec:open}
+
+Our results sharply characterize the statistical limits of pure-DP design-adaptive linear regression, pure-DP canonical GLMs, and known-covariance spectrum-adaptive linear regression, while leaving three concrete statistical and computational frontiers open:
+
+\begin{enumerate}[leftmargin=2em,itemsep=4pt]
+  \item \emph{Linear-in-$d$, $\kappa$-free $(\varepsilon,\delta)$-DP canonical GLMs.}
+  \cref{prop:approx-glm} eliminates $\kappa$ for bounded-$\psi'$, Gaussian-covariate canonical GLMs at sample complexity
+  $\Otilde(\frac{d}{\alpha^2} + \frac{d\sqrt{\log(1/\delta)}}{\alpha\varepsilon} + (d^{3/2}\sqrt{\log(1/\delta)} + d\log(1/\delta))/\varepsilon)$.
+  Companion work in this collection (Paper~06, \emph{Condition-Number-Free Private Nonlinear GLMs Without Covariance Release}) bypasses covariance preconditioning via a soft-masked curvature certificate to close the gap from $d^{3/2}$ down to polynomial-time \emph{linear-in-$d$} sample complexity $\Otilde(d/\alpha^2 + d/(\alpha\varepsilon))$ for sub-Gaussian nonlinear GLMs at constant signal norm $\Gamma = O(1)$ (with $\exp(\Theta(\Gamma))$ link-saturation cost). Achieving polynomial-time linear-in-$d$ rates for \emph{pure} $\varepsilon$-DP GLMs, or avoiding exponential link-saturation dependence in $\Gamma$ under approximate DP, remains open.
+
+  \item \emph{Polynomial-time pure $\varepsilon$-DP canonical GLMs with $d\log\kappa/\varepsilon$ dependence.}
+  The concentric $\Sigma$-shell mechanisms (\cref{alg:shell-reg,alg:shell-glm}) are sample-optimal but not polynomial-time. Can a polynomial-time pure $\varepsilon$-DP algorithm achieve $O(d\log\kappa/\varepsilon)$ condition-number dependence for canonical GLMs without paying the $\Omega(d^2\log\kappa/\varepsilon)$ cost of pure-DP covariance estimation~\cite{AlabiEtAl2023}?
+
+  \item \emph{Polynomial-time $(\varepsilon,\delta)$-DP linear regression simultaneously avoiding $d^2/\alpha^2$ and $\log^2(1/\delta)/\varepsilon^2$.}
+  Current polynomial-time $\kappa$-free $(\varepsilon,\delta)$-DP least-squares algorithms pay either $d\log^2(1/\delta)/\varepsilon^2$~\cite{BrownEtAl2024} or $d^2/\alpha^2$~\cite{AndersonEtAl2025} (where the latter is conjectured to face a statistical-query barrier). Clarifying the exact computational-statistical frontier for polynomial-time $(\varepsilon,\delta)$-DP linear regression remains an important open direction.
+\end{enumerate}
+
+% ============================================================================
+\appendix
+\section{Background and Self-Contained Exposition for Agnostic Private PAC Learning}
+\label{app:pac}
+
+\paragraph{Attribution note.}
+The headline statistical results for agnostic pure-DP PAC learning are established in prior work and are \emph{not} claimed as new theorems here:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Decoupling $\PRDim$ from $1/\alpha^2$:} Li, Wang, and Ye~\cite[Theorem~3.4]{LiWangYe2024} proved that $\Thetatilde(\frac{\VC(\cC)}{\alpha^2} + \frac{\PRDim(\cC)}{\alpha\varepsilon})$ samples are necessary and sufficient for item-level pure $\varepsilon$-DP agnostic learning. Moreover, Li, Wang, and Ye~\cite[Theorem~3.6]{LiWangYe2025} established a general realizable-to-agnostic transformation using $O(m + \frac{\VC\log(1/\alpha) + \log(1/\beta)}{\alpha\varepsilon} + \frac{\VC + \log(1/\beta)}{\alpha^2})$ samples, which at $\delta = 0$ with~\cite{BeimelNissimStemmer2019} eliminates $\log(1/\alpha)$ from $\VC/\alpha^2$ and strictly dominates \cref{prop:rn-agnostic} below.
+  \item \emph{Unbounded pure-vs-approximate separation on $\LINE_p$:} Feldman and Xiao~\cite[Theorems~1.3 and~5.3]{FeldmanXiao2014} (crediting Aaronson and Zhang; see also~\cite{DharangutteSanyal2026}) introduced $\LINE_p$ over $\F_p^2$, established $\LDim(\LINE_p) = 2$ and $\PRDim(\LINE_p) = \Theta(\log p)$, and gave a $p$-independent $(\varepsilon,\delta)$-DP learner.
+\end{itemize}
+We include this self-contained appendix for completeness, recording two modest expository contributions: (i) an elementary one-shot Radon--Nikodym mechanism (\cref{prop:rn-agnostic}) with an exact pure-DP analysis, and (ii) a self-contained Fourier--Dirichlet proof that $\PRDim(\LINE_{\Q}) = \infty$ together with a replacement-adjacency $(\varepsilon,\delta)$-DP realizable learner over any field $\F$ (\cref{prop:line-sep}).
+
+\subsection{Probabilistic Representation Preliminaries}
+\label{app:pac-prelims}
+
+Let $\cC \subseteq \{0, 1\}^{\cX}$ ($|\cC| \ge 2$) have VC dimension $\VC(\cC) = d \ge 1$, Littlestone dimension $\LDim(\cC) = \ell$, and probabilistic representation dimension $\PRDim(\cC) = r$~\cite{BeimelNissimStemmer2019}: a distribution $\cP$ over finite hypothesis sets $\cH \subseteq \{0, 1\}^{\cX}$ is an $(\alpha_0, \beta_0)$-probabilistic representation of $\cC$ if $\Pr_{\cH \sim \cP}[\exists h \in \cH : \err_{D, c}(h) \le \alpha_0] \ge 1 - \beta_0$ for all distributions $D$ on $\cX$ and all $c \in \cC$, with $\mathrm{size}(\cP) := \max_{\cH \in \mathrm{supp}(\cP)} \ln|\cH|$ and $\PRDim(\cC) := \inf\{\mathrm{size}(\cP) : \cP \text{ is a }(1/4, 1/4)\text{-representation of }\cC\}$.
+
+By AdaBoost representation amplification~\cite{BeimelNissimStemmer2019} (drawing $T' = 10T$ blocks with $T = \lceil \frac{2\ln(1/\alpha_1)}{\ln(4/3)} \rceil$ and taking $T$-way majorities, repeated $N_{\mathrm{rep}} = \lceil 2\ln(1/\beta_1) \rceil$ times) and the exponential mechanism at $\varepsilon_0 = 1/2$, there exists an \emph{add/remove pure $(1/2)$-DP} realizable $(\alpha_0, \beta_0)$-PAC learner $\cA_{\mathrm{real}}$ with sample complexity $m_0 = O(\frac{(r+1)\log(1/\alpha_0) + \log(1/\beta_0)}{\alpha_0})$.
+
+\begin{lemma}[$\VC$ Bounded by $\PRDim$]
+\label{lem:vc-prdim}
+Every concept class $\cC$ having $\VC(\cC) = d \ge 1$ and $\PRDim(\cC) = r < \infty$ satisfies $d \le 8(r + 1)$.
+\end{lemma}
+
+\begin{proof}
+Let $S_d = \{x_1, \dots, x_d\} \subseteq \cX$ be shattered by $\cC$ and let $D = \Unif(S_d)$. Any fixed hypothesis $h : \cX \to \{0, 1\}$ has error at most $1/4$ (Hamming distance at most $\lfloor d/4 \rfloor$) on at most $\sum_{j=0}^{\lfloor d/4 \rfloor}\binom{d}{j} \le 2^{H_2(1/4) d}$ labelings $y \in \{0, 1\}^d$, where $H_2(1/4) = \frac{1}{4}\log_2 4 + \frac{3}{4}\log_2(4/3) \approx 0.81128$. Averaging the $(1/4, 1/4)$-representation property over all $2^d$ labelings of $S_d$ yields $\frac{3}{4} \le e^r \cdot 2^{-(1 - H_2(1/4))d}$, whence $r \ge (1 - H_2(1/4))\ln 2 \cdot d - \ln(4/3) \ge 0.1308\,d - 0.2877$. Rearranging gives $d \le 7.65 r + 2.20 \le 8(r + 1)$.
+\end{proof}
+
+\subsection{One-Shot Radon--Nikodym Subsampled Relabeling Mechanism}
+\label{app:rn}
+
+\begin{algbox}{One-Shot Radon--Nikodym Subsampled Relabeling Mechanism}{alg:rn}
+\textbf{Input:} Dataset $S = (S_1, S_2)$ of size $n = m_1 + m_2$, concept class $\cC$ ($\VC = d$, $\PRDim = r$), parameters $\alpha, \beta \in (0, 1/2)$, $\varepsilon \in (0, 1]$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Let $\cA_{\mathrm{real}}$ be the add/remove pure $(1/2)$-DP realizable $(\alpha/8, \beta/10)$-learner of size $m_0 = O(\frac{(r+1)\log(1/\alpha) + \log(1/\beta)}{\alpha})$. Set $p := \varepsilon/10$, $\varepsilon_2 := \min(\varepsilon, \alpha)$, $m_1 := \lceil \frac{2m_0 + 8\ln(5/\beta)}{p} \rceil$, $M := 3 m_1 p$, and
+  \[
+    m_2 := \max\!\left(\left\lceil\frac{128\ln(5/\beta)}{\alpha^2}\right\rceil,\; \left\lceil\frac{4\!\left(d\ln\frac{e\max(M, d)}{d} + \ln(100/\beta^2)\right)}{\alpha\varepsilon_2}\right\rceil\right).
+  \]
+  \item Poisson-subsample $U \subseteq S_1$ with rate $p$ and discard all labels in $U$.
+  \item Form the unnormalized mixture measure $\mu_U := \sum_{v \in \cC|_U} \nu_{U, v}$, where $\nu_{U, v}$ is the output distribution of $\cA_{\mathrm{real}}(U, v)$ on the labeled dataset $(U, v)$.
+  \item Output $h \sim \tilde\mu_{U, S_2}$, where $d\tilde\mu_{U, S_2}(h) \propto g_{S_2}(h)\,d\mu_U(h)$ with $g_{S_2}(h) := \exp(-\frac{\varepsilon_2}{2}\sum_{(x, y) \in S_2} \Ind[h(x) \neq y])$.
+\end{enumerate}
+\end{algbox}
+
+\begin{proposition}[One-Shot Radon--Nikodym Mechanism --- Exposition of~\cite{LiWangYe2024}, Thm.~3.4]
+\label{prop:rn-agnostic}
+Let $\cC \subseteq \{0, 1\}^{\cX}$ have $\VC(\cC) = d \ge 1$ and $\PRDim(\cC) = r < \infty$. For every $\alpha, \beta \in (0, 1/2)$ and $\varepsilon \in (0, 1]$, \cref{alg:rn} is exact pure $\varepsilon$-DP and agnostically $(\alpha, \beta)$-PAC learns $\cC$ using
+\[
+  n = O\!\left(\frac{d\log(1/\alpha) + \log(1/\beta)}{\alpha^2} + \frac{(r + 1)\log(1/\alpha) + \log(1/\beta)}{\alpha\varepsilon}\right)
+\]
+samples. (Compare~\cite[Theorem~3.6]{LiWangYe2025}, which eliminates $\log(1/\alpha)$ from the $d/\alpha^2$ term.)
+\end{proposition}
+
+\begin{proof}
+\emph{Exact pure $\varepsilon$-DP.}
+Changing a row in $S_2$ multiplies $g_{S_2}(h)$ by a factor in $[e^{-\varepsilon_2/2}, e^{\varepsilon_2/2}]$, changing the normalized density $\tilde\mu_{U, S_2}$ by at most $e^{\varepsilon_2} \le e^\varepsilon$. For a change in row $i \in S_1$ (from $x_i$ to $x'_i$), condition on $U_{-i} := U \setminus \{i\}$ and on $S_2$. Every dichotomy $\vec b \in \cC|_{U_{-i}}$ has either $1$ or $2$ extensions in $\cC|_{U_{-i} \cup \{x_i\}}$, so add/remove $(1/2)$-DP of $\cA_{\mathrm{real}}$ gives $e^{-1/2}\mu_{U_{-i}} \le \mu_{U_{-i}\cup\{x_i\}} \le 2 e^{1/2}\mu_{U_{-i}}$ measurewise (and similarly for $x'_i$). Reweighting by $g_{S_2}$ and normalizing yields $\frac{1}{2e} Q_0 \le Q_1, Q'_1 \le 2e\, Q_0$, where $Q_0, Q_1, Q'_1$ are the normalized laws corresponding to $U_{-i}$, $U_{-i}\cup\{x_i\}$, and $U_{-i}\cup\{x'_i\}$. Marginalizing over the inclusion indicator of row $i$ (rate $p = \varepsilon/10 \le 0.1$) gives, for every measurable event $E$,
+\[
+  \frac{P(E)}{P'(E)} = \frac{(1 - p) Q_0(E) + p Q_1(E)}{(1 - p) Q_0(E) + p Q'_1(E)}
+  \le \frac{1 + p(2e - 1)}{1 - p(1 - \frac{1}{2e})} < e^\varepsilon \qquad \forall \varepsilon \in (0, 1].
+\]
+
+\emph{Utility.}
+Let $c^* \in \cC$ attain $\OPT := \inf_{c \in \cC} \err_{\cD}(c)$, and let $G_{\mathrm{good}} := \{h : \err_{\cD_X, c^*}(h) \le \alpha/8\}$. By Chernoff bounds and the guarantee of $\cA_{\mathrm{real}}$, with probability at least $1 - 2\beta/5$ over $U$, we have $|U| \in [m_0, M]$ and $\nu_{U, c^*|_U}(G_{\mathrm{good}}) \ge 1/2$. Conditioned on this event, every $h \in G_{\mathrm{good}}$ has $\err_{\cD}(h) \le \OPT + \alpha/8$; by Jensen's inequality and Hoeffding's inequality on $S_2$, with probability at least $1 - \beta/5$,
+\[
+  Z_{\mathrm{good}}(S_2) := \int_{G_{\mathrm{good}}} g_{S_2}(h)\,d\mu_U(h) \ge \frac{1}{2}\exp\!\left(-\frac{\varepsilon_2}{2}m_2\left(\OPT + \frac{\alpha}{4}\right)\right).
+\]
+For $B_{\mathrm{bad}} := \{h : \err_{\cD}(h) > \OPT + \alpha\}$, setting $\eta := 1 - e^{-\varepsilon_2/2} \ge \frac{\varepsilon_2}{2}(1 - \frac{\alpha}{4})$ (since $\varepsilon_2 \le \alpha$) and applying Fubini--Tonelli gives
+\[
+  \E_{S_2}[Z_{\mathrm{bad}}(S_2)]
+  = \int_{B_{\mathrm{bad}}} \left(1 - \eta\,\err_{\cD}(h)\right)^{m_2} d\mu_U(h)
+  \le |\cC|_U|\exp\!\left(-m_2\!\left(\frac{\varepsilon_2}{2}\OPT + \frac{3}{8}\varepsilon_2\alpha\right)\right).
+\]
+By Sauer--Shelah--Perles, $|\cC|_U| \le (\frac{e\max(M, d)}{d})^d$. Applying Markov's inequality and our choice of $m_2$ yields $\tilde\mu_{U, S_2}(B_{\mathrm{bad}}) \le \beta/5$ with probability at least $1 - \beta/5$. Combining all failure events gives $\Pr[\err_{\cD}(\hat h) \le \OPT + \alpha] \ge 1 - \beta$.
+
+\emph{Sample-complexity simplification (both branches of $\varepsilon_2 = \min(\varepsilon, \alpha)$).}
+Write $M = A/\alpha$ with $A = C((r+1)\log(1/\alpha) + \log(1/\beta))$, and note $\frac{1}{\alpha\varepsilon_2} \le \frac{1}{\alpha^2} + \frac{1}{\alpha\varepsilon}$. Using $\ln u \le u$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{$\frac{1}{\alpha^2}$ branch:}
+  \begin{align*}
+    \frac{d}{\alpha^2}\ln\!\left(\frac{e\max(M, d)}{d}\right)
+    &\le \frac{2d\ln(e/\alpha)}{\alpha^2} + \frac{d}{\alpha^2}\!\left(\frac{\alpha A}{d} + \alpha^2\right) \\
+    &= \frac{2d\ln(e/\alpha)}{\alpha^2} + d + \frac{A}{\alpha}
+    \le \frac{2d\ln(e/\alpha)}{\alpha^2} + d + \frac{A}{\alpha\varepsilon}.
+  \end{align*}
+  \item \emph{$\frac{1}{\alpha\varepsilon}$ branch (active when $\varepsilon < \alpha$):}
+  \[
+    \frac{d}{\alpha\varepsilon}\ln\!\left(\frac{e\max(M, d)}{d}\right)
+    \le \frac{d\ln(e/\alpha)}{\alpha\varepsilon} + \frac{d}{\alpha\varepsilon}\ln\!\left(\frac{A}{d} + \alpha\right)
+    \le \frac{d(\ln(e/\alpha) + 1)}{\alpha\varepsilon} + \frac{A}{\alpha\varepsilon}.
+  \]
+  By \cref{lem:vc-prdim} ($d \le 8(r + 1)$), $\frac{d(\ln(e/\alpha)+1)}{\alpha\varepsilon} \le \frac{8(r+1)(\ln(e/\alpha)+1)}{\alpha\varepsilon} = O(\frac{(r+1)\log(1/\alpha)}{\alpha\varepsilon})$.
+\end{enumerate}
+Summing $m_1 = O(A/(\alpha\varepsilon))$ and $m_2$ yields the stated sample complexity.
+\end{proof}
+
+\subsection{Matching Pure-DP Agnostic Lower Bound}
+\label{app:pac-lb}
+
+\begin{proposition}[Matching Pure-DP Agnostic Lower Bound]
+\label{prop:pac-lb}
+For every concept class $\cC$ with $|\cC| \ge 2$, $\VC(\cC) = d \ge 1$, $\PRDim(\cC) = r$, and every $\alpha \in (0, 1/8)$, $\beta \in (0, 1/4)$, $\varepsilon \in (0, 1]$, any pure $\varepsilon$-DP agnostic $(\alpha, \beta)$-PAC learner requires
+\[
+  n_{\mathrm{agn}}^{\mathrm{pure}}(\cC; \alpha, \beta, \varepsilon) = \Omega\!\left(\frac{d + \log(1/\beta)}{\alpha^2} + \frac{r + \log(1/\beta)}{\alpha\varepsilon}\right).
+\]
+\end{proposition}
+
+\begin{proof}
+We establish the three terms separately:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Non-private term:} Classical VC lower bounds give $\Omega(\frac{d + \log(1/\beta)}{\alpha^2})$.
+  \item \emph{Private confidence term $\Omega(\frac{\log(1/\beta)}{\alpha\varepsilon})$:} Pick $c_0, c_1 \in \cC$ and $x_0 \in \cX$ with $c_0(x_0) = 0$ and $c_1(x_0) = 1$. Define $\cD_0 := \delta_{x_0} \otimes \Bern(\frac{1}{2} - 2\alpha)$ and $\cD_1 := \delta_{x_0} \otimes \Bern(\frac{1}{2} + 2\alpha)$. Under $\cD_0$, $c_0$ is optimal ($\OPT = \frac{1}{2} - 2\alpha$) and any $h$ with $h(x_0) = 1$ incurs excess error $4\alpha > \alpha$; symmetrically under $\cD_1$, any $h$ with $h(x_0) = 0$ incurs excess error $4\alpha > \alpha$. Since $\TV(\cD_0, \cD_1) = 4\alpha$, a maximal coupling of $S \sim \cD_0^n$ and $S' \sim \cD_1^n$ satisfies $H := d_H(S, S') \sim \Bin(n, 4\alpha)$, so Markov's inequality gives $\Pr[H \le k] \ge 3/4$ for $k := \lceil 16\alpha n \rceil$. Setting $E := \{h : h(x_0) = 0\}$, we have $\Pr[\cA(S) \in E \wedge H \le k] \ge (1 - \beta) - \frac{1}{4} \ge \frac{1}{2}$ (since $\beta \le 1/4$), and pure $\varepsilon$-DP group privacy gives $\beta \ge \Pr[\cA(S') \in E] \ge \frac{1}{2}e^{-\varepsilon k}$, whence
+  \[
+    n \ge \frac{\ln(1/(2\beta)) - \varepsilon}{16\alpha\varepsilon}.
+  \]
+  For $\beta \le \frac{1}{2e^2}$, $\ln(1/(2\beta)) - \varepsilon \ge \frac{1}{2}\ln(1/(2\beta))$ (as $\varepsilon \le 1$), giving $n = \Omega(\frac{\log(1/\beta)}{\alpha\varepsilon})$. In the remaining corner $\beta \in (\frac{1}{2e^2}, \frac{1}{4})$ (where $\ln(1/(2\beta)) - \varepsilon$ can be negative for $\varepsilon > \ln 2$), $\log(1/\beta) = \Theta(1)$: when $\varepsilon \ge \alpha$, item~1's $\Omega(1/\alpha^2)$ already dominates $\Omega(\frac{\log(1/\beta)}{\alpha\varepsilon})$, while when $\varepsilon < \alpha < 1/8$ we have $\ln(1/(2\beta)) - \varepsilon > \ln 2 - \frac{1}{8} > \frac{1}{2}$, so the displayed bound directly gives $\Omega(\frac{1}{\alpha\varepsilon})$.
+  \item \emph{Representation-dimension term $\Omega(r/(\alpha\varepsilon))$:} Given any pure $\varepsilon$-DP realizable $(\alpha, 1/4)$-learner $\cA$ and a fixed $x_0 \in \cX$, define the constant datasets $S_{0, b} := ((x_0, b), \dots, (x_0, b))$ for $b \in \{0, 1\}$. For any $(D, c)$ with $b = c(x_0)$, let $D_\alpha := (1 - 4\alpha)\delta_{x_0} + 4\alpha D$ and $E_{D, c} := \{h : \err_{D, c}(h) \le 1/4\}$. Since $\Pr_{S \sim (D_\alpha, c)^n}[d_H(S, S_{0, b}) \le k] \ge 7/8$ for $k = \lceil 32\alpha n \rceil$ and $\err_{D_\alpha, c}(h) \le \alpha$ implies $\err_{D, c}(h) \le 1/4$, there exists a dataset $S^*$ with $d_H(S^*, S_{0, b}) \le k$ and $\Pr[\cA(S^*) \in E_{D, c}] \ge 5/8$, so $\Pr[\cA(S_{0, b}) \in E_{D, c}] \ge \frac{5}{8}e^{-\varepsilon k}$. Taking $M := \lceil 4e^{\varepsilon k} \rceil$ i.i.d.\ draws from each of $\cA(S_{0, 0})$ and $\cA(S_{0, 1})$ yields a $(1/4, 1/4)$-probabilistic representation of size at most $2M$, forcing $r \le \ln(2M) \le \ln 10 + \varepsilon(32\alpha n + 1)$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Affine Lines \texorpdfstring{$\LINE_p$}{LINE\_p} and \texorpdfstring{$\LINE_{\Q}$}{LINE\_Q}}
+\label{app:lines}
+
+\begin{algbox}{Replacement-Adjacency $(\varepsilon,\delta)$-DP Realizable Learner for Affine Lines over Any Field $\F$}{alg:lines-approx}
+\textbf{Input:} Realizable dataset $S = ((x_1, y_1), \dots, (x_m, y_m)) \in (\F^2 \times \{0, 1\})^m$, parameters $\varepsilon, \delta \in (0, 1/2)$, fixed data-independent total order $\prec$ on $\F^2$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Let $P(S) := \{x_i : y_i = 1\}$ (as a multiset) with multiplicities $c(x) := \mult_{P(S)}(x)$.
+  \item \textbf{Step 1 (Heavy atoms, $(\varepsilon/2, \delta/2)$-DP):} Set $\tau_1 := \frac{4\ln(4/\delta)}{\varepsilon} + 1$. For each active point $x$ with $c(x) \ge 1$, draw independent $Z_x \sim \Lap(4/\varepsilon)$ and release $x$ if $c(x) + Z_x > \tau_1$.
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item If at least $2$ distinct points are released, output the indicator of the unique line through the first two released points under $\prec$.
+    \item If exactly $1$ point $x^*$ is released, record $h_{\mathrm{fb}} := \Ind_{\{x^*\}}$; otherwise set $h_{\mathrm{fb}} := 0$.
+  \end{itemize}
+  \item \textbf{Step 2 (Matching-gap PTR over lines, $(\varepsilon/2, \delta/2)$-DP):} For any multiset $Q$, let $\nu(Q) := \min(\lfloor |Q|/2 \rfloor,\; |Q| - \max_x \mult_Q(x))$ (the maximum number of disjoint pairs of distinct points in $Q$). For each line $L$, let $s_L(S) := \max(0,\, \nu(P(S) \cap L) - \max_{L' \neq L} \nu(P(S) \cap L'))$. At most one line has $s_L(S) > 0$. If such a line $L$ exists and $s_L(S) + \Lap(4/\varepsilon) > \tau_2 := \frac{4\ln(4/\delta)}{\varepsilon} + 2$, output $\Ind_L$; otherwise output $h_{\mathrm{fb}}$.
+\end{enumerate}
+\end{algbox}
+
+\begin{proposition}[Affine Lines $\LINE_p$~\cite{FeldmanXiao2014} and $\LINE_{\Q}$]
+\label{prop:line-sep}
+For any prime $p \ge 11$, let $\LINE_p := \{\Ind_{y = ax + b} : a, b \in \F_p\}$ on $\F_p^2$~\cite{FeldmanXiao2014}, and let $\LINE_{\Q}$ be the class of affine lines over $\Q^2$. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+  \item $\VC(\LINE_p) = \VC(\LINE_{\Q}) = \LDim(\LINE_p) = \LDim(\LINE_{\Q}) = 2$.
+  \item $\PRDim(\LINE_p) = \Theta(\log p)$ (specifically $\PRDim(\LINE_p) \ge \ln(p/3)$) and $\PRDim(\LINE_{\Q}) = \infty$.
+  \item Pure $\varepsilon$-DP agnostic learning requires $\Thetatilde(\frac{1}{\alpha^2} + \frac{\log p}{\alpha\varepsilon})$ samples on $\LINE_p$ and is impossible on $\LINE_{\Q}$. In contrast, over any field $\F$, \cref{alg:lines-approx} is exact $(\varepsilon,\delta)$-DP under replacement adjacency and realizably $(\alpha, \beta)$-PAC learns $\LINE_{\F}$ in $m = O(\frac{\log(1/\delta) + \log(1/\beta)}{\alpha\varepsilon})$ samples (hence $\Otilde(\frac{1}{\alpha^2} + \frac{\log(1/\delta)}{\alpha\varepsilon})$ agnostically via~\cite[Theorem~3.6]{LiWangYe2025}).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Part (1).}
+Any two points with distinct $x$-coordinates are shattered by affine lines; no three points are shattered because two points determine at most one line, and on any depth-$3$ mistake tree the $(1, 1)$ branch leaves at most one consistent line through the first two points.
+
+\medskip
+\noindent\textbf{Part (2a): $\PRDim(\LINE_p) \ge \ln(p/3)$ (short second-moment reproof of~\cite[Thm.~5.3]{FeldmanXiao2014}).}
+For each affine line $L$ in $\F_p^2$, let $D_L$ put mass $1/2$ uniformly on $L$ and $1/2$ uniformly on $\F_p^2 \setminus L$. For any hypothesis $h = \Ind_A$ with $\mu := |A|/p^2$ and $f(x) := \Ind_{x \in A} - \mu$, the condition $\err_{D_L, c_L}(h) \le 1/4$ implies $\sum_{x \in L} f(x) \ge p/3$ (for $p \ge 11$). Because every pair of distinct points lies on a unique line and $\sum_x f(x) = 0$, summing over all $p^2 + p$ lines gives $\sum_L (\sum_{x \in L} f(x))^2 = p\sum_x f(x)^2 \le p^3/4$, so at most $M(h) \le \frac{9}{4} p$ lines satisfy $\err_{D_L, c_L}(h) \le 1/4$. Averaging over $L$ gives $\frac{3}{4} \le e^r \cdot \frac{9p/4}{p^2 + p} \le \frac{9}{4p} e^r$, whence $\PRDim(\LINE_p) \ge \ln(p/3)$.
+
+\medskip
+\noindent\textbf{Part (2b): $\PRDim(\LINE_{\Q}) = \infty$ (Fourier--Dirichlet proof).}
+Fix any integer $k \ge 2$, set $Q := \lcm(1, 2, \dots, k)$, and choose $N \ge \max(Q^2, k^2)$. For $(a, b) \in [N] \times [N^2]$, let $L_{a, b} := \{(x, ax + b) : x \in \Q\}$ and let $D_{a, b}$ put mass $1/2$ uniformly on $\{(x, ax + b) : x \in [N]\}$ and mass $1/2$ uniformly on $\{(x, ax + b + Q) : x \in [N]\}$, supported inside $[N] \times [Y]$ where $Y := 2N^2 + Q$.
+
+For any hypothesis $h : \Q^2 \to \{0, 1\}$, define $g(x, y) := 2h(x, y) - 1 \in \{\pm 1\}$ on $[N] \times [Y]$ ($0$ elsewhere) and
+\[
+  \Delta_h(a, b) := \frac{1}{N}\sum_{x=1}^N \left(g(x, ax + b) - g(x, ax + b + Q)\right).
+\]
+Then $\err_{D_{a, b}, c_{L_{a, b}}}(h) = \frac{1}{2} - \frac{1}{4}\Delta_h(a, b)$, so $\err_{D_{a, b}, c_{L_{a, b}}}(h) \le \frac{1}{4}$ if and only if $\Delta_h(a, b) \ge 1$. Let $M(h) := |\{(a, b) \in [N] \times [N^2] : \err_{D_{a, b}, c_{L_{a, b}}}(h) \le 1/4\}|$, and define the Fourier transform $\hat g_x(\xi) := \sum_{y \in \Z} g(x, y) e^{-2\pi i y\xi}$ and the $N \times N$ matrix $E(\xi)_{a, x} := e^{2\pi i a x \xi}$ ($a, x \in [N]$). By Markov's inequality and Parseval's identity in $b \in \Z$ (noting $\sum_{x=1}^N \int_0^1 |\hat g_x(\xi)|^2\,d\xi = \sum_{x, y} g(x, y)^2 = NY$),
+\[
+  M(h) \le \sum_{a=1}^N \sum_{b \in \Z} \Delta_h(a, b)^2
+  = \int_0^1 |1 - e^{2\pi i Q\xi}|^2 \frac{\|E(\xi)\hat g(\xi)\|_2^2}{N^2}\,d\xi
+  \le N Y \cdot \sup_{\xi \in [0, 1)}\!\left(|1 - e^{2\pi i Q\xi}|^2 \frac{\|E(\xi)\|_{\op}^2}{N^2}\right).
+\]
+Fix any $\xi \in [0, 1)$. By Dirichlet's approximation theorem, there exist coprime integers $r, q$ with $1 \le q \le N$ and $|\xi - r/q| \le 1/(qN)$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Case $q \le k$:} Then $q \mid Q$, so $Q r/q \in \Z$ and $|1 - e^{2\pi i Q\xi}| = |1 - e^{2\pi i Q(\xi - r/q)}| \le \frac{2\pi Q}{N}$. Using $\|E(\xi)\|_{\op} \le \|E(\xi)\|_F = N$ gives $|1 - e^{2\pi i Q\xi}|^2 \frac{\|E(\xi)\|_{\op}^2}{N^2} \le \frac{4\pi^2 Q^2}{N^2} \le \frac{4\pi^2}{N}$.
+  \item \emph{Case $k < q \le N$:} Here $|1 - e^{2\pi i Q\xi}|^2 \le 4$. The $(x, x')$ entry of $E(\xi)^* E(\xi)$ has modulus $|\sum_{a=1}^N e^{2\pi i a(x' - x)\xi}| \le \min(N, \frac{1}{2\|(x'-x)\xi\|_{\R/\Z}})$ (for $x \neq x'$). By Schur's test,
+  \[
+    \|E(\xi)\|_{\op}^2 \le N + 2\sum_{m=1}^{N-1} \min\!\left(N,\, \frac{1}{2\|m\xi\|_{\R/\Z}}\right).
+  \]
+  Partition $m \in \{1, \dots, N-1\}$ into at most $\lceil N/q \rceil \le \frac{2N}{q}$ contiguous blocks of length $q$. On each block, $m\xi \equiv \frac{rs}{q} + m(\xi - \frac{r}{q}) \pmod 1$ with $|m(\xi - \frac{r}{q})| \le \frac{1}{q}$: as $s$ runs through a complete residue system mod $q$, at most $3$ residues ($rs \equiv 0, \pm 1 \bmod q$) contribute $\le 3N$, while the remaining residues satisfy $\|m\xi\|_{\R/\Z} \ge \frac{t - 1}{q}$ for $t \in \{2, \dots, \lfloor q/2 \rfloor\}$ (at most twice each), contributing at most $\sum_{t=2}^{\lfloor q/2 \rfloor}\frac{q}{t-1} \le q(1 + \ln q)$. Multiplying by $2 \cdot \frac{2N}{q}$ and dividing by $N^2$ gives
+  \[
+    \frac{\|E(\xi)\|_{\op}^2}{N^2} \le \frac{1}{N} + \frac{4}{Nq}\!\left(3N + q(1 + \ln q)\right) \le \frac{12}{q} + \frac{5 + 4\ln N}{N} \le \frac{12}{k} + \frac{5 + 4\ln N}{N}.
+  \]
+\end{itemize}
+Since $Y = 2N^2 + Q \le 3N^2$, for $N \ge \max(Q^2, k^2)$ large enough we have $\frac{M(h)}{N^3} \le \frac{180}{k}$ for every $h : \Q^2 \to \{0, 1\}$. Averaging over $(a, b) \in [N] \times [N^2]$ gives $\frac{3}{4} \le e^r \cdot \frac{180}{k}$, so $\PRDim(\LINE_{\Q}) \ge \ln(k/240) \to \infty$ as $k \to \infty$. (Over the algebraic closure $\overline{\F}_p$, $\PRDim(\LINE_{\overline{\F}_p}) = \infty$ also follows directly since $\F_{p^k} \subset \overline{\F}_p$ for every $k \ge 1$.)
+
+\medskip
+\noindent\textbf{Part (3): Privacy and utility of \cref{alg:lines-approx}.}
+\emph{Exact $(\varepsilon,\delta)$-DP under replacement adjacency.}
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Step~1:} Replacing one sample in $S$ changes the counts $c(x)$ of at most two points $u, v \in \F^2$ by $\pm 1$. Because the noises $Z_x \sim \Lap(4/\varepsilon)$ are independent across active points and $\tau_1$ is fixed: if a point $x \in \{u, v\}$ remains active in both $S$ and $S'$, its indicator $\Ind[c(x) + Z_x > \tau_1]$ is pure $(\varepsilon/4)$-DP; if its count changes between $0$ and $1$, its release probability changes between $0$ and $\Pr[1 + \Lap(4/\varepsilon) > \tau_1] = \frac{1}{2}\exp(-\frac{\varepsilon}{4}(\tau_1 - 1)) = \frac{\delta}{8}$. By basic composition over the two affected coordinates $(u, v)$, Step~1 is $(\varepsilon/2, \delta/4)$-DP $\subseteq (\varepsilon/2, \delta/2)$-DP. Picking the first two released points under the data-independent order $\prec$ is pure post-processing.
+  \item \emph{Step~2:} Replacing one sample changes $\nu(P(S) \cap L)$ by at most $1$ for every line $L$, so $\sup_L |s_L(S) - s_L(S')| \le 2$. At most one line has $s_L(S) > 0$. If the unique active line $L$ is the same in $S$ and $S'$, testing $s_L(S) + \Lap(4/\varepsilon) > \tau_2$ is pure $(\varepsilon/2)$-DP; if the active line changes (or vanishes), both active scores are at most $2$, so the probability of releasing a line is at most $\Pr[2 + \Lap(4/\varepsilon) > \tau_2] = \frac{1}{2}\exp(-\frac{\varepsilon}{4}(\tau_2 - 2)) = \frac{\delta}{8}$. Thus Step~2 is $(\varepsilon/2, \delta/4)$-DP $\subseteq (\varepsilon/2, \delta/2)$-DP.
+\end{itemize}
+By basic composition of Steps~1 and~2, \cref{alg:lines-approx} is $(\varepsilon,\delta)$-DP.
+
+\emph{Utility ($m = O(\frac{\log(1/\delta) + \log(1/\beta)}{\alpha\varepsilon})$).}
+Under realizability by a true line $L^*$, every point of $P(S)$ lies on $L^*$. Consequently: (i) any $\ge 2$ distinct points released in Step~1 uniquely determine $L^*$ (error $0$); (ii) any line $L' \neq L^*$ meets $L^*$ in at most $1$ point, so $\nu(P(S) \cap L') = 0$, whence $s_{L'}(S) = 0$ for all $L' \neq L^*$ and $s_{L^*}(S) = \nu(P(S))$ (Step~2 can only ever release $L^*$, error $0$); and (iii) any single fallback point $x^* \in P(S) \subseteq L^*$ has error $p_+ - D(x^*) \le p_+$, where $p_+ := D(L^*)$ and $p_{\max} := \max_{x \in L^*} D(x)$ (attained at $x_1$ if an atom exists, else $0$). Choose $m = C\frac{\ln(1/\delta) + \ln(1/\beta)}{\alpha\varepsilon}$ so that $\lfloor \frac{\alpha m}{16} \rfloor \ge \max(\tau_1, \tau_2) + \frac{4}{\varepsilon}\ln(8/\beta)$ and $m \ge \frac{64\ln(8/\beta)}{\alpha}$.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Case~1 ($p_+ \le \alpha$):} Every possible output ($\Ind_{L^*}$, $\Ind_{\{x^*\}}$ with $x^* \in L^*$, or $0$) has error at most $p_+ \le \alpha$ deterministically.
+  \item \emph{Case~2 ($p_+ > \alpha$ and $p_+ - p_{\max} \le \alpha/2$):} Then $D(x_1) = p_{\max} > \alpha/2$, so $\Ind_{\{x_1\}}$ has error at most $\alpha/2 < \alpha$. By Chernoff and the Laplace tail, with probability at least $1 - \beta/2$, $c(x_1) \ge \frac{\alpha m}{4}$ and $c(x_1) + Z_{x_1} > \tau_1$, so Step~1 releases $x_1$ (either outputting $L^*$ with error $0$ if another point is released or Step~2 triggers, or returning fallback $\Ind_{\{x_1\}}$ with error $\le \alpha/2$).
+  \item \emph{Case~3 ($p_+ > \alpha$ and $p_+ - p_{\max} > \alpha/2$):} There exist disjoint measurable subsets $A, B \subset L^*$ with $D(A) \ge \alpha/8$ and $D(B) \ge \alpha/8$: indeed, if $p_{\max} \ge \alpha/4$, take $A = \{x_1\}$ and $B = L^* \setminus \{x_1\}$; if $p_{\max} < \alpha/4$, either the non-atomic part of $D|_{L^*}$ has mass at least $\alpha/8$ (choose $A$ of mass $\alpha/8$ inside it and $B = L^* \setminus A$) or the atomic part has mass $> 3\alpha/8$ and greedily adding atoms until $D(A) \ge \alpha/8$ stops with $D(A) < 3\alpha/8$, leaving $B := L^* \setminus A$ with $D(B) > \alpha - 3\alpha/8 > \alpha/8$. By Chernoff, with probability at least $1 - \beta/4$, both $|P(S) \cap A| \ge \frac{\alpha m}{16}$ and $|P(S) \cap B| \ge \frac{\alpha m}{16}$. On this event, $|P(S)| \ge \frac{\alpha m}{8}$ and every $x \in L^*$ misses at least one of $A, B$, so $|P(S)| - c(x) \ge \min(|P(S) \cap A|, |P(S) \cap B|) \ge \frac{\alpha m}{16}$. Hence $s_{L^*}(S) = \nu(P(S)) \ge \lfloor \frac{\alpha m}{16} \rfloor \ge \tau_2 + \frac{4}{\varepsilon}\ln(8/\beta)$, so unless Step~1 already outputs $L^*$, Step~2 outputs $L^*$ with probability at least $1 - \beta/4$ (error $0$).
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Product Classes]
+For direct sums $\cC_{d, p} = \bigoplus_{j=1}^d \LINE_p$, see~\cite{DharangutteSanyal2026} for product-class private PAC lower bounds; note that the approximate-DP privacy term scales as $\frac{d}{\alpha\varepsilon}\cdot\min(\log p, \log(1/\delta))$, rather than $\frac{d\log(1/\delta)}{\alpha\varepsilon}$, whenever $\log p < \log(1/\delta)$.
+\end{remark}
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{AlabiEtAl2023}
+D.~Alabi, P.~K.~Kothari, P.~Tankala, P.~Venkat, and F.~Zhang.
+\newblock Privately estimating a Gaussian: Efficient, robust, and optimal.
+\newblock In \emph{Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023)}, 2023. \texttt{arXiv:2212.08018}.
+
+\bibitem{AlonBeimelMoranStemmer2020}
+N.~Alon, A.~Beimel, S.~Moran, and U.~Stemmer.
+\newblock Closure properties for private classification and online prediction.
+\newblock In \emph{Proceedings of the 33rd Conference on Learning Theory (COLT 2020)}, 2020. \texttt{arXiv:2003.04509}.
+
+\bibitem{AlonEtAl2022}
+N.~Alon, M.~Bun, R.~Livni, M.~Malliaris, and S.~Moran.
+\newblock Private and online learnability are equivalent.
+\newblock \emph{Journal of the ACM}, 69(4):1--34, 2022.
+
+\bibitem{AndersonEtAl2025}
+P.~Anderson, A.~Bakshi, M.~Majid, and S.~Tiegel.
+\newblock Sample-optimal private regression in polynomial time.
+\newblock In \emph{Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)}, 2025. \texttt{arXiv:2503.24321}.
+
+\bibitem{AroraEtAl2022}
+R.~Arora, R.~Bassily, C.~Guzm\'an, M.~Menart, and E.~Ullah.
+\newblock Differentially private generalized linear models revisited.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS 2022)}, 2022. \texttt{arXiv:2205.03014}.
+
+\bibitem{AryanfardEtAl2026}
+B.~Aryanfard, M.~Henzinger, and F.~Rostamkhani.
+\newblock On differentially private mechanisms for linear regression.
+\newblock Preprint, 2026. \texttt{arXiv:2611.08737}.
+
+\bibitem{AsiUllmanZakynthinou2023}
+H.~Asi, J.~Ullman, and L.~Zakynthinou.
+\newblock From robustness to privacy and back.
+\newblock Preprint, 2023. \texttt{arXiv:2302.01855}.
+
+\bibitem{BeimelNissimStemmer2019}
+A.~Beimel, K.~Nissim, and U.~Stemmer.
+\newblock Characterizing the sample complexity of pure private learners.
+\newblock \emph{Journal of Machine Learning Research}, 20(146):1--33, 2019 (preliminary version in ITCS 2013). \texttt{arXiv:1402.2224}.
+
+\bibitem{BrownDvijothamEtAl2024}
+G.~Brown, K.~Dvijotham, G.~Evans, D.~Liu, A.~Smith, and A.~Thakurta.
+\newblock Private gradient descent for linear regression: Tighter error bounds and instance-specific uncertainty estimation.
+\newblock Preprint, 2024. \texttt{arXiv:2402.13531}.
+
+\bibitem{BrownEtAl2024}
+G.~Brown, J.~Hayase, S.~B.~Hopkins, W.~Kong, X.~Liu, S.~Oh, J.~C.~Perdomo, and A.~Smith.
+\newblock Insufficient statistics perturbation: Stable estimators for private least squares.
+\newblock In \emph{Proceedings of the 37th Conference on Learning Theory (COLT 2024)}, 2024. \texttt{arXiv:2404.15409}.
+
+\bibitem{BrownHopkinsSmith2023}
+G.~Brown, S.~B.~Hopkins, and A.~Smith.
+\newblock Fast, sample-efficient, affine-invariant private mean and covariance estimation for subgaussian distributions.
+\newblock In \emph{Proceedings of the 36th Conference on Learning Theory (COLT 2023)}, 2023. \texttt{arXiv:2301.12250}.
+
+\bibitem{BunLivniMoran2020}
+M.~Bun, R.~Livni, and S.~Moran.
+\newblock An equivalence between private classification and online prediction.
+\newblock In \emph{Proceedings of the 61st Annual IEEE Symposium on Foundations of Computer Science (FOCS 2020)}, 2020. \texttt{arXiv:2003.00563}.
+
+\bibitem{CaiWangZhang2020}
+T.~T.~Cai, Y.~Wang, and L.~Zhang.
+\newblock The cost of privacy in generalized linear models: Algorithms and minimax lower bounds.
+\newblock Preprint, 2020. \texttt{arXiv:2011.03900}.
+
+\bibitem{CaiWangZhang2021}
+T.~T.~Cai, Y.~Wang, and L.~Zhang.
+\newblock The cost of privacy: Optimal rates of convergence for parameter estimation with differential privacy.
+\newblock \emph{The Annals of Statistics}, 49(5):2825--2850, 2021. \texttt{arXiv:1902.04495}.
+
+\bibitem{ChenLiRakhlinSimchiLevi2025}
+F.~Chen, J.~Li, A.~Rakhlin, and D.~Simchi-Levi.
+\newblock Beyond covariance matrix: The statistical complexity of private linear regression.
+\newblock Preprint, 2025. \texttt{arXiv:2502.13115}.
+
+\bibitem{DaganEtAl2024}
+Y.~Dagan, M.~I.~Jordan, X.~Yang, L.~Zakynthinou, and N.~Zhivotovskiy.
+\newblock Dimension-free private mean estimation for anisotropic distributions.
+\newblock Preprint, 2024. \texttt{arXiv:2411.00775}.
+
+\bibitem{DharangutteSanyal2026}
+P.~Dharangutte and A.~Sanyal.
+\newblock New lower bounds for private PAC learning.
+\newblock Preprint, 2026. \texttt{arXiv:2610.41980}.
+
+\bibitem{dOrsiEtAl2026}
+T.~d'Orsi, G.~Novikov, and W.~McKelvie.
+\newblock Settling pure differentially private covariance estimation.
+\newblock Preprint, 2026. \texttt{arXiv:2612.11336}.
+
+\bibitem{DworkMcSherryNissimSmith2006}
+C.~Dwork, F.~McSherry, K.~Nissim, and A.~Smith.
+\newblock Calibrating noise to sensitivity in private data analysis.
+\newblock In \emph{Proceedings of the 3rd Theory of Cryptography Conference (TCC 2006)}, pages 265--284, 2006.
+
+\bibitem{FeldmanXiao2014}
+V.~Feldman and D.~Xiao.
+\newblock Sample complexity bounds on differentially private learning via communication complexity.
+\newblock In \emph{Proceedings of the 27th Conference on Learning Theory (COLT 2014)}, 2014. \texttt{arXiv:1402.6278}.
+
+\bibitem{GaucherEtAl2026}
+R.~Gaucher, E.~Linder, A.~Smith, J.~Ullman, and L.~Zakynthinou.
+\newblock Dimension-free private mean estimation is impossible without the covariance.
+\newblock Preprint, 2026. \texttt{arXiv:2611.06615}.
+
+\bibitem{HannekeEtAl2025}
+S.~Hanneke, S.~Moran, H.~Schefler, and I.~Tsubari.
+\newblock Private list learnability vs.\ online list learnability.
+\newblock Preprint, 2025. \texttt{arXiv:2506.12856}.
+
+\bibitem{HopkinsEtAl2023}
+S.~B.~Hopkins, G.~Kamath, M.~Majid, and S.~Narayanan.
+\newblock Robustness implies privacy in statistical estimation.
+\newblock In \emph{Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023)}, 2023. \texttt{arXiv:2212.05015}.
+
+\bibitem{LiWangYe2024}
+B.~Li, W.~Wang, and P.~Ye.
+\newblock Improved bounds for pure private agnostic learning: Item-level and user-level privacy.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine Learning (ICML 2024)}, 2024. \texttt{arXiv:2407.20640}.
+
+\bibitem{LiWangYe2025}
+B.~Li, W.~Wang, and P.~Ye.
+\newblock Private realizable-to-agnostic transformation with near-optimal sample complexity.
+\newblock In \emph{Proceedings of the 38th Conference on Learning Theory (COLT 2025)}, 2025. \texttt{arXiv:2510.01291}.
+
+\bibitem{LiuJainKongOhSuggala2023}
+X.~Liu, P.~Jain, W.~Kong, S.~Oh, and A.~S.~Suggala.
+\newblock Near optimal private and robust linear regression.
+\newblock Preprint, 2023. \texttt{arXiv:2301.13273}.
+
+\bibitem{LiuKongOh2021}
+X.~Liu, W.~Kong, and S.~Oh.
+\newblock Differential privacy and robust statistics in high dimensions.
+\newblock Preprint, 2021. \texttt{arXiv:2111.06578}.
+
+\bibitem{McSherryTalwar2007}
+F.~McSherry and K.~Talwar.
+\newblock Mechanism design via differential privacy.
+\newblock In \emph{Proceedings of the 48th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2007)}, pages 94--103, 2007.
+
+\bibitem{MoranYan2026}
+S.~Moran and C.~Yan.
+\newblock Nearly linear private learning of Littlestone classes.
+\newblock Preprint, 2026. \texttt{arXiv:2610.23160}.
+
+\bibitem{VarshneyThakurtaJain2022}
+P.~Varshney, A.~Thakurta, and P.~Jain.
+\newblock (Nearly) optimal private linear regression for sub-Gaussian data via adaptive clipping.
+\newblock Preprint, 2022. \texttt{arXiv:2207.04686}.
+
+\bibitem{Vershynin2018}
+R.~Vershynin.
+\newblock \emph{High-Dimensional Probability: An Introduction with Applications in Data Science}.
+\newblock Cambridge University Press, 2018.
+
+\end{thebibliography}
+
+\end{document}

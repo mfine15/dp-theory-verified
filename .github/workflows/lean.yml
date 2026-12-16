@@ -1,0 +1,44 @@
+name: Lean 4 Build & Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Fetch Mathlib olean cache
+        run: lake exe cache get
+
+      - name: Build DPTheory (Core + Audit + All paper modules)
+        run: lake build
+
+      - name: Verify zero sorry or custom axioms in Audit & Core
+        run: |
+          lake env lean DPTheory/Audit.lean
+          lake env leanchecker DPTheory.Defs
+          lake env leanchecker DPTheory.Composition
+          lake env leanchecker DPTheory.Mechanisms
+          lake env leanchecker DPTheory.Information
+          lake env leanchecker DPTheory.Audit
