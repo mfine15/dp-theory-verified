@@ -111,7 +111,7 @@
 \newcommand{\Sym}{\mathbb{S}}
 
 \title{\bfseries Uniform Weighted SoS Width via\\Two Matrix Gaussian Series:\\[6pt]
-\large Optimal Semi-Random Odd $k$-XOR Refutation and Vadhan's Open Problem~7.9}
+\large Semi-Random Odd $k$-XOR Refutation at the Optimal $1/\varepsilon^2$ Rate\\and Vadhan's Open Problem~7.9}
 \author{}
 \date{}
 
@@ -139,7 +139,7 @@ clauses---for $k = 3$, $m = O\bigl((d^{3/2}\log d + \ln(1/\delta_{\mathrm{fail}}
 n = O\!\Bigg(\frac{\sqrt{\log(1/\delta)}}{\varepsilon\alpha^2}\bigg(&d^{3/4}\log^2 d \\
 &+ \bigl(\alpha\log^{3/2} d + \sqrt{\log d}\bigr)\sqrt{\log\!\left(\frac{\log d}{\beta}\right)}\bigg)\Bigg).
 \end{align*}
-At $\varepsilon = \Theta(1)$, $\beta = d^{-2}$, $\delta = e^{-\ln^2 d}$, and $\alpha = d^{-1/10}$, this yields $n = O(d^{0.95}\log^3 d) = o(d)$, affirmatively resolving Vadhan's Open Problem~7.9 (with an analogous bound for every constant odd $k$).
+For $\varepsilon = \Theta(1)$ and $\beta = d^{-2}$, choose any rational $\alpha \le d^{-1/10}$ and dyadic $\delta \le e^{-\ln^2 d}$ within a factor of two of their respective upper bounds. This yields $n = O(d^{0.95}\log^3 d) = o(d)$, affirmatively resolving Vadhan's Open Problem~7.9 (with an analogous bound for every constant odd $k$).
 \end{enumerate}
 \end{abstract}
 
@@ -165,9 +165,12 @@ n = \tO\!\left(\frac{\sqrt{d\log(1/\delta)}}{\varepsilon\alpha^2}\right) = o(d)
 \]
 in $\poly(d, n)$ time. Their algorithm projects noisy empirical correlations onto the elliptope and invokes Grothendieck's inequality uniformly over all query distributions $W$.
 
-For $k = 3$, flattening a $3$-tensor into a $d \times d^2$ matrix~\cite{DNT15} yields width $O(d)$ and sample complexity $n = \tOm(d)$, failing to beat $d$. Likewise, the polynomial-approximation mechanism of Thaler, Ullman, and Vadhan~\cite{TUV12} runs in time $d^{O(\sqrt{k})}$ and offers no sublinear bound for $k = 3$. Achieving $n = o(d)$ in worst-case $\ell_\infty$ error for $3$-way marginals in polynomial time was highlighted as Open Problem~7.9 in Vadhan's monograph~\cite{Vad17}.
+For $k = 3$, flattening a $3$-tensor into a $d \times d^2$ matrix~\cite{DNT15} yields width $O(d)$ and sample complexity $n = \tOm(d)$, failing to beat $d$. Likewise, the polynomial-approximation mechanism of Thaler, Ullman, and Vadhan~\cite{TUV12} runs in time $d^{O(\sqrt{k})}$ and offers no sublinear bound for $k = 3$. Vadhan asks in Open Problem~7.9 of the 2016 manuscript~\cite[p.~66]{Vad17}:
+\begin{quote}
+``Is there a polynomial-time differentially private algorithm for estimating all 3-way marginals with vanishing error $\alpha = o(1)$ on a dataset with $n = o(d)$ rows from data universe $\mathcal{X} = \{0,1\}^d$?''\footnote{We read error in the worst-case ($\ell_\infty$) sense, following the accuracy criterion $\max_{q\in\mathcal{Q}}|q(y)-q(x)|\le\beta$ in the 2016 manuscript~\cite[p.~24]{Vad17}.}
+\end{quote}
 
-Recently, Cohen-Addad, d'Orsi, Epasto, Mirrokni, and Zhong~\cite{CDEMZ24} used degree-$4$ Sum-of-Squares (SoS) certificates for \emph{uniform i.i.d.} Gaussian tensors to achieve $n = \tO(d^{3/4}/(\varepsilon\alpha^2))$ for \emph{average ($\ell_2$) error}. Extending this sublinear sample complexity to worst-case ($\ell_\infty$) error and arbitrary query weights remained open.
+Recently, Cohen-Addad, d'Orsi, Epasto, Mirrokni, and Zhong~\cite{CDEMZ24} used degree-$4$ Sum-of-Squares (SoS) certificates for \emph{uniform i.i.d.} Gaussian tensors to achieve $n = \tO(d^{3/4}/(\varepsilon\alpha^2))$ for \emph{average ($\ell_2$) error}. A vanishing average squared error permits constant error on an individual query, so this guarantee alone does not settle the $\ell_\infty$ question. Extending this sublinear sample complexity to worst-case ($\ell_\infty$) error and arbitrary query weights remained open.
 
 \begin{table}[t]
 \centering
@@ -177,14 +180,14 @@ Recently, Cohen-Addad, d'Orsi, Epasto, Mirrokni, and Zhong~\cite{CDEMZ24} used d
 \toprule
 Arity $k$ & Naive ($\ell_\infty$) & DNT15~\cite{DNT15} ($\ell_\infty$) & CDEMZ24~\cite{CDEMZ24} ($\ell_2$) & \textbf{This Work ($\ell_\infty$, poly-time)} \\
 \midrule
-$k = 2$ & $\tO(d/\alpha)$ & $\tO(d^{1/2}/\alpha^2)$ & $\tO(d^{1/2}/\alpha^2)$ & $\tO(d^{1/2}/\alpha^2)$ \\
+$k = 2$ & $\tO(d/\alpha)$ & $\tO(d^{1/2}/\alpha^2)$ & $\tO(d^{1/2}/\alpha^2)$ & $\tO(d^{1/2}/\alpha^2)$ (DNT15) \\
 $k = 3$ & $\tO(d^{3/2}/\alpha)$ & $\tO(d/\alpha^2)$ & $\tO(d^{3/4}/\alpha^2)$ & $\mathbf{O(d^{3/4}\log^2 d/\alpha^2) = o(d)}$ \\
-$k = 4$ & $\tO(d^2/\alpha)$ & $\tO(d/\alpha^2)$ & $\tO(d/\alpha^2)$ & $\tO(d/\alpha^2)$ \\
+$k = 4$ & $\tO(d^2/\alpha)$ & $\tO(d/\alpha^2)$ & $\tO(d/\alpha^2)$ & $\tO(d/\alpha^2)$ (DNT15) \\
 $k = 5$ & $\tO(d^{5/2}/\alpha)$ & $\tO(d^{3/2}/\alpha^2)$ & $\tO(d^{5/4}/\alpha^2)$ & $\mathbf{O(d^{5/4}\log^2 d/\alpha^2)}$ \\
 $k = 2r+1$ & $\tO(d^{k/2}/\alpha)$ & $\tO(d^{(k+1)/4}/\alpha^2)$ & $\tO(d^{k/4}/\alpha^2)$ & $\mathbf{O_k(d^{k/4}\log^2 d/\alpha^2)}$ \\
 \bottomrule
 \end{tabular}
-\caption{Sample complexity of polynomial-time differentially private $k$-way marginal release (suppressing $\sqrt{\log(1/\delta)}/\varepsilon$ and failure-probability terms; exact bounds appear in Theorem~\ref{thm:dp}). Exponential-time mechanisms achieve $n = \tO(k d^{1/2}/\alpha^2)$.}
+\caption{Sample complexity of polynomial-time differentially private $k$-way marginal release (suppressing $\sqrt{\log(1/\delta)}/\varepsilon$ and failure-probability terms; exact bounds appear in Theorem~\ref{thm:dp}). The $k=2,4$ entries in the last column are inherited from~\cite{DNT15}. Exponential-time mechanisms achieve $n = \tO(k d^{1/2}/\alpha^2)$.}
 \label{tab:comparison}
 \end{table}
 
@@ -193,6 +196,8 @@ $k = 2r+1$ & $\tO(d^{k/2}/\alpha)$ & $\tO(d^{(k+1)/4}/\alpha^2)$ & $\tO(d^{k/4}/
 Upgrading uniform average error~\cite{CDEMZ24} to worst-case $\ell_\infty$ error via private boosting reduces to bounding the degree-$4r$ SoS Gaussian width uniformly over \emph{arbitrary} probability distributions $W$ on subsets of size at most $k = 2r + 1$.
 
 This weighted width is closely tied to \emph{strong refutation of semi-random odd $k$-XOR}, where an adversary chooses an arbitrary $k$-uniform hypergraph of $m$ clauses and nature assigns independent uniform right-hand signs $\xi \in \{-1,+1\}^m$. Prior polynomial-time algorithms for semi-random $3$-XOR achieved $m = \tO(d^{3/2}/\poly(\varepsilon))$~\cite{AGK21}, $m = \tO(d^{3/2}/\varepsilon^5)$~\cite{GKM22}, and $m = \tO(d^{3/2}/\varepsilon^4)$~\cite{HKM23}. Hsieh, Kothari, and Mohanty~\cite[Remark~4.2]{HKM23} explicitly posed attaining the optimal $1/\varepsilon^2$ dependence for odd arities as an open question.
+
+For \emph{fully random} instances, both the scopes and the signs are random. Allen, O'Donnell, and Witmer~\cite{AOW15} studied polynomial-time strong refutation, and Raghavendra, Rao, and Schramm~\cite{RRS17} traded more running time for fewer clauses. For fixed odd $k$, d'Orsi and Trevisan~\cite{dOT} obtained log-free polynomial-time refutation at the constant-level endpoint. Schmidhuber and Hastings~\cite[Theorem~2.5]{SH26} give a log-free bound of order $d^{k/2}/(\varepsilon^2\ell^{k/2-1})$ for fixed advantage $\varepsilon$ at Kikuchi levels $\ell$ that may grow with $d$ in their stated range, with SoS degree $O_k(\ell)$. Their companion paper~\cite{SH26b} uses a related walk count for the hypergraph Moore bound. Here Theorem~\ref{thm:width} is uniform over weights, so Corollary~\ref{cor:xor} allows an adversary to choose every scope, including repetitions. Only the signs are fresh and independent. For fixed odd $k$, our degree $4r=2(k-1)$ is constant. Removing the single $\log d$ factor from this semi-random clause bound remains open.
 
 \subsection{Main Results}
 \label{sec:results}
@@ -251,7 +256,7 @@ In particular, for $k = 3$ ($h = d + 1$), $\cA_3$ runs in $\poly\bigl(d, n, \log
 \[
 n \ge C \cdot \frac{\sqrt{\log(1/\delta)}}{\varepsilon \alpha^2} \left(d^{3/4} \log^2 d + \bigl(\alpha \log^{3/2} d + \sqrt{\log d}\bigr)\sqrt{\log\!\left(\frac{\log d}{\beta}\right)}\right).
 \]
-Thus whenever $\alpha = \omega\bigl(d^{-1/8}\varepsilon^{-1/2}\log d\,\log^{1/4}(1/\delta)\bigr)$ and the confidence term is $o(d)$ (e.g., $\ln(1/\beta) = O(\polylog\, d)$), $\cA_3$ achieves $n = o(d)$ in polynomial time. At $\varepsilon = \Theta(1)$, $\beta = d^{-2}$, $\delta = e^{-\ln^2 d}$, and $\alpha = d^{-1/10}$, this gives $n = O(d^{0.95}\log^3 d) = o(d)$, affirmatively resolving Vadhan's Open Problem~7.9.
+Thus whenever $\alpha = \omega\bigl(d^{-1/8}\varepsilon^{-1/2}\log d\,\log^{1/4}(1/\delta)\bigr)$ and the confidence term is $o(d)$ (e.g., $\ln(1/\beta) = O(\polylog\, d)$), $\cA_3$ achieves $n = o(d)$ in polynomial time. For $\varepsilon = \Theta(1)$ and $\beta = d^{-2}$, choose any rational $\alpha \le d^{-1/10}$ and dyadic $\delta \le e^{-\ln^2 d}$ within a factor of two of their respective upper bounds. This gives $n = O(d^{0.95}\log^3 d) = o(d)$, affirmatively resolving Vadhan's Open Problem~7.9.
 \end{theorem}
 
 \subsection{Why the Two-Tropp Proof Avoids Bucketing}
@@ -274,7 +279,7 @@ over \emph{all} ordered pairs (including diagonals). An orthogonal Gaussian rota
 
 \subsection{Marginals and Empirical Parities}
 
-For a dataset $D = (x_1, \dots, x_n) \in (\{-1,+1\}^d)^n$ and a nonempty subset $U \subseteq [d]$, define the empirical parity
+The row count $n$ is public throughout (bounded, replacement differential privacy). For a dataset $D = (x_1, \dots, x_n) \in (\{-1,+1\}^d)^n$ and a nonempty subset $U \subseteq [d]$, define the empirical parity
 \[
 \mu_U(D) := \frac{1}{n}\sum_{i=1}^n \prod_{j \in U} x_{i,j} \in [-1, 1].
 \]
@@ -328,7 +333,7 @@ The proof of Theorem~\ref{thm:width} relies on just three classical inequalities
 \[
 \E\!\left[\max_{i \in [K]} Z_i\right] \le \sigma\sqrt{2\ln K}.
 \]
-\item \emph{Rectangular Matrix Gaussian Series~\cite[Theorem~4.1.1]{Tro15}.} Let $B_1, \dots, B_m \in \R^{d_1 \times d_2}$ ($d_1 + d_2 \ge 2$) be deterministic matrices and $\gamma_1, \dots, \gamma_m \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0, 1)$. Setting
+\item \emph{Rectangular Matrix Gaussian Series.} We use Tropp's bound~\cite[Theorem~4.1.1]{Tro15} via the Hermitian dilation~\cite[Section~2.1.16]{Tro15}. Let $B_1, \dots, B_m \in \R^{d_1 \times d_2}$ ($d_1 + d_2 \ge 2$) be deterministic matrices and $\gamma_1, \dots, \gamma_m \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0, 1)$. Setting
 \[
 v := \max\!\left\{\left\|\sum_{i=1}^m B_i B_i^\top\right\|_{\op},\; \left\|\sum_{i=1}^m B_i^\top B_i\right\|_{\op}\right\},
 \]
@@ -666,7 +671,7 @@ Using $u_{bb'}, v_{cc'} \ge \lambda$, $\alpha_a \ge 1/d$, and the regularity bou
 Squaring gives $\|[M_{ij}]_{i,j}\|_{\op}^2 \le 1/\lambda$.
 
 \item \emph{Transposed mixed block norm $\|\cM_{\mathrm{row}}\|_{\op}^2 = \|[M_{ji}]_{i,j}\|_{\op}^2$.}
-Swapping $(b,b') \leftrightarrow (b',b)$ and $(c,c') \leftrightarrow (c',c)$ preserves $u_{bb'}$ and $v_{cc'}$ and maps $M_{ij}$ to $M_{ji}$ (yielding disjoint rank-one blocks keyed by $(a,b,c')$ with $b',c$ varying). The exact same calculation gives $\|[M_{ji}]_{i,j}\|_{\op}^2 \le 1/\lambda$.
+Swapping $(b,b') \leftrightarrow (b',b)$ and $(c,c') \leftrightarrow (c',c)$ preserves $u_{bb'}$ and $v_{cc'}$ and maps $M_{ij}$ to $M_{ji}$ (yielding disjoint rank-one blocks keyed by $(a,b',c)$ with $b,c'$ varying). The exact same calculation gives $\|[M_{ji}]_{i,j}\|_{\op}^2 \le 1/\lambda$.
 \end{enumerate}
 
 \emph{Second application of Tropp's inequality and final assembly.}
@@ -706,12 +711,12 @@ yielding the bound $< 20\,d^{3/4}\sqrt{\ln(2d)}$.
 \end{proof}
 
 \begin{remark}[Sharpness of the Preconditioned Norm]
-For $k = 3$, the $\Theta(\sqrt{d}\log d)$ order of $\E\|X(g,g) - \E X(g,g)\|_{\op}$ is tight for this preconditioned matrix. Placing weight $D$ on $2\lfloor d/5 \rfloor$ disjoint pairs of matching edges (two edges per $a$, with disjoint $b,c$) survives both pair peels and yields
+For $k=3$, consider the decoupled matrix $X(g,g')$ with independent standard Gaussian vectors $g,g'$. On each of $\lfloor d/5\rfloor$ disjoint five-vertex sets, give weight $D$ to two triples sharing only their minimum $a$, with distinct $b$ and distinct $c$. All other weights vanish. Each active pair has mass $D$ and survives both peels. This example uses only $\sum W'\le 1$, with total mass $2\lfloor d/5\rfloor D=\Theta(d^{-1/2})$. On the active entries, $\alpha_a=2D+1/d$ and $u_{bb'},v_{cc'}=\Theta(1/d)$. Each active row and column has just one nonzero entry, so
 \[
-\bigl\|X(g,g) - \E X(g,g)\bigr\|_{\op}
-= \Theta\!\left(\sqrt{d}\,\max_{j \le \lfloor d/5\rfloor} |g_j g'_j|\right),
+\|X(g,g')\|_{\op}
+= \Theta\!\left(\sqrt d\,\max_a\max_{i,j\in\{1,2\}}|g_{a,i}g'_{a,j}|\right),
 \]
-whose expectation is $\Theta(\sqrt{d}\log d)$.
+where $a$ ranges over the active minima and $i,j$ index their two edges. Even the $i=j=1$ products are independent across $a$ with exponential tails, so the expected norm is $\Theta(\sqrt d\log d)$.
 \end{remark}
 
 \begin{proof}[Proof of Corollary~\ref{cor:xor}]
@@ -723,7 +728,19 @@ Scan the clause list $(e_1, \xi_1), \dots, (e_m, \xi_m)$ in $O(km)$ word operati
 \[
 s_U := \sum_{j : e_j = U} \xi_j \in [-m, m] \qquad \text{for } U \in \binom{[d]}{k}.
 \]
-In symmetric-difference coordinates, $\cK_{\SoS, 4r}^{(k)}$ contains a Euclidean ball of radius $1/N$ around $M = I_N$ and lies inside a ball of radius $N = O(d^{2r})$ (Appendix~\ref{app:finite}). A standard rational SDP solver therefore returns a certified upper bound $\widehat{\alg}(\mathcal{I}) \in [\alg(\mathcal{I}),\, \alg(\mathcal{I}) + \varepsilon/2]$ in $d^{O(k)}\poly(\log m, \log(1/\varepsilon))$ time.
+Let $K=\cM_{\mathrm{free}}$ be the full moment body of Appendix~\ref{app:finite}, with $B_2(0,1/N)\subseteq K\subseteq B_2(0,N)$ and $N=O(d^{2r})$. Extend the signed counts by zeros to a vector $c$ on these coordinates. Write $S(K,\eta)$ for the closed $\eta$-neighborhood and $S(K,-\eta)$ for points whose closed $\eta$-ball lies in $K$. GLS weak optimization~\cite{GLS88} returns a rational $y$ satisfying
+\[
+y\in S(K,\eta),\qquad c^\top y\ge\max\{c^\top x:x\in S(K,-\eta)\}-\eta.
+\]
+Since $0\in K$ and $B_2(0,1/N)\subseteq K$, convexity gives $(1-\theta)K\subseteq S(K,-\theta/N)$ for $\theta=N\eta<1$. Thus the rational bound
+\[
+P:=\max_{Y\in K}c^\top Y\le\frac{c^\top y+\eta}{1-N\eta}=:2m\,\widehat{\alg}(\mathcal I)-m
+\]
+is deterministically sound. Since $\|c\|_2\le m$, $c^\top y\le P+m\eta$ and $0\le P\le m$. Choosing a dyadic $\eta\in[\varepsilon/(16N),\varepsilon/(8N)]$ gives
+\[
+2m(\widehat{\alg}(\mathcal I)-\alg(\mathcal I))\le\frac{(m+1+Nm)\eta}{1-N\eta}\le\varepsilon m/2
+\]
+in $d^{O(k)}\poly(\log m,\log(1/\varepsilon))$ time after aggregation.
 
 \proofstep{Expectation and concentration.}
 
@@ -838,7 +855,7 @@ Conditioned on the past, each query draw is $(8T/(\alpha n), 0)$-DP and hence $\
 which converts via~\cite[Proposition~1.3]{BS16} to $(\varepsilon, \delta')$-DP.
 
 \item \emph{Accuracy and sample complexity (Appendix~\ref{app:dp-proof}).}
-In round $t$, comparing $\hat{T}^{(t)}$ to $\mu(D) \in \cK_{\SoS, 4r}^{(k)}$, applying Theorem~\ref{thm:width}, and invoking Borell--TIS concentration yield empirical ramp loss at most $1/8$ on $\widehat{W}^{(t)}$ whenever
+In round $t$, comparing $\hat{T}^{(t)}$ to $\mu(D) \in \cK_{\SoS, 4r}^{(k)}$, applying Theorem~\ref{thm:width}, and invoking Gaussian concentration for Lipschitz functions (Borell; Cirel'son--Ibragimov--Sudakov) yield empirical ramp loss at most $1/8$ on $\widehat{W}^{(t)}$ whenever
 \[
 n \ge \frac{1600\sqrt{T\ln(1/\delta')}\bigl(W_k + \sqrt{2\ln(4T/\beta')}\bigr)}{\varepsilon\alpha^2}.
 \]
@@ -960,7 +977,7 @@ Consider the weighted projection objective $f(Y) := \|Y - \mu(D) - G^{(t)}\|_{\w
 \end{align*}
 Splitting into $\pm\overline{G}^{(t)}$ avoids assuming sign symmetry of $\cK_{\SoS, 4r}^{(k)}$ on even-degree coordinates.
 
-Write $\overline{G}_U^{(t)} = \sqrt{\widehat{W}_U^{(t)}}\, g_U$ with $g_U \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0,1)$. Because $|Y_U| \le 1$ and $\sum_U \widehat{W}_U^{(t)} = 1$, both maps $g \mapsto \sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \langle \pm \overline{G}^{(t)}(g), Y \rangle$ are $1$-Lipschitz in Euclidean norm. Applying Theorem~\ref{thm:width} and Borell--TIS Gaussian concentration (allocating failure probability $\beta'/(4T)$ to each sign), with conditional probability at least $1 - \beta'/(2T)$ we have
+Write $\overline{G}_U^{(t)} = \sqrt{\widehat{W}_U^{(t)}}\, g_U$ with $g_U \stackrel{\mathrm{i.i.d.}}{\sim} \cN(0,1)$. Because $|Y_U| \le 1$ and $\sum_U \widehat{W}_U^{(t)} = 1$, both maps $g \mapsto \sup_{Y \in \cK_{\SoS, 4r}^{(k)}} \langle \pm \overline{G}^{(t)}(g), Y \rangle$ are $1$-Lipschitz in Euclidean norm. Applying Theorem~\ref{thm:width} and Gaussian concentration for Lipschitz functions (Borell; Cirel'son--Ibragimov--Sudakov) with failure probability $\beta'/(4T)$ per sign, we obtain with conditional probability at least $1 - \beta'/(2T)$
 \[
 \|\hat{T}^{(t)} - \mu(D)\|_{\widehat{W}^{(t)}}^2
 \le 4\sigma_0\left(W_k + \sqrt{2\ln\!\frac{4T}{\beta'}}\right) + \frac{\alpha^2}{100}.
@@ -1062,7 +1079,7 @@ Storing $(\hat{T}^{(1)}, \dots, \hat{T}^{(T)})$ requires $O(T m_{\cQ}) = O(k d^k
 
 An SDP with unbounded continuous Gaussian coefficients has no uniform bit-time guarantee from strict feasibility alone. Here we specify the finite-precision Turing-machine realization of $\cA_k$ and verify that it preserves $(\varepsilon, \delta)$-DP, $\ell_\infty$ accuracy $\alpha$, failure probability at most $\beta$, and bit complexity $d^{O(k)}\poly\bigl(n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$.
 
-Assume $n \ge n_{\mathrm{priv}}$ (otherwise the zero fallback halts in $O(T m_{\cQ})$ bit operations); by~\eqref{eq:S-bound}, $S < n^2$ and $\alpha^{-1} < n$. Round any public parameters conservatively inward to dyadic rationals within a constant factor, giving bit-length $O(\log(n d/(\varepsilon\delta\beta)))$.
+Assume $n \ge n_{\mathrm{priv}}$ (otherwise the zero fallback halts in $O(T m_{\cQ})$ bit operations); by~\eqref{eq:S-bound}, $S < n^2$ and $\alpha^{-1} < n$. Round public parameters conservatively to dyadic rationals to relative accuracy $1/100$ (rounding $\sigma_0$, $S$, $T$, and $n_{\mathrm{priv}}$ up, and $\gamma$ down), which costs $O(\log(nd/(\varepsilon\delta\beta)))$ bits and is absorbed by the slack $0.03\alpha^2 < \alpha^2/32$ in~\eqref{eq:n-acc} since $1.01 \times 0.03 = 0.0303 < 0.03125$. Use the rounded counts in all dependent quantities and apply the relative error budget to the final noise scale to avoid compounding errors.
 
 \subsection{Rounded-and-Capped Ideal Transcript}
 
@@ -1120,17 +1137,19 @@ The feasible body $\cM_{\mathrm{free}}$ is cleanly sandwiched between two explic
 \item \emph{Outer ball $B_2(0, N)$.} Every $z \in \cM_{\mathrm{free}}$ satisfies $|z_U| \le 1$, and therefore $\|z\|_2 \le \sqrt{m_{\mathrm{free}}} \le N$.
 \end{itemize}
 
-On $B_2(0, N)$, the rational convex quadratic $f^{\mathrm{rd}}(z)$ has coefficients of bit-length $O(\log(S M_{\mathrm{cap}}/\gamma))$, with gradient norm bound and feasibility tolerance
+Work on the cube $[-1,1]^{m_{\mathrm{free}}}\subseteq B_2(0,N)$, which contains $\cM_{\mathrm{free}}$. Clipping a weak solution to this cube cannot increase its distance to any feasible point. The rational convex quadratic $f^{\mathrm{rd}}$ has coefficients of bit-length $O(\log(S M_{\mathrm{cap}}/\gamma))$. Its gradient components on active coordinates are $2\widehat W_U^{(t)}(z_U-\tilde T_U^{(t),\mathrm{rd}})$ and vanish elsewhere. Since $\sum_U(\widehat W_U^{(t)})^2\le(\sum_U\widehat W_U^{(t)})^2=1$, we can use the gradient norm bound and tolerance
 \[
-L_f := 2\sqrt{m_{\cQ}}(1 + M_{\mathrm{cap}}),
+L_f := 2(1 + M_{\mathrm{cap}}),
 \qquad
 \eta_{\mathrm{feas}} := \frac{\alpha^2}{1600 N^2(1 + M_{\mathrm{cap}})}.
 \]
-The standard rational ellipsoid method~\cite{GLS88}, paired with a deterministic rational PSD separation oracle (via $LDL^\top$ factorization of $M(z)$), returns a rational point $\tilde{z}$ within Euclidean distance $\eta_{\mathrm{feas}}$ of $\cM_{\mathrm{free}}$ satisfying
+For exact separation, perform rational $LDL^\top$ factorization of $M(z)$ with symmetric pivoting. Eliminate positive pivots and discard zero rows. A negative pivot gives a negative direction, as does a zero diagonal with a nonzero off-diagonal entry $a$ in its row: on the corresponding block $\left(\begin{smallmatrix}0&a\\a&c\end{smallmatrix}\right)$ use $(-(c+1)/(2a),1)$. Otherwise the factorization certifies $M(z)\succeq0$. Back-substitution in the negative case gives a rational $v$ with $v^\top M(z)v<0$, so $\langle vv^\top,M(\cdot)\rangle\ge0$ separates exactly. For a common denominator and scaled entries of at most $b$ bits, with $b\ge\lceil\log_2 N\rceil$, the minor-determinant bound gives $O(Nb)$ bits per coefficient (clear denominators using the pivot minor).
+
+The rational ellipsoid method~\cite{GLS88} with this oracle and objective subgradient cuts returns $\tilde z$ in the cube within distance $\eta_{\mathrm{feas}}$ of $\cM_{\mathrm{free}}$. Weak optimization compares with $S(\cM_{\mathrm{free}},-\eta_{\mathrm{feas}})$. Shrinking a true minimizer by the factor $1-N\eta_{\mathrm{feas}}$ places it in this inner body and costs at most $L_f\eta_{\mathrm{feas}}N^2=\alpha^2/800$. Allowing another $\alpha^2/800$ for optimization gives
 \[
 f^{\mathrm{rd}}(\tilde{z}) \le \min_{z \in \cM_{\mathrm{free}}} f^{\mathrm{rd}}(z) + \frac{\alpha^2}{400}
 \]
-in $\poly(N, \log(M_{\mathrm{cap}}/\alpha)) = d^{O(k)}\poly\bigl(\log n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$ bit operations.
+in $\poly(N, \log(M_{\mathrm{cap}}/\alpha)) = d^{O(k)}\poly\bigl(\log n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$ bit operations. For $k=3$, $N=O(d^2)$ and $m_{\mathrm{free}}=O(d^4)$. Suppressing logarithms, $O(d^8)$ ellipsoid iterations times $O(d^6)$ arithmetic operations per PSD oracle call give roughly $d^{14}$ operations per round for separation alone. Dense ellipsoid updates can cost $O(d^8)$ per iteration in addition.
 
 To enforce \emph{exact} feasibility, shrink $\tilde{z}$ radially toward the origin:
 \[
@@ -1144,13 +1163,18 @@ Write $\tilde{z} = z^* + \Delta$ with $z^* \in \cM_{\mathrm{free}}$ and $\|\Delt
 \qquad\text{with}\qquad
 \left\|\frac{1 - \theta}{\theta}\Delta\right\|_2 \le \frac{1}{N}.
 \]
-By convexity of $\cM_{\mathrm{free}}$ and the inclusion $B_2(0, 1/N) \subseteq \cM_{\mathrm{free}}$, we have $\hat{z} \in \cM_{\mathrm{free}}$. Moreover, $|f^{\mathrm{rd}}(\hat{z}) - f^{\mathrm{rd}}(\tilde{z})| \le L_f \theta \|\tilde{z}\|_2 \le \alpha^2/400$, so $\hat{z}$ is both exactly feasible and $(\alpha^2/200)$-optimal.
+By convexity of $\cM_{\mathrm{free}}$ and the inclusion $B_2(0, 1/N) \subseteq \cM_{\mathrm{free}}$, we have $\hat{z} \in \cM_{\mathrm{free}}$. Since $\|\tilde z\|_2\le N$ and $\theta\le N\eta_{\mathrm{feas}}$,
+\[
+|f^{\mathrm{rd}}(\hat z)-f^{\mathrm{rd}}(\tilde z)|\le L_f\theta\|\tilde z\|_2
+\le L_f N^2\eta_{\mathrm{feas}}=\alpha^2/800\le\alpha^2/400.
+\]
+Thus $\hat z$ is exactly feasible and $(\alpha^2/200)$-optimal.
 
 \subsection{Discrete Sampling and Total-Variation Coupling}
 
-Set the transcript total-variation budget and per-step tolerance to
+Choose a dyadic transcript budget $\tau$ within a factor of two below $\min\{\beta/4,\delta/8\}$. Since $\varepsilon\le1$, we have the following bound and per-step tolerance.
 \[
-\tau := \min\!\left\{\frac{\beta}{4},\, \frac{\delta}{2(1 + e^\varepsilon)}\right\},
+\tau \le \min\!\left\{\frac{\beta}{4},\, \frac{\delta}{2(1 + e^\varepsilon)}\right\},
 \qquad
 \tau_{\mathrm{step}} := \frac{\tau}{2 T S}.
 \]
@@ -1159,13 +1183,15 @@ Across all $T$ rounds there are $TS$ categorical draws and at most $T\min(S, m_{
 \begin{itemize}
 \item \emph{Categorical draw.} Since $0 \le \eta s_U^{(t)}(D) \le T/2 = O(k\log d)$, evaluate $\exp(\eta s_U^{(t)}(D))$ via truncated Taylor series to relative accuracy $O(\tau_{\mathrm{step}})$, form dyadic prefix sums of the normalized weights, and invert using a uniform $O(\log(m_{\cQ}/\tau_{\mathrm{step}}))$-bit integer.
 
-\item \emph{Rounded-capped Gaussian draw.} Consider an active coordinate $U$ with rational mean $\mu_U(D)$ and variance $\sigma_U^2 = \sigma_0^2/\widehat{W}_U^{(t)}$. Draw a uniform $B$-bit dyadic fraction $u \in [0, 1)$ with $2^{-B} \le \tau_{\mathrm{step}}/(4 G_{\mathrm{grid}})$, and binary-search over the $G_{\mathrm{grid}} - 1$ interior grid boundaries $b_j = g_j + \gamma/2$ in $O(\log G_{\mathrm{grid}})$ steps.
+\item \emph{Rounded-capped Gaussian draw.} Consider an active coordinate $U$ with rational mean $\mu_U(D)$ and variance $\sigma_U^2 = \sigma_0^2/\widehat{W}_U^{(t)}$. Draw a uniform $B$-bit dyadic fraction $u \in [0, 1)$ with $2^{-B} \le \tau_{\mathrm{step}}/(4 G_{\mathrm{grid}})$, and binary-search over the $G_{\mathrm{grid}} - 1$ interior grid boundaries $b_j = g_j + \gamma/2$ in $O(\log G_{\mathrm{grid}})$ steps. Use a fixed balanced search tree and return the first cell whose cumulative probability exceeds $u$, including the final endpoint $1$.
 
-At each queried boundary, approximate the standard normal CDF $\Phi\bigl((b_j - \mu_U(D))/\sigma_U\bigr)$ to additive error $\tau_{\mathrm{step}}/(4 G_{\mathrm{grid}})$ as follows. Set $R_\Phi := \sqrt{2\ln(8 G_{\mathrm{grid}}/\tau_{\mathrm{step}})}$. For $|z| > R_\Phi$, clamp $\Phi(z)$ to $0$ or $1$ (tail error at most $\tau_{\mathrm{step}}/(8 G_{\mathrm{grid}})$). For $|z| \le R_\Phi$, evaluate the truncated series
+Put $q=\tau_{\mathrm{step}}/(4G_{\mathrm{grid}})$. At a queried boundary set $z=(b_j-\mu_U(D))/\sigma_U$ and approximate $\Phi(z)$ to error at most $q/2$. Set $R_\Phi := \sqrt{2\ln(8 G_{\mathrm{grid}}/\tau_{\mathrm{step}})}$. For $|z| > R_\Phi$, clamp $\Phi(z)$ to $0$ or $1$ (tail error at most $\tau_{\mathrm{step}}/(8 G_{\mathrm{grid}})$). For $|z| \le R_\Phi$, evaluate the truncated series
 \[
-\Phi(z) = \frac{1}{2} + \frac{1}{\sqrt{2\pi}}\sum_{j=0}^J \frac{(-1)^j z^{2j+1}}{2^j j!(2j+1)}
+\Phi_J(z) := \frac{1}{2} + \frac{1}{\sqrt{2\pi}}\sum_{j=0}^J \frac{(-1)^j z^{2j+1}}{2^j j!(2j+1)}
 \]
-with $J = O\bigl(R_\Phi^2 + \log(G_{\mathrm{grid}}/\tau_{\mathrm{step}})\bigr)$ terms in $\poly\bigl(\log(G_{\mathrm{grid}}/\tau_{\mathrm{step}})\bigr)$ bit operations. By a union bound over all $G_{\mathrm{grid}} - 1$ boundaries, this discrete sampler matches the exact rounded-capped normal distribution within $\TV$ distance $\tau_{\mathrm{step}}$.
+with $J = O\bigl(R_\Phi^2 + \log(G_{\mathrm{grid}}/\tau_{\mathrm{step}})\bigr)$ terms in $\poly\bigl(\log(G_{\mathrm{grid}}/\tau_{\mathrm{step}})\bigr)$ bit operations. The absolute sum of the series terms is at most $1+R_\Phi e^{R_\Phi^2/2}$, so $O(\log(G_{\mathrm{grid}}/\tau_{\mathrm{step}}))$ guard bits suffice for cancellation in the alternating Maclaurin series.
+
+Round each approximation down to the $q$-grid, then clip to the interval between the two enclosing values already assigned in the search tree (initially $0,1$). The resulting CDF is monotone. Inductively, clipping preserves the error bound $3q/2$ because the true CDF is monotone and both enclosing values obey the same bound. Each cell probability is a difference of two CDF values. Thus, by summing the per-cell CDF errors and the $2^{-B}$ quantization error at each boundary, the $\TV$ distance is at most $(G_{\mathrm{grid}}-1)(3q/2+2^{-B})\le\tau_{\mathrm{step}}$.
 \end{itemize}
 
 By subadditivity of total-variation distance under adaptive composition across all at most $2TS$ draws, the implemented Turing-machine transcript $\widehat{\cM}(D)$ obeys
@@ -1257,6 +1283,11 @@ J.~Abascal, V.~Guruswami, and P.~K. Kothari.
 \newblock Strongly refuting all semi-random Boolean CSPs.
 \newblock In \emph{Proceedings of the 2021 Annual ACM--SIAM Symposium on Discrete Algorithms (SODA)}, 2021.
 
+\bibitem{AOW15}
+S.~R. Allen, R.~O'Donnell, and D.~Witmer.
+\newblock How to refute a random CSP.
+\newblock In \emph{Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, pages 689--708, 2015.
+
 \bibitem{BS16}
 M.~Bun and T.~Steinke.
 \newblock Concentrated differential privacy: Simplifications, extensions, and lower bounds.
@@ -1271,6 +1302,12 @@ V.~Cohen-Addad, T.~d'Orsi, A.~Epasto, V.~Mirrokni, and P.~Zhong.
 C.~Dwork, A.~Nikolov, and K.~Talwar.
 \newblock Efficient algorithms for privately releasing marginals via convex relaxations.
 \newblock \emph{Discrete \& Computational Geometry}, 53(3):650--673, 2015. (Preliminary version in SoCG~2014.)
+
+\bibitem{dOT}
+T.~d'Orsi and L.~Trevisan.
+\newblock A Ihara-Bass formula for non-Boolean matrices and strong refutations of random CSPs.
+\newblock In \emph{38th Computational Complexity Conference (CCC)}, LIPIcs 264, pages 27:1--27:16, 2023.
+\newblock \href{https://arxiv.org/abs/2204.10881}{arXiv:2204.10881}.
 
 \bibitem{DRV10}
 C.~Dwork, G.~N. Rothblum, and S.~Vadhan.
@@ -1308,6 +1345,21 @@ A.~Nikolov, K.~Talwar, and L.~Zhang.
 \newblock The geometry of differential privacy: The sparse and approximate cases.
 \newblock In \emph{Proceedings of the 45th Annual ACM Symposium on Theory of Computing (STOC)}, pages 351--360, 2013.
 
+\bibitem{RRS17}
+P.~Raghavendra, S.~Rao, and T.~Schramm.
+\newblock Strongly refuting random CSPs below the spectral threshold.
+\newblock In \emph{Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing (STOC)}, pages 121--131, 2017.
+
+\bibitem{SH26}
+A.~Schmidhuber and M.~B. Hastings.
+\newblock The Kikuchi hierarchy is sharp for $k$XOR.
+\newblock Preprint, \href{https://arxiv.org/abs/2607.29672}{arXiv:2607.29672}, 2026.
+
+\bibitem{SH26b}
+A.~Schmidhuber and M.~B. Hastings.
+\newblock A spectral proof of the hypergraph Moore bound.
+\newblock Preprint, \href{https://arxiv.org/abs/2607.26028}{arXiv:2607.26028}, 2026.
+
 \bibitem{Tro15}
 J.~A. Tropp.
 \newblock An introduction to matrix concentration inequalities.
@@ -1322,6 +1374,7 @@ J.~Thaler, J.~Ullman, and S.~Vadhan.
 S.~Vadhan.
 \newblock The complexity of differential privacy.
 \newblock In Y.~Lindell, editor, \emph{Tutorials on the Foundations of Cryptography}, pages 347--450. Springer, 2017.
+\newblock \href{https://systems.cs.columbia.edu/private-systems-class/papers/Vadhan2016TheComplexity.pdf}{2016 manuscript} (pagination used here).
 
 \end{thebibliography}
 
