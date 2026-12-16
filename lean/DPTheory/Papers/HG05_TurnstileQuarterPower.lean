@@ -57,6 +57,10 @@ the audited `DPTheory` stack (`ProbApproxDP`, `ApproxDP`, `HammingAdj`, `discLap
 7. **Non-vacuity & negative-control checks (Section 7)**:
    `zero_measure_not_probApproxDP`, `deterministic_distinctCount_not_probApproxDP`,
    `clairvoyant_not_isOnline`, `embedVec_nonvacuity_witness`, `nonvacuity_arbitraryUniverse_witness`.
+   The subsequent Hadamard reconstruction proves the matching event-level lower bound
+   on strict streams for both presence modes. See `Reconstruction.event_quarter_lower`,
+   `Reconstruction.event_linear_lower`, `Reconstruction.turnstile_two_sided`, and
+   `Reconstruction.event_lower_witness`.
 8. **Exhaustive axiom audit gate (Section 8)**:
    `#print axioms` and automated `run_cmd` gate verifying all local declarations depend only on
    `{propext, Classical.choice, Quot.sound}`.
@@ -1991,7 +1995,7 @@ lemma pmfRatioBounded_mul_exp_neg_llr {Ω : Type*} {P Q : PMF Ω} {lam : ℝ}
     rw [Real.exp_neg, Real.exp_log (div_pos hPpos hQpos), inv_div]
     field_simp [hPpos.ne']
 
-/-- **Single-Step One-Atom MGF Contraction Lemma (Section 5 of the manuscript)**:
+/-- **Single-Step One-Atom MGF Contraction Lemma**:
 For any `P, Q : PMF Ω` with `e^{-λ} Q ≤ P ≤ e^λ Q`, any predicate `isNull : Ω → Bool` holding
 on at most ONE element of `Ω`, and `a ≥ 1`, `λ ≥ 0`, `a λ ≤ 1/16`, putting `b = 64 a² λ²`:
 `∑' x, P(x) * exp(a * ℓ(x) - b * 1_{¬ isNull x}) ≤ 1`. -/
@@ -2547,7 +2551,7 @@ lemma adaptivePMF_support_iff
         rw [hm]
     rw [h1, h2]
 
-/-- **Multi-Step Adaptive One-Atom Supermartingale Bound (Section 5 of the manuscript)**:
+/-- **Multi-Step Adaptive One-Atom Supermartingale Bound**:
 `E_P[exp(a * L(ω) - b * totalCharge(ω))] ≤ 1` with `b = 64 a² λ²`. -/
 theorem adaptivePMF_mgf_le_one
     {stepP stepQ : (k : ℕ) → (Fin k → Option ℤ) → PMF (Option ℤ)}
@@ -3566,7 +3570,7 @@ lemma abs_emissionVal_sub_le_of_good {d A h : ℝ} (hA : 0 ≤ A) (hh : 0 ≤ h)
   | some y =>
     exact hgood.1.trans (by linarith)
 
-/-- **Core Potential-Drop & Uncappedness Invariant (Section 3 of the manuscript)**:
+/-- **Core Potential-Drop & Uncappedness Invariant**:
 On any transcript satisfying `isGoodEmission` at every uncapped step, for EVERY prefix `k ≤ T * D`
 and EVERY level `idx : Fin D`,
 `levelPotential st idx + (st.counter idx : ℝ) / ε ≤ n`.
@@ -5718,7 +5722,7 @@ lemma card_diff_namedJump_single_le_two {U : Type*} [DecidableEq U] {T : ℕ}
       change S.card ≤ 2
       rw [hempty]; simp
 
-/-- **Global Slot-Permutation Matching Theorem (Section 4 of the manuscript)**:
+/-- **Global Slot-Permutation Matching Theorem**:
 For any two turnstile streams `x, y` differing at at most one timestamp `tStar`, there exists
 a slot permutation `π : Equiv.Perm (Fin (T / w))`, a set `badSlots` of size `≤ 2`, and a set
 `changedTimes` of size `≤ 4` such that:
@@ -6236,7 +6240,7 @@ end ArbitraryUniverseSplit
 
 section CalibrationAndMainTheorems
 
-/-! #### Explicit Parameter Calibration (Sections 1 & 6 of the manuscript) -/
+/-! #### Explicit Parameter Calibration -/
 
 /-- Moment exponent `a = 2 log(1/δ) / ε`. -/
 noncomputable def calA (ε δ : ℝ) : ℝ :=
@@ -6412,7 +6416,7 @@ lemma one_le_arbK {T : ℕ} (ε : ℝ) : 1 ≤ arbK T ε := by
 
 /-! #### End-to-End Fixed-Universe Main Theorem & Rate Bound -/
 
-/-- **Fixed-Universe Main Theorem (Section 3 of the manuscript)**:
+/-- **Fixed-Universe Main Theorem**:
 For every horizon `T ≥ 1`, universe size `n ≥ 1`, `0 < ε ≤ 1`, `0 < δ ≤ 1/2`, `0 < β < 1`, and
 presence mode (`1_{c>0}` or `1_{c≠0}`), the calibrated nested binary-tree learner is:
 1. Online causal (`IsOnline`),
@@ -8067,6 +8071,732 @@ theorem witness_hg05_sublinear_nontrivial :
     (by norm_num [δ, T]) (by norm_num [δ, T]) (by norm_num) (by norm_num) .threshold
 
 end NonVacuityAndNegativeControls
+
+/-! ### Event-level lower bounds by Hadamard reconstruction
+
+The secret bits encode absence. For each Hadamard row, two consecutive
+public masks force the positive and negative groups present in turn.
+Updating only changed mask entries combines the deletion and insertion
+phases. Unused blocks restore the empty mask and then emit no-ops.
+The two distinct counts differ by the signed sum of absence bits. -/
+
+noncomputable section
+namespace Reconstruction
+
+open Fintype
+variable {U : Type} [Fintype U] [DecidableEq U] [Nonempty U] {T k d : ℕ}
+
+/-- Block zero encodes absence bits. Later blocks change the public mask,
+one item per slot. Each transition is a signed unit update or a no-op. -/
+def blocks (T : ℕ) (q : ℕ → U → Bool) (b : U → Bool) : TurnstileStream U T :=
+  fun s =>
+    let n := s.val / card U
+    let u := (equivFin U).symm ⟨s.val % card U, Nat.mod_lt _ card_pos⟩
+    if n = 0 then if b u then .noop else .insert u
+    else if q n u then (if q (n-1) u then .noop else .insert u)
+    else if q (n-1) u then .delete u else .noop
+
+def state (q : ℕ → U → Bool) (b : U → Bool) (n : ℕ) (u : U) : ℤ :=
+  if n = 0 then 0 else (if b u then 0 else 1) + (if q (n-1) u then 1 else 0)
+
+lemma block_step (q : ℕ → U → Bool) (hq : ∀ u, q 0 u = false) (b : U → Bool)
+    (n j : ℕ) (hj : j < card U) (ht : card U * n + j < T) (u : U) :
+    deltaEvent u (blocks T q b ⟨_, ht⟩) =
+      if (equivFin U u).val = j then state q b (n+1) u - state q b n u else 0 := by
+  let v : Fin (card U) := ⟨j, hj⟩
+  have he : (equivFin U).symm v = u ↔ (equivFin U u).val = j := by
+    rw [Equiv.symm_apply_eq, eq_comm, Fin.ext_iff]
+  unfold blocks
+  simp only [Nat.mul_add_div card_pos, Nat.div_eq_of_lt hj, add_zero, Nat.mul_add_mod,
+    Nat.mod_eq_of_lt hj]
+  by_cases h : (equivFin U u).val = j
+  · rw [ite_eq_left h, show (equivFin U).symm ⟨j, hj⟩ = u from he.mpr h]
+    cases n <;> simp [state, hq] <;> split_ifs <;> simp [deltaEvent]
+  · have hv : (equivFin U).symm ⟨j, hj⟩ ≠ u := mt he.mp h
+    split_ifs <;> simp_all [deltaEvent]
+
+lemma block_prefix (q : ℕ → U → Bool) (hq : ∀ u, q 0 u = false) (b : U → Bool)
+    (n j : ℕ) (hj : j ≤ card U) (ht : card U * n + j ≤ T) (u : U) :
+    prefixCount (blocks T q b) (card U * n + j) u =
+      state q b (if (equivFin U u).val < j then n+1 else n) u := by
+  induction n generalizing j with
+  | zero | succ n ih =>
+    induction j with
+    | zero =>
+      first
+      | solve | simp [state]
+      | rw [Nat.mul_succ, add_zero] at ht ⊢
+        rw [ih _ le_rfl ht]
+        simp [(equivFin U u).isLt]
+    | succ j ihj =>
+      rw [← Nat.add_assoc] at ht ⊢
+      rw [prefixCount_succ _ ⟨_, Nat.lt_of_succ_le ht⟩,
+        ihj (by omega) (by omega), block_step q hq b _ _ (by omega)]
+      split_ifs <;> omega
+
+lemma blocks_strict (q : ℕ → U → Bool) (hq : ∀ u, q 0 u = false) (b : U → Bool) :
+    IsStrictTurnstile (blocks T q b) := by
+  intro t u
+  have he : prefixCount (blocks T q b) t u = prefixCount (blocks T q b) (min t T) u := by
+    unfold prefixCount
+    simp [lt_min_iff]
+  rw [he]
+  have h := Nat.div_add_mod (min t T) (card U)
+  rw [← h, block_prefix q hq b _ _ (Nat.mod_lt _ card_pos).le (by omega)]
+  unfold state
+  split_ifs <;> omega
+
+lemma read_block (q : ℕ → U → Bool) (hq : ∀ u, q 0 u = false) (b : U → Bool)
+    (mode : PresenceMode) (n : ℕ) (ht : card U * (n+1) ≤ T) :
+    distinctCount mode (blocks T q b) (card U * (n+1)) =
+      ∑ u, (if q n u then (1 : ℝ) else if b u then 0 else 1) := by
+  unfold distinctCount
+  rw [distinctCountInt_eq_sum_superset _ _ _ (Finset.subset_univ _)]
+  push_cast
+  refine Finset.sum_congr rfl fun u _ => ?_
+  have h := block_prefix q hq b (n+1) 0 (Nat.zero_le _) (by simpa using ht) u
+  simp at h
+  rw [h]
+  cases mode <;> cases hb : b u <;> cases he : q n u <;> norm_num [state, presenceInt, hb, he]
+
+lemma block_chain (q : ℕ → U → Bool) (ht : card U ≤ T) (s : Finset U)
+    (b c : U → Bool) (h : ∀ u ∉ s, b u = c u) :
+    AdjChain EventAddRemoveAdj s.card (blocks T q b) (blocks T q c) := by
+  induction s using Finset.induction_on generalizing b with
+  | empty =>
+    have : b = c := funext fun u => h u (by simp)
+    subst c
+    exact .refl _
+  | @insert u s hu ih =>
+    let a := Function.update b u (c u)
+    rw [Finset.card_insert_of_notMem hu]
+    refine .step (y := blocks T q a) ?_ (ih a ?_)
+    · by_cases he : b u = c u
+      · have : a = b := by simp [a, ← he]
+        exact .inl (by rw [this])
+      let t : Fin T := ⟨(equivFin U u).val, lt_of_lt_of_le (equivFin U u).isLt ht⟩
+      right
+      refine ⟨t, fun r hr => ?_, ?_⟩
+      · unfold blocks
+        dsimp only
+        by_cases hn : r.val / card U = 0
+        · have hl := (Nat.div_eq_zero_iff.mp hn).resolve_left card_pos.ne'
+          have hv : (equivFin U).symm ⟨r.val % card U, Nat.mod_lt _ card_pos⟩ ≠ u := by
+            rw [Ne, Equiv.symm_apply_eq, Fin.ext_iff]
+            simp only [Nat.mod_eq_of_lt hl]
+            exact fun e => hr (Fin.ext e)
+          simp [a, hv]
+        · simp [hn]
+      · simp [blocks, t, Nat.div_eq_of_lt (equivFin U u).isLt,
+          Nat.mod_eq_of_lt (equivFin U u).isLt, a]
+        cases hb : b u <;> cases hc : c u <;> simp_all
+    · intro v hv
+      by_cases e : v = u
+      · simp [a, e]
+      · simp [a, e, h v (by simp [e, hv])]
+
+abbrev Index (d : ℕ) := Fin d → Bool
+abbrev Bits (d : ℕ) := Index d → Bool
+abbrev Items (d k : ℕ) := Index d × Fin k
+
+lemma size (d : ℕ) : card (Index d) = 2^d := by simp [Index]
+
+def sign (x y : Bool) : ℝ := if x && y then -1 else 1
+
+def W (r i : Index d) : ℝ := ∏ j, sign (r j) (i j)
+
+lemma signs (r i : Index d) : W r i = 1 ∨ W r i = -1 := by
+  apply sq_eq_one_iff.mp
+  unfold W
+  rw [← Finset.prod_pow]
+  exact Finset.prod_eq_one fun j _ => by unfold sign; split <;> norm_num
+
+lemma orthogonal (i j : Index d) :
+    ∑ r, W r i * W r j = if i = j then (card (Index d) : ℝ) else 0 := by
+  split
+  · subst j
+    simp [show ∀ r, W r i * W r i = 1 from fun r => by
+      rcases signs r i with h | h <;> simp [h]]
+  · rename_i h
+    obtain ⟨l, hl⟩ := Function.ne_iff.mp h
+    unfold W
+    simp only [← Finset.prod_mul_distrib]
+    rw [← Fintype.prod_sum (κ := fun _ : Fin d => Bool)
+      (fun a z => sign z (i a) * sign z (j a))]
+    apply Finset.prod_eq_zero (Finset.mem_univ l)
+    cases hi : i l <;> cases hj : j l <;> simp_all [sign]
+
+def transform (v : Index d → ℝ) (r : Index d) : ℝ := ∑ i, W r i * v i
+
+lemma inverse (v : Index d → ℝ) (i : Index d) :
+    transform (transform v) i = (card (Index d) : ℝ) * v i := by
+  have hs : ∀ r, W i r = W r i := fun r => Finset.prod_congr rfl fun j _ => by
+    simp [sign, Bool.and_comm]
+  unfold transform
+  simp only [hs, Finset.mul_sum, ← mul_assoc]
+  rw [Finset.sum_comm]
+  simp only [← Finset.sum_mul, orthogonal, ite_mul, zero_mul]
+  simp
+
+lemma energy (v : Index d → ℝ) :
+    ∑ i, (transform v i)^2 = (card (Index d) : ℝ) * ∑ i, (v i)^2 := by
+  calc
+    _ = ∑ r, ∑ i, W r i * transform v r * v i := by
+      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [sq]
+      conv => lhs; lhs; unfold transform
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    _ = _ := by
+      rw [Finset.sum_comm, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [← Finset.sum_mul, show (∑ r, W r i * transform v r) = transform (transform v) i from
+        Finset.sum_congr rfl fun r _ => by simp [W, sign, Bool.and_comm]]
+      rw [inverse]
+      ring
+
+def mask (n : ℕ) (u : Items d k) : Bool :=
+  if h : 0 < n ∧ n ≤ card (Index d × Bool) then
+    let p := (equivFin (Index d × Bool)).symm ⟨n-1, by omega⟩
+    decide (W p.1 u.1 = if p.2 then 1 else -1)
+  else false
+
+lemma mask_zero (u : Items d k) : mask 0 u = false := by simp [mask]
+
+def query (r : Index d) (z : Bool) : ℕ := (equivFin _ (r,z)).val + 1
+
+lemma mask_query (r : Index d) (z : Bool) (u : Items d k) :
+    mask (query r z) u = decide (W r u.1 = if z then 1 else -1) := by
+  have h := (equivFin _ (r,z)).isLt
+  simp [Index] at h
+  simp [mask, query, h]
+
+def bit (z : Bool) : ℝ := if z then 1 else 0
+
+variable [NeZero k]
+
+def code (T k : ℕ) [NeZero k] (b : Bits d) : TurnstileStream (Items d k) T :=
+  blocks T mask (fun u => b u.1)
+
+lemma row (mode : PresenceMode) (b : Bits d) (r : Index d)
+    (ht : ∀ z, card (Items d k) * (query r z + 1) ≤ T) :
+    distinctCount mode (code T k b) (card (Items d k) * (query r true + 1)) -
+    distinctCount mode (code T k b) (card (Items d k) * (query r false + 1)) =
+      (k : ℝ) * transform (fun i => bit (b i)) r := by
+  unfold code
+  rw [read_block _ mask_zero _ _ _ (ht true), read_block _ mask_zero _ _ _ (ht false),
+    ← Finset.sum_sub_distrib, Fintype.sum_prod_type]
+  unfold transform
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [mask_query, decide_eq_true_eq, ↓reduceIte, Bool.false_eq_true]
+  rcases signs r i with h | h <;> by_cases hb : b i = true <;> norm_num [h, bit, hb]
+
+def Good {U : Type*} [DecidableEq U] (mode : PresenceMode) (α : ℝ) (x : TurnstileStream U T) : Set (Fin T → ℝ) :=
+  {y | ∀ t, |y t - distinctCount mode x (t.val+1)| ≤ α}
+
+lemma good_meas {U : Type*} [DecidableEq U] (mode : PresenceMode) (α : ℝ) (x : TurnstileStream U T) :
+    MeasurableSet (Good mode α x) := by
+  unfold Good
+  rw [Set.ofPred_forall]
+  exact MeasurableSet.iInter fun t => measurableSet_le (by fun_prop) measurable_const
+
+def miss (x y : Bool) : ℝ := if x = y then 0 else 1
+
+def guess (k : ℕ) (v : Index d → ℝ) (i : Index d) : Bool :=
+  decide ((k : ℝ) * card (Index d) / 2 ≤ transform v i)
+
+lemma recover (v : Index d → ℝ) (b : Bits d)
+    (hv : ∀ r, |v r - k * transform (fun i => bit (b i)) r| ≤
+      (k : ℝ) * Real.sqrt (card (Index d)) / 8) :
+    ∑ i, miss (guess k v i) (b i) ≤ (card (Index d) : ℝ) / 16 := by
+  let m : ℝ := card (Index d)
+  have hm : 0 < m := by unfold m; positivity
+  let e := fun r => v r - k * transform (fun i => bit (b i)) r
+  have he : ∑ r, (e r)^2 ≤ m * ((k : ℝ) * Real.sqrt m / 8)^2 := by
+    simpa only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, m] using
+      (Finset.sum_le_sum (s := Finset.univ) fun r _ =>
+        show (e r)^2 ≤ ((k : ℝ) * Real.sqrt m / 8)^2 from
+          (sq_le_sq.mpr ((hv r).trans (le_abs_self _))))
+  have he' (i) : transform e i = transform v i - k * (m * bit (b i)) := by
+    rw [show m * bit (b i) = transform (transform (fun j => bit (b j))) i from
+      (inverse (fun j => bit (b j)) i).symm]
+    unfold transform e
+    simp only [transform, mul_sub, Finset.sum_sub_distrib]
+    congr 1
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun r _ => by ring
+  have hpoint (i) : miss (guess k v i) (b i) * (k * m / 2)^2 ≤ (transform e i)^2 := by
+    rw [he']
+    unfold guess miss bit
+    change (if decide (↑k * m / 2 ≤ transform v i) = b i then (0 : ℝ) else 1) * _ ≤ _
+    cases b i <;> by_cases h : ↑k * m / 2 ≤ transform v i <;>
+      simp [h] <;> try positivity
+    all_goals
+      apply sq_le_sq.mpr
+      rw [abs_of_nonneg (by positivity : 0 ≤ ↑k * m / 2)]
+      exact le_abs.mpr (by first | left; linarith | right; linarith)
+  have hk : 0 < k := NeZero.pos k
+  apply le_of_mul_le_mul_right _ (by positivity : 0 < (↑k * m / 2)^2)
+  rw [Finset.sum_mul]
+  refine (Finset.sum_le_sum fun i _ => hpoint i).trans ?_
+  rw [energy]
+  refine (mul_le_mul_of_nonneg_left he hm.le).trans ?_
+  change m * (m * _ ^ 2) ≤ m / 16 * _
+  rw [div_pow, mul_pow, Real.sq_sqrt hm.le]
+  exact le_of_eq (by ring)
+
+def toggle (i : Index d) (b : Bits d) : Bits d := Function.update b i (!b i)
+
+lemma twice (i : Index d) (b : Bits d) : toggle i (toggle i b) = b := by
+  ext j
+  by_cases h : j = i <;> simp [toggle, h]
+
+lemma neighbors (ht : card (Items d k) ≤ T) (b : Bits d) (i : Index d) :
+    AdjChain EventAddRemoveAdj k (code T k b) (code T k (toggle i b)) := by
+  let s := ({i} : Finset (Index d)) ×ˢ (Finset.univ : Finset (Fin k))
+  have hs : s.card = k := by simp [s]
+  have h := block_chain (mask (d := d) (k := k)) ht s (fun u => b u.1)
+    (fun u => toggle i b u.1) (by
+      rintro ⟨j,l⟩ hj
+      simp [s] at hj
+      simp [toggle, Ne.symm hj])
+  rw [hs] at h
+  exact h
+
+omit [NeZero k] [Fintype U] [DecidableEq U] [Nonempty U] in
+lemma group_bound {M : TurnstileStream U T → Measure (Fin T → ℝ)}
+    {ε δ : ℝ} (dp : ProbApproxDP M EventAddRemoveAdj ε δ)
+    (hk : k * ε ≤ 1) (hd : δ ≤ ε / 100)
+    {x y} (hc : AdjChain EventAddRemoveAdj k x y)
+    {E : Set (Fin T → ℝ)} (hE : MeasurableSet E) :
+    (M x).real E ≤ 3 * (M y).real E + 3 / 100 := by
+  let := dp.1 x
+  let := dp.1 y
+  have he : Real.exp (k * ε) ≤ 3 :=
+    (Real.exp_le_exp.mpr hk).trans (by linarith [Real.exp_one_lt_d9])
+  have hd0 := dp.2.2.1
+  have h := approxDP_toReal (dp.2.2.2.group_privacy hd0 k)
+    (mul_nonneg (Finset.sum_nonneg fun _ _ => Real.exp_nonneg _) hd0) hc hE
+  refine h.trans (add_le_add (mul_le_mul_of_nonneg_right he ENNReal.toReal_nonneg) ?_)
+  have hs : ∑ j ∈ Finset.range k, Real.exp (j * ε) ≤ (k : ℝ) * 3 := by
+    simpa using Finset.sum_le_card_nsmul (Finset.range k) (fun j => Real.exp (j * ε)) 3
+      (fun j hj => (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right
+        (by exact_mod_cast (Finset.mem_range.mp hj).le) dp.2.1)).trans he)
+  refine (mul_le_mul hs hd hd0 (by positivity)).trans ?_
+  linarith
+
+/-- Sum the privacy inequalities over directed edges of the Boolean cube.
+Correct guesses are counted only on successful transcripts. -/
+lemma cube (μ : Bits d → Measure (Fin T → ℝ)) (hp : ∀ b, IsProbabilityMeasure (μ b))
+    (G : Bits d → Set (Fin T → ℝ)) (hG : ∀ b, MeasurableSet (G b))
+    (a : (Fin T → ℝ) → Bits d) (ha : ∀ i z, MeasurableSet {y | a y i = z})
+    (hm : 16 ≤ card (Index d))
+    (hs : ∀ b, 2 / 3 ≤ (μ b).real (G b))
+    (hr : ∀ b y, y ∈ G b → ∑ i, miss (a y i) (b i) ≤ (card (Index d) : ℝ) / 16)
+    (hd : ∀ b i E, MeasurableSet E →
+      (μ b).real E ≤ 3 * (μ (toggle i b)).real E + 3 / 100) : False := by
+  classical
+  have oneInt {S : Set (Fin T → ℝ)} (h : MeasurableSet S) {ν : Measure (Fin T → ℝ)} :
+      (∫ x, S.indicator (fun _ => (1 : ℝ)) x ∂ν) = ν.real S :=
+    integral_indicator_one h
+  let m : ℝ := card (Index d)
+  have hm' : 16 ≤ m := by unfold m; exact_mod_cast hm
+  let E := fun b i => G b ∩ {y | a y i = b i}
+  have me (b i) : MeasurableSet (E b i) := (hG b).inter (ha i _)
+  let A := fun b i => (μ b).real (E b i)
+  let B := fun b i => (μ b).real (E (toggle i b) i)
+  have lower (b) : 5 * m / 8 ≤ ∑ i, A b i := by
+    let := hp b
+    have le (y) : (15*m/16) * (G b).indicator (fun _ => (1 : ℝ)) y ≤
+        ∑ i, (E b i).indicator (fun _ => (1 : ℝ)) y := by
+      by_cases hy : y ∈ G b
+      · have he (i) : (E b i).indicator (fun _ => (1 : ℝ)) y = 1 - miss (a y i) (b i) := by
+          by_cases h : a y i = b i <;> simp [E, Set.indicator, miss, hy, h]
+        simp only [he, Set.indicator_of_mem hy, Finset.sum_sub_distrib,
+          Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+        unfold m
+        linarith [hr b y hy]
+      · simp [Set.indicator, E, hy]
+    have hi (i) (_ : i ∈ Finset.univ) := (integrable_const (μ := μ b) (1 : ℝ)).indicator (me b i)
+    have h := integral_mono (((integrable_const (μ := μ b) (1 : ℝ)).indicator
+      (hG b)).const_mul (15*m/16)) (integrable_finsetSum _ hi) le
+    rw [integral_const_mul, oneInt (hG b), integral_finsetSum _ hi] at h
+    simp only [oneInt (me b _)] at h
+    exact le_trans (by nlinarith [mul_le_mul_of_nonneg_left (hs b) (show 0 ≤ m by linarith)]) h
+  have upper (b) : ∑ i, B b i ≤ m/16 + 1 := by
+    let := hp b
+    have le (y) : ∑ i, (E (toggle i b) i).indicator (fun _ => (1 : ℝ)) y ≤ m/16 + 1 := by
+      by_cases h : ∃ j, y ∈ G (toggle j b)
+      · obtain ⟨j,hj⟩ := h
+        have hpt (i) : (E (toggle i b) i).indicator (fun _ => (1 : ℝ)) y ≤
+            miss (a y i) (toggle j b i) + if i = j then 1 else 0 := by
+          by_cases e : i = j
+          · unfold Set.indicator miss
+            split_ifs <;> norm_num
+          · simp only [E, Set.indicator, Set.mem_inter_iff, Set.mem_ofPred_eq, toggle,
+              Function.update_self, Function.update_of_ne e, miss, e, ↓reduceIte]
+            cases a y i <;> cases b i <;> simp <;> split <;> norm_num
+        refine (Finset.sum_le_sum fun i _ => hpt i).trans ?_
+        rw [Finset.sum_add_distrib]
+        simpa [m] using add_le_add_left (hr _ y hj) (1 : ℝ)
+      · push Not at h
+        simp [E, Set.indicator, h]
+        linarith
+    have hi (i) (_ : i ∈ Finset.univ) :=
+      (integrable_const (μ := μ b) (1 : ℝ)).indicator (me (toggle i b) i)
+    have h := integral_mono (integrable_finsetSum _ hi) (integrable_const (m/16+1)) le
+    rw [integral_finsetSum _ hi] at h
+    simpa only [oneInt (me _ _), integral_const, probReal_univ, one_smul] using h
+  have edge (i) : ∑ b, A b i ≤ ∑ b, (3 * B b i + 3/100) := by
+    let e : Bits d ≃ Bits d := ⟨toggle i, toggle i, twice i, twice i⟩
+    rw [← Equiv.sum_comp e (fun b => 3 * B b i + 3/100)]
+    apply Finset.sum_le_sum
+    intro b _
+    simpa only [B, e, Equiv.coe_fn_mk, twice] using hd b i _ (me b i)
+  have h := Finset.sum_le_sum (s := Finset.univ) fun i _ => edge i
+  rw [Finset.sum_comm, Finset.sum_comm (f := fun i b => 3 * B b i + 3/100)] at h
+  refine (not_lt_of_ge h) (Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun b _ => ?_)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+  change 3 * _ + m * _ < _
+  linarith [lower b, upper b]
+
+/-- The Hadamard obstruction applies even without a causality assumption. -/
+theorem hadamard_lower {ε δ α : ℝ} (mode : PresenceMode)
+    (hm : 16 ≤ card (Index d)) (ht : 5 * k * card (Index d)^2 ≤ T)
+    (hk : k * ε ≤ 1) (hd : δ ≤ ε / 100)
+    (M : TurnstileStream (Items d k) T → Measure (Fin T → ℝ))
+    (dp : ProbApproxDP M EventAddRemoveAdj ε δ ∨ ProbApproxDP M EventReplaceAdj ε δ)
+    (acc : ∀ x, IsStrictTurnstile x → 2 / 3 ≤ (M x).real (Good mode α x)) :
+    (k : ℝ) * Real.sqrt (card (Index d)) / 16 < α := by
+  have hp : ProbApproxDP M EventAddRemoveAdj ε δ := by
+    rcases dp with h|h
+    · exact h
+    · exact ⟨h.1, h.2.1, h.2.2.1, fun x y e => h.2.2.2 x y
+        (eventAddRemoveAdj_implies_eventReplaceAdj e)⟩
+  have hlen : card (Items d k) * (card (Index d × Bool) + 1) ≤ T := by
+    refine le_trans ?_ ht
+    rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_bool, Fintype.card_fin]
+    nlinarith [Nat.mul_le_mul_right k (show card (Index d) ≤ card (Index d)^2 by nlinarith)]
+  have hn : card (Items d k) ≤ T := le_trans (Nat.le_mul_of_pos_right _ (by omega)) hlen
+  have hq (r : Index d) (z : Bool) : card (Items d k) * (query r z + 1) ≤ T :=
+    le_trans (Nat.mul_le_mul_left _ (Nat.add_le_add_right (equivFin _ (r,z)).isLt 1)) hlen
+  let t := fun r z => (⟨card (Items d k) * (query r z + 1) - 1,
+    by have h := hq r z; have : 0 < card (Items d k) * (query r z + 1) := by positivity
+       omega⟩ : Fin T)
+  have te (r z) : (t r z).val + 1 = card (Items d k) * (query r z + 1) :=
+    Nat.sub_add_cancel (by exact Nat.mul_pos card_pos (Nat.succ_pos _))
+  let v := fun (y : Fin T → ℝ) r => y (t r true) - y (t r false)
+  by_contra! hα
+  refine cube (fun b => M (code T k b)) (fun b => hp.1 _) (fun b => Good mode α (code T k b))
+    (fun b => good_meas _ _ _) (fun y => guess k (v y)) ?_ hm
+    (fun b => acc _ (blocks_strict mask mask_zero _)) ?_
+    (fun b i _ h => group_bound hp hk hd (neighbors hn b i) h)
+  · intro i z
+    have h : Measurable (fun y => transform (v y) i) := by
+      unfold transform v
+      fun_prop
+    cases z <;> simp only [guess, decide_eq_true_eq, decide_eq_false_iff_not, not_le]
+    · exact measurableSet_lt h measurable_const
+    · exact measurableSet_le measurable_const h
+  · intro b y hy
+    refine recover _ _ fun r => ?_
+    have h₁ := abs_le.mp (hy (t r true))
+    have h₂ := abs_le.mp (hy (t r false))
+    rw [te] at h₁ h₂
+    dsimp only [v]
+    rw [← row mode b r (hq r)]
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+variable {V : Type*} [DecidableEq V]
+
+def renameStream (e : U ↪ V) (x : TurnstileStream U T) : TurnstileStream V T :=
+  fun t => match x t with
+    | .insert u => .insert (e u)
+    | .delete u => .delete (e u)
+    | .noop => .noop
+
+omit [Fintype U] [Nonempty U] [DecidableEq U] [DecidableEq V] in
+lemma rename_adj (e : U ↪ V) {x y : TurnstileStream U T} (h : EventAddRemoveAdj x y) :
+    EventAddRemoveAdj (renameStream e x) (renameStream e y) := by
+  rcases h with rfl | ⟨t, h, h'⟩
+  · exact .inl rfl
+  · refine .inr ⟨t, fun s hs => by simp [renameStream, h s hs], ?_⟩
+    rcases h' with h'|h' <;> simp [renameStream, h']
+
+omit [Fintype U] [Nonempty U] in
+lemma rename_count (e : U ↪ V) (x : TurnstileStream U T) (t : ℕ) (u : U) :
+    prefixCount (renameStream e x) t (e u) = prefixCount x t u := by
+  unfold prefixCount
+  refine Finset.sum_congr rfl fun s _ => ?_
+  cases hx : x s <;> simp [renameStream, hx, deltaEvent]
+
+omit [Nonempty U] [DecidableEq U] in
+lemma rename_support (e : U ↪ V) (x : TurnstileStream U T) :
+    activeUniverse (renameStream e x) ⊆ Finset.univ.map e := by
+  intro v hv
+  obtain ⟨s,hs⟩ := (mem_activeUniverse_iff _ _).mp hv
+  cases hx : x s <;> simp [renameStream, hx, TurnstileEvent.item?] at hs
+  all_goals exact Finset.mem_map.mpr ⟨_, Finset.mem_univ _, hs⟩
+
+omit [Nonempty U] [Fintype U] [DecidableEq U] in
+lemma restrict_dp (e : U ↪ V) {ε δ : ℝ} {M : TurnstileStream V T → Measure (Fin T → ℝ)}
+    (dp : ProbApproxDP M EventAddRemoveAdj ε δ ∨ ProbApproxDP M EventReplaceAdj ε δ) :
+    ProbApproxDP (M ∘ renameStream e) EventAddRemoveAdj ε δ := by
+  rcases dp with h|h
+  · exact ⟨fun _ => h.1 _, h.2.1, h.2.2.1, fun _ _ a => h.2.2.2 _ _ (rename_adj e a)⟩
+  · exact ⟨fun _ => h.1 _, h.2.1, h.2.2.1, fun _ _ a => h.2.2.2 _ _
+      (eventAddRemoveAdj_implies_eventReplaceAdj (rename_adj e a))⟩
+
+omit [Nonempty U] in
+lemma restrict_acc (e : U ↪ V) {α p : ℝ} {mode : PresenceMode}
+    {M : TurnstileStream V T → Measure (Fin T → ℝ)}
+    (acc : ∀ x, IsStrictTurnstile x → p ≤ (M x).real (Good mode α x))
+    (x : TurnstileStream U T) (hx : IsStrictTurnstile x) :
+    p ≤ ((M ∘ renameStream e) x).real (Good mode α x) := by
+  have hs : IsStrictTurnstile (renameStream e x) := by
+    intro t v
+    by_cases h : v ∈ activeUniverse (renameStream e x)
+    · obtain ⟨u,_,rfl⟩ := Finset.mem_map.mp (rename_support e x h)
+      rw [rename_count]
+      exact hx t u
+    · rw [prefixCount_eq_zero_of_not_mem_activeUniverse _ _ h]
+  have hc (t) : distinctCount mode (renameStream e x) t = distinctCount mode x t := by
+    unfold distinctCount
+    rw [distinctCountInt_eq_sum_superset _ _ _ (rename_support e x),
+      distinctCountInt_eq_sum_superset mode x t (Finset.subset_univ _), Finset.sum_map]
+    simp only [rename_count]
+  simpa only [Good, hc, Function.comp_apply] using acc _ hs
+
+def copies (ε : ℝ) : ℕ := ⌊1 / ε⌋₊
+
+def depth (T : ℕ) (ε : ℝ) : ℕ := Nat.log 4 (T / (5 * copies ε))
+
+lemma copies_bounds {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) :
+    1 ≤ copies ε ∧ copies ε * ε ≤ 1 ∧ 1 ≤ 2 * copies ε * ε := by
+  have h : 1 ≤ copies ε := (Nat.one_le_floor_iff _).mpr ((le_div_iff₀ he).mpr (by linarith))
+  have h' : (1 : ℝ) ≤ copies ε := by exact_mod_cast h
+  refine ⟨h, (le_div_iff₀ he).mp (Nat.floor_le (by positivity)), (div_le_iff₀ he).mp ?_⟩
+  exact (Nat.lt_floor_add_one (1 / ε)).le.trans (by change (copies ε : ℝ) + 1 ≤ _; linarith)
+
+lemma dimensions {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (ht : 1280 ≤ T * ε) :
+    16 ≤ card (Index (depth T ε)) ∧
+    5 * copies ε * card (Index (depth T ε))^2 ≤ T ∧
+    T < 20 * copies ε * card (Index (depth T ε))^2 := by
+  obtain ⟨hk,hk',_⟩ := copies_bounds he he'
+  have h : 256 ≤ T / (5 * copies ε) := by
+    apply (Nat.le_div_iff_mul_le (by omega)).mpr
+    have hh : (256 : ℝ) * (5 * copies ε) ≤ T := by
+      apply le_of_mul_le_mul_right _ he
+      linarith
+    exact_mod_cast hh
+  rw [size]
+  unfold depth
+  have hl := Nat.pow_log_le_self 4 (show T / (5 * copies ε) ≠ 0 by omega)
+  have hu := Nat.lt_pow_succ_log_self (b := 4) (by decide) (T / (5 * copies ε))
+  rw [pow_succ] at hu
+  rw [← pow_mul, Nat.mul_comm _ 2, pow_mul, show (2:ℕ)^2 = 4 by decide]
+  refine ⟨?_, ?_, ?_⟩
+  · exact Nat.pow_le_pow_right (by decide : 0 < 2) (show 4 ≤ depth T ε from
+      Nat.log_mono_right (b := 4) h)
+  · rw [Nat.mul_comm]
+    exact (Nat.le_div_iff_mul_le (by omega)).mp hl
+  · have hh := (Nat.div_lt_iff_lt_mul (by omega : 0 < 5 * copies ε)).mp hu
+    convert hh using 1
+    ring
+
+lemma fourth_root_bound {ε : ℝ} (he : 0 < ε) {m n : ℕ}
+    (hn : 1 ≤ 2 * n * ε) (ht : T < 20 * n * m^2) :
+    ((T : ℝ) ^ ((1 : ℝ)/4) / ε ^ ((3 : ℝ)/4)) / 64 ≤
+      (n : ℝ) * Real.sqrt m / 16 := by
+  have ht' : (T : ℝ) ≤ 20 * n * (m : ℝ)^2 := by exact_mod_cast ht.le
+  have hc := pow_le_pow_left₀ (by norm_num) hn 3
+  have hh := mul_le_mul_of_nonneg_left hc (by positivity : 0 ≤ 20 * (n : ℝ) * (m : ℝ)^2)
+  apply le_of_pow_le_pow_left₀ (n := 4) (by decide) (by positivity)
+  have heq : ((T : ℝ) ^ ((1 : ℝ)/4) / ε ^ ((3 : ℝ)/4)) ^ 4 = (T : ℝ) / ε^3 := by
+    rw [div_pow, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg _),
+        ← Real.rpow_natCast, ← Real.rpow_mul he.le]
+    norm_num
+  rw [div_pow, heq, div_pow, mul_pow, show Real.sqrt (m : ℝ)^4 = (m : ℝ)^2 by
+    rw [show 4 = 2 * 2 by decide, pow_mul, Real.sq_sqrt (Nat.cast_nonneg _)]]
+  field_simp
+  linarith [show 0 ≤ (n : ℝ)^4 * (m : ℝ)^2 * ε^3 by positivity]
+
+/-- Large horizons, with the exact dyadic obstruction and a uniform rate. -/
+theorem event_quarter_lower {ε δ α : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (hd : δ ≤ ε/100)
+    (ht : 1280 ≤ T * ε) (mode : PresenceMode)
+    (names : Items (depth T ε) (copies ε) ↪ V)
+    (M : TurnstileStream V T → Measure (Fin T → ℝ))
+    (dp : ProbApproxDP M EventAddRemoveAdj ε δ ∨ ProbApproxDP M EventReplaceAdj ε δ)
+    (acc : ∀ x, IsStrictTurnstile x → 2 / 3 ≤ (M x).real (Good mode α x)) :
+    (copies ε : ℝ) * Real.sqrt (card (Index (depth T ε))) / 16 < α ∧
+    ((T : ℝ) ^ ((1 : ℝ)/4) / ε ^ ((3 : ℝ)/4)) / 64 < α := by
+  obtain ⟨hk,hk',hk''⟩ := copies_bounds he he'
+  let : NeZero (copies ε) := ⟨by omega⟩
+  obtain ⟨hm,hl,hu⟩ := dimensions he he' ht
+  have h := hadamard_lower mode hm hl hk' hd _ (.inl (restrict_dp names dp))
+    (restrict_acc names acc)
+  exact ⟨h, lt_of_le_of_lt (fourth_root_bound he hk'' hu) h⟩
+
+/-- A single insertion block gives the linear obstruction for small horizons. -/
+theorem event_linear_lower {ε δ α : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (hd : δ ≤ ε/100)
+    (ht : T * ε < 1280) (hT : 1 ≤ T) (mode : PresenceMode)
+    (names : Fin (min (copies ε) T) ↪ V)
+    (M : TurnstileStream V T → Measure (Fin T → ℝ))
+    (dp : ProbApproxDP M EventAddRemoveAdj ε δ ∨ ProbApproxDP M EventReplaceAdj ε δ)
+    (acc : ∀ x, IsStrictTurnstile x → 9 / 10 ≤ (M x).real (Good mode α x)) :
+    (T : ℝ) / 5120 ≤ α := by
+  obtain ⟨hk,hk',hk''⟩ := copies_bounds he he'
+  let n := min (copies ε) T
+  have hn : 0 < n := by unfold n; omega
+  let : NeZero n := ⟨hn.ne'⟩
+  have hnT : card (Fin n) ≤ T := by rw [Fintype.card_fin]; exact min_le_right _ _
+  have hnε : n * ε ≤ 1 := (mul_le_mul_of_nonneg_right
+    (by exact_mod_cast (min_le_left (copies ε) T)) he.le).trans hk'
+  have ht' : (T : ℝ) ≤ 2560 * n := by
+    unfold n
+    rw [Nat.cast_min]
+    rcases le_total (copies ε : ℝ) T with h|h
+    · rw [min_eq_left h]
+      apply le_of_mul_le_mul_right _ he
+      linarith
+    · rw [min_eq_right h]
+      linarith [Nat.cast_nonneg (α := ℝ) T]
+  let q := fun (_ : ℕ) (_ : Fin n) => false
+  let x := fun z => blocks T q (fun _ => z)
+  let N := M ∘ renameStream names
+  have hp := restrict_dp names dp
+  have hs (z) : 9/10 ≤ (N (x z)).real (Good mode α (x z)) :=
+    restrict_acc names acc _ (blocks_strict q (fun _ => rfl) _)
+  have hc : AdjChain EventAddRemoveAdj n (x false) (x true) := by
+    have h := block_chain q hnT Finset.univ (fun _ => false) (fun _ => true) (by simp)
+    rw [Finset.card_univ, Fintype.card_fin] at h
+    exact h
+  have h := group_bound hp hnε hd hc (good_meas mode α (x false))
+  let : IsProbabilityMeasure (N (x true)) := hp.1 _
+  by_contra! hα
+  have hsub : Good mode α (x false) ⊆ (Good mode α (x true))ᶜ := by
+    intro y hy hy'
+    let t : Fin T := ⟨n-1, by simp only [Fintype.card_fin] at hnT; omega⟩
+    have e : t.val+1 = n := Nat.sub_add_cancel hn
+    have hq (z) : distinctCount mode (x z) n = if z then 0 else (n : ℝ) := by
+      have hh := read_block q (fun _ => rfl) (fun _ => z) mode 0
+        (by simpa using hnT : card (Fin n) * (0+1) ≤ T)
+      cases z <;> simpa [q, x] using hh
+    have a := abs_le.mp (hy t)
+    have b := abs_le.mp (hy' t)
+    rw [e, hq] at a b
+    norm_num at a b
+    linarith
+  have hle := measureReal_mono (μ := N (x true)) hsub
+  rw [measureReal_compl (good_meas _ _ _), probReal_univ] at hle
+  change (N (x false)).real _ ≤ 3 * (N (x true)).real _ + _ at h
+  linarith [hs true, hs false]
+
+omit [DecidableEq V] in
+lemma enough_names {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (ht : 1280 ≤ T * ε)
+    (names : Fin T ↪ V) :
+    Nonempty (Items (depth T ε) (copies ε) ↪ V) := by
+  obtain ⟨hm,hl,_⟩ := dimensions he he' ht
+  have hn : card (Items (depth T ε) (copies ε)) ≤ T := by
+    refine le_trans ?_ hl
+    rw [Fintype.card_prod, Fintype.card_fin]
+    have h : card (Index (depth T ε)) ≤ 5 * card (Index (depth T ε))^2 := by nlinarith
+    nlinarith [Nat.mul_le_mul_right (copies ε) h]
+  exact ⟨(Fintype.equivFin _).toEmbedding.trans ((Fin.castLEEmb hn).trans names)⟩
+
+/-- Uniform lower bound over all positive horizons, including saturation. -/
+theorem event_min_lower {ε δ α : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (hd : δ ≤ ε/100)
+    (hT : 1 ≤ T) (mode : PresenceMode) (names : Fin T ↪ V)
+    (M : TurnstileStream V T → Measure (Fin T → ℝ))
+    (dp : ProbApproxDP M EventAddRemoveAdj ε δ ∨ ProbApproxDP M EventReplaceAdj ε δ)
+    (acc : ∀ x, IsStrictTurnstile x → 9 / 10 ≤ (M x).real (Good mode α x)) :
+    min ((T : ℝ)/5120) (((T : ℝ)^((1 : ℝ)/4) / ε^((3 : ℝ)/4))/64) ≤ α := by
+  rcases lt_or_ge (T * ε) 1280 with h|h
+  · exact min_le_of_left_le (event_linear_lower he he' hd h hT mode
+      ((Fin.castLEEmb (min_le_right _ _)).trans names) M dp acc)
+  · obtain ⟨e⟩ := enough_names he he' h names
+    exact min_le_of_right_le (event_quarter_lower he he' hd h mode e M dp
+      (fun x hx => le_trans (by norm_num) (acc x hx))).2.le
+
+lemma success {μ : Measure (Fin T → ℝ)} [IsProbabilityMeasure μ]
+    {β α : ℝ} (hb : 0 ≤ β) {mode : PresenceMode} {x : TurnstileStream V T}
+    (h : μ {y | ∃ t : Fin T, α < |y t - distinctCount mode x (t.val+1)|} ≤ ENNReal.ofReal β) :
+    1 - β ≤ μ.real (Good mode α x) := by
+  have he : (Good mode α x)ᶜ = {y | ∃ t : Fin T, α < |y t - distinctCount mode x (t.val+1)|} := by
+    ext y
+    simp [Good]
+  rw [← he] at h
+  have h' : μ.real (Good mode α x)ᶜ ≤ β :=
+    (ENNReal.toReal_mono ENNReal.ofReal_ne_top h).trans (ENNReal.toReal_ofReal hb).le
+  rw [measureReal_compl (good_meas _ _ _), probReal_univ] at h'
+  linarith
+
+/-- Two-sided bounds at the same privacy parameters and simultaneous success level.
+The lower bound uses only strict streams, and the upper bound covers all streams. -/
+theorem turnstile_two_sided {ε δ : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (hd0 : 0 < δ)
+    (hd : δ ≤ ε/100) (hT : 1 ≤ T) (mode : PresenceMode) (names : Fin T ↪ V) :
+    (∃ M : TurnstileStream V T → Measure (Fin T → ℝ),
+      IsOnline M ∧ ProbApproxDP M EventReplaceAdj ε δ ∧ ProbApproxDP M EventAddRemoveAdj ε δ ∧
+      ∀ x, 9 / 10 ≤ (M x).real (Good mode (arbErrorBound T ε δ (1/10)) x)) ∧
+    arbErrorBound T ε δ (1/10) ≤ min (T : ℝ)
+      (4000 * (treeDepth T : ℝ) * Real.sqrt (treeDepth T : ℝ) * (embedB T : ℝ) *
+        (calL T (1/10) + 1) * Real.log (1/δ) * ((T : ℝ)^((1 : ℝ)/4) / ε^((3 : ℝ)/4))) ∧
+    ∀ (M : TurnstileStream V T → Measure (Fin T → ℝ)) (α : ℝ), IsOnline M →
+      (ProbApproxDP M EventAddRemoveAdj ε δ ∨ ProbApproxDP M EventReplaceAdj ε δ) →
+      (∀ x, IsStrictTurnstile x → 9 / 10 ≤ (M x).real (Good mode α x)) →
+      min ((T : ℝ)/5120) (((T : ℝ)^((1 : ℝ)/4) / ε^((3 : ℝ)/4))/64) ≤ α := by
+  have hd' : δ ≤ 1/2 := by linarith
+  obtain ⟨M,ho,hr,ha,hs⟩ := arbitraryUniverse_quarterPower_theorem (U := V)
+    (β := 1/10) hT he he' hd0 hd' (by norm_num) (by norm_num) mode
+  refine ⟨⟨M,ho,hr,ha,fun x => ?_⟩, le_min (min_le_left _ _)
+    (arbErrorBound_quarterPower_rate hT he he' hd0 hd' (by norm_num) (by norm_num)),
+    fun N _ _ => event_min_lower he he' hd hT mode names N⟩
+  let := ha.1 x
+  exact le_trans (by norm_num) (success (by norm_num) (hs x))
+
+/-- At the sublinear upper-bound witness, even half a million units of
+simultaneous error are insufficient for two-thirds success. -/
+theorem event_lower_witness :
+    let T : ℕ := 2^100
+    let δ := (T : ℝ)^(-2 : ℤ)
+    let r := arbErrorBound T 1 δ (1/4)
+    r < (T : ℝ)/2 ∧
+    (∃ M : TurnstileStream (Fin T) T → Measure (Fin T → ℝ),
+      IsOnline M ∧ ProbApproxDP M EventReplaceAdj 1 δ ∧ ProbApproxDP M EventAddRemoveAdj 1 δ ∧
+      ∀ x, 3/4 ≤ (M x).real (Good .threshold r x)) ∧
+    ∀ (M : TurnstileStream (Fin T) T → Measure (Fin T → ℝ)) (α : ℝ),
+      (ProbApproxDP M EventAddRemoveAdj 1 δ ∨ ProbApproxDP M EventReplaceAdj 1 δ) →
+      (∀ x, IsStrictTurnstile x → 2/3 ≤ (M x).real (Good .threshold α x)) →
+      524288 < α := by
+  intro T δ r
+  obtain ⟨hr,⟨M,ho,hp,ha,hs⟩,_⟩ := witness_hg05_sublinear_nontrivial
+  refine ⟨hr,⟨M,ho,hp,ha,fun x => ?_⟩,?_⟩
+  · let := ha.1 x
+    exact le_trans (by norm_num) (success (by norm_num) (hs x))
+  intro N α dp acc
+  have ht : 1280 ≤ (T : ℝ) * 1 := by norm_num [T]
+  obtain ⟨e⟩ := enough_names (by norm_num) le_rfl ht (Function.Embedding.refl (Fin T))
+  have h := (event_quarter_lower (by norm_num) le_rfl (by norm_num [δ,T])
+    ht .threshold e N dp acc).2
+  refine lt_of_le_of_lt ?_ h
+  have he : (T : ℝ)^((1 : ℝ)/4) = 524288 * 64 := by
+    have eq : (T : ℝ) = (2 : ℝ)^100 := by norm_num [T]
+    rw [eq, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+      show (↑(100 : ℕ) : ℝ) * (1/4) = ↑(25 : ℕ) by norm_num, Real.rpow_natCast]
+    norm_num
+  rw [he]
+  norm_num
+
+end Reconstruction
+end
+
+#print axioms DPTheory.HG05.Reconstruction.hadamard_lower
+#print axioms DPTheory.HG05.Reconstruction.event_quarter_lower
+#print axioms DPTheory.HG05.Reconstruction.event_linear_lower
+#print axioms DPTheory.HG05.Reconstruction.event_min_lower
+#print axioms DPTheory.HG05.Reconstruction.turnstile_two_sided
+#print axioms DPTheory.HG05.Reconstruction.event_lower_witness
 
 end DPTheory.HG05
 
