@@ -1,6 +1,7 @@
 module
 
 public import DPTheory
+public import DPTheory.Papers.HG06_NonlinearGLM
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -21,13 +22,21 @@ verified conclusions from the statistical arguments still needed for the paper.
   exhaustion proves Borel measurability even after minimization over edits.
   `empirical_shell_accuracy` proves a single-radius bound for data passing stricter
   empirical tests. `sign_design_accuracy` verifies a noiseless example.
+  For finite-support isotropic features of norm at most K and bounded noise
+  orthogonal to the features, `iid_design_good_high_prob` proves those tests
+  and uniform covariance control. `pure_dp_regression_end_to_end` gives pure
+  privacy and population squared prediction error at most α² with probability
+  at least 1 − β above `regressionSamples`. The bound uses a quarter-net
+  Bernstein argument and a conservative estimate of the deletion cost.
+  `witness_pure_dp_regression` specializes it to independent design and noise
+  signs and strictly improves on the zero predictor with high probability.
   `localization_tail` bounds variance localization failure on resilient samples.
   `scalar_lower` gives the log of the number of powers-of-four scales.
   `multidimensional_lower` uses a shear covariance in dimension d+1, κ = 4R²,
   σ = 1 and a volume integral over the d-ball. The bound holds for arbitrary
   probability laws satisfying the stated accuracy criterion. Missing steps include
-  the general i.i.d. concentration bounds, summing the inner shells for the sharp
-  upper rate, and the nonprivate and local-privacy lower bounds.
+  unbounded sub-Gaussian designs with general covariance, summing the inner
+  shells for the sharp upper rate, and the nonprivate and local-privacy lower bounds.
 * Lemma 5.1. `gated_regression_private` uses three equal splits, integrating out
   the Laplace noise exactly. `far_gate`, `lapGate_errors` and `gate_conversion`
   establish separation, decision probabilities and a joint expected-error bound.
@@ -55,8 +64,8 @@ verified conclusions from the statistical arguments still needed for the paper.
   `signed_transfer` give harmonic aggregation, budget algebra, the scalar
   cosine-prior inequality for smooth bias and bounded signed score transfer.
   The Gaussian score identity, truncation tails, full fingerprinting and
-  minimax risk bounds are outstanding.
-* The agnostic PAC exposition credits prior work and is outside this module.
+  spectrum-adaptive minimax risk bounds are outstanding.
+* Appendix A's agnostic PAC exposition credits prior work and is outside this module.
   The paper leaves linear-in-d approximate-DP GLMs open. The subsequent
   development is in HG06_NonlinearGLM.lean with its own scope statement.
 
@@ -2119,6 +2128,476 @@ theorem gated_regression_private {Γ κ σ : ℝ} (hΓ : 1 ≤ Γ) (hκ : 1 ≤ 
   gated_private _ _ _ _ (regression_private hΓ hκ hσ _ _ _ hε)
     (regression_private hΓ hκ hσ _ _ _ hε)
 
+
+section BoundedRegression
+open DPTheory.HG06
+
+variable {Ω : Type} [Finite Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  {ν : Measure Ω} [IsProbabilityMeasure ν] {K σ τ α β R : ℝ}
+
+/-- The statistical sample threshold for tolerance τ. -/
+def designSamples (d : ℕ) (K σ τ β : ℝ) : ℕ :=
+  ⌈max 1 (max (16384*K^4*pubV d β) ((16*σ/τ)^2*pubV d β))⌉₊
+
+/- Two simultaneous net tests, for the Gram matrix and the normalized score. -/
+set_option maxHeartbeats 1000000 in
+private theorem regression_net {row : Ω → GLMRow d} {z : Ω → ℝ}
+    (iso : ∀ u v, ∫ w, dotProduct u (row w).1 * dotProduct v (row w).1 ∂ν =
+      dotProduct u v)
+    (center : ∀ u, ∫ w, z w * dotProduct u (row w).1 ∂ν = 0)
+    (bound : ∀ w, eucNorm (row w).1 ≤ K) (noise : ∀ w, |z w| ≤ 1)
+    (hK : 1 ≤ K) (hb : 0 < β) (hb' : β ≤ 1)
+    (hn' : 1 ≤ n) (hnV : 16384*K^4*pubV d β ≤ n) :
+    iidRows ν n {w | (∀ v, eucNorm ((gramError (row ∘ w)).mulVec v) ≤ 1/4 * eucNorm v) ∧
+      eucNorm ((n:ℝ)⁻¹ • ∑ i, z (w i) • (row (w i)).1) ≤ 4 * √(pubV d β / n)}ᶜ ≤
+      ENNReal.ofReal (β/16) := by
+  have hn : 0 < (n:ℝ) := Nat.cast_pos.mpr hn'
+  have hH : 0 < pubH β := by
+    unfold pubH
+    exact Nat.cast_pos.mpr (Nat.ceil_pos.mpr (div_pos
+      (log_pos ((one_lt_div hb).mpr (by linarith))) (by linarith [log_two_gt_d9])))
+  have hExp : exp (-pubH β) ≤ β/64 := by
+    have hl : log (64/β) ≤ pubH β * log 2 :=
+      (div_le_iff₀ (by linarith [log_two_gt_d9] : 0 < log 2)).mp (Nat.le_ceil _)
+    have hh : 64/β ≤ exp (pubH β) := (log_le_iff_le_exp (by positivity)).mp
+      (hl.trans (mul_le_of_le_one_right hH.le (by linarith [log_two_lt_d9])))
+    rw [exp_neg]
+    simpa only [inv_div] using inv_anti₀ (by positivity) hh
+  have hV : 0 < pubV d β := by unfold pubV; positivity
+  let t := Real.sqrt (pubV d β / n)
+  have ht : 0 < t := by unfold t; positivity
+  have ht2 : (n:ℝ)*t^2 = pubV d β := by
+    rw [show t^2 = _ from Real.sq_sqrt (by positivity : 0 ≤ pubV d β / n), mul_div_cancel₀ _ hn.ne']
+  have hsmall : t*K^2 ≤ 1/128 := by
+    have hh : (128*(t*K^2))^2 ≤ 1 := by
+      apply le_of_mul_le_mul_left _ hn
+      rw [mul_one]
+      calc
+        _ = 16384*K^4*((n:ℝ)*t^2) := by ring
+        _ ≤ _ := by rwa [ht2]
+    nlinarith
+  obtain ⟨N,hc,hu,cover⟩ := exists_quarter_net d
+  have hproj (u) (h : u ∈ N) (w) : |dotProduct u (row w).1| ≤ K := by
+    apply (dotProduct_abs_le_eucNorm _ _).trans
+    rw [hu u h, one_mul]
+    exact bound w
+  let g := fun (u : Fin d → ℝ) (w : Ω) => z w * dotProduct u (row w).1
+  let q := fun (p : (Fin d → ℝ) × (Fin d → ℝ)) (w : Ω) =>
+    (dotProduct p.1 (row w).1 * dotProduct p.2 (row w).1 - dotProduct p.1 p.2) / (2*K^2)
+  have hg := iid_bernstein_net (ν := ν) N g ht hn' ht2 hExp hH.le
+    (hc.trans (Nat.pow_le_pow_right (by norm_num) (by omega : d ≤ 2*d)))
+  have hg' : (iidRows ν n).real {w | ∃ i ∈ N, 3*t < |(n:ℝ)⁻¹ * ∑ j, g i (w j)|} ≤ β/32 := by
+    refine hg ?_ (fun u _ => center u) ?_
+    · intro u h w
+      dsimp [g]
+      rw [abs_mul, abs_mul, abs_of_pos ht]
+      refine (mul_le_mul_of_nonneg_left (mul_le_mul (noise w) (hproj u h w)
+        (abs_nonneg _) zero_le_one) ht.le).trans ?_
+      nlinarith [mul_le_mul_of_nonneg_left (show K ≤ K^2 by nlinarith) ht.le]
+    · intro u h
+      have hh := iso u u
+      rw [← show sqNorm u = dotProduct u u from rfl, ← eucNorm_sq, hu u h, one_pow] at hh
+      refine le_trans (integral_mono Integrable.of_finite Integrable.of_finite ?_) hh.le
+      intro w
+      dsimp [g]
+      rw [mul_pow, ← sq (dotProduct u _)]
+      exact mul_le_of_le_one_left (sq_nonneg _) (by
+        rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (noise w))
+  have hqabs (p) (hp : p ∈ N ×ˢ N) (w) : |q p w| ≤ 1 := by
+    obtain ⟨hu', hv'⟩ := Finset.mem_product.mp hp
+    unfold q
+    rw [abs_div, abs_of_pos (by positivity : 0 < 2*K^2), div_le_iff₀ (by positivity)]
+    refine (abs_sub _ _).trans ?_
+    rw [abs_mul]
+    have h1 := mul_le_mul (hproj _ hu' w) (hproj _ hv' w) (abs_nonneg _) (by linarith)
+    have h2 := dotProduct_abs_le_eucNorm p.1 p.2
+    rw [hu _ hu', hu _ hv'] at h2
+    nlinarith
+  have hc' : (N ×ˢ N).card ≤ 9 ^ (2*d) := by
+    rw [Finset.card_product, two_mul, pow_add]
+    exact Nat.mul_le_mul hc hc
+  have hq : (iidRows ν n).real {w | ∃ i ∈ N ×ˢ N, 3*t < |(n:ℝ)⁻¹ * ∑ j, q i (w j)|} ≤ β/32 := by
+    refine iid_bernstein_net _ _ ht hn' ht2 hExp hH.le hc' ?_ ?_ ?_
+    · intro p hp w
+      rw [abs_mul, abs_of_pos ht]
+      exact (mul_le_of_le_one_right ht.le (hqabs p hp w)).trans
+        (by nlinarith [mul_le_mul_of_nonneg_left (one_le_pow₀ hK (n := 2)) ht.le])
+    · intro p _
+      unfold q
+      rw [integral_div, integral_sub Integrable.of_finite Integrable.of_finite,
+        iso, integral_const, probReal_univ, one_smul, sub_self, zero_div]
+    · intro p hp
+      have hh := integral_mono (μ := ν) (f := fun w => q p w ^ 2)
+        (g := fun _ => (1:ℝ)) Integrable.of_finite Integrable.of_finite
+        (fun w => by dsimp; rw [← sq_abs]; exact pow_le_one₀ (abs_nonneg _) (hqabs p hp w))
+      simpa only [integral_const, probReal_univ, one_smul] using hh
+  rw [← ENNReal.ofReal_toReal (measure_ne_top (iidRows ν n) _)]
+  apply ENNReal.ofReal_le_ofReal
+  refine le_trans (measureReal_mono ?_ (measure_ne_top _ _)) ((measureReal_union_le _ _).trans
+    ((add_le_add hg' hq).trans (by linarith)))
+  intro w hw
+  by_contra he
+  apply hw
+  simp only [Set.mem_union, Set.mem_ofPred_eq] at he
+  push Not at he
+  constructor
+  · apply matrix_bound_of_net cover
+    · exact (isHermitian_smul _ (gramSet_isHermitian _ _)).sub Matrix.isHermitian_one
+    intro x hxy y hy
+    have hh := he.2 (x,y) (Finset.mem_product.mpr ⟨hxy,hy⟩)
+    have heq : dotProduct x ((gramError (row ∘ w)).mulVec y) =
+        ((n:ℝ)⁻¹ * ∑ j, q (x,y) (w j)) * (2*K^2) := by
+      simp only [gramError, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
+        dotProduct_sub, dotProduct_smul, smul_eq_mul, gramSet, Matrix.sum_mulVec,
+        outerProd_mulVec, dotProduct_sum, Function.comp_apply, q, ← Finset.sum_div,
+        Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin]
+      simp_rw [dotProduct_comm (row _).1 y, mul_comm (dotProduct y (row _).1) (dotProduct x (row _).1)]
+      field_simp
+    rw [heq, abs_mul, abs_of_pos (by positivity : 0 < 2*K^2)]
+    exact (mul_le_mul_of_nonneg_right hh (by positivity : 0 ≤ 2*K^2)).trans (by linarith)
+  · refine (eucNorm_of_net cover (show 0 ≤ 3*t by positivity) ?_).trans
+      (show 4/3*(3*t) ≤ 4*t by linarith)
+    intro x hx
+    simp only [dotProduct_smul, smul_eq_mul, dotProduct_sum]
+    exact he.1 x hx
+
+/-- Population assumptions on one draw. Orthogonality of the noise to the
+features suffices, including for conditionally centered bounded noise. -/
+structure IsotropicRegression (ν : Measure Ω) (row : Ω → Row d) (θ : V d)
+    (K σ : ℝ) : Prop where
+  iso : ∀ u v : V d, ∫ w, ⟪(row w).1, u⟫ * ⟪(row w).1, v⟫ ∂ν = ⟪v, u⟫
+  centered : ∀ v : V d, ∫ w, ((row w).2 - ⟪(row w).1, θ⟫) * ⟪(row w).1, v⟫ ∂ν = 0
+  bounded : ∀ w, ‖(row w).1‖ ≤ K
+  noise : ∀ w, |(row w).2 - ⟪(row w).1, θ⟫| ≤ σ
+
+def covarianceControl (s : Fin n → Row d) : Prop :=
+  ∀ v, ‖v‖^2 / 2 ≤ energy s v .univ ∧ energy s v .univ ≤ 2 * ‖v‖^2
+
+private lemma norm_transfer {s : Fin n → Row d} (hc : covarianceControl s) (v : V d) :
+    ‖v‖ ≤ 2 * √(energy s v .univ) := by
+  nlinarith [(hc v).1, sq_sqrt (energy_nonneg s v .univ), sqrt_nonneg (energy s v .univ)]
+
+private lemma subset_tests {s : Fin n → Row d} {θ : V d}
+    (hn : 0 < (n:ℝ)) (hK : 1 ≤ K) (hσ : 0 < σ) (ht : 0 < τ)
+    (hx : ∀ i, ‖(s i).1‖ ≤ K) (hy : ∀ i, |(s i).2 - ⟪(s i).1, θ⟫| ≤ σ)
+    (hc : covarianceControl s)
+    (hs : ∀ v, |crossTerm id s θ v .univ| ≤ τ/4 * ‖v‖) :
+    good id (1/(8*K^2)) 1 (2*K*σ) (τ/2) τ θ s := by
+  have hk : 0 < K := by linarith
+  refine ⟨1, fun v => ⟨by norm_num; exact (hc v).1, (hs v).trans ?_, ?_, ?_⟩⟩
+  · linarith [mul_le_mul_of_nonneg_left (norm_transfer hc v) ht.le]
+  · intro T hT
+    have hc' : (T.card:ℝ) * (8*K^2) ≤ n := by
+      rw [one_div, ← div_eq_inv_mul, le_div_iff₀ (by positivity)] at hT
+      exact hT
+    have hsum : ∑ i ∈ T, ⟪(s i).1, v⟫ ^ 2 ≤ ∑ _i ∈ T, (K * ‖v‖)^2 := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) ((abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (hx i) (norm_nonneg _))) _
+    rw [Finset.sum_const, nsmul_eq_mul] at hsum
+    refine le_trans (b := ‖v‖^2 / 8) ?_ (by linarith [(hc v).1])
+    rw [energy, div_le_iff₀ hn]
+    linarith [mul_le_mul_of_nonneg_right hc' (sq_nonneg ‖v‖)]
+  · intro T hT _
+    have hl : 1 ≤ log (exp 1 * n / T.card) := by
+      apply (le_log_iff_exp_le (by positivity)).mpr
+      rw [le_div_iff₀ (by positivity)]
+      exact mul_le_mul_of_nonneg_left (by simpa using T.card_le_univ) (exp_pos _).le
+    have hsum : |∑ i ∈ T, ((s i).2 - ⟪(s i).1, θ⟫) * ⟪(s i).1, v⟫| ≤
+        ∑ _i ∈ T, σ * (K * ‖v‖) := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      rw [abs_mul]
+      exact mul_le_mul (hy i) ((abs_real_inner_le_norm _ _).trans
+        (mul_le_mul_of_nonneg_right (hx i) (norm_nonneg _))) (abs_nonneg _) hσ.le
+    rw [Finset.sum_const, nsmul_eq_mul] at hsum
+    rw [crossTerm, abs_div, abs_of_pos hn, one_mul]
+    refine (div_le_div_of_nonneg_right hsum hn.le).trans ?_
+    calc
+      _ = (K*σ*(T.card/(n:ℝ))) * ‖v‖ := by ring
+      _ ≤ (K*σ*(T.card/(n:ℝ))) * (2 * √(energy s v .univ)) :=
+        mul_le_mul_of_nonneg_left (norm_transfer hc v) (by positivity)
+      _ = (2*K*σ*(T.card/(n:ℝ))) * √(energy s v .univ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        ((le_mul_of_one_le_right (by positivity) hl).trans (le_add_of_nonneg_right ht.le))
+        (sqrt_nonneg _)
+
+private lemma coord_inner (x y : V d) : ⟪x,y⟫ = dotProduct y.ofLp x.ofLp := by
+  simp [PiLp.inner_apply, dotProduct]
+
+private lemma coord_norm (x : V d) : eucNorm x.ofLp = ‖x‖ := by
+  rw [eucNorm, sqNorm, ← coord_inner, real_inner_self_eq_norm_sq, sqrt_sq (norm_nonneg _)]
+
+variable {row : Ω → Row d} {θ : V d}
+
+def designEvent (n : ℕ) (row : Ω → Row d) (θ : V d) (K σ τ : ℝ) : Set (Fin n → Ω) :=
+  {w | good id (1/(8*K^2)) 1 (2*K*σ) (τ/2) τ θ (row ∘ w) ∧ covarianceControl (row ∘ w)}
+
+set_option maxHeartbeats 800000 in
+/-- Uniform empirical tests and a two-sided comparison with the identity
+population second moment, for independent draws from a finite population. -/
+theorem iid_design_good_high_prob (model : IsotropicRegression ν row θ K σ)
+    (hK : 1 ≤ K) (hσ : 0 < σ) (ht : 0 < τ) (hb : 0 < β) (hb' : β ≤ 1)
+    (hn : designSamples d K σ τ β ≤ n) :
+    iidRows ν n (designEvent n row θ K σ τ)ᶜ ≤ ENNReal.ofReal (β/2) ∧
+    1 - ENNReal.ofReal (β/2) ≤ iidRows ν n (designEvent n row θ K σ τ) := by
+  obtain ⟨hn1, hnV, hnS⟩ := (max_le_iff.mp (Nat.ceil_le.mp hn)).imp_right max_le_iff.mp
+  have hn0 : 0 < (n:ℝ) := by linarith
+  let X : Ω → GLMRow d := fun w => ((row w).1.ofLp, (row w).2)
+  let z := fun w => ((row w).2 - ⟪(row w).1, θ⟫) / σ
+  have hi (u v) : ∫ w, dotProduct u (X w).1 * dotProduct v (X w).1 ∂ν =
+      dotProduct u v := by
+    simpa only [X, coord_inner, WithLp.ofLp_toLp] using model.iso (WithLp.toLp 2 u) (WithLp.toLp 2 v)
+  have hz (u) : ∫ w, z w * dotProduct u (X w).1 ∂ν = 0 := by
+    have hh := model.centered (WithLp.toLp 2 u)
+    simp only [coord_inner] at hh
+    simp only [z, X, coord_inner, div_mul_eq_mul_div, integral_div, hh, zero_div]
+  have hnet := regression_net hi hz (fun w => by
+    change eucNorm (row w).1.ofLp ≤ K
+    rw [coord_norm]; exact model.bounded w) (fun w => by
+      unfold z
+      rw [abs_div, abs_of_pos hσ, div_le_iff₀ hσ, one_mul]
+      exact model.noise w) hK hb hb' (by exact_mod_cast hn1 : 1 ≤ n) hnV
+  have hbad : iidRows ν n (designEvent n row θ K σ τ)ᶜ ≤ ENNReal.ofReal (β/2) := by
+    refine le_trans (measure_mono (compl_subset_compl.mpr ?_))
+      (hnet.trans (ENNReal.ofReal_le_ofReal (by linarith)))
+    rintro w ⟨hg, hs⟩
+    have hc : covarianceControl (row ∘ w) := by
+      intro v
+      have hh := (dotProduct_abs_le_eucNorm v.ofLp _).trans
+        (mul_le_mul_of_nonneg_left (hg v.ofLp) (eucNorm_nonneg _))
+      change |quadForm (gramError (X ∘ w)) v.ofLp| ≤ _ at hh
+      rw [gramError, quadForm_sub, quadForm_one, quadForm_smul, gramSet, quadForm_sum,
+        ← eucNorm_sq, coord_norm] at hh
+      simp only [quadForm_outerProd, Function.comp_apply, X] at hh
+      simp_rw [dotProduct_comm (row _).1.ofLp v.ofLp, ← coord_inner] at hh
+      simp only [energy, Function.comp_apply, div_eq_inv_mul]
+      constructor <;> linarith [(abs_le.mp hh).1, (abs_le.mp hh).2, sq_nonneg ‖v‖]
+    refine ⟨subset_tests hn0 hK hσ ht (fun i => model.bounded _) (fun i => model.noise _) hc ?_, hc⟩
+    intro v
+    have hsmall : σ * (4 * √(pubV d β / n)) ≤ τ/4 := by
+      have hv : 0 ≤ pubV d β := by unfold pubV pubH; positivity
+      have hsq : (16*σ*√(pubV d β / n))^2 ≤ τ^2 := by
+        rw [mul_pow, sq_sqrt (by positivity)]
+        field_simp at hnS ⊢
+        nlinarith
+      nlinarith
+    have hh := (dotProduct_abs_le_eucNorm v.ofLp _).trans
+      (mul_le_mul_of_nonneg_left hs (eucNorm_nonneg _))
+    rw [coord_norm] at hh
+    have he : crossTerm id (row ∘ w) θ v .univ =
+        σ * dotProduct v.ofLp ((n:ℝ)⁻¹ • ∑ i, z (w i) • (X (w i)).1) := by
+      simp only [crossTerm, id, Function.comp_apply, dotProduct_smul, dotProduct_sum,
+        smul_eq_mul, X, coord_inner, z, div_mul_eq_mul_div, ← Finset.sum_div]
+      field_simp
+    rw [he, abs_mul, abs_of_pos hσ]
+    exact (mul_le_mul_of_nonneg_left hh hσ.le).trans (by
+      linarith [mul_le_mul_of_nonneg_right hsmall (norm_nonneg v)])
+  refine ⟨hbad, ?_⟩
+  have he := prob_compl_eq_one_sub (μ := iidRows ν n)
+    (s := (designEvent n row θ K σ τ)ᶜ) (Set.toFinite _).measurableSet
+  rw [compl_compl] at he
+  rw [he]
+  exact tsub_le_tsub_left hbad _
+
+/-- The edit distance needed to absorb the volume ratio and confidence cost. -/
+def shellEdits (d : ℕ) (R τ ε β : ℝ) : ℕ :=
+  ⌈log ((R / (τ/4))^d / (β/4)) / (ε/2)⌉₊
+
+/-- Sufficient sample size for population root mean squared prediction error α.
+The second term uses the elementary bound log(e x) ≤ 2 √x for x positive. -/
+def regressionSamples (d : ℕ) (R K σ ε α β : ℝ) : ℕ :=
+  let τ := α/32
+  max (designSamples d K σ τ β)
+    ⌈(shellEdits d R τ ε β : ℝ) * (max (4*K) (4*K*σ/τ))^2⌉₊
+
+private lemma shell_budget (hR : 0 < R) (ht : 0 < τ) (he : 0 < ε) (hb : 0 < β) :
+    (R / (τ/4))^d * exp (-(ε/2) * shellEdits d R τ ε β) ≤ β/4 := by
+  let k := shellEdits d R τ ε β
+  have hh : log ((R / (τ/4))^d / (β/4)) ≤ (k:ℝ) * (ε/2) :=
+    (div_le_iff₀ (by positivity)).mp (Nat.le_ceil _)
+  rw [neg_mul, exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _), mul_comm (β/4),
+    ← div_le_iff₀ (by positivity : 0 < β/4), mul_comm (ε/2)]
+  exact (log_le_iff_le_exp (by positivity)).mp hh
+
+private lemma edit_cost_bound {k : ℕ} (hn : 0 < (n:ℝ)) (hK : 1 ≤ K) (hσ : 0 < σ)
+    (ht : 0 < τ) (hk : (k:ℝ) * (max (4*K) (4*K*σ/τ))^2 ≤ n) :
+    (k:ℝ) ≤ 1/(8*K^2) * n ∧ 4 * deletionCost 1 (2*K*σ) τ (2*τ) n k ≤ 16*τ := by
+  have hp : 0 < K := by linarith
+  constructor
+  · rw [one_div, ← div_eq_inv_mul, le_div_iff₀ (by positivity)]
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg k)) hk
+    nlinarith [le_max_left (4*K) (4*K*σ/τ)]
+  by_cases h : k = 0
+  · simp [deletionCost, h]
+    linarith
+  have hk0 : 0 < (k:ℝ) := by positivity
+  have hl : log (exp 1 * n / k) ≤ 2 * √((n:ℝ)/k) := by
+    rw [mul_div_assoc, log_mul (exp_pos _).ne' (by positivity), log_exp]
+    have hh := log_le_sub_one_of_pos (by positivity : 0 < √((n:ℝ)/k))
+    rw [log_sqrt (by positivity)] at hh
+    linarith
+  have hm : 4*K*σ/τ ≤ √((n:ℝ)/k) := by
+    refine le_trans (le_max_right (4*K) _) ?_
+    apply Real.le_sqrt_of_sq_le
+    rw [le_div_iff₀ hk0, mul_comm]
+    exact hk
+  have hu : 2*K*σ*(k/(n:ℝ)) * log (exp 1 * n / k) ≤ τ := by
+    refine (mul_le_mul_of_nonneg_left hl (by positivity : 0 ≤ 2*K*σ*(k/(n:ℝ)))).trans ?_
+    calc
+      _ = (4*K*σ) * (√((n:ℝ)/k) * (k/n : ℝ)) := by ring
+      _ ≤ (√((n:ℝ)/k) * τ) * (√((n:ℝ)/k) * (k/n : ℝ)) :=
+        mul_le_mul_of_nonneg_right ((div_le_iff₀ ht).mp hm) (by positivity)
+      _ = τ := by
+        rw [mul_mul_mul_comm, ← sq, sq_sqrt (by positivity)]
+        field_simp
+  unfold deletionCost
+  linarith
+
+/-- Population squared prediction error relative to the true linear predictor. -/
+def predictionRisk (ν : Measure Ω) (row : Ω → Row d) (θ φ : V d) :=
+  ∫ w, ⟪(row w).1, θ - φ⟫ ^ 2 ∂ν
+
+omit [Finite Ω] [MeasurableSingletonClass Ω] [IsProbabilityMeasure ν] in
+theorem predictionRisk_eq (model : IsotropicRegression ν row θ K σ) (φ : V d) :
+    predictionRisk ν row θ φ = ‖θ - φ‖^2 := by
+  simpa only [predictionRisk, sq, real_inner_self_eq_norm_sq] using model.iso (θ-φ) (θ-φ)
+
+/-- Public tuning depends on the bounds, never on the population or signal. -/
+def regressionShell (R K σ ε α : ℝ) : (Fin n → Row d) → Measure (V d) :=
+  ballShell R (good id (1/(8*K^2)) 1 (2*K*σ) (α/32) (2*(α/32))) ε
+
+set_option maxHeartbeats 600000 in
+/-- Worst-case row-replacement privacy and population accuracy under the
+joint randomness of the sample and the very same continuous shell. -/
+theorem pure_dp_regression_end_to_end (model : IsotropicRegression ν row θ K σ)
+    (hK : 1 ≤ K) (hσ : 0 < σ) (he : 0 < ε) (ha : 0 < α) (hb : 0 < β) (hb' : β ≤ 1)
+    (hR : ‖θ‖ + α/32/4 ≤ R) (hn : regressionSamples d R K σ ε α β ≤ n) :
+    let M := regressionShell (n := n) (d := d) R K σ ε α
+    let law := (iidRows ν n).bind (fun w => M (row ∘ w))
+    ProbPureDP M HammingAdj ε ∧ Measurable M ∧ IsProbabilityMeasure law ∧
+      law {φ | α^2 < predictionRisk ν row θ φ} ≤ ENNReal.ofReal β ∧
+      1 - ENNReal.ofReal β ≤ law {φ | predictionRisk ν row θ φ ≤ α^2} := by
+  let τ := α/32
+  have ht : 0 < τ := by unfold τ; positivity
+  have hr : 0 < R := by linarith [norm_nonneg θ]
+  have hp : 0 < K := by linarith
+  obtain ⟨hnD, hnE⟩ := max_le_iff.mp hn
+  have hn0 : 0 < (n:ℝ) := by linarith [(max_le_iff.mp (Nat.ceil_le.mp hnD)).1]
+  have hu := (iid_design_good_high_prob model hK hσ ht hb hb' hnD).1
+  let M := regressionShell (n := n) (d := d) R K σ ε α
+  have hd : ProbPureDP M HammingAdj ε := ballShell_private hr _ he.le
+  let E := {φ | α^2 < predictionRisk ν row θ φ}
+  have hm : MeasurableSet E := by
+    simp only [E, predictionRisk_eq model]
+    exact measurableSet_lt measurable_const (by fun_prop)
+  have hk := edit_cost_bound hn0 hK hσ ht (Nat.ceil_le.mp hnE)
+  have hη : 1/(8*K^2) ≤ 1 := by rw [div_le_iff₀ (by positivity)]; nlinarith
+  have hcond (w) (hw : w ∈ designEvent n row θ K σ τ) :
+      M (row ∘ w) E ≤ ENNReal.ofReal (β/4) := by
+    obtain ⟨hg,hc⟩ := hw
+    have hball (φ) (hφ : φ ∈ Metric.closedBall θ (τ/4)) :
+        √(energy (row ∘ w) (θ-φ) .univ) ≤ τ/2 := by
+      rw [Metric.mem_closedBall, dist_comm, dist_eq_norm] at hφ
+      apply sqrt_le_iff.mpr
+      exact ⟨by positivity, (hc _).2.trans (by
+        nlinarith [pow_le_pow_left₀ (norm_nonneg _) hφ 2])⟩
+    have hh := empirical_shell_accuracy le_rfl (by positivity) ht.le hη he.le hg
+      hk.1 (by positivity) hR hball
+    refine (measure_mono ?_).trans (hh.trans (ENNReal.ofReal_le_ofReal (shell_budget hr ht he hb)))
+    intro φ hφ
+    change α^2 < predictionRisk ν row θ φ at hφ
+    rw [predictionRisk_eq model] at hφ
+    have hdist : α < ‖θ-φ‖ := by nlinarith [norm_nonneg (θ-φ)]
+    exact lt_of_le_of_lt hk.2 (by
+      unfold τ
+      linarith [norm_transfer hc (θ-φ)])
+  obtain ⟨hl, hf, hs⟩ := bind_failure_bound (K := fun w => M (row ∘ w))
+    (measurable_of_finite _).aemeasurable (fun _ => hd.1 _) (Set.toFinite _).measurableSet
+    hm hb.le (hu.trans (ENNReal.ofReal_le_ofReal (by linarith))) hcond
+  refine ⟨hd, shell_measurable continuous_id _ _ _ _ _ _ _, hl, hf, ?_⟩
+  simpa only [E, Set.compl_ofPred, not_lt] using hs
+
+/-- A random sign feature and independent random sign noise, with unit slope. -/
+def signNoiseRow (w : Bool × Bool) : Row 1 :=
+  (WithLp.toLp 2 (fun _ => designSign w.1), designSign w.1 + designSign w.2)
+
+def unitSlope : V 1 := WithLp.toLp 2 (fun _ => 1)
+
+private lemma signNoise_model :
+    IsotropicRegression (signLaw.prod signLaw) signNoiseRow unitSlope 1 1 := by
+  have hx (w) (v : V 1) : ⟪(signNoiseRow w).1, v⟫ = v 0 * designSign w.1 := by
+    simp [signNoiseRow, coord_inner, dotProduct]
+  have hy (w) : (signNoiseRow w).2 - ⟪(signNoiseRow w).1, unitSlope⟫ = designSign w.2 := by
+    rw [hx]
+    simp [signNoiseRow, unitSlope]
+  constructor
+  · intro u v
+    have hh (w) : ⟪(signNoiseRow w).1, u⟫ * ⟪(signNoiseRow w).1, v⟫ = ⟪v,u⟫ := by
+      rw [hx, hx, mul_mul_mul_comm, ← sq, binary_design_isotropic.2]
+      simp [coord_inner, dotProduct]
+    simp_rw [hh]
+    simp
+  · intro v
+    simp_rw [hy, hx]
+    rw [integral_prod _ Integrable.of_finite]
+    simp only [integral_mul_const, binary_design_isotropic.1, zero_mul, integral_zero]
+  · intro w
+    have hh := real_inner_self_eq_norm_sq (signNoiseRow w).1
+    rw [hx] at hh
+    change designSign w.1 * designSign w.1 = _ at hh
+    nlinarith [binary_design_isotropic.2 w.1]
+  · intro w
+    rw [hy]
+    nlinarith [sq_abs (designSign w.2), binary_design_isotropic.2 w.2]
+
+private lemma signNoise_samples :
+    regressionSamples 1 2 1 1 1 (1/2) (1/4) ≤ 16777216 := by
+  have hh : pubH (1/4) ≤ 8 := by
+    unfold pubH
+    rw [show (64:ℝ)/(1/4) = 2^8 by norm_num, log_pow, mul_div_cancel_right₀ _
+      (by linarith [log_two_gt_d9] : log 2 ≠ 0)]
+    norm_num
+  have hv : pubV 1 (1/4) ≤ 11 := by unfold pubV; norm_num; linarith
+  have hk : shellEdits 1 2 (1/2/32) 1 (1/4) ≤ 26 := by
+    rw [shellEdits, Nat.ceil_le, show ((2:ℝ) / (1/2/32/4))^1 / (1/4/4) = 2^13 by norm_num,
+      log_pow]
+    norm_num
+    linarith [log_two_lt_d9]
+  have hk' : (shellEdits 1 2 (1/2/32) 1 (1/4) : ℝ) ≤ 26 := by exact_mod_cast hk
+  unfold regressionSamples designSamples
+  simp only [max_le_iff, Nat.ceil_le]
+  norm_num
+  constructor
+  · constructor <;> linarith
+  · linarith
+
+/-- With ε = 1, the population prediction risk is at most 1/4 with
+probability at least 3/4. The zero predictor has prediction risk one. -/
+theorem witness_pure_dp_regression :
+    let ν := signLaw.prod signLaw
+    let M := regressionShell (n := 16777216) (d := 1) 2 1 1 1 (1/2)
+    let law := (iidRows ν 16777216).bind (fun w => M (signNoiseRow ∘ w))
+    ProbPureDP M HammingAdj 1 ∧ IsProbabilityMeasure law ∧
+      predictionRisk ν signNoiseRow unitSlope 0 = 1 ∧
+      1 - ENNReal.ofReal (1/4) ≤ law {φ |
+        predictionRisk ν signNoiseRow unitSlope φ ≤ 1/4 ∧
+        predictionRisk ν signNoiseRow unitSlope φ < predictionRisk ν signNoiseRow unitSlope 0} := by
+  have ht : ‖unitSlope‖ = 1 := by
+    rw [← coord_norm]
+    norm_num [unitSlope, eucNorm, sqNorm, dotProduct]
+  have hzero := predictionRisk_eq signNoise_model 0
+  rw [sub_zero, ht, one_pow] at hzero
+  obtain ⟨hd, _, hp, _, hs⟩ := pure_dp_regression_end_to_end signNoise_model
+    le_rfl zero_lt_one zero_lt_one (by norm_num) (by norm_num) (by norm_num)
+    (by rw [ht]; norm_num) signNoise_samples
+  refine ⟨hd, hp, hzero, hs.trans (measure_mono ?_)⟩
+  intro φ hφ
+  simp only [Set.mem_ofPred_eq, hzero] at hφ ⊢
+  constructor <;> linarith
+
+end BoundedRegression
+
 end DPTheory.DesignAdaptive
 end
 end
@@ -2165,6 +2644,11 @@ end
 #print axioms DPTheory.DesignAdaptive.sign_design_accuracy
 #print axioms DPTheory.DesignAdaptive.spectrum_witness
 #print axioms DPTheory.DesignAdaptive.split_spectrum_witness
+
+#print axioms DPTheory.DesignAdaptive.iid_design_good_high_prob
+#print axioms DPTheory.DesignAdaptive.predictionRisk_eq
+#print axioms DPTheory.DesignAdaptive.pure_dp_regression_end_to_end
+#print axioms DPTheory.DesignAdaptive.witness_pure_dp_regression
 
 open Lean Elab Command in
 run_cmd do
