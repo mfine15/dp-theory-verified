@@ -27,12 +27,24 @@ of the supplied paper.
   tapes. The observer function supplies incident history. The caller represents
   internal interactions in the local program. `boundaryRatio` gives cancellation
   on a finite fiber and `boundaryPrivacy` gives measurable postprocessing.
-  Constructing the partition and projection from arbitrary graph programs,
-  disintegration and the output-tape augmentation are not formalized.
+  The graph-level proof below uses a direct exchange of interiors in two
+  executions with identical cut messages. This gives the conditional expectation
+  identity needed for the output and all other cuts, including the output tape.
+  Disintegration for general coin spaces remains outside this development.
 * Lemma 5.2. `leCamOfDP` proves the sharp bound on finite discrete spaces directly
   from bidirectional ProbApproxDP. `leCamAttained` verifies normalization,
   nonnegativity, both excesses and equality for the four-atom witness.
-* §5. `testingLower` and `groupSumLower` give two-point and group lower bounds.
+* §5. `PairwiseChannelDP` models a designated output, synchronous private
+  channels on any finite undirected graph, finite independent vertex tapes
+  and finite public coins. A coalition sees its inputs, coins and incident
+  histories, including enough information to compute any output it receives.
+  `pairwise_channel_sum_lower` proves worst-case expected absolute error
+  above min(νₖ, √νₖ/(ε+√δ))/64000 for every such binary summation protocol
+  on at least two vertices, k ≥ 1, 0 < ε ≤ 1 and 0 ≤ δ ≤ 1/4. The proof
+  combines the sharp finite Le Cam inequality with a derivative bound for
+  clipped estimates under product priors. `witness_pairwise_channel_lower`
+  gives a strict separation from a central discrete Laplace release.
+  `testingLower` and `groupSumLower` give two-point and group lower bounds.
   `collectorLaw`, `collectorAPrivacy`, `collectorBPrivacy`, `collectorCorrect`
   and `cliqueCoreRisk` give a two-collector integer protocol on a clique with
   unbounded messages, with sum MSE ≤ 16/ε² at ε=2a. Privacy is for the incoming
@@ -41,7 +53,7 @@ of the supplied paper.
   `smallBudgetSeparation` compares this risk to L times the discrete Laplace
   variance at ε=1/L, for every L≥25.
   `centralThreshold`, `centralPacking`, `localThreshold`, `exactPendant` and
-  `strictGraphWitness` concern the graph invariants. No general minimax theorem,
+  `strictGraphWitness` concern the graph invariants. No matching general upper bound,
   negative-binomial modular protocol, broom/spider comparison, mean or heavy
   hitters theorem, or public broadcast lower bound is claimed.
 * §6. `triangleSeparation` compares discrete Laplace initialization on K₃
@@ -63,9 +75,11 @@ of the supplied paper.
 * §7. `universalEmbedding` uses Boolean encoding of signs, placing the two
   active parties first. `weightPairPrivate`, `weightTail` and `embeddingConfidence`
   give the fixed-level statistical privacy and failure bounds. `regimePartition`
-  checks only the arithmetic case split. No PPT semantics, Menger/BGW construction,
-  key agreement or OT reductions, oracle separation, or computational trichotomy
-  is proved or assumed.
+  is arithmetic parameter-regime indexing only. The cryptographic trichotomy
+  for computational DP, key agreement, OT, PPT semantics, Menger/BGW construction
+  and oracle separation remain paper-only. The graph combinatorics listed above,
+  interactive factorization, sharp Le Cam bound and finite pairwise-channel
+  summation lower bound are machine-verified.
 * SpecAuditWitnesses contains strict finite comparisons and the controls
   `rejectZero`, `rejectNoiseless` and `rejectIndependent`. The latter concerns
   finite randomized estimates independent of the data.
@@ -1566,6 +1580,969 @@ theorem strictGraphWitness :
 
 end SpecAuditWitnesses
 
+section Channels
+variable {V R P M : Type} [Fintype V] [DecidableEq V] [Fintype R] [Fintype P]
+  {G : V → V → Bool}
+
+/-- Finite private and public coins. A row is addressed by recipient.
+Only mutual edges carry messages, so a symmetric adjacency matrix is used as is. -/
+structure Channel (G : V → V → Bool) (R P M : Type) [Fintype R] [Fintype P] where
+  root : V
+  rounds : ℕ
+  pub : P → ℝ
+  tape : V → R → ℝ
+  pub_nn : ∀ c, 0 ≤ pub c
+  tape_nn : ∀ v r, 0 ≤ tape v r
+  pub_one : ∑ c, pub c = 1
+  tape_one : ∀ v, ∑ r, tape v r = 1
+  send : P → V → Bool → R → List (V → Option M) → V → M
+  read : P → Bool → R → List (V → Option M) → ℝ
+
+abbrev Coins (V R P : Type) := P × (V → R)
+
+namespace Channel
+variable (A : Channel G R P M)
+
+def mass (r : Coins V R P) := A.pub r.1 * ∏ v, A.tape v (r.2 v)
+
+omit [DecidableEq V] in
+lemma mass_nn (r : Coins V R P) : 0 ≤ A.mass r :=
+  mul_nonneg (A.pub_nn _) (prod_nonneg fun _ _ => A.tape_nn _ _)
+
+lemma mass_one : ∑ r, A.mass r = 1 := by
+  simp only [mass, Fintype.sum_prod_type, ← mul_sum, ← Fintype.prod_sum, A.tape_one,
+    prod_const_one, mul_one, A.pub_one]
+
+variable (G) in
+def inbox (v : V) (m : V → V → M) (u : V) :=
+  if G u v && G v u then some (m u v) else none
+
+def hist (x : V → Bool) (r : Coins V R P) :=
+  execute (inbox G) (A.send r.1) x r.2 A.rounds
+
+def output (x : V → Bool) (r : Coins V R P) :=
+  A.read r.1 (x A.root) (r.2 A.root) ((A.hist x r).map (inbox G A.root))
+
+def risk (x : V → Bool) :=
+  ∑ r, A.mass r * |A.output x r - ∑ v, (bit (x v) : ℝ)|
+
+/-- Equality of coalition views. The local state and inbox determine all
+outgoing messages and the final answer at a corrupted output vertex. -/
+def same (S : Finset V) (x : V → Bool) (r : Coins V R P)
+    (y : V → Bool) (s : Coins V R P) :=
+  r.1 = s.1 ∧ ∀ v ∈ S, x v = y v ∧ r.2 v = s.2 v ∧
+    (A.hist x r).map (inbox G v) = (A.hist y s).map (inbox G v)
+
+end Channel
+
+open scoped Classical in
+def histogram {Ω Y : Type} [Fintype Ω] (w : Ω → ℝ) (f : Ω → Y) (y : Y) :=
+  ∑ r with f r = y, w r
+
+/-- Finite hockey-stick formulation of approximate DP. Every finite statistic
+constant on view fibers is allowed, including an encoding of the entire view. -/
+def PairwiseChannelDP (A : Channel G R P M) (k : ℕ) (ε δ : ℝ) :=
+  0 ≤ ε ∧ 0 ≤ δ ∧ ∀ S : Finset V, S.card ≤ k →
+    ∀ (Y : Type) [Fintype Y] (f : (V → Bool) → Coins V R P → Y),
+    (∀ x r y s, A.same S x r y s → f x r = f y s) →
+    ∀ u ∉ S, ∀ x y, (∀ v, v ≠ u → x v = y v) →
+      excess (histogram A.mass (f x)) (histogram A.mass (f y)) (Real.exp ε) ≤ δ
+
+namespace Channel
+variable (A : Channel G R P M)
+
+omit [Fintype V] [DecidableEq V] in
+lemma inbox_eq {v : V} {x y : V → Bool} {r s : Coins V R P}
+    (hc : r.1 = s.1) (hx : x v = y v) (hr : r.2 v = s.2 v)
+    (hi : (A.hist x r).map (inbox G v) = (A.hist y s).map (inbox G v)) :
+    (A.hist x r).map (fun m => m v) = (A.hist y s).map (fun m => m v) := by
+  unfold hist at *
+  revert hi
+  induction A.rounds with
+  | zero => intro; rfl
+  | succ n ih =>
+    intro hi
+    simp only [execute, List.map_cons, List.cons.injEq] at hi ⊢
+    exact ⟨by rw [hi.2, hc, hx, hr], ih hi.2⟩
+
+/-- Record the public coin and the incident incoming and outgoing rows of
+the boundary restricted to crossing edges. -/
+def cut (C : Finset V) (x : V → Bool) (r : Coins V R P) :=
+  (r.1, fun u v : V => if (u ∈ C ↔ v ∈ C) then [] else
+    (A.hist x r).map (fun m => inbox G v m u))
+
+
+lemma cut_same {C : Finset V} {x y : V → Bool} {r s : Coins V R P}
+    (h : A.same (boundary G C) x r y s) : A.cut C x r = A.cut C y s := by
+  refine Prod.ext h.1 ?_
+  funext u v
+  simp only [cut]
+  split_ifs with hc
+  · rfl
+  by_cases e : (G u v && G v u) = true
+  · obtain ⟨e₁,e₂⟩ := Bool.and_eq_true _ _ |>.mp e
+    by_cases hu : u ∈ C
+    · have hv : v ∉ C := fun hv => hc (by simp [hu,hv])
+      have hi := (h.2 v (mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,hv⟩,u,hu,e₁⟩)).2.2
+      simpa [Function.comp_def] using congrArg (List.map (fun b => b u)) hi
+    · have hv : v ∈ C := by by_contra hn; exact hc (by simp [hn,hu])
+      obtain ⟨hx,hr,hi⟩ := h.2 u (mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_univ _,hu⟩,v,hv,e₂⟩)
+      simpa [Function.comp_def, inbox, e₁, e₂] using
+        congrArg (List.map (fun b => some (b v))) (A.inbox_eq h.1 hx hr hi)
+  · have len (z : V → Bool) (t : Coins V R P) (n : ℕ) :
+        (execute (inbox G) (A.send t.1) z t.2 n).length = n := by
+      induction n <;> simp_all [execute]
+    simp [inbox, e, List.map_const', hist, len]
+
+omit [Fintype V] in
+lemma splice {C : Finset V} {x y : V → Bool} {r s : Coins V R P}
+    (he : A.cut C x r = A.cut C y s) :
+    ∀ v, (A.hist (C.piecewise x y) (r.1, C.piecewise r.2 s.2)).map (inbox G v) =
+      if v ∈ C then (A.hist x r).map (inbox G v) else (A.hist y s).map (inbox G v) := by
+  obtain ⟨hc, h⟩ := Prod.mk.inj he
+  unfold hist at *
+  revert h
+  induction A.rounds with
+  | zero => intro h v; simp [execute]
+  | succ n ih =>
+    intro h v
+    have cross (u v : V) (hu : ¬ (u ∈ C ↔ v ∈ C)) := by
+      have hh := congrFun (congrFun h u) v
+      simp only [ite_eq_right hu, execute, List.map_cons, List.cons.injEq] at hh
+      exact hh
+    have H := ih (by funext u v; split_ifs with hu; · rfl
+                     exact (cross u v hu).2)
+    simp only [execute, List.map_cons, H]
+    split_ifs with hv <;> congr 1 <;> funext u
+    · by_cases hu : u ∈ C
+      · simp [inbox, piecewise, hu]
+      · have hh := (cross u v (by simp [hu,hv])).1.symm
+        simp only [inbox, piecewise, ite_eq_right hu] at hh ⊢
+        rw [hc] at hh ⊢
+        exact hh
+    · by_cases hu : u ∈ C
+      · simpa [inbox, piecewise, hu, H] using (cross u v (by simp [hu,hv])).1
+      · simp [inbox, piecewise, hu, hc]
+
+end Channel
+end Channels
+
+namespace CutExperiment
+open scoped Classical
+variable {Ω Y : Type} [Fintype Ω]
+
+def avg (w f : Ω → ℝ) := ∑ x, w x * f x
+
+lemma mono {w f g : Ω → ℝ} (hw : ∀ x, 0 ≤ w x) (h : ∀ x, f x ≤ g x) :
+    avg w f ≤ avg w g := sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (h i) (hw i)
+
+lemma push [Fintype Y] (w : Ω → ℝ) (f : Ω → Y) (g : Y → ℝ) :
+    avg w (fun x => g (f x)) = avg (histogram w f) g := by
+  unfold avg histogram
+  rw [← sum_fiberwise univ f (fun x => w x * g (f x))]
+  refine sum_congr rfl fun y _ => ?_
+  rw [sum_mul]
+  exact sum_congr rfl fun x hx => by rw [(mem_filter.mp hx).2]
+
+/-- Cross multiplication on a cut fiber, using the involution exchanging
+the two interiors. Zero mass fibers contribute zero. -/
+lemma project (w : Ω → ℝ) (hw : ∀ x, 0 ≤ w x) (f : Ω → Y)
+    (swap : Ω → Ω → Ω)
+    (inv : ∀ x y, swap (swap x y) (swap y x) = x)
+    (mass : ∀ x y, w (swap x y) * w (swap y x) = w x * w y)
+    (keep : ∀ x y, f x = f y → f (swap x y) = f x)
+    (s g : Ω → ℝ) (inside : ∀ x y, s (swap x y) = s x)
+    (outside : ∀ x y, f x = f y → g (swap x y) = g y) :
+    avg w (fun x => s x * g x) =
+      avg w (fun x => (histogram (fun z => w z * s z) f (f x) / histogram w f (f x)) * g x) := by
+  let e : Ω × Ω ≃ Ω × Ω :=
+    ⟨fun z => (swap z.1 z.2, swap z.2 z.1), fun z => (swap z.1 z.2, swap z.2 z.1),
+      fun z => Prod.ext (inv _ _) (inv _ _), fun z => Prod.ext (inv _ _) (inv _ _)⟩
+  let B := univ.image f
+  let F : Ω → B := fun x => ⟨f x,mem_image_of_mem f (mem_univ x)⟩
+  unfold avg
+  rw [← sum_fiberwise univ F, ← sum_fiberwise univ F
+    (fun x => w x * (histogram (fun z => w z * s z) f (f x) / histogram w f (f x) * g x))]
+  refine sum_congr rfl fun b _ => ?_
+  let t := univ.filter fun x => f x = b.val
+  have ht : univ.filter (fun x => F x = b) = t := by ext; simp [F,t,Subtype.ext_iff]
+  rw [ht]
+  have hmem {x} (hx : x ∈ t) := (mem_filter.mp hx).2
+  have key : (∑ x ∈ t, w x * (s x * g x)) * (∑ y ∈ t, w y) =
+      (∑ x ∈ t, w x * s x) * (∑ y ∈ t, w y * g y) := by
+    simp only [sum_mul_sum, ← sum_product']
+    refine sum_nbij' e e ?_ ?_ (fun z _ => e.left_inv z) (fun z _ => e.right_inv z) ?_
+    · intro z hz
+      obtain ⟨a,d⟩ := mem_product.mp hz
+      exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _,(keep _ _ ((hmem a).trans
+        (hmem d).symm)).trans (hmem a)⟩,mem_filter.mpr ⟨mem_univ _,(keep _ _
+        ((hmem d).trans (hmem a).symm)).trans (hmem d)⟩⟩
+    · intro z hz
+      obtain ⟨a,d⟩ := mem_product.mp hz
+      exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _,(keep _ _ ((hmem a).trans
+        (hmem d).symm)).trans (hmem a)⟩,mem_filter.mpr ⟨mem_univ _,(keep _ _
+        ((hmem d).trans (hmem a).symm)).trans (hmem d)⟩⟩
+    · intro z hz
+      obtain ⟨a,d⟩ := mem_product.mp hz
+      dsimp [e]
+      rw [inside, outside _ _ ((hmem d).trans (hmem a).symm)]
+      linear_combination -s z.1 * g z.1 * mass z.1 z.2
+  by_cases hz : (∑ y ∈ t, w y) = 0
+  · have zero := (sum_eq_zero_iff_of_nonneg (s := t) (fun x _ => hw x)).mp hz
+    exact sum_congr rfl fun x hx => by rw [zero x hx, zero_mul, zero_mul]
+  calc
+    _ = ((∑ x ∈ t, w x * s x) / ∑ y ∈ t, w y) * ∑ y ∈ t, w y * g y := by
+      rw [div_mul_eq_mul_div, eq_div_iff hz]; exact key
+    _ = _ := by
+      rw [mul_sum]
+      refine sum_congr rfl fun x hx => ?_
+      rw [hmem hx, mul_left_comm]
+      rfl
+
+variable {I : Type} [Fintype I] [DecidableEq I]
+
+def coin (p : ℝ) (b : Bool) := if b then p else 1-p
+def prior (p : ℝ) (x : I → Bool) := ∏ i, coin p (x i)
+def sc (p : ℝ) (b : Bool) := (if b then 1 else -1) / coin p b
+
+lemma prior_one (p : ℝ) : ∑ x : I → Bool, prior p x = 1 := by
+  unfold prior
+  rw [← Fintype.prod_sum (fun (_ : I) b => coin p b)]
+  simp [coin]
+
+omit [DecidableEq I] in
+lemma prior_nn {p : ℝ} (hp : 0 ≤ p) (hu : p ≤ 1) (x : I → Bool) : 0 ≤ prior p x :=
+  prod_nonneg fun i _ => by unfold coin; split <;> linarith
+
+lemma replaceBit (p : ℝ) (i : I) (g : (I → Bool) → ℝ) :
+    avg (prior p) g = avg (prior p) (fun x =>
+      p * g (Function.update x i true) + (1-p) * g (Function.update x i false)) := by
+  let flip := fun x : I → Bool => Function.update x i (!(x i))
+  have inv : Function.Involutive flip := by intro x; simp [flip]
+  let d := fun x => prior p x * (g x -
+    (p * g (Function.update x i true) + (1-p) * g (Function.update x i false)))
+  have cancel (x) : d (flip x) = -d x := by
+    have mass (b : Bool) : prior p (Function.update x i b) =
+        coin p b * ∏ j ∈ univ.erase i, coin p (x j) := by
+      unfold prior
+      rw [← mul_prod_erase _ _ (mem_univ i), Function.update_self]
+      congr 1
+      exact prod_congr rfl fun j hj => by rw [Function.update_of_ne (mem_erase.mp hj).1]
+    unfold d flip
+    rw [mass, Function.update_idem, Function.update_idem]
+    unfold prior
+    rw [← mul_prod_erase _ _ (mem_univ i)]
+    cases h : x i
+    · simp only [Bool.not_false, coin, Bool.false_eq_true, ↓reduceIte,
+        show Function.update x i false = x by rw [← h, Function.update_eq_self]]
+      ring
+    · simp only [Bool.not_true, coin, Bool.false_eq_true, ↓reduceIte,
+        show Function.update x i true = x by rw [← h, Function.update_eq_self]]
+      ring
+  have eq := Fintype.sum_equiv (inv.toPerm) d (fun x => -d x) (by intro x; simp [cancel])
+  rw [sum_neg_distrib] at eq
+  unfold d at eq
+  simp only [mul_sub, sum_sub_distrib] at eq
+  unfold avg
+  linarith
+
+
+def theta (ε δ : ℝ) := slope (Real.exp ε)^2 + (1-slope (Real.exp ε)^2)*δ
+
+lemma variational [Fintype Y] (w : Ω → ℝ) (hw : ∀ x, 0 ≤ w x)
+    (a b : Ω → Y) (g : Y → ℝ) {p t : ℝ} (hp : 1/2 ≤ p) (hu : p ≤ 11/20)
+    (hl : leCam (histogram w a) (histogram w b) ≤ t) :
+    p * avg w (fun x => 2 * sc p true * g (a x) - g (a x)^2) +
+    (1-p) * avg w (fun x => 2 * sc p false * g (b x) - g (b x)^2) ≤ 5*t := by
+  have point (u v z : ℝ) (hu' : 0 ≤ u) (hv : 0 ≤ v) :
+      p * (u * (2 * sc p true * z - z^2)) +
+      (1-p) * (v * (2 * sc p false * z - z^2)) ≤ 5/2 * lcTerm u v := by
+    have ep : p * sc p true = 1 := by simp [sc,coin, show p ≠ 0 by linarith]
+    have en : (1-p) * sc p false = -1 := by
+      simp [sc,coin]; field_simp [show 1-p ≠ 0 by linarith]
+    have H : 2*(u-v)*z - 2/5*(u+v)*z^2 ≤ 5/2 * lcTerm u v := by
+      rcases (add_nonneg hu' hv).eq_or_lt with h|h
+      · simp [show u = 0 by linarith, show v = 0 by linarith, lcTerm]
+      unfold lcTerm
+      rw [← mul_div_assoc, le_div_iff₀ h]
+      nlinarith only [sq_nonneg (5*(u-v)-2*(u+v)*z)]
+    have h₁ : 2/5 ≤ p := by linarith
+    have h₂ : 2/5 ≤ 1-p := by linarith
+    linear_combination H + 2*u*z*ep + 2*v*z*en +
+      u*z^2*h₁ + v*z^2*h₂
+  rw [push w a (fun z => 2 * sc p true * g z - g z^2),
+    push w b (fun z => 2 * sc p false * g z - g z^2)]
+  unfold avg
+  rw [mul_sum, mul_sum, ← sum_add_distrib]
+  refine (sum_le_sum (fun y _ => point (histogram w a y) (histogram w b y) (g y) (sum_nonneg fun x _ => hw x)
+    (sum_nonneg fun x _ => hw x))).trans ?_
+  rw [← mul_sum]
+  unfold leCam at hl
+  linarith
+
+variable {V R P M : Type} [Fintype V] [DecidableEq V] [Fintype R] [Fintype P]
+  {G : V → V → Bool} (A : Channel G R P M)
+
+structure Blocks (G : V → V → Bool) (root : V) (k : ℕ) (I : Type) where
+  set : I → Finset V
+  rep : I → V
+  mem : ∀ i, rep i ∈ set i
+  away : ∀ i, root ∉ set i
+  sep : ∀ i j, i ≠ j → Disjoint (set i) (set j)
+  small : ∀ i, (boundary G (set i)).card ≤ k
+
+variable {k : ℕ} (D : Blocks G A.root k I)
+
+def input (x : I → Bool) (v : V) : Bool := decide (∃ i, D.rep i = v ∧ x i = true)
+
+omit [Fintype I] in
+lemma inj : Function.Injective D.rep := by
+  intro i j h
+  by_contra hn
+  exact disjoint_left.mp (D.sep i j hn) (D.mem i) (h.symm ▸ D.mem j)
+
+lemma total (x : I → Bool) :
+    ∑ v, (bit (input A D x v) : ℝ) = ∑ i, (bit (x i) : ℝ) := by
+  trans ∑ v ∈ univ.image D.rep, (bit (input A D x v) : ℝ)
+  · symm
+    apply sum_subset (subset_univ _)
+    intro v _ hv
+    have hn : ¬ ∃ i, D.rep i = v ∧ x i = true := fun ⟨i,h,_⟩ =>
+      hv (mem_image.mpr ⟨i,mem_univ _,h⟩)
+    simp [input,hn,bit]
+  rw [sum_image (inj A D).injOn]
+  exact sum_congr rfl fun i _ => by simp [input,(inj A D).eq_iff]
+
+abbrev Run (I V R P : Type) := (I → Bool) × Coins V R P
+
+def law (p : ℝ) (z : Run I V R P) := prior p z.1 * A.mass z.2
+def answer (z : Run I V R P) := A.output (input A D z.1) z.2
+def key (i : I) (z : Run I V R P) := A.cut (D.set i) (input A D z.1) z.2
+def mix (i : I) (z t : Run I V R P) : Run I V R P :=
+  (Function.update t.1 i (z.1 i), z.2.1, (D.set i).piecewise z.2.2 t.2.2)
+
+lemma spliceInput (i : I) (x y : I → Bool) :
+    input A D (Function.update y i (x i)) =
+      (D.set i).piecewise (input A D x) (input A D y) := by
+  funext v
+  by_cases hv : v ∈ D.set i
+  · have hh (j) (h : D.rep j = v) : j = i := by
+      by_contra hn
+      exact disjoint_left.mp (D.sep j i hn) (D.mem j) (h.symm ▸ hv)
+    simp only [piecewise,hv,↓reduceIte,input]
+    congr 1
+    apply propext
+    constructor <;> rintro ⟨j,h,e⟩ <;> refine ⟨j,h,?_⟩ <;> simpa [hh j h] using e
+  · have hh (j) (h : D.rep j = v) : j ≠ i := by rintro rfl; exact hv (h ▸ D.mem _)
+    simp only [piecewise,hv,↓reduceIte,input]
+    congr 1
+    apply propext
+    constructor <;> rintro ⟨j,h,e⟩ <;> refine ⟨j,h,?_⟩ <;>
+      simpa [Function.update_of_ne (hh j h)] using e
+
+
+lemma stable (i : I) (z t : Run I V R P) (h : key A D i z = key A D i t) :
+    answer A D (mix A D i z t) = answer A D t ∧
+    ∀ j, key A D j (mix A D i z t) = key A D j t := by
+  have hc : z.2.1 = t.2.1 := (Prod.mk.inj h).1
+  let l := mix A D i z t
+  have hi (v) : (A.hist (input A D l.1) l.2).map (Channel.inbox G v) =
+      if v ∈ D.set i then (A.hist (input A D z.1) z.2).map (Channel.inbox G v)
+      else (A.hist (input A D t.1) t.2).map (Channel.inbox G v) := by
+    unfold l mix
+    dsimp only
+    rw [spliceInput]
+    exact A.splice h v
+  constructor
+  · change answer A D l = _
+    unfold answer Channel.output
+    rw [hi]
+    simp [l,mix,spliceInput,D.away,piecewise,hc]
+  intro j
+  refine Prod.ext hc ?_
+  funext u v
+  change (if _ then _ else (A.hist (input A D l.1) l.2).map _) = _
+  simp only [key,Channel.cut]
+  split_ifs with he
+  · rfl
+  by_cases hv : v ∈ D.set i
+  · have hu : u ∉ D.set i := by
+      intro hu
+      by_cases e : j = i
+      · subst j; exact he (by simp [hu,hv])
+      exact he (iff_of_false (disjoint_left.mp (D.sep i j (Ne.symm e)) hu)
+        (disjoint_left.mp (D.sep i j (Ne.symm e)) hv))
+    have hr := A.inbox_eq (x := input A D l.1) (y := input A D t.1) (r := l.2)
+      (s := t.2) (v := u) hc (by simp [l,mix,spliceInput,piecewise,hu])
+      (by simp [l,mix,piecewise,hu]) (by rw [hi,ite_eq_right hu])
+    simpa [Function.comp_def, Channel.inbox] using
+      congrArg (List.map (fun b => if G u v && G v u then some (b v) else none)) hr
+  · simpa [Function.comp_def,hv] using congrArg (List.map (fun b => b u)) (hi v)
+
+def score (p : ℝ) (i : I) (z : Run I V R P) :=
+  histogram (fun t => law A p t * sc p (t.1 i)) (key A D i) (key A D i z) /
+    histogram (law A p) (key A D i) (key A D i z)
+
+lemma swapProd {J T : Type} [Fintype J] (f : J → T → ℝ) (a b c d : J → T)
+    (h : ∀ j, (a j = c j ∧ b j = d j) ∨ (a j = d j ∧ b j = c j)) :
+    (∏ j, f j (a j)) * (∏ j, f j (b j)) = (∏ j, f j (c j)) * (∏ j, f j (d j)) := by
+  rw [← prod_mul_distrib, ← prod_mul_distrib]
+  exact prod_congr rfl fun j _ => by
+    rcases h j with ⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;> rw [h₁,h₂]
+    ring
+
+lemma projection {p : ℝ} (hp : 0 ≤ p) (hu : p ≤ 1) (i : I)
+    (g : Run I V R P → ℝ)
+    (hg : ∀ z t, key A D i z = key A D i t → g (mix A D i z t) = g t) :
+    avg (law A p) (fun z => sc p (z.1 i) * g z) =
+    avg (law A p) (fun z => score A D p i z * g z) := by
+  unfold score
+  refine project (law A p) (fun z => mul_nonneg (prior_nn hp hu z.1) (A.mass_nn _))
+    (key A D i) (mix A D i) ?_ ?_ (fun z t h => ((stable A D i z t h).2 i).trans h.symm)
+    (fun z => sc p (z.1 i)) g (by intro z t; simp [mix]) hg
+  · intro z t
+    simp [mix,Prod.ext_iff,funext_iff,piecewise]
+  · intro z t
+    have hb := swapProd (fun (_ : I) => coin p) (mix A D i z t).1 (mix A D i t z).1
+      z.1 t.1 (by intro j; by_cases h : j = i <;> simp [mix,h])
+    have hr := swapProd A.tape (mix A D i z t).2.2 (mix A D i t z).2.2
+      z.2.2 t.2.2 (by intro j; by_cases h : j ∈ D.set i <;> simp [mix,piecewise,h])
+    unfold law prior Channel.mass
+    dsimp only [mix] at *
+    rw [mul_mul_mul_comm, hb, mul_mul_mul_comm (A.pub _), hr]
+    ring
+
+
+lemma avg_sub (w f g : Ω → ℝ) :
+    avg w (fun z => f z - g z) = avg w f - avg w g := by simp [avg,mul_sub,sum_sub_distrib]
+
+lemma avg_add (w f g : Ω → ℝ) :
+    avg w (fun z => f z + g z) = avg w f + avg w g := by simp [avg,mul_add,sum_add_distrib]
+
+lemma avg_mul (w : Ω → ℝ) (c : ℝ) (f : Ω → ℝ) :
+    avg w (fun z => c * f z) = c * avg w f := by simp [avg,mul_sum,mul_left_comm]
+
+omit [DecidableEq I] in
+lemma avg_sum (w : Ω → ℝ) (f : I → Ω → ℝ) :
+    avg w (fun z => ∑ i, f i z) = ∑ i, avg w (f i) := by
+  simp only [avg,mul_sum]; rw [sum_comm]
+
+lemma avg_const {w : Ω → ℝ} (h : ∑ x, w x = 1) (c : ℝ) :
+    avg w (fun _ => c) = c := by rw [avg, ← sum_mul,h,one_mul]
+
+lemma splitLaw (p : ℝ) (g : Run I V R P → ℝ) :
+    avg (law A p) g = avg (prior p) (fun x => avg A.mass (fun r => g (x,r))) := by
+  simp only [avg, law, Fintype.sum_prod_type, mul_sum, mul_assoc]
+
+
+def keyFn (p : ℝ) (i : I) (y : P × (V → V → List (Option M))) :=
+  histogram (fun t => law A p t * sc p (t.1 i)) (key A D i) y /
+    histogram (law A p) (key A D i) y
+
+lemma scoreBound {ε δ p : ℝ} (hd : PairwiseChannelDP A k ε δ)
+    (hp : 1/2 ≤ p) (hu : p ≤ 11/20) (i : I) :
+    avg (law A p) (fun z => (score A D p i z)^2) ≤ 5 * theta ε δ := by
+  have hn : 0 ≤ p := by linarith
+  have ht : p ≤ 1 := by linarith
+  have eq := projection A D hn ht i (score A D p i) (by
+    intro z t h
+    unfold score
+    rw [(stable A D i z t h).2 i])
+  let g (z : Run I V R P) := 2 * sc p (z.1 i) * score A D p i z - (score A D p i z)^2
+  have eg : avg (law A p) g = avg (law A p) (fun z => (score A D p i z)^2) := by
+    unfold g
+    simp only [mul_assoc,avg_sub,avg_mul,eq,sq]
+    ring
+  rw [← eg,splitLaw,replaceBit p i,← avg_const (prior_one (I := I) p) (5 * theta ε δ)]
+  apply mono (prior_nn hn ht)
+  intro x
+  let L := univ.image (fun z : (V → Bool) × Coins V R P => A.cut (D.set i) z.1 z.2)
+  let f (y : V → Bool) (r : Coins V R P) : L :=
+    ⟨A.cut (D.set i) y r, mem_image_of_mem _ (mem_univ (y,r))⟩
+  let a (b : Bool) := input A D (Function.update x i b)
+  have ex (b c : Bool) :
+      excess (histogram A.mass (f (a b))) (histogram A.mass (f (a c))) (Real.exp ε) ≤ δ := by
+    refine hd.2.2 _ (D.small i) L f (fun y r z s h => Subtype.ext (A.cut_same h))
+      (D.rep i) (fun h => (mem_sdiff.mp (mem_filter.mp h).1).2 (D.mem i)) _ _ ?_
+    intro v hv
+    have hh (j) (h : D.rep j = v) : j ≠ i := by rintro rfl; exact hv h.symm
+    unfold a input
+    congr 1
+    apply propext
+    constructor <;> rintro ⟨j,h,e⟩ <;> refine ⟨j,h,?_⟩ <;>
+      simpa [Function.update_of_ne (hh j h)] using e
+  have norm (b : Bool) : ∑ y, histogram A.mass (f (a b)) y = 1 :=
+    (sum_fiberwise univ _ A.mass).trans A.mass_one
+  have hl := sharpLeCam (Real.one_le_exp hd.1)
+    (fun y => show 0 ≤ histogram A.mass (f (a true)) y from
+      sum_nonneg fun r _ => A.mass_nn r)
+    (fun y => show 0 ≤ histogram A.mass (f (a false)) y from
+      sum_nonneg fun r _ => A.mass_nn r)
+    (norm _) (norm _) (ex _ _) (ex _ _)
+  dsimp only [g]
+  simp only [Function.update_self]
+  exact variational A.mass A.mass_nn (f (a true)) (f (a false))
+    (fun y => keyFn A D p i y.val) hp hu hl
+
+
+omit [DecidableEq I] in
+lemma avg_sq (w : Ω → ℝ) (f : I → Ω → ℝ)
+    (h : ∀ i j, i ≠ j → avg w (fun z => f i z * f j z) = 0) :
+    avg w (fun z => (∑ i, f i z)^2) = ∑ i, avg w (fun z => f i z ^ 2) := by
+  simp only [sq,sum_mul_sum,avg_sum]
+  exact sum_congr rfl fun i _ => sum_eq_single i (fun j _ hn => h i j (Ne.symm hn))
+    (by simp)
+
+lemma centered {p : ℝ} (hp : 0 < p) (hu : p < 1) (i : I) (g : Run I V R P → ℝ)
+    (hg : ∀ x r b, g (Function.update x i b,r) = g (x,r)) :
+    avg (law A p) (fun z => sc p (z.1 i) * g z) = 0 := by
+  rw [splitLaw,replaceBit p i]
+  apply sum_eq_zero
+  intro x _
+  simp only [Function.update_self,hg,avg_mul]
+  have ep : p * sc p true = 1 := by simp [sc,coin,hp.ne']
+  have en : (1-p) * sc p false = -1 := by
+    simp [sc,coin]; field_simp [show 1-p ≠ 0 by linarith]
+  rw [← mul_assoc, ← mul_assoc (1-p), ep,en]
+  ring
+
+lemma info {ε δ p : ℝ} (hd : PairwiseChannelDP A k ε δ)
+    (hp : 1/2 ≤ p) (hu : p ≤ 11/20) :
+    avg (law A p) (fun z => (∑ i, score A D p i z)^2) ≤
+      (Fintype.card I : ℝ) * (5 * theta ε δ) := by
+  rw [avg_sq _ (score A D p)]
+  · simpa using sum_le_sum (s := univ) (fun i _ => scoreBound A D hd hp hu i)
+  intro i j hij
+  have hn : 0 < p := by linarith
+  have ht : p < 1 := by linarith
+  rw [← projection A D hn.le ht.le i (score A D p j) (by
+    intro z t h; unfold score; rw [(stable A D i z t h).2 j])]
+  simp_rw [mul_comm (sc p _)]
+  rw [← projection A D hn.le ht.le j (fun z => sc p (z.1 i)) (by
+    intro z t _; simp [mix,Function.update_of_ne hij])]
+  exact centered A hn ht j _ (by intro x r b; simp [Function.update_of_ne hij])
+
+
+def count (x : I → Bool) : ℝ := ∑ i, (bit (x i) : ℝ)
+
+lemma variance (p c : ℝ) :
+    avg (prior p) (fun x : I → Bool => (count x - c)^2) ≤
+      (Fintype.card I : ℝ)/4 + (p*Fintype.card I-c)^2 := by
+  let f (i : I) (x : I → Bool) := (bit (x i) : ℝ) - p
+  have off (i j : I) (h : i ≠ j) : avg (prior p) (fun x => f i x * f j x) = 0 := by
+    rw [replaceBit p i]
+    apply sum_eq_zero
+    intro x _
+    simp [f, Function.update_of_ne (Ne.symm h),bit]
+    right; ring
+  have diag (i : I) : avg (prior p) (fun x => (f i x)^2) = p*(1-p) := by
+    rw [replaceBit p i]
+    simp only [f,Function.update_self,avg_const (prior_one p)]
+    norm_num [bit]
+    ring
+  have mean (i : I) : avg (prior p) (f i) = 0 := by
+    rw [replaceBit p i]
+    simp only [f,Function.update_self,avg_const (prior_one p)]
+    norm_num [bit]
+    ring
+  let d := p * Fintype.card I - c
+  have expn (x : I → Bool) :
+      (count x - c)^2 =
+      (∑ i, f i x)^2 + (2*d)*(∑ i, f i x) + d^2 := by
+    simp [f,count,sum_sub_distrib,d]; ring
+  simp only [expn,avg_add,avg_mul,avg_sq _ _ off,avg_sum,mean,diag,avg_const (prior_one p)]
+  simp [d]
+  nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) (Fintype.card I)) (sq_nonneg (p-1/2))]
+
+lemma diff {p : ℝ} (hp : 0 < p) (hu : p < 1) (g : ℝ → ℝ) :
+    HasDerivAt (fun q => avg (law A q) (fun z => g (answer A D z)))
+      (avg (law A p) (fun z => (∑ i, score A D p i z) * g (answer A D z))) p := by
+  have eq : avg (law A p) (fun z => (∑ i, score A D p i z) * g (answer A D z)) =
+      avg (law A p) (fun z => (∑ i, sc p (z.1 i)) * g (answer A D z)) := by
+    simp only [sum_mul,avg_sum]
+    exact sum_congr rfl fun i _ => (projection A D hp.le hu.le i _
+      (fun z t h => congrArg g (stable A D i z t h).1)).symm
+  rw [eq]
+  unfold avg law
+  refine HasDerivAt.fun_sum fun z _ => ?_
+  have deriv (i : I) : HasDerivAt (fun q => coin q (z.1 i))
+      (coin p (z.1 i) * sc p (z.1 i)) p := by
+    cases z.1 i
+    · have h : (1-p)*sc p false = -1 := by
+        simp [sc,coin]; field_simp [show 1-p ≠ 0 by linarith]
+      simpa [coin] using (show HasDerivAt (fun q => 1-q) ((1-p)*sc p false) p by
+        rw [h]; simpa using (hasDerivAt_id' p).const_sub 1)
+    · simpa [coin,sc,hp.ne'] using hasDerivAt_id' p
+  have h := HasDerivAt.fun_finsetProd (u := univ) (fun i _ => deriv i)
+  simp only [smul_eq_mul] at h
+  convert (h.mul_const (A.mass z.2)).mul_const (g (answer A D z)) using 1
+  · rfl
+  unfold prior
+  simp only [mul_sum,sum_mul]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← mul_prod_erase _ (fun j => coin p (z.1 j)) (mem_univ i)]
+  ring
+
+
+def clip (L x : ℝ) := max (-L) (min L x)
+
+lemma clip_bounds {L a d : ℝ} (ha : 0 < a) (hd : 0 ≤ d)
+    (hL : d + 16/a ≤ L) (x y : ℝ) :
+    |clip L x - y| ≤ |x-y| + a/16*(y-d)^2 ∧
+    clip L x ^ 2 ≤ y^2 + 2*L*|x-y| := by
+  have hp : 0 < L := by linarith [show 0 < 16/a by positivity]
+  have ha' : a*(L-d) ≥ 16 := by
+    have := (div_le_iff₀ ha).mp (show 16/a ≤ L-d by linarith)
+    linarith
+  have pos := mul_nonneg (show 0 ≤ a/16 by positivity) (sq_nonneg (y-d))
+  have hi : y-L ≤ a/16*(y-d)^2 := by
+    apply le_of_mul_le_mul_left _ ha
+    nlinarith [sq_nonneg (a*(y-d)-8)]
+  have lo : -L-y ≤ a/16*(y-d)^2 := by
+    apply le_of_mul_le_mul_left _ ha
+    nlinarith [sq_nonneg (a*(y-d)+8),mul_nonneg ha.le hd]
+  have hb : -L ≤ clip L x ∧ clip L x ≤ L :=
+    ⟨le_max_left ..,max_le (by linarith) (min_le_left ..)⟩
+  have h₁ : clip L x - y ≤ |x-y| ∨ clip L x = -L := by
+    rcases max_choice (-L) (min L x) with h|h
+    · exact Or.inr h
+    · left; unfold clip; rw [h]; linarith [min_le_right L x,le_abs_self (x-y)]
+  have h₂ : y - clip L x ≤ |x-y| ∨ clip L x = L := by
+    rcases min_choice L x with h|h
+    · right; simp [clip,h,max_eq_right (by linarith : -L ≤ L)]
+    · left; unfold clip; rw [h]; linarith [le_max_right (-L) x,neg_le_abs (x-y)]
+  constructor
+  · rw [abs_le]
+    constructor
+    · rcases h₂ with e|e <;> linarith [abs_nonneg (x-y)]
+    · rcases h₁ with e|e <;> linarith [abs_nonneg (x-y)]
+  have H : clip L x * (clip L x-y) ≤ L*|x-y| := by
+    rcases le_total 0 (clip L x) with h|h
+    · exact (mul_le_mul_of_nonneg_left (h₁.resolve_right (by intro e; linarith)) h).trans
+        (mul_le_mul_of_nonneg_right hb.2 (abs_nonneg _))
+    · have h' := mul_le_mul_of_nonneg_left (h₂.resolve_right (by intro e; linarith))
+        (neg_nonneg.mpr h)
+      nlinarith [mul_nonneg (sub_nonneg.mpr hb.1) (abs_nonneg (x-y))]
+  nlinarith [sq_nonneg (clip L x-y)]
+
+
+def clipped (L : ℝ) (z : Run I V R P) := clip L (answer A D z - Fintype.card I / 2)
+
+lemma moments {p a L : ℝ} (ha : 0 < a) (hp : 1/2 ≤ p) (hu : p ≤ 1/2+a)
+    (ht : p ≤ 1) (hL : L = (Fintype.card I : ℝ)*a + 16/a)
+    (low : ∀ x, A.risk x ≤ Fintype.card I * a / 1000) :
+    let m : ℝ := Fintype.card I
+    |avg (law A p) (clipped A D L) - (p*m-m/2)| ≤ m*a/32 ∧
+    avg (law A p) (fun z => clipped A D L z ^ 2) ≤
+      m/4 + (m*a)^2 + 2*L*(m*a/1000) := by
+  intro m
+  have hm : 0 ≤ m := Nat.cast_nonneg _
+  have hL' : 0 ≤ L := by rw [hL]; positivity
+  have hn := prior_nn (I := I) (show 0 ≤ p by linarith) ht
+  have hw (z : Run I V R P) : 0 ≤ law A p z := mul_nonneg (hn _) (A.mass_nn _)
+  let d := p*m-m/2
+  have hd : 0 ≤ d := by unfold d; nlinarith
+  have he : d ≤ m*a := by unfold d; nlinarith
+  let y (z : Run I V R P) := count z.1 - m/2
+  let err (z : Run I V R P) := |answer A D z - count z.1|
+  have H (z : Run I V R P) :
+      |clipped A D L z - y z| ≤ err z + a/16*(count z.1-p*m)^2 ∧
+      clipped A D L z ^ 2 ≤ y z ^ 2 + 2*L*err z := by
+    have h := clip_bounds ha hd (show d+16/a ≤ L by linarith) (answer A D z-m/2) (y z)
+    rw [show answer A D z-m/2-y z = answer A D z-count z.1 by unfold y; ring,
+        show y z-d = count z.1-p*m by unfold y d; ring] at h
+    exact h
+  have risk : avg (law A p) err ≤ m*a/1000 := by
+    rw [splitLaw,← avg_const (prior_one (I := I) p) (m*a/1000)]
+    apply mono hn
+    intro x
+    simpa only [Channel.risk,total,err,answer,count,avg] using low (input A D x)
+  have var (c : ℝ) : avg (law A p) (fun z : Run I V R P => (count z.1-c)^2) ≤
+      m/4 + (p*m-c)^2 := by
+    rw [splitLaw]
+    simp only [avg_const A.mass_one]
+    exact variance p c
+  have mean : avg (law A p) y = d := by
+    rw [splitLaw]
+    simp only [y,avg_const A.mass_one,avg_sub,avg_const (prior_one p),count,avg_sum]
+    have eq (i : I) : avg (prior p) (fun x : I → Bool => (bit (x i) : ℝ)) = p := by
+      rw [replaceBit p i]
+      simp only [Function.update_self,avg_const (prior_one p)]
+      norm_num [bit]
+    simp [eq,d,m,mul_comm]
+  constructor
+  · unfold d at mean
+    rw [← mean,← avg_sub]
+    have h := mono hw (fun z => (H z).1)
+    rw [avg_add,avg_mul] at h
+    refine le_trans (b := avg (law A p) (fun z => |clipped A D L z - y z|)) ?_ ?_
+    · unfold avg
+      exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun z _ => by
+        rw [abs_mul,abs_of_nonneg (hw z)])
+    have v := var (p*m)
+    rw [sub_self,zero_pow (by decide : 2 ≠ 0),add_zero] at v
+    nlinarith [mul_le_mul_of_nonneg_left v ha.le]
+  · have h := mono hw (fun z => (H z).2)
+    rw [avg_add,avg_mul] at h
+    exact h.trans (add_le_add ((var (m/2)).trans (by
+      exact add_le_add le_rfl (pow_le_pow_left₀ hd he 2)))
+      (mul_le_mul_of_nonneg_left risk (by positivity)))
+
+
+lemma young {w : Ω → ℝ} (hw : ∀ z, 0 ≤ w z) (s f : Ω → ℝ) {t : ℝ} :
+    12*t*avg w (fun z => s z * f z) ≤
+      avg w (fun z => s z ^ 2) + 36*t^2*avg w (fun z => f z ^ 2) := by
+  rw [← avg_mul,← avg_mul,← avg_add]
+  exact mono hw fun z => by nlinarith [sq_nonneg (s z - 6*t*f z)]
+
+include D in
+lemma lower {ε δ a t : ℝ} (hd : PairwiseChannelDP A k ε δ)
+    (ht : 0 < t) (ht' : t ≤ 7/16) (hb : theta ε δ ≤ t)
+    (hm : 0 < (Fintype.card I : ℝ)) (ha : 0 < a) (ha' : a ≤ 1/32)
+    (small : Fintype.card I * a^2 * t ≤ 1/1024) :
+    ∃ x, Fintype.card I * a / 1000 < A.risk x := by
+  by_contra! low
+  let m : ℝ := Fintype.card I
+  let L := m*a+16/a
+  let F (p : ℝ) := avg (law A p) (clipped A D L)
+  let B (p : ℝ) := avg (law A p) (fun z => (∑ i, score A D p i z) * clipped A D L z)
+  have deriv (p) (hp : p ∈ Set.Icc (1/2 : ℝ) (1/2+a)) : HasDerivAt F (B p) p :=
+    diff A D (by linarith [hp.1]) (by linarith [hp.2])
+      (fun x => clip L (x-m/2))
+  obtain ⟨p,hp,e⟩ := exists_hasDerivAt_eq_slope F B
+    (show (1/2 : ℝ) < 1/2+a by linarith)
+    (fun q hq => (deriv q hq).continuousAt.continuousWithinAt)
+    (fun q hq => deriv q (Set.Ioo_subset_Icc_self hq))
+  have mom (q : ℝ) (hq : 1/2 ≤ q) (hq' : q ≤ 1/2+a) :=
+    moments A D ha hq hq' (by linarith) (L := L) rfl low
+  have b : 9/10*m ≤ B p := by
+    rw [e, le_div_iff₀ (by linarith : (0:ℝ) < 1/2+a-1/2)]
+    have l := (abs_le.mp (mom (1/2) le_rfl (by linarith)).1).2
+    have r := (abs_le.mp (mom (1/2+a) (by linarith) le_rfl).1).1
+    unfold F m
+    nlinarith
+  have y := young (w := law A p) (fun z : Run I V R P =>
+    mul_nonneg (prior_nn (by linarith [hp.1]) (by linarith [hp.2]) _) (A.mass_nn _))
+    (fun z => ∑ i, score A D p i z) (clipped A D L) (t := t)
+  have v := (mom p hp.1.le hp.2.le).2
+  have u := info A D hd hp.1.le (by linarith [hp.2])
+  have vl : t * avg (law A p) (fun z => clipped A D L z ^ 2) ≤ 3/20*m := by
+    refine (mul_le_mul_of_nonneg_left v ht.le).trans ?_
+    have hL : L*a = m*a^2+16 := by unfold L; field_simp
+    change t * (m/4 + (m*a)^2 + 2*L*(m*a/1000)) ≤ _
+    have hs : m * a^2 * t ≤ 1/1024 := small
+    have h : 0 < m := hm
+    linear_combination m * (501/500) * hs + m * (1/4 + 32/1000) * ht' +
+      (t*m/500) * hL + (3/20 - 501/500/1024 - (1/4+32/1000)*7/16) * h
+  have ub : avg (law A p) (fun z => (∑ i, score A D p i z)^2) ≤ m*(5*t) :=
+    u.trans (mul_le_mul_of_nonneg_left (by linarith) hm.le)
+  change 12*t*B p ≤ _ at y
+  have h : 0 < m := hm
+  nlinarith only [y,ub,mul_le_mul_of_nonneg_left vl ht.le,
+    mul_le_mul_of_nonneg_left b ht.le,mul_pos ht h]
+
+
+lemma available [Nontrivial V] (hk : 1 ≤ k) :
+    ∃ (F : Finset (Finset V)), Nonempty (Blocks G A.root k F) ∧
+      0 < F.card ∧ ν G k ≤ 2*F.card := by
+  by_cases h : ν G k ≤ 1
+  · obtain ⟨v,hv⟩ := exists_ne A.root
+    let C := univ.erase A.root
+    have hc : (boundary G C).card ≤ k := by
+      have sub : boundary G C ⊆ {A.root} := by
+        intro u hu
+        have := (mem_sdiff.mp (mem_filter.mp hu).1).2
+        simpa [C] using this
+      exact (card_le_card sub).trans (by simpa using hk)
+    refine ⟨{C},⟨⟨fun _ => C, fun _ => v, fun _ => by simp [C,hv],
+      fun _ => by simp [C], ?_, fun _ => hc⟩⟩,by simp,by simp; omega⟩
+    intro i j hij
+    exact (hij (Subtype.ext ((mem_singleton.mp i.property).trans
+      (mem_singleton.mp j.property).symm))).elim
+  have empty : packing G k ∅ := by simp [packing]
+  obtain ⟨F,hF,eq⟩ := exists_mem_eq_sup (univ.filter (packing G k))
+    ⟨∅,mem_filter.mpr ⟨mem_univ _,empty⟩⟩ Finset.card
+  have pack := (mem_filter.mp hF).2
+  change ν G k = F.card at eq
+  let B := F.filter fun C => A.root ∉ C
+  have le : F.card ≤ B.card + 1 := by
+    have h1 : (F.filter fun C => A.root ∈ C).card ≤ 1 := by
+      apply card_le_one.mpr
+      intro C hc E he
+      by_contra hn
+      exact disjoint_left.mp (pack.2 (mem_filter.mp hc).1 (mem_filter.mp he).1 hn)
+        (mem_filter.mp hc).2 (mem_filter.mp he).2
+    have sum := card_filter_add_card_filter_not (s := F) (fun C => A.root ∈ C)
+    unfold B
+    omega
+  have good (i : B) := pack.1 i.val (mem_filter.mp i.property).1
+  refine ⟨B,⟨⟨Subtype.val, fun i => (good i).1.choose, fun i => (good i).1.choose_spec,
+    fun i => (mem_filter.mp i.property).2, ?_, fun i => (good i).2.2⟩⟩,by omega,by omega⟩
+  exact fun i j hn => pack.2 (mem_filter.mp i.property).1 (mem_filter.mp j.property).1
+    (fun e => hn (Subtype.ext e))
+
+lemma thetaBound {ε δ : ℝ} (he : 0 < ε) (hu : ε ≤ 1) (hd : 0 ≤ δ) (hv : δ ≤ 1/4) :
+    theta ε δ ≤ min (7/16) ((ε + Real.sqrt δ)^2) := by
+  obtain ⟨hs,_,eq⟩ := slope_bounds (Real.one_le_exp he.le)
+  have ex := (Real.exp_le_exp.mpr hu).trans Real.exp_one_lt_d9.le
+  have h : slope (Real.exp ε) ≤ 1/2 := by
+    unfold slope
+    rw [div_le_iff₀ (by positivity)]
+    linarith
+  have h' : slope (Real.exp ε) ≤ ε := by
+    have e := Real.add_one_le_exp (-ε)
+    rw [Real.exp_neg,← one_div,le_div_iff₀ (by positivity)] at e
+    unfold slope
+    rw [div_le_iff₀ (by positivity)]
+    linarith
+  unfold theta
+  apply le_min
+  · have l : slope (Real.exp ε)^2 ≤ 1/4 := by nlinarith
+    nlinarith
+  · nlinarith [Real.sq_sqrt hd,Real.sqrt_nonneg δ,
+      mul_nonneg hd (sq_nonneg (slope (Real.exp ε)))]
+
+end CutExperiment
+
+section PairwiseLower
+open CutExperiment
+variable {V R P M : Type} [Fintype V] [DecidableEq V] [Fintype R] [Fintype P]
+  {G : V → V → Bool}
+
+/-- Worst-case expected absolute error. All rounds and all finite coin laws
+are quantified. The output vertex can use its own unprotected bit. -/
+theorem pairwise_channel_sum_lower [Nontrivial V] {k : ℕ} {ε δ : ℝ}
+    (A : Channel G R P M) (hd : PairwiseChannelDP A k ε δ)
+    (hk : 1 ≤ k) (he : 0 < ε) (hu : ε ≤ 1) (hv : δ ≤ 1/4) :
+    ∃ x, min (ν G k : ℝ) (Real.sqrt (ν G k) / (ε + Real.sqrt δ)) / 64000 <
+      A.risk x := by
+  obtain ⟨F,⟨D⟩,hp,hc⟩ := available A hk
+  let m : ℝ := Fintype.card F
+  have hm : 0 < m := by unfold m; simp; exact card_pos.mp hp
+  have hν : (ν G k : ℝ) ≤ 2*m := by unfold m; rw [Fintype.card_coe]; exact_mod_cast hc
+  let d := ε + Real.sqrt δ
+  have h : 0 < d := by unfold d; positivity
+  let t := min (7/16) (d^2)
+  let a := min (1/32) (1/(32*Real.sqrt m*d))
+  have ha : 0 < a := by unfold a; positivity
+  have hs : m * a^2 * t ≤ 1/1024 := by
+    calc
+      _ ≤ m * (1/(32*Real.sqrt m*d))^2 * d^2 := by
+        have ht : 0 ≤ t := by unfold t; positivity
+        gcongr
+        · exact min_le_right ..
+        · exact min_le_right ..
+      _ = _ := by field_simp; rw [Real.sq_sqrt hm.le]; ring
+  obtain ⟨x,hx⟩ := lower A D hd (show 0 < t by unfold t; positivity)
+    (min_le_left ..) (thetaBound he hu hd.2.1 hv) hm ha (min_le_left ..) hs
+  refine ⟨x,lt_of_le_of_lt ?_ hx⟩
+  change min _ (_ / d) / 64000 ≤ m*a/1000
+  rcases min_choice (1/32 : ℝ) (1/(32*Real.sqrt m*d)) with e|e
+  · unfold a; rw [e]
+    linarith [min_le_left (ν G k : ℝ) (Real.sqrt (ν G k)/d)]
+  · have hh : Real.sqrt (ν G k) ≤ 2*Real.sqrt m := by
+      nlinarith [Real.sq_sqrt hm.le,Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) (ν G k)),
+        Real.sqrt_nonneg m]
+    refine le_trans (div_le_div_of_nonneg_right (min_le_right ..) (by norm_num)) ?_
+    unfold a
+    rw [e]
+    field_simp
+    nlinarith [Real.sq_sqrt hm.le,mul_le_mul_of_nonneg_right hh (Real.sqrt_nonneg m)]
+
+/-- A silent protocol with a designated output and one synchronous round. -/
+def silent (G : V → V → Bool) (v : V) : Channel G Unit Unit Unit where
+  root := v
+  rounds := 1
+  pub := fun _ => 1
+  tape := fun _ _ => 1
+  pub_nn := by simp
+  tape_nn := by simp
+  pub_one := by simp
+  tape_one := by simp
+  send := fun _ _ _ _ _ _ => ()
+  read := fun _ _ _ _ => 0
+
+theorem silent_private (G : V → V → Bool) (v : V) :
+    PairwiseChannelDP (silent G v) 1 1 0 := by
+  refine ⟨by norm_num,le_rfl,?_⟩
+  intro S _ Y inst f hf u hu x y h
+  have e : f x = f y := by
+    funext r
+    exact hf _ _ _ _ ⟨rfl,fun w hw => ⟨h w (by rintro rfl; contradiction),rfl,rfl⟩⟩
+  rw [e]
+  apply sum_nonpos
+  intro i _
+  exact max_le (sub_nonpos.mpr (le_mul_of_one_le_left
+    (sum_nonneg fun r _ => Channel.mass_nn _ _) (Real.one_le_exp (by norm_num)))) le_rfl
+
+def centralSum (x : V → Bool) := ∑ v, bit (x v)
+def adjacentBit (x y : V → Bool) := ∃ i, ∀ j, j ≠ i → x j = y j
+
+omit [DecidableEq V] in
+theorem central_sum_control :
+    ProbPureDP (noisy (@centralSum V _) 1 (by norm_num)) adjacentBit 1 ∧
+    ∀ x : V → Bool, (∫ z, |(z : ℝ) - centralSum x| ∂noisy centralSum 1 (by norm_num) x) ≤ 2 := by
+  constructor
+  · apply privateQuery
+    rintro x y ⟨i,h⟩
+    unfold centralSum
+    rw [← sum_sub_distrib,sum_eq_single i]
+    · cases x i <;> cases y i <;> norm_num [bit]
+    · intro j _ hj; rw [h j hj,sub_self]
+    · simp
+  intro x
+  unfold noisy discLapMech
+  simp only [Nat.cast_one,div_one,pmf_map_toMeasure]
+  rw [integral_map Measurable.of_discrete.aemeasurable Measurable.of_discrete.aestronglyMeasurable]
+  simp only [Int.cast_add,add_sub_cancel_left]
+  let μ := (discLapPMF 1 (by norm_num)).toMeasure
+  have hv : (∫ z : ℤ, (z : ℝ)^2 ∂μ) = lapVar 1 := discLapPMF_variance (by norm_num)
+  have hi : Integrable (fun z : ℤ => (z : ℝ)^2) μ := by
+    by_contra hn
+    have ep : 0 < lapVar 1 := by
+      have ez : 0 < 1-Real.exp (-1) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
+      unfold lapVar; positivity
+    exact ep.ne (by rw [← hv,integral_undef hn])
+  have ha : Integrable (fun z : ℤ => |(z : ℝ)|) μ :=
+    ((memLp_two_iff_integrable_sq Measurable.of_discrete.aestronglyMeasurable).mpr hi).integrable
+      (by norm_num) |>.abs
+  refine (integral_mono ha hi (fun z => ?_)).trans (hv.le.trans ?_)
+  · have hz : |z| ≤ z^2 := by nlinarith [sq_abs z,abs_nonneg z]
+    exact_mod_cast hz
+  · simpa using varianceBound (show (0:ℝ) < 1 by norm_num)
+
+
+/-- A clique with one distinct pendant per core vertex. The large size
+compensates for the universal constant in the absolute-error bound. -/
+abbrev SeparationVertex := Fin 40000000000 ⊕ Fin 40000000000
+
+def separationGraph : SeparationVertex → SeparationVertex → Bool :=
+  pendant (Function.Embedding.refl _)
+
+/-- Nonempty decentralized class, a uniform lower bound over that class,
+and an achievable central risk on precisely the same vertex domain. -/
+theorem witness_pairwise_channel_lower :
+    ν separationGraph 1 = 40000000000 ∧
+    PairwiseChannelDP (silent separationGraph (.inl 0)) 1 1 0 ∧
+    (∀ {R P M : Type} [Fintype R] [Fintype P] (A : Channel separationGraph R P M),
+      PairwiseChannelDP A 1 1 0 → ∃ x, 3 < A.risk x) ∧
+    ProbPureDP (noisy (@centralSum SeparationVertex _) 1 (by norm_num)) adjacentBit 1 ∧
+    ∀ x : SeparationVertex → Bool,
+      (∫ z, |(z : ℝ) - centralSum x| ∂noisy centralSum 1 (by norm_num) x) ≤ 2 := by
+  have hn : ν separationGraph 1 = 40000000000 :=
+    exactPendant (Function.Embedding.refl _) (by norm_num)
+  refine ⟨hn,silent_private _ _,?_,central_sum_control⟩
+  intro R P M _ _ A hd
+  obtain ⟨x,hx⟩ := pairwise_channel_sum_lower A hd le_rfl (by norm_num) le_rfl (by norm_num)
+  refine ⟨x,lt_of_le_of_lt ?_ hx⟩
+  rw [hn]
+  have hs : Real.sqrt 40000000000 = 200000 := by
+    rw [Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)]
+    norm_num
+  norm_num [hs]
+
+end PairwiseLower
+
 end DPTheory.DecentralizedGossip
 end
 #print axioms DPTheory.DecentralizedGossip.transcriptFactorization
@@ -1629,6 +2606,17 @@ end
 #print axioms DPTheory.DecentralizedGossip.smallBudgetSeparation
 #print axioms DPTheory.DecentralizedGossip.strictGraphWitness
 
+#print axioms DPTheory.DecentralizedGossip.PairwiseChannelDP
+#print axioms DPTheory.DecentralizedGossip.Channel.splice
+#print axioms DPTheory.DecentralizedGossip.CutExperiment.project
+#print axioms DPTheory.DecentralizedGossip.CutExperiment.projection
+#print axioms DPTheory.DecentralizedGossip.CutExperiment.scoreBound
+#print axioms DPTheory.DecentralizedGossip.CutExperiment.info
+#print axioms DPTheory.DecentralizedGossip.CutExperiment.lower
+#print axioms DPTheory.DecentralizedGossip.pairwise_channel_sum_lower
+#print axioms DPTheory.DecentralizedGossip.silent_private
+#print axioms DPTheory.DecentralizedGossip.central_sum_control
+#print axioms DPTheory.DecentralizedGossip.witness_pairwise_channel_lower
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
