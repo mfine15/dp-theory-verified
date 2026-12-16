@@ -4,9 +4,16 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 meta import Lean.Util.CollectAxioms
 
 /-!
-# Black-Box KL-Contraction Barriers for Oblivious Transfer from Two-Party CDP
+# Two-party CDP, Fourier reconstruction, weak transfer and KL barriers
 
-Partial formalization of the two-party CDP barrier manuscript. The unrestricted implication from sub-square-root
+The Compiler namespace verifies finite mathematical steps of the quarter-power
+reduction. These include the Fourier flip and energy bounds, erasure simulation,
+the binary decoder, the two orientations, chosen-input masking, triple sharing
+and the recursive error and privacy estimates. The proofs use explicit finite
+laws and numerical hypotheses. They do not construct circuit ensembles or prove
+the full computational simulation theorem.
+
+The unrestricted implication from sub-square-root
 two-party computational DP to OT remains open. This module does not establish
 the paper's asymptotic two-oracle or multiscale impossibility theorems.
 
@@ -1245,6 +1252,790 @@ theorem contracted_exclusion (T : Tree Bool (Cube 4) 8 0) :
   norm_num at hbad
 
 end SpecAuditWitnesses
+
+namespace Compiler
+
+
+/-- The fourth-power error budget gives the required draw-count bound.
+Here D is exp ε and E is its rounded upper bound. -/
+theorem quarter_power_budget {D E L n : ℝ} (hd : 1 ≤ D) (he : D ≤ E)
+    (hu : E ≤ 4*D^2) (hl : 1 ≤ L)
+    (budget : (200*10^19)^4 * D^6 * L^4 ≤ n) :
+    let k := 10^38 * E * L^2
+    1 ≤ k ∧ (5000*D*k)^2 ≤ n ∧ 10^30 * D * (1000*L)^2 ≤ k/4 := by
+  intro k
+  have hd' : 0 < D := by linarith
+  have he' : 0 < E := by linarith
+  have hL : 1 ≤ L^2 := by nlinarith
+  have ed := mul_le_mul_of_nonneg_right he (sq_nonneg L)
+  have dL := le_mul_of_one_le_left (sq_nonneg L) hd
+  refine ⟨by unfold k; linarith, ?_, by unfold k; linarith⟩
+  have h : 5000*D*k ≤ 5000*D*(10^38*(4*D^2)*L^2) := by
+    unfold k
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hu (by positivity)) (sq_nonneg _))
+      (by positivity)
+  have hp : 0 ≤ 5000*D*k := by unfold k; positivity
+  refine (pow_le_pow_left₀ hp h 2).trans ?_
+  linarith [show 0 ≤ D^6 * L^4 by positivity]
+/-! ## Fourier analysis on the sign cube -/
+
+abbrev Cube (d : ℕ) := Fin d → Bool
+variable {d : ℕ}
+
+def signBit (b : Bool) : ℝ := if b then -1 else 1
+
+def walsh (w s : Cube d) : ℝ := ∏ i, signBit (w i && s i)
+
+def coeff (g : Cube d → ℝ) (w : Cube d) : ℝ :=
+  (Fintype.card (Cube d) : ℝ)⁻¹ * ∑ s, walsh w s * g s
+
+theorem walsh_orthogonal (s t : Cube d) :
+    ∑ w, walsh w s * walsh w t =
+      if s = t then (Fintype.card (Cube d) : ℝ) else 0 := by
+  by_cases h : s = t
+  · subst t
+    have e (w : Cube d) : walsh w s * walsh w s = 1 := by
+      unfold walsh
+      rw [← prod_mul_distrib]
+      exact prod_eq_one fun i _ => by simp [signBit]; split <;> norm_num
+    simp [e]
+  · obtain ⟨i, hi⟩ := Function.ne_iff.mp h
+    simp only [ite_eq_right h, walsh, ← prod_mul_distrib]
+    rw [← Fintype.prod_sum (κ := fun _ : Fin d => Bool)
+      (fun j b => signBit (b && s j) * signBit (b && t j))]
+    apply prod_eq_zero (mem_univ i)
+    cases hs : s i <;> cases ht : t i <;> simp_all [signBit]
+
+theorem walsh_parseval (g : Cube d → ℝ) :
+    ∑ w, coeff g w ^ 2 = (Fintype.card (Cube d) : ℝ)⁻¹ * ∑ s, g s ^ 2 := by
+  let N := (Fintype.card (Cube d) : ℝ)
+  have hn : N ≠ 0 := by unfold N; positivity
+  have inv (s : Cube d) : ∑ w, walsh w s * coeff g w = g s := by
+    calc
+      _ = N⁻¹ * ∑ t, (∑ w, walsh w s * walsh w t) * g t := by
+        simp only [coeff, mul_left_comm (walsh _ _) N⁻¹, N, mul_sum, sum_mul]
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro t _
+        apply sum_congr rfl
+        intro w _
+        ring
+      _ = g s := by
+        simp only [walsh_orthogonal, ite_mul, zero_mul, sum_ite_eq, mem_univ, ite_true]
+        change N⁻¹ * (N * g s) = _
+        rw [inv_mul_cancel_left₀ hn]
+  calc
+    _ = N⁻¹ * ∑ s, (∑ w, walsh w s * coeff g w) * g s := by
+      simp only [sq, mul_sum, sum_mul]
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro w _
+      conv_lhs => lhs; unfold coeff
+      rw [mul_assoc, sum_mul, mul_sum]
+      exact sum_congr rfl fun s _ => by unfold N; ring
+    _ = _ := by simp only [inv, sq, N]
+
+def single (j : Fin d) : Cube d := fun i => decide (i = j)
+
+lemma walsh_single (j : Fin d) (s : Cube d) : walsh (single j) s = signBit (s j) := by
+  unfold walsh
+  rw [prod_eq_single j]
+  · simp [single]
+  · intro i _ h
+    simp [single, h, signBit]
+  · simp
+
+def singletonCoeff (g : Cube d → ℂ) (j : Fin d) : ℂ :=
+  (Fintype.card (Cube d) : ℂ)⁻¹ * ∑ s, (signBit (s j) : ℂ) * g s
+
+def constantCoeff (g : Cube d → ℂ) : ℂ :=
+  (Fintype.card (Cube d) : ℂ)⁻¹ * ∑ s, g s
+
+theorem singleton_parseval (g : Cube d → ℂ) (hg : ∀ s, ‖g s‖ = 1) :
+    ∑ j, ‖singletonCoeff g j‖ ^ 2 ≤ 1 := by
+  classical
+  have inj : Function.Injective (@single d) := by
+    intro i j h
+    simpa [single] using (congrFun h i).symm
+  let F (w : Cube d) := coeff (fun s => (g s).re) w ^ 2 + coeff (fun s => (g s).im) w ^ 2
+  have e (j : Fin d) : ‖singletonCoeff g j‖ ^ 2 = F (single j) := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    simp only [ singletonCoeff, F,
+      coeff, walsh_single, ← Complex.ofReal_natCast, ← Complex.ofReal_inv,
+      Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero, add_zero, Complex.re_sum, Complex.im_sum, sq]
+  simp_rw [e]
+  rw [← sum_image inj.injOn]
+  refine (sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun i _ _ => ?_)).trans_eq ?_
+  · unfold F
+    positivity
+  · unfold F
+    rw [sum_add_distrib, walsh_parseval, walsh_parseval, ← mul_add, ← sum_add_distrib]
+    have h (s : Cube d) : (g s).re ^ 2 + (g s).im ^ 2 = 1 := by
+      simpa [Complex.normSq_apply, sq] using
+        (Complex.normSq_eq_norm_sq (g s)).trans (by rw [hg, one_pow])
+    simp [h]
+
+def flipSign (z : Cube d) (j : Fin d) : Cube d := fun i => if i = j then !(z i) else z i
+
+def dotSigns (z s : Cube d) := ∑ i, signBit (z i) * signBit (s i)
+
+def phase (f : Cube d → ℝ) (t : ℝ) (z s : Cube d) : ℂ :=
+  Complex.exp (↑(t * (f s - dotSigns z s)) * Complex.I)
+
+theorem fourier_flip (f : Cube d → ℝ) (t : ℝ) (z : Cube d) (j : Fin d) :
+    singletonCoeff (phase f t (flipSign z j)) j =
+      (Real.cos (2*t) : ℂ) * singletonCoeff (phase f t z) j +
+      Complex.I * signBit (z j) * Real.sin (2*t) * constantCoeff (phase f t z) := by
+  have point (s : Cube d) :
+      (signBit (s j) : ℂ) * phase f t (flipSign z j) s =
+        (Real.cos (2*t) : ℂ) * ((signBit (s j) : ℂ) * phase f t z s) +
+        Complex.I * signBit (z j) * Real.sin (2*t) * phase f t z s := by
+    have e : dotSigns (flipSign z j) s = dotSigns z s - 2 * signBit (z j) * signBit (s j) := by
+      unfold dotSigns
+      rw [eq_sub_iff_add_eq]
+      conv_lhs =>
+        rhs
+        rw [← show (∑ i, if i = j then 2 * signBit (z i) * signBit (s i) else 0) =
+          2 * signBit (z j) * signBit (s j) by simp]
+      rw [← sum_add_distrib]
+      apply sum_congr rfl
+      intro i _
+      by_cases hi : i = j
+      · subst i
+        cases hj : z j <;> cases hs : s j <;> norm_num [flipSign, hj, hs, signBit]
+      · simp [flipSign, hi]
+    unfold phase
+    rw [e, show t * (f s - (dotSigns z s - 2 * signBit (z j) * signBit (s j))) =
+      t * (f s - dotSigns z s) + 2*t * signBit (z j) * signBit (s j) by ring,
+      Complex.ofReal_add, add_mul, Complex.exp_add, Complex.exp_mul_I (↑(2*t * signBit (z j) * signBit (s j))),
+      ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+    cases hz : z j <;> cases hs : s j <;> simp [signBit, Real.sin_neg, Real.cos_neg] <;> ring
+  unfold singletonCoeff constantCoeff
+  simp_rw [point, sum_add_distrib, ← mul_sum]
+  ring
+
+theorem flip_separation {B C : ℂ} {t h : ℝ} (z : Bool) (hh : 0 < h)
+    (hb : ‖B‖ ≤ 3*h) (hc : 8*h ≤ |Real.sin (2*t)| * ‖C‖) :
+    h < ‖(Real.cos (2*t) : ℂ) * B + Complex.I * signBit z * Real.sin (2*t) * C‖ := by
+  have e : |signBit z| = 1 := by cases z <;> norm_num [signBit]
+  have u := norm_sub_norm_le (Complex.I * (signBit z : ℂ) * Real.sin (2*t) * C)
+    (-((Real.cos (2*t) : ℂ) * B))
+  rw [sub_neg_eq_add, add_comm] at u
+  simp only [norm_neg, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
+    e, one_mul] at u
+  linarith [mul_le_mul_of_nonneg_right (Real.abs_cos_le_one (2*t)) (norm_nonneg B)]
+
+theorem sin_frequency {t : ℝ} (ht : |t| ≤ 1) :
+    0.8 * |t| ≤ |Real.sin (2*t)| := by
+  have sq : |t|^2 ≤ 1 := by nlinarith [abs_nonneg t]
+  have c : 1/2 ≤ |Real.cos t| := by
+    rw [sq_abs] at sq
+    linarith [Real.one_sub_sq_div_two_le_cos (x := t), le_abs_self (Real.cos t)]
+  have s : 0.8 * |t| ≤ |Real.sin t| := by
+    have e := Real.abs_sub_sin_le t
+    have a := abs_sub_abs_le_abs_sub t (Real.sin t)
+    linarith [mul_le_mul_of_nonneg_left sq (abs_nonneg t), abs_nonneg t]
+  rw [Real.sin_two_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)]
+  nlinarith [mul_le_mul_of_nonneg_left c (abs_nonneg (Real.sin t))]
+
+/-- On accurate estimates, acceptance at the altered candidate places the
+true singleton in the exceptional set counted by the energy bound. -/
+theorem flipped_acceptance (f : Cube d → ℝ) (z : Cube d) (j : Fin d)
+    {t a : ℝ} (ha : 1 ≤ a) (ht : |t| ≤ 1) (hl : 10^(-5:ℤ)/a ≤ |t|)
+    (B C : ℂ) (hb : ‖B‖ ≤ 2*(10^(-10:ℤ)/a)) (hc : 0.00015 ≤ ‖C‖)
+    (eb : ‖singletonCoeff (phase f t z) j - B‖ ≤ 10^(-10:ℤ)/a)
+    (ec : ‖C - constantCoeff (phase f t z)‖ ≤ 10^(-10:ℤ)/a) :
+    10^(-10:ℤ)/a < ‖singletonCoeff (phase f t (flipSign z j)) j‖ := by
+  have ha' : 0 < a := by linarith
+  have u : 10^(-10:ℤ)/a ≤ (0.00005:ℝ) := by
+    rw [div_le_iff₀ ha']
+    norm_num
+    linarith
+  have c : 0.0001 ≤ ‖constantCoeff (phase f t z)‖ := by
+    linarith [norm_sub_norm_le C (constantCoeff (phase f t z))]
+  rw [fourier_flip]
+  apply flip_separation _ (by positivity)
+  · linarith [norm_sub_norm_le (singletonCoeff (phase f t z) j) B]
+  · have s := (mul_le_mul_of_nonneg_left hl (by norm_num : (0:ℝ) ≤ 0.8)).trans
+      (sin_frequency ht)
+    refine le_trans ?_ (mul_le_mul s c (by norm_num) (abs_nonneg _))
+    field_simp
+    norm_num
+
+/-- Averaging the difference frequency gives a nonnegative kernel at every residual. -/
+theorem difference_kernel {p : Ω → ℝ} (x : Ω → ℝ) :
+    (∑ u, p u * ∑ v, p v * Real.cos (x u - x v)) =
+      (∑ u, p u * Real.cos (x u))^2 + (∑ u, p u * Real.sin (x u))^2 := by
+  simp only [Real.cos_sub, sq, sum_mul, mul_sum, ← sum_add_distrib]
+  exact sum_congr rfl fun u _ => sum_congr rfl fun v _ => by ring
+
+theorem small_ball_kernel {p : Ω → ℝ} (hp : Law p) (x : Ω → ℝ)
+    (close : Prop) [Decidable close] (hx : close → ∀ u v, |x u - x v| ≤ 1) :
+    (if close then (1:ℝ)/2 else 0) ≤ ∑ u, p u * ∑ v, p v * Real.cos (x u - x v) := by
+  split
+  next h =>
+    have avg {f : Ω → ℝ} (hf : ∀ i, 1/2 ≤ f i) : 1/2 ≤ ∑ i, p i * f i := by
+      simpa [← sum_mul, hp.2] using
+        sum_le_sum (s := univ) (fun i _ => mul_le_mul_of_nonneg_left (hf i) (hp.1 i))
+    apply avg
+    intro i
+    apply avg
+    intro j
+    nlinarith [Real.one_sub_sq_div_two_le_cos (x := x i - x j),
+      sq_le_sq.mpr (by simpa using hx h i j : |x i - x j| ≤ |(1:ℝ)|)]
+  next =>
+    rw [difference_kernel]
+    positivity
+
+/-- Convert the small-ball lower bound on the mean real part into mass above threshold. -/
+theorem small_ball_mass {p : Ω → ℝ} (hp : Law p) (C : Ω → ℂ)
+    (hC : ∀ i, ‖C i‖ ≤ 1) (hm : 0.0009 / 2 ≤ ∑ i, p i * (C i).re) :
+    0.00025 ≤ ∑ i, p i * (if 0.0002 ≤ ‖C i‖ then 1 else 0) := by
+  have b (i : Ω) : (C i).re ≤ 0.0002 + (if 0.0002 ≤ ‖C i‖ then 1 else 0) := by
+    have := Complex.re_le_norm (C i)
+    split <;> linarith [hC i]
+  have h := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left (b i) (hp.1 i)
+  simp only [mul_add, sum_add_distrib, ← sum_mul, hp.2] at h
+  linarith
+
+theorem singleton_tail (g : Cube d → ℂ) (hg : ∀ s, ‖g s‖ = 1) {h : ℝ} (hh : 0 < h) :
+    ((univ.filter fun j => h < ‖singletonCoeff g j‖).card : ℝ) * h^2 ≤ 1 := by
+  calc
+    _ = ∑ _j ∈ univ.filter (fun j => h < ‖singletonCoeff g j‖), h^2 := by simp
+    _ ≤ ∑ j ∈ univ.filter (fun j => h < ‖singletonCoeff g j‖), ‖singletonCoeff g j‖^2 :=
+      sum_le_sum fun _ hj => pow_le_pow_left₀ hh.le (mem_filter.mp hj).2.le _
+    _ ≤ ∑ j, ‖singletonCoeff g j‖^2 :=
+      sum_le_sum_of_subset_of_nonneg (subset_univ _) fun _ _ _ => sq_nonneg _
+    _ ≤ 1 := singleton_parseval g hg
+
+/-- For each fixed side information record, the average real part of the actual
+constant coefficient dominates half the fraction of successful queries. -/
+theorem small_ball_fourier {p : Ω → ℝ} (hp : Law p) (freq : Ω → ℝ)
+    (f : Cube d → ℝ) (z : Cube d) (a : ℝ)
+    (hf : ∀ u v, |freq u - freq v| * a ≤ 1) :
+    (Fintype.card (Cube d) : ℝ)⁻¹ *
+      (∑ s, if |f s - dotSigns z s| ≤ a then (1:ℝ)/2 else 0) ≤
+    ∑ u, p u * ∑ v, p v * (constantCoeff (phase f (freq u - freq v) z)).re := by
+  let R (s : Cube d) := f s - dotSigns z s
+  have h (s : Cube d) := small_ball_kernel hp (fun u => freq u * R s) (|R s| ≤ a)
+    (fun hs u v => by
+      rw [← sub_mul, abs_mul]
+      exact (mul_le_mul_of_nonneg_left hs (abs_nonneg _)).trans (hf u v))
+  refine (mul_le_mul_of_nonneg_left (sum_le_sum (s := univ) (fun s _ => h s))
+    (by positivity : 0 ≤ (Fintype.card (Cube d) : ℝ)⁻¹)).trans_eq ?_
+  have e (u v : Ω) : (constantCoeff (phase f (freq u - freq v) z)).re =
+      (Fintype.card (Cube d) : ℝ)⁻¹ * ∑ s, Real.cos (freq u * R s - freq v * R s) := by
+    simp only [constantCoeff, phase, ← Complex.ofReal_natCast, ← Complex.ofReal_inv,
+      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum,
+      Complex.exp_mul_I, Complex.add_re, Complex.I_re, ← Complex.ofReal_cos,
+      ← Complex.ofReal_sin, mul_zero, add_zero, R, sub_mul]
+  simp only [e, mul_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro u _
+  rw [sum_comm]
+  exact sum_congr rfl fun v _ => sum_congr rfl fun s _ => by ring
+
+/-- The two union bounds include both sampling error and the singleton tail.
+Here E is the privacy multiplier and a is the reconstruction radius. -/
+theorem reconstruction_gap {a E m realAcc flipAcc : ℝ} (ha : 1 ≤ a) (he : 1 ≤ E)
+    (hm : 10^30 * E * a^2 ≤ m)
+    (hr : 0.00025 - 0.000023 - (1 / (m * (10^(-10:ℤ)/a)^2) + 1/m) ≤ realAcc)
+    (hf : flipAcc ≤ 1 / (m * (10^(-10:ℤ)/a)^2) + 1/m) :
+    1/m ≤ realAcc - E * flipAcc := by
+  have ha' : 0 < a := by linarith
+  have he' : 0 < E := by linarith
+  have hm' : 0 < m := lt_of_lt_of_le (by positivity) hm
+  have h : 1 / (m * (10^(-10:ℤ)/a)^2) + 1/m = (10^20 * a^2 + 1)/m := by
+    norm_num
+    field_simp
+    ring
+  rw [h] at hr hf
+  have a2 : 1 ≤ a^2 := by nlinarith
+  have ae : a^2 ≤ E * a^2 := le_mul_of_one_le_left (sq_nonneg _) he
+  have ea : E ≤ E * a^2 := le_mul_of_one_le_right he'.le a2
+  have bound : 1/m + (10^20 * a^2 + 1)/m + E * ((10^20 * a^2 + 1)/m) ≤
+      0.00025 - 0.000023 := by
+    field_simp
+    linarith
+  linarith [mul_le_mul_of_nonneg_left hf he'.le]
+
+/-- Splice fresh signs into the hidden block. Subtracting the known complement
+from Bob's estimate leaves exactly the residual for the hidden inner product. -/
+theorem erasure_simulation {H U : Finset (Fin d)} (h : H ⊆ U)
+    (x y s : Cube d) (estimate : Cube d → ℝ) :
+    let y' := fun i => if i ∈ H then s i else y i
+    (estimate y' - ∑ i ∈ U \ H, signBit (x i) * signBit (y i)) -
+      (∑ i ∈ H, signBit (x i) * signBit (s i)) =
+    estimate y' - ∑ i ∈ U, signBit (x i) * signBit (y' i) := by
+  intro y'
+  rw [← sum_sdiff h (f := fun i => signBit (x i) * signBit (y' i)), sub_sub]
+  congr 1
+  exact congrArg₂ (· + ·)
+    (sum_congr rfl fun i hi => by simp [y', (mem_sdiff.mp hi).2])
+    (sum_congr rfl fun i hi => by simp [y', hi])
+
+theorem erasure_accuracy {success fail simulated : ℝ} (hs : 0.001 < success)
+    (hf : fail ≤ 0.0001) (hsim : success - fail ≤ simulated) :
+    0.0009 < simulated := by linarith
+
+theorem erasure_privacy_gap {n m E δ realAcc flipAcc : ℝ} (hn : 0 < n) (hm : 0 < m)
+    (hd : δ ≤ 1/(3*n)) (ht : 1/m ≤ realAcc - E * flipAcc) :
+    1/(2*n) - 1/(3*n) = 1/(6*n) ∧
+    1/(6*n) ≤ m/(2*n) * realAcc - E * (m/(2*n) * flipAcc) - δ := by
+  have h : 1/(2*n) - 1/(3*n) = 1/(6*n) := by field_simp; ring
+  have e : m/(2*n) * (1/m) = 1/(2*n) := by field_simp
+  have u := mul_le_mul_of_nonneg_left ht (show 0 ≤ m/(2*n) by positivity)
+  rw [e] at u
+  exact ⟨h, by linarith⟩
+
+/-- Averaging a local acceptance probability after the fair guess and the
+membership test. The block may depend on the sampled configuration. -/
+theorem local_to_global {n m : ℕ} (hm : 0 < m) (H : Fin m ↪ Fin n)
+    (accept : Fin n → ℝ) :
+    (∑ i, if i ∈ univ.image H then accept i / 2 else 0) / n =
+      (m:ℝ)/(2*n) * ((∑ j, accept (H j)) / m) := by
+  classical
+  rw [← sum_filter, filter_mem_eq_inter, univ_inter, sum_image H.injective.injOn, ← sum_div]
+  have h : (m:ℝ) ≠ 0 := by positivity
+  by_cases hn : n = 0
+  · simp [hn]
+  · field_simp
+
+/-- Contradiction for an erased-value attack. The test estimates are needed
+only when the simulated small-ball success exceeds the reconstruction threshold. -/
+theorem erased_value_security {n m E a δ success fail simulated realAcc flipAcc : ℝ}
+    (hn : 0 < n) (ha : 1 ≤ a) (he : 1 ≤ E) (hm : 10^30 * E * a^2 ≤ m)
+    (hd : δ ≤ 1/(3*n)) (hf : fail ≤ 0.0001) (hs : success - fail ≤ simulated)
+    (test : 0.0009 < simulated →
+      0.00025 - 0.000023 - (1 / (m * (10^(-10:ℤ)/a)^2) + 1/m) ≤ realAcc ∧
+      flipAcc ≤ 1 / (m * (10^(-10:ℤ)/a)^2) + 1/m)
+    (privacy : m/(2*n)*realAcc ≤ E * (m/(2*n)*flipAcc) + δ) : success ≤ 0.001 := by
+  by_contra! h
+  obtain ⟨hr, ht⟩ := test (erasure_accuracy h hf hs)
+  have ha' : 0 < a := by linarith
+  have he' : 0 < E := by linarith
+  have hm' : 0 < m := lt_of_lt_of_le (by positivity) hm
+  have gap := (erasure_privacy_gap hn hm' hd (reconstruction_gap ha he hm hr ht)).2
+  linarith [show 0 < 1/(6*n) by positivity]
+
+/-! ## From approximate erasure to chosen inputs -/
+
+/-- Squared Walsh coefficients are the decoder's probability law. -/
+theorem decoder_law (predict : Cube d → Bool) :
+    Law (fun w => coeff (fun s => signBit (predict s)) w ^ 2) := by
+  refine ⟨fun _ => sq_nonneg _, ?_⟩
+  rw [walsh_parseval]
+  have e (b : Bool) : signBit b ^ 2 = 1 := by cases b <;> norm_num [signBit]
+  simp [e]
+
+def hashBit (w s : Cube d) : Bool := decide (walsh w s = -1)
+
+lemma walsh_sign (w s : Cube d) : walsh w s = 1 ∨ walsh w s = -1 := by
+  have h : walsh w s ^ 2 = 1 := by
+    unfold walsh
+    rw [← prod_pow]
+    apply prod_eq_one
+    intro i _
+    unfold signBit
+    split <;> norm_num
+  exact sq_eq_one_iff.mp h
+
+theorem coefficient_bias (predict : Cube d → Bool) (w : Cube d) :
+    coeff (fun s => signBit (predict s)) w =
+      2 * ((Fintype.card (Cube d) : ℝ)⁻¹ *
+        ∑ s, if predict s = hashBit w s then (1:ℝ) else 0) - 1 := by
+  have e (s : Cube d) : walsh w s * signBit (predict s) =
+      2 * (if predict s = hashBit w s then (1:ℝ) else 0) - 1 := by
+    rcases walsh_sign w s with h | h <;> cases hp : predict s <;>
+      norm_num [signBit, hashBit, h]
+  unfold coeff
+  simp_rw [e, sum_sub_distrib, ← mul_sum]
+  rw [sum_const, card_univ, nsmul_eq_mul, mul_one]
+  have hn : (Fintype.card (Cube d) : ℝ) ≠ 0 := by positivity
+  field_simp
+
+theorem squared_bias_success {p : Ω → ℝ} (hp : Law p) (b : Ω → ℝ) :
+    (∑ i, p i * b i)^2 ≤ ∑ i, p i * b i ^ 2 := by
+  let μ := ∑ i, p i * b i
+  have h : 0 ≤ ∑ i, p i * (b i - μ)^2 :=
+    sum_nonneg fun i _ => mul_nonneg (hp.1 i) (sq_nonneg _)
+  have e (i : Ω) : p i * (b i - μ)^2 = p i * b i ^ 2 - p i * b i * (2*μ) + p i * μ^2 := by ring
+  simp_rw [e, sum_add_distrib, sum_sub_distrib, ← sum_mul, hp.2] at h
+  unfold μ at h
+  linarith
+
+theorem erased_bit_bias {p : Ω → ℝ} (hp : Law p) (predict : Ω → Cube d → Bool)
+    (w : Ω → Cube d)
+    (h : ∑ i, p i * coeff (fun s => signBit (predict i s)) (w i) ^ 2 ≤ 0.001) :
+    |∑ i, p i * coeff (fun s => signBit (predict i s)) (w i)| ≤ 0.04 := by
+  have u := (squared_bias_success hp
+    (fun i => coeff (fun s => signBit (predict i s)) (w i))).trans h
+  rw [abs_le]
+  constructor <;> nlinarith
+
+theorem bin_accuracy {L Δ err : ℝ} (hl : 0 < L) (hd : Δ ≤ L) (he : err ≤ 0.001) :
+    err + Δ / (1000*L) ≤ 0.002 := by
+  have : Δ / (1000*L) ≤ 0.001 := (div_le_iff₀ (by positivity)).mpr (by linarith)
+  linarith
+
+theorem bin_recovery (x u M : ℤ) (hm : 0 < M) :
+    |x - ((x + u) / M * M - u)| < M := by
+  rw [show x - ((x + u) / M * M - u) = (x + u) % M by
+    rw [Int.emod_def]; ring, abs_of_nonneg (Int.emod_nonneg _ hm.ne')]
+  exact Int.emod_lt_of_pos _ hm
+
+lemma average_abs {p : Ω → ℝ} (hp : Law p) {f : Ω → ℝ} {a : ℝ}
+    (h : ∀ i, |f i| ≤ a) : |∑ i, p i * f i| ≤ a := by
+  refine (abs_sum_le_sum_abs _ _).trans ?_
+  have u := sum_le_sum (s := univ) fun i _ => mul_le_mul_of_nonneg_left (h i) (hp.1 i)
+  simpa [abs_mul, abs_of_nonneg (hp.1 _), ← sum_mul, hp.2] using u
+
+def pairTest (p q : Ω → ℝ) (D : Ω → Ω → ℝ) := ∑ i, p i * ∑ j, q j * D i j
+
+/-- Insert the double-erasure distribution between the two orientations. -/
+theorem orientation_hybrid {p₀ p₁ : Ω → ℝ} (hp : Law p₁) (D : Ω → Ω → ℝ)
+    (h₀ : ∀ j, |(∑ i, p₀ i * D i j) - ∑ i, p₁ i * D i j| ≤ 0.001)
+    (h₁ : ∀ i, |(∑ j, p₁ j * D i j) - ∑ j, p₀ j * D i j| ≤ 0.001) :
+    |pairTest p₀ p₁ D - pairTest p₁ p₀ D| ≤ 0.002 := by
+  have swap (p : Ω → ℝ) : pairTest p p₁ D = ∑ j, p₁ j * ∑ i, p i * D i j := by
+    simp only [pairTest, mul_sum]
+    rw [sum_comm]
+    exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
+  have a : |pairTest p₀ p₁ D - pairTest p₁ p₁ D| ≤ 0.001 := by
+    rw [swap, swap]
+    simpa only [mul_sub, sum_sub_distrib] using average_abs hp h₀
+  have b : |pairTest p₁ p₁ D - pairTest p₁ p₀ D| ≤ 0.001 := by
+    simpa only [pairTest, mul_sub, sum_sub_distrib] using average_abs hp h₁
+  exact (abs_sub_le _ (pairTest p₁ p₁ D) _).trans (by linarith)
+
+/-- The survivor record includes its true bit, the orientation and the past.
+Fixing that entire record reduces each conditional test to an erased-bit test. -/
+theorem chosen_input_bias {S V : Type} [Fintype S] {p : S → ℝ} (hp : Law p)
+    (q : Ω → ℝ) (erased : Ω → Bool) (view : Ω → V) (chosen : S → Bool)
+    (h : ∀ g : V → Bool, |∑ j, q j * (signBit (erased j) * signBit (g (view j)))| ≤ 0.04)
+    (test : S → Bool → V → Bool) :
+    |∑ i, p i * ∑ j, q j *
+      (signBit (erased j) * signBit (test i (chosen i) (view j)))| ≤ 0.04 :=
+  average_abs hp fun i => h (test i (chosen i))
+
+def ciphertext (x A : Bool → Bool) (c C i : Bool) := x i ^^ A (i ^^ (c ^^ C))
+
+theorem chosen_input_correct (x A : Bool → Bool) (c C B : Bool) :
+    (ciphertext x A c C c ^^ B = x c ↔ B = A C) ∧
+    ciphertext x A c C (!c) = (x (!c) ^^ A (!C)) := by
+  cases c <;> cases C <;> cases B <;> cases h : A true <;> cases k : A false <;>
+    simp [ciphertext, h, k]
+
+/-- A fair mask hides the unchosen plaintext even with the chosen side fixed. -/
+theorem fair_mask (test : Bool → ℝ) (x y : Bool) :
+    ∑ b, test (x ^^ b) = ∑ b, test (y ^^ b) := by
+  cases x <;> cases y <;> simp [add_comm]
+
+/-! ## Sharing and recursive amplification -/
+
+def shares (x a b : Bool) : Fin 3 → Bool := ![a, b, x ^^ a ^^ b]
+
+def parity (v : Fin 3 → Bool) := v 0 ^^ v 1 ^^ v 2
+
+theorem share_correct (x a b : Bool) : parity (shares x a b) = x := by decide +revert
+
+/-- For any missing position, the other two shares are uniform. The test can
+ignore either of the remaining entries, covering every smaller subset too. -/
+theorem strict_subset_parity (x : Bool) (j : Fin 3) (test : Bool → Bool → ℝ) :
+    (∑ a, ∑ b, test (shares x a b (j+1)) (shares x a b (j+2))) =
+      ∑ a, ∑ b, test a b := by
+  fin_cases j <;> cases x <;> norm_num [shares, Fin.add_def] <;> ring
+
+def selectShare (x₀ x₁ : Bool) (u c : Fin 3 → Bool) (j : Fin 3) :=
+  u j ^^ (c j && (x₀ ^^ x₁))
+
+theorem choice_share_correct (x₀ x₁ a b : Bool) (c : Fin 3 → Bool) :
+    selectShare x₀ x₁ (shares x₀ a b) c =
+      shares (if parity c then x₁ else x₀) (a ^^ (c 0 && (x₀ ^^ x₁)))
+        (b ^^ (c 1 && (x₀ ^^ x₁))) := by
+  funext j
+  fin_cases j <;> simp [selectShare, shares, parity]
+  generalize c 0 = i
+  generalize c 1 = k
+  generalize c 2 = l
+  decide +revert
+
+theorem choice_share_uniform (x₀ x₁ : Bool) (c : Fin 3 → Bool) (test : (Fin 3 → Bool) → ℝ) :
+    (∑ a, ∑ b, test (selectShare x₀ x₁ (shares x₀ a b) c)) =
+      ∑ a, ∑ b, test (shares (if parity c then x₁ else x₀) a b) := by
+  simp_rw [choice_share_correct]
+  generalize (c 0 && (x₀ ^^ x₁)) = i
+  generalize (c 1 && (x₀ ^^ x₁)) = j
+  cases i <;> cases j <;> simp <;> ring
+
+/-- If the model tests cannot improve their squared-loss objective, the
+replacement sample has the necessary accuracy against every Boolean test. -/
+theorem model_test_gap (p H h : Ω → ℝ) (D : Ω → Bool → ℝ) {τ : ℝ}
+    (hstop : |∑ i, p i * ((H i - h i) * ((D i true - D i false)/2))| ≤ τ) :
+    |(∑ i, p i * ((1+H i)/2 * D i true + (1-H i)/2 * D i false)) -
+      ∑ i, p i * ((1+h i)/2 * D i true + (1-h i)/2 * D i false)| ≤ τ := by
+  rw [← sum_sub_distrib]
+  refine le_trans (le_of_eq (congrArg abs ?_)) hstop
+  exact sum_congr rfl fun _ _ => by ring
+
+theorem model_energy_drop {p : Ω → ℝ} (hp : Law p) (H h f next : Ω → ℝ)
+    {τ : ℝ} (ht : 0 < τ) (hf : ∀ i, |f i| ≤ 1)
+    (hclip : ∀ i, (H i - next i)^2 ≤ (H i - (h i + τ*f i))^2)
+    (gain : τ < ∑ i, p i * ((H i - h i)*f i)) :
+    (∑ i, p i * (H i - next i)^2) < (∑ i, p i * (H i - h i)^2) - τ^2 := by
+  have point (i : Ω) : p i * (H i - next i)^2 ≤
+      p i * (H i - h i)^2 - 2*τ * (p i * ((H i - h i)*f i)) + p i * τ^2 := by
+    have e : f i ^ 2 ≤ 1 := by
+      simpa using sq_le_sq.mpr (by simpa using hf i : |f i| ≤ |(1:ℝ)|)
+    have h₁ := mul_le_mul_of_nonneg_left (hclip i) (hp.1 i)
+    linarith [mul_le_mul_of_nonneg_left e (show 0 ≤ p i * τ^2 from
+      mul_nonneg (hp.1 i) (sq_nonneg _))]
+  have h₁ := sum_le_sum (s := univ) fun i _ => point i
+  rw [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, hp.2] at h₁
+  linarith [mul_lt_mul_of_pos_left gain ht]
+
+def majority (a b c : Bool) := (a && b) || (a && c) || (b && c)
+
+theorem majority_errors (x a b c : Bool) :
+    (majority a b c ^^ x) = majority (a ^^ x) (b ^^ x) (c ^^ x) := by decide +revert
+
+def markWeight (p : ℝ) (b : Bool) := if b then p else 1-p
+
+def tripleRisk (p q r : ℝ) (bad : Bool → Bool → Bool → Bool) : ℝ :=
+  ∑ a, ∑ b, ∑ c, if bad a b c then markWeight p a * markWeight q b * markWeight r c else 0
+
+/-- Independent children may have different error rates at fixed inputs. -/
+theorem triple_bounds {p q r u : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hr : 0 ≤ r)
+    (hp' : p ≤ u) (hq' : q ≤ u) (hr' : r ≤ u) (h1 : r ≤ 1) :
+    tripleRisk p q r (fun a b c => a || b || c) ≤ 3*u ∧
+    tripleRisk p q r (fun a b c => a && b && c) ≤ u^3 ∧
+    tripleRisk p q r majority ≤ 3*u^2 := by
+  have pq := mul_le_mul hp' hq' hq (hp.trans hp')
+  have pr := mul_le_mul hp' hr' hr (hp.trans hp')
+  have qr := mul_le_mul hq' hr' hr (hp.trans hp')
+  have h := mul_nonneg (mul_nonneg hp hq) hr
+  have h' := mul_le_mul pq hr' hr (mul_self_nonneg _)
+  norm_num [tripleRisk, majority, markWeight]
+  refine ⟨?_, ?_, ?_⟩
+  · linarith [mul_nonneg hp hr, mul_nonneg hq hr,
+      mul_nonneg (mul_nonneg hp hq) (sub_nonneg.mpr h1)]
+  · linarith
+  · linarith
+
+structure Bounds where
+  p : ℝ
+  q : ℝ
+  r : ℝ
+
+def messageSharing (b : Bounds) : Bounds := ⟨3*b.p, b.q^3, 3*b.r⟩
+def choiceSharing (b : Bounds) : Bounds := ⟨b.p^3, 3*b.q, 3*b.r⟩
+def correctErrors (b : Bounds) : Bounds := ⟨3*b.p, 3*b.q, 3*b.r^2⟩
+def amplify (b : Bounds) := correctErrors (choiceSharing (messageSharing b))
+
+theorem amplification_step (b : Bounds) :
+    amplify b = ⟨81*b.p^3, 9*b.q^3, 243*b.r^2⟩ := by
+  unfold amplify correctErrors choiceSharing messageSharing
+  congr 1 <;> ring
+
+def initial : Bounds := ⟨0.003, 0.041, 0.002⟩
+
+def levels : ℕ → Bounds
+  | 0 => initial
+  | t+1 => amplify (levels t)
+
+def rate (t : ℕ) : ℝ := (1/2:ℝ)^(2^t : ℕ)
+
+theorem rate_half (t : ℕ) : 0 < rate t ∧ rate t ≤ 1/2 := by
+  unfold rate
+  exact ⟨by positivity, pow_le_of_le_one (by norm_num) (by norm_num) (by positivity)⟩
+
+theorem amplification_decay (t : ℕ) :
+    0 ≤ 9*(levels t).p ∧ 9*(levels t).p < rate t ∧
+    0 ≤ 3*(levels t).q ∧ 3*(levels t).q < rate t ∧
+    0 ≤ 243*(levels t).r ∧ 243*(levels t).r < rate t := by
+  induction t with
+  | zero => norm_num [levels, initial, rate]
+  | succ t ih =>
+    obtain ⟨hp, hp', hq, hq', hr, hr'⟩ := ih
+    have hu := (rate_half t).2
+    have cube {x : ℝ} (h : 0 ≤ x) (h' : x < rate t) : x^3 < rate (t+1) := by
+      have e : rate (t+1) = rate t ^ 2 := by unfold rate; rw [pow_succ 2 t, pow_mul]
+      rw [e]
+      exact lt_of_le_of_lt (by nlinarith [mul_nonneg (sq_nonneg x) (show 0 ≤ 1-x by linarith)] :
+        x^3 ≤ x^2) (pow_lt_pow_left₀ h' h (by decide))
+    have s : (243*(levels t).r)^2 < rate (t+1) := by
+      rw [show rate (t+1) = rate t ^ 2 by unfold rate; rw [pow_succ 2 t, pow_mul]]
+      exact pow_lt_pow_left₀ hr' hr (by decide)
+    rw [levels, amplification_step]
+    have p : 0 ≤ (levels t).p := by linarith
+    have q : 0 ≤ (levels t).q := by linarith
+    refine ⟨by positivity, ?_, by positivity, ?_, by positivity, ?_⟩
+    · linarith [cube hp hp']
+    · linarith [cube hq hq']
+    · linarith
+
+def depth (κ : ℕ) := (Nat.log 2 κ).succ
+def leaves (t : ℕ) := 27^t
+
+theorem polynomial_overhead (κ : ℕ) :
+    leaves (depth κ) ≤ (2*(κ+1))^5 ∧ rate (depth κ) < (1/2:ℝ)^κ := by
+  have hl : 2^Nat.log 2 κ ≤ κ+1 := by
+    by_cases h : κ = 0
+    · simp [h]
+    · exact (Nat.pow_log_le_self 2 h).trans (Nat.le_succ _)
+  constructor
+  · calc
+      _ ≤ (2^5)^depth κ := Nat.pow_le_pow_left (by decide) _
+      _ = (2^depth κ)^5 := by rw [← pow_mul, Nat.mul_comm, pow_mul]
+      _ ≤ _ := Nat.pow_le_pow_left (by unfold depth; rw [pow_succ]; omega) _
+  · exact pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num)
+      (Nat.lt_pow_succ_log_self (by decide : 1 < 2) κ)
+
+/-- Mark the deterministic component with probability |h|, otherwise use
+a fresh fair bit. This reproduces the specified conditional sign mean. -/
+theorem mark_mixture (h : ℝ) (hh : |h| ≤ 1) :
+    0 ≤ 1 - |h| ∧ |h| * (if 0 ≤ h then 1 else 0) + (1 - |h|)/2 = (1+h)/2 := by
+  refine ⟨sub_nonneg.mpr hh, ?_⟩
+  split
+  next h' => rw [abs_of_nonneg h']; ring
+  next h' => rw [abs_of_neg (lt_of_not_ge h')]; ring
+
+/-- The extra sign direction at termination controls the mass of bad marks. -/
+theorem mark_bound (p H h : Ω → ℝ) {b τ : ℝ}
+    (predict : ∀ g : Ω → Bool, |∑ i, p i * (H i * signBit (g i))| ≤ b)
+    (stop : (∑ i, p i * ((h i - H i) * signBit (decide (h i < 0)))) ≤ τ) :
+    ∑ i, p i * |h i| ≤ b + τ := by
+  have e (i : Ω) : p i * ((h i - H i) * signBit (decide (h i < 0))) =
+      p i * |h i| - p i * (H i * signBit (decide (h i < 0))) := by
+    by_cases hi : h i < 0
+    · simp [signBit, hi, abs_of_neg hi]; ring
+    · simp [signBit, hi, abs_of_nonneg (le_of_not_gt hi)]; ring
+  simp_rw [e, sum_sub_distrib] at stop
+  linarith [(abs_le.mp (predict (fun i => decide (h i < 0)))).2]
+
+theorem leaf_bounds {p q r τ : ℝ} (hp : p ≤ 0.002 + τ) (hq : q ≤ 0.04 + τ)
+    (hr : r ≤ 0.001 + 0.001) (ht : τ ≤ 0.001) :
+    p ≤ initial.p ∧ q ≤ initial.q ∧ r ≤ initial.r := by
+  simp only [initial]
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+theorem compiler_convergence (κ : ℕ) :
+    leaves (depth κ) ≤ (2*(κ+1))^5 ∧
+    (levels (depth κ)).p < (1/2:ℝ)^κ ∧
+    (levels (depth κ)).q < (1/2:ℝ)^κ ∧
+    (levels (depth κ)).r < (1/2:ℝ)^κ := by
+  obtain ⟨hl, h⟩ := polynomial_overhead κ
+  obtain ⟨hp, hp', hq, hq', hr, hr'⟩ := amplification_decay (depth κ)
+  exact ⟨hl, by linarith, by linarith, by linarith⟩
+
+
+/-- The same convergence applies when actual risks at each stage only satisfy
+upper bounds, including leaves with strictly smaller prediction biases. -/
+theorem recursive_security (b : ℕ → Bounds)
+    (nonneg : ∀ t, 0 ≤ (b t).p ∧ 0 ≤ (b t).q ∧ 0 ≤ (b t).r)
+    (base : (b 0).p ≤ initial.p ∧ (b 0).q ≤ initial.q ∧ (b 0).r ≤ initial.r)
+    (step : ∀ t, (b (t+1)).p ≤ (amplify (b t)).p ∧
+      (b (t+1)).q ≤ (amplify (b t)).q ∧ (b (t+1)).r ≤ (amplify (b t)).r)
+    (κ : ℕ) :
+    (b (depth κ)).p < (1/2:ℝ)^κ ∧ (b (depth κ)).q < (1/2:ℝ)^κ ∧
+      (b (depth κ)).r < (1/2:ℝ)^κ := by
+  have bound (t : ℕ) : (b t).p ≤ (levels t).p ∧ (b t).q ≤ (levels t).q ∧
+      (b t).r ≤ (levels t).r := by
+    induction t with
+    | zero => exact base
+    | succ t ih =>
+      obtain ⟨p, q, r⟩ := nonneg t
+      have s := step t
+      rw [amplification_step] at s
+      rw [levels, amplification_step]
+      exact ⟨s.1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ p ih.1 _) (by norm_num)),
+        s.2.1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ q ih.2.1 _) (by norm_num)),
+        s.2.2.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ r ih.2.2 _) (by norm_num))⟩
+  obtain ⟨p, q, r⟩ := bound (depth κ)
+  obtain ⟨_, hp, hq, hr⟩ := compiler_convergence κ
+  exact ⟨p.trans_lt hp, q.trans_lt hq, r.trans_lt hr⟩
+
+/-- Two replacements per leaf, one on each side of the privacy comparison. -/
+theorem replacement_hybrid {N : ℕ} (a b : ℕ → ℝ) {τ η : ℝ}
+    (ha : ∀ i < N, |a i - a (i+1)| ≤ τ) (hb : ∀ i < N, |b i - b (i+1)| ≤ τ)
+    (h : |a N - b N| ≤ η) : |a 0 - b 0| ≤ 2*N*τ + η := by
+  have aux (f : ℕ → ℝ) (hf : ∀ i < N, |f i - f (i+1)| ≤ τ) :
+      |f 0 - f N| ≤ N*τ := by
+    have e := sum_le_sum (s := range N) fun i hi => hf i (mem_range.mp hi)
+    have s := (abs_sum_le_sum_abs _ _).trans e
+    rw [sum_range_sub'] at s
+    simpa using s
+  have t := aux b hb
+  rw [abs_sub_comm] at t
+  linarith [aux a ha, abs_sub_le (a 0) (a N) (b 0), abs_sub_le (a N) (b N) (b 0)]
+
+set_option exponentiation.threshold 401 in
+/-- Concrete dimension, rounded radius, draw count and hidden-block size at
+zero privacy loss. The security parameter can grow independently. -/
+theorem compiler_witness :
+    ∃ n L k m : ℕ, n = 2^400 ∧ L = 400 ∧ k = 10^38 * L^2 ∧ 4*m = k ∧
+      0 < m ∧ (5000*k)^2 ≤ n ∧ 10^30 * (1000*L)^2 ≤ m ∧
+      (400*10^19*L)^4 ≤ n ∧
+      ∀ κ : ℕ, leaves (depth κ) ≤ (2*(κ+1))^5 ∧
+        (levels (depth κ)).p < (1/2:ℝ)^κ ∧
+        (levels (depth κ)).q < (1/2:ℝ)^κ ∧
+        (levels (depth κ)).r < (1/2:ℝ)^κ := by
+  refine ⟨2^400, 400, 10^38 * 400^2, 10^38 * 200^2, rfl, rfl, rfl, ?_, ?_, ?_, ?_, ?_,
+    compiler_convergence⟩ <;> norm_num
+
+#print axioms quarter_power_budget
+#print axioms walsh_orthogonal
+#print axioms walsh_parseval
+#print axioms singleton_parseval
+#print axioms fourier_flip
+#print axioms flip_separation
+#print axioms sin_frequency
+#print axioms flipped_acceptance
+#print axioms difference_kernel
+#print axioms small_ball_kernel
+#print axioms small_ball_mass
+#print axioms singleton_tail
+#print axioms small_ball_fourier
+#print axioms reconstruction_gap
+#print axioms erasure_simulation
+#print axioms erasure_accuracy
+#print axioms erasure_privacy_gap
+#print axioms local_to_global
+#print axioms erased_value_security
+#print axioms decoder_law
+#print axioms coefficient_bias
+#print axioms squared_bias_success
+#print axioms erased_bit_bias
+#print axioms bin_accuracy
+#print axioms bin_recovery
+#print axioms orientation_hybrid
+#print axioms chosen_input_bias
+#print axioms chosen_input_correct
+#print axioms fair_mask
+#print axioms share_correct
+#print axioms strict_subset_parity
+#print axioms choice_share_correct
+#print axioms choice_share_uniform
+#print axioms model_test_gap
+#print axioms model_energy_drop
+#print axioms majority_errors
+#print axioms triple_bounds
+#print axioms amplification_step
+#print axioms rate_half
+#print axioms amplification_decay
+#print axioms polynomial_overhead
+#print axioms mark_mixture
+#print axioms mark_bound
+#print axioms leaf_bounds
+#print axioms compiler_convergence
+#print axioms recursive_security
+#print axioms replacement_hybrid
+#print axioms compiler_witness
+
+end Compiler
 end
 end DPTheory.Papers.TwoPartyKLBarriers
 
