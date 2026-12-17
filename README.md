@@ -2,7 +2,7 @@
 
 A collection of 29 standalone research manuscripts in differential privacy theory together with a unified Lean 4.37.0 + Mathlib formalization library.
 
-*Status note:* These manuscripts are preprints and have not yet undergone journal or conference peer review. Manuscripts are ordered by research impact from Tier 1 (headline open-problem resolutions) through Tier 4 (focused technical contributions). For every paper, the table below specifies the exact Lean 4 module and an honest statement-level scope disclosure of what is machine-checked in Lean vs. what remains paper-only or conditional.
+*Status note:* These manuscripts are preprints and have not yet undergone journal or conference peer review. Manuscripts are ordered with the primary results first. For every paper, the table below specifies the exact Lean 4 module and an honest statement-level scope disclosure of what is machine-checked in Lean vs. what remains paper-only or conditional.
 
 ---
 
@@ -10,7 +10,7 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 
 ```text
 .
-├── papers/                     # 29 standalone LaTeX + PDF manuscripts ordered by tier (01–29)
+├── papers/                     # 29 standalone LaTeX + PDF manuscripts (01–29)
 │   ├── 01-turnstile-count-distinct/
 │   │   ├── paper.tex
 │   │   └── paper.pdf
@@ -19,7 +19,7 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 │   ├── lakefile.toml           # Default `lake build` compiles Core + Audit + All paper modules
 │   ├── lean-toolchain          # Lean 4.37.0
 │   ├── DPTheory/               # Core definitions (Defs, Composition, Mechanisms, Information, Audit, All)
-│   │   └── Papers/             # 40 compiled Lean 4 modules (0 errors, 0 warnings, 0 sorry, 0 custom axioms)
+│   │   └── Papers/             # 40 compiled Lean 4 modules (29 manuscripts + 11 supplementary/shared modules)
 │   ├── scripts/                # Automated kernel axiom & transitive specification-ledger extractor
 │   ├── SPEC_LEDGER.md          # Kernel-extracted statement-only theorem & definition ledger (44 modules)
 │   └── spec_ledger/            # Per-module kernel-extracted statement dumps
@@ -28,7 +28,7 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 
 ---
 
-## Tier 1 — Flagship Open-Problem Resolutions (01–06)
+## Papers (01–29)
 
 | # | Title | Manuscript | Lean 4 Module & Verified Scope |
 |---:|---|---|---|
@@ -39,12 +39,6 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 | **05** | Unweighted Hall Ratios, a Sharp Saturation Cutoff, and Proper–Improper Tradeoffs for Pure Private Learning | [PDF](papers/05-hall-ratio-pure-dp/paper.pdf) · [TeX](papers/05-hall-ratio-pure-dp/paper.tex) | [`HallRatioPureDP.lean`](lean/DPTheory/Papers/HallRatioPureDP.lean) — **Core unconditional:** two-sided `hall_equivalence`, `fixed_accuracy_equivalence`, $\mathrm{CD}^*=3$ moment-curve separation (`moment_rates`, `cd_three_separation`), $\mathrm{CD}^* \le 2$ collapse, `amsy_uniform_polynomial_false`, and prime-257 witness (4,112 vs. 12,730,945). |
 | **06** | Condition-Number-Free Private Nonlinear GLMs Without Covariance Release | [PDF](papers/06-nonlinear-glms-no-cov/paper.pdf) · [TeX](papers/06-nonlinear-glms-no-cov/paper.tex) | [`HG06_NonlinearGLM.lean`](lean/DPTheory/Papers/HG06_NonlinearGLM.lean) — **Scoped:** worst-case privacy and both Stein/Haar preconditioning lower bounds (`preconditioner_approxDP_spiked`, `preconditioner_pureDP_spiked`) are unconditional; `GoodDesignEvent` is discharged unconditionally for bounded isotropic designs at $\sim d^3$ samples, while $\widetilde{O}(d/\alpha^2 + d/(\alpha\varepsilon))$ with unknown $\Sigma$ / unbounded sub-Gaussian features holds conditional on `GoodDesignEvent`. |
 
----
-
-## Tier 2 — Major Theoretical Advances (07–14)
-
-| # | Title | Manuscript | Lean 4 Module & Verified Scope |
-|---:|---|---|---|
 | **07** | The $1/\pi$ Constant in High-Privacy Continual Counting: Arbitrary Mechanisms vs. Matrix Factorization | [PDF](papers/07-continual-counting-constants/paper.pdf) · [TeX](papers/07-continual-counting-constants/paper.tex) | [`ExactContinualCountingConstants.lean`](lean/DPTheory/Papers/ExactContinualCountingConstants.lean) — **Core:** sharp $1/\pi$ leading lower bound for arbitrary (including biased/offline) mechanisms under zCDP/GDP (`binary_lower_all`), repaired uniform second-order lower bounds (plus counterexample at $L \to 1^+$), $\mu^4\ln T = O(1)$ GDP separation, and crossovers. (General-matrix & GREM bounds remain paper-only.) |
 | **08** | Separations in Distributed Differential Privacy: Interactive Local Hierarchies and the Single- vs. Multi-Message Shuffle Gap | [PDF](papers/08-distributed-dp-separations/paper.pdf) · [TeX](papers/08-distributed-dp-separations/paper.tex) | [`DistributedDPSeparations.lean`](lean/DPTheory/Papers/DistributedDPSeparations.lean) — **Scoped:** two-sided $\Theta(\sqrt{n}/\log n)$ shuffle separation (`shuffle_two_sided`), interactive staircase lower bounds, and Gaussian recovery upper bound. (General-$k$ pure blackboard and full $\alpha \le 1/4$ decay remain paper-only.) |
 | **09** | Polynomial-Round Computational $f$-DP Composition with Negligible Slack via Test-Local Bathtub Simulation | [PDF](papers/09-computational-fdp/paper.pdf) · [TeX](papers/09-computational-fdp/paper.tex) | [`Paper03_CompFDP.lean`](lean/DPTheory/Papers/Paper03_CompFDP.lean) — **Core:** polynomial-round circuit composition (`IsContinuousTradeoff` / bathtub simulation) and an IND-CPA polynomial-circuit composition witness (`witness_ind_cpa_poly_circuit_composition`). |
@@ -54,12 +48,6 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 | **13** | Adaptive Lower Bounds for Private Online Prediction from Experts and Proper Online Classification, with Companion Analysis of Continual-Release OCO | [PDF](papers/13-online-experts-oco/paper.pdf) · [TeX](papers/13-online-experts-oco/paper.tex) | [`PrivateOnlineLearning.lean`](lean/DPTheory/Papers/PrivateOnlineLearning.lean) — **Scoped:** adaptive experts lower bound for $d \ge (64T)^2$ and $\delta \le \varepsilon/(4\sqrt{T})$, oblivious $d$-dimensional padded FTRL upper bound, and prior-average OLO lower bound. (User-level, stochastic classification, and blocked noisy Hedge remain paper-only.) |
 | **14** | Space-Bounded Streaming Matrix Factorizations for Continual Observation | [PDF](papers/14-matrix-factorization/paper.pdf) · [TeX](papers/14-matrix-factorization/paper.tex) | [`Paper09_MatrixFact.lean`](lean/DPTheory/Papers/Paper09_MatrixFact.lean) — **Core:** streaming matrix factorization bounds (prefix-sum factor $\le 11 H_a$), state-space lower bounds, and finite-horizon error certificates. |
 
----
-
-## Tier 3 — Strong Specialist Contributions (15–22)
-
-| # | Title | Manuscript | Lean 4 Module & Verified Scope |
-|---:|---|---|---|
 | **15** | Bounds for Edge-Differentially Private Densest Subgraph, Bounded-Arboricity Spectral Approximation, and Maximum Matching | [PDF](papers/15-edge-dp-graphs/paper.pdf) · [TeX](papers/15-edge-dp-graphs/paper.tex) | [`EdgeDPGraphAlgorithms.lean`](lean/DPTheory/Papers/EdgeDPGraphAlgorithms.lean) — **Scoped:** matching densest-subgraph lower/upper bounds, matching-kernel impossibility, planted spectral/cut lower bounds, and padded-stream logarithmic packing lower bound (plus saturated-stream counterexample). (Polynomial $n^{1/4}$/$T^{1/4}$ continual matching bounds and Gaussian $(\varepsilon,\delta)$ variants remain paper-only.) |
 | **16** | Distribution-Shifted Public-Assisted Differential Privacy: TV Shift in Semi-Private PAC Learning and Computational Thresholds for Synthetic Data | [PDF](papers/16-public-assisted-shift/paper.pdf) · [TeX](papers/16-public-assisted-shift/paper.tex) | [`PublicAssistedShiftDP.lean`](lean/DPTheory/Papers/PublicAssistedShiftDP.lean) — **Scoped:** general VC $d \ge 2$ shift lower bound, unified shift PAC on ordered-cut finite domains, and ratio/$\chi^2$-PMW privacy and accuracy. ($\log^*(d_L)$ approximate-DP range and OWF cryptographic hardness remain paper-only.) |
 | **17** | Pure-DP Design-Adaptive Linear Regression, Canonical GLMs, and Spectrum-Adaptive Risk | [PDF](papers/17-pure-dp-design-regression/paper.pdf) · [TeX](papers/17-pure-dp-design-regression/paper.tex) | [`PureDPDesignAdaptiveRegression.lean`](lean/DPTheory/Papers/PureDPDesignAdaptiveRegression.lean) — **Scoped:** pure-DP privacy of shell/two-stage/gated/spectral algorithms, condition-number/exponential risk lower bounds, plus end-to-end pure-DP population regression upper bound for finite-support bounded isotropic designs with bounded noise in arbitrary dimension and a concrete witness (population risk $\le 1/4$ vs. zero predictor's $1$; `300` decls, `leanchecker` exit `0`). General-covariance/unbounded sub-Gaussian designs, spectrum-adaptive risk, and approximate-DP GLMs remain paper-only. |
@@ -69,12 +57,6 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 | **21** | Causal Discrepancy, Reconstruction Trees, and a Fourth-Root Barrier in Continual Differential Privacy | [PDF](papers/21-causal-discrepancy/paper.pdf) · [TeX](papers/21-causal-discrepancy/paper.tex) | [`CausalDiscrepancy.lean`](lean/DPTheory/Papers/CausalDiscrepancy.lean) — **Scoped:** common-covariance inequality, exact $P_2$/$P_4$ gaps (1.14 certificate), affine/time barriers, $T^{1/4}$ turnstile lower bound, and shrinking-privacy upper bound. (General-workload shrinking converse and asymptotic Hadamard separation remain paper-only.) |
 | **22** | Profile-Dependent Bounds for User-Level Differential Privacy Under Heterogeneous Contribution Budgets | [PDF](papers/22-heterogeneous-user-dp/paper.pdf) · [TeX](papers/22-heterogeneous-user-dp/paper.tex) | [`HeterogeneousUserDP.lean`](lean/DPTheory/Papers/HeterogeneousUserDP.lean) — **Scoped:** exact water-filling duality, end-to-end `algorithmThreeDP` privacy with discharged sensitivities, and $d=1$-tight lower bounds. (Multidimensional $\sqrt{d}$ privacy scaling, Algorithm 3 utility, and unknown-profile separation remain paper-only.) |
 
----
-
-## Tier 4 — Focused Technical Contributions (23–29)
-
-| # | Title | Manuscript | Lean 4 Module & Verified Scope |
-|---:|---|---|---|
 | **23** | Non-Convex DP-SCO Without Hessian-Lipschitzness: Lifting the High-Privacy Exponent from $1/2$ to $2/3$ via Privacy-Throttled DP-SPIDER | [PDF](papers/23-non-convex-sco/paper.pdf) · [TeX](papers/23-non-convex-sco/paper.tex) | [`Paper11_NonConvexSCO.lean`](lean/DPTheory/Papers/Paper11_NonConvexSCO.lean) — **Full unconditional:** public-loss-first ERM & SCO minimax lower bounds (`theorem3_part3_erm/sco_minimax`) and same-run DP-SPIDER privacy, population rate, and exact executable `gradEvalCount * d < n³`. |
 | **24** | Exact Private Reverse Water-Filling: Conditional-CMI Frontiers, Group-Size-$b$ Duality, and Strict zCDP Looseness | [PDF](papers/24-reverse-waterfilling/paper.pdf) · [TeX](papers/24-reverse-waterfilling/paper.tex) | [`Paper16_Waterfilling.lean`](lean/DPTheory/Papers/Paper16_Waterfilling.lean) — **Scoped:** complete Theorem 1 converse/attainment, simultaneous all-subset attainability, Corollary 1 hierarchy, and strict zCDP clipping mechanisms; sparse-PCA projector risk proves attainability at $m \sim d^k$ rather than $\widetilde{O}(k^2/\lambda^2)$, and SDH hardness is paper-only. |
 | **25** | Unconditional Space–Accuracy–Privacy Tradeoffs for User-Level Streaming and Pan-Private Data Analysis | [PDF](papers/25-streaming-pan-privacy/paper.pdf) · [TeX](papers/25-streaming-pan-privacy/paper.tex) | [`Paper07_StreamingPanDP.lean`](lean/DPTheory/Papers/Paper07_StreamingPanDP.lean) · [`Paper08_TurnstileCountDistinct.lean`](lean/DPTheory/Papers/Paper08_TurnstileCountDistinct.lean) — **Scoped / Conditional:** two-phase count-distinct privacy/utility and streaming/pan-private space lower bounds (with Gronemeier–Jayram communication bound as a named premise). |
