@@ -1,4 +1,4 @@
-name: Lean 4 Build & Audit
+name: Lean 4 Build & Full Kernel Replay
 
 on:
   push:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  lean-build:
+  lean-build-and-replay:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,14 +31,35 @@ jobs:
       - name: Fetch Mathlib olean cache
         run: lake exe cache get
 
-      - name: Build DPTheory (Core + Audit + All paper modules)
-        run: lake build
-
-      - name: Verify zero sorry or custom axioms in Audit & Core
+      - name: Build all DPTheory modules (Core + Audit + All + 40 Papers)
         run: |
-          lake env lean DPTheory/Audit.lean
-          lake env leanchecker DPTheory.Defs
-          lake env leanchecker DPTheory.Composition
-          lake env leanchecker DPTheory.Mechanisms
-          lake env leanchecker DPTheory.Information
-          lake env leanchecker DPTheory.Audit
+          lake build
+          lake build --no-build
+
+      - name: Run full per-module leanchecker kernel replay across all project modules
+        run: |
+          set -euo pipefail
+          modules=(
+            DPTheory.Defs
+            DPTheory.Composition
+            DPTheory.Mechanisms
+            DPTheory.Information
+            DPTheory.Audit
+            DPTheory.All
+          )
+          for f in DPTheory/Papers/*.lean; do
+            mod="DPTheory.Papers.$(basename "$f" .lean)"
+            modules+=("$mod")
+          done
+          echo "Replaying ${#modules[@]} modules + isolated root DPTheory..."
+          printf '%s\n' "${modules[@]}" | xargs -P 2 -I{} bash -c '
+            echo "Checking {}..."
+            LEAN_NUM_THREADS=1 lake env leanchecker "{}"
+          '
+          # Isolated root DPTheory check (avoids prefix-expanding all submodules into one process)
+          tmp_root=$(mktemp -d)
+          cp .lake/build/lib/lean/DPTheory.olean* "$tmp_root/"
+          LEAN_NUM_THREADS=1 LEAN_PATH="$tmp_root:$(lake env printenv LEAN_PATH | sed "s|$PWD/.lake/build/lib/lean:||g")" \
+            lake env leanchecker DPTheory
+          rm -rf "$tmp_root"
+          echo "All $(( ${#modules[@]} + 1 )) modules passed independent leanchecker kernel replay."

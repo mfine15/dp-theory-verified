@@ -245,14 +245,14 @@ Plugging Theorem~\ref{thm:width} into weighted SoS perturb-and-project with zCDP
 \label{thm:dp}
 There exists an absolute constant $C > 0$ such that for every odd integer $k = 2r + 1 \ge 3$, every $d \ge 2$, and all rational public parameters $\varepsilon \in (0, 1]$, $\delta \in (0, 1/2)$, $\alpha \in (0, 1)$, and $\beta \in (0, 1/2)$, there is an $(\varepsilon, \delta)$-differentially private Turing-machine algorithm $\cA_k$ taking $D \in (\{-1,+1\}^d)^n$ (for any $n \ge 1$) with the following guarantees:
 \begin{enumerate}
-\item \emph{Runtime and query evaluation.} $\cA_k$ runs in $d^{O(k)}\poly(n, \allowbreak \log(1/\beta), \allowbreak \log(1/\delta), \allowbreak \log(1/\varepsilon))$ bit operations and outputs a data structure of $O(k d^k \log d)$ words. Any $k$-way marginal can be evaluated in $O(2^k k \log d)$ arithmetic operations (or $O(2^k)$ operations if medians are precomputed).
+\item \emph{Runtime and query evaluation.} Letting $b_{\mathrm{in}}$ denote the total bit-length of the rational inputs $(\varepsilon,\delta,\alpha,\beta)$, $\cA_k$ runs in $O(b_{\mathrm{in}}) + d^{O(k)}\poly(n, \allowbreak \log(1/\beta), \allowbreak \log(1/\delta), \allowbreak \log(1/\varepsilon))$ bit operations and outputs a data structure of $O(k d^k \log d)$ words. Any $k$-way marginal can be evaluated in $O(2^k k \log d)$ arithmetic operations (or $O(2^k)$ operations if medians are precomputed).
 \item \emph{Accuracy.} Setting $h := \sum_{j=0}^r \binom{d}{j}$, the output answers \emph{all} $k$-way marginals simultaneously to $\ell_\infty$ error at most $\alpha$ with probability at least $1 - \beta$, whenever
 \begin{align*}
 n \ge C \cdot \frac{\sqrt{\log(1/\delta)}}{\varepsilon \alpha^2} \Bigg(&k^{3/2}\, d^{1/4}\sqrt{h\ln(2h)}\,\log^{3/2} d \\
 &+ \bigl(\alpha k^{3/2}\log^{3/2} d + \sqrt{k\log d}\bigr)\sqrt{\log\!\left(\frac{k\log d}{\beta}\right)}\Bigg).
 \end{align*}
 \end{enumerate}
-In particular, for $k = 3$ ($h = d + 1$), $\cA_3$ runs in $\poly\bigl(d, n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$ time, answers any $3$-way marginal in $O(\log d)$ operations, and succeeds whenever
+In particular, for $k = 3$ ($h = d + 1$), $\cA_3$ runs in $O(b_{\mathrm{in}}) + \poly\bigl(d, n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$ bit operations, answers any $3$-way marginal in $O(\log d)$ operations, and succeeds whenever
 \[
 n \ge C \cdot \frac{\sqrt{\log(1/\delta)}}{\varepsilon \alpha^2} \left(d^{3/4} \log^2 d + \bigl(\alpha \log^{3/2} d + \sqrt{\log d}\bigr)\sqrt{\log\!\left(\frac{\log d}{\beta}\right)}\right).
 \]
@@ -1077,9 +1077,9 @@ Storing $(\hat{T}^{(1)}, \dots, \hat{T}^{(T)})$ requires $O(T m_{\cQ}) = O(k d^k
 \section{Finite-Precision Turing-Model Implementation}
 \label{app:finite}
 
-An SDP with unbounded continuous Gaussian coefficients has no uniform bit-time guarantee from strict feasibility alone. Here we specify the finite-precision Turing-machine realization of $\cA_k$ and verify that it preserves $(\varepsilon, \delta)$-DP, $\ell_\infty$ accuracy $\alpha$, failure probability at most $\beta$, and bit complexity $d^{O(k)}\poly\bigl(n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$.
+An SDP with unbounded continuous Gaussian coefficients has no uniform bit-time guarantee from strict feasibility alone. Here we specify the finite-precision Turing-machine realization of $\cA_k$ and verify that it preserves $(\varepsilon, \delta)$-DP, $\ell_\infty$ accuracy $\alpha$, failure probability at most $\beta$, and bit complexity $O(b_{\mathrm{in}}) + d^{O(k)}\poly\bigl(n, \log(1/\beta), \log(1/\delta), \log(1/\varepsilon)\bigr)$, where $b_{\mathrm{in}}$ is the total bit-length of the rational inputs $(\varepsilon,\delta,\alpha,\beta)$.
 
-Assume $n \ge n_{\mathrm{priv}}$ (otherwise the zero fallback halts in $O(T m_{\cQ})$ bit operations); by~\eqref{eq:S-bound}, $S < n^2$ and $\alpha^{-1} < n$. Round public parameters conservatively to dyadic rationals to relative accuracy $1/100$ (rounding $\sigma_0$, $S$, $T$, and $n_{\mathrm{priv}}$ up, and $\gamma$ down), which costs $O(\log(nd/(\varepsilon\delta\beta)))$ bits and is absorbed by the slack $0.03\alpha^2 < \alpha^2/32$ in~\eqref{eq:n-acc} since $1.01 \times 0.03 = 0.0303 < 0.03125$. Use the rounded counts in all dependent quantities and apply the relative error budget to the final noise scale to avoid compounding errors.
+First scan the rational inputs $(\varepsilon,\delta,\alpha,\beta)$ once in $O(b_{\mathrm{in}})$ bit operations to locate their leading nonzero bits and round them conservatively to dyadic rationals of relative accuracy $1/100$ (so all subsequent operations depend only on the rounded $O(\log(nd/(\varepsilon\delta\beta)))$-bit representations). Assume $n \ge n_{\mathrm{priv}}$ (otherwise the zero fallback halts in $O(b_{\mathrm{in}} + T m_{\cQ})$ bit operations); by~\eqref{eq:S-bound}, $S < n^2$ and $\alpha^{-1} < n$. Round all derived public parameters conservatively to dyadic rationals to relative accuracy $1/100$ (rounding $\sigma_0$, $S$, $T$, and $n_{\mathrm{priv}}$ up, and $\gamma$ down), which costs $O(\log(nd/(\varepsilon\delta\beta)))$ bits and is absorbed by the slack $0.03\alpha^2 < \alpha^2/32$ in~\eqref{eq:n-acc} since $1.01 \times 0.03 = 0.0303 < 0.03125$. Use the rounded counts in all dependent quantities and apply the relative error budget to the final noise scale to avoid compounding errors.
 
 \subsection{Rounded-and-Capped Ideal Transcript}
 

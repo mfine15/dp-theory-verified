@@ -1011,7 +1011,7 @@ For completeness, we give a self-contained proof of the matching event-level low
 
 \begin{theorem}[Event-Level Reconstruction Lower Bound]
 \label{thm:lower}
-Let $0 < \eps \le 1$ and $0 < \delta \le \eps / 100$. Suppose $\mathcal{M}$ is an event-level $(\eps,\delta)$-DP mechanism (under add/remove adjacency) for continual turnstile distinct counting on strict turnstile streams of length $T$ (where $\1_{c>0}$ and $\1_{c\ne 0}$ coincide).
+Let $0 < \eps \le 1$ and $0 < \delta \le \eps / 100$. Suppose $\mathcal{M}$ is an event-level $(\eps,\delta)$-DP mechanism (under add/remove adjacency) for continual turnstile distinct counting on strict turnstile streams of length $T$ over a universe $\mathcal{U}$ with $|\mathcal{U}| \ge T$ (specifically, $|\mathcal{U}| \ge km$ suffices in part~(i) and $|\mathcal{U}| \ge \min(k,T)$ suffices in part~(ii), where $\1_{c>0}$ and $\1_{c\ne 0}$ coincide on strict streams).
 \begin{enumerate}[label=(\roman*),leftmargin=*,nosep,topsep=3pt]
   \item If $T\eps \ge 1280$ and $\mathcal{M}$ achieves simultaneous additive error at most $\alpha$ with probability at least $2/3$ on every strict turnstile stream, then
   \[
@@ -1098,14 +1098,14 @@ Notice that the construction in Theorem~\ref{thm:lower}(i) uses exactly $n = km$
 \section{Machine-Checked Lean 4 Formalization and Finite Diagnostics}
 \label{sec:lean}
 
-To provide the highest possible level of assurance for the upper-bound breakthrough, we formalized the entire construction and proof of Theorems~\ref{thm:fixed} and~\ref{thm:arb} in Lean~4, and independently audited both the compiled formal artifact and a companion Python numerical diagnostic suite.
+To verify the formal details of our main bounds, we formalized both the upper-bound construction (Theorems~\ref{thm:fixed} and~\ref{thm:arb}) and the matching reconstruction lower bound (Theorem~\ref{thm:lower}) in Lean~4, alongside a companion Python diagnostic check.
 
 \subsection{Lean 4 Verification Architecture}
 
-The formalization resides in a single self-contained Lean~4 module, \lean{HG05\_TurnstileQuarterPower.lean} ($8{,}169$ lines, namespace \lean{DPTheory.TurnstileQuarterPower}), compiled under Lean~4.37.0 with Mathlib and the local \lean{DPTheory} differential privacy definitions. An independent full-environment module sweep across all local constants in the completed module verified:
+The formalization resides in a single self-contained Lean~4 module, \lean{HG05\_TurnstileQuarterPower.lean} (namespace \lean{DPTheory.TurnstileQuarterPower}), compiled under Lean~4.37.0 with Mathlib and the local \lean{DPTheory} differential privacy definitions, and independently replayed with \lean{leanchecker}. An automated environment sweep across all local declarations verified:
 \begin{itemize}[leftmargin=*,nosep,topsep=3pt]
-  \item \textbf{Zero errors, zero warnings, zero \lean{sorry}:} Compilation exits with code $0$ and zero warnings.
-  \item \textbf{Strict standard axiom footprint:} The transitive axiom union across all $968$ declarations is strictly \lean{\{propext, Classical.choice, Quot.sound\}}. There are zero custom axioms, zero \lean{opaque} declarations, zero user \lean{partial} definitions, and zero user \lean{unsafe}, \lean{extern}, or \lean{implemented\_by} declarations. Direct inspection of the only three compiler-generated helpers---\lean{TurnstileEvent.ctorIdx.\_impl}, \lean{PresenceMode.ctorIdx.\_impl}, and \lean{dyadicDecompAux.\_unsafe\_rec}---confirms that all three are standard compiler metadata unused as logical premises.
+  \item \textbf{Zero errors, zero warnings, zero \lean{sorry}:} Compilation and \lean{leanchecker} kernel replay exit with code $0$ and zero warnings.
+  \item \textbf{Strict standard axiom footprint:} The transitive axiom union across all $1{,}107$ declarations is strictly \lean{\{propext, Classical.choice, Quot.sound\}}. There are zero custom axioms, zero \lean{opaque} declarations, zero user \lean{partial} definitions, and zero user \lean{unsafe}, \lean{extern}, or \lean{implemented\_by} declarations. Direct inspection of the only three compiler-generated helpers---\lean{TurnstileEvent.ctorIdx.\_impl}, \lean{PresenceMode.ctorIdx.\_impl}, and \lean{dyadicDecompAux.\_unsafe\_rec}---confirms that all three are standard compiler metadata unused as logical premises.
   \item \textbf{Zero external mathematical \lean{Prop} premises:} The headline theorems quantify over an arbitrary universe \lean{U : Type u} with \lean{[DecidableEq U]}, an arbitrary horizon $T \ge 1$, both presence modes (\lean{PresenceMode.threshold} and \lean{PresenceMode.nonzero}), and the seven domain inequalities $1 \le T$, $0 < \eps \le 1$, $0 < \delta \le 1/2$, $0 < \beta < 1$. No boundedness, concentration, cap, sensitivity, or good-noise hypothesis is assumed from the caller.
 \end{itemize}
 
@@ -1152,7 +1152,7 @@ Table~\ref{tab:lean-map} maps the main lemmas and theorems of this paper to thei
   \item \textbf{Non-vacuity and specification probes:} To rule out trivial or broken formal definitions, the Lean module and its independent audit prove that: (a) the zero measure fails \lean{ProbApproxDP} (\lean{zero\_measure\_not\_probApproxDP}); (b) exact deterministic distinct counting fails \lean{ProbApproxDP} for every $\delta < 1$ (\lean{deterministic\_distinctCount\_not\_probApproxDP}); (c) a clairvoyant mechanism leaking future counts fails \lean{IsOnline} (\lean{clairvoyant\_not\_isOnline}); and (d) concretely at $T = 2^{100}$, $\eps = 1$, $\delta = T^{-2}$, $\beta = 1/4$, the formalized rate satisfies $\lean{arbErrorBound} < T/2$ (\lean{arbErrorBound\_lt\_half\_witness} and \lean{witness\_hg05\_sublinear\_nontrivial}), so \emph{every} input-independent probability law fails on at least one of the all-no-op or all-fresh-insertions streams (\lean{no\_input\_independent\_law}). (At tiny horizons such as $T=2$, where the asymptotic error bound exceeds $1$, an all-zero output satisfies the specification, so tiny-horizon instantiations serve purely as normalization checks while the $T=2^{100}$ theorem certifies genuine sublinear non-vacuity.)
 \end{enumerate}
 
-The Lean formalization certifies the information-theoretic upper bound of Theorems~\ref{thm:fixed} and~\ref{thm:arb} (discrete-noise variant); the Section~\ref{sec:lower} lower bound (Theorem~\ref{thm:lower}), the continuous-noise constants in~\eqref{eq:explicit-error}, and the adaptive-supplier extension (Remark~\ref{rem:adaptive}) are established by our paper proofs above.
+The Lean formalization certifies both the discrete-noise upper bound of Theorems~\ref{thm:fixed} and~\ref{thm:arb} and the matching Hadamard reconstruction lower bound of Theorem~\ref{thm:lower} (under an explicit universe injection $|\mathcal{U}| \ge T$, covering both event-level adjacency relations and both presence conventions, paired into a two-sided theorem with a $T = 2^{100}$ witness); the continuous-noise constants in~\eqref{eq:explicit-error} and the adaptive-supplier extension (Remark~\ref{rem:adaptive}) are established by our paper proofs above.
 
 \subsection{Finite Numerical Diagnostics}
 
@@ -1246,9 +1246,9 @@ P.~Jain, I.~Kalemaj, S.~Raskhodnikova, S.~Sivakumar, and A.~Smith.
 \newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)}, {\em arXiv:2306.06723}, 2023.
 
 \bibitem{Paper8}
-Companion manuscript.
+Supplementary Lean~4 module \texttt{DPTheory/Papers/Paper08\_TurnstileCountDistinct.lean}.
 \newblock Two-phase barriers and core reductions for continual turnstile count-distinct under event-level differential privacy.
-\newblock Manuscript, 2026.
+\newblock Available in the accompanying repository (\url{https://github.com/mfine15/dp-theory-verified}), 2026.
 
 \end{thebibliography}
 }
