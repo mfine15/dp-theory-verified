@@ -124,7 +124,7 @@ We establish unconditional space--accuracy--privacy tradeoffs---requiring no cry
 The main body presents four self-contained conceptual mechanisms in their cleanest form:
 \begin{enumerate}
 \item a zero-communication $g$-user duplication reduction from Unique Set Disjointness proving $R\cdot S + \log_2 T = \Omega(T/(\eps\Delta^2))$ for $R$-pass user-level DP Binary Sum, $1$-Item Heavy Hitters, and $\|f\|_p$ ($p\ge 1$, $|\cX|=1$) for purely additive error on $1$-per-user streams with $T\ge100$, $N\ge T$, $0<\eps\le\ln(5/4)$, $\delta\le\eps/20$, failure probability $\beta\le0.04$ and $1/(2\eps)\le\Delta\le T/20$;
-\item a $1$-pass exact pure $(\eps,0)$-DP \emph{Bucket-Capping} algorithm for $\Delta\ge32\ln(2/\beta)\ln(16T/\beta)/\eps$ using $\widetilde{O}(T/(\eps\Delta))$ bits with zero overflow bias on $1$-per-user streams (leaving a factor-$\Delta$ gap up to logarithms relative to the $\Omega(T/(\eps\Delta^2))$ lower bound of Theorem~1);
+\item a $1$-pass exact pure $(\eps,0)$-DP \emph{Bucket-Capping} algorithm for $\Delta\ge32\ln(2/\beta)\ln(16T/\beta)/\eps$ using $\widetilde{O}(T/(\eps\Delta))$ bits whose capped count equals the exact count with probability at least $1-\beta/2$ before noise on $1$-per-user streams (leaving a factor-$\Delta$ gap up to logarithms relative to the $\Omega(T/(\eps\Delta^2))$ lower bound of Theorem~1);
 \item a $1$-Lipschitz star-graph metric proof for Boyer--Moore yielding $\lceil\log_2 d\rceil + \lceil\log_2(T+1)\rceil$-bit standard streaming DP Majority; and
 \item a twin-block bilinear $F_p$ pan-privacy template with Paley--Zygmund robust decoding establishing an \emph{information-theoretic} (accuracy-versus-privacy, rather than space) lower bound that separates event-level $1$-intrusion pan-privacy from standard DP for $F_p$ ($p\ge0$, $p\neq 1$) and polynomially for $\|f\|_p$ ($1<p<2$). Here $d\ge8$, $0<\eps\le(\ln2)/2$, $\delta\le\eps/20$, $\beta\le10^{-3}$ and $T\ge d\lfloor(\ln2)/(2\eps)\rfloor$.
 \end{enumerate}
@@ -394,7 +394,7 @@ Applying the $k$-th moment tail bound of Bellare and Rompel~\cite[Lemma~2.3]{BR9
 \end{align*}
 where we used $\frac{5}{16} < e^{-1}$ and $B < T$.
 
-By a union bound over all $b \in [B]$, no bucket overflows with probability at least $1 - \beta/2$; on this event, $\sum_{b=1}^B c_b = |U_1|$ with zero bias. Independently, the Laplace noise satisfies
+By a union bound over all $b \in [B]$, no bucket overflows with probability at least $1 - \beta/2$; on this high-probability event, $\sum_{b=1}^B c_b = |U_1|$ exactly before noise. Independently, the Laplace noise satisfies
 \[
   \Prb[|Z| > \Delta] \;\le\; \exp\!\left(-\frac{\eps\Delta}{C}\right) \;\le\; \frac{\beta}{2},
 \]

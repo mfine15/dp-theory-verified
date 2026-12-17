@@ -324,18 +324,18 @@ We treat two ambient spaces simultaneously:
 Whenever we write $\norm[\infty]{\cdot}$ or $\norm[1]{\cdot}$, it denotes the coordinate $\ell_\infty$/$\ell_1$ norm in the vector case and the operator/nuclear norm in the matrix case. The inner product is $\ip{X}{Y} = \tr(X^\top Y) = \sum_{i,j} X_{ij} Y_{ij}$, and the ambient real dimension is $D = mb$. Throughout, $2 \le p < \infty$, $q = p/(p-1) \in (1, 2]$, $E = n\eps$, $0 < \eps \le 1$, and $0 < \delta \le 1/(400n)$.
 
 \paragraph{Loss class, rescaling, and boundary subgradients.}
-For $R, L > 0$, let $\cX_R = \{x \in \R^{m \times b} : \norm[p]{x} \le R\}$. Let $\cF_{L,R}$ denote the class of functions $f : \cX_R \times \cZ \to \R$ such that for every $z \in \cZ$, $x \mapsto f(x; z)$ is convex and $L$-Lipschitz with respect to $\norm[p]{\cdot}$ on $\cX_R$ (that is, $|f(x; z) - f(y; z)| \le L \norm[p]{x - y}$ for all $x, y \in \cX_R$), with $f(0; z) = 0$ (centering leaves excess risk unchanged). For a dataset $S = (z_1, \dots, z_n)$ and a distribution $\cD$ on $\cZ$, define
+For $R, L > 0$, let $\cX_R = \{x \in \R^{m \times b} : \norm[p]{x} \le R\}$. Let $\cZ$ be a measurable record space (assumed rich enough to support the finite-support lower-bound constructions, e.g., containing $\{-1,+1\}^{m\times b}$ or $\R^{m\times b}$), and let $\cF_{L,R}$ denote the class of measurable functions $f : \cX_R \times \cZ \to \R$ such that for every $z \in \cZ$, $x \mapsto f(x; z)$ is convex and $L$-Lipschitz with respect to $\norm[p]{\cdot}$ on $\cX_R$ (that is, $|f(x; z) - f(y; z)| \le L \norm[p]{x - y}$ for all $x, y \in \cX_R$), with $f(0; z) = 0$ (centering leaves excess risk unchanged) and a measurable subgradient selector $(x, z) \mapsto g(x; z) \in \partial \wt{f}(x; z)$ for the extension~\eqref{eq:mcshane}. For a dataset $S = (z_1, \dots, z_n)$ and a distribution $\cD$ on $\cZ$, define
 \[
   \wh{F}_S(x) \coloneqq \frac{1}{n} \sum_{i=1}^n f(x; z_i),
   \qquad
   F_{\cD}(x) \coloneqq \E_{z \sim \cD}[f(x; z)].
 \]
-The minimax expected excess empirical and population risks are
+The public loss $f \in \cF_{L,R}$ is known to the algorithm; accordingly, the minimax expected excess empirical and population risks are
 \begin{align*}
-  \cR_{\mathrm{ERM}} &\;\coloneqq\; \inf_{\cA} \sup_{f \in \cF_{L,R}} \sup_{S \in \cZ^n} \E\!\left[\wh{F}_S(\cA(S)) - \inf_{x \in \cX_R} \wh{F}_S(x)\right], \\
-  \cR_{\mathrm{SCO}} &\;\coloneqq\; \inf_{\cA} \sup_{f \in \cF_{L,R}} \sup_{\cD} \E_{S \sim \cD^n, \cA}\!\left[F_{\cD}(\cA(S)) - \inf_{x \in \cX_R} F_{\cD}(x)\right],
+  \cR_{\mathrm{ERM}} &\;\coloneqq\; \sup_{f \in \cF_{L,R}} \inf_{\cA} \sup_{S \in \cZ^n} \E\!\left[\wh{F}_S(\cA(S)) - \inf_{x \in \cX_R} \wh{F}_S(x)\right], \\
+  \cR_{\mathrm{SCO}} &\;\coloneqq\; \sup_{f \in \cF_{L,R}} \inf_{\cA} \sup_{\cD} \E_{S \sim \cD^n, \cA}\!\left[F_{\cD}(\cA(S)) - \inf_{x \in \cX_R} F_{\cD}(x)\right],
 \end{align*}
-where the infimum runs over all measurable $(\eps,\delta)$-DP mechanisms $\cA : \cZ^n \to \cX_R$. By standard rescaling $\tilde{x} = x/R$ and $\tilde{f}(\tilde{x}; z) = f(R\tilde{x}; z)/(LR)$, we assume $L = R = 1$ throughout the proofs and multiply the final bounds by $LR$ (the risk is identically $0$ if $L = 0$ or $R = 0$). Write $\cX \coloneqq \cX_1 = \{x : \norm[p]{x} \le 1\}$.
+where, for each fixed public loss $f \in \cF_{L,R}$, the infimum runs over all measurable $(\eps,\delta)$-DP mechanisms $\cA : \cZ^n \to \cX_R$ (equivalently, mechanisms $\cA(f, S)$ receiving $f$ as a public input). By standard rescaling $\tilde{x} = x/R$ and $\tilde{f}(\tilde{x}; z) = f(R\tilde{x}; z)/(LR)$, we assume $L = R = 1$ throughout the proofs and multiply the final bounds by $LR$ (the risk is identically $0$ if $L = 0$ or $R = 0$). Write $\cX \coloneqq \cX_1 = \{x : \norm[p]{x} \le 1\}$.
 
 To handle boundary points $x \in \partial \cX$ cleanly---where arbitrary relative subgradients of a function restricted to $\cX$ need not have bounded dual norm---we extend each $1$-Lipschitz convex loss $f(\cdot; z)$ to all of $\R^{m \times b}$ via its convex infimal convolution (McShane--Whitney extension):
 \begin{equation}

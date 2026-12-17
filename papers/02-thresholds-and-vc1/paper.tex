@@ -88,7 +88,7 @@
 \begin{abstract}
 We establish matching asymptotic sample bounds for differentially private interior point release and proper differentially private PAC learning of one-dimensional threshold functions over $[N]$ in the standard inverse-polynomial privacy slack regime. Writing $k = \log_2^* N$, for fixed privacy parameter $0 < \eps \le 1$, accuracy and confidence $0 < \alpha,\beta \le 1/4$, and slack $\delta(n) = c\, n^{-1-\gamma}$ with $0 < c \le 1/100$ and fixed $\gamma > 0$, we prove that
 \[
-  n_{\mathrm{proper}} = \Theta_{\gamma}(k \log k) \qquad \text{and} \qquad n_{\IP} = \Theta_{\gamma}(k \log k) \qquad (N \to \infty).
+  n_{\mathrm{proper}} = \Theta_{\eps,\alpha,\gamma}(k \log k) \qquad \text{and} \qquad n_{\IP} = \Theta_{\eps,\gamma}(k \log k) \qquad (N \to \infty).
 \]
 Structurally, the extra $\log\log^* N$ factor arises from the $\log(1/\delta)$ privacy-slack cost evaluated at $\delta = c\,n^{-1-\gamma}$: in this regime the proper threshold rate is $\Theta(\logstar N \cdot \log(1/\delta)/(\alpha\eps))$, with the lower-bound constant scaling linearly in $\gamma$ and vanishing as $\gamma \to 0$.
 This closes the remaining polylogarithmic gap from both directions:

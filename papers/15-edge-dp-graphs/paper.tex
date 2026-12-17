@@ -646,7 +646,7 @@ Part~1 recovers the $\Omega(\min\{n^{1/4}, T^{1/4}\})$ insertion-only lower boun
 \label{thm:matching-continual-lb}
 Let $\eps \in (0, 1]$ and $\delta \in [0, 1)$ satisfy $r e^{r\eps}\delta \le \frac{1}{4}$, where $r := \max(1, \lfloor \frac{1}{5\eps} \rfloor)$. For any replacement event-level $(\eps,\delta)$-edge-DP mechanism $\cM$ outputting $(\hat\nu_1, \dots, \hat\nu_T)$ with root-mean-square $\ell_\infty$ error $\beta := (\E[\max_{t \in [T]} \abs{\hat\nu_t - \nu(G_t)}^2])^{1/2}$:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-  \item \textbf{Insertion-Only Streams:} Whenever $n \ge 16 r$ and $8 r \le T < \binom{n}{2}$ (with zero no-ops when $T$ matches the gadget length or remaining slots are filled with unused distinct non-gadget edges; or for arbitrary $T \ge 8r$ when no-op $\bot$ padding is permitted---note that without $\bot$ padding, $T = \binom{n}{2}$ saturates the complete graph so every valid stream is a permutation with no Hamming-$1$ valid neighbor and exact release is trivially private),
+  \item \textbf{Insertion-Only Streams:} Whenever $n \ge 16 r$ and $8 r \le T < \binom{n}{2}$ for any causal (online) mechanism $\cM$ (with zero no-ops; or for any offline mechanism when $T \le \binom{n}{2} - rM$ or when no-op $\bot$ padding is permitted---note that without $\bot$ padding, $T = \binom{n}{2}$ saturates the complete graph so every valid stream is a permutation with no Hamming-$1$ valid neighbor and exact release is trivially private),
   \[
     \beta \;\ge\; \Omega\!\left(\min\!\left\{n,\; \frac{n^{1/4}}{\eps^{3/4}},\; \frac{T^{1/4}}{\eps^{3/4}}\right\}\right).
   \]
@@ -674,7 +674,7 @@ Choose the largest power of two $M = 2^q \ge 2$ such that $rM(M+4) \le n$ and $r
   where $B_j$ is public (independent of $x$).
 \end{itemize}
 
-Flipping a single bit $x_i$ replaces exactly $r$ edge-insertion events in Phase~0. By group privacy, $\hat y_j := (B_j - \hat\nu_{t_j})/r$ is $(\eps',\delta')$-DP on $x \in \{0,1\}^M$ with $\eps' = r\eps \le 1$ (since $r\eps \le 1/5$ for $\eps \le 1/5$, and $r = 1, r\eps = \eps \le 1$ for $\eps \in (1/5, 1]$) and $\delta' \le r e^{r\eps}\delta \le 1/4$. Applying \Cref{lem:hadamard} yields
+Flipping a single bit $x_i$ replaces exactly $r$ edge-insertion events in Phase~0. Let $g \le rM(M+1) \le T$ denote the exact length of the gadget prefix $\sigma(x)$ through Phase~$M$. When $T$ exceeds $g$ and no-op padding is disallowed, any single-event neighboring pair of valid gadget prefixes $(\pi, \pi')$ differing in one Phase~0 insertion uses at most $g + 1 \le \binom{n}{2}$ distinct edges in total, leaving at least $\binom{n}{2} - (g + 1) \ge T - g$ unused distinct edges available to form a common valid suffix $\tau$ of length $T - g$ shared by $\pi \circ \tau$ and $\pi' \circ \tau$. Because $\cM$ is causal, the law of its prefix outputs $(\hat\nu_1, \dots, \hat\nu_g)$ on $\pi \circ \tau$ depends only on $\pi$ (independent of the choice of suffix $\tau$); hence the prefix output laws on $\pi$ and $\pi'$ are $(\eps,\delta)$-indistinguishable for every single-insertion step along the $r$-step path from $\sigma(x)$ to $\sigma(x^{\oplus i})$. Chaining these $r$ pairwise comparisons by group privacy, $\hat y_j := (B_j - \hat\nu_{t_j})/r$ is $(\eps',\delta')$-DP on $x \in \{0,1\}^M$ with $\eps' = r\eps \le 1$ (since $r\eps \le 1/5$ for $\eps \le 1/5$, and $r = 1, r\eps = \eps \le 1$ for $\eps \in (1/5, 1]$) and $\delta' \le r e^{r\eps}\delta \le 1/4$. Applying \Cref{lem:hadamard} yields
 \[
   \frac{\beta}{r} \;\ge\; \frac{\sqrt{M}\,(3/4)}{3(e + 1)} \;>\; \frac{\sqrt{M}}{15}.
 \]
