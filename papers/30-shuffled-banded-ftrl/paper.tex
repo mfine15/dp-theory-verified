@@ -1,0 +1,698 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\title{What is a hidden shuffle worth?\\Adaptive Gaussian tests and banded DP-FTRL}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+We compare hidden permutations with public random permutations, fixed orders and hidden permutations with independent noise. For adaptive replacement privacy, a fair swap admits a one-dimensional testing bound. Its proof maximizes the two sides of a stop-loss transform separately, retaining the displaced record. Composing the resulting tests certifies two epochs of 512 updates at $(2,10^{-6})$ with $d\ge2$, unit replacement diameter and normalized Gaussian standard deviation $1/.396$. For prefix sums restarted each epoch, variance falls by at least $33.31\%$ against every public-order precision, $34.13\%$ against fixed order and $32.46\%$ against every hidden diagonal precision. These comparisons use lower bounds on the three optima and require no conjecture about the worst shuffled dataset.
+
+Earlier tools already yield a hidden banded accountant: residue-class separation combined with the Feldman--Shenfeld group bound. With bandwidth and matrix optimized for each workload, it falls below all three floors on five of our ten rows. Our accountant lowers its variance by $11.5\%$ in the example above, by $4.3\%$ to $26.8\%$ on nine rows, and by only $0.4\%$ on an exponential average with decay $.99$. On momentum $.99$, cosine rates, a short exponential average and two continuous workloads the earlier combination does not reach the public-order floor at any bandwidth, and ours does. The two bounds are complementary. Clones win with many slots per class, the fair swap with few, and the envelope of both is never worse than either and can improve on both. We also give an exact, expensive design recursion, a bandwidth rule for computable certificates and a reason why full bandwidth cannot be identified with loss of shuffle amplification.
+\end{abstract}
+\section{Introduction}
+A random ordering can reduce the cost of a rare high-sensitivity position even if the ordering is published. To measure what secrecy buys, one must let the public mechanism exploit this averaging. One must also allow the independent-noise competitor to change its variance over time. Our main comparison does both. It concerns a fixed linear noise metric on the full transcript. It makes no prediction about language-model loss.
+
+The useful trade in nine of our ten examples is to retain just one hidden bit per epoch in the proof and spend most of the available bandwidth on cancellation. A single bit can matter at the tail probabilities used in training. In the first example, full disclosure raises the worst hockey-stick divergence from at most $9.59\cdot10^{-7}$ to $6.46\cdot10^{-5}$.
+
+Part of this advantage was available before. Combining the banded reduction of \cite{band} with the group bound of \cite{fs} gives a hidden banded accountant without our test. We optimize that combination separately for every workload and report it next to ours in Table~\ref{tab:utility}. It already separates from fixed, public and independent noise on the three reset prefixes, on momentum $.9$ and on the exponential average with decay $.99$. Our gains over it there are $11.5\%$, $15.2\%$, $4.3\%$, $23.3\%$ and $0.4\%$, so the last row is nearly a tie. On momentum $.99$, cosine, the exponential average with decay $.9$ (where it comes within $0.04\%$), the continuous prefix and continuous momentum it does not get below the public floor, while our design does, with variance $26.8\%$, $21.3\%$, $5.1\%$, $22.9\%$ and $20.4\%$ below the prior optimum.
+
+Section~\ref{sec:pair} proves the test and states the menu that combines it with the clone bounds. Sections~\ref{sec:comp} and \ref{sec:num} give the comparisons. The remaining sections analyze exact design, collisions and the two R\'enyi limits.
+
+\paragraph{Relation to prior work.}
+Private FTRL and adaptive linear releases build on \cite{kairouz,denisov,multi,amp,band,scale,blt}. See \cite{survey,vault} for context. Corollary F.1 of Choquette-Choo et al.~\cite{band} already reduces the divisible banded shuffle to a smaller shuffle. We use its disjoint-column idea. Feldman, McMillan and Talwar \cite{clones} developed clone amplification. Feldman and Shenfeld \cite[Theorem 3.1]{fs} reduce shuffling to a count mixture of random allocations and derive two replacement bounds from it, a group bound through a null record (Lemma B.2) and a neighbor-reference bound (Lemma B.3). Our fair-swap calculation instead treats two signed likelihood differences directly. We compare all three at width one. The two clone bounds are part of our menu, and without the fair swap they form the prior-tool competitor.
+
+The assignment law matters. Audits \cite{audit} and analyses \cite{chua,scalable} caution against using Poisson accounting for permutations. In balls-and-bins sampling \cite{balls}, random allocation \cite{ra,sk}, and the nonnegative matrix analysis of Choquette-Choo et al.~\cite{near}, fixing other assignments can leave the target random. Dong and Ganesh \cite{dg} exploit a Markov structure under minimum separation. McKenna and Ganesh \cite{better} develop allocation-based BandMF batching. Che and Xu \cite{negative} compare negatively associated indicators with independent ones at integer orders in the remove direction. None of these substitutions by itself handles the displaced record under a fixed batch size. Our experiments keep all batch sizes fixed.
+\section{Experiment and notation}
+Let $n=mB$, $T=Em$. In each epoch take an independent uniform permutation of the $n$ labeled records and cut it into $m$ ordered batches of size $B$. We also allow any fixed data-independent law $\pi$ on such schedules, including dependent epochs. Schedules are hidden unless specified. Two datasets differ by replacement of one record. At step $t$ a common analyst chooses a function $g_t$ of an individual record using only previous outputs and public randomness, with $\norm{g_t(x)}_2\le l_t/2$. The batch sum is $X_t$. Thus $l_t$ bounds the diameter, and division by $B$ can be absorbed into the workload. For dimension $d$ release
+\begin{equation}\label{eq:model}
+ Y=X+\sigma C^{-1}Z,\qquad \widetilde Y=CY/\sigma=FX+Z,\qquad
+ F=C/\sigma,\quad H=F^\top F ,
+\end{equation}
+where $Z$ has independent standard normal entries. The lower triangular $C$ has positive diagonal and $C_{tj}=0$ unless $0\le t-j<b$. Both transformations are causal. Conditional on a schedule and dataset, $X_t$ is predictable in the whitened experiment. Predetermined clipping schedules are allowed, as are smaller predictable radii. Secret state depending on prior raw batches is excluded.
+
+Every positive definite symmetric $H$ with $H_{ij}=0$ for $|i-j|\ge b$ has a unique such factor $F$ by Cholesky elimination from the last index. This includes lower Toeplitz filters, for example taps $\binom{2j}{j}/4^j$ for $0\le j<b$ from the square root of the prefix operator. A lower triangular workload $A$ incurs total noise variance per coordinate
+\[
+ J_W(H)=\tr(W H^{-1}),\qquad W=A^\top A.
+\]
+The root mean square error is $\sqrt{J_W/T}$. For momentum $\beta$ and rates $\eta_s$, one choice is $A_{tj}=B^{-1}\sum_{s=j}^t\eta_s\beta^{s-j}$ for $j\le t$. Singular workloads can be evaluated directly. We assume $W\succ0$ and $l_t>0$ for design results.
+
+Write $D_\alpha(P\Vert Q)=(\alpha-1)^{-1}\log\int p^\alpha q^{1-\alpha}$ for $\alpha>1$ and $\cH_\lambda(P,Q)=\int(p-\lambda q)_+$ for $\lambda\ge0$. Worst cases include both orientations. The latter curve gives the smallest common testing lower bound at type-I error $\zeta$ (null $Q$) via $\sup_{\lambda\ge0}(1-\cH_\lambda-\lambda\zeta)$, using the worst curve and allowing convexification by public randomization. Indeed, maximizing power minus $\lambda$ times size gives $\cH_\lambda$ by pointwise thresholding, and supporting lines recover the closed concave power envelope.
+
+\section{Testing a hidden swap}\label{sec:pair}
+Write $g_\eps(r)$ for the hockey-stick divergence of $N(\sqrt r,1)$ against $N(0,1)$ as in \eqref{eq:g}. It is increasing in $r$. In one epoch partition the times into classes such that in each class the enclosing intervals of the nonzero entries of the columns of $F$ are disjoint. Residues modulo $b$ suffice. Within each class match slots by independent uniform bijections, one slot at each time per group. Reveal the target group, the set of its labels, and the assignment outside it. Each such revelation has a common law on the two datasets. Inside, the labels are still uniformly permuted. A class of size $k$ has probability $k/m$.
+
+\begin{lemma}[Interval experiment]\label{lem:interval}
+Given the past before a selected time $i$, every pair of possible labels induces an interval experiment dominated by a Gaussian shift of length $\mu_i=l_i\sqrt{H_{ii}}$. If the selected label is fixed to a reference value, changes to it have conditional likelihood factors determined by that interval. Later common transitions at a fixed history contribute no further factors.
+\end{lemma}
+\begin{proof}
+At every fixed history the difference is the column $F_{:i}$ times the difference of the two record vectors chosen at the start of the interval. Common actions, including contributions from other times, cancel. Under the reference law the innovations are independent normals. Their projection on the normalized column is a standard Gaussian vector. Equivalently, given this vector, generate the orthogonal Gaussian residual and simulate the interval causally using the reference drift. The shift in the projection has length at most $\mu_i$. A scalar shift of that length or smaller is obtained from the stated pair by rotation, attenuation and fresh noise. The next interval starts after these operations. The claim is conditional on a common history, without conditioning on future observations.
+\end{proof}
+
+For a fair pair let $\lambda=e^\eps$, let $Y_\mu=\exp(\mu Z-\mu^2/2)$ for a standard scalar normal $Z$, and define a real random variable $\Xi_{\lambda,\mu}$ by its positive and negative parts in distribution,
+\[
+ (\Xi_{\lambda,\mu})_+\ \stackrel{d}{=}\ (Y_\mu-\lambda)_+,\qquad
+ (-\Xi_{\lambda,\mu})_+\ \stackrel{d}{=}\ (\lambda Y_\mu-1)_+ .
+\]
+These specify disjoint positive and negative tails and the remaining atom at zero. For $\mu>0$ the two nonzero masses sum to
+$\Phi(-\eps/\mu-\mu/2)+\Phi(\eps/\mu-\mu/2)\le1$. Use continuity for $\mu=0$. Define
+\[
+ \psi_{\lambda,\mu}(t)=
+ \begin{cases}
+ g_{\log(\lambda+t)}(\mu^2),&t\ge0,\\
+ (1-t)g_{\log(\lambda/(1-t))}(\mu^2),&t<0 .
+ \end{cases}
+\]
+\begin{theorem}[Two-sided stop-loss bound]\label{th:fair}
+For two disjoint intervals with lengths bounded in shift by $\mu_1,\mu_2$, a fair concealed exchange of the target and an arbitrary common label satisfies, in either orientation,
+\begin{equation}\label{eq:fair}
+ \cH_\lambda\le
+ \tfrac12\E \psi_{\lambda,\mu_2}(-\Xi_{\lambda,\mu_1})
+ =\tfrac12\E(\Xi_{\lambda,\mu_1}+\Xi'_{\lambda,\mu_2})_+ ,
+\end{equation}
+where the prime is independent. The underlying single-interval stop-loss bound is pointwise sharp for each real threshold. This does not assert simultaneous attainment for every threshold.
+\end{theorem}
+\begin{proof}
+Use a reference process putting the common label in \emph{both} slots. Let $p_i,q_i$ be the interval density ratios for the two possible target values against this reference. The two full densities relative to the reference are $(p_1+p_2)/2$ and $(q_1+q_2)/2$. The difference $p_i-\lambda q_i$ has conditional mean $1-\lambda$. For $t\ge0$ split $\lambda q_i+t$ as $\lambda+t$ times a convex combination of $q_i$ and 1. Convexity of the positive part and Lemma~\ref{lem:interval} give $\E[(p_i-\lambda q_i-t)_+\mid\mathrm{past}]\le \psi_{\lambda,\mu_i}(t)$. For $t<0$ mix $p_i$ and 1 instead, with total weight $1-t$. Equality is possible in the first case by making the common response equal to the null response and in the second by making it equal to the alternative, using opposite endpoints for the two target values.
+
+The variable specified above has mean $1-\lambda$ by Gaussian likelihood tilting. Its call function $\E(\Xi_{\lambda,\mu}-t)_+$ is exactly $\psi_{\lambda,\mu}(t)$, by the positive tail for $t\ge0$ and put-call parity for $t<0$. Hence it dominates the conditional difference in convex order. Indeed piecewise linear convex functions are affine functions plus positive combinations of calls, and supporting-line approximations give the general assertion. Apply the conditional bound at the second interval with threshold minus the already observed first difference. The resulting function of the first difference is convex, giving the second application and \eqref{eq:fair}.
+\end{proof}
+
+A check on tightness is available for the reduced two-slot problem. With equal lengths, independent epochs and all other responses equal to the null, the union test \eqref{eq:union} with two locations requires $g_{\eps+E\log 2}(E\mu^2)\le\delta$. At $\delta=10^{-6}$ this limits $\mu$ to about $1.6432$ for $(E,\eps)=(1,8)$ and $.51065$ for $(2,2)$. Our sufficient values are $1.573$ and $.396$. This check applies to the two-slot reduction only.
+
+For even $m$, pair $i$ with $i+m/2$ in the first and second halves. This works for \emph{every} epoch-reset precision of width at most $m/2$, including overlapping neighboring columns. It also works for any perfect matching with disjoint intervals on its edges. In a class of any size $k\ge2$, draw a second slot uniformly from the $k-1$ others and reveal the unordered pair together with all assignments outside it. Exchanging the two roles preserves the joint law, so the remaining bit is fair and \eqref{eq:fair} applies. For more than two heterogeneous slots the repeated-reference argument would change multiple common records and the displayed density identity need not hold.
+
+\paragraph{Using all eligible slots.}
+For a class of $k$ slots put $\mu=\max_i\mu_i$. Feldman and Shenfeld \cite{fs} give two clone bounds for replacement. With Lemma~\ref{lem:interval} and the residue-class step of \cite[Corollary F.1]{band} both apply at any width. For a shift $\nu>0$ and $p=e^{-\gamma}$, $\gamma>0$, set
+\[
+ N_p=1+\mathrm{Bin}(k-1,p),\qquad
+ \xi_{\nu,p}=1-(1-pg_\gamma(\nu^2))^{k-1},\qquad
+ \bar Y_{\nu,j}=j^{-1}\sum_{a=1}^j Y_{\nu,a}
+\]
+using independent copies independent of the count, and
+\begin{align*}
+ D^-_{\nu,p}(\lambda)&=\E(\bar Y_{\nu,N_p}-\lambda)_+ +(1+\lambda)\xi_{\nu,p},\\
+ D^+_{\nu,p}(\lambda)&=\E(1-\lambda \bar Y_{\nu,N_p})_+ +(1+\lambda)\xi_{\nu,p} .
+\end{align*}
+The \emph{neighbor-reference bound} \cite[Lemma B.3]{fs} is
+\begin{equation}\label{eq:fs}
+ \cH_\lambda\le\min\{D^-_{\mu,p}(\lambda),\,D^+_{\mu,p}(\lambda)\}.
+\end{equation}
+Indeed, use either target value as the clone reference. For each common response the missing mass under a $p$ fraction of that reference is at most $pg_\gamma(\mu^2)$ by Lemma~\ref{lem:interval}. Moving mass to fill that deficit changes each conditional law by at most this much in total variation. Sequential coupling gives $\xi_{\mu,p}$ on either side. Reveal the nonclone labels and their locations. The remaining uniform target location among the clones is simulated by random allocation of one shifted Gaussian using the interval kernels. Its likelihood against independent nulls is $\bar Y_{\mu,j}$. Switching the reference reverses the pair. The perturbation costs $(1+\lambda)\xi_{\mu,p}$. At $b=1$ the class has $k=m$ whatever the batch size.
+
+The \emph{group bound} \cite[Lemma B.2]{fs} passes through a null record whose response is always zero. The null is used only in the analysis. Its distance to any response is at most $l_i/2$, so the argument above applies with $\nu=\mu/2$ and with the null as clone reference: $D^-_{\mu/2,p}$ bounds the target against the null and $D^+_{\mu/2,p}$ the reverse. Halving the shift raises the usable clone probability. Let $\overline D{}^-,\overline D{}^+$ be the lower convex envelopes in $\lambda$, over all $p$ and the disclosed pair of shift $\mu/2$, linked by $\cH_\lambda(P,Q)=1-\lambda+\lambda\cH_{1/\lambda}(Q,P)$. They specify one dominating pair per epoch. Write $\overline D{}^\pm_E(u)$ for the curves of its $E$-fold product at $\lambda=e^u$. Adding the two privacy inequalities through the null gives
+\begin{equation}\label{eq:group}
+ \cH_{e^\eps}\le\min_{0\le u\le\eps}\{\overline D{}^-_E(u)+e^u\overline D{}^+_E(\eps-u)\}.
+\end{equation}
+At $E=1$ the right side is itself a replacement curve in $\eps$ and can be composed.
+
+\paragraph{The accountant menu.}
+At each threshold of an epoch one can take the least of disclosure $g_\eps(\mu^2)$, the fair pair \eqref{eq:fair}, the neighbor-reference bound \eqref{eq:fs} and the one-epoch group bound \eqref{eq:group}, then minimize over valid partitions. For $b\nmid m$ average over the revealed class with the actual class probabilities. The convex envelope of the resulting curve is composed as below. The envelope can be stronger than either bound used for the whole epoch, since in our examples the fair pair is best at large thresholds and the group bound at small ones. Table~\ref{tab:menu} shows the effect.
+
+\paragraph{Composition.}
+For independent fresh permutations and epoch resets, condition on previous outputs. The same bounds hold for every history. A convex decreasing call envelope with value one at zero, slopes in $[-1,0]$ and nonnegative limit gives a dominating binary experiment. Put null mass equal to each slope jump at its likelihood ratio, multiply by that ratio for alternative mass, and put the limiting alternative mass at infinity. Include any missing null mass at zero. The integral version follows by the same slope measure construction. Domination follows from convex order of likelihoods (equivalently the binary comparison theorem in \cite[Lemma 2.5]{fs}). Sequential conditional simulation thus allows independent products. At a finite grid take chords in $\lambda$, using both directions via $\cH_\lambda(P,Q)=1-\lambda+\lambda\cH_{1/\lambda}(Q,P)$. The lower convex hull of valid upper points still bounds every convex true curve. A constant upper tail is valid by monotonicity. Section~\ref{sec:verify} gives explicit masses.
+
+\paragraph{Beyond a literal coloring.}
+If $H\preceq H'$ we can add independent noise of covariance $H^{-1}-(H')^{-1}$ online to the release at $H'$, using the resulting history for all queries. Thus one may optimize over more easily paired majorants. For instance $H=\mu^2(I-\theta\one\one^\top/m)$, $0<\theta<1$, has full width, yet $\mu^2 I$ is pairable for even $m$. At $\mu=.396$, $E=2$, $m=512$ with resets, the pair guarantee below is strictly better than disclosure using singleton classes for all sufficiently small $\theta>0$ by continuity. This is a strict improvement over coloring by nominal bandwidth, with no universal gain promised for positive overlaps. A separated schedule need not give fresh conditional permutations. Section~\ref{sec:path} quantifies the collision trade.
+\section{Lower bounds for three optimized competitors}\label{sec:comp}
+Here $l_i=1$, $d\ge E$, and the matrix is chosen before scheduling, independently of labels and order. The fixed baseline repeats a deterministic order, or protects every path. The latter is the usual worst-path convention. The public baseline publishes independent uniform permutations and uses \emph{average} approximate privacy over this randomness. Both allow arbitrary positive definite precision, including cross-epoch blocks. The diagonal baseline keeps independent permutations hidden and allows one precision per update. The results are for these Gaussian transcript mechanisms, without a restriction on the accountant used by a competitor.
+
+Let $z(a,q)$ solve $g_a(z)=q$, $0<q<1$, and write $z_*=z(\eps,\delta)$. Let $x_{ej}=H_{ii}$ for $i=(e-1)m+j$, and $x_S=\sum_e x_{e j_e}$ for a path $S$ of independent uniform positions. Assume $m\delta<1$. Choose any contraction $Q_*$ of the same size as $A$, and nonnegative numbers $a_{ej}\le (Q_*^\top A)_{ii}$. Write $v_{ej}>0$ for weights of mean one in each epoch and $v_S=\prod_e v_{e j_e}$. For $\tau>0$ define
+\begin{align*}
+ M_{\rm pub}&=E z(\eps,m\delta),\\
+ \Omega_{\rm pub}&=\tau\delta+\E_S\max_{0\le r\le M_{\rm pub}}
+ \{v_S r-\tau g_\eps(r)\},\\
+ \omega&=\eps+E\log m,\quad y_*=z(\omega,\delta),\quad
+ M_{\rm ind}=E z(\eps+\log m,m\delta).
+\end{align*}
+
+\begin{theorem}[Three variance floors]\label{th:floor}
+For the fixed, public and shuffled independent baselines, respectively,
+\begin{align}
+ J_{\rm fix}&\ge \sum_j(\sum_e a_{ej})^2/z_*,\label{eq:fix}\\
+ J_{\rm pub}&\ge (\sum_{ej}a_{ej}\sqrt{v_{ej}})^2/(m\Omega_{\rm pub}),\label{eq:public}\\
+ J_{\rm ind}&\ge (\sum_i\sqrt{W_{ii}})^2/(m y_*).\label{eq:ind}
+\end{align}
+The fixed bound uses the same $j$ in every epoch, indexing positions by the repeated order. The last bound requires that $g_\omega$ lie above its tangent at $y_*$ on $[0,M_{\rm ind}]$. These are sufficient scalar checks,
+\[
+ y_*<2(\sqrt{1+\omega^2}-1),\qquad
+ g_\omega(M_{\rm ind})\ge\delta+(M_{\rm ind}-y_*)g'_\omega(y_*).
+\]
+\end{theorem}
+\begin{proof}
+Use target differences of unit length in orthogonal directions by epoch and identical common and null responses at the negative endpoints. For each disclosed schedule the Gaussian squared shift is exactly $x_S$, including for signed cross-epoch precision. In fixed order every repeated position has $\sum_e x_{ej}\le z_*$. In public order $\E g_\eps(x_S)\le\delta$, so each $x_{ej}\le z(\eps,m\delta)$ by monotonicity. Moreover
+$\sum_{ej}v_{ej}x_{ej}/m=\E v_S x_S\le\Omega_{\rm pub}$.
+For utility, the $i$th diagonal of $Q_*^\top A$ is the inner product of columns $i$ of $H^{-1/2}A^\top Q_*$ and $H^{1/2}$. Hence
+$\sum_{ej}a_{ej}^2/x_{ej}\le J_W(H)$ by contraction. Apply Cauchy--Schwarz by position in fixed order and globally with weights in public order.
+
+For hidden order the same homogeneous null is a single Gaussian. For each path take the optimal event for the corresponding shifted component against this null at log threshold $\omega$. Use the \emph{union} as one test. Its alternative probability is at least the average component success, and its null probability is at most the sum of the null probabilities. Thus
+\begin{equation}\label{eq:union}
+ \delta\ \ge\ \E_S g_{\eps+E\log m}(x_S).
+\end{equation}
+This argument needs no independence of the tests. Using differences only at one time gives $g_{\eps+\log m}(x_{ej})\le m\delta$ by testing just that component and dropping all other nonnegative alternative probabilities. Thus $x_S\le M_{\rm ind}$. Since
+$g'_a(x)=\phi(\sqrt x/2-a/\sqrt x)/(2\sqrt x)$, the curvature changes from convex to concave at $2(\sqrt{1+a^2}-1)$. The tangent checks suffice and imply $\sum x_{ej}/m\le y_*$. For diagonal precision $J_W=\sum W_{ii}/H_{ii}$. Cauchy--Schwarz finishes the proof.
+\end{proof}
+In particular the diagonal comparison allows even the exact hidden accountant. The dual weights in \eqref{eq:public} matter for momentum and cosine rates. Setting them all to one sacrifices information about time heterogeneity.
+
+\section{Finite privacy budgets}\label{sec:num}
+Write $L_0$ for the length of a workload segment and index its rows and columns from zero. On $0\le j\le t<L_0$ use
+\[
+ A_{tj}=
+ \begin{cases}
+ 1 &\text{prefix},\\
+ \beta^{t-j}&\text{EMA},\\
+ 1-\beta^{t-j+1}&\text{accumulated momentum},\\
+ (1+\cos(\pi j/L_0))/2&\text{cosine learning rate}.
+ \end{cases}
+\]
+Entries above the diagonal vanish. We omit constant scalings such as $1/B$, $1-\beta$ or its reciprocal. Reset workloads repeat a segment of length $m$ in diagonal blocks. Continuous workloads use $L_0=T$. The joint precision is block diagonal across epochs, so independent epoch permutations compose. Inside an epoch no reset is imposed. The width is $b=m/2$ with paired times half an epoch apart, except in the EMA $.99$ row, where $b=24$ and the privacy test is the full menu. Column norms of $C$ are one and $\sigma=1/\mu$. For each width the matrix is the numerical minimizer of the convex program
+\begin{equation}\label{eq:cb}
+ c_b=\min_{G\succ0,\ G_{ii}\le1,\ G_{ij}=0\ (|i-j|\ge b)}\tr(WG^{-1}),
+\end{equation}
+with the additional block constraint where stated, followed by rounding and a rigorous evaluation. Batch size is arbitrary, for example $B=1024$. All testing probabilities use replacement diameter one. For a clipping radius of one, the corresponding standard deviations in sum units double.
+
+\paragraph{The strongest prior hidden-banded competitor.}
+Residue-class separation and the clone bounds of \cite{fs} were available separately. Combined, they already give a hidden banded accountant, and a fair comparison must optimize it. For each row we give this competitor its own width $1\le b\le m$ and its own minimizer of \eqref{eq:cb}. Its privacy test is the better of \eqref{eq:group} composed over epochs before grouping, and the per-epoch minimum of disclosure, \eqref{eq:fs} and \eqref{eq:group} composed afterwards. On reset rows it uses the same independent permutations as our design. On continuous rows it is spared the epoch reset when $b\mid m$: each record keeps its residue class for the whole run and is freshly permuted within the class in each epoch, so all columns on a path have disjoint support. Versions with an epoch reset were also computed at several widths and cost more. Widths above $m$ leave at most one slot per class and lose all amplification, hence are covered by the fixed-order floor. The competitor's entries are floating-point optima without rounding in our favor.
+
+\begin{theorem}[Finite simultaneous separation]\label{th:numbers}
+At $\delta=10^{-6}$ and $d\ge E$, each row of Table~\ref{tab:utility} admits a single hidden banded design strictly improving on all three optima. For example, for the reset prefix at $(m,E,\eps)=(512,2,2)$ the respective reductions are at least $34.13\%,33.31\%,32.46\%$. Strict separation persists on an open neighborhood in the continuous workload and privacy parameters with the discrete sizes fixed.
+\end{theorem}
+\begin{proof}
+Use the test in the matching row of Table~\ref{tab:priv}, with the composition of Section~\ref{sec:pair}. For the same design the public testing divergence is exactly $g_\eps(E\mu^2)$, since the path columns in different epochs are disjoint and every column has the specified length. Apply Theorem~\ref{th:floor} with the witnesses below. Section~\ref{sec:verify} specifies finite calculations and rounding. In each row the upper bound is smaller than the three lower bounds. The displayed percentages use the finer bounds $12589.559$, $19114.544$, $18878.950$, $18641.023$ in the first row. All privacy and utility comparisons have slack. The scalar tangent checks are strict, the bounds vary continuously, and the same contraction can be used with slightly reduced diagonal witnesses under a small perturbation.
+\end{proof}
+The theorem concerns the joint entries and the floors. It does not include the prior-tool column, which is a numerical optimum.
+
+\begin{table}[ht]
+\centering\small
+\caption{Testing at the chosen precision. Both probability columns are in units of $10^{-6}$. The first is a certified hidden upper bound. The second is exact for public order, rounded. Grid spacing in $\eps$ and endpoint index $N$ are those of Section~\ref{sec:verify}. The last row uses the menu at $b=24$ and is the only one that needs a clone bound.}\label{tab:priv}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$E$&$\eps$&test&$\mu$&spacing&$N$&hidden&public\\\midrule
+2&2&pair&.396&$1/20$&47&.959&64.600\\
+2&3&pair&.548&$1/20$&74&.962&40.758\\
+4&6&pair&.702&$1/20$&100&.959&46.197\\
+8&8&pair&.650&$1/20$&89&.996&96.766\\
+1&8&pair&1.573&--&direct&.998&2.161\\
+2&4&menu&.8018&$1/50$&240&.996&380.315\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4.2pt}
+\caption{Variance per coordinate at $\delta=10^{-6}$, divided by $E^2$ for reset rows only. ``Prior hidden banded'' is \cite[Corollary F.1]{band} with the Feldman--Shenfeld group accountant, optimized over bandwidth and matrix, with its best $b$ in parentheses. ``Gain'' is our reduction relative to it. Joint entries are certified and round up. Prior entries are numerical optima. Floors round down and bound the three optima from below, so gaps to them can understate savings. A dagger marks rows where the prior accountant does not get below all three floors.}\label{tab:utility}
+\begin{tabular}{lrrrrrlrrrr}
+\toprule
+&&&&&&\multicolumn{1}{c}{Prior hidden}&&&&\\
+Workload&$m$&$E$&$\eps$&$b$&Joint&\multicolumn{1}{c}{banded ($b$)}&Gain&Fixed&Public&Indep.\\\midrule
+Prefix&512&2&2&256&12589.56&14230 (50)&11.5\%&19114.54&18878.95&18641.02\\
+Momentum .9&512&2&2&256&5642.88&7353 (103)&23.3\%&8418.29&8092.42&17278.71\\
+Momentum .99&512&2&2&256&1912.58&2613 (304)$^\dagger$&26.8\%&2725.84&2323.62&8838.94\\
+Cosine&512&2&3&256&3350.84&4258 (103)$^\dagger$&21.3\%&4755.77&4186.66&6458.84\\
+EMA .99&512&2&4&24&2171.46&2181 (22)&0.4\%&3243.89&3238.81&2955.76\\
+EMA .9&64&1&8&32&53.25&56.13 (26)$^\dagger$&5.1\%&56.16&56.11&65.88\\
+Prefix&512&4&6&256&2003.08&2361 (86)&15.2\%&2684.63&2636.41&5737.27\\
+Prefix&512&8&8&256&1168.20&1221 (60)&4.3\%&1637.98&1587.03&2333.61\\
+\midrule
+Continuous prefix&256&2&2&128&29372.31&38076 (64)$^\dagger$&22.9\%&37333.00&37245.53&43888.18\\
+Continuous mom.\ .9&512&2&2&256&34908.29&43871 (512)$^\dagger$&20.4\%&40071.75&39908.62&143285.06\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What was already possible.}
+The prior combination is strong. On five rows, the three reset prefixes, momentum $.9$ and EMA $.99$, it already falls below all three floors. On those rows the separation of hidden banded noise from fixed, public and independent noise does not need our test, which lowers the cost further by $11.5\%$, $15.2\%$ and $4.3\%$ for the prefixes and $23.3\%$ for momentum. EMA $.99$ is close to a tie. Its memory is about a hundred steps, so a narrow band costs little and leaves over twenty slots per class. The fair pair alone at $b=256$ would give $2420$ and lose to the prior value $2181$. The menu at $b=24$ gives $2171.46$, a gain of $0.4\%$ that comes from taking the envelope of both bounds.
+
+On the other five rows the prior accountant does not reach the public floor at any width: momentum $.99$, cosine, EMA $.9$ (a numerical near-tie, $56.13$ against a floor of $56.11$), and both continuous workloads, where it does not reach the fixed floor either. These are workloads whose cost grows quickly as the band narrows, or a budget at which clones are rare. They want $b=m/2$, and at two slots per class the group bound certifies only $\mu=.3371$ at $(E,\eps)=(2,2)$ against $.3170$ for disclosure and $.396$ for the fair pair. Our reductions against the prior accountant there are $26.8\%$, $21.3\%$, $5.1\%$, $22.9\%$ and $20.4\%$. This statement compares certificates with lower bounds. It does not show that the public optimum beats the competitor's design under an exact hidden accountant. At its optimum for momentum $.99$ the competitor has at most two slots per class, and for continuous momentum it has $b=m$, where it uses no amplification at all.
+
+For the two continuous rows the joint entries impose an epoch reset and the competitor has none. If records instead keep their pair $\{i,i+m/2\}$ for the whole run and only the order inside the pair is redrawn each epoch, then all path columns are disjoint at $b=m/2$ without resets and the same test applies. The costs become $27886.15$ and $32359.87$. We do not use them in the theorem since that schedule differs from independent uniform permutations.
+
+\begin{table}[ht]
+\centering\small
+\caption{Largest $\mu$ accepted at $\delta=10^{-6}$, $m=512$, $b=512/k$, for $k$ slots per class. ``Prior'' is the competitor's accountant. The menu adds the fair pair at each threshold of each epoch. Values are numerical and rounded.}\label{tab:menu}
+\begin{tabular}{r@{\qquad}rrr@{\qquad}rrr@{\qquad}rrr}
+\toprule
+&\multicolumn{3}{c}{$E=2,\ \eps=2$}&\multicolumn{3}{c}{$E=2,\ \eps=4$}&\multicolumn{3}{c}{$E=8,\ \eps=8$}\\
+$k$&prior&pair&menu&prior&pair&menu&prior&pair&menu\\\midrule
+2&.3371&.3971&.3971&.6076&.6865&.6865&.5848&.6505&.6505\\
+4&.3748&.3971&.3998&.6366&.6865&.6869&.6506&.6505&.6685\\
+8&.4322&.3971&.4412&.6884&.6865&.7017&.7398&.6505&.7441\\
+16&.5030&.3971&.5030&.7647&.6865&.7694&.8487&.6505&.8496\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Where this comparison fails.}
+With $m=256$, two epochs, $\eps=2$ and continuous momentum $.99$, the same recipe gives about $5652$ against a public lower bound near $4080$. This is inconclusive. A two-block illustration at order two also fails as a three-way example. With block scales $3,.3$, weights $1,.01$ and per-epoch budget $r\simeq2.368366$, the variance $.73333$ exceeds the public cost obtained by optimizing $2/x+.02/y$ subject to $(e^x+e^y)/2\le e^r$. For example $x=2.9463,y=.8432$ gives about $.70254$. Here the workload Gram blocks are $\Gamma_0^2,.01 \Gamma_0^2$, with $\Gamma_0$ having diagonal one and off-diagonal $.95$, and the public precision blocks are $x\Gamma_0,y\Gamma_0$. The examples above charge the public competitor only for its actual average test.
+
+\subsection{Comparison with the clone accountants at width one}
+Table~\ref{tab:fs} compares both bounds of \cite{fs} with the fair pair at $b=1$, with $k=m$ and one epoch. Our normalization has unit replacement diameter, so our $\sigma$ corresponds to $2\sigma$ at their unit norm bound. For Gaussian replacement \cite[Section 6.1]{fs} states that ``the group bound is lower at every noise level'' than the neighbor-reference bound, by a factor of about $7$ at their $\sigma=2$ with $n=1000$. Table~\ref{tab:fs} agrees. Any comparison that omits the group bound understates what clones provide.
+
+The fair pair ignores $m$, and the group bound improves with it. The pair is better for $m$ up to about $5$, $12$, $21$, $117$ and $390$ at $\sigma=5$, $2$, $1.25$, $1/1.57$ and $.5$. Above these sizes the group bound is better, and at $m=4096$ the ratio of the two $\eps$ values is about $20$ at $\sigma=1.25$, $5$ at $1/1.57$ and $1.3$ at $.5$. The pair wins at few slots for a geometric reason. Passing through the null replaces one shift of length $\mu$ by two of length $\mu/2$, and privacy loss adds over the two steps. With one slot this is never better than disclosure, and with two slots it recovers little: at $\sigma=2$ the group bound gives $2.223$ against $2.254$ for disclosure. The pair test works with the replacement difference directly and gives $1.870$.
+
+At width one and a single threshold the menu is the smaller of the two. Its value in this paper is at widths near $m/2$, where a class has few slots, and under composition, where the envelope mixes both (Table~\ref{tab:menu}).
+
+\begin{table}[ht]
+\centering\small
+\caption{Numerical $\eps$ at $\delta=10^{-6}$ for independent noise and one epoch. The pair and public columns do not depend on $m\ge2$. Values are rounded calculations of bounds, not estimates of optimal privacy. The least value in each row is in bold.}\label{tab:fs}
+\begin{tabular}{rrrrrr}
+\toprule
+&&&FS neighbor reference&FS group bound&\\
+$\sigma$&$m$&public&\cite[Lemma B.3]{fs}&\cite[Lemma B.2]{fs}&fair pair\\\midrule
+5&64&.834&.172&\textbf{.124}&.617\\
+2&64&2.254&1.780&\textbf{.575}&1.870\\
+1.25&64&3.797&3.710&\textbf{2.400}&3.409\\
+1.25&512&3.797&2.962&\textbf{.490}&3.409\\
+1.25&4096&3.797&.635&\textbf{.168}&3.409\\
+$1/1.57$&64&8.237&8.237&8.100&\textbf{7.980}\\
+$1/1.57$&512&8.237&8.235&\textbf{6.939}&7.980\\
+$1/1.57$&4096&8.237&8.219&\textbf{1.612}&7.980\\
+.5&64&10.997&10.997&10.967&\textbf{10.804}\\
+.5&512&10.997&10.997&\textbf{10.741}&10.804\\
+.5&4096&10.997&10.997&\textbf{8.392}&10.804\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the neighbor-reference column we searched $\gamma=.10,.15,\ldots,18.95$, dropping perturbations alone above $1.1\cdot10^{-6}$, and used bracketed root finding in $\eps$ with disclosure available. For the group column we used about 460 clone probabilities between $10^{-9}$ and one and thresholds at spacing between $.001$ and $.01$ in $\eps$, finer for small $\eps$, formed the envelope, and minimized \eqref{eq:group} over $u$ on the same grid. In both cases the law of $\bar Y_{\nu,j}$ is computed by convolving a mean-preserving rounding of $Y_\nu$ to a lattice whose spacing is proportional to the threshold in each octave of $\lambda$ for $D^-$ and to its reciprocal for $D^+$. The $m=4096$ rows use a single lattice of spacing at most $1/128$ for large counts. The rounding is conservative by convexity in exact arithmetic. Binomial counts are grouped at their left endpoints with relative width at most $.03$, which is conservative since the profiles decrease in the count. As a calibration check, the same code at the setting of \cite[Figure 2]{fs}, zero-out adjacency with $\sigma=1$, $n=1000$ and $\delta=10^{-6}$, returns $\eps=4.496$, matching the reported $4.5$. Refining the threshold grid, the lattice or the number of clone probabilities changes $\mu$ in Table~\ref{tab:menu} by less than $4\cdot10^{-4}$. These floating-point comparisons are separate from the interval certificates.
+
+\subsection{Reproducing the certificates}\label{sec:verify}
+The following details specify the numerical witnesses. We used Python with SciPy for trial matrices and Arb ball arithmetic at 100 bits via python-flint for verification. The separation only requires inequalities, so different singular vector signs, solver paths or last digits are immaterial if the stated checks pass.
+
+\paragraph{Scalar calls.}
+For each nonnegative log threshold $e$, put $\lambda=\exp(e)$, $a=e/\mu+\mu/2$, $c=e/\mu-\mu/2$, $Y(z)=\exp(\mu z-\mu^2/2)$. Twice \eqref{eq:fair} for equal shifts is the sum
+\begin{align*}
+ &[\Phi(a)-\Phi(c)]\psi_{\lambda,\mu}(0)\\
+ &+\int_a^\infty \psi_{\lambda,\mu}(\lambda-Y(z))\phi(z)\,dz
+ +\int_{-c}^\infty \psi_{\lambda,\mu}(\lambda Y(z)-1)\phi(z)\,dz .
+\end{align*}
+Split each integral at multiples of $1/25$ up to 10 and use chords in $Y$ on each cell by convexity. For endpoints $l,h$, the mass and first moment are $\Phi(-l)-\Phi(-h)$ and $\Phi(\mu-l)-\Phi(\mu-h)$. Ignore empty intervals and add $10^{-15}$ to the half sum for both upper tails. Indeed the first integrand without $\phi$ is bounded by $1+Y$ and the second by one on the respective domains, with $\mu\le1.573$. For $E=1$ evaluate directly.
+
+For the other pair rows use $r_0=\exp(1/20)$ and $e=i/20$, $0\le i\le N$. For each upper value $t_i$ use $v_i=10^{-14}(\lfloor10^{14}t_i\rfloor+2)$, checking $v_i>t_i$. Set
+\[
+ q_i=(v_i-v_{i+1})/(r_0-1),\quad
+ p_0=1-v_0-2q_0,\quad
+ p_i=r_0q_{i-1}-q_i\ (1\le i<N),\quad p_N=r_0q_{N-1}.
+\]
+All masses were checked positive. Put $p_{-i}=r_0^{-i}p_i$ for $i>0$. These are the alternative masses at log likelihood $i/20$, with additional mass $v_N$ at infinity. The null reflects them. The slope jumps or direct summation recover the prescribed calls. Convolve the finite vector $E$ times, calling the result $p^{*E}$. The computed upper bound is
+\[
+ E v_N+\sum_{j>20\eps} p^{*E}_j(1-r_0^{20\eps-j}) .
+\]
+For the first row this gives $9.587708\cdot10^{-7}$ rounded up.
+
+\paragraph{The menu row.}
+Here $m=512=24\cdot21+8$, so $8$ residues have $22$ slots and $16$ have $21$. Put $\nu=\mu/2=.4009$. Split the law of $Y_\nu$ onto multiples of $1/512$ preserving the mean in each cell, up to the first multiple above $\exp(8.75\nu-\nu^2/2)$. Place the remaining mass there and add its omitted mean, at most $\Phi(\nu-8.75)$, to each call. Powers of this polynomial give upper bounds on $\E(\bar Y_{\nu,j}-\lambda)_+$ and $\E(1-\lambda\bar Y_{\nu,j})_+$ for $2\le j\le22$ at $\lambda=e^{i/50}$, $0\le i\le240$. For $j=1$ use $g$. At each grid point minimize $D^\pm_{\nu,p}$ over $72$ rational values of $p$ and the disclosed pair, then minimize \eqref{eq:group} at $E=1$ over grid values of $u$, then take the smaller of this, the fair pair and disclosure. Average over the two class sizes with weights $176/512$ and $336/512$. Round up. The group bound is the active one for $\eps<3.45$ and the fair pair beyond it.
+
+Choose vertices of the lower convex hull of the resulting points, extended to $\lambda<1$ by $\cH_\lambda\mapsto1-\lambda+\lambda\cH_{1/\lambda}$ since both orientations obey the same bound. Interpolate linearly in $\lambda$ between vertices. If the hull edge crosses $\lambda=1$, replace the first value by its chord value, which makes the mass at zero loss vanish. With $r_0=\exp(1/50)$ the masses above are nonnegative and the same convolution gives $9.953641\cdot10^{-7}$. With spacing $1/20$, $N=96$ and lattice spacing $1/256$ the same steps certify $\mu=.801$ at $9.863741\cdot10^{-7}$.
+
+\paragraph{Matrix witnesses.}
+For reset workloads work on one epoch and repeat the result. For continuous workloads use all rows with the epoch block constraint. Problem \eqref{eq:cb} has a unique minimizer by strict convexity of $G\mapsto\tr(WG^{-1})$ for $W\succ0$. Parametrize $G=C^\top C$ by a lower triangular $C$ of width $b$ with normalized columns and run a quasi-Newton method on $\|AC^{-1}\|_F^2$ from the normalized Toeplitz taps $(\pi(j+.3))^{-1/2}$. Any solver will do. Round $C$ entrywise to $10^{-10}$, divide each column by its exact length, solve for $AC^{-1}$ in ball arithmetic and sum the squares. In the order of Table~\ref{tab:utility}, omitting repeated prefixes, upper bounds on this cost before dividing by $\mu^2$, with one epoch for reset rows, are
+\[
+ 3948.489,\ 1769.788,\ 599.846,\ 2012.541,\ 2791.980,\ 131.738,\ 4606.048,\ 5474.178 .
+\]
+With persistent pairs and no reset the last two become $4372.995$ and $5074.545$.
+
+Near-optimality can be checked by duality. If $\Theta\succeq0$ has $\Theta_{ij}=0$ for $0<|i-j|<b$ then every feasible $G$ satisfies
+\[
+ \tr(WG^{-1})\ \ge\ 2\tr\big((W^{1/2}\Theta W^{1/2})^{1/2}\big)-\tr\Theta ,
+\]
+by $\tr(WG^{-1})+\tr(\Theta G)\ge2\tr((W^{1/2}\Theta W^{1/2})^{1/2})$ and $\tr(\Theta G)\le\tr\Theta$. Taking $\Theta$ as $G^{-1}WG^{-1}$ with its off-diagonal band set to zero, plus a multiple of $I$ restoring positivity, gives lower bounds within $2\cdot10^{-4}$ relative error of each listed value and of the competitor's constant at its selected width, except momentum $.99$, where the gap for the competitor at $b=304$ is about $2\%$. Even at that lower bound its cost, about $2563$, stays above the public floor. These lower bounds are used only to judge convergence.
+
+For the variance floors take a vector $d_0$ of ones and iterate on the segment matrix $A$ the thin singular value decomposition and update
+\[
+ A\diag(d_{t-1})=\mathsf L_t\diag(s_t)\mathsf O_t^\top,\qquad
+ d_{t,j}=\Big(\sum_i s_{t,i}(\mathsf O_t)_{ji}^2\Big)^{1/2}.
+\]
+After 12 steps round $\mathsf L_{12}\mathsf O_{12}^\top$ to $10^{-10}$ and divide by $1.000001$ to obtain $Q_*$. Verify that each absolute row sum of $Q_*^\top Q_*$ is below one. Round the diagonal of $Q_*^\top A$ down to $10^{-7}$ and subtract another $10^{-7}$, checking positivity and the lower inequality. Lower bounds on $(\sum_i\sqrt{W_{ii}})^2/m$ in the same order, again on one segment, are
+\[
+ 116843,\ 108304,\ 55403,\ 45073,\ 22796,\ 310.967,\ 233687,\ 898119 .
+\]
+
+\paragraph{Scalar maximization.}
+Round $1.5\log_{1.01}a_{ej}$ to the nearest integer $h_{ej}$, then normalize $1.01^{h_{ej}}$ to mean one by epoch to obtain $v_{ej}$. Convolve integer histograms of the exponents to obtain path multiplicities. Use 60 bisections on $[0,200]$ for $z$ with upper endpoints and take $\tau=1/g'_\eps(z_*)$ at the computed endpoint. Check the tangent using the computed upper endpoint for $y_*$ (so its function value is at least $\delta$). To upper bound the maximum in $\Omega_{\rm pub}$, on the convex part of $g_\eps$ bisect $v_S=\tau g'_\eps(r)$ 30 times, moving the lower endpoint if the left side is larger. For final endpoints $l,h$ use $v_Sh-\tau g_\eps(l)$ and also test $M_{\rm pub}$. This covers the case of no root since the objective then increases up to the inflection point. Beyond it the objective is convex. Extending the first search to the inflection point is safe even if the cap is smaller. This completes the checks for Table~\ref{tab:utility}.
+\section{An exact hidden-order recursion}\label{sec:exact}
+
+Use distinct symbols for the $n-1$ common records and two replacements. This only enlarges the action set for repeated values, and the distinct instance is legal. Let $h=(a,\omega)$ index orientation-side $a\in\{0,1\}$ and schedule $\omega$ in the support. The state consists of log likelihoods $z_h$ relative to independent standard normals, and the last $b-1$ sums for each hypothesis. Initially these are zero. An action $v$ is a table of $n+1$ vectors in the radius-$l_t/2$ ball. Form the sum $x_{ht}$ for each hypothesis from this same table and set
+\[
+ \nu_h=\sum_{j=\max(1,t-b+1)}^t F_{tj}x_{hj},\qquad
+ z'_h=z_h+\ip{\nu_h}{G}-\norm{\nu_h}^2/2 .
+\]
+Let $S_t(s,v,G)$ append these sums, discard expired ones and update the log likelihoods. Put $p_a=\sum_\omega\pi_\omega e^{z_{a,\omega}}$.
+\begin{theorem}\label{th:dp}
+For terminal loss $\mathcal L=(p_1-\lambda p_0)_+$ or $\mathcal L=p_1^\alpha p_0^{1-\alpha}$, define
+\[
+ V_{T+1}=\mathcal L,\qquad V_t(s)=\max_v\E_{G\sim N(0,I_d)} V_{t+1}(S_t(s,v,G)).
+\]
+Then $V_1(0)$ gives respectively the exact worst hockey-stick divergence or the exponential of $(\alpha-1)$ times the exact worst R\'enyi divergence. The values are continuous in $H\succ0$. Finite action nets and truncated Gaussian quadrature converge uniformly on compact matrix sets.
+\end{theorem}
+\begin{proof}
+Under the reference law the observations are independent $G$'s. The displayed update multiplies each likelihood by its conditional Gaussian density ratio, even when the table depends on the reference history. Mixing after the final multiplication gives precisely $p_a$. Backward conditional expectation bounds any policy by the recursion. Conversely at every stage choose the first action in a countable dense list within $\xi$ of the maximum. This measurable history policy is realizable by functions on the distinct symbols, and loses at most $T\xi$. Random seeds may be conditioned on by joint convexity.
+
+For details of regularity, put $M_t=(B/2)\sum_{j\le t}|F_{tj}|l_j$, uniformly maximized over the compact set. Then $|z_h|\le \mathcal M=\sum_t(M_t\norm{G_t}+M_t^2/2)$ and either loss is bounded by $e^{(2\alpha-1)\mathcal M}$ (use $\alpha=2$ for testing). This integrable bound also controls tails uniformly over policies. On bounded observation cubes the reachable states lie in compact sets. Continuity follows backwards by dominated convergence and compact maximization, using the same bound with an initial log likelihood offset for intermediate states. Truncating outside the cubes costs at most the integral of the bound there. Uniform continuity on the cubes gives convergence of action nets and cell quadrature with Gaussian cell masses, since each maximum and integration propagates sup-norm errors by at most one. Let the cubes grow after refining the grids.
+\end{proof}
+
+The state can be factorial in $n$. This result supplies an exact benchmark, including for nonuniform scheduling, without asserting a single Gaussian pair extremizes every loss. For example, with $B=1,m=2$, scalar unwhitened means $(x,y)$ and $(y,x)$ give the two components on one side. Replacing $x$ by $x'$ leaves $y$ in a position tied to the target. Subtracting $y$ in both coordinates leaves a mixture of shifts by $x-y$ versus one by $x'-y$. Even the second side is generally a mixture.
+
+
+\paragraph{Why heterogeneity matters even at two positions.}
+Set $m=2$, $B=E=d=1$, $F=I$, $l_i=1$ and take $x=1/2,x'=0,y=-1/2$. After translating by $-y$ the shifted coordinate has mean one versus $1/2$ with the other coordinate centered. Under the null the sum and the sum of squares have covariance matrix $\left(\begin{smallmatrix}2&1\\1&5\end{smallmatrix}\right)$ and their expectations change by $(1/2,3/4)$. Projection of the centered likelihood ratio onto these centered statistics gives $\chi^2\ge 13/72$ by the inverse covariance quadratic form. If the common record instead equals $x'$, the same replacement difference gives $(e^{1/4}-1)/2<13/72$ by \eqref{eq:rep}. Thus the homogeneous expression cannot be applied using only the actual replacement difference.
+\section{Disclosure, hidden lower bounds and collisions}\label{sec:path}
+For the target path $S$ of $E$ absolute times write $w_S$ for its probability and
+\[
+ r_S=\max_{\norm{v_i}\le l_i}\sum_{i,j\in S}H_{ij}\ip{v_i}{v_j}.
+\]
+This is a Gram optimization in dimension $d$, an SDP when $d\ge E$. For entrywise nonnegative $H$ the answer uses $v_i=l_i e_1$. For $b\le m$ the graph on any path is a subgraph of a chain, so signs can be chosen successively and $|H_{ij}|$ replaces $H_{ij}$ in the scalar formula. Signs for distinct paths need not be consistent.
+\begin{theorem}\label{th:disc}
+An upper bound for both testing directions is the pair that samples $S$, reports it and releases $N(\sqrt{r_S},1)$ versus $N(0,1)$. In particular, with $c_\alpha=\alpha(\alpha-1)/2$,
+\begin{align}
+ \delta(\eps)&\le\sum_S w_S g_\eps(r_S),&
+ g_\eps(r)&=\Phi(\sqrt r/2-\eps/\sqrt r)
+ -e^\eps\Phi(-\sqrt r/2-\eps/\sqrt r),\label{eq:g}\\
+ D_\alpha&\le (\alpha-1)^{-1}\log\sum_S w_S e^{c_\alpha r_S}.\label{eq:r}
+\end{align}
+Use continuity at zero. Both bounds are exact for the experiment revealing the permutation when $H$ is entrywise nonnegative. For the hidden experiment, letting $R=\max_S r_S$ over positive masses, for any maximizing $S_*$,
+\begin{equation}\label{eq:sand}
+ \alpha R/2+\frac{\alpha}{\alpha-1}\log w_{S_*}
+ \ \le\ \sup D_\alpha\ \le\ \alpha R/2 .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Condition on a common schedule. The predictable difference $a_t$ between conditional means in whitened space satisfies $\sum_t\norm{a_t}^2\le r_S$ on every transcript by expansion. Append one observation with conditional means $\sqrt{r_S-\sum_t\norm{a_t}^2}$ and zero. Under the null the log likelihood is now $M-r_S/2$, where $M$ sums the predictable inner products against fresh normals including the appendage. Iterating conditional Gaussian moment generating functions gives $\E e^{\eta M-\eta^2r_S/2}=1$. Thus the likelihood has exactly the claimed scalar law. Conditional sampling given the likelihood reconstructs the padded experiment under either side. The remaining schedule given $S$ can be generated independently. Integration yields the formulas. For nonnegative precision choose opposite endpoints and a constant direction at all times. No padding is needed.
+
+For the lower bound choose all common records and the null record to have identical functions, and choose the replacement to realize maximizing differences on $S_*$, using opposite half-vectors. The null is a single translated standard normal. The alternative density is at least $w_{S_*}$ times the component on that path. Integrate its $\alpha$th power against the null density to power $1-\alpha$.
+\end{proof}
+
+For the same homogeneous null and any fixed differences $v_i$, put $a_S=\sum_{i\in S}F_{:i}\otimes v_i$. At integer order $k\ge2$ an exact hidden lower witness is
+\begin{equation}\label{eq:rep}
+ e^{(k-1)D_k}=\E_{S_1,\ldots,S_k}
+ \exp\left(\sum_{i<j}\ip{a_{S_i}}{a_{S_j}}\right)
+\end{equation}
+with independent paths. This follows by expanding the power and integrating the Gaussian likelihoods. Using this formula as a general adaptive upper bound would require a separate extremality proof.
+
+\subsection{Boundary transfer and a sharp obstruction}
+For $b\le m$, write $i_e=(e-1)m+j_e$. Let $d_e(j_e)=l_{i_e}^2 H_{i_e i_e}$ and $h_e(j_e,j_{e+1})=2l_{i_e}l_{i_{e+1}}|H_{i_e i_{e+1}}|$. Start with $f_1(j)=e^{c_\alpha d_1(j)}/m$ and iterate
+\[
+ f_{e+1}(k)=m^{-1}e^{c_\alpha d_{e+1}(k)}
+ \sum_j f_e(j)e^{c_\alpha h_e(j,k)} .
+\]
+Summing the last vector gives the moment in \eqref{eq:r} by conditioning on the last index. Only $b(b-1)/2$ entries per boundary modify the all-ones transition. The chance of a gap $g<b$ is $g/m^2$ for each $g=1,\ldots,b-1$. These events at successive boundaries generally depend on one another.
+
+For a concrete family take $l_i=1$ and
+\begin{equation}\label{eq:box}
+ H_{ij}=s\big[(1-\rho)\one_{i=j}+\rho(1-|i-j|/b)_+\big],
+ \qquad 0\le\rho\le1.
+\end{equation}
+The triangular kernel is the Gram matrix of normalized length-$b$ boxes shifted one index at a time, hence positive definite even at $\rho=1$. The reverse factor handles the terminal boundary.
+\begin{corollary}\label{cor:gap}
+For $2\le b\le m$, independent reshuffling has
+\[
+ R/s=E+2\rho\lfloor E/2\rfloor(1-1/b)
+ .
+\]
+Any schedule guaranteeing gaps at least $b$ has $R/s=E$. The ratio of these expressions is the exact limiting ratio of hidden R\'enyi costs as $s\to\infty$ at fixed order, and of required noise variances at diverging R\'enyi budget for this fixed shape.
+\end{corollary}
+\begin{proof}
+The sum of boundary rewards $\sum_e(1-(m+j_{e+1}-j_e)/b)_+$ is convex on the box $[1,m]^E$. A vertex maximizes it by successive endpoint replacement. Only transitions $m\to1$ score there, and alternating endpoints attain the maximum. Apply \eqref{eq:sand}, whose additive error is independent of $s$, and invert the two affine bounds in $s$.
+\end{proof}
+One separated construction partitions each epoch into the same consecutive groups of at most $m-b+1$ batches, allocates records uniformly once to groups of the corresponding capacities and independently reshuffles inside each group per epoch. Each marginal permutation is uniform. At $b=m$ the batch memberships repeat. Thus removing collisions also changes the amount of hidden randomness. For $E=2$ the disclosed second moment divided by $e^{2s}$ is exactly
+\[
+ 1+\sum_{g=1}^{b-1}\frac{g}{m^2}\big(e^{2s\rho(1-g/b)}-1\big).
+\]
+Even hidden order violates a putative universal $D_2\le 2s$ once $2s\rho(1-1/b)>4\log m$ by \eqref{eq:sand}. A bandwidth-only penalty cannot be sharp for every matrix, since $\rho=0$ has no overlap.
+
+\section{Which bandwidth wins?}\label{sec:phase}
+A bandwidth is an upper bound on support. It is not a disclosure rule. Two distinct optimizations clarify what can be inferred from a crossing of noise curves.
+
+\begin{theorem}[Exact testing design]\label{th:phase}
+Fix $m\ge2$, independent reshuffling, $W\succ0$, positive diameters and $0<\delta<1/m$. Let $\Delta_\eps(H)$ be the testing value in Theorem~\ref{th:dp}. For width cap $b$ let
+\[
+ \mathcal J_b=\min_{H\succ0,\ H_{ij}=0\ \mathrm{if}\ |i-j|\ge b,\ 
+ \Delta_\eps(H)\le\delta} J_W(H).
+\]
+These values are attained and computable as limits of finite searches. With maximum width $m$, the smallest minimizing bandwidth is one iff $\mathcal J_1=\mathcal J_m$, interior iff $\mathcal J_1>\mathcal J_m=\mathcal J_{m-1}$, and $m$ iff $\mathcal J_{m-1}>\mathcal J_m$. The same search with order in the observed transcript gives the public optimum. For one epoch, at \emph{every} width cap the hidden optimum strictly improves on the public optimum at every finite $\eps\ge0$.
+\end{theorem}
+\begin{proof}
+The one-time witness of Theorem~\ref{th:floor} gives $l_i^2 H_{ii}\le z(\eps+\log m,m\delta)$ without requiring orthogonal directions. This bounds the trace. Disclosure makes $H_0=z_*I/(E\max_i l_i^2)$ feasible. Improving designs satisfy $\lambda_{\min}(H)\ge\lambda_{\min}(W)/J_W(H_0)$. Compactness and Theorem~\ref{th:dp} give attainment. On this compact set take finite nets with vanishing evaluation error, first allowing positive feasibility slack and then taking slack to zero. A sequence approaching an optimizer gives the upper limit, and limit points of approximate minimizers give the lower limit. The phase tests follow by nesting. For public order one can use schedule-specific policies and average the terminal losses before maximizing over any shared choices.
+
+For $E=1$ the public optimum at a fixed matrix has testing cost $\sum_i g_\eps(l_i^2H_{ii})/m$ by fixed opposite endpoints. Suppose a hidden policy reached it. There exists a maximizing policy by compact selection as in the proof of Theorem~\ref{th:regime}. Every schedule must saturate its conditional bound. Moreover the signs of $p_\omega-e^\eps q_\omega$ must agree almost everywhere across schedules by equality in the positive-part inequality. For a schedule with target first, the first difference must have full length by strict increase of $g_\eps$. For a schedule with target last the last difference must have full length almost surely, since the preceding law is common and the conditional Gaussian bound is strictly increasing. All reference and schedule laws are equivalent.
+
+Under the independent Gaussian reference, the first schedule has arbitrarily large positive first log likelihood contribution on events of positive probability. Subsequent contributions are bounded on any fixed cube of subsequent observations. For the last schedule only the last observation contributes. Its affine Gaussian coefficient has fixed positive norm and its constant term is bounded uniformly in the history. On a sufficiently large fixed ball of last observations the log ratio is below $\eps$ on a set of uniformly positive conditional probability. Keep intermediate observations bounded and choose the first contribution large enough to force the first schedule above $\eps$ throughout that ball. This contradicts sign agreement. At the public optimizer the strict slack permits a scalar increase in precision by continuity.
+\end{proof}
+Thus even if the exact optimizer has full width, declaring the shuffle irrelevant at large finite $\eps$ would be incorrect. The comparisons in Table~\ref{tab:utility} exclude width one even with exact hidden accounting, and so for every accountant, including \eqref{eq:group}. With a cap of $m/2$ they force an optimum strictly between one and $m$. Without that cap the table proves existence of an interior design beating all baselines, not exclusion of a still better full-width hidden design.
+
+\paragraph{A computable phase diagram.}
+For a repeated reset workload and unit diameters consider the family certified solely by a uniform column cap $\mu_b$ at each width. For example take the largest passing value on a specified grid using the full menu of Section~\ref{sec:pair}: disclosure, the neighbor-reference bound \eqref{eq:fs}, the group bound \eqref{eq:group} and the fair pair on residue classes with at least two slots, composed as above. Include a positive disclosure calibration. Let
+\[
+ c_b=\min_{G\succ0,\ G_{ii}\le1,\ G_{ij}=0\ (|i-j|\ge b)}
+       \tr(W_{\rm ep}G^{-1}),\qquad \rho_b=\mu_b^2/c_b ,
+\]
+where $W_{\rm ep}$ is the single-epoch Gram matrix. These constants require only convex programs, via the Schur complement epigraph of the inverse. The best cost at each cap is exactly $E/\rho_b$ by scaling. Put $\rho_{\rm mid}=\max_{1<b<m}\rho_b$ (zero for the empty set). With ties assigned to the narrowest cap, the exact regions for this rule are
+\[
+\begin{array}{ll}
+ 1 &\rho_1\ge\max(\rho_{\rm mid},\rho_m),\\
+ 1<b^*<m &\rho_{\rm mid}>\rho_1,\quad \rho_{\rm mid}\ge\rho_m,\\
+ m &\rho_m>\max(\rho_1,\rho_{\rm mid}).
+\end{array}
+\]
+The selected interior cap is the first maximizer. For instance, for a diagonal workload Gram, $c_b=\tr W_{\rm ep}$ at every width by $(G^{-1})_{ii}\ge 1/G_{ii}$. Width one wins whenever its calibration is at least as large as the others. Equivalently a transition between $i,j$ is governed by $\mu_i^2/\mu_j^2=c_i/c_j$ when both are maximal. The same formula uses the whole-workload cost with epoch-block constraints for continuous workloads. At full width each residue class has one slot, where \eqref{eq:fs} and \eqref{eq:group} are no better than disclosure, so the menu uses only disclosure there. At width one every certificate obeys the independent-noise floor. Hence every row of Table~\ref{tab:utility} forces the interior region for any such rule that includes its listed calibration, since both endpoint costs are at least the corresponding baseline floors. Adding the group bound leaves this conclusion unchanged. It can move the selected width inside the interior region. For the general banded constants $c_b$ and the widths we searched, the menu still selects $m/2$ on every reset row of Table~\ref{tab:utility} except EMA $.99$, where it selects $b$ near $24$. The prior accountant alone selects the widths in parentheses there. Improving a certificate can move these boundaries. There is no assumption of monotone transitions in $\eps$.
+
+\begin{theorem}[A full-width region and a small-budget obstruction]\label{th:full}
+Consider one epoch, unit diameters and $\delta<1/m$.
+For the ordinary prefix, the exact smallest optimal width is $m$ whenever
+\begin{equation}\label{eq:full}
+ \frac{z(\eps+\log m,m\delta)}{z(\eps,\delta)}
+ <\frac{c_{m-1}}{c_m}.
+\end{equation}
+This holds for all sufficiently large $\eps$ at fixed $m,\delta$. Conversely, for every fixed $\eps\ge0$, however small, some positive definite workload Gram matrices have $\mathcal J_m<\mathcal J_1$.
+\end{theorem}
+\begin{proof}
+The one-time witness bounds every diagonal by $z(\eps+\log m,m\delta)$. Hence the left side in \eqref{eq:full} compares the lower bound $c_{m-1}/z(\eps+\log m,m\delta)$ with the attainable disclosure cost $c_m/z_*$. To prove strictness of the constant gap, the unrestricted unit-cap problem has a unique minimizer $G$ by strict convexity of the inverse trace for positive definite $W$ (differentiate twice along any nonzero symmetric direction). The diagonal constraints have a strictly feasible point. Stationarity gives $G^{-1}WG^{-1}=\Lambda$ for a positive diagonal multiplier, and
+\[
+ G=\Lambda^{-1/2}(\Lambda^{1/2}W\Lambda^{1/2})^{1/2}\Lambda^{-1/2}.
+\]
+For prefixes $W^{-1}$ is tridiagonal with negative adjacent entries, by first differences. Thus $M=(\Lambda^{1/2}W\Lambda^{1/2})^{-1}$ is positive definite with the same sign pattern. For $s>\lambda_{\max}(M)$, $I-M/s$ is nonnegative, irreducible and has spectral radius below one. The binomial series for $M^{-1/2}$ has positive coefficients in powers of $I-M/s$, so every entry is positive. In particular $G_{1m}>0$. Compactness of improving designs gives $c_{m-1}>c_m$. Finally $z(a,q)/(2a)\to1$ as $a\to\infty$ for fixed $0<q<1$, by substituting $2a(1\pm\xi)$ in \eqref{eq:g} for $0<\xi<1$ and using the Gaussian tail bound $\Phi(-x)\le\phi(x)/x$. This proves the large-budget claim.
+
+For the converse start with the single final sum. A homogeneous target shift by one gives a scalar Gaussian test on this sum, so its variance must be at least $1/z_*$. For diagonal precision with entries $x_i$ equality is impossible. Under the centered null the full likelihood is
+$m^{-1}\sum_i\exp(x_iY_i-x_i/2)$ in translated sum coordinates. On any hyperplane of fixed total $\sum_iY_i$ this is unbounded, whereas the scalar test rejects only above a fixed total. There is an open set below the threshold with full likelihood above $e^\eps$. The full test is therefore strictly stronger. The diagonal infimum has a positive gap by compactness, since a bounded sum of inverse diagonals bounds entries away from zero and the one-time witness bounds them above. By contrast $H=z_*[(1-\theta)I+\theta\one\one^\top]$ is disclosure-feasible and its sum variance tends to $1/z_*$ as $\theta\uparrow1$. Fix a $\theta<1$ beating the diagonal infimum. Adding a sufficiently small positive multiple of $I$ to the sum Gram $\one\one^\top$ preserves the strict gap and makes the workload nonsingular.
+\end{proof}
+
+\paragraph{An explicit interior width in a block family.}
+In the family of equal contiguous blocks of size $b\mid m$, with a common cap per width, replace $c_b$ by the sum of unrestricted unit-cap constants for the principal Gram blocks. Indeed the inverse precision is block diagonal, so only these blocks enter the trace. Each principal prefix Gram block is the covariance of successive partial sums in reverse order with a positive initial variance. Its inverse has negative adjacent entries by the same first-difference calculation. Hence the optimal block uses its entire width by the preceding proof. In particular, among block widths $1,m/2,m$ with any valid width-one accountant, the full menu at $m/2$ and disclosure at $m$, the reset prefix rows of Table~\ref{tab:utility} have exact optimal width $m/2$. Indeed the $m/2$ block design has unit-cap cost at most $4214.4$, hence normalized cost at most $13437.5$, $2138.0$ and $1246.9$ in the three rows, below both endpoint floors. At two slots the group bound is weaker than the fair pair, so the menu at $m/2$ is the paired calibration. This identifies an actual width in a specified family independently of any numerical convergence of the matrix iteration.
+
+The other divisors of $m$ require comparing certificates. The group bound is strong at small $b$, so we repeated the search over all blocks $b\in\{8,16,32,64,128,256\}$ with the menu. At $\eps=2$ the normalized costs for $b=256,128,64,32,16,8$ are about $13363$, $15405$, $16034$, $17133$, $18490$ and $20760$. Width $m/2$ remains best, also in the rows with $E=4$ and $E=8$. With the prior accountant alone the best block width at $\eps=2$ is $64$, at about $16709$. This wider search is numerical.
+
+\begin{lemma}[Prefix cancellation]
+For a single ordinary prefix,
+\[
+ \frac{m(m+1)}{2b}\le c_b\le
+ \frac{m(m+1)}{2\theta b}+\frac{mb}{1-\theta}
+ \qquad(0<\theta<1).
+\]
+Consequently $c_b\sim m^2/(2b)$ for $b=o(\sqrt m)$. If an unsaturated calibration has $\mu_b^2\sim\kappa m/b$ uniformly over widths in that range, its cost is asymptotic to $Em/(2\kappa)$.
+\end{lemma}
+\begin{proof}
+For the length-$t$ prefix vector $a$, $\|Fa\|^2\le bt$ by rowwise Cauchy--Schwarz for the reverse factor of $G$. Then $a^\top G^{-1}a\ge t/b$. For the upper bound split into length-$b$ blocks and a possible remainder. Use $(1-\theta)I+\theta\one\one^\top$ on each. Full blocks in a prefix contribute at most $t/(\theta b)$ in total, the partial block at most $b/(1-\theta)$. Sum and let $1-\theta=b/\sqrt m$ in the stated limit.
+\end{proof}
+The hypothesis on $\mu_b$ is realized to first order for the high-noise order-two class bound in Theorem~\ref{th:anchor} when $b\mid m$ and the per-epoch budget times $m/b$ tends to zero. It is not an extrapolation of that expansion to the finite testing budgets above.
+\section{A complementary high-noise moment bound}\label{sec:swap}
+We first analyze a single epoch. Partition the $m$ times into classes with disjoint enclosing intervals of column supports within each class, for instance residues modulo $b$. Suppose $l_i^2H_{ii}\le s$. Define
+\begin{align*}
+ \mathfrak v(s)&=2(e^s-e^{s/2}),& \mathfrak m_4(s)&=e^{6s}-4e^{3s}+6e^s-3,\\
+ U_k(s)&=\frac{e^s-1+(k-1)e^s \mathfrak v(s)}{k^2}\\
+ &\quad+\frac{3\sqrt{\mathfrak m_4(s)}[1+4(k-1)e^{3s}]\sqrt{e^{6s}-1}}{k^2}.
+\end{align*}
+\begin{theorem}\label{th:anchor}
+For a uniform fixed-size shuffle with classes of sizes $k_j$ as above,
+\[
+ e^{D_2}-1\le \sum_j(k_j/m)\min\{e^s-1,U_{k_j}(s)\}.
+\]
+In particular $U_k(s)=(s+O(s^{3/2}))/k$ uniformly in $k$ as $s\downarrow0$. For independent reshuffling and block diagonal precision across epochs, add the logarithms of one plus the epoch bounds. For arbitrary banded precision choose any block diagonal $\widehat H\succeq H$ across epochs and apply the result to $\widehat H$ with its own classes and diagonal bounds. One valid choice for $b\le m$ is twice the block diagonal part of $H$.
+\end{theorem}
+\begin{proof}
+Independently match slots across the times in each class by uniform bijections, giving groups of $k$ slots with one slot per time. Reveal the group of the target. For a fixed group sample a uniform assignment conditional on the target at the first slot of that group, called the anchor. Swap the target with a uniform group member, possibly itself. For each destination this is a bijection of conditional assignments, so we may reveal the initial assignment (by record indices) and the matching. Index destinations chronologically by $1,\ldots,k$.
+
+Write $P_i,Q_i$ for the resulting conditional laws on the two sides. Work under $Q_1$. For $i>1$, let $h_i$ be the likelihood factor from changing the anchor to the displaced record. Let $p_i,q_i$ be the factors from changing the displaced record at time $i$ to the respective target values. These are functions of the observed history. Each factor is the exponential of a predictable Gaussian score minus half its energy. The displacement vector at the input time is fixed given its past and multiplied by a deterministic column. Thus conditional on that past the score is normal with variance at most $s$. Disjoint support gives
+\[
+ \mathcal Q=\frac{d\bar Q}{dQ_1}=\frac{1+\sum_{i>1}h_iq_i}{k},\qquad
+ \mathcal N=\frac{d(\bar P-\bar Q)}{dQ_1}
+ =\frac{p_1-1+\sum_{i>1}h_i(p_i-q_i)}{k},
+\]
+where bars denote uniform mixtures and $p_1=dP_1/dQ_1$. In particular the entire anchor factor is measurable before any later destination interval.
+
+The numerator summands are martingale differences at successive interval ends. For squared shift lengths $a,c$ and inner product $z$ of the two destination changes, the conditional second moment of $p_i-q_i$ is $e^a+e^c-2e^z$. Since $2z\ge a+c-s$, this is at most $\mathfrak v(s)$: maximize $x^2+y^2-2e^{-s/2}xy$ on $[1,e^{s/2}]^2$ at a corner. With $w=e^{s/2}$ the other corner values are $2-2/w$ and $w^2-1$. Their deficits from $\mathfrak v(s)$ are $2(w-1)(w-1/w)$ and $(w-1)^2$. Also $\E h_i^2\le e^s$. Orthogonality gives the first term of $U_k$ as a bound on $\E \mathcal N^2$.
+
+For a mean-one lognormal with log variance $a\le s$ the centered fourth moment is $\mathfrak m_4(a)\le \mathfrak m_4(s)$ by the Gaussian exponential martingale and conditional Jensen. The fourth norms squared of the summands are thus at most $\sqrt{\mathfrak m_4(s)}$ and $4e^{3s}\sqrt{\mathfrak m_4(s)}$, respectively, by conditional Minkowski and $\E h_i^4\le e^{6s}$. For martingale differences $\mathsf D_i$,
+\[
+ \Big\|\sum_i \mathsf D_i\Big\|_{L^4}^2\le3\sum_i\|\mathsf D_i\|_{L^4}^2 .
+\]
+Indeed for a past sum $\mathsf A$ the function $(\E(\mathsf A+t\mathsf D_i)^4)^{1/2}$ has derivative zero at zero and second derivative at most $6\|\mathsf D_i\|_{L^4}^2$ by Cauchy--Schwarz (regularize inside the square root). Integrate and iterate. Finally $\E \mathcal Q^{-1}\ge1$ and $\E \mathcal Q^{-2}\le e^{6s}$ by Jensen and the two successive inverse moments of $h_i,q_i$. Hence
+\[
+ \E(\mathcal N^2/\mathcal Q)\le \E \mathcal N^2+\|\mathcal N\|_{L^4}^2\sqrt{e^{6s}-1}.
+\]
+This is the desired chi-square bound. Disclosure supplies the other bound, and averaging uses joint convexity. Taylor expansion gives the stated uniform limit.
+
+For independent epoch blocks, iterated conditioning bounds the second moment of the product of conditional likelihoods. To simulate precision $H$ from $\widehat H$, independently presample noise of covariance $H^{-1}-\widehat H^{-1}\succeq0$ and add it online to the noisy sums from $\widehat H$, feeding the resulting history to the analyst. Conditioning on the extra noise preserves the bound. Finally each row of $F$ touches at most two epochs, so squaring a sum of the two contributions costs at most twice their separate squares.
+\end{proof}
+For \eqref{eq:box} reset at epoch boundaries, $b\mid m$, equation~\eqref{eq:rep} gives the lower bound
+\begin{equation}\label{eq:low}
+ E\log\left(1+\frac{m(e^s-1)+2\sum_{j=1}^{b-1}(m-j)(e^{s\rho(1-j/b)}-1)}{m^2}\right).
+\end{equation}
+At $\rho=1$ the linear coefficient is $E[b/m-(b^2-1)/(3m^2)]$ by summation. Theorem~\ref{th:anchor} gives $Eb/m$, matching up to a factor tending to one for $b=o(m)$ as $s\to0$. This comparison includes arbitrary adaptive heterogeneous queries on the upper side.
+
+\subsection{A two-position bound useful at finite noise}
+\begin{lemma}\label{lem:pair}
+Suppose two eligible times have disjoint column intervals and squared diameter bounds $a,c$. For a hidden fair swap of the target and one other record, the second moment is at most
+\begin{equation}\label{eq:pair}
+ M(a,c)=\frac{e^a+e^c}{2}
+ -\frac{2\operatorname{erf}^2(\sqrt{(a+c)/8})}{e^a+e^c}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take reference law $\mathbb P_0$ with the null target in both slots. At the end of each interval, before proceeding to the next, release an additional scalar with independent standard normal noise. Its mean is zero except under the alternative at its target interval, where the mean pads the squared difference to the corresponding bound. The original policy ignores them. Write $q_i=dQ_i/d\mathbb P_0$, $L_i=dP_i/dQ_i$ for these augmented laws. The released padding mean at the affected interval is $\sqrt{a-\|\Delta_1\|^2}$ or $\sqrt{c-\|\Delta_2\|^2}$, where $\Delta_i$ is the whitened mean difference over that interval at the realized history. Under $\mathbb P_0$, $L_1,L_2$ are independent mean-one lognormals of log variances $a,c$: their conditional laws given their respective pasts are fixed by padding, and the change at the other slot has disjoint support. Under $Q_i$ the second moment of $L_i$ is $e^a$ or $e^c$. The reduction in second moment from hiding the fair bit is exactly
+\[
+ \frac12\E_{\mathbb P_0}\frac{(L_1-L_2)^2}{q_1^{-1}+q_2^{-1}}
+ \ \ge\ \frac{(\E_{\mathbb P_0}|L_1-L_2|)^2}{2(e^a+e^c)} .
+\]
+This follows by weighted variance and Cauchy--Schwarz, since each $q_i$ changes only the other slot. Tilting by $L_1$ or $L_2$ makes $\log(L_1/L_2)$ normal with variance $a+c$ and mean $\pm(a+c)/2$. Integration gives $\E|L_1-L_2|=2\operatorname{erf}(\sqrt{(a+c)/8})$. Discard the appendages.
+\end{proof}
+
+\section{Optimal design and the two noise limits}\label{sec:design}
+Write $\mathcal P(H)=\sup D_2$ from Theorem~\ref{th:dp}, and let $\mathcal B_b$ be the cone of positive definite precisions of bandwidth at most $b$ in our convention. Fix independent reshuffling.
+\begin{theorem}\label{th:design}
+For budget $r>0$ the optimal variance is
+\[
+ J_b(r)=\min_{H\in\mathcal B_b,\ \mathcal P(H)\le r}J_W(H).
+\]
+The following compact search characterizes it without an oracle for adaptive queries. Take $H_0=r I/(E\max_i l_i^2)$, $J_0=J_W(H_0)$,
+\[
+ \ell_*=\lambda_{\min}(W)/J_0,\qquad
+ h_*=(r+2E\log m)\sum_i l_i^{-2}.
+\]
+On $\ell_* I\preceq H\preceq h_* I$ take progressively finer finite nets in the banded set, compute $\log V_1$ at order two, and minimize $J_W$ with budget $r+\tau$. Taking the lower or upper limit as mesh and integration errors vanish, then $\tau\downarrow0$, gives $J_b(r)$. A minimizing precision gives $C=\sigma F$ by reverse Cholesky. With bandwidth cap $b$, the smallest optimal width is the first $j\le b$ with $J_j(r)=J_b(r)$.
+\end{theorem}
+\begin{proof}
+Disclosure certifies $H_0$. An improving matrix satisfies $J_W\ge\lambda_{\min}(W)/\lambda_{\min}(H)$. Every time belongs to a path of mass $m^{-E}$ and $R\ge l_i^2H_{ii}$ by setting other differences to zero. Equation~\eqref{eq:sand} bounds the trace by $h_*$. Continuity gives attainment. A net point tending to an optimizer is eventually admissible for each positive slack. Conversely any sequence of approximate minimizers with vanishing slack and errors has feasible limit points by compactness. Nested cones prove the width claim.
+\end{proof}
+This is an exhaustive design rule. Without a computation cost there is no intrinsic penalty for allowing a wider band: a narrower factor remains available. The next result gives smaller optimization problems that describe the endpoints of the budget range.
+
+\begin{theorem}\label{th:limits}
+For $d\ge T$ define
+\[
+ \mathcal K(H)=m^{-2}\max_{G\succeq0,\ G_{ii}\le l_i^2}\tr(HG).
+\]
+For fixed dimensions,
+\[
+ \mathcal P(tH)=t\mathcal K(H)+O(t^{3/2})\quad(t\downarrow0),\qquad
+ 0\le tR(H)-\mathcal P(tH)\le 2E\log m .
+\]
+The first error is uniform for bounded $H$. Consequently
+\begin{align}
+ \lim_{r\downarrow0} rJ_b(r)&=m^{-2}\left(\sum_i l_i\sqrt{W_{ii}}\right)^2,\label{eq:limit}\\
+ \lim_{r\to\infty} rJ_b(r)&=\min_{H\in\mathcal B_b,\ R(H)\le1}J_W(H).
+\end{align}
+The small-budget optimum is attained to first order by diagonal $H$ proportional to $\diag(\sqrt{W_{ii}}/l_i)$.
+\end{theorem}
+\begin{proof}
+Use the reference law of Theorem~\ref{th:dp} at factor $\sqrt t F$. Uniformly over policies and schedules the likelihood is
+\[
+ 1+\sqrt t\sum_j\ip{(FX)_j}{Z_j}+O_{L^4}(t)
+\]
+by $|e^x-1-x|\le x^2e^{|x|}/2$ and the integrable Gaussian norm envelope in that proof. At a fixed reference history the same action table is used for every schedule. Averaging the score difference cancels all common records and leaves $m^{-1}\sum_j\ip{(Fv)_j}{Z_j}$ for predictable target differences $v_i$. Also $\|1/p_0-1\|_{L^2}=O(\sqrt t)$ by the same envelope applied to upper and lower bounds on the mixture. Thus $\E[(p_1-p_0)^2/p_0]$ equals $t$ times the second moment of the averaged score difference up to $O(t^{3/2})$. Martingale isometry gives $m^{-2}\E\norm{Fv}_F^2\le \mathcal K(H)$ for that moment, with equality for fixed maximizing Gram vectors. Taking the logarithm proves the expansion. Equation~\eqref{eq:sand} gives the second bound.
+
+For compactness at small budget choose fixed mutually orthogonal target differences of lengths $l_i$ in \eqref{eq:rep}. Jensen gives $\mathcal P(H)\ge m^{-2}\sum_i l_i^2H_{ii}$ exactly. Hence $H/r$ is bounded, and improving designs stay bounded away from singularity by the feasible diagonal comparison. The limiting optimization has $\mathcal K(H)\le1$ by uniform convergence, and scaling any feasible limiting matrix by $1-\xi$ gives feasibility after rescaling for small enough $r$. For its value put $D_*=\diag(l_i/\sqrt{W_{ii}})$. The Gram matrix $D_*WD_*$ is feasible. Frobenius Cauchy--Schwarz yields
+\[
+ (\tr WD_*)^2\le\tr(WH^{-1})\tr(HD_*WD_*)\le J_W(H)m^2\mathcal K(H).
+\]
+Equality holds for $H$ proportional to $D_*^{-1}$. Finally $R(H)\le r$ suffices for feasibility and $R(H)\le r+2E\log m$ is necessary. Homogeneity sandwiches the large-budget value between the same design constant divided by $r+2E\log m$ and by $r$.
+\end{proof}
+The first limit also holds for any schedule law with uniform time marginals for the target. In particular separation has no first-order effect there. In the other limit the path constraints are precisely the fixed-order constraints. For $d\ge T$ each can be written as an SDP by dualizing the Gram maximum (strict primal feasibility holds); the objective has the usual Schur complement epigraph. These two limits explain why a uniform strict factor over all budgets is impossible.
+
+\subsection{Fixed order and hidden diagonal noise at order two}
+
+There is a useful strictness property even when the bounds of Section~\ref{sec:swap} are numerically loose. Define the fixed-order constant
+\[
+ J^{\rm fix}_b=\min_{H\in\mathcal B_b,\ R(H)\le1}J_W(H).
+\]
+Here fixed order protects against every possible path. Its exact worst cost is $R(H)$ by the conditional Gaussian bound and the single-path construction in Theorem~\ref{th:disc} with a deterministic schedule. The diagonal shuffled optimum is $J_1(r)$.
+
+\begin{theorem}\label{th:regime}
+Suppose $m\ge2$ and all $l_i>0$. For every $r>0$,
+\[
+ J_b(r)<J^{\rm fix}_b/r .
+\]
+Thus simultaneous strict improvement at width at most $b$ occurs exactly when $J_b(r)<J_1(r)$, with both quantities given by the compact procedure of Theorem~\ref{th:design}. A sufficient condition needing only fixed-order optimizations is
+\begin{equation}\label{eq:threshold}
+ J^{\rm fix}_b<J^{\rm fix}_1,\qquad r>\frac{2E\log m\, J^{\rm fix}_b}{J^{\rm fix}_1-J^{\rm fix}_b}.
+\end{equation}
+For $b\ge2$ the first condition holds whenever some within-epoch off-diagonal $W_{ij}\ne0$ has $|i-j|<b$, in particular for the ordinary prefix. The ratio to the optimal shuffled diagonal variance tends to $J^{\rm fix}_b/J^{\rm fix}_1$ as $r\to\infty$.
+\end{theorem}
+\begin{proof}
+First we show $\mathcal P(H)<R(H)$ for each positive definite $H$. An exact maximizing policy exists in Theorem~\ref{th:dp}. Indeed, cover the compact action set by finitely many closed pieces of diameter at most one, then recursively subdivide each piece into finitely many closed pieces of halving diameter. Select the first child retaining the maximal continuation value at each level. The choices are measurable by continuity of the maxima over fixed compact pieces, and the nested intersection yields a measurable maximizing action.
+
+If equality held, the maximizing policy would have to attain the disclosure bound on every schedule. Moreover all conditional likelihood ratios $L_\omega=p_\omega/q_\omega$ would have to coincide almost everywhere by strict convexity of the square and positivity of all conditional densities. Choose a schedule with the target at time one. Its first difference must have full length $l_1$. Otherwise the energy on that schedule is uniformly below $R(H)$: maximizing over the remaining compact balls with this fixed interior first vector gives strict inequality by strict convexity in that vector ($H_{11}>0$). The first action is deterministic.
+
+Compare with a schedule having no target at time one. Under the standard normal reference the difference of the two log likelihood ratios at the first observation is a nonconstant affine Gaussian, since $F_{11}>0$. All later contributions together have absolute value bounded by a deterministic constant on the event $\norm{G_j}\le1$ for $2\le j\le T$, regardless of the first observation, by the bounded conditional means. This event is independent of the first observation and has positive probability. The two final log ratios therefore differ with positive probability, a contradiction.
+
+Scale a fixed-order optimizer to $R=r$. By continuity its precision can be increased by a scalar strictly greater than one while retaining hidden feasibility, strictly reducing variance. This proves the first assertion. Equation~\eqref{eq:sand} gives $J_1(r)\ge J^{\rm fix}_1/(r+2E\log m)$, proving \eqref{eq:threshold}. For the stated condition on $W$, perturb the diagonal fixed-order optimizer $H_{\rm diag}$ in entries $ij,ji$ by a small number of the sign of $W_{ij}$. Positive definiteness persists and no path contains both times, so $R$ is unchanged. The directional derivative of variance is $-2|W_{ij}|/((H_{\rm diag})_{ii}(H_{\rm diag})_{jj})<0$. The limiting ratio follows from the large-budget sandwich, which needs no dimension assumption.
+\end{proof}
+The strictness argument gives no budget-independent margin against fixed order. Theorem~\ref{th:limits} rules out such a margin as $r$ grows. Condition~\eqref{eq:threshold} may be conservative because it charges the full log path mass.
+
+\section{Scope and limitations}
+\paragraph{Adjacency.} All results are for replacement of one record at fixed $n$. Add/remove and zero-out adjacency are out of scope. Our test does not cover them, since its two sides share a displaced record. The zero-out bounds of \cite{fs} are better suited there, and appear here only as intermediate steps in \eqref{eq:group}.
+
+\paragraph{Sampling schemes.} All mechanisms use fixed-size shuffled batches. We give no balls-and-bins, random-allocation or Poisson-subsampling baseline. Those schemes have their own matrix accountants \cite{amp,balls,near,sk,dg,better} and different batch-size distributions. The tables do not say whether a shuffled design beats them at equal utility.
+
+\paragraph{Tightness.} The fair-pair bound is sharp at the level of each conditional stop-loss problem. Its composition can be conservative. It retains only one bit per epoch even when thousands of slots are available, and the group bound is then much better. Conversely the group bound gains little over disclosure at two or three slots. The menu takes the better of them at each threshold but does not merge the two arguments. A replacement test that uses more than one other slot directly is open.
+
+\paragraph{Numerical status.} The joint entries of Table~\ref{tab:utility}, the hidden column of Table~\ref{tab:priv} and the floors are certified in ball arithmetic. The prior-tool entries and Tables~\ref{tab:menu} and \ref{tab:fs} are floating-point values. The matrices are near optimal for a uniform column cap at the stated width. Unequal column norms were not optimized for either side. Neither the menu nor the width search is claimed globally optimal. Efficient exact testing for many heterogeneous positions and a closed-form description of the unconstrained hidden minimizer remain open. The workload variance omits changes in the queries caused by past noise and the optimization error of a trained model.
+\begin{thebibliography}{99}\small\raggedright
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\bibitem{kairouz} P. Kairouz, B. McMahan, S. Song, O. Thakkar, A. Thakurta and Z. Xu.
+Practical and private (deep) learning without sampling or shuffling. \arx{2103.00039}, 2021.
+\bibitem{denisov} S. Denisov, B. McMahan, K. Rush, A. Smith and A. G. Thakurta.
+Improved differential privacy for SGD via optimal private linear operators on adaptive streams. \arx{2202.08312}, 2022.
+\bibitem{multi} C. A. Choquette-Choo, H. B. McMahan, K. Rush and A. Thakurta.
+Multi-epoch matrix factorization mechanisms for private machine learning. \arx{2211.06530}, 2022.
+\bibitem{amp} C. A. Choquette-Choo, A. Ganesh, T. Steinke and A. Thakurta.
+Privacy amplification for matrix mechanisms. \arx{2310.15526}, 2023.
+\bibitem{band} C. A. Choquette-Choo, A. Ganesh, R. McKenna, H. B. McMahan, K. Rush, A. Thakurta and Z. Xu.
+(Amplified) banded matrix factorization: A unified approach to private training. \arx{2306.08153}, 2023.
+\bibitem{scale} R. McKenna. Scaling up the banded matrix factorization mechanism for differentially private ML. \arx{2405.15913}, 2024.
+\bibitem{blt} H. B. McMahan, Z. Xu and Y. Zhang. A hassle-free algorithm for private learning in practice: Don't use tree aggregation, use BLTs. \arx{2408.08868}, 2024.
+\bibitem{survey} K. Pillutla et al. Correlated noise mechanisms for differentially private learning. \arx{2506.08201}, 2025.
+\bibitem{vault} A. Sinha et al. VaultGemma: A differentially private Gemma model. \arx{2510.15001}, 2025.
+\bibitem{clones} V. Feldman, A. McMillan and K. Talwar. Hiding among the clones: A simple and nearly optimal analysis of privacy amplification by shuffling. \arx{2012.12803}, 2020.
+\bibitem{fs} V. Feldman and M. Shenfeld. Privacy amplification by shuffling via random allocation among clones. \arx{2611.37850}, 2026.
+\bibitem{chua} L. Chua, B. Ghazi, P. Kamath, R. Kumar, P. Manurangsi, A. Sinha and C. Zhang.
+How private are DP-SGD implementations? \arx{2403.17673}, 2024.
+\bibitem{scalable} L. Chua, B. Ghazi, P. Kamath, R. Kumar, P. Manurangsi, A. Sinha and C. Zhang.
+Scalable DP-SGD: Shuffling vs.\ Poisson subsampling. \arx{2411.04205}, 2024.
+\bibitem{balls} L. Chua, B. Ghazi, C. Harrison, E. Leeman, P. Kamath, R. Kumar, P. Manurangsi, A. Sinha and C. Zhang.
+Balls-and-bins sampling for DP-SGD. \arx{2412.16802}, 2024.
+\bibitem{sk} J. Schuchardt and N. Kalinin. Sampling-free privacy accounting for matrix mechanisms under random allocation. \arx{2601.21636}, 2026.
+\bibitem{dg} A. Dong and A. Ganesh. Privacy amplification for BandMF via $b$-min-sep subsampling. \arx{2602.09338}, 2026.
+\bibitem{near} C. A. Choquette-Choo, A. Ganesh, S. Haque, T. Steinke and A. Thakurta. Near exact privacy amplification for matrix mechanisms. \arx{2410.06266}, 2024.
+\bibitem{negative} X. Che and D. Xu. Privacy amplification without independence: How far negative dependence carries the guarantees of Poisson subsampling. \arx{2609.01944}, 2026.
+\bibitem{better} R. McKenna and A. Ganesh. Better batches, better privacy: Random allocation for DP-BandMF. \arx{2610.12712}, 2026.
+\bibitem{ra} V. Feldman and M. Shenfeld. Privacy amplification by random allocation. \arx{2502.08202}, 2025.
+\bibitem{audit} M. S. M. S. Annamalai, B. Balle, J. Hayes and E. De Cristofaro. To shuffle or not to shuffle: Auditing DP-SGD with shuffling. \arx{2411.10614}, 2024.
+\end{thebibliography}
+\end{document}

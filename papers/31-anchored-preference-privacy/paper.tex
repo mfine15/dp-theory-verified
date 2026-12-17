@@ -1,0 +1,1078 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Last-iterate and sampling privacy for anchored preference learning}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sig}{\operatorname{sigm}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\title{Last-iterate and sampling privacy for\\anchored preference learning}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+How much can a preference record affect samples from a policy trained
+with Gaussian noise? After one use of the record, we derive the exact
+pointwise envelope of testing power for one sampled token. A binary
+logistic policy attains it at each prescribed test size. For adaptive
+queries to one fitted policy, we jointly optimize the R\'enyi costs of
+training and sampling. The resulting quadratic bound is sharp in a
+many-query, weak-logit limit. Both results use a last-iterate analysis
+for arbitrary public schedules. A convex minorant gives the exact
+worst-case Gaussian testing parameter under stepwise Lipschitz,
+sensitivity and variance bounds. Time-varying affine maps attain it,
+including for cyclic visits with trailing common steps. For anchored
+log-linear preference learning we derive a local curvature certificate
+for reverse policy KL. For unprojected iterations under stable steps,
+uniform exponential forgetting of a single use holds exactly when
+net curvature is strictly positive. At zero net curvature, projection onto a
+bounded domain can already ensure geometric mixing in total variation.
+\end{abstract}
+
+\section{Introduction}
+
+A trainer can hide intermediate states while releasing either the last
+adapter or samples from a single fitted policy. These two releases present
+different statistical experiments. The first can forget an early record
+because the dynamics attenuate its effect and subsequent noise obscures
+it. The second can conceal even a late record because a finite sample
+contains limited information about the final logits. Using the same displacement once to compare weights and again to compare
+samples would double count privacy loss.
+
+We study replace-one neighbors and Gaussian perturbations. Our unit of
+analysis is the testing power at a fixed false-positive rate. This choice
+makes it possible to state exact results without a conversion to an
+approximate privacy parameter. Our two main results concern sampling.
+\begin{itemize}
+\item For one differing step and one token, Gaussian smoothing preserves
+a Lipschitz bound in the appropriate inverse link (Lemma~\ref{le:link}).
+This gives a pointwise testing envelope even for nonlinear updates in
+any dimension (Theorem~\ref{th:token}). The extremal logistic intercept
+can depend on the test size.
+\item For adaptive sampling, we optimize how much displacement to
+remove during training and how much to leave to the sampling channel
+(Theorem~\ref{th:api}). Binary policies attain the quadratic bound in
+a weak-logit limit (Theorem~\ref{th:lan}).
+\end{itemize}
+The supporting result, Theorem~\ref{th:main}, solves the shifted Gaussian
+comparison for arbitrary public schedules and constructs an affine
+witness for every number of trailing common steps. A step may contract
+more than its certificate requires, suppressing early noise that would
+otherwise mask later signal.
+
+For example, consider one use followed by $k$ common steps of
+Lipschitz constant $r>0$, with Gaussian noise of standard deviation
+$\sigma$ at every step and initial mean displacement at most $s$.
+For $Q$ token draws at temperature $\tau$ with pairwise logit
+differences of Lipschitz constant at most $L_\pi>0$, our bounds read
+\[
+ D_\alpha^{\rm API}\le
+ \frac{\alpha s^2 r^{2k}}{2(\sigma^2\sum_{j=0}^k r^{2j}
+                  +4\tau^2/(Q L_\pi^2))},
+ \qquad
+ D_\alpha^{\rm weights}\le
+ \frac{\alpha s^2 r^{2k}}{2\sigma^2\sum_{j=0}^k r^{2j}} .
+\]
+Thus a positive curvature margin that makes $r<1$ controls the
+numerator, while a finite query budget increases the denominator.
+For $r>1$ and large $k$, the added term may be negligible.
+
+These are statements about noisy iterations. Attainment in the class of
+maps with specified Lipschitz bounds need not imply attainment within a
+particular neural architecture. We give preference-specific witnesses
+where available.
+
+\paragraph{Context.}
+The transcript baseline follows Gaussian composition, as in private
+stochastic gradient training \cite{abadi}, R\'enyi privacy \cite{mir}
+and Gaussian differential privacy (GDP) \cite{gdp}. Feldman et al.\
+\cite{fmt} introduced privacy amplification by iteration. Altschuler and
+Talwar \cite{at} established convergent privacy bounds for noisy SGD.
+Bok, Su and Altschuler \cite{bsa} developed shifted interpolation for
+testing guarantees. We use their comparison principle and recover
+their strongly convex full-batch bound and their cyclic bound for a
+visit in the last batch. Kong and Ribero \cite{kr} give the single-pass
+optimization, including expansive updates. Bravo, Flores-Mella and
+Guzm\'an \cite{bravo} optimize iteration bounds under a modulus of
+continuity and analyze projected Langevin mixing. Here a convex
+minorant handles irregular visits and heterogeneous noise, and the
+attaining maps may vary across epochs.
+Annamalai \cite{ann} gives a general nonconvex obstruction, while Chien
+and Li \cite{cl} derive convergent guarantees under additional structure.
+Empirical auditing of the last iterate \cite{audit} concerns the behavior
+of specific training runs. Our lower bounds concern uniform guarantees
+under curvature information alone.
+
+Direct preference optimization (DPO) \cite{dpo} uses reference log odds.
+Following $f$-DPO \cite{fdpo}, we call $\KL(\pi_h\Vert\pi_0)$ reverse KL
+and $\KL(\pi_0\Vert\pi_h)$ forward KL, with reference policy $\pi_0$.
+The distinction between protecting the preference label and protecting
+the whole comparison is central to private DPO \cite{priv}. Chen et al.\ \cite{chen} study private
+DPO and RLHF algorithms including adaptive optimization. Private
+language model adaptation \cite{li}, low-rank adaptation (LoRA) \cite{lora},
+private federated low-rank training \cite{fed,xu} and the role of random
+projections \cite{hu} motivate our parameterizations. We require explicit
+bounds on the update actually executed.
+
+Zhang et al.\ \cite{zhang} establish privacy for actions sampled from
+KL-regularized policies in bandits and RLHF without adding noise.
+Imola and Chaudhuri \cite{imola} analyze amplification by Bernoulli
+sampling from private parameters. Pierquin et al.\
+\cite{pierquin25,pierquin26} study synthetic draws from a hidden linear
+generator. We track the effect of one record through noisy training
+and subsequent draws from a shared policy. For fixed weights we use
+bounded-range privacy \cite{range,cesar}.
+
+\section{An exact schedule theorem}\label{sec:schedule}
+
+Let $P$ denote the alternative and $P'$ the null. Write
+$\mathcal P_{P,P'}(u)=\sup\{\E_P f:0\le f\le1,\ \E_{P'}f\le u\}$.
+The tradeoff function is $1-\mathcal P$. Let $\Phi$ denote the standard
+normal cdf. A bound by $G_m(u)=\Phi(\Phi^{-1}(u)+m)$ on power, in both
+directions, is $m$-GDP. For $\alpha>1$ let
+$D_\alpha(P\Vert P')=(\alpha-1)^{-1}\log\E_{P'}[(\dd P/\dd P')^\alpha]$,
+with value infinity without absolute continuity. The normal pair
+$N(m,1),N(0,1)$ has power $G_m$ and divergence $\alpha m^2/2$ by
+thresholding and completing the square.
+
+Starting from a common public state, consider
+\begin{equation}\label{eq:update}
+ X_i=\Pi_i(F_i^D(X_{i-1})+\sigma_i Z_i),\quad
+ Z_i\stackrel{\rm iid}{\sim}N(0,I),\qquad 1\le i\le T .
+\end{equation}
+The public maps $\Pi_i$ are nonexpansive, for example projections onto
+closed convex sets. On the reachable domains assume, for both neighbors,
+\begin{equation}\label{eq:maps}
+ \Lip(F_i^D)\le r_i,\qquad
+ \sup_x\norm{F_i^D(x)-F_i^{D'}(x)}\le s_i .
+\end{equation}
+Here $r_i,\sigma_i>0$, $s_i\ge0$. A zero Lipschitz bound discards all
+earlier history, so one can restart at the last such step. Random public
+initialization and data-independent schedules can be conditioned on.
+The transcript of noisy pre-projection updates has squared GDP parameter
+at most $H_{\rm tr}=\sum_i s_i^2/\sigma_i^2$. No guarantee here covers
+releasing unperturbed gradients.
+
+Define terminal weights, signal and variance by
+\[
+ w_i=\prod_{j=i+1}^T r_j,\qquad d_i=w_i s_i,\quad v_i=w_i^2\sigma_i^2,
+ \qquad (V_k,D_k)=\sum_{i\le k}(v_i,d_i).
+\]
+Include $(0,0)$ and form the greatest convex minorant of these points
+on $[0,V_T]$. Let $p_i$ be its slope on $(V_{i-1},V_i)$.
+Equivalently start with singleton blocks of slope $d_i/v_i$ and merge
+adjacent blocks whose slopes decrease, recomputing each slope as total
+signal divided by total variance. Merging replaces two segments by a
+chord below them. Every convex minorant lies below that chord by convexity
+and the endpoint constraints. Thus the final polygon is the required
+minorant. A stack implementation takes linear time since each merge
+removes one block.
+
+\begin{theorem}[Exact schedule envelope]\label{th:main}
+For release of $X_T$, put
+\begin{equation}\label{eq:H}
+ H=\sum_i v_i p_i^2
+   =\sum_{B}\frac{(\sum_{i\in B}d_i)^2}{\sum_{i\in B}v_i}
+   \le H_{\rm tr},
+\end{equation}
+where $B$ runs over final blocks. Power is at most $G_{\sqrt H}$
+and $D_\alpha\le\alpha H/2$ in either direction. A single pair of
+one-dimensional affine recursions with identity projections attains
+both bounds at all levels and orders. Equality $H=H_{\rm tr}$ holds
+exactly when the original slopes are nondecreasing.
+\end{theorem}
+
+\begin{lemma}[Predictable Gaussian translation]\label{le:shift}
+Suppose independent standard Gaussian innovations are translated by
+vectors $h_i$ determined by preceding innovations, with
+$\norm{h_i}\le b_i$ deterministically. The translated law and the
+original law are postprocessings by a common kernel of the normal pair
+with squared separation $\sum_i b_i^2$.
+\end{lemma}
+\begin{proof}
+The translation is triangular and invertible by recursion. Given the
+translated past, recover the original past and compute $h_i$.
+Start with independent scalar draws of means $b_i$ under the alternative
+and zero under the null, all of unit variance. Multiply draw $i$ by
+$h_i/b_i$ and add independent centered Gaussian noise of covariance
+$I-h_i h_i^\top/b_i^2$. For $b_i=0$ simply draw standard noise.
+The conditional laws are exactly the two desired kernels. An orthogonal
+rotation of the scalar input vector isolates its mean in one coordinate.
+The other coordinates are ancillary and can be generated independently.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use nonnegative amounts $a_i$ with
+$\sum_{i\le k}a_i\le D_k$ for every $k$, and equality at $T$.
+Run the alternative with ordinary innovations and the null with translated
+innovations. At step $i$ translate the null toward the alternative's
+pre-noise mean by the smaller of their distance and $a_i/w_i$,
+in state units. The means are known from the past. By induction the
+post-projection distance times $w_i$ is at most
+$D_i-\sum_{j\le i}a_j$ because before translation the previous bound increases
+by at most $d_i$, since $w_{i-1}=r_i w_i$. Hence terminal states agree.
+The null recursion applied to the two innovation laws realizes the two
+output laws. Lemma~\ref{le:shift} gives squared cost $\sum_i a_i^2/v_i$.
+Taking $a_i=v_i p_i$ is feasible. Taking $a_i=d_i$ also matches every
+step and proves the transcript baseline.
+
+For optimality let $e_i=a_i-v_i p_i$. At each strict slope increase
+the polygon meets the data point, so $\sum_{j\le i}e_j\le0$ there.
+Summation by parts gives
+$\sum_i p_i e_i=-\sum_{i<T}(p_{i+1}-p_i)\sum_{j\le i}e_j\ge0$.
+Expanding the squares proves minimality and uniqueness. This proves
+the equality criterion as well.
+
+For attainment assume $p_T>0$ and set $q_i=p_i/p_T$. Use affine maps
+of common slope $r_i q_{i-1}/q_i$ for $i\ge2$ when $q_i>0$ and zero
+otherwise, with zero first slope. Use intercepts $s_i$ and $0$.
+All slopes lie in $[0,r_i]$. The actual terminal weights are $w_i q_i$
+by telescoping, including zero weights before the first positive block.
+The squared standardized mean gap is
+\[
+ \frac{(\sum_i q_i d_i)^2}{\sum_i q_i^2 v_i}=H,
+ \qquad \sum_i p_i d_i=\sum_i p_i^2 v_i
+\]
+by block totals. If $p_T=0$ all sensitivities vanish. The affine maps
+are gradient steps of quadratics, possibly indefinite when $r_i>1$.
+\end{proof}
+
+\section{Visits, epochs and random order}\label{sec:epochs}
+
+Take constant $r,\sigma$ and sensitivity $s$ at visits only. Write
+$S_n(r)=\sum_{j=0}^{n-1}r^{2j}$, equal to $(1-r^{2n})/(1-r^2)$
+for $r\ne1$ and $n$ otherwise. Steps before first use cost nothing.
+With a single use followed by $k$ common updates,
+\begin{equation}\label{eq:one}
+ H=\frac{s^2}{\sigma^2}\frac{r^{2k}}{S_{k+1}(r)}.
+\end{equation}
+Kong and Ribero \cite[Lemmas A.3--A.4(a)]{kr} give the single-pass
+optimization and the R\'enyi bound $\alpha H/2$ with \eqref{eq:one},
+including $r>1$. Here the positive slope and trailing zeros form one block. The improvement
+factor in R\'enyi divergence over the transcript is
+$\sum_{j=0}^k r^{-2j}$. With a visit every step and $0<r<1$, all
+slopes decrease, giving the full-batch expression of Bok, Su and Altschuler \cite{bsa}
+\begin{equation}\label{eq:full}
+ H=\frac{s^2}{\sigma^2}\frac{1+r}{1-r}\frac{1-r^T}{1+r^T}.
+\end{equation}
+Thus ongoing access can yield saturation instead of decay to zero.
+These expressions bound neighboring laws generated by the algorithm.
+They do not assert a strict multiplicative divergence contraction for
+arbitrary input laws. Even Gaussian inputs of variance $V$ and distinct
+means retain fraction $r^2V/(r^2V+\sigma^2)$ after one affine step,
+approaching one as $V$ grows.
+
+\begin{corollary}[Cyclic visits]\label{co:cycle}
+For $0<r\le1$, let $E$ visits be $B$ updates apart and let
+$0\le k<B$ steps follow the last visit. Define
+\[
+ N=(E-1)B+k+1,\quad A=\sum_{j=0}^{E-1}r^{k+jB},
+ \quad V=S_N(r),\quad a=r^k,\quad W=S_{k+1}(r).
+\]
+Then
+\begin{equation}\label{eq:cyc}
+ \frac{\sigma^2 H}{s^2}=
+ \begin{cases}
+ A^2/V,& E=1\text{ or } (A-a)W\ge a(V-W),\\
+ (A-a)^2/(V-W)+a^2/W,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+This envelope is attained by time-varying maps. The construction
+does not establish attainment by cyclic SGD with fixed batch losses.
+\end{corollary}
+\begin{proof}
+Pool each visit with the following zeros. A full block starting $j$
+steps before release has slope proportional to
+$r^{2(B-1)-j}/S_B(r)$. Thus the first $E-1$ block slopes are
+nonincreasing and may be pooled together. The final comparison of
+two slopes gives \eqref{eq:cyc}.
+\end{proof}
+For $0<r<1$, $k=0$, $B\ge2$ and $E>1$, the second branch of
+\eqref{eq:cyc} is the squared GDP bound in the strongly convex cyclic
+theorem of Bok, Su and Altschuler \cite[Theorem 4.5]{bsa}.
+At $r=1$ and $k<B-1$ the result reduces to
+$\sigma^2 H/s^2=(E-1)/B+1/(k+1)$, matching the hidden-state PABI
+bound in the companion manuscript \cite{companion}.
+
+In particular, $E s^2/\sigma^2$ is strictly improved whenever a
+positive visit is followed by a zero-sensitivity step. For arbitrary
+visits ending $k$ steps before release and $r<1$, paying the whole
+signal at release gives $H\le(s/\sigma)^2 r^{2k}/(1-r)^2$.
+A late visit can therefore change the guarantee substantially.
+
+\paragraph{Shuffling.}
+For a uniformly reshuffled epoch with one occurrence of the changed
+record, the number of steps after that occurrence is uniform on
+$\{0,\ldots,B-1\}$. Independent reshuffling gives $B^E$ equally
+likely position vectors $J$. Compute $H_J$ by Theorem~\ref{th:main}
+on the corresponding visit pattern. For a single random permutation
+reused across epochs, average \eqref{eq:cyc} over its $B$ positions.
+More precisely, revealing the schedule as well gives the bounds
+\begin{align}
+ D_\alpha&\le\frac{1}{\alpha-1}
+  \log\E_J\exp\{\alpha(\alpha-1)H_J/2\},\label{eq:shuffle}\\
+ \mathcal P(u)&\le\sup_{0\le u_J\le1,\ \E u_J\le u}
+                    \E_J G_{\sqrt{H_J}}(u_J).\nonumber
+\end{align}
+Indeed the common schedule probabilities cancel in likelihood ratios,
+and one may allocate test size conditional on the schedule. Condition
+on the entire permutation first if other records affect the maps.
+Hiding it can only help. These bounds are exact for the revealed
+experiment with schedule-dependent affine witnesses. They need not be
+exact for hidden permutations of a fixed dataset. For one epoch the
+R\'enyi bound is the log average of exponentials with
+$H_k$ from \eqref{eq:one}, strictly below the transcript for $B>1$
+and $s>0$. Replacing $H_J$ by its expectation inside the exponential
+is generally invalid.
+
+\section{Curvature certificates for post-training}\label{sec:curvature}
+
+Let $F_i^D(x)=x-\eta_i\nabla f_i^D(x)$ on a convex region containing
+the inputs to step $i$. If $m_iI\preceq\nabla^2 f_i^D\preceq L_i I$,
+then
+\begin{equation}\label{eq:r}
+ r_i=\max\{|1-\eta_i m_i|,|1-\eta_i L_i|\}
+\end{equation}
+is valid by integrating the symmetric Jacobian along each segment.
+Assume $\eta_i>0$. Strict contraction follows for $m_i>0$ and
+$\eta_i L_i<2$. For $m_i>0$ and $\eta_i\le2/(m_i+L_i)$ this gives
+$r_i=1-\eta_i m_i$. For a batch of size $b_i$ with gradients of norm
+at most $C_i$, changing one example gives $s_i=2\eta_i C_i/b_i$.
+Independent Gaussian noise of multiplier $z_i$ on the gradient sum gives
+$\sigma_i=\eta_i z_i C_i/b_i$. These choices concern a known position,
+without subsampling credit. A public regularizer contributes no direct
+sensitivity. All curvature bounds must hold for every possible batch and
+both neighbors. Projection in \eqref{eq:update} enforces a public trust
+region even with unbounded Gaussian noise. This changes the forgetting
+question. At zero net curvature a common nonexpansive step on a set of
+diameter $R$ separates the pre-noise means by at most $R$. With fixed
+$\sigma>0$, the total variation distance between their Gaussian laws
+is at most $\rho=2\Phi(R/(2\sigma))-1<1$ by the midpoint test.
+Projection cannot increase it. Maximal coupling at each common step
+thus bounds total variation after $k$ steps by $\rho^k$, even without
+strict contraction of the deterministic maps.
+
+\subsection{Log-linear comparisons and low-rank coordinates}
+
+For a public reference with positive probabilities on finite candidate
+sets let
+\[
+ \pi_h(y\mid x)\propto\pi_0(y\mid x)\exp\langle h,\phi(x,y)\rangle .
+\]
+Here $h$ is displacement from the reference. For a comparison with
+feature difference $a=\phi(x,y_+)-\phi(x,y_-)$ the DPO loss with
+scale $\gamma>0$ is
+$\ell(h)=\log(1+\exp(-\gamma a^\top h))$. The log partition cancels.
+For $q=\sig(\gamma a^\top h)$, where $\sig(t)=(1+e^{-t})^{-1}$,
+\[
+ \nabla\ell=-\gamma(1-q)a,\qquad
+ \nabla^2\ell=\gamma^2 q(1-q)aa^\top .
+\]
+Thus if $\norm{a}\le A$, an anchor $\lambda\norm h^2/2$ gives
+$m=\lambda$, $L=\lambda+\gamma^2 A^2/4$, $C=\gamma A$.
+For label reversal alone the gradient difference is exactly $\gamma a$
+up to sign, halving the worst-case displacement. With no other
+regularizer and stable small steps, \eqref{eq:one} and \eqref{eq:cyc}
+apply with $r=1-\eta\lambda$. DPO's scale $\gamma$ alone supplies no
+uniform positive curvature, even in one dimension as the margin diverges.
+
+Clipping each comparison gradient at $C<\gamma A$ replaces the
+coefficient $\gamma(1-q)$ by $\min\{\gamma(1-q),C/\norm{a}\}$ for
+$a\ne0$. Its negative remains nondecreasing in $a^\top h$ with slope
+between zero and $\gamma^2/4$ almost everywhere. The segment proof
+therefore survives, using secants at the kink. The zero feature has zero
+gradient. Clipping a general vector field can destroy this argument.
+
+For a frozen head input $u$, a low-rank update $M N u$ is linear in
+$M$ when $N$ is fixed. With output row selectors $e_y$, vectorizing
+$M$ gives features $(Nu)\otimes e_y$ in column-major coordinates.
+The same reasoning applies to a fixed linear subspace. Autoregressive
+sequence comparisons with different prefixes generally have different
+normalizers at later tokens. They need a separate Hessian bound. Nor is
+a product of two trainable factors a linear parameterization.
+
+For example, consider a comparison margin
+$t=\gamma c^\top M N u$ with both factors trainable. For perturbations
+$(U,V)$ of joint squared Frobenius norm one,
+\[
+ |\dd^2 t[(U,V)]^2|=2\gamma|c^\top U V u|
+ \le \gamma\norm c\norm u=:K.
+\]
+On a joint ball $\norm{M}_F^2+\norm{N}_F^2\le R^2$ the gradient norm
+of $t$ is at most $KR$ by Cauchy--Schwarz. The logistic loss has first
+derivative of magnitude at most one and second derivative in $[0,1/4]$
+in its scalar margin. Its Hessian spectrum therefore lies in
+$[-K,K+K^2 R^2/4]$ and $C=KR$ suffices. One may center the anchor
+elsewhere while keeping this absolute norm constraint. A sharper local
+bound may be needed for small weight decay. This example does not
+analyze adaptive preconditioning or clipping of active bilinear gradients.
+
+\subsection{Explicit reverse policy KL}
+
+Write $A_x(h)=\log\E_{\pi_0}\exp(h^\top\phi)$ and
+$H_x(h)=\nabla^2 A_x(h)=\operatorname{Cov}_{\pi_h}(\phi)$.
+Let $K(h)=\E_x\KL(\pi_h\Vert\pi_0)$ for a fixed public finite prompt
+distribution. Set $H_0=\E_x H_x(0)$ and suppose on a convex region
+\[
+ \sup_x\osc_y(h^\top\phi(x,y))\le d,\qquad
+ \osc_y b_y=\max_y b_y-\min_y b_y .
+\]
+A ball of radius $R$ works with $d=R\sup_{x,y,y'}\norm{\phi_y-\phi_{y'}}$.
+
+\begin{proposition}[A local reverse KL certificate]\label{prop:kl}
+For $d<1$,
+\[
+ (1-d)e^{-d}H_0\preceq \nabla^2 K(h)\preceq (1+d)e^d H_0 .
+\]
+Hence for a batch loss with Hessian in $[-\mu I,L_0 I]$, plus
+$\lambda\norm h^2/2+\beta K(h)$, $\beta\ge0$, one may take
+\begin{align*}
+ m&=\lambda-\mu+\beta(1-d)e^{-d}\lambda_{\min}(H_0),\\
+ L&=\lambda+L_0+\beta(1+d)e^d\lambda_{\max}(H_0).
+\end{align*}
+Eigenvalues can be restricted to a public identifiable linear subspace
+when the algorithm runs in that subspace.
+\end{proposition}
+\begin{proof}
+For one prompt, reverse KL equals $h^\top\nabla A_x(h)-A_x(h)$.
+Differentiating twice, with $Y=\phi-\E_{\pi_h}\phi$, gives
+\[
+ u^\top\nabla^2 K_x(h)u
+ =\E_{\pi_h}[(u^\top Y)^2(1+h^\top Y)] .
+\]
+Indeed differentiating an expectation in direction $h$ inserts the
+centered score $h^\top Y$, and the derivatives of the centering cancel
+in a covariance. The last factor lies in $[1-d,1+d]$. The density
+ratio to the reference lies in $[e^{-d},e^d]$. Apply these bounds to
+$\Var(u^\top\phi)=\inf_b\E(u^\top\phi-b)^2$ and average.
+\end{proof}
+
+For the negative expected reward $-\E_{\pi_h}R_x(y)$ with reward
+range at most $J$ and feature diameter at most $A$, the directional
+Hessian is $-\E[(R_x-\E R_x)(u^\top Y)^2]$. Thus $\mu=L_0=JA^2/4$
+suffice by the variance bound for an interval (center at its midpoint).
+The gradient norm is at most $JA/4$ by covariance Cauchy--Schwarz.
+These bounds concern exact reward expectations for fixed reward
+functions, not a separately trained private reward model. A private
+prompt distribution in the KL term would also require sensitivity
+accounting.
+
+\paragraph{Why localization matters.}
+For a Bernoulli logit $h$ and uniform reference, $p=\sig(h)$ gives
+\begin{equation}\label{eq:binary}
+ K''(h)=p(1-p)[1+h(1-2p)] .
+\end{equation}
+It is negative at $h=2$ and tends to zero at infinity. Uniformly
+positive curvature cannot be inferred from $\beta>0$. A reference
+null direction, such as a common logit shift, is another obstruction.
+For forward KL the per-prompt Hessian is $H_x(h)$, still potentially
+degenerate. Proposition~\ref{prop:kl} gives a sufficient region, not
+an optimal radius.
+
+\section{Where exponential forgetting ends}\label{sec:threshold}
+
+Consider the unprojected class with a quadratic anchor of curvature
+$\lambda\ge0$ and a remaining smooth objective whose Hessian lies in
+$[-\mu_{\rm nc}I,L_0 I]$ at every step. Assume $\mu_{\rm nc},L_0\ge0$,
+fixed step size $\eta>0$ with $\eta(\lambda+L_0)<2$, and fixed positive
+noise. We bound differences of gradients across neighbors. We do not
+impose a global bound on the common drift.
+
+\begin{theorem}[Uniform threshold]\label{th:negative}
+For unprojected iterations under the assumptions above, start with
+one visit of sensitivity bound $s>0$ followed by $k$ common steps. The
+worst-case squared GDP parameter decays exponentially in $k$ if and
+only if $\lambda>\mu_{\rm nc}$. At equality it is
+$s^2/[\sigma^2(k+1)]$. Below equality it tends to
+\[
+ \frac{s^2}{\sigma^2}(1-r^{-2}),\qquad
+ r=1+\eta(\mu_{\rm nc}-\lambda).
+\]
+For $\lambda\le\mu_{\rm nc}$, equal-sensitivity participation at
+every step can attain $H_{\rm tr}$ for every horizon.
+\end{theorem}
+\begin{proof}
+Above the threshold use \eqref{eq:r} and \eqref{eq:one}, with immediate
+forgetting if the common map is constant. Otherwise at or below threshold
+the largest absolute endpoint in \eqref{eq:r} is
+$1+\eta(\mu_{\rm nc}-\lambda)$. Take the common non-anchor objective
+$-\mu_{\rm nc}x^2/2$ and add $-sx/\eta$ on the alternative at the visit.
+Starting at the visit, the terminal laws are Gaussian with mean gap
+$sr^k$ and variance $\sigma^2 S_{k+1}(r)$.
+Summing the geometric series gives the claimed values.
+For repeated use take common non-anchor curvature $-\lambda$ and add
+the same linear term at every visit. The final sum has mean gap $Ts$
+and variance $T\sigma^2$. The transcript increments are independent
+Gaussian shifts whose likelihood ratio depends only on that sum.
+\end{proof}
+
+This threshold concerns worst-case GDP for unprojected iterations.
+The bounded-domain mixing argument above concerns total variation. Even below
+the curvature threshold, full transcript loss for a single visit with $k\ge1$ is impossible
+at fixed finite $r$ by \eqref{eq:one}. If a strictly negative total
+curvature is required for repeated use, take it equal to $-\epsilon$
+and let $\epsilon\downarrow0$ at fixed horizon. The affine Gaussian
+ratio $(\sum_{j<T}(1+\eta\epsilon)^j)^2/
+[T S_T(1+\eta\epsilon)]$ tends to one. A fixed expansive map need
+not retain the whole transcript for arbitrarily many visits.
+
+\paragraph{A DPO witness.}
+With one nonzero scalar comparison at the first step, start at zero,
+reverse its label across neighbors and use zero-feature comparisons
+thereafter. The mean gap is $\eta\gamma |a|/b$, and subsequent slopes
+are $1-\eta\lambda$. For $0\le\eta\lambda<1$ this realizes
+\eqref{eq:one} exactly for label privacy, including polynomial decay
+without the anchor.
+
+\begin{proposition}[An active reverse KL obstruction]\label{pr:obstruction}
+Even with $\beta>0$ and a binary policy identifiable in its only
+coordinate, reverse KL plus a linear public tilt can exhibit the
+expansive single-use limit of Theorem~\ref{th:negative} at every fixed
+horizon as noise and sensitivity shrink proportionally. With a suitable
+tilt and anchor the repeated-use transcript bound is approached as well.
+\end{proposition}
+\begin{proof}
+Let $U(x)=\lambda x^2/2+\beta K(x)-b x$ with \eqref{eq:binary},
+$x_*=2$ and $b=\lambda x_*+\beta K'(x_*)$. Start at $x_*$.
+Choose $0\le\lambda<-\beta K''(x_*)$ for expansion, or equality for
+unit slope. Use noise $\epsilon\sigma$ and a linear private term
+$-\epsilon sx/\eta$ on alternative visits. In scaled coordinates
+$(X_i-x_*)/\epsilon$ the deterministic common update converges
+uniformly on compact sets to multiplication by $r=1-\eta U''(x_*)$.
+For each fixed finite sequence of innovations, induction gives
+convergence to the affine recursion with noise $\sigma$ and shifts $s$.
+The same holds if projecting onto a fixed interval containing $x_*$
+in its interior, since for each path the projection is eventually
+inactive. Every threshold test on the scaled terminal coordinate
+converges in size and power by continuity of the limiting Gaussian law.
+This proves the testing claim. For R\'enyi lower bounds apply data
+processing to finite interval partitions and refine: the partition
+likelihood ratios are conditional means of the limiting Gaussian
+likelihood ratio and converge in $L^\alpha$ by approximation by
+interval step functions. For repeated visits with $r=1$ the transcript
+upper bound gives matching convergence.
+\end{proof}
+Here the limits are taken at fixed horizon first. This rules out uniform
+decay constants independent of the noise scale at fixed $s/\sigma$.
+It does not rule out eventual mixing on a fixed compact set with fixed
+noise. In particular a public KL term need not be inert for the
+obstruction to arise.
+
+\section{One sampled token: a pointwise testing envelope}\label{sec:token}
+
+A query selects a public logit map $\ell(x)\in\R^m$ of the terminal
+state $x$. The API draws a token with probabilities
+$\operatorname{softmax}(\ell(x)/\tau)$, $\tau>0$. Assume uniformly
+over allowed queries
+\begin{equation}\label{eq:osc}
+ \osc_j(\ell_j(x)-\ell_j(y))\le L_\pi\norm{x-y},\qquad
+ b=L_\pi/\tau .
+\end{equation}
+For a linear head, $L_\pi$ can be the maximum pairwise row distance.
+Only logit differences matter. Throughout this section $b>0$, since
+$b=0$ gives no leakage. For $v\ge0$ define a strictly increasing link
+\[
+ F_v(t)=\E\sig(t+\sqrt v Z),\qquad Z\sim N(0,1).
+\]
+We first show how the link changes under a Gaussian update.
+
+\begin{lemma}[Smoothing a link]\label{le:link}
+If $g:\R^d\to\R$ is $c$-Lipschitz and
+$h(x)=\E F_v(g(x+\sigma Z_d))$ for standard Gaussian $Z_d$, then
+$F_{v+c^2\sigma^2}^{-1}\circ h$ is $c$-Lipschitz.
+\end{lemma}
+\begin{proof}
+The density $f=F_v'$ is log-concave. Here is a direct verification.
+The logistic density $f_0(t)=\sig(t)(1-\sig(t))$ has
+decreasing log derivative. For $v>0$, write the convolution density
+at $t$ as an integral over $y$ with weight proportional to
+$f_0(y)\exp(-(t-y)^2/(2v))$. Integration by parts gives
+$(\log f)'(t)=\E_t (\log f_0)'(Y)$. Differentiation gives
+$\operatorname{Cov}_t((\log f_0)'(Y),Y)/v\le0$, by comparing two
+independent copies. Consequently $I(u)=f(F_v^{-1}(u))$ is concave
+since $I'(u)=(\log f)'(F_v^{-1}(u))$ decreases.
+
+Fix $x$ and a unit direction $e$, and decompose $Z_d=Ze+W$ with
+independent components. Set
+$m(z)=\E_W F_v(g(x+\sigma(ze+W)))$. Absolute continuity on lines,
+bounded derivatives and Jensen's inequality give almost everywhere
+\[
+ |m'(z)|\le c\sigma\E_W I(F_v(g(x+\sigma(ze+W))))
+              \le c\sigma I(m(z)).
+\]
+Thus $F_v^{-1}(m(z))$ is $c\sigma$-Lipschitz, first on compact
+intervals and then globally. Choose $t$ so
+$F_{v+c^2\sigma^2}(t)=h(x)$. The function
+$m(z)-F_v(t+c\sigma z)$ has mean zero under $Z$ and can change sign
+only from positive to negative, because its sign is that of a
+nonincreasing function. Multiplying by $z$ and integrating therefore
+gives a nonpositive result (subtract a crossing point from $z$).
+Differentiating the Gaussian kernel and integrating by parts yields
+\[
+ \partial_e h(x)=\sigma^{-1}\E[Zm(Z)]
+ \le \sigma^{-1}\E[Z F_v(t+c\sigma Z)]
+ =c F_{v+c^2\sigma^2}'(t).
+\]
+Apply the same argument to $-e$ and integrate the resulting gradient
+bound. The cases $c\sigma=0$ are immediate.
+\end{proof}
+
+\begin{theorem}[One visit, one token]\label{th:token}
+Suppose the only differing step is $j$. Set
+$D=w_j s_j$ and $V=\sum_{i=j}^T v_i$. Let $\mathcal C_j$ denote the
+pairs of one-token laws induced by all admissible training maps,
+projections and logits with these fixed step bounds and $b$.
+For each size $u\in(0,1)$ the pointwise envelope is
+\begin{equation}\label{eq:token}
+ \sup_{(P,P')\in\mathcal C_j}\mathcal P_{P,P'}(u)
+ = F_{b^2 V}\big(F_{b^2 V}^{-1}(u)+bD\big).
+\end{equation}
+It is strictly below $G_{D/\sqrt V}(u)$ when $D>0$.
+A scalar affine training process and a binary linear logit with a
+public intercept attain the bound for each specified size.
+\end{theorem}
+\begin{proof}
+Let $t_y\in[0,1]$ be the rejection probability on token $y$.
+The conditional rejection probability $h$ has log odds
+\[
+ \log\sum_y t_y e^{\ell_y/\tau}
+ -\log\sum_y(1-t_y)e^{\ell_y/\tau}.
+\]
+Each log sum changes between the minimum and maximum scaled logit
+increments, so the difference is $b$-Lipschitz. Constant tests at zero
+or one are trivial. Starting with this logistic representation, work
+backwards. Composition with a projection preserves the Lipschitz bound
+on the inverse link. Averaging the noise at step $i$ adds $b^2v_i$ to
+the link variance by Lemma~\ref{le:link}, since the current inverse
+link has Lipschitz constant $bw_i$. Composition with the common
+deterministic update multiplies that constant by $r_i$. Stop after
+averaging noise at $j$, before composing with its two means. Those
+means differ by at most $s_j$ for each common past, giving
+the upper bound in \eqref{eq:token} conditionally. The right side is concave in $u$ since
+its derivative is the density ratio $F_{b^2V}'(t+bD)/F_{b^2V}'(t)$
+at $t=F_{b^2V}^{-1}(u)$, decreasing by log-concavity. Jensen removes
+the conditioning.
+
+Reset at $j$ to means $s_j$ and zero, then use slopes $r_i$.
+The terminal laws are $N(D,V)$ and $N(0,V)$. A binary logit gap
+after scaling of $bx+F_{b^2V}^{-1}(u)$ realizes the displayed power
+by testing for token one. This randomized test of a Gaussian observation
+is strictly suboptimal for that observation when $D>0$ because the unique
+most powerful test is a threshold up to a null set, whereas the logistic
+probability is everywhere interior.
+\end{proof}
+The intercept can depend on the target size. Thus the theorem is a
+pointwise envelope, unlike Theorem~\ref{th:main} where one experiment
+attains the entire curve. It interpolates between no information as
+$b\downarrow0$ and the weight experiment as $b\to\infty$, since
+$F_{b^2V}(bt)\to\Phi(t/\sqrt V)$ by dominated convergence and the
+limit is strictly increasing.
+
+\section{Adaptive sampling from a single trained policy}\label{sec:api}
+
+The analyst now makes $Q$ queries. At a given history the query is the
+same function of that history under either dataset. Analyst randomness
+may be fixed or included as an independent public seed. A sequence
+counts once per conditional token draw, including any sampled stop
+symbol. A public upper bound suffices by padding. Deterministic
+top-$k$ truncation, log-probability access and unbounded side channels
+are outside this model.
+
+For linear regression, Pierquin et al.\ \cite{pierquin25} show how
+amplification for a limited number of synthetic records depends on
+who controls the generator inputs. Their later work \cite{pierquin26}
+shows that amplification can persist even with unlimited release for
+linear generators. Here the analyst selects prompts adaptively, while
+the API randomizes each categorical draw. Whether the response laws
+identify the latent state matters. In the binary example following
+Theorem~\ref{th:lan}, unlimited draws recover the weight divergence.
+
+\subsection{The exact finite experiment}
+
+Let $P,P'$ be the two weight laws. For query $a$ let $K_{a,y}(x)$ be
+its probability of token $y$. For a finite signed measure $\nu$, define
+\begin{equation}\label{eq:bellman}
+ B_0(\nu)=[\nu(\R^d)]_+,\qquad
+ B_q(\nu)=\sup_a\sum_y B_{q-1}(K_{a,y}\nu).
+\end{equation}
+Use the weight space in place of $\R^d$ when restricted. The query
+set may be finite or arbitrary, with finite branching for each query.
+
+\begin{proposition}[Exact adaptive profile]\label{pr:profile}
+For $c\ge0$, the supremum of power minus $c$ times size over all
+adaptive strategies and tests equals $B_Q(P-cP')$. For $0<u<1$ the
+supremal power allowing randomized strategies is
+$\inf_{c\ge0}\{cu+B_Q(P-cP')\}$. In particular the directed
+$(\varepsilon,\delta)$ profile uses $c=e^\varepsilon$.
+\end{proposition}
+\begin{proof}
+At a leaf the best decision keeps exactly positive signed mass.
+After a token, multiplying the signed measure by its conditional
+probability gives the unnormalized measure for that branch. Subtrees
+can be optimized independently, proving the recursion by induction,
+using arbitrarily close approximations to suprema. Randomization makes
+the achievable testing region convex. Its upper power frontier with
+size at most $u$ is nondecreasing, bounded and concave, hence continuous
+with a nonnegative supporting slope at every interior point. Taking
+that slope proves the infimum formula.
+\end{proof}
+
+For a fixed query repeated $Q$ times, the count vector $n$ has law
+\[
+ p_n=\binom{Q}{n_1,\ldots,n_m}\int\prod_y K_y(x)^{n_y}\,P(\dd x),
+ \quad \sum_y n_y=Q .
+\]
+The conditional order given counts is uniform under both laws.
+Hence the exact divergence is
+\[
+ D_\alpha=\frac{1}{\alpha-1}\log\sum_n p_n^\alpha(p'_n)^{1-\alpha}.
+\] Each count probability involves an integral of products. Multiplying
+marginal token probabilities would model retraining between queries.
+For a finite query library \eqref{eq:bellman} is a finite tree of
+integrals, potentially exponential in depth. There is no exact value
+for a specified service from $Q,\tau,L_\pi$ alone. Logits may vary
+only in a coordinate with identical law under both datasets, or align
+with the differing coordinate, even with the same optimal Lipschitz
+constant.
+
+\subsection{An exact scalar reduction for Gaussian weights}
+
+For the affine Gaussian witnesses one can also optimize over the
+interface itself. The following reduction gives finite approximations
+with a certified error for any fixed token budget. Fix a vocabulary
+of size $m\ge2$ and allow all queries satisfying \eqref{eq:osc}.
+Temperature is absorbed into the logits in this subsection.
+
+\begin{proposition}[Scalar adaptive envelope]\label{pr:grid}
+Suppose the weight laws are $N(De_1,V I)$ and $N(0,V I)$ with
+$D\ge0$, $V>0$. At each $c\ge0$ the largest directed profile over
+all admissible adaptive interfaces equals \eqref{eq:bellman} for the
+one-dimensional pair $N(D,V),N(0,V)$ with the query class of all
+scaled logits of oscillation Lipschitz constant $b$.
+
+Choose a grid on $[-R,R]$ of maximum spacing $\Delta$, including
+both endpoints, and push each scalar law onto its nearest grid point.
+On the grid optimize over positive probability vectors $p_i$ satisfying
+for all adjacent points $x_i,x_{i+1}$ and all tokens $j,k$,
+\[
+ p_{i+1,j}p_{i,k}\le
+ e^{b(x_{i+1}-x_i)}p_{i,j}p_{i+1,k}.
+\]
+If the grid supremum is $B^{\rm grid}$, then the absolute error is at
+most
+\[
+ P(|X|>R)+cP'(|X|>R)+(1+c)Q\tanh(b\Delta/8).
+\]
+\end{proposition}
+\begin{proof}
+The transverse coordinates have a common law independent of the first
+coordinate. Conditioning on their value fixes an admissible scalar
+query tree, so its signed payoff is at most the scalar supremum.
+Conversely any scalar tree extends by ignoring transverse coordinates.
+The displayed constraints are precisely the range bounds on successive
+log probability increments. Linear interpolation of the log
+probabilities and constant extension outside the grid realize every
+feasible array, since oscillation is subadditive and softmax recovers
+the grid probabilities.
+
+For a pair of categorical laws with likelihood ratio in $[a,A]$,
+$a\le1\le A$, total variation is at most
+$(1-a)(A-1)/(A-a)$ by the chord bound on the positive part of the
+ratio minus one (zero for a constant ratio). At fixed ratio $A/a=e^h$
+this is maximized at $a=e^{-h/2}$ by differentiation, yielding
+$\tanh(h/4)$. Inside the interval, rounding changes the coordinate by
+at most $\Delta/2$. Couple the tokens maximally while the histories
+agree. The chance of any disagreement is at most
+$Q\tanh(b\Delta/8)$ by a union bound. Outside the interval use one.
+The resulting signed payoff error holds uniformly in both directions
+by restriction and extension of query trees, hence also for the
+suprema.
+\end{proof}
+This gives a limit of finite-dimensional optimizations as $R$ grows
+and $\Delta$ shrinks. The number of tree nodes can still be large.
+The reduction uses the independent transverse coordinates of the
+Gaussian experiment. It does not follow from GDP alone, since a
+postprocessing witnessing GDP need not preserve logit Lipschitzness.
+
+\subsection{A uniform R\'enyi bound with residual displacement}
+
+For $h>0$ and $\alpha>1$ put $A=e^{\alpha h}-1$, $B=e^h-1$ and
+\begin{equation}\label{eq:channel}
+ t_* = \frac{A-\alpha B}{(\alpha-1)AB},\qquad
+ M_\alpha(h)=\frac{\log(1+t_*A)-\alpha\log(1+t_*B)}{\alpha-1},
+ \qquad M_\alpha(0)=0 .
+\end{equation}
+
+The quadratic coefficient $1/8$ is the bounded-range conversion to
+$h^2/8$-zCDP of Cesar and Rogers \cite[Lemma 3.2 and discussion after
+Lemma 3.4]{cesar} for a log likelihood ratio of range width $h$.
+We also give the exact order-dependent cost for the softmax channel.
+
+\begin{lemma}[Sharp conditional cost]\label{le:channel}
+For two fixed weights at distance at most $z$, adaptive sampling costs
+at most $Q M_\alpha(bz)$ in directed R\'enyi divergence. This is sharp
+over policies satisfying \eqref{eq:osc}, and
+$M_\alpha(h)\le\alpha h^2/8$.
+\end{lemma}
+\begin{proof}
+The alternative token law is the null tilted by $e^U$ with
+$0\le U\le h=bz$ after removing a common offset. For fixed
+$\E e^U=1+tB$, convexity bounds $\E e^{\alpha U}\le1+tA$ by the
+chord, attained with endpoint mass $t$ at $h$. Maximizing
+$\log(1+tA)-\alpha\log(1+tB)$ gives \eqref{eq:channel} by
+differentiation. The endpoint values are zero and interior values
+positive, so the unique critical point is interior. A binary linear
+gap along the weight difference with suitable intercept realizes this
+tilt at distance $z$. Conditional likelihood-ratio moments multiply
+as upper bounds by successive conditioning, with equality for repeated
+independent draws at these fixed weights.
+
+For $g(t)=\log\E e^{tU}$, $g''(t)$ is a tilted variance at most
+$h^2/4$. Convexity of $t^2 h^2/8-g(t)$ and its zero value at zero
+give $g(\alpha)-\alpha g(1)\le\alpha(\alpha-1)h^2/8$.
+\end{proof}
+
+\begin{theorem}[Joint training and API bound]\label{th:api}
+Let $Q\ge1$, $b>0$. For any $a_i\ge0$ with
+$\sum_{i\le k}a_i\le D_k$ for all $k$, put $z=D_T-\sum_i a_i$.
+For the API transcript $Y$,
+\begin{align}
+ D_\alpha(Y_D\Vert Y_{D'})
+ &\le\inf_a\left\{\frac\alpha2\sum_i a_i^2/v_i+
+                Q M_\alpha(bz)\right\}\label{eq:api}\\
+ &\le\frac\alpha2 H_{\rm api},\qquad
+ H_{\rm api}=H\big((d_i,v_i)_{i=1}^T,(0,4/(Qb^2))\big),\nonumber
+\end{align}
+where $H$ means the polygon calculation \eqref{eq:H} on the extended
+list. If $H>0$ then
+\[
+ H_{\rm api}<H,\qquad
+ H_{\rm api}\le\frac{H\,Qb^2D_T^2}{4H+Qb^2D_T^2}.
+\]
+For a single visit $H_{\rm api}=D^2/(V+4/(Qb^2))$ with the notation
+of Theorem~\ref{th:token}.
+\end{theorem}
+\begin{proof}
+Run the triangular translation from Theorem~\ref{th:main} without
+requiring terminal equality. Given the translated innovations, the
+alternative state is reconstructed by inverting the translation and
+running the alternative. The null state is obtained by running the
+null directly on those same translated innovations. Their distance is
+at most $z$ for every innovation vector. In the joint comparison,
+the alternative draws translated innovations and samples from the
+reconstructed alternative, the null draws ordinary innovations and
+samples from the direct null. The marginals are correct. For a common
+value of the innovation coordinate the conditional token divergence is
+bounded by Lemma~\ref{le:channel}. Integrating the conditional
+likelihood-ratio moment against the innovation likelihood ratio to
+power $\alpha$ adds this bound to the Gaussian cost. Discarding the
+innovations proves \eqref{eq:api}.
+
+The quadratic estimate in Lemma~\ref{le:channel} charges the residual
+as $\alpha z^2/(2v_*)$ with $v_*=4/(Qb^2)$. This is precisely the
+last payment of the extended polygon. Alternatively pay a fraction
+$t$ of each optimal weight payment, leaving $(1-t)D_T$.
+Minimizing $t^2 H+(1-t)^2D_T^2/v_*$ proves the strict comparison.
+For a single visit the extra zero extends its sole positive block.
+\end{proof}
+
+The added variance is an accounting identity for this R\'enyi bound.
+It does not assert Gaussian testing domination with the same parameter.
+A separate pure privacy bound is $QbD_T$, by synchronous coupling,
+the conditional log-ratio bound $bD_T$ and integration. Either release
+can always use the weight testing guarantee by postprocessing.
+
+\begin{theorem}[Sharpness in a weak-logit limit]\label{th:lan}
+Fix a training schedule with $H>0$ and $\kappa>0$. Let
+$b_Q=\kappa/\sqrt Q$. For each fixed $\alpha>1$ the supremal API
+R\'enyi divergence over admissible training maps and policies converges
+to $\alpha H_{\rm api}/2$ with $v_*=4/\kappa^2$.
+\end{theorem}
+\begin{proof}
+Use the affine witness of Theorem~\ref{th:main} for the extended list.
+The last zero-signal step can be taken to have Lipschitz bound one
+and noise variance $v_*$. The last two pooled slopes agree and are
+positive, so this step in the witness simply adds independent Gaussian
+noise. Stop before it. If $X$ is this scalar trained state, sample
+$Q$ conditionally independent Bernoulli tokens of probability
+$\sig(b_Q X)$. For their sum $N_Q$ set
+$U_Q=4(N_Q-Q/2)/(\kappa\sqrt Q)$. Conditional on $X=x$, its mean
+tends to $x$ by differentiation of the logistic link at zero, and its
+variance tends to $4/\kappa^2$. The centered summands are bounded by
+$4/(\kappa\sqrt Q)$, so the triangular-array central limit theorem
+applies. Integrating bounded continuous tests proves weak convergence
+under each neighbor to the corresponding law of $X+N(0,v_*)$ with
+independent noise. The limiting pair has squared separation
+$H_{\rm api}$. Finite interval partitions as in
+Proposition~\ref{pr:obstruction} give the R\'enyi lower limit.
+Theorem~\ref{th:api} gives the matching upper bound.
+\end{proof}
+For fixed nonzero $b$ and scalar Gaussian weight laws, repeated binary
+queries can also recover the weight divergence as $Q\to\infty$.
+The empirical proportion converges almost surely to $\sig(bX)$,
+which is invertible. Applying the same partition argument to its
+inverse (with arbitrary values at the endpoints) and using data
+processing proves convergence. No fixed nontrivial discount survives
+unlimited queries in this example.
+\section{Numerical checks}
+
+Table~\ref{tab:training} reports bounds on order-two divergence
+($H$ in our normalization). These are illustrative calculations for
+normalized frozen features, not measurements of deployed models.
+Use $B$ batches per epoch, one visit per epoch at the same position,
+and noise on the gradient sum. For the DPO head take
+$(B,E,b_{\rm batch},C,z,\eta,\lambda)=(512,3,64,1,1.2,0.02,0.05)$.
+For a fixed-factor adapter take $(128,4,128,0.5,1.5,0.01,0.2)$.
+Use $\gamma A=C$, no additional KL and $L_\pi=2$. Both satisfy the
+small-step condition, with $r=0.999$ and $0.998$, respectively.
+The privacy unit is a whole comparison.
+
+The Weights column gives the general worst-case envelope as an upper
+bound for these models. The DPO curvature bounds constrain every
+unprojected update eigenvalue to $[r-\eta C^2/4,r]$. For $k=0$ the
+affine witness in Theorem~\ref{th:main} has slope $r p_{T-1}/p_T$
+at the last visit, about $0.00220$ for the head and $0.00937$ for
+the adapter. Both contract more aggressively than the respective
+lower limits $0.994$ and $0.997375$ permit.
+
+For each API budget, we append variance $\tau^2/Q$ and recompute the
+polygon. To isolate the effect of training noise, we also report the
+noise-free step-size bound from Lemma~\ref{le:channel},
+\[
+ D_2^{\rm API}\le \frac{Q L_\pi^2 D_T^2}{4\tau^2},\qquad
+ D_T=\frac{2\eta C}{b_{\rm batch}}\sum_{j=0}^{E-1}r^{k+jB}.
+\]
+It uses only the displacement bound and sampling randomness, so it
+also holds with training noise by synchronous coupling. For the head
+at $k=0$, training noise improves the 128-query bound by less than
+one percent, but reduces the 65,536-query bound by about $71\%$.
+These are R\'enyi bounds. A guarantee for all records uses the worst
+position or a justified random-order analysis.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Order-two bounds. For each $(Q,\tau)$, Joint includes
+training noise and Step uses the noise-free baseline. Multiply
+each API pair by the indicated factor. The weights column gives the
+general envelope.}\label{tab:training}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& & & & \multicolumn{2}{c}{$(128,1)$}
+& \multicolumn{2}{c}{$(4096,0.7)$}
+& \multicolumn{2}{c}{$(65536,0.7)$}\\
+& & & & \multicolumn{2}{c}{$\times 10^{-6}$}
+& \multicolumn{2}{c}{$\times 10^{-3}$}
+& \multicolumn{2}{c}{$\times 10^{-3}$}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Model & $k$ & Transcript & Weights & Joint & Step & Joint & Step & Joint & Step\\
+\midrule
+Head &0&8.333&2.784&190.2&191.7&8.278&12.52&57.14&200.3\\
+ &256&8.333&0.01414&113.9&114.9&4.862&7.501&12.41&120.0\\
+ &511&8.333&0.00803&68.37&68.96&2.885&4.503&7.224&72.05\\
+Adapter &0&7.111&1.808&6.2853&6.2858&0.4082&0.4105&6.024&6.568\\
+ &64&7.111&0.05464&4.8644&4.8649&0.3158&0.3177&4.639&5.083\\
+ &127&7.111&0.03945&3.7799&3.7802&0.2453&0.2469&3.590&3.950\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reverse KL and independent reshuffling.}
+For a scalar binary head with features zero and one and a uniform
+reference, take $|h|\le0.5$ by projection, $\gamma=1$, $\beta=0.5$,
+$\lambda=0$ and $H_0=1/4$. Proposition~\ref{prop:kl} gives
+$m=e^{-0.5}/16$ and $L=1/4+3e^{0.5}/16$. With $\eta=0.02$,
+$r=0.99924184$. Use 16 batches of 64, $C=1$, $z=1.2$ and three
+epochs. Enumerating all $16^3$ position vectors in
+\eqref{eq:shuffle} gives an order-two bound of $1.27232$ for the
+weights versus $8.33333$ for the transcript. Substituting
+$H_{\rm api}$ in the same log average gives $0.000434$ for 128
+queries at $\tau=1$ with the conservative interface bound $L_\pi=2$.
+Every conditional bound satisfied $H_{\rm api}<H<H_{\rm tr}$.
+
+\paragraph{Finite samples.}
+With weight laws $N(1,1)$ and $N(0,1)$, the weight test at the
+midpoint has power minus size $0.382925$. With a binary gap
+$b(X-1/2)$ and a test for token one, the corresponding differences
+are $0.049470,0.204054,0.362246$ at $b=0.2,1,5$. For the scaling
+limit in Theorem~\ref{th:lan} take a gap $X/\sqrt Q$ and no intercept.
+The count formula yields Table~\ref{tab:counts}. The quadratic
+bound is $1/(1+4)=0.2$ throughout.
+\begin{table}[ht]
+\centering
+\caption{Binary sampling from one latent Gaussian weight.}\label{tab:counts}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$Q$ & 1 & 4 & 16 & 64 & 256\\
+\midrule
+$D_2$ & 0.143943 & 0.179213 & 0.193987 & 0.198432 & 0.199604\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To reproduce Table~\ref{tab:counts}, integrate each conditional
+binomial mass against each Gaussian density on $[-16,16]$ by adaptive
+quadrature. For alternative and null count masses $p_n,p'_n$, compute
+$\log\sum_{n=0}^Q p_n^2/p'_n$.
+
+\section{Scope and open questions}
+
+The polygon solves a worst-case problem with upper bounds on step
+norms. Specifying a positive lower bound on every singular value would
+exclude some of its extremizers. Exact hidden-permutation testing for
+a shared fixed loss is another problem. For multiple samples the
+signed-measure recursion is exact given the weight laws and the query
+library. A tractable sharp finite-$Q$ envelope over all nonlinear
+training maps and sampling policies remains open beyond the special
+cases proved here. Finally, a useful certificate for a large model must
+cover all reachable states and admissible prompts. Curvature or logit
+norms measured only on the observed path do not supply that guarantee.
+
+\begin{thebibliography}{99}\footnotesize\raggedright\setlength{\itemsep}{2pt}
+\bibitem{abadi} Martín Abadi et al. Deep Learning with Differential Privacy. \arx{1607.00133}, 2016.
+\bibitem{at} Jason M. Altschuler and Kunal Talwar. Privacy of Noisy Stochastic Gradient Descent: More Iterations without More Privacy Loss. \arx{2205.13710}, 2022.
+\bibitem{ann} Meenatchi Sundaram Muthu Selva Annamalai. It's Our Loss: No Privacy Amplification for Hidden State DP-SGD With Non-Convex Loss. \arx{2407.06496}, 2024.
+\bibitem{bsa} Jinho Bok, Weijie Su and Jason M. Altschuler. Shifted Interpolation for Differential Privacy. \arx{2403.00278}, 2024.
+\bibitem{bravo} Mario Bravo, Juan P. Flores-Mella and Cristóbal Guzmán. Mixing Times and Privacy Analysis for the Projected Langevin Algorithm under a Modulus of Continuity. \arx{2501.04134}, 2025.
+\bibitem{cesar} Mark Cesar and Ryan Rogers. Bounding, Concentrating, and Truncating: Unifying Privacy Loss Composition for Data Analytics. \arx{2004.07223}, 2020.
+\bibitem{chen} Keyu Chen, Hao Tang, Qinglin Liu and Yizhao Xu.
+Improved Algorithms for Differentially Private Language Model Alignment.
+\arx{2505.08849}, 2025.
+\bibitem{cl} Eli Chien and Pan Li. Convergent Privacy Loss of Noisy-SGD without Convexity and Smoothness. \arx{2410.01068}, 2024.
+\bibitem{range} Jinshuo Dong, David Durfee and Ryan Rogers. Optimal Differential Privacy Composition for Exponential Mechanisms and the Cost of Adaptivity. \arx{1909.13830}, 2019.
+\bibitem{gdp} Jinshuo Dong, Aaron Roth and Weijie J. Su. Gaussian Differential Privacy. \arx{1905.02383}, 2019.
+\bibitem{fmt} Vitaly Feldman, Ilya Mironov, Kunal Talwar and Abhradeep Thakurta. Privacy Amplification by Iteration. \arx{1808.06651}, 2018.
+\bibitem{companion} \emph{Hidden-State Privacy Amplification by Iteration: Quadratic Rates on Bounded Convex Domains and Non-Convex Separations}. Companion manuscript.
+\bibitem{lora} Edward J. Hu et al. LoRA: Low-Rank Adaptation of Large Language Models. \arx{2106.09685}, 2021.
+\bibitem{hu} Yaxi Hu, Johanna Düngler, Bernhard Schölkopf and Amartya Sanyal. LoRA and Privacy: When Random Projections Help (and When They Don't). \arx{2601.21719}, 2026.
+\bibitem{imola} Jacob Imola and Kamalika Chaudhuri. Privacy Amplification Via Bernoulli Sampling. \arx{2105.10594}, 2021.
+\bibitem{priv} Yangfan Jiang et al. Private Direct Preference Optimization for LLM Alignment. \arx{2608.05040}, 2026.
+\bibitem{kr} Weiwei Kong and Mónica Ribero. Privacy of the last iterate in cyclically-sampled DP-SGD on nonconvex composite losses. \arx{2407.05237}, 2024.
+\bibitem{li} Xuechen Li, Florian Tramèr, Percy Liang and Tatsunori Hashimoto. Large Language Models Can Be Strong Differentially Private Learners. \arx{2110.05679}, 2021.
+\bibitem{fed} Xiao-Yang Liu et al. Differentially Private Low-Rank Adaptation of Large Language Model Using Federated Learning. \arx{2312.17493}, 2023.
+\bibitem{mir} Ilya Mironov. Rényi Differential Privacy. \arx{1702.07476}, 2017.
+\bibitem{pierquin25} Clément Pierquin, Aurélien Bellet, Marc Tommasi and Matthieu Boussard. Privacy Amplification Through Synthetic Data: Insights from Linear Regression. \arx{2506.05101}, 2025.
+\bibitem{pierquin26} Clément Pierquin, Aurélien Bellet, Marc Tommasi and Matthieu Boussard. Privacy Amplification Persists under Unlimited Synthetic Data Release. \arx{2602.04895}, 2026.
+\bibitem{dpo} Rafael Rafailov et al. Direct Preference Optimization: Your Language Model is Secretly a Reward Model. \arx{2305.18290}, 2023.
+\bibitem{audit} Thomas Steinke et al. The Last Iterate Advantage: Empirical Auditing and Principled Heuristic Analysis of Differentially Private SGD. \arx{2410.06186}, 2024.
+\bibitem{fdpo} Chaoqi Wang, Yibo Jiang, Chenghao Yang, Han Liu and Yuxin Chen. Beyond Reverse KL: Generalizing Direct Preference Optimization with Diverse Divergence Constraints. \arx{2309.16240}, 2023.
+\bibitem{xu} Honghui Xu et al. DP-FedLoRA: Privacy-Enhanced Federated Fine-Tuning for On-Device Large Language Models. \arx{2509.09097}, 2025.
+\bibitem{zhang} Yizhou Zhang, Kishan Panaganti, Laixi Shi, Juba Ziani and Adam Wierman. KL-regularization Itself is Differentially Private in Bandits and RLHF. \arx{2505.18407}, 2025.
+\end{thebibliography}\end{document}

@@ -31,7 +31,7 @@ jobs:
       - name: Fetch Mathlib olean cache
         run: lake exe cache get
 
-      - name: Build all DPTheory modules (Core + Audit + All + 40 Papers)
+      - name: Build all DPTheory modules (Core + Audit + All + 43 Papers)
         run: |
           lake build
           lake build --no-build

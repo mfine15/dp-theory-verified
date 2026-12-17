@@ -1,8 +1,8 @@
 # Differential Privacy Theory: Manuscripts & Lean 4 Library
 
-A collection of 29 standalone research manuscripts in differential privacy theory together with a unified Lean 4.37.0 + Mathlib formalization library.
+A collection of 32 standalone research manuscripts in differential privacy theory and private machine learning together with a unified Lean 4.37.0 + Mathlib formalization library.
 
-*Status note:* These manuscripts are preprints and have not yet undergone journal or conference peer review. Manuscripts are ordered with the primary results first. For every paper, the table below specifies the exact Lean 4 module and an honest statement-level scope disclosure of what is machine-checked in Lean vs. what remains paper-only or conditional.
+*Status note:* These manuscripts are preprints and have not yet undergone journal or conference peer review. Manuscripts 01–29 are ordered with primary theoretical results first; manuscripts 30–32 cover private training and optimization algorithms (shuffled banded DP-FTRL, anchored preference learning, and private polar descent). For every paper, the table below specifies the exact Lean 4 module and an honest statement-level scope disclosure of what is machine-checked in Lean vs. what remains paper-only or numerical.
 
 ---
 
@@ -10,7 +10,7 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 
 ```text
 .
-├── papers/                     # 29 standalone LaTeX + PDF manuscripts (01–29)
+├── papers/                     # 32 standalone LaTeX + PDF manuscripts (01–32)
 │   ├── 01-turnstile-count-distinct/
 │   │   ├── paper.tex
 │   │   └── paper.pdf
@@ -19,16 +19,16 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 │   ├── lakefile.toml           # Default `lake build` compiles Core + Audit + All paper modules
 │   ├── lean-toolchain          # Lean 4.37.0
 │   ├── DPTheory/               # Core definitions (Defs, Composition, Mechanisms, Information, Audit, All)
-│   │   └── Papers/             # 40 compiled Lean 4 modules (29 manuscripts + 11 supplementary/shared modules)
+│   │   └── Papers/             # 43 compiled Lean 4 modules (32 manuscripts + 11 supplementary/shared modules)
 │   ├── scripts/                # Automated kernel axiom & transitive specification-ledger extractor
-│   ├── SPEC_LEDGER.md          # Kernel-extracted statement-only theorem & definition ledger (44 modules)
+│   ├── SPEC_LEDGER.md          # Kernel-extracted statement-only theorem & definition ledger (47 modules)
 │   └── spec_ledger/            # Per-module kernel-extracted statement dumps
-└── .github/workflows/lean.yml  # CI running `lake build` and `leanchecker`
+└── .github/workflows/lean.yml  # CI running `lake build` and per-module `leanchecker`
 ```
 
 ---
 
-## Papers (01–29)
+## Papers (01–32)
 
 | # | Title | Manuscript | Lean 4 Module & Verified Scope |
 |---:|---|---|---|
@@ -61,12 +61,15 @@ A collection of 29 standalone research manuscripts in differential privacy theor
 | **27** | Decentralized Pairwise-Channel, Linear Gossip, and Multi-Party Computational Differential Privacy on Arbitrary Graphs | [PDF](papers/27-decentralized-gossip-cdp/paper.pdf) · [TeX](papers/27-decentralized-gossip-cdp/paper.tex) | [`DecentralizedGossipDP.lean`](lean/DPTheory/Papers/DecentralizedGossipDP.lean) — **Scoped:** interactive `PairwiseChannelDP` over arbitrary finite graphs, general-graph summation lower bound `pairwise_channel_sum_lower` (explicit constant $1/64000$), concrete separation witness `witness_pairwise_channel_lower` (decentralized error $> 3$ vs. central error $\le 2$), plus packing/covering sandwich, interactive factorization, and sharp finite Le Cam (`411` decls, `leanchecker` exit `0`). Cryptographic trichotomy remains paper-only. |
 | **28** | Heavy-User Consensus under Replacement Privacy | [PDF](papers/28-heavy-user-consensus/paper.pdf) · [TeX](papers/28-heavy-user-consensus/paper.tex) | [`HeavyUserConsensus.lean`](lean/DPTheory/Papers/HeavyUserConsensus.lean) — **Scoped:** complete two-regime lower bound (`minimax_lower`, constant $1/4096$ vs. paper's $10^{-4}$) and exact recovery (`minimax_exact` from $2H+31$ vs. paper's $2H+11$); matching upper bound in Lean covers dimension-limited ranges ($L \le 10d$) with coarser constants ($e^{33}$ vs. paper's $26$), while the two-tier limiting floor remains paper-only. |
 | **29** | Storage and Transcript Privacy in Certified Machine Unlearning | [PDF](papers/29-certified-machine-unlearning/paper.pdf) · [TeX](papers/29-certified-machine-unlearning/paper.tex) | [`AdaptiveMachineUnlearning.lean`](lean/DPTheory/Papers/AdaptiveMachineUnlearning.lean) — **Scoped:** end-to-end smooth convex unlearning storage lower bound $B \ge e^{-\varepsilon}dT/40 \ge e^{-\varepsilon}d/(256000\alpha)$ derived directly from an explicit smooth convex loss, i.i.d. distribution, deletion-list bridge, and bounded-deletion tail, with concrete witness (`n=1600, m=400, d=80` proving $\ge 2$ bits), plus joint-privacy TV penalty, exact sharded retraining, and noisy tree (`425` decls, `leanchecker` exit `0`). *Lean vs. manuscript scope differences:* Lean uses block count $\lfloor 1/(3200\alpha)\rfloor$ (vs. $\lfloor 1/(320\alpha)\rfloor$), $\alpha \le m/(800n)$ (vs. $m/(80n)$), exponential $d$-dependence on $\varepsilon$ (vs. linear), and a specific hard family (vs. uniform class); multidimensional $\sqrt{m}$ transcript separation remains paper-only. |
+| **30** | What Is a Hidden Shuffle Worth? Adaptive Gaussian Tests and Banded DP-FTRL | [PDF](papers/30-shuffled-banded-ftrl/paper.pdf) · [TeX](papers/30-shuffled-banded-ftrl/paper.tex) | [`ShuffledBandedFTRL.lean`](lean/DPTheory/Papers/ShuffledBandedFTRL.lean) — **Core unconditional (4,784 lines, 634 decls):** hockey-stick/`ProbApproxDP` equivalence, full adaptive swap-pair Theorem 2 (`stop_loss_split`, `two_interval_event`, `adaptive_swap`), one-epoch shuffle reductions (`matched_shuffle`, `residue_shuffle`, `half_shuffle`), multi-epoch `ProbApproxDP` (`multi_epoch_dp`, `multi_epoch_strict`), all three Theorem 3 baseline floors (`floor_fixed`, `floor_public`, `floor_independent`, `floor_independent_scalar`), factorization/collision bounds, 2 witnesses (`witness_hidden_order`, `witness_banded_beats_independent`), and 3 negative controls (`control_disclosed`, `control_no_separation`, `control_independent`). Tables 1–4 numerics, interval certificates, clone/$H\preceq H'$ bounds, exact recursion/Rényi, and limit theorems remain paper-only. |
+| **31** | Last-Iterate and Sampling Privacy for Anchored Preference Learning | [PDF](papers/31-anchored-preference-privacy/paper.pdf) · [TeX](papers/31-anchored-preference-privacy/paper.tex) | [`AnchoredPreferencePrivacy.lean`](lean/DPTheory/Papers/AnchoredPreferencePrivacy.lean) — **Scoped (1,718 lines, 383 decls):** exact scalar schedule envelope, matching time-varying affine witness, exact one-token pointwise testing envelope and binary-logistic sharpness, adaptive softmax Rényi composition, joint training-plus-sampling API guarantee, 2 witnesses, and 2 negative controls. Gaussian training/smoothing are formalized for scalar states; multidimensional smoothing, reverse-KL general convergence, and empirical API tables remain paper-only. |
+| **32** | Private Polar Descent and the Rank of the Mean Gradient | [PDF](papers/32-private-polar-descent/paper.pdf) · [TeX](papers/32-private-polar-descent/paper.tex) | [`PrivatePolarDescent.lean`](lean/DPTheory/Papers/PrivatePolarDescent.lean) — **Scoped (2,225 lines, 191 decls):** exact gap-free directional polar-loss inequality (Lemma 4), cubic Newton–Schulz error bounds, Gaussian privacy accounting, rank-adaptive linear optimization upper bound (with verified covering constant) and matching normalized known-row-block lower bound, concrete witness, and 2 negative controls (`neg_control_noiseless_not_dp`, `neg_control_unrestricted_rank_fails_rank_k_bound`). Adaptive DP-Muon descent (Theorem 4), convex FKT20 reduction, and nonconvex stationarity remain paper-only. |
 
 ---
 
 ## Reproducing the Lean 4 Build & Kernel Replay
 
-The Lean library pins Lean `4.37.0` in [`lean/lean-toolchain`](lean/lean-toolchain). All **47 project modules** (Core + Audit + All + 40 paper modules) compile with **0 errors, 0 warnings, 0 `sorry`, and 0 custom axioms**, and all **47/47** pass independent `leanchecker` kernel replay with transitive axiom union `{Classical.choice, Quot.sound, propext}`:
+The Lean library pins Lean `4.37.0` in [`lean/lean-toolchain`](lean/lean-toolchain). All **50 project modules** (Core + Audit + All + 43 paper modules) compile with **0 errors, 0 warnings, 0 `sorry`, and 0 custom axioms**, and all **50/50** pass independent `leanchecker` kernel replay with transitive axiom union `{Classical.choice, Quot.sound, propext}`:
 
 ```bash
 cd lean
@@ -83,7 +86,7 @@ LEAN_NUM_THREADS=1 lake env leanchecker DPTheory.Audit
 LEAN_NUM_THREADS=1 lake env leanchecker DPTheory.Papers.HG05_TurnstileQuarterPower
 ```
 
-Machine-extracted statement-only theorem and transitive definition dumps across 44 audited modules (361,709 lines, 30,768 kernel declarations, 8,867 full public theorem types, 0 index-only theorems, 267 compiled witnesses, 168 negative controls) are provided in [`lean/SPEC_LEDGER.md`](lean/SPEC_LEDGER.md) and [`lean/spec_ledger/`](lean/spec_ledger/).
+Machine-extracted statement-only theorem and transitive definition dumps across 47 audited modules (370,436 lines, 31,976 kernel declarations, 9,340 full public theorem types, 0 index-only theorems, 272 compiled witnesses, 175 negative controls, 43/43 paper witness/control coverage) are provided in [`lean/SPEC_LEDGER.md`](lean/SPEC_LEDGER.md) and [`lean/spec_ledger/`](lean/spec_ledger/).
 
 ---
 

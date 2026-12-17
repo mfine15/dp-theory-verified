@@ -1,22 +1,22 @@
 # `DPTheory` Automated Statement-Only Kernel SpecAudit Ledger
 
-> Generated strictly from the Lean 4.37.0 kernel environment via `scripts/extract_spec_ledger.py` + `scripts/dump_spec_env.lean` (`Lean.importModules` + `Lean.PrettyPrinter.ppExpr` + `Lean.collectAxioms`). Zero docstrings, zero source comments, zero prose paraphrasing. Includes full kernel-computed transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap). Covers all 40 paper modules plus `DPTheory` Core (`Defs`, `Composition`, `Mechanisms`, `Information`).
+> Generated strictly from the Lean 4.37.0 kernel environment via `scripts/extract_spec_ledger.py` + `scripts/dump_spec_env.lean` (`Lean.importModules` + `Lean.PrettyPrinter.ppExpr` + `Lean.collectAxioms`). Zero docstrings, zero source comments, zero prose paraphrasing. Includes full kernel-computed transitive local `def`/`structure`/`inductive`/`abbrev` closure for all headline theorems, witnesses, and negative controls (no definition cap). Covers all 43 paper modules plus `DPTheory` Core (`Defs`, `Composition`, `Mechanisms`, `Information`).
 
 ## 1. Grand Totals & Kernel Integrity Gate
 
 | Scope | Modules | Lines | Local Kernel Decls | User-Visible Decls | Transitive Axioms Union | `sorry` / `axiom` / `opaque` / user `unsafe` / user `partial` / `extern` / user `implemented_by` |
 |---|---:|---:|---:|---:|---|---|
 | `DPTheory` Core (4 library modules) | 4 | 5,283 | 402 | 265 | {`Classical.choice`, `Quot.sound`, `propext`} | `0 / 0 / 0 / 0 / 0 / 0 / 0` |
-| 40 Paper Modules | 40 | 356,426 | 30,366 | 12,837 | {`Classical.choice`, `Quot.sound`, `propext`} | `0 / 0 / 0 / 0 / 0 / 0 / 0` |
-| **Grand Total (Core 4 + 40 Papers)** | **44** | **361,709** | **30,768** | **13,102** | **{`Classical.choice`, `Quot.sound`, `propext`}** | **`0 / 0 / 0 / 0 / 0 / 0 / 0`** |
+| 43 Paper Modules | 43 | 365,153 | 31,574 | 13,461 | {`Classical.choice`, `Quot.sound`, `propext`} | `0 / 0 / 0 / 0 / 0 / 0 / 0` |
+| **Grand Total (Core 4 + 43 Papers)** | **47** | **370,436** | **31,976** | **13,726** | **{`Classical.choice`, `Quot.sound`, `propext`}** | **`0 / 0 / 0 / 0 / 0 / 0 / 0`** |
 
-- Additional root/audit Core files: `DPTheory.lean` (44 lines) + `DPTheory/Audit.lean` (253 lines) = 297 lines (total lines including root/audit: **362,006**).
-- Including `DPTheory/All.lean` (44 lines), all 47 project modules total **362,050** lines.
-- Full public theorem types: **8,867** (8,432 headlines plus witnesses and negative controls).
-- Disallowed axioms across all 30,768 local kernel declarations: **0**.
-- Transitive local `def`/`structure`/`inductive`/`abbrev` closure across all 44 modules: **3,699 / 3,699** headline-referenced local definitions expanded in full (**0** omitted; 50-def cap removed).
-- Compiler-generated helpers verified and axiom-checked: 10 `ctorIdx._impl` (`unsafe`), 10 `ctorIdx` (`implemented_by`), 50 `_unsafe_rec` (`partial` for safe recursive defs).
-- Witness / Negative-Control Coverage across 40 papers: **40/40** PASS (both compiled witnesses & negative controls), **0/40** PARTIAL, **0/40** MISSING BOTH (267 compiled witnesses + 162 paper negative controls; +6 Core negative controls = 168 total).
+- Additional root/audit Core files: `DPTheory.lean` (44 lines) + `DPTheory/Audit.lean` (253 lines) = 297 lines (total lines including root/audit: **370,733**).
+- Including `DPTheory/All.lean` (45 lines), all 50 project modules total **370,778** lines.
+- Full public theorem types: **9,340** (8,893 headlines plus witnesses and negative controls).
+- Disallowed axioms across all 31,976 local kernel declarations: **0**.
+- Transitive local `def`/`structure`/`inductive`/`abbrev` closure across all 47 modules: **3,827 / 3,827** headline-referenced local definitions expanded in full (**0** omitted; 50-def cap removed).
+- Compiler-generated helpers verified and axiom-checked: 10 `ctorIdx._impl` (`unsafe`), 10 `ctorIdx` (`implemented_by`), 59 `_unsafe_rec` (`partial` for safe recursive defs).
+- Witness / Negative-Control Coverage across 43 papers: **43/43** PASS (both compiled witnesses & negative controls), **0/43** PARTIAL, **0/43** MISSING BOTH (272 compiled witnesses + 169 paper negative controls; +6 Core negative controls = 175 total).
 
 ## 2. `DPTheory` Core Modules
 
@@ -29,7 +29,7 @@ Full kernel-elaborated definitions and theorem types: [`spec_ledger/DPTheory_Cor
 | `DPTheory.Mechanisms` | `DPTheory/Mechanisms.lean` | `1f49aa8a4021` | 1,358 | 122 | 56 | 15 | YES | `0/0/0/0/0/0/0` | 5 |
 | `DPTheory.Information` | `DPTheory/Information.lean` | `7557d8c42b6f` | 1,816 | 107 | 71 | 10 | YES | `0/0/0/0/0/0/0` | 0 |
 
-## 3. All 40 Paper Modules
+## 3. All 43 Paper Modules
 
 | # | File | SHA-256 (12) | Lines | Local Decls | Key+Trans Defs | Headlines | Witnesses | NegCtrls | Compiler Helpers (`uns`/`par`/`imp`) | SpecAudit Witness Gate | Per-Paper Ledger |
 |---:|---|---|---:|---:|---:|---:|---:|---:|---|---|---|
@@ -51,28 +51,31 @@ Full kernel-elaborated definitions and theorem types: [`spec_ledger/DPTheory_Cor
 | 16 | `Paper16_Waterfilling.lean` | `d94e3a702cda` | 21,054 | 1,212 | 132 | 336 | 10 | 6 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/Paper16_Waterfilling.md`](spec_ledger/Paper16_Waterfilling.md) |
 | 17 | `Paper17_SyntheticInference.lean` | `2bcf6813cffa` | 21,761 | 1,041 | 92 | 341 | 14 | 11 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/Paper17_SyntheticInference.md`](spec_ledger/Paper17_SyntheticInference.md) |
 | 18 | `AdaptiveMachineUnlearning.lean` | `e1806736ea7a` | 2,690 | 425 | 104 | 117 | 3 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/AdaptiveMachineUnlearning.md`](spec_ledger/AdaptiveMachineUnlearning.md) |
-| 19 | `CausalDiscrepancy.lean` | `1d51951e4eba` | 5,039 | 664 | 146 | 180 | 12 | 3 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/CausalDiscrepancy.md`](spec_ledger/CausalDiscrepancy.md) |
-| 20 | `DecentralizedGossipDP.lean` | `f4eb32f5bae6` | 2,684 | 411 | 72 | 117 | 2 | 3 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/DecentralizedGossipDP.md`](spec_ledger/DecentralizedGossipDP.md) |
-| 21 | `DistributedDPSeparations.lean` | `4b4059b003ee` | 7,964 | 1,056 | 177 | 304 | 14 | 6 | `0/5/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/DistributedDPSeparations.md`](spec_ledger/DistributedDPSeparations.md) |
-| 22 | `EdgeDPGraphAlgorithms.lean` | `05afd86fac55` | 3,081 | 480 | 89 | 147 | 10 | 5 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/EdgeDPGraphAlgorithms.md`](spec_ledger/EdgeDPGraphAlgorithms.md) |
-| 23 | `EuclideanClusteringDP.lean` | `08af988ba851` | 2,080 | 199 | 46 | 78 | 4 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/EuclideanClusteringDP.md`](spec_ledger/EuclideanClusteringDP.md) |
-| 24 | `ExactContinualCountingConstants.lean` | `3c783148aa9c` | 4,832 | 543 | 92 | 212 | 1 | 4 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/ExactContinualCountingConstants.md`](spec_ledger/ExactContinualCountingConstants.md) |
-| 25 | `HG05_TurnstileQuarterPower.lean` | `3149b5d6e1c8` | 8,899 | 1,107 | 119 | 241 | 6 | 3 | `2/1/2` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HG05_TurnstileQuarterPower.md`](spec_ledger/HG05_TurnstileQuarterPower.md) |
-| 26 | `HG06_NonlinearGLM.lean` | `86e281424b88` | 12,619 | 910 | 143 | 363 | 4 | 2 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HG06_NonlinearGLM.md`](spec_ledger/HG06_NonlinearGLM.md) |
-| 27 | `HG08_LpSchattenSCO.lean` | `c2e90215f58e` | 40,600 | 2,107 | 195 | 601 | 10 | 3 | `0/1/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HG08_LpSchattenSCO.md`](spec_ledger/HG08_LpSchattenSCO.md) |
-| 28 | `HallRatioPureDP.lean` | `5f66a38c90c5` | 7,718 | 714 | 83 | 276 | 5 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HallRatioPureDP.md`](spec_ledger/HallRatioPureDP.md) |
-| 29 | `HeavyTailedMeanDP.lean` | `b51882132217` | 1,798 | 201 | 47 | 81 | 6 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HeavyTailedMeanDP.md`](spec_ledger/HeavyTailedMeanDP.md) |
-| 30 | `HeavyUserConsensus.lean` | `b1d7e92f9268` | 3,011 | 309 | 53 | 132 | 6 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HeavyUserConsensus.md`](spec_ledger/HeavyUserConsensus.md) |
-| 31 | `HeterogeneousUserDP.lean` | `df666eb49ab2` | 4,120 | 554 | 105 | 175 | 2 | 3 | `0/3/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HeterogeneousUserDP.md`](spec_ledger/HeterogeneousUserDP.md) |
-| 32 | `MarginalReleaseBarriers.lean` | `ad813c122986` | 2,571 | 304 | 61 | 110 | 1 | 2 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/MarginalReleaseBarriers.md`](spec_ledger/MarginalReleaseBarriers.md) |
-| 33 | `MultiEpochShufflingSGD.lean` | `3de2718f0fb9` | 2,381 | 318 | 42 | 95 | 2 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/MultiEpochShufflingSGD.md`](spec_ledger/MultiEpochShufflingSGD.md) |
-| 34 | `PrivateDistributionTesting.lean` | `95a538cbb313` | 3,964 | 567 | 95 | 203 | 6 | 5 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PrivateDistributionTesting.md`](spec_ledger/PrivateDistributionTesting.md) |
-| 35 | `PrivateOnlineLearning.lean` | `1c3f4be2925e` | 4,736 | 668 | 139 | 228 | 6 | 4 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PrivateOnlineLearning.md`](spec_ledger/PrivateOnlineLearning.md) |
-| 36 | `PublicAssistedShiftDP.lean` | `e17eac226ee6` | 3,478 | 472 | 90 | 142 | 3 | 5 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PublicAssistedShiftDP.md`](spec_ledger/PublicAssistedShiftDP.md) |
-| 37 | `PureDPDesignAdaptiveRegression.lean` | `1db48bba0cf3` | 2,674 | 300 | 54 | 107 | 8 | 4 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PureDPDesignAdaptiveRegression.md`](spec_ledger/PureDPDesignAdaptiveRegression.md) |
-| 38 | `PureDPNonEuclideanSCO.lean` | `6455eb6e2923` | 5,716 | 499 | 93 | 176 | 7 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PureDPNonEuclideanSCO.md`](spec_ledger/PureDPNonEuclideanSCO.md) |
-| 39 | `ThresholdsVC1.lean` | `a9fbe76658bb` | 7,938 | 1,249 | 172 | 368 | 18 | 6 | `0/9/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/ThresholdsVC1.md`](spec_ledger/ThresholdsVC1.md) |
-| 40 | `TwoPartyKLBarriers.lean` | `05a1cb6ef70e` | 2,135 | 570 | 90 | 116 | 3 | 3 | `3/5/3` | **PASS (Witness + NegCtrl)** | [`spec_ledger/TwoPartyKLBarriers.md`](spec_ledger/TwoPartyKLBarriers.md) |
+| 19 | `AnchoredPreferencePrivacy.lean` | `6c1790b0bac9` | 1,718 | 383 | 37 | 102 | 2 | 2 | `0/8/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/AnchoredPreferencePrivacy.md`](spec_ledger/AnchoredPreferencePrivacy.md) |
+| 20 | `CausalDiscrepancy.lean` | `1d51951e4eba` | 5,039 | 664 | 146 | 180 | 12 | 3 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/CausalDiscrepancy.md`](spec_ledger/CausalDiscrepancy.md) |
+| 21 | `DecentralizedGossipDP.lean` | `f4eb32f5bae6` | 2,684 | 411 | 72 | 117 | 2 | 3 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/DecentralizedGossipDP.md`](spec_ledger/DecentralizedGossipDP.md) |
+| 22 | `DistributedDPSeparations.lean` | `4b4059b003ee` | 7,964 | 1,056 | 177 | 304 | 14 | 6 | `0/5/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/DistributedDPSeparations.md`](spec_ledger/DistributedDPSeparations.md) |
+| 23 | `EdgeDPGraphAlgorithms.lean` | `05afd86fac55` | 3,081 | 480 | 89 | 147 | 10 | 5 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/EdgeDPGraphAlgorithms.md`](spec_ledger/EdgeDPGraphAlgorithms.md) |
+| 24 | `EuclideanClusteringDP.lean` | `08af988ba851` | 2,080 | 199 | 46 | 78 | 4 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/EuclideanClusteringDP.md`](spec_ledger/EuclideanClusteringDP.md) |
+| 25 | `ExactContinualCountingConstants.lean` | `3c783148aa9c` | 4,832 | 543 | 92 | 212 | 1 | 4 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/ExactContinualCountingConstants.md`](spec_ledger/ExactContinualCountingConstants.md) |
+| 26 | `HG05_TurnstileQuarterPower.lean` | `3149b5d6e1c8` | 8,899 | 1,107 | 119 | 241 | 6 | 3 | `2/1/2` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HG05_TurnstileQuarterPower.md`](spec_ledger/HG05_TurnstileQuarterPower.md) |
+| 27 | `HG06_NonlinearGLM.lean` | `86e281424b88` | 12,619 | 910 | 143 | 363 | 4 | 2 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HG06_NonlinearGLM.md`](spec_ledger/HG06_NonlinearGLM.md) |
+| 28 | `HG08_LpSchattenSCO.lean` | `c2e90215f58e` | 40,600 | 2,107 | 195 | 601 | 10 | 3 | `0/1/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HG08_LpSchattenSCO.md`](spec_ledger/HG08_LpSchattenSCO.md) |
+| 29 | `HallRatioPureDP.lean` | `5f66a38c90c5` | 7,718 | 714 | 83 | 276 | 5 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HallRatioPureDP.md`](spec_ledger/HallRatioPureDP.md) |
+| 30 | `HeavyTailedMeanDP.lean` | `b51882132217` | 1,798 | 201 | 47 | 81 | 6 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HeavyTailedMeanDP.md`](spec_ledger/HeavyTailedMeanDP.md) |
+| 31 | `HeavyUserConsensus.lean` | `b1d7e92f9268` | 3,011 | 309 | 53 | 132 | 6 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HeavyUserConsensus.md`](spec_ledger/HeavyUserConsensus.md) |
+| 32 | `HeterogeneousUserDP.lean` | `df666eb49ab2` | 4,120 | 554 | 105 | 175 | 2 | 3 | `0/3/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/HeterogeneousUserDP.md`](spec_ledger/HeterogeneousUserDP.md) |
+| 33 | `MarginalReleaseBarriers.lean` | `ad813c122986` | 2,571 | 304 | 61 | 110 | 1 | 2 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/MarginalReleaseBarriers.md`](spec_ledger/MarginalReleaseBarriers.md) |
+| 34 | `MultiEpochShufflingSGD.lean` | `3de2718f0fb9` | 2,381 | 318 | 42 | 95 | 2 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/MultiEpochShufflingSGD.md`](spec_ledger/MultiEpochShufflingSGD.md) |
+| 35 | `PrivateDistributionTesting.lean` | `95a538cbb313` | 3,964 | 567 | 95 | 203 | 6 | 5 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PrivateDistributionTesting.md`](spec_ledger/PrivateDistributionTesting.md) |
+| 36 | `PrivateOnlineLearning.lean` | `1c3f4be2925e` | 4,736 | 668 | 139 | 228 | 6 | 4 | `0/2/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PrivateOnlineLearning.md`](spec_ledger/PrivateOnlineLearning.md) |
+| 37 | `PrivatePolarDescent.lean` | `dd1c79f57769` | 2,225 | 191 | 21 | 70 | 1 | 2 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PrivatePolarDescent.md`](spec_ledger/PrivatePolarDescent.md) |
+| 38 | `PublicAssistedShiftDP.lean` | `e17eac226ee6` | 3,478 | 472 | 90 | 142 | 3 | 5 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PublicAssistedShiftDP.md`](spec_ledger/PublicAssistedShiftDP.md) |
+| 39 | `PureDPDesignAdaptiveRegression.lean` | `1db48bba0cf3` | 2,674 | 300 | 54 | 107 | 8 | 4 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PureDPDesignAdaptiveRegression.md`](spec_ledger/PureDPDesignAdaptiveRegression.md) |
+| 40 | `PureDPNonEuclideanSCO.lean` | `6455eb6e2923` | 5,716 | 499 | 93 | 176 | 7 | 3 | `0/0/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/PureDPNonEuclideanSCO.md`](spec_ledger/PureDPNonEuclideanSCO.md) |
+| 41 | `ShuffledBandedFTRL.lean` | `1a90678ac566` | 4,784 | 634 | 75 | 289 | 2 | 3 | `0/1/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/ShuffledBandedFTRL.md`](spec_ledger/ShuffledBandedFTRL.md) |
+| 42 | `ThresholdsVC1.lean` | `a9fbe76658bb` | 7,938 | 1,249 | 172 | 368 | 18 | 6 | `0/9/0` | **PASS (Witness + NegCtrl)** | [`spec_ledger/ThresholdsVC1.md`](spec_ledger/ThresholdsVC1.md) |
+| 43 | `TwoPartyKLBarriers.lean` | `05a1cb6ef70e` | 2,135 | 570 | 90 | 116 | 3 | 3 | `3/5/3` | **PASS (Witness + NegCtrl)** | [`spec_ledger/TwoPartyKLBarriers.md`](spec_ledger/TwoPartyKLBarriers.md) |
 
 ## 4. Compiled Non-Vacuity Witness & Negative-Control Matrix (Explicit Flags)
 
@@ -98,6 +101,7 @@ Counts use public kernel theorem names, including explicitly listed concrete cer
 | `Paper16_Waterfilling.lean` | **PASS (Witness + NegCtrl)** | `witness_sparsePCA_projector_recovery`, `witness_lemma1_zcdp_and_cmi`, `witness_theorem1_exact_waterfilling`, `witness_theorem2_and_corollary1`, `witness_propositions_1_and_2`, `witness_appendixA_lemmas`, `witness_theorem3_strict_zcdp`, `witness_theorem3_noncircular_tuning`, `witness_sparsePCA_distinct_peeling`, `witness_theorem4_unknown_basis` | `neg_ctrl_zero_measure_not_probZCDP`, `neg_ctrl_identity_not_probZCDP`, `neg_ctrl_unclipped_fisher_not_probZCDP`, `neg_ctrl_suboptimal_alloc_strictly_worse`, `neg_ctrl_classical_rd_vacuous_at_unit`, `neg_ctrl_admissible_rejects_zero_and_negative` |
 | `Paper17_SyntheticInference.lean` | **PASS (Witness + NegCtrl)** | `witness_theorem1_part1_adaptiveGaussFilter`, `witness_theorem1_part1_bandMF`, `witness_theorem1_part2_pureDPToGDP`, `witness_theorem1_part3_sampleSplit_and_zeroEpsEnsemble`, `witness_theorem2_parts_a_b_c_d_e`, `witness_prop1_schur_and_consistency`, `witness_lemma1_fvt_chiSq_contraction`, `witness_theorem3_part1_minimax_W1`, `witness_theorem3_parts_2_3_and_example1`, `witness_theorem1_part2_nonconstant_pureDP`, `witness_lemma1_informative_contraction`, `witness_theorem1_part3_randomized_splits`, `witness_theorem3_part1_minimax_W1_end_to_end`, `witness_lemma1_clamped_privateMean_informative` | `prop1_part1_singular_gram_counterexample`, `negative_zero_measure_not_probFDP`, `negative_zero_measure_not_probPureDP`, `negative_deterministic_not_probFDP_gaussian`, `negative_addRemove_variable_size_fails_probFDP`, `negative_naive_single_table_ci_undercoverage`, `negative_constant_centering_zero_replace_gain`, `prop1_part1_singular_gram_seq_counterexample`, `negative_bernoulliSplit_shardSize_leaks_probFDP`, `negative_single_table_ci_undercoverage`, `negative_bernoulliSplitMultiset_shardSize_leaks_probFDP` |
 | `AdaptiveMachineUnlearning.lean` | **PASS (Witness + NegCtrl)** | `strict_tree_separation`, `storage_realized`, `witness_unlearning_storage_lower` | `tree_not_conditional`, `zero_rejected`, `stale_state_rejected` |
+| `AnchoredPreferencePrivacy.lean` | **PASS (Witness + NegCtrl)** | `affine_witness`, `concrete` | `kl_obstruction`, `repeated_control` |
 | `CausalDiscrepancy.lean` | **PASS (Witness + NegCtrl)** | `sublinearWitness`, `treeWitness`, `affineWitness`, `overlapWitness`, `turnstileWitness`, `minimumWitness`, `dualWitness`, `covarianceWitness`, `secantUpperWitness`, `adaptiveWitness`, `shrinkingWitness`, `peelingWitness` | `zeroFails`, `identityFails`, `futureFails` |
 | `DecentralizedGossipDP.lean` | **PASS (Witness + NegCtrl)** | `strictGraphWitness`, `witness_pairwise_channel_lower` | `rejectZero`, `rejectNoiseless`, `rejectIndependent` |
 | `DistributedDPSeparations.lean` | **PASS (Witness + NegCtrl)** | `shuffle_witness`, `reps_witness`, `two_round_witness`, `one_round_sequential_witness`, `one_round_blackboard_witness`, `boundary_witness`, `multi_witness`, `regression_witness`, `three_round_witness`, `gaussian_recovery_witness`, `two_sided_witness`, `scalar_multi_witness`, `long_blackboard_witness`, `gaussian_information_witness` | `reject_zero`, `reject_identity`, `reject_blind_sum`, `reject_blind`, `reject_blind_regression`, `reject_fixed_profile` |
@@ -115,9 +119,11 @@ Counts use public kernel theorem names, including explicitly listed concrete cer
 | `MultiEpochShufflingSGD.lean` | **PASS (Witness + NegCtrl)** | `amplified_example`, `adaptive_example` | `zero_rejected`, `unnoised_rejected`, `identity_rejected` |
 | `PrivateDistributionTesting.lean` | **PASS (Witness + NegCtrl)** | `unequal_witness`, `independence_witness`, `pan_shuffle_witness`, `posterior_witness`, `four_closeness_witness`, `four_independence_witness` | `reject_bounds`, `reject_diff`, `zero_rejected`, `identity_rejected`, `independent_rejected` |
 | `PrivateOnlineLearning.lean` | **PASS (Witness + NegCtrl)** | `expertWitness`, `properWitness`, `steinWitness`, `treeWitness`, `gameNonvacuous`, `oloNonvacuous` | `zeroRejected`, `identityRejected`, `futureRejected`, `independentRejected` |
+| `PrivatePolarDescent.lean` | **PASS (Witness + NegCtrl)** | `witness` | `neg_control_noiseless_not_dp`, `neg_control_unrestricted_rank_fails_rank_k_bound` |
 | `PublicAssistedShiftDP.lean` | **PASS (Witness + NegCtrl)** | `upper_witness`, `lower_witness`, `pmw_witness` | `zero_rejected`, `erm_rejected`, `independent_rejected`, `labeled_counterexample`, `two_copy_public_only_fails` |
 | `PureDPDesignAdaptiveRegression.lean` | **PASS (Witness + NegCtrl)** | `regression_gate_witness`, `logistic_witness`, `spectrum_witness`, `scalar_witness`, `scalar_scale_witness`, `plane_scale_witness`, `split_spectrum_witness`, `witness_pure_dp_regression` | `logistic_scale_counterexample`, `zero_rejected`, `ols_rejected`, `independent_rejected` |
 | `PureDPNonEuclideanSCO.lean` | **PASS (Witness + NegCtrl)** | `witness_bound`, `strict_upper_witness`, `strict_lower_witness`, `simplex_strict_upper_witness`, `simplex_strict_lower_witness`, `schatten_strict_upper_witness`, `schatten_strict_lower_witness` | `zero_measure_rejected`, `deterministic_erm_rejected`, `input_independent_fails` |
+| `ShuffledBandedFTRL.lean` | **PASS (Witness + NegCtrl)** | `witness_hidden_order`, `witness_banded_beats_independent` | `control_disclosed`, `control_no_separation`, `control_independent` |
 | `ThresholdsVC1.lean` | **PASS (Witness + NegCtrl)** | `pac_witness`, `ip_witness`, `threshold_witness`, `ip_lower_witness`, `threshold_lower_witness`, `large_ip_lower_witness`, `large_threshold_lower_witness`, `randomBits_witness`, `pointwise_witness`, `erased_witness`, `singleton_witness`, `vc_lower_witness`, `output_witness`, `row_wrapper_witness`, `row_vc_threshold_witness`, `recIP_base_witness`, `recIP_accuracy_witness`, `recIP_private_witness` | `zero_rejected`, `exact_rejected`, `independent_ip_rejected`, `independent_threshold_rejected`, `independent_singleton_rejected`, `pure_threshold_rejected` |
 | `TwoPartyKLBarriers.lean` | **PASS (Witness + NegCtrl)** | `mismatch_witness`, `contraction_witness`, `compiler_witness` | `zero_rejected`, `identity_rejected`, `full_reveal_rejected` |
 
@@ -126,4 +132,4 @@ Counts use public kernel theorem names, including explicitly listed concrete cer
 - **MISSING BOTH (`0` explicit compiled witnesses, `0` negative controls)**: **NONE (0 modules)**
 - **MISSING EXPLICIT WITNESSES (`0` explicit `witness_*`/`nonvac_*`, has negative controls)**: **NONE (0 modules)**
 - **MISSING NEGATIVE CONTROLS (`0` negative controls, has witnesses)**: **NONE (0 modules)**
-- **THIN WITNESS COVERAGE (`1` witness only)**: `ExactContinualCountingConstants.lean`, `MarginalReleaseBarriers.lean`
+- **THIN WITNESS COVERAGE (`1` witness only)**: `ExactContinualCountingConstants.lean`, `MarginalReleaseBarriers.lean`, `PrivatePolarDescent.lean`

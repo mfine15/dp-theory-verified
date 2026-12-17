@@ -1,44 +1,45 @@
-module
-
-public import DPTheory
-public import DPTheory.Audit
-public import DPTheory.Papers.AdaptiveMachineUnlearning
-public import DPTheory.Papers.CausalDiscrepancy
-public import DPTheory.Papers.DecentralizedGossipDP
-public import DPTheory.Papers.DistributedDPSeparations
-public import DPTheory.Papers.EdgeDPGraphAlgorithms
-public import DPTheory.Papers.EuclideanClusteringDP
-public import DPTheory.Papers.ExactContinualCountingConstants
-public import DPTheory.Papers.HG05_TurnstileQuarterPower
-public import DPTheory.Papers.HG06_NonlinearGLM
-public import DPTheory.Papers.HG08_LpSchattenSCO
-public import DPTheory.Papers.HallRatioPureDP
-public import DPTheory.Papers.HeavyTailedMeanDP
-public import DPTheory.Papers.HeavyUserConsensus
-public import DPTheory.Papers.HeterogeneousUserDP
-public import DPTheory.Papers.MarginalReleaseBarriers
-public import DPTheory.Papers.MultiEpochShufflingSGD
-public import DPTheory.Papers.Paper01_TwoTroppSoS
-public import DPTheory.Papers.Paper02_TwoPartyCDP
-public import DPTheory.Papers.Paper03_CompFDP
-public import DPTheory.Papers.Paper04_VCPacking
-public import DPTheory.Papers.Paper05_ProperPureDP
-public import DPTheory.Papers.Paper06_Halfspaces
-public import DPTheory.Papers.Paper07_StreamingPanDP
-public import DPTheory.Papers.Paper08_TurnstileCountDistinct
-public import DPTheory.Papers.Paper09_MatrixFact
-public import DPTheory.Papers.Paper10_NonSmoothSCO
-public import DPTheory.Papers.Paper11_NonConvexSCO
-public import DPTheory.Papers.Paper12_MultiEpochPABI
-public import DPTheory.Papers.Paper13_ShuffleDP
-public import DPTheory.Papers.Paper14_LDPHierarchy
-public import DPTheory.Papers.Paper15_SparsePCA
-public import DPTheory.Papers.Paper16_Waterfilling
-public import DPTheory.Papers.Paper17_SyntheticInference
-public import DPTheory.Papers.PrivateDistributionTesting
-public import DPTheory.Papers.PrivateOnlineLearning
-public import DPTheory.Papers.PublicAssistedShiftDP
-public import DPTheory.Papers.PureDPDesignAdaptiveRegression
-public import DPTheory.Papers.PureDPNonEuclideanSCO
-public import DPTheory.Papers.ThresholdsVC1
-public import DPTheory.Papers.TwoPartyKLBarriers
+import DPTheory
+import DPTheory.Audit
+import DPTheory.Papers.AdaptiveMachineUnlearning
+import DPTheory.Papers.AnchoredPreferencePrivacy
+import DPTheory.Papers.CausalDiscrepancy
+import DPTheory.Papers.DecentralizedGossipDP
+import DPTheory.Papers.DistributedDPSeparations
+import DPTheory.Papers.EdgeDPGraphAlgorithms
+import DPTheory.Papers.EuclideanClusteringDP
+import DPTheory.Papers.ExactContinualCountingConstants
+import DPTheory.Papers.HG05_TurnstileQuarterPower
+import DPTheory.Papers.HG06_NonlinearGLM
+import DPTheory.Papers.HG08_LpSchattenSCO
+import DPTheory.Papers.HallRatioPureDP
+import DPTheory.Papers.HeavyTailedMeanDP
+import DPTheory.Papers.HeavyUserConsensus
+import DPTheory.Papers.HeterogeneousUserDP
+import DPTheory.Papers.MarginalReleaseBarriers
+import DPTheory.Papers.MultiEpochShufflingSGD
+import DPTheory.Papers.Paper01_TwoTroppSoS
+import DPTheory.Papers.Paper02_TwoPartyCDP
+import DPTheory.Papers.Paper03_CompFDP
+import DPTheory.Papers.Paper04_VCPacking
+import DPTheory.Papers.Paper05_ProperPureDP
+import DPTheory.Papers.Paper06_Halfspaces
+import DPTheory.Papers.Paper07_StreamingPanDP
+import DPTheory.Papers.Paper08_TurnstileCountDistinct
+import DPTheory.Papers.Paper09_MatrixFact
+import DPTheory.Papers.Paper10_NonSmoothSCO
+import DPTheory.Papers.Paper11_NonConvexSCO
+import DPTheory.Papers.Paper12_MultiEpochPABI
+import DPTheory.Papers.Paper13_ShuffleDP
+import DPTheory.Papers.Paper14_LDPHierarchy
+import DPTheory.Papers.Paper15_SparsePCA
+import DPTheory.Papers.Paper16_Waterfilling
+import DPTheory.Papers.Paper17_SyntheticInference
+import DPTheory.Papers.PrivateDistributionTesting
+import DPTheory.Papers.PrivateOnlineLearning
+import DPTheory.Papers.PrivatePolarDescent
+import DPTheory.Papers.PublicAssistedShiftDP
+import DPTheory.Papers.PureDPDesignAdaptiveRegression
+import DPTheory.Papers.PureDPNonEuclideanSCO
+import DPTheory.Papers.ShuffledBandedFTRL
+import DPTheory.Papers.ThresholdsVC1
+import DPTheory.Papers.TwoPartyKLBarriers

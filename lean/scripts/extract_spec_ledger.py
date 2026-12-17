@@ -64,6 +64,7 @@ WITNESS_NAME_PAT = re.compile(
 
 # Concrete existence and mechanism certificates without a witness naming convention.
 CONCRETE_WITNESSES = {
+    "DPTheory.Anchored.concrete",
     "DPTheory.AdaptiveMachineUnlearning.storage_realized",
     "DPTheory.AdaptiveMachineUnlearning.strict_tree_separation",
     "DPTheory.ExactContinualCountingConstants.concrete_both_privacy",
@@ -71,6 +72,15 @@ CONCRETE_WITNESSES = {
     "DPTheory.HeterogeneousUserDP.demoVecUpper",
     "DPTheory.MultiEpoch.amplified_example",
     "DPTheory.MultiEpoch.adaptive_example",
+}
+
+# Refutations and boundary cases without a negative-control naming convention.
+CONCRETE_CONTROLS = {
+    "DPTheory.Anchored.kl_obstruction",
+    "DPTheory.Anchored.repeated_control",
+    "DPTheory.ShuffledFTRL.control_disclosed",
+    "DPTheory.ShuffledFTRL.control_independent",
+    "DPTheory.ShuffledFTRL.control_no_separation",
 }
 
 WITNESS_HELPER_EXCLUDE = re.compile(
@@ -96,7 +106,7 @@ NEGCTRL_NAME_PAT = re.compile(
 )
 
 MATH_NEG_EXCLUDE = re.compile(
-    r"^(exp_neg|ip_neg|dot_neg|abs_.*_neg|clipInt_.*_neg|discLap.*_neg|linLossNeg|sosWidth_neg)",
+    r"^(reject_range$|exp_neg|ip_neg|dot_neg|abs_.*_neg|clipInt_.*_neg|discLap.*_neg|linLossNeg|sosWidth_neg)",
     re.I,
 )
 
@@ -284,6 +294,8 @@ def ends_in_prop_str(type_str: str) -> bool:
 def is_neg_control(decl: dict[str, Any]) -> bool:
     if decl["kind"] != "theorem" or decl["isPrivate"]:
         return False
+    if decl["name"] in CONCRETE_CONTROLS:
+        return True
     sn = short_name(decl)
     if MATH_NEG_EXCLUDE.search(sn):
         return False
@@ -795,8 +807,8 @@ def main() -> None:
     args = parser.parse_args()
 
     papers = discover_papers()
-    if len(papers) != 40:
-        raise RuntimeError(f"Expected 40 papers, found {len(papers)}: {[p.name for _, p in papers]}")
+    if len(papers) != 43:
+        raise RuntimeError(f"Expected 43 papers, found {len(papers)}: {[p.name for _, p in papers]}")
 
     if not args.render_only:
         # Never attach current source hashes to stale compiled declarations.

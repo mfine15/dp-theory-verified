@@ -1,0 +1,502 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\noo}[1]{\|#1\|_{\op}}
+\newcommand{\nuu}[1]{\|#1\|_*}
+\newcommand{\fr}[1]{\|#1\|_F}
+\newcommand{\pol}{\mathcal P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\m}{\mathsf m}
+\newcommand{\dd}{\mathrm d}
+\DeclareMathOperator{\sign}{sign}
+\setlength{\emergencystretch}{2em}
+\title{Private polar descent and the rank of the mean gradient}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{abstract}
+How much alignment does a polar update lose when privacy noise perturbs its input? For a signal with singular values $t_i$, operator-norm perturbation $e$ and finite Newton--Schulz error $c_K$, Lemma~\ref{dir} bounds the directional loss by $\sum_i\min\{2t_i,2e+c_K\}$. The bound requires neither a singular-value gap nor knowledge of the singular spaces.
+
+For linear optimization on the unit spectral ball in $\R^{d\times d}$, suppose each record has nuclear norm at most one and Frobenius norm at most $1/\sqrt r$, and the empirical mean has rank at most $k$, with $r\mid k$. Theorem~\ref{lin} gives minimax expected excess $\min\{1,k\sqrt{d/r}/(n\eps)\}$ up to logarithms under approximate differential privacy. A noisy polar factor adapts to the mean rank. The lower bound holds even when the informative rows are known. As $r$ ranges from one to $k$, the dimension factor falls from $k\sqrt d$ to $\sqrt{kd}$. Theorem~\ref{adapt} carries this rank dependence into DP-Muon descent with adaptive momentum and a spectral tail term. For convex population risk, Theorem~\ref{sco} combines the Euclidean guarantee of Feldman, Koren and Talwar with our block lower bound.
+
+\end{abstract}
+
+\section{Which rank matters?}
+Consider a layer with weight matrix $W$. A single token can contribute an outer product to its gradient. Even if each private unit contributes just one such product, the private mean can be proportional to the identity. To see the consequence, maximize $\ip{A}{W}=\tr(A^\top W)$ over $\noo W\le1$. The optimum is $\nuu A$. A perturbation bounded in operator norm changes this optimum by as much as the perturbation radius times the number of singular directions. The choice of norm in the maximization matters even for linear losses.
+
+We study two operations separately. The first is a Gaussian release calibrated to the Euclidean sensitivity of a matrix. The second converts that release into a direction of spectral norm at most one. A perturbation inequality for the second operation charges only the singular directions present in the true gradient. A tracing argument shows why the resulting dimension dependence cannot generally be reduced. In particular, with rank-one records the worst-case privacy term is $d^{3/2}/(n\eps)$, up to logs and saturation. With a rank-one \emph{mean} it falls to $\sqrt d/(n\eps)$.
+
+\paragraph{Scope.}
+We use central, replacement differential privacy (DP), full participation and no auxiliary data. An algorithm $Q$ is $(\eps,\delta)$-DP if
+$\Pr(Q(D)\in S)\le e^\eps\Pr(Q(D')\in S)+\delta$
+for every measurable event and every ordered pair differing in one record. Accuracy promises on datasets never restrict this privacy requirement. All lower bounds concern arbitrary private outputs, regardless of computation. Upper bounds use exact real arithmetic. The nonconvex minimax statement requires a public nonlinear part and a private linear statistic. For fully adaptive nonlinear losses we prove a descent bound and specify the remaining gap.
+
+\paragraph{Prior work.}
+Jordan et al.~\cite{jordan} introduced Muon. Bernstein and Newhouse~\cite{bn,mod} develop its norm and duality interpretation. Li and Hong~\cite{li} study convergence, Qian and Richt\'arik~\cite{qian} address degenerate linear minimization, and Kim and Oh~\cite{kimoh} analyze Newton--Schulz error and rank dependence. We use the convergent cubic map. Other polynomial coefficients require their own scalar analysis.
+
+Kim and Fan~\cite[Eq.~(29) and Appendix B]{kim} give a gap-free finite-step bound on noisy momentum alignment for DP-Muon. Lemma~\ref{dir} measures alignment against the unperturbed signal and charges each of its singular values separately. Bhusal et al.~\cite{inner} average within examples before clipping. Gaponov et al.~\cite[Corollary 1]{gap} analyze clipping and fixed-budget convergence. Our descent bound reduces the Gaussian factor from $m\sqrt d$ to order $k\sqrt d$ for rank-$k$ gradients. Wang et al.~\cite{wang} study spectral scaling and hyperparameter transfer.
+
+Bassily, Smith and Thakurta~\cite{BST14} establish Euclidean private empirical risk bounds. For the spectral ball, the Gaussian width is $R\E\nuu G\asymp Rd^{3/2}$. With Frobenius Lipschitz constant $B/\sqrt r$, the width bound of Talwar, Thakurta and Zhang~\cite{TTZ14} gives the $k=d$ upper bound in Theorem~\ref{lin} up to logarithms. For stochastic convex optimization, Bassily et al.~\cite{BFTT19} obtain optimal Euclidean rates and Feldman, Koren and Talwar~\cite{FKT20} develop localization. At $r=1$, the spectral-ball rate in Theorem~\ref{sco} matches the $p\to\infty$ limit of the Schatten-$p$ bound of Gopi et al.~\cite[Corollary 5(3)]{gopi}.
+
+For matrix release under nuclear-norm adjacency, d'Orsi et al.~\cite[Theorem 1.2]{dorsi} give pure-DP Schatten error bounds depending on the nuclear norm $\nuu\Sigma$ of the target. We study approximate DP with a separate Frobenius sensitivity cap and obtain a $k\sqrt d$ factor for rank-$k$ signals. Our Gaussian calibration uses Gaussian privacy~\cite{gdp} and our converse uses fingerprinting~\cite{su}. Arora et al.~\cite{arora} reduce Euclidean stationarity to mean estimation via a Huber loss. Our row construction adds nonconvexity while preserving the record constraints. For general private nonconvex stationarity see also Lowy et al.~\cite{lowy}.
+
+\section{Model and main results}
+Write $\pol(A)=UV^\top$ for a compact SVD $A=U\Sigma V^\top$, with $\pol(0)=0$. This partial isometry attains the support function of the spectral ball. Throughout, $B,R>0$. For $1\le r\le d$ define
+\[
+ \mathcal X_r=\{X\in\R^{d\times d}:\nuu X\le B,\ \fr X\le B/\sqrt r\},
+ \qquad A=n^{-1}\sum_{i=1}^n X_i .
+\]
+Here $r$ specifies a sensitivity bound. A rank upper bound of $r$ alone would give no such improvement over $r=1$. The hard records have at most $r$ nonzero rows. Set
+\[
+ q_{k,r}=\frac{k\sqrt{d/r}}{n\eps},\qquad
+ \lambda=\sqrt{2\log(1.25/\delta)} .
+\]
+For the minimax statements take $0<\eps\le1$, $0<\delta\le1/(100n)$, $r\mid k$, $k\le d$. Risks are expected over algorithm randomness and, for population risk, the sample. Minimax means the infimum over private algorithms of the supremum of this risk over the stated instances. Universal constants are implicit in $\lesssim$.
+
+\begin{theorem}[Linear optimization]\label{lin}
+For $X_i\in\mathcal X_r$ and $\rank A\le k$, the minimax empirical excess
+$R\nuu A-\ip A{\widehat W}$, with $\noo{\widehat W}\le R$, satisfies
+\[
+ RB\min\{1,q_{k,r}\}\ \lesssim\ \mathcal R_{\rm lin}\
+ \lesssim RB\min\{1,\lambda q_{k,r}\}.
+\]
+The upper bound uses $R\pol(A+\sigma G)$ or zero. The lower bound holds with the first $k$ rows as a known support.
+\end{theorem}
+
+Rank is a worst-case proxy. For singular values $t_i$ of $A$, Lemma~\ref{dir} bounds the expected excess of the exact noisy polar rule by a constant times $R\sum_i\min\{t_i,\sigma\sqrt d\}$. A long tail of small singular values can therefore cost much less than charging every nonzero mode the noise scale.
+
+\begin{theorem}[Convex population risk]\label{sco}
+Let the convex sample losses on the spectral ball of radius $R$ admit measurable subgradients in $\mathcal X_r$ everywhere, with integrable value at zero. For $r\mid d$, the minimax population excess on $n$ independent observations satisfies
+\[
+ RB\min\{1,\sqrt{d/(rn)}+q_{d,r}\}
+ \lesssim\mathcal R_{\rm pop}\lesssim
+ RB\min\{1,\sqrt{d/(rn)}+\lambda q_{d,r}\}.
+\]
+The same conclusion holds with $d$ replaced by $k$ in the numerator of the sampling term and $q_{d,r}$ replaced by $q_{k,r}$ for losses on a known $k\times d$ row block. Here $k$ is the known ambient row dimension. There is no assumption on the rank of an unknown population gradient.
+\end{theorem}
+
+\begin{theorem}[Nonconvex stationarity with a reusable statistic]\label{non}
+On the full matrix space let $F(W)=H(W)-\ip A W$, where $H$ is public, $A$ is as in Theorem~\ref{lin}, $F(0)-\inf F\le\Delta$, and
+\begin{equation}\label{smooth}
+ \nuu{\nabla F(W)-\nabla F(V)}\le L\noo{W-V}.
+\end{equation}
+For $L,\Delta>0$ the minimax expected $\nuu{\nabla F(\widehat W)}$ satisfies
+\[
+ \min\{\sqrt{L\Delta}, B,Bq_{k,r}\}
+ \lesssim \mathcal R_{\rm stat}\lesssim
+ \min\{\sqrt{L\Delta},B,B\lambda q_{k,r}\}.
+\]
+The lower bound uses genuinely nonconvex objectives. It persists up to constants with individual loss gradients of rank at most $r$ and nuclear norm at most $B$ on the hard datasets.
+\end{theorem}
+
+The private component of Theorem~\ref{non} is matrix mean estimation in nuclear norm. One estimate of the linear statistic $A$ can be reused at every iterate because $H$ is public. Conversely, stationarity makes $\nabla H(\widehat W)$ an estimate of $A$ with exactly the stationarity error.
+
+In particular the hard case $k=d,r=1$ prevents a universal $\sqrt d$ privacy term in convex excess or in this stationarity problem. When $k=r=d$ the term is $d/(n\eps)$ in nuclear units. The population upper bound follows from Euclidean phased ERM~\cite{FKT20} and final spectral projection. Theorems~\ref{lin} and~\ref{adapt} analyze polar updates.
+
+\section{From a Gaussian release to a polar direction}
+\subsection{Accounting and Gaussian size}
+Let $G$ have independent standard normal entries. For $\mu>0$ put
+\[
+ D_\eps(\mu)=\Phi(\mu/2-\eps/\mu)
+       -e^\eps\Phi(-\mu/2-\eps/\mu),
+\]
+where $\Phi$ is the standard normal cdf. Write $\mu_*$ for the unique positive solution of $D_\eps(\mu_*)=\delta$ for $0<\delta<1$. Differentiation gives derivative $\phi(\mu/2-\eps/\mu)>0$ with $\phi$ the normal density, and the endpoints are zero and one.
+
+\begin{lemma}[Adaptive accounting]\label{priv}
+Suppose that conditional on each fixed past the next matrix query has Frobenius sensitivity $s_t$ and receives independent noise $\sigma_t G_t$, with deterministic bounds. The transcript is $(\eps,D_\eps(\mu))$-DP for $\mu^2=\sum_t s_t^2/\sigma_t^2>0$. This envelope is exact for fixed shifts attaining all bounds. In the minimax range $1/\mu_*\le\lambda/\eps$.
+\end{lemma}
+\begin{proof}
+Fix neighbors. For each round take a scalar normal of variance one and mean either zero or $s_t/\sigma_t$, independently. Given a simulated past, let $v$ be the vectorized difference of the two conditional means divided by $s_t$. Multiply the scalar by $v$, add independent centered Gaussian noise of covariance $I-vv^\top$, rescale by $\sigma_t$ and add the first mean. Zero-sensitivity rounds can be simulated directly. This common randomization gives exactly the two transcript laws. For the scalar product experiment the log density ratio under the first law is normal with mean $\mu^2/2$ and variance $\mu^2$, and the mean changes sign under the second. Integrating over the event where the ratio exceeds $e^\eps$ gives the stated maximum probability difference. A fixed Gaussian shift realizes equality. The last bound is the classical Gaussian mechanism calibration~\cite{dr}.
+\end{proof}
+
+\begin{lemma}[Gaussian norms]\label{gauss}
+For $G\in\R^{m\times d}$, $m\le d$, and $b=\sqrt m+\sqrt d$,
+\begin{align*}
+ \sqrt{2d/\pi}\le\E\noo G&\le b,&
+ \Pr(\noo G>b+t)&\le e^{-t^2/2}\quad(t\ge0),\\
+ \sqrt{2md/\pi}\le\E\fr G&\le\sqrt{md},&
+ \frac{md}{\sqrt{m+d+1}}\le\E\nuu G&\le m\sqrt d .
+\end{align*}
+\end{lemma}
+\begin{proof}
+The process $u^\top Gv$ on unit spheres has increment variance $2-2ac$ for inner products $a,c$ of the two pairs. The process $g^\top u+h^\top v$ for independent standard normal vectors has increment variance $4-2a-2c$, larger by $2(1-a)(1-c)$. Gaussian comparison and Gaussian Lipschitz concentration~\cite{versh} give the first upper bounds since operator norm is 1-Lipschitz in Frobenius distance. Lower bounds for Euclidean norms follow from the sum of absolute coordinates divided by the square root of their number, using one row for operator norm. Jensen and Cauchy--Schwarz give the remaining upper bounds. For any random matrix $Z$, H\"older on singular values and randomness gives
+\begin{equation}\label{mom}
+ \E\nuu Z\ge (\E\fr Z^2)^{3/2}/(\E\tr((ZZ^\top)^2))^{1/2}
+\end{equation}
+when the denominator is positive and finite. For $G$ the diagonal row terms in the denominator squared sum to $md(d+2)$ and the off-diagonal terms to $m(m-1)d$.
+\end{proof}
+
+\subsection{Finite orthogonalization}
+For $Y\ne0$ take $a\ge\noo Y$, $P_0=Y/a$, and iterate
+\[
+ P_{j+1}=(3P_j-P_jP_j^\top P_j)/2 .
+\]
+Write $P_K(Y)$ for the result, zero for zero input. Define $f(x)=x(3-x^2)/2$, $f_K=f^{\circ K}$, and $P_\infty=\pol$. Let $s_i$ be the positive singular values of $Y$. Then
+\begin{equation}\label{ns}
+ \nuu Y-\ip Y{P_K(Y)}=\sum_i s_i(1-f_K(s_i/a)),\qquad
+ \noo{P_K(Y)}\le1 .
+\end{equation}
+These identities follow by substitution into the SVD since $f$ maps $[0,1]$ increasingly into itself. For $x\le1/2$, $f(x)\ge11x/8$. For $x\ge1/2$,
+$1-f(x)=(1-x)^2(2+x)/2\le(3/2)(1-x)^2$.
+Consequently after
+$h=\max\{0,\lceil\log_{11/8}(a/(2s_{\min}))\rceil\}$
+steps all positive modes exceed or equal $1/2$, and
+\[
+ \noo{P_{h+j}(Y)-\pol(Y)}\le(2/3)(3/4)^{2^j}.
+\]
+This gives logarithmic dependence on the positive condition number for $a=\noo Y$.
+
+\begin{lemma}[Gap-free scalar error]
+For the cubic iteration and all integers $K\ge0$,
+\begin{equation}\label{gap}
+ \max_{0\le x\le1}x(1-f_K(x))\le (8/11)^K .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Indeed, up to the first crossing of $1/2$ the initial $x$ is at most $(8/11)^j$ after $j$ growth steps. After crossing, the error contracts by at most $5/8$ each step. This argument also covers no crossing.
+\end{proof}
+
+\begin{lemma}[Directional loss]\label{dir}
+Let $Y=A+E$, $e=\noo E$, and $c_K=a(8/11)^K$ (zero for the exact polar factor or zero input). For singular values $t_i$ of $A$,
+\[
+ 0\le \nuu A-\ip A{P_K(Y)}
+ \le \sum_i\min\{2t_i,2e+c_K\}.
+\]
+For $K=\infty$ each summand can also be bounded by $2e^2/t_i$ for $t_i>0$.
+\end{lemma}
+\begin{proof}
+Write $S(Z)=\left(\begin{smallmatrix}0&Z\\Z^\top&0\end{smallmatrix}\right)$.
+The unit vector $w=(u_i,v_i)/\sqrt2$ from a singular pair of $A$ satisfies
+$\|(S(Y)-t_i I)w\|_2\le e$. Under the spectral measure of $S(Y)$ at $w$, a random eigenvalue $z$ thus has $\E(z-t_i)^2\le e^2$. The corresponding eigenvalue of $S(P_K(Y))$ is $p(z)=\sign(z) f_K(|z|/a)$, with zero at zero. Its expectation is $u_i^\top P_K(Y)v_i$. For $z\ge0$, $z(1-p(z))\le c_K$ by~\eqref{gap}, and for $z<0$ this product is nonpositive. Hence
+$t_i(1-p(z))\le2|t_i-z|+c_K$.
+Take expectations and use $|p|\le1$. For the exact factor, $1-p$ vanishes on positive eigenvalues, while $\Pr(z\le0)\le e^2/t_i^2$.
+\end{proof}
+
+\paragraph{Upper bound in Theorem~\ref{lin}.}
+Use $\sigma=2B/(n\sqrt r\,\mu_*)$ by Lemma~\ref{priv}. Lemmas~\ref{gauss} and~\ref{dir} give expected excess at most $4Rk\sigma\sqrt d$. The zero decision costs at most $RB$. The choice uses public bounds. With $a=\noo Y$ the finite-step surcharge is at most $Rk(B+2\sigma\sqrt d)(8/11)^K$. This proof never estimates a singular subspace from public samples.
+
+\paragraph{Upper bound in Theorem~\ref{non}.}
+Release $Y=A+\sigma G$ once. Let $\widetilde A$ truncate its SVD to rank $k$. The operator residual is at most $\sigma\noo G$ by best approximation. Thus $\nuu{\widetilde A-A}\le4k\sigma\noo G$ by rank and the triangle inequality. Alternatively take $\widetilde A=0$ at cost $B$. For $T$ steps use
+$W_{t+1}=W_t-\eta\pol(\nabla H(W_t)-\widetilde A)$ from zero.
+Integration of~\eqref{smooth} bounds the Taylor remainder by $L\noo{W_{t+1}-W_t}^2/2$. Replacing a matrix by one at nuclear distance $u$ loses at most $2u$ in the linear maximization, by duality at the two maximizers. Telescoping and returning a uniform pre-update iterate gives
+\[
+ \E\nuu{\nabla F(\widehat W)}\le
+ \Delta/(T\eta)+L\eta/2+2\E\nuu{\widetilde A-A}.
+\]
+With $\eta=\sqrt{2\Delta/(LT)}$ the first terms sum to $\sqrt{2L\Delta/T}$. Choose $T$ large enough to put this below the desired positive accuracy. The initial gradient is at most $\sqrt{2L\Delta}$ by optimizing one exact descent step. No minimizer of a noisy objective is required.
+
+\paragraph{Population upper bound in Theorem~\ref{sco}.}
+Work in $\R^{k\times d}$, with $k=d$ for the full problem. Write $C=\{W:\noo W\le R\}$ and $M=B/\sqrt r$. The subgradient inequalities at both endpoints make each sample loss $\ell$ $M$-Lipschitz in Frobenius norm on $C$. To use the enclosing Frobenius ball without evaluating $\ell$ outside its domain, set
+\[
+ \widetilde\ell(Z)=\min_{V\in C}\{\ell(V)+M\fr{Z-V}\}.
+\]
+The minimum exists by compactness and is measurable by restriction of the infimum to a countable dense subset. Joint convexity in $(Z,V)$ gives convexity after minimization. The triangle inequality gives $M$-Lipschitz continuity, and $\widetilde\ell=\ell$ on $C$. Let $\Pi_C$ be Frobenius projection (cap singular values at $R$). For every $V\in C$, nonexpansiveness gives
+\[
+ \ell(\Pi_C Z)\le\ell(V)+M\fr{\Pi_C Z-V}
+ \le\ell(V)+M\fr{Z-V}.
+\]
+Thus $\ell(\Pi_C Z)\le\widetilde\ell(Z)$, and the extended population minimum on the enclosing ball equals the original minimum on $C$.
+
+Apply the nonsmooth phased ERM guarantee of Feldman, Koren and Talwar~\cite[Section 4.2, Theorem 4.8]{FKT20} to these extensions on $\{Z:\fr Z\le R\sqrt k\}$, which contains $C$. With diameter $2R\sqrt k$, Lipschitz constant $M$ and dimension $kd$, their private output $Z$ gives, for $F=\E\ell$,
+\[
+ \E F(\Pi_C Z)-\min_C F
+ \lesssim 2R\sqrt k\,M
+ \left(\frac1{\sqrt n}+\frac{\sqrt{kd\log(1/\delta)}}{n\eps}\right)
+ \lesssim RB\left(\sqrt{\frac{k}{rn}}+\lambda q_{k,r}\right).
+\]
+Projection is post-processing. The zero decision costs at most $RB$ by nuclear--spectral duality, so choosing by public bounds gives the stated minimum.
+
+\paragraph{Empirical convex loss.}
+For the empirical objective $F_n$, use $T$ full subgradient steps from zero with step size $\eta$, independent noise $\sigma_T G_t$ and projection onto $C$. Sensitivity $2M/n$ gives $\sigma_T=2M\sqrt T/(n\mu_*)$ by Lemma~\ref{priv}. Expanding squared distances to a minimizer, using nonexpansiveness and taking conditional expectations eliminates the noise cross terms. For the average pre-update iterate $\bar W$, summation and convexity give
+\[
+ \E F_n(\bar W)-\min_C F_n\le
+ \frac{kR^2}{2T\eta}+\frac\eta2(M^2+kd\sigma_T^2).
+\]
+
+\section{A block fingerprinting converse}
+We prove the lower bounds together. Normalize $B=R=1$ until rescaling. Put $g=k/r$, $s=\sqrt{rd}/\eps$ so $q_{k,r}=gs/n$. Partition the first $k$ rows into $g$ blocks of $r$ rows. A nonzero observation chooses a block $b$ and fills it with $X_b=Z_b/(r\sqrt d)$ where $Z_b$ has sign entries. Other rows vanish. Its Frobenius norm is $1/\sqrt r$, so its nuclear norm is at most one. Below $U$ is any private contraction, and $U_b$ denotes its rows on that block.
+
+\begin{lemma}[Tracing]\label{trace}
+Let $P$ have independent uniform entries on $[-1,1]$ in the first $k$ rows. Given $P$, signs are independent with means $P_{ij}$ at their respective positions. Use either $N$ active slots equally divided among blocks, with other slots zero, or independent slots active with probability $N/n$ and then uniform over blocks. Put $C=P/(k\sqrt d)$ on those rows and zero elsewhere. Then
+\[
+ \E\nuu C\ge 1/\sqrt6,\qquad
+ \E\ip U C\le\frac{N}{2g}\,\gamma,\qquad
+ \gamma=2/s+4\delta .
+\]
+For the fixed slots, $\E\ip U A\le (N/n)(N/(2g)+1)\gamma$.
+\end{lemma}
+\begin{proof}
+For $Z=P/\sqrt d$, $\E\fr Z^2=k/3$. Its expected trace fourth moment equals
+$k(1/9+4/(45d))+k(k-1)/(9d)\le2k/9$.
+Apply~\eqref{mom} and divide by $k$.
+
+For an active record $i$ define
+$S_i=\ip{U_b}{Z_b-P_b}/(r\sqrt d)$,
+and set it to zero for inactive slots. Here $Z_b$ refers to the signs of this record. Replace that record by a conditionally independent draw on the same block, and evaluate the score with the new output against the original signs. Conditional on $P$, the slot pattern and the new output, this score has mean zero and variance at most $\fr{U_b}^2/(r^2d)\le1/(rd)$. Both scores have absolute value at most two. Apply DP to positive tails in the forward direction and negative tails in reverse, integrating from zero to two. The expected original score conditional on activity is at most
+$(e^\eps-e^{-\eps})/(2\sqrt{rd})+2(1+e^{-\eps})\delta\le\gamma$.
+The factor $1/2$ uses equality of the two expected parts of a centered variable.
+
+For one bias $p=P_{ij}$, condition on the pattern and all other biases. The conditional mean $h(p)$ of $U_{ij}$ is polynomial in $p$. Differentiation of the sign likelihood gives
+$(1-p^2)h'(p)=\E[U_{ij}\sum (Z_{ij}-p)\mid p]$,
+where the sum ranges over records containing that coordinate. Integrating by parts under the uniform prior gives $2\E[p h(p)]$. Sum over entries with weight $1/(r\sqrt d)$ to obtain
+$\E\sum_i S_i=2g\E\ip U C$. This proves the second claim. In the fixed design,
+$\ip U A=(N/n)\ip U C+n^{-1}\sum_i S_i$,
+giving the last assertion.
+\end{proof}
+
+\paragraph{Empirical lower bound.}
+For $s\ge32$, $n\ge g$, choose
+$N=g\lfloor\min(n/g,s/16)\rfloor$.
+Then $N/n\ge\min(1,q_{k,r})/32$.
+Jensen gives $\E\nuu A\ge(N/n)/\sqrt6$.
+The score bound in Lemma~\ref{trace} is at most $(N/n)/4$ since
+$(N/(2g)+1)2/s\le1/8$ and $4\delta(N/(2g)+1)\le0.06$.
+Thus every private contraction incurs an expected gap of at least $0.15N/n$.
+
+If $n<g$ or $s<32$, use $N=\min(n,g)$ distinct blocks with one independent fair sign per block multiplying the corresponding rows of $I_d/r$. Then $\nuu A=N/n$. For each sign the statistic $u$ equal to the average of the corresponding diagonal entries of $U$ lies in $[-1,1]$. The rule predicting positive with probability $(1+u)/2$ has average error at least $(1-\delta)/(1+e^\eps)$ by applying DP to the two predictions and adding. The expected gap is therefore at least $2(N/n)(1-\delta)/(1+e^\eps)$. Again $N/n\ge\min(1,q_{k,r})/32$. These are distributions over valid datasets, so some deterministic instance incurs at least the average error. Scaling proves Theorem~\ref{lin}.
+
+\paragraph{Population lower bound.}
+For $s\ge32$ use independent slots with $N=\min(n,gs/16)$, allowing fractional $N$. The population mean is $(N/n)C$. Lemma~\ref{trace} gives a gap of at least $(N/n)(1/\sqrt6-1/16-0.02)$. For the sampling term choose a uniform block and the corresponding identity rows divided by $r$, multiplied by a sign with mean $a\theta_b$, for independent fair hidden signs $\theta_b$ and $a=\min(1,\sqrt{g/n})/4$. The population optimum is $a$. Flipping one hidden sign changes the sample law by KL divergence
+\[
+ (n/g)a\log((1+a)/(1-a))\le3na^2/g\le3/16 .
+\]
+Pinsker's inequality bounds total variation by $\sqrt{3/32}$. Thus the expected correlation of each bounded block statistic with its hidden sign is at most this number, even given all other hidden signs. The gap is at least $a(1-\sqrt{3/32})$. For $s<32$ this also covers the privacy term up to a constant since $\min(1,gs/n)\le32\min(1,\sqrt{g/n})$. Taking the larger lower bound proves Theorem~\ref{sco}.
+
+\subsection{Forcing a direction at every stationary point}
+Use the fixed-slot empirical construction, with $\alpha=N/n$. Let $w_j$ be the fraction of active records among the $N$ whose block contains row $j$, divided by $r$. These public weights sum to one. Write $V_j$ for row $j$ and set
+\[
+ h(t)=2(\sqrt{1+t^2}-1)+(1-\cos(4t))/10,\quad
+ H_0(V)=\sum_j w_j h(\|V_j\|_2),\quad
+ F_0(V)=\alpha H_0(V)-\ip A V .
+\]
+All active record rows have norm $1/r$. Hence $F_0(0)-\inf F_0\le2\alpha$ by $h(t)\ge2t-2$. The radial and tangential Hessian eigenvalues $h''(t)$ and $h'(t)/t$ have absolute value at most $3.6$, including their limits at zero. At $t=3\pi/4$ the radial curvature is negative. By summing row norms and bounding each row displacement by operator norm, $F_0$ satisfies~\eqref{smooth} with $4\alpha$. Each active record can be assigned its own public average of $h$ over its block and its private linear loss. Its gradient has at most $r$ rows of norm at most $3.4/r$. Inactive records contribute zero on the hard instances. The public slot assignments stay fixed under replacement.
+
+For any output $V$ form $U=\pol(\alpha\nabla H_0(V))$. Duality gives
+\[
+ \nuu A-\ip A U\le2\nuu{\nabla F_0(V)}.
+\]
+This post-processing uses no signs. Thus the empirical lower bound forces expected gradient at least $0.075\alpha$. For arbitrary scales take
+\[
+ c=\min\{B/4,\sqrt{L\Delta/8}/\alpha\},\qquad
+ b=4c\alpha/L,\qquad F(W)=cbF_0(W/b).
+\]
+The smoothness is at most $4c\alpha/b=L$, the gap at most $2cb\alpha\le\Delta$, and the private records are scaled by $c$. The stationarity lower bound multiplies by $c$, proving Theorem~\ref{non}. In this reduction privacy is always imposed across all replacements. Only the accuracy argument uses the assigned supports.
+
+\section{Adaptive private momentum}
+The preceding reuse argument would be invalid if the private nonlinear gradient changed with $W$. We now analyze a fresh release at each step. Let $F=n^{-1}\sum_i\ell_i$ be bounded below with initial gap at most $\Delta$ and satisfy~\eqref{smooth}. Rectangular matrices are allowed, with $m\le d$ after transposition. For a record gradient $X$ use
+\[
+ C(X)=X\min\{1,B/\nuu X,D/\fr X\},\qquad C(0)=0 .
+\]
+Here $D$ is a public Frobenius cap, usually $B/\sqrt r$. Setting $D=B$ gives nuclear clipping alone. This is radial scaling, so no singular direction of an individual nonzero gradient changes. For $0\le\beta<1$, $M_0=0$ and $t=1,\ldots,T$, compute
+\begin{align}
+ Y_t&=n^{-1}\sum_i C(\nabla\ell_i(W_t))+\sigma G_t,
+ &\sigma&=2D\sqrt T/(n\mu_*),\nonumber\\
+ M_t&=\beta M_{t-1}+(1-\beta)Y_t,
+ &\bar M_t&=M_t/(1-\beta^t),\label{alg}\\
+ W_{t+1}&=W_t-\eta P_K(\bar M_t).
+ \nonumber
+\end{align}
+All Gaussian entries are independent across queries and coordinates. For the finite iteration use $a_t=\noo{\bar M_t}$, with the zero convention above. The released iterates, normalized momentum and any diagnostics computed solely from the private transcript are jointly $(\eps,\delta)$-DP by Lemma~\ref{priv}. Raw clipping statistics do not share that guarantee.
+
+\begin{theorem}[Adaptive descent]\label{adapt}
+Let $A_t=\nabla F(W_t)$ and
+$u_t=\nuu{n^{-1}\sum_i C(\nabla\ell_i(W_t))-A_t}$.
+Define
+\[
+ w_{tj}=\frac{(1-\beta)\beta^{t-j}}{1-\beta^t},\quad
+ v_t^2=\sum_{j\le t}w_{tj}^2
+ =\frac{1-\beta}{1+\beta}\frac{1+\beta^t}{1-\beta^t},
+ \quad b=\sqrt m+\sqrt d .
+\]
+Write $\tau_k(A)$ for the sum of singular values beyond $k$. A uniform independent index $I$ in $\{1,\ldots,T\}$ satisfies, for each fixed $1\le k\le m$,
+\begin{align*}
+ \E\nuu{A_I}
+ &\le\frac{\Delta}{T\eta}+L\eta\left(\frac12+\frac{4\beta}{1-\beta}\right)
+ +\frac{4}{T}\sum_t\sum_{j\le t} w_{tj}\E u_j\\
+ &\quad+\frac1T\sum_t\left[2\E\tau_k(A_t)+2kb\sigma v_t
+       +k(8/11)^K(D+b\sigma v_t)\right].
+\end{align*}
+\end{theorem}
+\begin{proof}
+Decompose $\bar M_t=A_t+Z_t+H_t$ where $Z_t=\sigma\sum_{j\le t}w_{tj}G_j$ and
+$\nuu{H_t}\le\sum_j w_{tj}(u_j+L\eta(t-j))$ by bounded steps. The weighted age is at most $\beta/(1-\beta)$ by truncation of a geometric law. Apply Lemma~\ref{dir} to signal $A_t+H_t$ and error $Z_t$. Its tail is at most $\tau_k(A_t)+\nuu{H_t}$ by best rank-$k$ approximation. Transferring the directional loss back to $A_t$ costs at most another $2\nuu{H_t}$ by duality. The marginal law of $Z_t$ is $\sigma v_t G$ even though $A_t$ depends on earlier noise. No conditioning on $A_t$ is used. Since $a_t\le D+\noo{Z_t}$, Lemma~\ref{gauss} controls both noise terms. Apply the Taylor bound from~\eqref{smooth} and telescope.
+\end{proof}
+
+\paragraph{Fixed privacy budget.}
+For exact polar steps, no clipping bias, rank at most $k$ along the trajectory and $\beta=0$, take $\eta=\sqrt{2\Delta/(LT)}$. The bound becomes
+\[
+ a/\sqrt T+c\sqrt T,\qquad a=\sqrt{2L\Delta},\quad c=4kbD/(n\mu_*).
+\]
+For $0<c\le a$, $T=\lceil a/c\rceil$ gives at most $(1+\sqrt2)\sqrt{ac}$. The same order holds for fixed $\beta<1$ with a constant depending on $\beta$. A finite iteration surcharge at most $\xi>0$ follows by taking
+$K\ge\max\{0,\lceil\log_{11/8}(k(D+b\sigma)/\xi)\rceil\}$.
+The starting point always gives $a$. For $k=d$ and $D=B/\sqrt r$, Theorem~\ref{non} supplies a lower bound for the broader class with bounded sample gradients. Indeed the assigned row losses on its hard instances have Frobenius gradient norm at most $3.4c/\sqrt r$ with $c$ as in that construction. To impose the bounds throughout the data universe one may restrict each public slot to its assigned block and row lengths, with inactive slots fixed. The tracing comparisons only replace records within these sets. For $a$ constant and small privacy cost this leaves a linear versus square-root dependence on the cost. Theorem~\ref{adapt} does not resolve that general minimax question.
+
+Corollary~1 of Gaponov et al.~\cite{gap} also gives a square-root dependence on the privacy cost. In spectral geometry their Gaussian term uses $\E\nuu G\asymp m\sqrt d$ for $m\le d$. Theorem~\ref{adapt} replaces this factor by $k(\sqrt m+\sqrt d)$ at the price of the tail $2\tau_k(A_t)$, improving the noise term for low-rank gradients. This comparison concerns dimension dependence under the respective sampling and clipping assumptions. For smooth nonconvex finite sums in Euclidean dimension $p$, Arora et al.~\cite{arora} obtain a privacy term of order $(\sqrt p/(n\eps))^{2/3}$ up to logarithms and problem constants. Their variance-reduced method controls the Euclidean gradient norm. Our exponent is $1/2$ for nuclear stationarity with fresh noisy gradients.
+
+\paragraph{Constrained convex polar steps.}
+For convex empirical loss on the spectral ball use
+$W_{t+1}=(1-\gamma_t)W_t-\gamma_t R P_K(Y_t)$ with $\gamma_t=2/(t+1)$.
+Let $e_t$ bound the expected directional loss in Lemma~\ref{dir} for $A_t,Y_t$, for example the summand of Theorem~\ref{adapt} at $\beta=0$ including $4\E u_t$. Then expected excess after $T$ steps is at most
+\[
+ \frac{8LR^2}{T+1}+\frac{2R}{T(T+1)}\sum_{t=1}^T t e_t .
+\]
+Indeed convexity bounds the linear improvement by the current excess less $R$ times the directional loss. The remainder is at most $2LR^2\gamma_t^2$. Unroll the recursion using $\prod_{j=t+1}^T(1-\gamma_j)=t(t+1)/(T(T+1))$. For linear objectives one release suffices. For general convex population risk, Theorem~\ref{sco} uses Euclidean phased empirical risk minimization~\cite{FKT20} followed by spectral projection.
+
+\section{The effect of step length on a common release}
+We isolate a comparison that admits a converse. Normalize $R=1$ and let $A=(B/k)UV^\top$ for orthonormal $d\times k$ frames. This is feasible, for example by repeating $A$ as every record if $r\le k$. Use $Y=A+\sigma G$ with the calibration of Theorem~\ref{lin}. Compare the polar direction to
+\[
+ W_F=\Pi_{\op}\left(\sqrt k\,Y/\fr Y\right),
+\]
+where $\Pi_{\op}$ is Frobenius projection onto the unit spectral ball. This is a Frobenius-normalized gradient step of the same Frobenius length as the population partial isometry, followed by feasibility repair. Both rules attain the noiseless optimum. The comparison gives the Euclidean rule knowledge of $k$. Lengthening the Frobenius step before projection removes the separation, as shown below.
+
+\begin{proposition}[Sample thresholds at fixed step length]\label{sep}
+For $d\ge2$ and $1\le k\le d/2$, the noise standard deviation at which expected reward reaches half the optimum, up to universal factors, is
+\[
+ \frac{B}{k\sqrt d}\quad\text{for }\pol(Y),\qquad
+ \frac{B}{\sqrt k\,d}\quad\text{for } W_F .
+\]
+More precisely, sufficiently small multiples guarantee at least half the reward and sufficiently large multiples give less than half. At common privacy parameters the required sample sizes, before integer rounding, differ by a factor $\Theta(\sqrt{d/k})$.
+\end{proposition}
+\begin{proof}
+Lemma~\ref{dir} gives polar excess at most $4k\sigma\sqrt d$. For the reverse bound take $U$ fixed and $V$ a uniform orthonormal frame. Equivariance of the polar rule and isotropy of $G$ make its expected reward constant across frames. Reveal all columns of $V$ but column $i$. In their orthogonal complement of dimension $p=d-k+1$, this column $v$ is uniform on the sphere and the relevant observation is
+$y=(B/k)v+\sigma g$, with $g$ standard normal there. Indeed the remaining components of $Y$ after left rotation and projection are independent noise or known signal plus noise. The posterior mean is parallel to $y$ with nonnegative coefficient, by rotational symmetry and the increasing likelihood in $v^\top y$. Thus no unit-ball estimate, including $\pol(Y)^\top u_i$, has greater expected inner product with $v$ than $y/\|y\|_2$.
+For any nonzero vectors the distance of their normalizations is at most twice their distance divided by the norm of the second. Comparing with the normalized noise, which has zero correlation, bounds the expected reward fraction by
+$2B\E[1/\|g\|_2]/(k\sigma)\le4B/(k\sigma\sqrt p)$.
+For dimension $p\ge3$ use $\E\|g\|_2^{-2}=1/(p-2)$, and for $p=2$ integrate the Rayleigh density to get $\sqrt{\pi/2}$.
+
+For $W_F$ compare with $UV^\top$ by nonexpansiveness of projection and the same normalization inequality. The Frobenius distance is at most $2\sqrt k\,\sigma\fr G/\fr A$. Thus expected fractional excess is at most $2\sqrt k\,\sigma d/B$. Conversely the projected normalized noise has mean zero by oddness. Comparing to this output instead bounds the reward fraction by
+$2\fr A\E[1/\fr G]/\sigma\le4B/(\sqrt k\,d\sigma)$.
+Substitute $\sigma=2B/(n\sqrt r\,\mu_*)$ to conclude.
+\end{proof}
+
+\paragraph{Why the comparator matters.}
+For an ordinary Euclidean step from zero with spectral projection,
+$\Pi_{\op}(\eta Y)=U_Y\diag(\min\{1,\eta s_i(Y)\})V_Y^\top$
+converges to $\pol(Y)$ as $\eta\to\infty$. Bounded convergence transfers this identity to expected reward. Consequently the preceding separation cannot hold uniformly over projected SGD learning rates. Even without projection, normalizing by operator norm instead of Frobenius norm changes the threshold for a rank-one signal. For $A=Buv^\top$, $\ip A{Y/\noo Y}/B\ge(B-\noo{Y-A})/(B+\noo{Y-A})$ when $\noo{Y-A}\le B$, giving expected fractional loss at most $2\E\noo{Y-A}/B$ including the complementary event.
+
+\section{Layer budgets and storage}
+For blocks $\ell=1,\ldots,J$ assume a Taylor remainder at most
+$\sum_\ell L_\ell\noo{S_\ell}^2/2$ for a joint displacement $S$. Use a common step length and the sum of nuclear norms as stationarity criterion. For exact polar steps without momentum, repeating the descent proof adds the directional errors over blocks and replaces $L$ by $\sum L_\ell$. With individual caps $D_\ell$ and a fixed allocation $x_\ell>0$, set
+\[
+ \sigma_\ell=\frac{2D_\ell\sqrt T}{n\sqrt{x_\ell}},
+ \qquad \sum_\ell x_\ell\le\mu_*^2 .
+\]
+This is sequential composition, since one person may affect all layers. Lemma~\ref{priv} applies even if the noises are generated one block at a time. For ranks bounded by $k_\ell$ the resulting noise term is
+$\sum_\ell a_\ell/\sqrt{x_\ell}$ with
+$a_\ell=4k_\ell(\sqrt{m_\ell}+\sqrt{d_\ell})D_\ell\sqrt T/n$.
+
+For positive coefficients the minimum equals
+$(\sum_\ell a_\ell^{2/3})^{3/2}/\mu_*$,
+attained at $x_\ell=\mu_*^2 a_\ell^{2/3}/\sum_j a_j^{2/3}$.
+If public upper limits $c_\ell$ are imposed, the reverse water-filling rule is
+$x_\ell=\min\{c_\ell,(a_\ell/(2\rho))^{2/3}\}$,
+where the sum equals $\min\{\mu_*^2,\sum c_\ell\}$, using all caps when feasible. These formulas follow from strict convexity and the derivative $-a_\ell/(2x_\ell^{3/2})$. Zero-sensitivity blocks cost nothing. Optimality is for this additive bound with fixed parameters. Choosing ranks by inspecting raw private gradients would require its own privacy analysis.
+
+Clipped sums can be accumulated one record at a time. For $X=UV^\top$ with $p$ columns per factor, thin QR factorizations reduce both clipping norms to those of $R_U R_V^\top$, since the outer factors are isometries. For $p=1$ both are products of vector lengths. This avoids a batch of dense per-example matrices. After accumulation, a cubic step can form the smaller Gram matrix and overwrite the iterate column by column with the Gram held fixed. Beyond parameters, a dense momentum buffer and gradients, sequential block processing uses one working matrix and a smaller square Gram matrix at a time. Gaussian perturbations are generally full rank. The procedure offers no low-rank storage guarantee for private momentum.
+
+\section{Numerical checks}
+We report small synthetic tests to distinguish the one-step comparison from an optimizer ranking. All runs used double precision, NumPy 2.4.6 and its default PCG64 generator. Privacy refers to the ideal Gaussian algorithms. Floating-point sampling alone is not a certified DP implementation.
+
+\paragraph{Norm and polynomial checks.}
+Starting with seed 2026, we drew 4096 independent matrices per shape in the order of Table~\ref{tab:norm}. We compared empirical operator tails at excesses $0,1,2,3$ with Lemma~\ref{gauss}. No empirical tail exceeded the stated envelope. For mean checks the two-sided sampling tolerance was $4L_f/64$ for a Frobenius-Lipschitz statistic with constant $L_f$ ($1,1,\sqrt m$ respectively). Indeed the sample mean on the product Gaussian space has constant $L_f/64$, giving failure probability at most $2e^{-8}$ per comparison. All means passed. The last Frobenius mean exceeds $\sqrt{8192}$ by about $0.0143$ before this adjustment. Expectation inequalities are not pointwise tests.
+\begin{table}[ht]
+\centering
+\caption{Gaussian sample means and the frequency above $\sqrt m+\sqrt d+1$.}\label{tab:norm}
+\begin{tabular}{rrrrr}
+\toprule
+Shape & Operator & Frobenius & Nuclear & Frequency\\
+\midrule
+$1\times32$ &5.603&5.603&5.603&0.00195\\
+$8\times32$ &7.855&15.990&43.637&0.00220\\
+$32\times32$ &10.803&31.994&152.956&0.00122\\
+$64\times128$ &18.905&90.524&674.791&0.00073\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the first 32 inputs of each shape we evaluated every cubic iterate through step 32 with spectral normalization. We checked the matrix pairing against~\eqref{ns} to absolute tolerance $10^{-8}$, feasibility to $10^{-9}$, and the scalar gap and post-crossing estimates to $10^{-10}$. We also tested Lemma~\ref{dir} on 256 independent $8\times32$ pairs $A,Y=A+10^u G$ with independent standard Gaussian matrices and $u$ uniform on $[-4,1]$, after the one-step experiment below. At $K=0,4,8,16$ and for the exact quadratic estimate, no violation exceeded $10^{-9}$.
+
+\paragraph{One common release.}
+Each record is $e_1e_1^\top$ in a domain with $B=r=R=1$. The loss is negative reward. We used $(\eps,\delta)=(2,10^{-6})$, giving $\mu_*\simeq0.448335$. For each row in Table~\ref{tab:one} we drew 128 successive releases with $\sigma=2/(n\mu_*)$, continuing the same generator. The columns use $P_{16}(Y)$, $Y/\fr Y$, an AdamW first step from zero with bias correction $Z=Y/(|Y|+10^{-8})$ entrywise followed by $Z/\noo Z$, and the control $Y/\noo Y$. Weight decay vanishes at zero. The largest estimated standard error of any mean was below $0.0013$.
+\begin{table}[ht]
+\centering
+\caption{Mean one-step excess. Normalization alone changes the comparison.}\label{tab:one}
+\begin{tabular}{rrrrrr}
+\toprule
+$d$&$n$&Muon&Frobenius SGD&Rescaled AdamW&Operator SGD\\
+\midrule
+16&128&.01642&.12645&.85941&.01800\\
+16&512&.00116&.00947&.85916&.00117\\
+64&128&.05966&.59002&.93488&.07048\\
+64&512&.00453&.12692&.93475&.00472\\
+128&128&.10358&.78014&.95473&.13262\\
+128&512&.00894&.33251&.95476&.00963\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Repeated projected updates.}
+With seed 2027, use 64 trials per row of Table~\ref{tab:many}, 16 full-gradient steps per trial and fresh common releases with $\sigma=8/(n\mu_*)$. Start at zero, take step size $1/8$ for all methods, and project onto the spectral ball after each update. Muon uses $P_{16}$ of momentum with $\beta=0.9$. SGD uses the raw release. AdamW uses bias-corrected moments with coefficients $(0.9,0.999)$, denominator offset $10^{-8}$ and decoupled decay $0.01$. The three outputs together are post-processing of one transcript per trial. Repetitions are independent simulations, not a single private release of all trials.
+\begin{table}[ht]
+\centering
+\caption{Final projected excess, mean and one estimated standard error.}\label{tab:many}
+\begin{tabular}{rrrrr}
+\toprule
+$d$&$n$&Muon&SGD&AdamW\\
+\midrule
+16&256&$.00581\pm.00023$&$.00474\pm.00016$&$.365\pm.010$\\
+16&1024&$.000401\pm.000018$&$.000328\pm.000010$&$.385\pm.008$\\
+64&256&$.02234\pm.00042$&$.02044\pm.00035$&$.612\pm.007$\\
+64&1024&$.001568\pm.000031$&$.001316\pm.000018$&$.627\pm.006$\\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+Projected SGD had the smallest mean in every row. The sparse signal disfavors coordinatewise normalization, and the linear gradient is constant, making repeated queries unnecessary. The experiments test the geometry of the updates under a common noise law. They provide no evidence about language-model training performance.
+
+\section{Discussion}
+A per-token factorization can reduce clipping memory without reducing the number of directions in the private mean. For statistical accuracy the decisive distinction is between a bound on record sensitivity and a bound on the singular tail of the aggregate. The former sets the Gaussian scale. The latter controls how much of that perturbation enters polar descent. The fixed-statistic lower bound shows both factors can be necessary even when the informative rows are known. Whether one can close the remaining stationarity gap for adaptive nonlinear losses without additional regularity or a reusable representation remains open.
+
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\raggedright
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\bibitem{arora} R. Arora, R. Bassily, T. Gonz\'alez, C. A. Guzm\'an, M. Menart, and E. Ullah. \href{https://proceedings.mlr.press/v202/arora23a.html}{Faster rates of convergence to stationary points in differentially private optimization}. \emph{ICML}, PMLR 202, 1060--1092, 2023. \arx{2206.00846}.
+\bibitem{BFTT19} R. Bassily, V. Feldman, K. Talwar, and A. Thakurta. Private stochastic convex optimization with optimal rates. \emph{NeurIPS}, 2019. \arx{1908.09970}.
+\bibitem{BST14} R. Bassily, A. Smith, and A. Thakurta. Differentially private empirical risk minimization: Efficient algorithms and tight error bounds. \emph{NeurIPS}, 2014. \arx{1405.7085}.
+\bibitem{bn} J. Bernstein and L. Newhouse. Old optimizer, new norm: An anthology. \arx{2409.20325}, 2024.
+\bibitem{mod} J. Bernstein and L. Newhouse. Modular duality in deep learning. \arx{2410.21265}, 2024.
+\bibitem{inner} B. Bhusal, M. Vu, B. Southworth, G. Zollicoffer, R. Chadha, and M. Bhattarai. Inner momentum for differentially private Muon. \arx{2610.02738}, 2026.
+\bibitem{gdp} J. Dong, A. Roth, and W. J. Su. Gaussian differential privacy. \emph{Journal of the Royal Statistical Society B}, 84(1), 2022.
+\bibitem{dorsi} T. d'Orsi, G. Novikov, and W. McKelvie. Settling pure differentially private covariance estimation. \arx{2612.11336}, 2026.
+\bibitem{dr} C. Dwork and A. Roth. The algorithmic foundations of differential privacy. \emph{Foundations and Trends in Theoretical Computer Science}, 9(3--4), 2014.
+\bibitem{FKT20} V. Feldman, T. Koren, and K. Talwar. Private stochastic convex optimization: Optimal rates in linear time. \emph{STOC}, 2020. \arx{2005.04763}.
+\bibitem{gap} A. Gaponov, G. Malinovsky, E. Shulgin, and P. Richt\'arik. How does Muon work in private deep learning? Scalable differentially private training via orthogonalization. \arx{2610.24736}, 2026.
+\bibitem{gopi} S. Gopi, Y. T. Lee, D. Liu, R. Shen, and K. Tian. Private convex optimization in general norms. \arx{2207.08347}, 2022.
+\bibitem{jordan} K. Jordan, Y. Jin, V. Boza, J. You, F. Cesista, L. Newhouse, and J. Bernstein. \href{https://kellerjordan.github.io/posts/muon/}{Muon: An optimizer for hidden layers in neural networks}. Technical blog, December 8, 2024.
+\bibitem{kim} J. Kim and C. Fan. DP-Muon: Differentially private optimization via matrix-orthogonalized momentum. \arx{2605.12994}, 2026.
+\bibitem{kimoh} G. Y. Kim and M.-h. Oh. Convergence of Muon with Newton--Schulz. \arx{2601.19156}, 2026.
+\bibitem{li} J. Li and M. Hong. A note on the convergence of Muon. \arx{2502.02900}, 2025.
+\bibitem{lowy} A. Lowy, J. Ullman, and S. J. Wright. How to make the gradients small privately: Improved rates for differentially private non-convex optimization. \arx{2402.11173}, 2024.
+\bibitem{qian} X. Qian and P. Richt\'arik. Convergence analysis of Muon-type methods with inexact LMO in the degenerate case. \arx{2606.21581}, 2026.
+\bibitem{su} T. Steinke and J. Ullman. Between pure and approximate differential privacy. \arx{1501.06095}, 2015.
+\bibitem{TTZ14} K. Talwar, A. Thakurta, and L. Zhang. Private empirical risk minimization beyond the worst case: The effect of the constraint set geometry. \arx{1411.5417}, 2014.
+\bibitem{versh} R. Vershynin. \emph{High-Dimensional Probability}. Cambridge University Press, 2018.
+\bibitem{wang} T. Wang, Z. Bu, and L. Zhang. Towards hyperparameter transfer for differentially private optimization. \arx{2610.22976}, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,6 +1,7 @@
 name = "DPTheory"
 version = "0.1.0"
 defaultTargets = ["DPTheory", "DPTheory.All"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
