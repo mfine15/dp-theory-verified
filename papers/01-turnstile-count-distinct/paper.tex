@@ -1116,7 +1116,7 @@ The formalization resides in a single self-contained Lean~4 module, \lean{HG05\_
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Paper Result} & \textbf{Lean~4 Declaration (\lean{DPTheory.TurnstileQuarterPower.*})} \\
+\textbf{Paper Result} & \textbf{Lean~4 Declaration (\lean{DPTheory.HG05.*})} \\
 \midrule
 Shift isometry $U_z e_c = e_{c+z}$ (Lemma~\ref{lem:embed-isom}) & \lean{shiftOp\_embedVec} \\
 Exact readout $\ip{v}{e_c} = f(c)$ \& $\norm{v} \le \sqrt{2}H$ (Lemma~\ref{lem:embed-readout}) & \lean{ip\_readoutVec\_embedVec}, \lean{hNorm\_readoutVec\_le\_sqrt\_two\_mul} \\
@@ -1129,9 +1129,11 @@ Fixed-universe theorem \& rate (Theorem~\ref{thm:fixed}) & \lean{fixedUniverse\_
 Arbitrary-universe causality \& DP (Theorem~\ref{thm:arb}) & \lean{arbMech\_isOnline}, \lean{arbTranscript\_probApproxDP} \\
 Headline $T^{1/4}\eps^{-3/4}$ theorem \& rate (Theorem~\ref{thm:arb}) & \lean{arbitraryUniverse\_quarterPower\_theorem}, \lean{arbErrorBound\_quarterPower\_rate} \\
 Strict-turnstile specialization (Theorem~\ref{thm:arb}) & \lean{strictTurnstile\_quarterPower\_corollary} \\
+Event-level $\Omega(\min\{T, T^{1/4}\eps^{-3/4}\})$ lower bound (Theorem~\ref{thm:lower}) & \lean{Reconstruction.event\_quarter\_lower} \\
+Paired two-sided theorem (Theorems~\ref{thm:arb} and~\ref{thm:lower}) & \lean{Reconstruction.turnstile\_two\_sided} \\
 \bottomrule
 \end{tabularx}
-\caption{Correspondence between the mathematical milestones in Sections~\ref{sec:embedding}--\ref{sec:rates-lower} and their kernel-checked Lean~4 counterparts in \lean{TurnstileQuarterPower.lean}.}
+\caption{Correspondence between the mathematical milestones in Sections~\ref{sec:embedding}--\ref{sec:rates-lower} and their kernel-checked Lean~4 counterparts in \lean{HG05\_TurnstileQuarterPower.lean}.}
 \label{tab:lean-map}
 \end{table}
 
