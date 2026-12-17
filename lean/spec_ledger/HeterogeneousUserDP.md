@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 3 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 62 / 62 (0 omitted) |
+| Headline Transitive Local Defs Included | 103 / 103 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 2 |
 | Negative-Control / Anti-Gaming Theorems | 3 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (92)
+## 1. Key Definitions & Transitive Headline Dependencies (105)
 
 ### `DPTheory.HeterogeneousUserDP.Data` (`abbrev`, L89)
 
@@ -123,6 +123,15 @@ def DPTheory.HeterogeneousUserDP.scaled :
 fun {ι} [Fintype ι] a s i => min (a i) s / DPTheory.HeterogeneousUserDP.mass a s
 ```
 
+### `DPTheory.HeterogeneousUserDP.dual` (`def`, L219)
+
+```lean
+def DPTheory.HeterogeneousUserDP.dual :
+{ι : Type} → [Fintype ι] → (ι → ℝ) → (ι → ℝ) → ℝ
+:=
+fun {ι} [Fintype ι] a u => ∑ i, a i ^ 2 / (1 + u i)
+```
+
 ### `DPTheory.HeterogeneousUserDP.fill` (`def`, L351)
 
 ```lean
@@ -175,6 +184,15 @@ def DPTheory.HeterogeneousUserDP.avg :
 :=
 fun {ι} [Fintype ι] [DecidableEq ι] {m} t f =>
   ∑ x, DPTheory.HeterogeneousUserDP.amplitude t x ^ 2 * f x
+```
+
+### `DPTheory.HeterogeneousUserDP.signs` (`def`, L547)
+
+```lean
+def DPTheory.HeterogeneousUserDP.signs :
+{ι : Type} → [DecidableEq ι] → Finset ι → ℝ → ι → ℝ
+:=
+fun {ι} [DecidableEq ι] H t i => if i ∈ H then -t else t
 ```
 
 ### `DPTheory.HeterogeneousUserDP.roots` (`def`, L584)
@@ -320,6 +338,27 @@ def DPTheory.HeterogeneousUserDP.charge :
 fun v D l => l * (l + 1) * D ^ 2 / (2 * v)
 ```
 
+### `DPTheory.HeterogeneousUserDP.crossing` (`def`, L938)
+
+```lean
+def DPTheory.HeterogeneousUserDP.crossing :
+NNReal → ℝ → ℝ → (List ℝ → ℝ) → ℕ → List ℝ → ℝ → ENNReal
+:=
+fun v D A shift t =>
+  Nat.rec (motive := fun x => List ℝ → ℝ → ENNReal) (fun x y => if A ≤ y then 1 else 0)
+    (fun x prev h y =>
+      if A ≤ y then 1
+      else
+        if |shift h| ≤ D then
+          ∫⁻ (z : ℝ),
+            prev (z :: h)
+              (y +
+                DPTheory.HeterogeneousUserDP.loss (↑v) (shift h)
+                  z) ∂ProbabilityTheory.gaussianReal 0 v
+        else 0)
+    t
+```
+
 ### `DPTheory.HeterogeneousUserDP.Tape` (`abbrev`, L1016)
 
 ```lean
@@ -368,6 +407,37 @@ def DPTheory.HeterogeneousUserDP.tagProb :
 {Ω U : Type} → [inst : MeasurableSpace U] → MeasureTheory.Measure U → Set (Ω × U) → Ω → ENNReal
 :=
 fun {Ω U} [MeasurableSpace U] ν tag x => ν (Prod.mk x ⁻¹' tag)
+```
+
+### `DPTheory.HeterogeneousUserDP.degree` (`def`, L1144)
+
+```lean
+def DPTheory.HeterogeneousUserDP.degree :
+{ι : Type} → [Fintype ι] → (ι → ℝ) → ℝ → ι → ℝ
+:=
+fun {ι} [Fintype ι] y r j => ∑ k, if |y j - y k| ≤ 2 * r then 1 else 0
+```
+
+### `DPTheory.HeterogeneousUserDP.avgDegree` (`def`, L1147)
+
+```lean
+def DPTheory.HeterogeneousUserDP.avgDegree :
+{ι : Type} → [Fintype ι] → (ι → ℝ) → ℝ → ℝ
+:=
+fun {ι} [Fintype ι] y r => (∑ i, DPTheory.HeterogeneousUserDP.degree y r i) / ↑(Fintype.card ι)
+```
+
+### `DPTheory.HeterogeneousUserDP.anchorWeight` (`def`, L1185)
+
+```lean
+def DPTheory.HeterogeneousUserDP.anchorWeight :
+{ι : Type} → [Fintype ι] → (ι → ℝ) → ℝ → ι → ℝ
+:=
+fun {ι} [Fintype ι] y r j =>
+  min 1
+    (max 0
+      ((DPTheory.HeterogeneousUserDP.degree y r j - ↑(Fintype.card ι) / 2) /
+        (↑(Fintype.card ι) / 4)))
 ```
 
 ### `DPTheory.HeterogeneousUserDP.splitGrad` (`def`, L1188)
@@ -429,6 +499,15 @@ fun {ι} [Fintype ι] [DecidableEq ι] {m} K t =>
   ∑ x,
     DPTheory.HeterogeneousUserDP.prob t x *
       ∫ (y : ℝ), (y - t) ^ 2 ∂K (DPTheory.HeterogeneousUserDP.dataOf x)
+```
+
+### `DPTheory.HeterogeneousUserDP.population` (`def`, L1351)
+
+```lean
+def DPTheory.HeterogeneousUserDP.population :
+ℝ → ℝ → ℝ
+:=
+fun t w => ((1 + t) / 2 * (w - 1) ^ 2 + (1 - t) / 2 * (w + 1) ^ 2) / 2
 ```
 
 ### `DPTheory.HeterogeneousUserDP.demo` (`def`, L1372)
@@ -676,6 +755,22 @@ def DPTheory.HeterogeneousUserDP.tiltedQuery :
 :=
 fun {d} {H} q p A l u =>
   if A ≤ u.2 then q u.1 else DPTheory.HeterogeneousUserDP.tilt (q u.1) (p u.1) l
+```
+
+### `DPTheory.HeterogeneousUserDP.stoppedStep` (`def`, L1876)
+
+```lean
+def DPTheory.HeterogeneousUserDP.stoppedStep :
+{d : ℕ} →
+  {H : Type} →
+    (H → DPTheory.HeterogeneousUserDP.Vec d) →
+      (H → DPTheory.HeterogeneousUserDP.Vec d) →
+        (H → DPTheory.HeterogeneousUserDP.Vec d → H) →
+          NNReal → ℝ → H × ℝ → DPTheory.HeterogeneousUserDP.Vec d → H × ℝ
+:=
+fun {d} {H} q p step v A u z =>
+  (step u.1 z,
+    if A ≤ u.2 then u.2 else u.2 + DPTheory.HeterogeneousUserDP.increment v (q u.1) (p u.1) z)
 ```
 
 ### `DPTheory.HeterogeneousUserDP.crosses` (`def`, L1879)
@@ -1071,6 +1166,47 @@ def DPTheory.HeterogeneousUserDP.tailCost :
 fun N ε Δ => (↑N + 1) * Real.exp (-(ε / (16 * Δ)) / 256)
 ```
 
+### `DPTheory.HeterogeneousUserDP.moveNoise` (`def`, L2626)
+
+```lean
+def DPTheory.HeterogeneousUserDP.moveNoise :
+{N : ℕ} → Option (Fin N) → DPTheory.HeterogeneousUserDP.Tape (Fin N)
+:=
+fun {N} i =>
+  match i with
+  | none => (-(1 / 256), 0)
+  | some j => (0, fun k => if k = j then 1 / 256 else 0)
+```
+
+### `DPTheory.HeterogeneousUserDP.consPath` (`def`, L2715)
+
+```lean
+def DPTheory.HeterogeneousUserDP.consPath :
+{d n : ℕ} →
+  DPTheory.HeterogeneousUserDP.Vec d × DPTheory.HeterogeneousUserDP.Path d n →
+    DPTheory.HeterogeneousUserDP.Path d (n + 1)
+:=
+fun {d n} u =>
+  (MeasurableEquiv.piFinSuccAbove (fun x => DPTheory.HeterogeneousUserDP.Vec d) 0).symm u
+```
+
+### `DPTheory.HeterogeneousUserDP.safePrefix` (`def`, L2794)
+
+```lean
+def DPTheory.HeterogeneousUserDP.safePrefix :
+{d n : ℕ} →
+  (J : ℕ) →
+    (DPTheory.HeterogeneousUserDP.Path d n → DPTheory.HeterogeneousUserDP.Vec (n * J)) →
+      (DPTheory.HeterogeneousUserDP.Path d n → DPTheory.HeterogeneousUserDP.Vec (n * J)) →
+        Set (DPTheory.HeterogeneousUserDP.Full d n (n * J))
+:=
+fun {d n} J R S =>
+  {u |
+    ∀ (t : Fin n) (j : Fin J),
+      (↑t + 1) * J ≤ ↑u.2 →
+        min (R u.1 (finProdFinEquiv (t, j))) (S u.1 (finProdFinEquiv (t, j))) < 1 / 64}
+```
+
 ### `DPTheory.HeterogeneousUserDP.locallySafe` (`def`, L2891)
 
 ```lean
@@ -1111,6 +1247,15 @@ DPTheory.HeterogeneousUserDP.algorithmThree 2 1 (1 / 32768) 10 (fun x => Finset.
   DPTheory.HeterogeneousUserDP.adaptiveG
 ```
 
+### `DPTheory.HeterogeneousUserDP.eu` (`def`, L3217)
+
+```lean
+def DPTheory.HeterogeneousUserDP.eu :
+{d : ℕ} → DPTheory.HeterogeneousUserDP.Vec d → EuclideanSpace ℝ (Fin d)
+:=
+fun {d} x => WithLp.toLp 2 x
+```
+
 ### `DPTheory.HeterogeneousUserDP.euclideanRisk` (`def`, L3683)
 
 ```lean
@@ -1133,7 +1278,97 @@ fun {ι} [Fintype ι] [DecidableEq ι] {d} {m} M θ =>
               θ) ∂M fun i a j => DPTheory.HeterogeneousUserDP.signValue (x j i a)
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+### `DPTheory.HeterogeneousUserDP.gdOutput` (`def`, L3843)
+
+```lean
+def DPTheory.HeterogeneousUserDP.gdOutput :
+{d : ℕ} →
+  (n J : ℕ) →
+    (DPTheory.HeterogeneousUserDP.Vec d →
+        DPTheory.HeterogeneousUserDP.Vec d → DPTheory.HeterogeneousUserDP.Vec d) →
+      DPTheory.HeterogeneousUserDP.Vec d →
+        DPTheory.HeterogeneousUserDP.Full d n (n * J) → DPTheory.HeterogeneousUserDP.Vec d
+:=
+fun {d} n J step h u =>
+  if ↑u.2 = n * J then fun j => (∑ t, DPTheory.HeterogeneousUserDP.stateAt step h u.1 (↑t) j) / ↑n
+  else h
+```
+
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (175)
+
+### `DPTheory.HeterogeneousUserDP.excess_anti` (`theorem`, L117)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.excess_anti :
+∀ {ι : Type} [inst : Fintype ι] (a : ι → ℝ), Antitone (DPTheory.HeterogeneousUserDP.excess a)
+```
+
+### `DPTheory.HeterogeneousUserDP.waterLevel` (`theorem`, L120)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.waterLevel :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L : ℝ} [Nonempty ι],
+  (∀ (i : ι), 0 < a i) → 0 < L → ∃! s, 0 < s ∧ DPTheory.HeterogeneousUserDP.Root a L s
+```
+
+### `DPTheory.HeterogeneousUserDP.mass_pos` (`theorem`, L138)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.mass_pos :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {s : ℝ} [Nonempty ι],
+  (∀ (i : ι), 0 < a i) → 0 < s → 0 < DPTheory.HeterogeneousUserDP.mass a s
+```
+
+### `DPTheory.HeterogeneousUserDP.energy` (`theorem`, L141)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.energy :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ},
+  DPTheory.HeterogeneousUserDP.Root a L s →
+    DPTheory.HeterogeneousUserDP.mass a s =
+      DPTheory.HeterogeneousUserDP.cost L (fun i => min (a i) s) s
+```
+
+### `DPTheory.HeterogeneousUserDP.attained` (`theorem`, L153)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.attained :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ} [Nonempty ι],
+  (∀ (i : ι), 0 < a i) →
+    0 < s →
+      DPTheory.HeterogeneousUserDP.Root a L s →
+        DPTheory.HeterogeneousUserDP.Feasible a (DPTheory.HeterogeneousUserDP.scaled a s)
+            (s / DPTheory.HeterogeneousUserDP.mass a s) ∧
+          DPTheory.HeterogeneousUserDP.cost L (DPTheory.HeterogeneousUserDP.scaled a s)
+              (s / DPTheory.HeterogeneousUserDP.mass a s) =
+            1 / DPTheory.HeterogeneousUserDP.mass a s
+```
+
+### `DPTheory.HeterogeneousUserDP.supporting` (`theorem`, L166)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.supporting :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ},
+  DPTheory.HeterogeneousUserDP.Root a L s →
+    ∀ {x : ι → ℝ} {b : ℝ},
+      DPTheory.HeterogeneousUserDP.Feasible a x b → 1 ≤ ∑ i, min (a i) s * x i + L * s * b
+```
+
+### `DPTheory.HeterogeneousUserDP.primalGap` (`theorem`, L175)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.primalGap :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ},
+  0 ≤ DPTheory.HeterogeneousUserDP.mass a s →
+    DPTheory.HeterogeneousUserDP.Root a L s →
+      ∀ {x : ι → ℝ} {b : ℝ},
+        DPTheory.HeterogeneousUserDP.Feasible a x b →
+          DPTheory.HeterogeneousUserDP.cost L
+              (fun i => DPTheory.HeterogeneousUserDP.mass a s * x i - min (a i) s)
+              (DPTheory.HeterogeneousUserDP.mass a s * b - s) ≤
+            DPTheory.HeterogeneousUserDP.mass a s ^ 2 * DPTheory.HeterogeneousUserDP.cost L x b -
+              DPTheory.HeterogeneousUserDP.mass a s
+```
 
 ### `DPTheory.HeterogeneousUserDP.waterFilling` (`theorem`, L191)
 
@@ -1151,6 +1386,85 @@ theorem DPTheory.HeterogeneousUserDP.waterFilling :
                     1 / DPTheory.HeterogeneousUserDP.mass a s →
                   x = DPTheory.HeterogeneousUserDP.scaled a s ∧
                     b = s / DPTheory.HeterogeneousUserDP.mass a s)
+```
+
+### `DPTheory.HeterogeneousUserDP.dualBound` (`theorem`, L222)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.dualBound :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ},
+  0 < s →
+    DPTheory.HeterogeneousUserDP.Root a L s →
+      (∀ (i : ι), 0 ≤ a i) →
+        ∀ (u : ι → ℝ),
+          (∀ (i : ι), 0 ≤ u i) →
+            ∑ i, u i = L →
+              DPTheory.HeterogeneousUserDP.mass a s ≤ DPTheory.HeterogeneousUserDP.dual a u
+```
+
+### `DPTheory.HeterogeneousUserDP.dualAttained` (`theorem`, L240)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.dualAttained :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ},
+  0 < s →
+    DPTheory.HeterogeneousUserDP.Root a L s →
+      ∃ u,
+        (∀ (i : ι), 0 ≤ u i) ∧
+          ∑ i, u i = L ∧
+            DPTheory.HeterogeneousUserDP.dual a u = DPTheory.HeterogeneousUserDP.mass a s
+```
+
+### `DPTheory.HeterogeneousUserDP.compareMass` (`theorem`, L254)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.compareMass :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ} {b : ι → ℝ} {u K : ℝ},
+  (∀ (i : ι), 0 ≤ a i) →
+    0 < s →
+      DPTheory.HeterogeneousUserDP.Root a L s →
+        0 < u →
+          DPTheory.HeterogeneousUserDP.Root b L u →
+            (∀ (i : ι), a i ^ 2 ≤ K * b i ^ 2) →
+              DPTheory.HeterogeneousUserDP.mass a s ≤ K * DPTheory.HeterogeneousUserDP.mass b u
+```
+
+### `DPTheory.HeterogeneousUserDP.tailRegularity` (`theorem`, L267)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.tailRegularity :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ} [inst_1 : DecidableEq ι] (H : Finset ι),
+  (∀ (i : ι), 0 ≤ a i) →
+    ∀ {B K u : ℝ},
+      1 ≤ K →
+        (∀ i ∉ H, a i ^ 2 ≤ K * B ^ 2) →
+          0 < s →
+            DPTheory.HeterogeneousUserDP.Root (fun i => if i ∈ H then 0 else a i) L s →
+              0 < u →
+                DPTheory.HeterogeneousUserDP.Root (fun i => min (a i) B) L u →
+                  DPTheory.HeterogeneousUserDP.mass (fun i => if i ∈ H then 0 else a i) s ≤
+                    K * DPTheory.HeterogeneousUserDP.mass (fun i => min (a i) B) u
+```
+
+### `DPTheory.HeterogeneousUserDP.everyPartition` (`theorem`, L284)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.everyPartition :
+∀ {ι : Type} [inst : Fintype ι] {a : ι → ℝ} {L s : ℝ} [Nonempty ι] [inst_2 : DecidableEq ι],
+  (∀ (i : ι), 0 < a i) →
+    0 < s →
+      0 < L →
+        DPTheory.HeterogeneousUserDP.Root a L s →
+          ∀ (H : Finset ι),
+            √(DPTheory.HeterogeneousUserDP.mass a s) ≤ √(∑ i ∈ Hᶜ, a i ^ 2) + (∑ i ∈ H, a i) / √L
+```
+
+### `DPTheory.HeterogeneousUserDP.chainOfAgree` (`theorem`, L322)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.chainOfAgree :
+∀ {ι : Type} {m : ι → ℕ} {X : Type} (H : Finset ι) (x y : DPTheory.HeterogeneousUserDP.Data m X),
+  (∀ i ∉ H, x i = y i) → DPTheory.AdjChain DPTheory.HeterogeneousUserDP.Replace H.card x y
 ```
 
 ### `DPTheory.HeterogeneousUserDP.profilePacking` (`theorem`, L338)
@@ -1191,6 +1505,193 @@ theorem DPTheory.HeterogeneousUserDP.headDrop :
                 ∫ (y : Y), f y ∂M (DPTheory.HeterogeneousUserDP.fill H d x) ≤
                   Real.exp (↑H.card * ε) * ∫ (y : Y), f y ∂M x +
                     (∑ j ∈ Finset.range H.card, Real.exp (↑j * ε)) * δ
+```
+
+### `DPTheory.HeterogeneousUserDP.rowNorm` (`theorem`, L381)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.rowNorm :
+∀ {t : ℝ}, |t| ≤ 1 → ∀ (k : ℕ), ∑ x, DPTheory.HeterogeneousUserDP.row t x ^ 2 = 1
+```
+
+### `DPTheory.HeterogeneousUserDP.rowAffinity` (`theorem`, L392)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.rowAffinity :
+∀ {t : ℝ},
+  |t| ≤ 1 →
+    ∀ (k : ℕ),
+      1 - ↑k * t ^ 2 ≤
+        ∑ x, DPTheory.HeterogeneousUserDP.row t x * DPTheory.HeterogeneousUserDP.row (-t) x
+```
+
+### `DPTheory.HeterogeneousUserDP.hellinger` (`theorem`, L412)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.hellinger :
+∀ {α : Type} [inst : Fintype α] (p q f : α → ℝ),
+  ∑ x, p x ^ 2 = 1 →
+    ∑ x, q x ^ 2 = 1 →
+      ∀ {r b : ℝ},
+        0 ≤ r →
+          0 ≤ b →
+            (∀ (x : α), |f x| ≤ b) →
+              1 - r ^ 2 ≤ ∑ x, p x * q x → |∑ x, p x ^ 2 * f x - ∑ x, q x ^ 2 * f x| ≤ 3 * r * b
+```
+
+### `DPTheory.HeterogeneousUserDP.ampNorm` (`theorem`, L444)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.ampNorm :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {t : ι → ℝ},
+  (∀ (i : ι), |t i| ≤ 1) → ∀ (m : ι → ℕ), ∑ x, DPTheory.HeterogeneousUserDP.amplitude t x ^ 2 = 1
+```
+
+### `DPTheory.HeterogeneousUserDP.avgIgnore` (`theorem`, L450)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.avgIgnore :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {u v : ι → ℝ} (i : ι),
+  (∀ (j : ι), j ≠ i → u j = v j) →
+    |u i| ≤ 1 →
+      |v i| ≤ 1 →
+        ∀ (f : DPTheory.HeterogeneousUserDP.Data m Bool → ℝ),
+          (∀ (x y : DPTheory.HeterogeneousUserDP.Data m Bool),
+              (∀ (j : ι), j ≠ i → x j = y j) → f x = f y) →
+            DPTheory.HeterogeneousUserDP.avg u f = DPTheory.HeterogeneousUserDP.avg v f
+```
+
+### `DPTheory.HeterogeneousUserDP.affinity` (`theorem`, L479)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.affinity :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {u v : ι → ℝ},
+  (∀ (i : ι), |u i| ≤ 1) →
+    (∀ (i : ι), v i = u i ∨ v i = -u i) →
+      ∀ (d : ι → ℝ),
+        (∀ (i : ι), 0 ≤ d i) →
+          (∀ (i : ι), v i ≠ u i → ↑(m i) * u i ^ 2 ≤ d i) →
+            1 - ∑ i, d i ≤
+              ∑ x,
+                DPTheory.HeterogeneousUserDP.amplitude u x *
+                  DPTheory.HeterogeneousUserDP.amplitude v x
+```
+
+### `DPTheory.HeterogeneousUserDP.switchUser` (`theorem`, L511)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.switchUser :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {u v : ι → ℝ} (i : ι),
+  (∀ (j : ι), j ≠ i → u j = v j) →
+    (∀ (j : ι), |u j| ≤ 1) →
+      v i = -u i →
+        ∀ (f : DPTheory.HeterogeneousUserDP.Data m Bool → ℝ) {b : ℝ},
+          0 ≤ b →
+            (∀ (x y : DPTheory.HeterogeneousUserDP.Data m Bool),
+                DPTheory.HeterogeneousUserDP.Replace x y → |f x - f y| ≤ b) →
+              |DPTheory.HeterogeneousUserDP.avg u f - DPTheory.HeterogeneousUserDP.avg v f| ≤
+                3 * (√↑(m i) * |u i|) * b
+```
+
+### `DPTheory.HeterogeneousUserDP.hybrid` (`theorem`, L549)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.hybrid :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} (H : Finset ι) {t b : ℝ},
+  |t| ≤ 1 →
+    0 ≤ b →
+      ∀ (f : DPTheory.HeterogeneousUserDP.Data m Bool → ℝ),
+        (∀ (x y : DPTheory.HeterogeneousUserDP.Data m Bool),
+            DPTheory.HeterogeneousUserDP.Replace x y → |f x - f y| ≤ b) →
+          |DPTheory.HeterogeneousUserDP.avg (fun x => t) f -
+                DPTheory.HeterogeneousUserDP.avg (DPTheory.HeterogeneousUserDP.signs H t) f| ≤
+            3 * |t| * b * ∑ i ∈ H, √↑(m i)
+```
+
+### `DPTheory.HeterogeneousUserDP.testing` (`theorem`, L562)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.testing :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} (H : Finset ι) {t b : ℝ},
+  |t| ≤ 1 →
+    0 ≤ b →
+      ∀ (f : DPTheory.HeterogeneousUserDP.Data m Bool → ℝ),
+        (∀ (x y : DPTheory.HeterogeneousUserDP.Data m Bool),
+            DPTheory.HeterogeneousUserDP.Replace x y → |f x - f y| ≤ b) →
+          (∀ (x : DPTheory.HeterogeneousUserDP.Data m Bool), |f x| ≤ 1) →
+            |DPTheory.HeterogeneousUserDP.avg (fun x => t) f -
+                  DPTheory.HeterogeneousUserDP.avg (fun x => -t) f| ≤
+              3 * |t| * (b * ∑ i ∈ H, √↑(m i) + √(∑ i ∈ Hᶜ, ↑(m i)))
+```
+
+### `DPTheory.HeterogeneousUserDP.partitionBound` (`theorem`, L586)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.partitionBound :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] (m : ι → ℕ) {L s : ℝ},
+  0 < s →
+    DPTheory.HeterogeneousUserDP.Root (DPTheory.HeterogeneousUserDP.roots m) L s →
+      ∃ H,
+        ∑ i ∈ Hᶜ, ↑(m i) ≤
+            2 * DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m) s ∧
+          (∑ i ∈ H, √↑(m i)) ^ 2 ≤
+            2 * L * DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m) s
+```
+
+### `DPTheory.HeterogeneousUserDP.eventOscillation` (`theorem`, L624)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.eventOscillation :
+∀ {ι : Type} {m : ι → ℕ} {ε δ : ℝ}
+  {M : DPTheory.HeterogeneousUserDP.Data m Bool → MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ {E : Set ℝ},
+      MeasurableSet E →
+        ∀ (x y : DPTheory.HeterogeneousUserDP.Data m Bool),
+          DPTheory.HeterogeneousUserDP.Replace x y →
+            |(M x).real E - (M y).real E| ≤ Real.exp ε - 1 + δ
+```
+
+### `DPTheory.HeterogeneousUserDP.riskEvent` (`theorem`, L644)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.riskEvent :
+∀ (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure μ] {E : Set ℝ},
+  MeasurableSet E →
+    ∀ {t : ℝ}, |t| ≤ 1 → (∀ y ∈ E, |t| ≤ |y - t|) → |t| * μ.real E ≤ ∫ (y : ℝ), min 1 |y - t| ∂μ
+```
+
+### `DPTheory.HeterogeneousUserDP.testingRisk` (`theorem`, L662)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.testingRisk :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {ε δ : ℝ}
+  {M : DPTheory.HeterogeneousUserDP.Data m Bool → MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ {t : ℝ},
+      0 ≤ t →
+        t ≤ 1 →
+          t * (1 - DPTheory.HeterogeneousUserDP.testProb M t) ≤
+              DPTheory.HeterogeneousUserDP.risk M t ∧
+            t * DPTheory.HeterogeneousUserDP.testProb M (-t) ≤
+              DPTheory.HeterogeneousUserDP.risk M (-t)
+```
+
+### `DPTheory.HeterogeneousUserDP.binaryLeCam` (`theorem`, L691)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.binaryLeCam :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {ε δ : ℝ}
+  {M : DPTheory.HeterogeneousUserDP.Data m Bool → MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ {t : ℝ},
+      0 ≤ t →
+        t ≤ 1 →
+          |(DPTheory.HeterogeneousUserDP.avg (fun x => t) fun x => (M x).real (Set.Ici 0)) -
+                  DPTheory.HeterogeneousUserDP.avg (fun x => -t) fun x => (M x).real (Set.Ici 0)| ≤
+              1 / 2 →
+            t / 4 ≤
+              max (DPTheory.HeterogeneousUserDP.risk M t) (DPTheory.HeterogeneousUserDP.risk M (-t))
 ```
 
 ### `DPTheory.HeterogeneousUserDP.profileTest` (`theorem`, L700)
@@ -1243,6 +1744,60 @@ theorem DPTheory.HeterogeneousUserDP.profileLower :
                       (DPTheory.HeterogeneousUserDP.risk M (-t))
 ```
 
+### `DPTheory.HeterogeneousUserDP.reducedPrivacy` (`theorem`, L748)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.reducedPrivacy :
+∀ {ι : Type} [inst : DecidableEq ι] {m : ι → ℕ} {ε δ : ℝ}
+  {M : DPTheory.HeterogeneousUserDP.Data m Bool → MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ (H : Finset ι),
+      DPTheory.ProbApproxDP (DPTheory.HeterogeneousUserDP.reduced M H)
+        DPTheory.HeterogeneousUserDP.Replace ε δ
+```
+
+### `DPTheory.HeterogeneousUserDP.marginal` (`theorem`, L760)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.marginal :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} (H : Finset ι) {t : ℝ},
+  |t| ≤ 1 →
+    ∀ (f : DPTheory.HeterogeneousUserDP.Data (DPTheory.HeterogeneousUserDP.tailM m H) Bool → ℝ),
+      DPTheory.HeterogeneousUserDP.avg (fun x => t) f =
+        DPTheory.HeterogeneousUserDP.avg (fun x => t) fun x => f fun i => x ↑i
+```
+
+### `DPTheory.HeterogeneousUserDP.transferTest` (`theorem`, L780)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.transferTest :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {ε δ : ℝ}
+  {M : DPTheory.HeterogeneousUserDP.Data m Bool → MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ (H : Finset ι) {t : ℝ},
+      |t| ≤ 1 →
+        ∀ (E : Set ℝ),
+          MeasurableSet E →
+            (DPTheory.HeterogeneousUserDP.avg (fun x => t) fun x =>
+                (DPTheory.HeterogeneousUserDP.reduced M H x).real E) ≤
+              (Real.exp (↑H.card * ε) *
+                  DPTheory.HeterogeneousUserDP.avg (fun x => t) fun x => (M x).real E) +
+                DPTheory.HeterogeneousUserDP.groupDelta H.card ε δ
+```
+
+### `DPTheory.HeterogeneousUserDP.testCompl` (`theorem`, L802)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.testCompl :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} {ε δ : ℝ}
+  {M : DPTheory.HeterogeneousUserDP.Data m Bool → MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ {t : ℝ},
+      |t| ≤ 1 →
+        (DPTheory.HeterogeneousUserDP.avg (fun x => t) fun x => (M x).real (Set.Ici 0)ᶜ) =
+          1 - DPTheory.HeterogeneousUserDP.testProb M t
+```
+
 ### `DPTheory.HeterogeneousUserDP.tailLower` (`theorem`, L810)
 
 ```lean
@@ -1270,6 +1825,557 @@ theorem DPTheory.HeterogeneousUserDP.tailLower :
                       2 * Real.exp (↑H.card * ε) *
                         max (DPTheory.HeterogeneousUserDP.risk M t)
                           (DPTheory.HeterogeneousUserDP.risk M (-t))
+```
+
+### `DPTheory.HeterogeneousUserDP.sensitivity` (`theorem`, L845)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.sensitivity :
+∀ {ι : Type} [inst : Fintype ι] {m : ι → ℕ} {w c r : ι → ℝ},
+  (∀ (i : ι), 0 ≤ w i) →
+    (∀ (i : ι), 0 ≤ r i) →
+      ∀ {B : ℝ},
+        (∀ (i : ι), w i * r i ≤ B) →
+          ∀ (x y : DPTheory.HeterogeneousUserDP.Data m ℝ),
+            DPTheory.HeterogeneousUserDP.Replace x y →
+              |DPTheory.HeterogeneousUserDP.clipped w c r x -
+                    DPTheory.HeterogeneousUserDP.clipped w c r y| ≤
+                2 * B
+```
+
+### `DPTheory.HeterogeneousUserDP.refinementPrivacy` (`theorem`, L861)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.refinementPrivacy :
+∀ {ι : Type} [inst : Fintype ι] {m : ι → ℕ} {w c r : ι → ℝ},
+  (∀ (i : ι), 0 ≤ w i) →
+    (∀ (i : ι), 0 ≤ r i) →
+      ∀ {B ρ : ℝ},
+        0 ≤ B →
+          (∀ (i : ι), w i * r i ≤ B) →
+            0 < ρ →
+              ∀ {v : NNReal},
+                v ≠ 0 →
+                  (2 * B) ^ 2 / (2 * ρ) ≤ ↑v →
+                    DPTheory.ProbZCDP
+                      (DPTheory.gaussianMech (DPTheory.HeterogeneousUserDP.clipped w c r) v)
+                      DPTheory.HeterogeneousUserDP.Replace ρ
+```
+
+### `DPTheory.HeterogeneousUserDP.waterPrivacy` (`theorem`, L873)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.waterPrivacy :
+∀ {ι : Type} [inst : Fintype ι] {m : ι → ℕ} [Nonempty ι],
+  (∀ (i : ι), 0 < m i) →
+    ∀ {s C : ℝ},
+      0 < s →
+        0 < C →
+          ∀ (c : ι → ℝ) {v : NNReal},
+            v ≠ 0 →
+              DPTheory.ProbZCDP (DPTheory.HeterogeneousUserDP.estimate m s C c v)
+                DPTheory.HeterogeneousUserDP.Replace
+                ((2 *
+                      (s /
+                          DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m)
+                            s *
+                        C)) ^
+                    2 /
+                  (2 * ↑v))
+```
+
+### `DPTheory.HeterogeneousUserDP.gaussianMSE` (`theorem`, L893)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.gaussianMSE :
+∀ (q μ : ℝ) (v : NNReal),
+  ∫ (y : ℝ), (y - μ) ^ 2 ∂ProbabilityTheory.gaussianReal q v = (q - μ) ^ 2 + ↑v
+```
+
+### `DPTheory.HeterogeneousUserDP.oneStepMGF` (`theorem`, L916)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.oneStepMGF :
+∀ {v : NNReal},
+  0 < ↑v →
+    ∀ {d D l : ℝ},
+      |d| ≤ D →
+        0 < l →
+          ∀ (a : ℝ),
+            ∫⁻ (z : ℝ),
+                ENNReal.ofReal
+                  (Real.exp
+                    (a +
+                      l *
+                        DPTheory.HeterogeneousUserDP.loss (↑v) d
+                          z)) ∂ProbabilityTheory.gaussianReal 0 v ≤
+              ENNReal.ofReal (Real.exp (a + DPTheory.HeterogeneousUserDP.charge (↑v) D l))
+```
+
+### `DPTheory.HeterogeneousUserDP.stoppedVille` (`theorem`, L949)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.stoppedVille :
+∀ {v : NNReal},
+  0 < ↑v →
+    ∀ (D A : ℝ) (shift : List ℝ → ℝ) {l : ℝ},
+      0 < l →
+        ∀ (T : ℕ) (h : List ℝ) (y : ℝ),
+          DPTheory.HeterogeneousUserDP.crossing v D A shift T h y ≤
+            ENNReal.ofReal
+              (Real.exp (l * (y - A) + ↑T * DPTheory.HeterogeneousUserDP.charge (↑v) D l))
+```
+
+### `DPTheory.HeterogeneousUserDP.unsafeNoise` (`theorem`, L981)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.unsafeNoise :
+∀ {q ξ ν : ℝ}, 1 / 64 ≤ q → q + ξ < 1 / 128 + ν → 1 / 256 < ν ∨ 1 / 256 < -ξ
+```
+
+### `DPTheory.HeterogeneousUserDP.calibratedVille` (`theorem`, L986)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.calibratedVille :
+∀ {v : NNReal},
+  0 < ↑v →
+    ∀ (D : ℝ) (T : ℕ) (shift : List ℝ → ℝ) {ε δ : ℝ},
+      0 < ε →
+        ε ≤ 1 →
+          0 < δ →
+            δ ≤ 1 / 4 →
+              ↑T * D ^ 2 / (2 * ↑v) = ε ^ 2 / (32 * Real.log (2 / δ)) →
+                DPTheory.HeterogeneousUserDP.crossing v D (3 / 4 * ε) shift T [] 0 ≤
+                  ENNReal.ofReal (δ / 2)
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableTag` (`theorem`, L1022)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableTag :
+∀ {ι : Type} [Fintype ι] (q : ι → ℝ) (miss hit : Finset ι),
+  MeasurableSet (DPTheory.HeterogeneousUserDP.tagSet q miss hit)
+```
+
+### `DPTheory.HeterogeneousUserDP.svtRatio` (`theorem`, L1039)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.svtRatio :
+∀ {ι : Type} [inst : Fintype ι] [DecidableEq ι] {q q' : ι → ℝ} (miss hit : Finset ι),
+  Disjoint miss hit →
+    hit.card ≤ 1 →
+      ∀ {ε Δ : ℝ},
+        0 ≤ ε →
+          0 < Δ →
+            (∀ (i : ι), |q i - q' i| ≤ Δ) →
+              DPTheory.HeterogeneousUserDP.tagMass ε Δ q miss hit ≤
+                ENNReal.ofReal (Real.exp (ε / 4)) *
+                  DPTheory.HeterogeneousUserDP.tagMass ε Δ q' miss hit
+```
+
+### `DPTheory.HeterogeneousUserDP.transcriptFactor` (`theorem`, L1095)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.transcriptFactor :
+∀ {Ω U : Type} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace U] (μ : MeasureTheory.Measure Ω)
+  (ν : MeasureTheory.Measure U) [MeasureTheory.IsProbabilityMeasure ν] {p : Ω → ENNReal},
+  Measurable p →
+    ∀ {tag : Set (Ω × U)},
+      MeasurableSet tag →
+        MeasureTheory.Measure.map Prod.fst (((μ.withDensity p).prod ν).restrict tag) =
+          μ.withDensity (p * DPTheory.HeterogeneousUserDP.tagProb ν tag)
+```
+
+### `DPTheory.HeterogeneousUserDP.threeWay` (`theorem`, L1118)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.threeWay :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) {p q : Ω → ENNReal},
+  Measurable q →
+    ∀ {safe good : Set Ω},
+      MeasurableSet safe →
+        MeasurableSet good →
+          ∀ {ε δ₁ δ₂ : ℝ},
+            0 ≤ δ₁ →
+              0 ≤ δ₂ →
+                (μ.withDensity p) safeᶜ ≤ ENNReal.ofReal δ₁ →
+                  (μ.withDensity p) (safe \ good) ≤ ENNReal.ofReal δ₂ →
+                    (∀ x ∈ safe ∩ good, p x ≤ ENNReal.ofReal (Real.exp ε) * q x) →
+                      DPTheory.EpsDeltaClose (μ.withDensity p) (μ.withDensity q) ε (δ₁ + δ₂)
+```
+
+### `DPTheory.HeterogeneousUserDP.degreeSensitivity` (`theorem`, L1149)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.degreeSensitivity :
+∀ {ι : Type} [inst : Fintype ι] (x y : ι → ℝ) (r : ℝ) (k : ι),
+  (∀ (i : ι), i ≠ k → x i = y i) →
+    |DPTheory.HeterogeneousUserDP.avgDegree x r - DPTheory.HeterogeneousUserDP.avgDegree y r| ≤
+      2 - 2 / ↑(Fintype.card ι)
+```
+
+### `DPTheory.HeterogeneousUserDP.zeroAnchor` (`theorem`, L1190)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.zeroAnchor :
+∀ (k : ℕ) {r : ℝ},
+  0 ≤ r →
+    r < 1 →
+      (∀ (i : Bool × Fin k),
+          DPTheory.HeterogeneousUserDP.degree DPTheory.HeterogeneousUserDP.splitGrad r i = ↑k) ∧
+        ∑ i, DPTheory.HeterogeneousUserDP.anchorWeight DPTheory.HeterogeneousUserDP.splitGrad r i =
+          0
+```
+
+### `DPTheory.HeterogeneousUserDP.falsePass` (`theorem`, L1203)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.falsePass :
+∀ q ≤ 1, ∀ (ν ξ : ℝ), 0 < ν → ξ < -1 → q + ξ < 1 / 128 + ν
+```
+
+### `DPTheory.HeterogeneousUserDP.atomNorm` (`theorem`, L1214)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.atomNorm :
+∀ {t : ℝ},
+  |t| ≤ 1 →
+    ∑ b, DPTheory.HeterogeneousUserDP.atom t b ^ 2 = 1 ∧
+      ∑ b,
+            DPTheory.HeterogeneousUserDP.atom t b ^ 2 *
+              (DPTheory.HeterogeneousUserDP.signValue b - t) =
+          0 ∧
+        ∑ b,
+            DPTheory.HeterogeneousUserDP.atom t b ^ 2 *
+              (DPTheory.HeterogeneousUserDP.signValue b - t) ^ 2 =
+          1 - t ^ 2
+```
+
+### `DPTheory.HeterogeneousUserDP.factorMoment` (`theorem`, L1227)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.factorMoment :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] (t : ℝ) (f : ι → Bool → ℝ),
+  ∑ x, DPTheory.HeterogeneousUserDP.prob t x * ∏ i, f i (x i) =
+    ∏ i, ∑ b, DPTheory.HeterogeneousUserDP.atom t b ^ 2 * f i b
+```
+
+### `DPTheory.HeterogeneousUserDP.signCovariance` (`theorem`, L1233)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.signCovariance :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {t : ℝ},
+  |t| ≤ 1 →
+    ∀ (i j : ι),
+      ∑ x,
+          DPTheory.HeterogeneousUserDP.prob t x *
+            ((DPTheory.HeterogeneousUserDP.signValue (x i) - t) *
+              (DPTheory.HeterogeneousUserDP.signValue (x j) - t)) =
+        if i = j then 1 - t ^ 2 else 0
+```
+
+### `DPTheory.HeterogeneousUserDP.weightedVariance` (`theorem`, L1251)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.weightedVariance :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {t : ℝ},
+  |t| ≤ 1 →
+    ∀ (w : ι → ℝ),
+      ∑ x,
+          DPTheory.HeterogeneousUserDP.prob t x *
+            (∑ i, w i * (DPTheory.HeterogeneousUserDP.signValue (x i) - t)) ^ 2 =
+        (∑ i, w i ^ 2) * (1 - t ^ 2)
+```
+
+### `DPTheory.HeterogeneousUserDP.sampleNorm` (`theorem`, L1278)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.sampleNorm :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {t : ℝ},
+  |t| ≤ 1 → ∀ (m : ι → ℕ), ∑ x, DPTheory.HeterogeneousUserDP.prob t x = 1
+```
+
+### `DPTheory.HeterogeneousUserDP.sampleMeanBound` (`theorem`, L1287)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.sampleMeanBound :
+∀ {ι : Type} {m : ι → ℕ},
+  (∀ (i : ι), 0 < m i) →
+    ∀ (x : DPTheory.HeterogeneousUserDP.Sample m) (i : ι),
+      |DPTheory.HeterogeneousUserDP.localMean (DPTheory.HeterogeneousUserDP.dataOf x) i| ≤ 1
+```
+
+### `DPTheory.HeterogeneousUserDP.rawQuery` (`theorem`, L1296)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.rawQuery :
+∀ {ι : Type} [inst : Fintype ι] {m : ι → ℕ},
+  (∀ (i : ι), 0 < m i) →
+    ∀ {C : ℝ},
+      (∀ (i : ι), DPTheory.HeterogeneousUserDP.roots m i ≤ C) →
+        ∀ (w : ι → ℝ),
+          ∑ i, w i = 1 →
+            ∀ (t : ℝ) (x : DPTheory.HeterogeneousUserDP.Sample m),
+              DPTheory.HeterogeneousUserDP.clipped w (fun x => 0)
+                    (fun i => C / DPTheory.HeterogeneousUserDP.roots m i)
+                    (DPTheory.HeterogeneousUserDP.dataOf x) -
+                  t =
+                ∑ j, w j.fst / ↑(m j.fst) * (DPTheory.HeterogeneousUserDP.signValue (x j) - t)
+```
+
+### `DPTheory.HeterogeneousUserDP.profileUpper` (`theorem`, L1314)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.profileUpper :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} [Nonempty ι],
+  (∀ (i : ι), 0 < m i) →
+    ∀ {s C L t : ℝ},
+      (∀ (i : ι), DPTheory.HeterogeneousUserDP.roots m i ≤ C) →
+        0 < s →
+          DPTheory.HeterogeneousUserDP.Root (DPTheory.HeterogeneousUserDP.roots m) L s →
+            |t| ≤ 1 →
+              ∀ {v : NNReal},
+                ↑v =
+                    L *
+                      (s /
+                          DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m)
+                            s) ^
+                        2 →
+                  DPTheory.HeterogeneousUserDP.mse
+                      (DPTheory.HeterogeneousUserDP.estimate m s C (fun x => 0) v) t ≤
+                    1 / DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m) s
+```
+
+### `DPTheory.HeterogeneousUserDP.binaryFisher` (`theorem`, L1340)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.binaryFisher :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] (m : ι → ℕ) {t : ℝ},
+  |t| < 1 →
+    ∑ x,
+        DPTheory.HeterogeneousUserDP.prob t x *
+          (∑ i, 1 / (1 - t ^ 2) * (DPTheory.HeterogeneousUserDP.signValue (x i) - t)) ^ 2 =
+      (∑ i, ↑(m i)) / (1 - t ^ 2)
+```
+
+### `DPTheory.HeterogeneousUserDP.quadraticExcess` (`theorem`, L1355)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.quadraticExcess :
+∀ (t w : ℝ),
+  DPTheory.HeterogeneousUserDP.population t w - DPTheory.HeterogeneousUserDP.population t t =
+    (w - t) ^ 2 / 2
+```
+
+### `DPTheory.HeterogeneousUserDP.quadraticSCO` (`theorem`, L1358)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.quadraticSCO :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {m : ι → ℕ} [Nonempty ι],
+  (∀ (i : ι), 0 < m i) →
+    ∀ {s C L t : ℝ},
+      (∀ (i : ι), DPTheory.HeterogeneousUserDP.roots m i ≤ C) →
+        0 < s →
+          DPTheory.HeterogeneousUserDP.Root (DPTheory.HeterogeneousUserDP.roots m) L s →
+            |t| ≤ 1 →
+              ∀ {v : NNReal},
+                ↑v =
+                    L *
+                      (s /
+                          DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m)
+                            s) ^
+                        2 →
+                  ∑ x,
+                      DPTheory.HeterogeneousUserDP.prob t x *
+                        ∫ (w : ℝ),
+                          DPTheory.HeterogeneousUserDP.population t w -
+                            DPTheory.HeterogeneousUserDP.population t
+                              t ∂DPTheory.HeterogeneousUserDP.estimate m s C (fun x => 0) v
+                            (DPTheory.HeterogeneousUserDP.dataOf x) ≤
+                    1 / DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m) s /
+                      2
+```
+
+### `DPTheory.HeterogeneousUserDP.demoRoots` (`theorem`, L1375)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoRoots :
+DPTheory.HeterogeneousUserDP.roots DPTheory.HeterogeneousUserDP.demo =
+  DPTheory.HeterogeneousUserDP.sizes
+```
+
+### `DPTheory.HeterogeneousUserDP.demoLevel` (`theorem`, L1379)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoLevel :
+DPTheory.HeterogeneousUserDP.Root DPTheory.HeterogeneousUserDP.sizes 2 (3 / 2) ∧
+  DPTheory.HeterogeneousUserDP.mass DPTheory.HeterogeneousUserDP.sizes (3 / 2) = 10
+```
+
+### `DPTheory.HeterogeneousUserDP.demoOptimal` (`theorem`, L1382)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoOptimal :
+DPTheory.HeterogeneousUserDP.Feasible DPTheory.HeterogeneousUserDP.sizes
+    (DPTheory.HeterogeneousUserDP.scaled DPTheory.HeterogeneousUserDP.sizes (3 / 2)) (3 / 20) ∧
+  DPTheory.HeterogeneousUserDP.cost 2
+      (DPTheory.HeterogeneousUserDP.scaled DPTheory.HeterogeneousUserDP.sizes (3 / 2)) (3 / 20) =
+    1 / 10
+```
+
+### `DPTheory.HeterogeneousUserDP.strictUniformGap` (`theorem`, L1390)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.strictUniformGap :
+∀ (u z b : ℝ),
+  1 ≤ u →
+    ∀ (x : Fin 3 → ℝ),
+      DPTheory.HeterogeneousUserDP.Feasible DPTheory.HeterogeneousUserDP.sizes x b →
+        (∀ (i : Fin 3),
+            DPTheory.HeterogeneousUserDP.sizes i * x i * z =
+              min (DPTheory.HeterogeneousUserDP.sizes i ^ 2) u) →
+          1 / 10 < DPTheory.HeterogeneousUserDP.cost 2 x b
+```
+
+### `DPTheory.HeterogeneousUserDP.demoLower` (`theorem`, L1408)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoLower :
+∀
+  {M :
+    DPTheory.HeterogeneousUserDP.Data DPTheory.HeterogeneousUserDP.demo Bool →
+      MeasureTheory.Measure ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace (Real.log (3 / 2)) 0 →
+    ∃ t,
+      0 ≤ t ∧
+        t ≤ 1 ∧
+          1 / (48 * max 1 √20) ≤
+            max (DPTheory.HeterogeneousUserDP.risk M t) (DPTheory.HeterogeneousUserDP.risk M (-t))
+```
+
+### `DPTheory.HeterogeneousUserDP.demoResponds` (`theorem`, L1436)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoResponds :
+(DPTheory.HeterogeneousUserDP.demoMechanism fun x x_1 => 1) ≠
+  DPTheory.HeterogeneousUserDP.demoMechanism fun x x_1 => -1
+```
+
+### `DPTheory.HeterogeneousUserDP.constantRisk` (`theorem`, L1477)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.constantRisk :
+∀ (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsProbabilityMeasure μ],
+  1 / 2 ≤
+    max (DPTheory.HeterogeneousUserDP.risk (fun x => μ) 1)
+      (DPTheory.HeterogeneousUserDP.risk (fun x => μ) (-1))
+```
+
+### `DPTheory.HeterogeneousUserDP.ballClip_bound` (`theorem`, L1513)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.ballClip_bound :
+∀ {d : ℕ} (c : DPTheory.HeterogeneousUserDP.Vec d) (r : ℝ) (x : DPTheory.HeterogeneousUserDP.Vec d),
+  DPTheory.HeterogeneousUserDP.sqDist (DPTheory.HeterogeneousUserDP.ballClip c r x) c ≤ r ^ 2
+```
+
+### `DPTheory.HeterogeneousUserDP.vecSensitivity` (`theorem`, L1530)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.vecSensitivity :
+∀ {ι : Type} [inst : Fintype ι] {d : ℕ} {m : ι → ℕ} {w r : ι → ℝ}
+  (c : ι → DPTheory.HeterogeneousUserDP.Vec d) {B : ℝ},
+  (∀ (i : ι), (w i * r i) ^ 2 ≤ B ^ 2) →
+    ∀ (x y : DPTheory.HeterogeneousUserDP.Data m (DPTheory.HeterogeneousUserDP.Vec d)),
+      DPTheory.HeterogeneousUserDP.Replace x y →
+        DPTheory.HeterogeneousUserDP.sqDist (DPTheory.HeterogeneousUserDP.vecQuery w r c x)
+            (DPTheory.HeterogeneousUserDP.vecQuery w r c y) ≤
+          (2 * B) ^ 2
+```
+
+### `DPTheory.HeterogeneousUserDP.vecWaterPrivacy` (`theorem`, L1561)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.vecWaterPrivacy :
+∀ {ι : Type} [inst : Fintype ι] {d : ℕ} {m : ι → ℕ} [Nonempty ι],
+  (∀ (i : ι), 0 < m i) →
+    ∀ {s C : ℝ},
+      0 < s →
+        0 < C →
+          ∀ (c : ι → DPTheory.HeterogeneousUserDP.Vec d) {v : NNReal},
+            v ≠ 0 →
+              DPTheory.ProbZCDP (DPTheory.HeterogeneousUserDP.vecEstimate m s C c v)
+                DPTheory.HeterogeneousUserDP.Replace
+                ((2 *
+                      (s /
+                          DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m)
+                            s *
+                        C)) ^
+                    2 /
+                  (2 * ↑v))
+```
+
+### `DPTheory.HeterogeneousUserDP.columnMoment` (`theorem`, L1579)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.columnMoment :
+∀ {d : ℕ} {A : Type} [inst : Fintype A] (p : Fin d → A → ℝ),
+  (∀ (j : Fin d), ∑ a, p j a = 1) →
+    ∀ (j : Fin d) (f : A → ℝ), ∑ x, (∏ k, p k (x k)) * f (x j) = ∑ a, p j a * f a
+```
+
+### `DPTheory.HeterogeneousUserDP.vecFisher` (`theorem`, L1598)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.vecFisher :
+∀ {ι : Type} [inst : Fintype ι] {d : ℕ} [inst_1 : DecidableEq ι] (m : ι → ℕ)
+  {t : DPTheory.HeterogeneousUserDP.Vec d},
+  (∀ (j : Fin d), |t j| < 1) →
+    ∑ x,
+        (∏ k, DPTheory.HeterogeneousUserDP.prob (t k) (x k)) *
+          ∑ j,
+            (∑ i, 1 / (1 - t j ^ 2) * (DPTheory.HeterogeneousUserDP.signValue (x j i) - t j)) ^ 2 =
+      ∑ j, (∑ i, ↑(m i)) / (1 - t j ^ 2)
+```
+
+### `DPTheory.HeterogeneousUserDP.vecProfileUpper` (`theorem`, L1616)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.vecProfileUpper :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] {d : ℕ} {m : ι → ℕ} [Nonempty ι],
+  (∀ (i : ι), 0 < m i) →
+    ∀ {s C L : ℝ} {t : DPTheory.HeterogeneousUserDP.Vec d},
+      (∀ (i : ι), DPTheory.HeterogeneousUserDP.roots m i ≤ C) →
+        (∀ (i : ι), ↑d ≤ (C / DPTheory.HeterogeneousUserDP.roots m i) ^ 2) →
+          0 < s →
+            DPTheory.HeterogeneousUserDP.Root (DPTheory.HeterogeneousUserDP.roots m) L s →
+              (∀ (j : Fin d), |t j| ≤ 1) →
+                ∀ {v : NNReal},
+                  ↑v =
+                      L *
+                        (s /
+                            DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m)
+                              s) ^
+                          2 →
+                    DPTheory.HeterogeneousUserDP.vecMSE
+                        (DPTheory.HeterogeneousUserDP.vecEstimate m s C (fun x => 0) v) t ≤
+                      ↑d /
+                        DPTheory.HeterogeneousUserDP.mass (DPTheory.HeterogeneousUserDP.roots m) s
+```
+
+### `DPTheory.HeterogeneousUserDP.columnPrivacy` (`theorem`, L1663)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.columnPrivacy :
+∀ {ι : Type} {d : ℕ} {m : ι → ℕ}
+  {M :
+    DPTheory.HeterogeneousUserDP.Data m (DPTheory.HeterogeneousUserDP.Vec d) →
+      MeasureTheory.Measure (DPTheory.HeterogeneousUserDP.Vec d)}
+  {ε δ : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace ε δ →
+    ∀ (j : Fin d) (z : DPTheory.HeterogeneousUserDP.Data m (DPTheory.HeterogeneousUserDP.Vec d)),
+      DPTheory.ProbApproxDP (DPTheory.HeterogeneousUserDP.columnKernel M j z)
+        DPTheory.HeterogeneousUserDP.Replace ε δ
 ```
 
 ### `DPTheory.HeterogeneousUserDP.vecTailLower` (`theorem`, L1676)
@@ -1333,6 +2439,103 @@ theorem DPTheory.HeterogeneousUserDP.cubePacking :
               Real.exp (↑H.card * ε)
 ```
 
+### `DPTheory.HeterogeneousUserDP.expo_add` (`theorem`, L1753)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.expo_add :
+∀ (x y : ℝ),
+  DPTheory.HeterogeneousUserDP.expo (x + y) =
+    DPTheory.HeterogeneousUserDP.expo x * DPTheory.HeterogeneousUserDP.expo y
+```
+
+### `DPTheory.HeterogeneousUserDP.expo_mono` (`theorem`, L1756)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.expo_mono :
+∀ {x y : ℝ}, x ≤ y → DPTheory.HeterogeneousUserDP.expo x ≤ DPTheory.HeterogeneousUserDP.expo y
+```
+
+### `DPTheory.HeterogeneousUserDP.gPDF_norm` (`theorem`, L1761)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.gPDF_norm :
+∀ {d : ℕ} {v : NNReal},
+  v ≠ 0 →
+    ∀ (a : DPTheory.HeterogeneousUserDP.Vec d),
+      ∫⁻ (z : DPTheory.HeterogeneousUserDP.Vec d), DPTheory.HeterogeneousUserDP.gPDF v a z = 1
+```
+
+### `DPTheory.HeterogeneousUserDP.measurablePath` (`theorem`, L1777)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurablePath :
+∀ {d : ℕ} {H : Type} [inst : MeasurableSpace H] {v : NNReal}
+  {q : H → DPTheory.HeterogeneousUserDP.Vec d} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H},
+  Measurable q →
+    Measurable (Function.uncurry step) →
+      ∀ (n : ℕ), Measurable (Function.uncurry (DPTheory.HeterogeneousUserDP.pathPDF v q step n))
+```
+
+### `DPTheory.HeterogeneousUserDP.splitPath` (`theorem`, L1790)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.splitPath :
+∀ {d n : ℕ} {f : DPTheory.HeterogeneousUserDP.Path d (n + 1) → ENNReal},
+  Measurable f →
+    ∫⁻ (z : DPTheory.HeterogeneousUserDP.Path d (n + 1)), f z =
+      ∫⁻ (a : DPTheory.HeterogeneousUserDP.Vec d) (z : DPTheory.HeterogeneousUserDP.Path d n),
+        f
+          ((MeasurableEquiv.piFinSuccAbove (fun x => DPTheory.HeterogeneousUserDP.Vec d) 0).symm
+            (a, z))
+```
+
+### `DPTheory.HeterogeneousUserDP.pathNorm` (`theorem`, L1800)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.pathNorm :
+∀ {d : ℕ} {H : Type} [inst : MeasurableSpace H] {v : NNReal}
+  {q : H → DPTheory.HeterogeneousUserDP.Vec d} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H},
+  v ≠ 0 →
+    Measurable q →
+      Measurable (Function.uncurry step) →
+        ∀ (n : ℕ) (h : H),
+          ∫⁻ (z : DPTheory.HeterogeneousUserDP.Path d n),
+              DPTheory.HeterogeneousUserDP.pathPDF v q step n h z =
+            1
+```
+
+### `DPTheory.HeterogeneousUserDP.gPDF_form` (`theorem`, L1832)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.gPDF_form :
+∀ {d : ℕ} (v : NNReal) (a z : DPTheory.HeterogeneousUserDP.Vec d),
+  DPTheory.HeterogeneousUserDP.gPDF v a z =
+    ENNReal.ofReal (√(2 * Real.pi * ↑v))⁻¹ ^ d *
+      DPTheory.HeterogeneousUserDP.expo (-DPTheory.HeterogeneousUserDP.sqDist z a / (2 * ↑v))
+```
+
+### `DPTheory.HeterogeneousUserDP.shiftPDF` (`theorem`, L1852)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.shiftPDF :
+∀ {d : ℕ} (v : NNReal) (a b z : DPTheory.HeterogeneousUserDP.Vec d),
+  DPTheory.HeterogeneousUserDP.gPDF v a z =
+    DPTheory.HeterogeneousUserDP.expo (DPTheory.HeterogeneousUserDP.increment v a b z) *
+      DPTheory.HeterogeneousUserDP.gPDF v b z
+```
+
+### `DPTheory.HeterogeneousUserDP.tiltPDF` (`theorem`, L1859)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.tiltPDF :
+∀ {d : ℕ} (v : NNReal) (a b z : DPTheory.HeterogeneousUserDP.Vec d) (l : ℝ),
+  DPTheory.HeterogeneousUserDP.gPDF v a z *
+      DPTheory.HeterogeneousUserDP.expo (l * DPTheory.HeterogeneousUserDP.increment v a b z) =
+    DPTheory.HeterogeneousUserDP.expo
+        (l * (l + 1) * DPTheory.HeterogeneousUserDP.sqDist a b / (2 * ↑v)) *
+      DPTheory.HeterogeneousUserDP.gPDF v (DPTheory.HeterogeneousUserDP.tilt a b l) z
+```
+
 ### `DPTheory.HeterogeneousUserDP.belowBarrier` (`theorem`, L1891)
 
 ```lean
@@ -1343,6 +2546,156 @@ theorem DPTheory.HeterogeneousUserDP.belowBarrier :
   ¬DPTheory.HeterogeneousUserDP.crosses q p step v A n h y z →
     DPTheory.HeterogeneousUserDP.expo y * DPTheory.HeterogeneousUserDP.pathPDF v q step n h z ≤
       DPTheory.HeterogeneousUserDP.expo A * DPTheory.HeterogeneousUserDP.pathPDF v p step n h z
+```
+
+### `DPTheory.HeterogeneousUserDP.crossingDensity` (`theorem`, L1905)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.crossingDensity :
+∀ {d : ℕ} {H : Type} {v : NNReal} {q p : H → DPTheory.HeterogeneousUserDP.Vec d}
+  {step : H → DPTheory.HeterogeneousUserDP.Vec d → H} {A D l : ℝ},
+  0 < l →
+    (∀ (h : H), DPTheory.HeterogeneousUserDP.sqDist (q h) (p h) ≤ D ^ 2) →
+      ∀ (n : ℕ) (h : H) (y : ℝ) (z : DPTheory.HeterogeneousUserDP.Path d n),
+        DPTheory.HeterogeneousUserDP.crosses q p step v A n h y z →
+          DPTheory.HeterogeneousUserDP.pathPDF v q step n h z ≤
+            DPTheory.HeterogeneousUserDP.expo
+                (l * (y - A) + ↑n * DPTheory.HeterogeneousUserDP.charge (↑v) D l) *
+              DPTheory.HeterogeneousUserDP.pathPDF v
+                (DPTheory.HeterogeneousUserDP.tiltedQuery q p A l)
+                (DPTheory.HeterogeneousUserDP.stoppedStep q p step v A) n (h, y) z
+```
+
+### `DPTheory.HeterogeneousUserDP.haltPartition` (`theorem`, L1962)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.haltPartition :
+∀ {N : ℕ} (q : Fin N → ℝ) (z : DPTheory.HeterogeneousUserDP.Tape (Fin N)),
+  ∑ k,
+      (DPTheory.HeterogeneousUserDP.tagSet q (DPTheory.HeterogeneousUserDP.misses N ↑k)
+            (DPTheory.HeterogeneousUserDP.hits N ↑k)).indicator
+        (fun x => 1) z =
+    1
+```
+
+### `DPTheory.HeterogeneousUserDP.laplaceIntegral` (`theorem`, L2004)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.laplaceIntegral :
+∀ {a : ℝ}, 0 < a → ∫⁻ (x : ℝ), DPTheory.HeterogeneousUserDP.expo (-a * |x|) = ENNReal.ofReal (2 / a)
+```
+
+### `DPTheory.HeterogeneousUserDP.tapeIntegral` (`theorem`, L2026)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.tapeIntegral :
+∀ {ε Δ : ℝ},
+  0 < ε →
+    0 < Δ →
+      ∀ (N : ℕ),
+        ∫⁻ (z : DPTheory.HeterogeneousUserDP.Tape (Fin N)),
+            DPTheory.HeterogeneousUserDP.tapeDensity ε Δ z =
+          DPTheory.HeterogeneousUserDP.tapeNorm N (ε / (16 * Δ))
+```
+
+### `DPTheory.HeterogeneousUserDP.svtTotal` (`theorem`, L2060)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.svtTotal :
+∀ {N : ℕ} {ε Δ : ℝ},
+  0 < ε → 0 < Δ → ∀ (q : Fin N → ℝ), ∑ k, DPTheory.HeterogeneousUserDP.svtProb ε Δ q k = 1
+```
+
+### `DPTheory.HeterogeneousUserDP.svtDominated` (`theorem`, L2080)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.svtDominated :
+∀ {N : ℕ} {ε Δ : ℝ},
+  0 < ε →
+    0 < Δ →
+      ∀ {q p : Fin N → ℝ},
+        (∀ (i : Fin N), |q i - p i| ≤ Δ) →
+          ∀ (k : Fin (N + 1)),
+            DPTheory.HeterogeneousUserDP.svtProb ε Δ q k ≤
+              DPTheory.HeterogeneousUserDP.expo (ε / 4) *
+                DPTheory.HeterogeneousUserDP.svtProb ε Δ p k
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableTagMass` (`theorem`, L2093)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableTagMass :
+∀ {N : ℕ} {ε Δ : ℝ} {X : Type} [inst : MeasurableSpace X] {q : X → Fin N → ℝ},
+  Measurable q →
+    ∀ (m k : Finset (Fin N)), Measurable fun x => DPTheory.HeterogeneousUserDP.tagMass ε Δ (q x) m k
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableSVT` (`theorem`, L2117)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableSVT :
+∀ {N : ℕ} {ε Δ : ℝ} {X : Type} [inst : MeasurableSpace X] {q : X → Fin N → ℝ},
+  Measurable q →
+    ∀ (i : Fin (N + 1)), Measurable fun x => DPTheory.HeterogeneousUserDP.svtProb ε Δ (q x) i
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableJoint` (`theorem`, L2140)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableJoint :
+∀ {d n N : ℕ} {H : Type} [inst : MeasurableSpace H] {ε Δ : ℝ} {v : NNReal}
+  {q : H → DPTheory.HeterogeneousUserDP.Vec d} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H}
+  {r : DPTheory.HeterogeneousUserDP.Path d n → DPTheory.HeterogeneousUserDP.Vec N},
+  Measurable q →
+    Measurable (Function.uncurry step) →
+      ∀ (h : H), Measurable r → Measurable (DPTheory.HeterogeneousUserDP.joint ε Δ v q step h r)
+```
+
+### `DPTheory.HeterogeneousUserDP.jointNorm` (`theorem`, L2146)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.jointNorm :
+∀ {d n N : ℕ} {H : Type} [inst : MeasurableSpace H] {ε Δ : ℝ} {v : NNReal}
+  {q : H → DPTheory.HeterogeneousUserDP.Vec d} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H}
+  {r : DPTheory.HeterogeneousUserDP.Path d n → DPTheory.HeterogeneousUserDP.Vec N},
+  0 < ε →
+    0 < Δ →
+      v ≠ 0 →
+        Measurable q →
+          Measurable (Function.uncurry step) →
+            ∀ (h : H),
+              Measurable r →
+                ∫⁻ (u : DPTheory.HeterogeneousUserDP.Full d n N),
+                    DPTheory.HeterogeneousUserDP.joint ε Δ v q step h r
+                      u ∂DPTheory.HeterogeneousUserDP.reference d n N =
+                  1
+```
+
+### `DPTheory.HeterogeneousUserDP.stoppedPathVille` (`theorem`, L2156)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.stoppedPathVille :
+∀ {d n N : ℕ} {H : Type} [inst : MeasurableSpace H] {ε Δ A D l : ℝ} {v : NNReal}
+  {q p : H → DPTheory.HeterogeneousUserDP.Vec d} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H}
+  {r : DPTheory.HeterogeneousUserDP.Path d n → DPTheory.HeterogeneousUserDP.Vec N},
+  0 < ε →
+    0 < Δ →
+      v ≠ 0 →
+        0 < l →
+          Measurable q →
+            Measurable p →
+              Measurable (Function.uncurry step) →
+                ∀ (h : H),
+                  Measurable r →
+                    (∀ (u : H), DPTheory.HeterogeneousUserDP.sqDist (q u) (p u) ≤ D ^ 2) →
+                      ∀ {E : Set (DPTheory.HeterogeneousUserDP.Full d n N)},
+                        MeasurableSet E →
+                          (∀ u ∈ E, DPTheory.HeterogeneousUserDP.crosses q p step v A n h 0 u.1) →
+                            ((DPTheory.HeterogeneousUserDP.reference d n N).withDensity
+                                  (DPTheory.HeterogeneousUserDP.joint ε Δ v q step h r))
+                                E ≤
+                              DPTheory.HeterogeneousUserDP.expo
+                                (l * (0 - A) + ↑n * DPTheory.HeterogeneousUserDP.charge (↑v) D l)
 ```
 
 ### `DPTheory.HeterogeneousUserDP.jointPrivacy` (`theorem`, L2193)
@@ -1377,6 +2730,100 @@ theorem DPTheory.HeterogeneousUserDP.jointPrivacy :
                             (A + ε / 4)
                             (Real.exp
                               (l * (0 - A) + ↑n * DPTheory.HeterogeneousUserDP.charge (↑v) D l))
+```
+
+### `DPTheory.HeterogeneousUserDP.deficitRange` (`theorem`, L2250)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.deficitRange :
+∀ {ι : Type} {d : ℕ} (U : Finset ι) (r : ℝ) (g : ι → DPTheory.HeterogeneousUserDP.Vec d),
+  0 ≤ DPTheory.HeterogeneousUserDP.deficit U r g ∧ DPTheory.HeterogeneousUserDP.deficit U r g ≤ 1
+```
+
+### `DPTheory.HeterogeneousUserDP.centerRange` (`theorem`, L2263)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.centerRange :
+∀ {ι : Type} {d : ℕ} (U : Finset ι) (r : ℝ) {g : ι → DPTheory.HeterogeneousUserDP.Vec d} {B : ℝ},
+  0 ≤ B →
+    (∀ (i : ι) (j : Fin d), |g i j| ≤ B) →
+      ∀ (j : Fin d), |DPTheory.HeterogeneousUserDP.smoothCenter U r g j| ≤ B
+```
+
+### `DPTheory.HeterogeneousUserDP.clipRange` (`theorem`, L2279)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.clipRange :
+∀ {d : ℕ} {x c : DPTheory.HeterogeneousUserDP.Vec d} {r B : ℝ},
+  0 ≤ r → ∀ (j : Fin d), |x j| ≤ B → |c j| ≤ B → |DPTheory.HeterogeneousUserDP.ballClip c r x j| ≤ B
+```
+
+### `DPTheory.HeterogeneousUserDP.anchoredRange` (`theorem`, L2295)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.anchoredRange :
+∀ {ι : Type} [inst : Fintype ι] {d J : ℕ} (U : Fin J → Finset ι) (owner : ι → Fin J) (ρ : Fin J → ℝ)
+  {w r : ι → ℝ},
+  (∀ (i : ι), 0 ≤ w i) →
+    ∑ i, w i = 1 →
+      (∀ (i : ι), 0 ≤ r i) →
+        ∀ {g : ι → DPTheory.HeterogeneousUserDP.Vec d} {B : ℝ},
+          0 ≤ B →
+            (∀ (i : ι) (j : Fin d), |g i j| ≤ B) →
+              ∀ (j : Fin d), |DPTheory.HeterogeneousUserDP.anchored U owner ρ w r g j| ≤ B
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableNeighbors` (`theorem`, L2309)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableNeighbors :
+∀ {ι : Type} {d : ℕ} {H : Type} [inst : MeasurableSpace H]
+  {g : H → ι → DPTheory.HeterogeneousUserDP.Vec d},
+  Measurable g →
+    ∀ (U : Finset ι) (r : ℝ) (i : ι),
+      Measurable fun h => DPTheory.HeterogeneousUserDP.neighbors U r (g h) i
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableCenter` (`theorem`, L2317)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableCenter :
+∀ {ι : Type} {d : ℕ} {H : Type} [inst : MeasurableSpace H]
+  {g : H → ι → DPTheory.HeterogeneousUserDP.Vec d},
+  Measurable g →
+    ∀ (U : Finset ι) (r : ℝ),
+      Measurable fun h => DPTheory.HeterogeneousUserDP.smoothCenter U r (g h)
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableAnchored` (`theorem`, L2330)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableAnchored :
+∀ {ι : Type} [inst : Fintype ι] {d J : ℕ} {H : Type} [inst_1 : MeasurableSpace H]
+  {g : H → ι → DPTheory.HeterogeneousUserDP.Vec d},
+  Measurable g →
+    ∀ (U : Fin J → Finset ι) (owner : ι → Fin J) (ρ : Fin J → ℝ) (w r : ι → ℝ),
+      Measurable fun h => DPTheory.HeterogeneousUserDP.anchored U owner ρ w r (g h)
+```
+
+### `DPTheory.HeterogeneousUserDP.measurablePrefix` (`theorem`, L2359)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurablePrefix :
+∀ {d n : ℕ} (J : ℕ), Measurable (DPTheory.HeterogeneousUserDP.prefixOnly J)
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableMonitor` (`theorem`, L2372)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableMonitor :
+∀ {ι : Type} {d n J : ℕ} {H X : Type} [inst : MeasurableSpace H]
+  {step : H → DPTheory.HeterogeneousUserDP.Vec d → H},
+  Measurable (Function.uncurry step) →
+    ∀ (h : H) (U : Fin J → Finset ι) (ρ : Fin J → ℝ)
+      {g : X → H → ι → DPTheory.HeterogeneousUserDP.Vec d},
+      (∀ (x : X), Measurable (g x)) →
+        ∀ (x : X), Measurable (DPTheory.HeterogeneousUserDP.monitor U ρ step h g x)
 ```
 
 ### `DPTheory.HeterogeneousUserDP.algorithmThreePrivacy` (`theorem`, L2390)
@@ -1448,6 +2895,100 @@ theorem DPTheory.HeterogeneousUserDP.boundedAlgorithmThree :
                                         ↑n * DPTheory.HeterogeneousUserDP.charge (↑v) D l))
 ```
 
+### `DPTheory.HeterogeneousUserDP.demoVecGap` (`theorem`, L2461)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoVecGap :
+∀ (u z b : ℝ),
+  1 ≤ u →
+    ∀ (x : Fin 3 → ℝ),
+      DPTheory.HeterogeneousUserDP.Feasible DPTheory.HeterogeneousUserDP.sizes x b →
+        (∀ (i : Fin 3),
+            DPTheory.HeterogeneousUserDP.sizes i * x i * z =
+              min (DPTheory.HeterogeneousUserDP.sizes i ^ 2) u) →
+          ∀ (t : DPTheory.HeterogeneousUserDP.Vec 2),
+            (∀ (j : Fin 2), |t j| ≤ 1) →
+              DPTheory.HeterogeneousUserDP.vecMSE DPTheory.HeterogeneousUserDP.demoVec t <
+                2 * DPTheory.HeterogeneousUserDP.cost 2 x b
+```
+
+### `DPTheory.HeterogeneousUserDP.pairPrivacy` (`theorem`, L2479)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.pairPrivacy :
+DPTheory.ProbApproxDP DPTheory.HeterogeneousUserDP.pairTranscript
+  DPTheory.HeterogeneousUserDP.Replace 1 (Real.exp (-51 / 20))
+```
+
+### `DPTheory.HeterogeneousUserDP.pairFallback` (`theorem`, L2500)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.pairFallback :
+have g := DPTheory.HeterogeneousUserDP.pairG (fun i x => i) 0;
+∑ i, DPTheory.HeterogeneousUserDP.smoothWeight Finset.univ (1 / 4) g i = 0 ∧
+  DPTheory.HeterogeneousUserDP.smoothCenter Finset.univ (1 / 4) g = 0 ∧
+    DPTheory.HeterogeneousUserDP.deficit Finset.univ (1 / 4) g = 1 / 2 ∧
+      ∃ z, z ∈ DPTheory.HeterogeneousUserDP.tagSet (fun x => 1 / 2) Finset.univ ∅
+```
+
+### `DPTheory.HeterogeneousUserDP.resample` (`theorem`, L2523)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.resample :
+∀ {d : ℕ} {A : Type} [inst : Fintype A] (p : A → ℝ),
+  ∑ a, p a = 1 →
+    ∀ (j : Fin d) (f : (Fin d → A) → ℝ),
+      ∑ x, (∏ k, p (x k)) * ∑ a, p a * f (Function.update x j a) = ∑ x, (∏ k, p (x k)) * f x
+```
+
+### `DPTheory.HeterogeneousUserDP.priorNorm` (`theorem`, L2561)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.priorNorm :
+∀ {ι : Type} [inst : Fintype ι] [inst_1 : DecidableEq ι] (m : ι → ℕ) {t : ℝ},
+  |t| ≤ 1 → ∑ a, DPTheory.HeterogeneousUserDP.prior t a = 1
+```
+
+### `DPTheory.HeterogeneousUserDP.riskSlice` (`theorem`, L2571)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.riskSlice :
+∀ {ι : Type} [inst : Fintype ι] {d : ℕ} [inst_1 : DecidableEq ι] {m : ι → ℕ}
+  (M :
+    DPTheory.HeterogeneousUserDP.Data m (DPTheory.HeterogeneousUserDP.Vec d) →
+      MeasureTheory.Measure (DPTheory.HeterogeneousUserDP.Vec d))
+  (t : ℝ) (j : Fin d) (x : Fin d → DPTheory.HeterogeneousUserDP.Column m),
+  ∑ a,
+      DPTheory.HeterogeneousUserDP.prior t a *
+        DPTheory.HeterogeneousUserDP.columnLoss M t j (Function.update x j a) =
+    (DPTheory.HeterogeneousUserDP.risk
+          (DPTheory.HeterogeneousUserDP.columnKernel M j (DPTheory.HeterogeneousUserDP.cubeData x))
+          t +
+        DPTheory.HeterogeneousUserDP.risk
+          (DPTheory.HeterogeneousUserDP.columnKernel M j (DPTheory.HeterogeneousUserDP.cubeData x))
+          (-t)) /
+      2
+```
+
+### `DPTheory.HeterogeneousUserDP.cubeFromSlices` (`theorem`, L2585)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.cubeFromSlices :
+∀ {ι : Type} [inst : Fintype ι] {d : ℕ} [inst_1 : DecidableEq ι] {m : ι → ℕ}
+  {M :
+    DPTheory.HeterogeneousUserDP.Data m (DPTheory.HeterogeneousUserDP.Vec d) →
+      MeasureTheory.Measure (DPTheory.HeterogeneousUserDP.Vec d)}
+  {t b : ℝ},
+  |t| ≤ 1 →
+    (∀ (j : Fin d) (z : DPTheory.HeterogeneousUserDP.Data m (DPTheory.HeterogeneousUserDP.Vec d)),
+        b ≤
+          (DPTheory.HeterogeneousUserDP.risk (DPTheory.HeterogeneousUserDP.columnKernel M j z) t +
+              DPTheory.HeterogeneousUserDP.risk (DPTheory.HeterogeneousUserDP.columnKernel M j z)
+                (-t)) /
+            2) →
+      ↑d * b ≤ DPTheory.HeterogeneousUserDP.cubeRisk M t
+```
+
 ### `DPTheory.HeterogeneousUserDP.vecProfileLower` (`theorem`, L2603)
 
 ```lean
@@ -1465,6 +3006,243 @@ theorem DPTheory.HeterogeneousUserDP.vecProfileLower :
               DPTheory.HeterogeneousUserDP.cubeRisk M
                 (4 *
                   DPTheory.HeterogeneousUserDP.separation (DPTheory.HeterogeneousUserDP.roots m) s)
+```
+
+### `DPTheory.HeterogeneousUserDP.shiftTail` (`theorem`, L2631)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.shiftTail :
+∀ {N : ℕ} {ε Δ : ℝ},
+  0 < ε →
+    0 < Δ →
+      ∀ (z : DPTheory.HeterogeneousUserDP.Tape (Fin N)) (j : Fin N),
+        1 / 256 < z.1 ∨ 1 / 256 < -z.2 j →
+          DPTheory.HeterogeneousUserDP.tapeDensity ε Δ z ≤
+            DPTheory.HeterogeneousUserDP.expo (-(ε / (16 * Δ)) / 256) *
+              ∑ i,
+                DPTheory.HeterogeneousUserDP.tapeDensity ε Δ
+                  (z + DPTheory.HeterogeneousUserDP.moveNoise i)
+```
+
+### `DPTheory.HeterogeneousUserDP.unsafeTags` (`theorem`, L2665)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.unsafeTags :
+∀ {N : ℕ} {ε Δ : ℝ},
+  0 < ε →
+    0 < Δ →
+      ∀ (q : Fin N → ℝ) (S : Finset (Fin (N + 1))),
+        (∀ k ∈ S, ∃ i ∈ DPTheory.HeterogeneousUserDP.misses N ↑k, 1 / 64 ≤ q i) →
+          ∑ k ∈ S, DPTheory.HeterogeneousUserDP.svtProb ε Δ q k ≤
+            ENNReal.ofReal (DPTheory.HeterogeneousUserDP.tailCost N ε Δ)
+```
+
+### `DPTheory.HeterogeneousUserDP.consHead` (`theorem`, L2718)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.consHead :
+∀ {d n : ℕ} (a : DPTheory.HeterogeneousUserDP.Vec d) (z : DPTheory.HeterogeneousUserDP.Path d n),
+  DPTheory.HeterogeneousUserDP.consPath (a, z) 0 = a
+```
+
+### `DPTheory.HeterogeneousUserDP.consTail` (`theorem`, L2722)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.consTail :
+∀ {d n : ℕ} (a : DPTheory.HeterogeneousUserDP.Vec d) (z : DPTheory.HeterogeneousUserDP.Path d n)
+  (i : Fin n), DPTheory.HeterogeneousUserDP.consPath (a, z) i.succ = z i
+```
+
+### `DPTheory.HeterogeneousUserDP.stateCons` (`theorem`, L2728)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.stateCons :
+∀ {d n : ℕ} {H : Type} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H} (h : H)
+  (a : DPTheory.HeterogeneousUserDP.Vec d) (z : DPTheory.HeterogeneousUserDP.Path d n),
+  ∀ k ≤ n,
+    DPTheory.HeterogeneousUserDP.stateAt step h (DPTheory.HeterogeneousUserDP.consPath (a, z))
+        (k + 1) =
+      DPTheory.HeterogeneousUserDP.stateAt step (step h a) z k
+```
+
+### `DPTheory.HeterogeneousUserDP.pathSlice` (`theorem`, L2737)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.pathSlice :
+∀ {d n : ℕ} {H : Type} [inst : MeasurableSpace H]
+  {step : H → DPTheory.HeterogeneousUserDP.Vec d → H} {v : NNReal}
+  {q : H → DPTheory.HeterogeneousUserDP.Vec d},
+  Measurable q →
+    Measurable (Function.uncurry step) →
+      ∀ (h : H) {f : DPTheory.HeterogeneousUserDP.Path d (n + 1) → ENNReal},
+        Measurable f →
+          ∫⁻ (z : DPTheory.HeterogeneousUserDP.Path d (n + 1)),
+              DPTheory.HeterogeneousUserDP.pathPDF v q step (n + 1) h z * f z =
+            ∫⁻ (a : DPTheory.HeterogeneousUserDP.Vec d),
+              DPTheory.HeterogeneousUserDP.gPDF v (q h) a *
+                ∫⁻ (z : DPTheory.HeterogeneousUserDP.Path d n),
+                  DPTheory.HeterogeneousUserDP.pathPDF v q step n (step h a) z *
+                    f (DPTheory.HeterogeneousUserDP.consPath (a, z))
+```
+
+### `DPTheory.HeterogeneousUserDP.prefixCoupling` (`theorem`, L2758)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.prefixCoupling :
+∀ {d n : ℕ} {H : Type} [inst : MeasurableSpace H]
+  {step : H → DPTheory.HeterogeneousUserDP.Vec d → H} {v : NNReal},
+  v ≠ 0 →
+    ∀ {q p : H → DPTheory.HeterogeneousUserDP.Vec d},
+      Measurable q →
+        Measurable p →
+          Measurable (Function.uncurry step) →
+            ∀ (h : H) {f : DPTheory.HeterogeneousUserDP.Path d n → ENNReal},
+              Measurable f →
+                (∀ (z z' : DPTheory.HeterogeneousUserDP.Path d n) (i : Fin n),
+                    (∀ j < i, z j = z' j) →
+                      q (DPTheory.HeterogeneousUserDP.stateAt step h z ↑i) ≠
+                          p (DPTheory.HeterogeneousUserDP.stateAt step h z ↑i) →
+                        f z = f z') →
+                  ∫⁻ (z : DPTheory.HeterogeneousUserDP.Path d n),
+                      DPTheory.HeterogeneousUserDP.pathPDF v q step n h z * f z =
+                    ∫⁻ (z : DPTheory.HeterogeneousUserDP.Path d n),
+                      DPTheory.HeterogeneousUserDP.pathPDF v p step n h z * f z
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableSafe` (`theorem`, L2798)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableSafe :
+∀ {d n J : ℕ}
+  {R S : DPTheory.HeterogeneousUserDP.Path d n → DPTheory.HeterogeneousUserDP.Vec (n * J)},
+  Measurable R → Measurable S → MeasurableSet (DPTheory.HeterogeneousUserDP.safePrefix J R S)
+```
+
+### `DPTheory.HeterogeneousUserDP.unsafeFull` (`theorem`, L2808)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.unsafeFull :
+∀ {d n J : ℕ} {H : Type} [inst : MeasurableSpace H] {ε Δ : ℝ} {v : NNReal},
+  0 < ε →
+    0 < Δ →
+      v ≠ 0 →
+        ∀ {q : H → DPTheory.HeterogeneousUserDP.Vec d},
+          Measurable q →
+            ∀ {step : H → DPTheory.HeterogeneousUserDP.Vec d → H},
+              Measurable (Function.uncurry step) →
+                ∀ (h : H)
+                  {R S :
+                    DPTheory.HeterogeneousUserDP.Path d n →
+                      DPTheory.HeterogeneousUserDP.Vec (n * J)},
+                  Measurable R →
+                    Measurable S →
+                      ((DPTheory.HeterogeneousUserDP.reference d n (n * J)).withDensity
+                            (DPTheory.HeterogeneousUserDP.joint ε Δ v q step h R))
+                          (DPTheory.HeterogeneousUserDP.safePrefix J R S)ᶜ ≤
+                        ENNReal.ofReal (DPTheory.HeterogeneousUserDP.tailCost (n * J) ε Δ)
+```
+
+### `DPTheory.HeterogeneousUserDP.stateAgree` (`theorem`, L2840)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.stateAgree :
+∀ {d n : ℕ} {H : Type} (step : H → DPTheory.HeterogeneousUserDP.Vec d → H) (h : H)
+  {z z' : DPTheory.HeterogeneousUserDP.Path d n} {t : Fin n},
+  (∀ j < t, z j = z' j) →
+    ∀ k ≤ ↑t,
+      DPTheory.HeterogeneousUserDP.stateAt step h z k =
+        DPTheory.HeterogeneousUserDP.stateAt step h z' k
+```
+
+### `DPTheory.HeterogeneousUserDP.monitorAt` (`theorem`, L2852)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.monitorAt :
+∀ {ι : Type} {d n J : ℕ} {H X : Type} (step : H → DPTheory.HeterogeneousUserDP.Vec d → H) (h : H)
+  (U : Fin J → Finset ι) (ρ : Fin J → ℝ) (g : X → H → ι → DPTheory.HeterogeneousUserDP.Vec d)
+  (x : X) (z : DPTheory.HeterogeneousUserDP.Path d n) (t : Fin n) (j : Fin J),
+  DPTheory.HeterogeneousUserDP.monitor U ρ step h g x z (finProdFinEquiv (t, j)) =
+    DPTheory.HeterogeneousUserDP.deficit (U j) (ρ j)
+      (g x (DPTheory.HeterogeneousUserDP.stateAt step h z ↑t))
+```
+
+### `DPTheory.HeterogeneousUserDP.monitorAgree` (`theorem`, L2859)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.monitorAgree :
+∀ {ι : Type} {d n J : ℕ} {H X : Type} (step : H → DPTheory.HeterogeneousUserDP.Vec d → H) (h : H)
+  (U : Fin J → Finset ι) (ρ : Fin J → ℝ) (g : X → H → ι → DPTheory.HeterogeneousUserDP.Vec d)
+  (x : X) {z z' : DPTheory.HeterogeneousUserDP.Path d n} {t : Fin n},
+  (∀ j < t, z j = z' j) →
+    ∀ (i : Fin (n * J)),
+      ↑i < (↑t + 1) * J →
+        DPTheory.HeterogeneousUserDP.monitor U ρ step h g x z i =
+          DPTheory.HeterogeneousUserDP.monitor U ρ step h g x z' i
+```
+
+### `DPTheory.HeterogeneousUserDP.tagAgree` (`theorem`, L2872)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.tagAgree :
+∀ {N : ℕ} {q p : DPTheory.HeterogeneousUserDP.Vec N} (k : Fin (N + 1)) (ε Δ : ℝ),
+  (∀ (i : Fin N), ↑i ≤ ↑k → q i = p i) →
+    DPTheory.HeterogeneousUserDP.svtProb ε Δ q k = DPTheory.HeterogeneousUserDP.svtProb ε Δ p k
+```
+
+### `DPTheory.HeterogeneousUserDP.measurableLocal` (`theorem`, L2896)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.measurableLocal :
+∀ {ι : Type} {d J : ℕ} {H X : Type} [inst : MeasurableSpace H] {U : Fin J → Finset ι}
+  {ρ : Fin J → ℝ} {g : X → H → ι → DPTheory.HeterogeneousUserDP.Vec d},
+  (∀ (x : X), Measurable (g x)) →
+    ∀ (x y : X), MeasurableSet {u | DPTheory.HeterogeneousUserDP.locallySafe U ρ g x y u}
+```
+
+### `DPTheory.HeterogeneousUserDP.safeIff` (`theorem`, L2905)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.safeIff :
+∀ {ι : Type} {d n J : ℕ} {H X : Type} {step : H → DPTheory.HeterogeneousUserDP.Vec d → H}
+  {U : Fin J → Finset ι} {ρ : Fin J → ℝ} {g : X → H → ι → DPTheory.HeterogeneousUserDP.Vec d}
+  (h : H) (x y : X) (z : DPTheory.HeterogeneousUserDP.Path d n) (k : Fin (n * J + 1)),
+  (z, k) ∈
+      DPTheory.HeterogeneousUserDP.safePrefix J
+        (DPTheory.HeterogeneousUserDP.monitor U ρ step h g x)
+        (DPTheory.HeterogeneousUserDP.monitor U ρ step h g y) ↔
+    ∀ (t : Fin n),
+      (↑t + 1) * J ≤ ↑k →
+        DPTheory.HeterogeneousUserDP.locallySafe U ρ g x y
+          (DPTheory.HeterogeneousUserDP.stateAt step h z ↑t)
+```
+
+### `DPTheory.HeterogeneousUserDP.guardedCoupling` (`theorem`, L2912)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.guardedCoupling :
+∀ {ι : Type} {d n J : ℕ} {H X : Type} [inst : MeasurableSpace H] {v : NNReal} {ε Δ : ℝ}
+  {step : H → DPTheory.HeterogeneousUserDP.Vec d → H} {U : Fin J → Finset ι} {ρ : Fin J → ℝ}
+  {g : X → H → ι → DPTheory.HeterogeneousUserDP.Vec d},
+  v ≠ 0 →
+    Measurable (Function.uncurry step) →
+      ∀ (h : H),
+        (∀ (x : X), Measurable (g x)) →
+          ∀ (x y : X) {p q : H → DPTheory.HeterogeneousUserDP.Vec d},
+            Measurable p →
+              Measurable q →
+                (∀ (u : H), DPTheory.HeterogeneousUserDP.locallySafe U ρ g x y u → p u = q u) →
+                  ∀ {E : Set (DPTheory.HeterogeneousUserDP.Full d n (n * J))},
+                    MeasurableSet E →
+                      have R := DPTheory.HeterogeneousUserDP.monitor U ρ step h g;
+                      have B :=
+                        DPTheory.HeterogeneousUserDP.prefixOnly J ⁻¹' E ∩
+                          DPTheory.HeterogeneousUserDP.safePrefix J (R x) (R y);
+                      ((DPTheory.HeterogeneousUserDP.reference d n (n * J)).withDensity
+                            (DPTheory.HeterogeneousUserDP.joint ε Δ v p step h (R y)))
+                          B =
+                        ((DPTheory.HeterogeneousUserDP.reference d n (n * J)).withDensity
+                            (DPTheory.HeterogeneousUserDP.joint ε Δ v q step h (R y)))
+                          B
 ```
 
 ### `DPTheory.HeterogeneousUserDP.guardedAlgorithmThree` (`theorem`, L2974)
@@ -1529,6 +3307,381 @@ theorem DPTheory.HeterogeneousUserDP.cubeTailLower :
                 DPTheory.HeterogeneousUserDP.cubeRisk M (4 * b)
 ```
 
+### `DPTheory.HeterogeneousUserDP.demoVecLower` (`theorem`, L3082)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.demoVecLower :
+∀
+  {M :
+    DPTheory.HeterogeneousUserDP.Data DPTheory.HeterogeneousUserDP.demo
+        (DPTheory.HeterogeneousUserDP.Vec 2) →
+      MeasureTheory.Measure (DPTheory.HeterogeneousUserDP.Vec 2)},
+  DPTheory.ProbApproxDP M DPTheory.HeterogeneousUserDP.Replace (Real.log (3 / 2)) 0 →
+    2 * DPTheory.HeterogeneousUserDP.separation DPTheory.HeterogeneousUserDP.sizes (3 / 2) ≤
+      DPTheory.HeterogeneousUserDP.cubeRisk M
+        (4 * DPTheory.HeterogeneousUserDP.separation DPTheory.HeterogeneousUserDP.sizes (3 / 2))
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptiveDeficit` (`theorem`, L3099)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptiveDeficit :
+∀ (x : DPTheory.HeterogeneousUserDP.PairInput) (u : DPTheory.HeterogeneousUserDP.Vec 2),
+  DPTheory.HeterogeneousUserDP.deficit Finset.univ (1 / 4)
+      (DPTheory.HeterogeneousUserDP.adaptiveG x u) =
+    if 0 < u 0 then 1 / 2 else 0
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptiveSmall` (`theorem`, L3116)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptiveSmall :
+∀ (x : DPTheory.HeterogeneousUserDP.PairInput) (u : DPTheory.HeterogeneousUserDP.Vec 2),
+  ¬0 < u 0 → ∀ (i : Bool) (j : Fin 2), |DPTheory.HeterogeneousUserDP.adaptiveG x u i j| ≤ 1 / 8
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptiveSignal` (`theorem`, L3125)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptiveSignal :
+∀ (x : DPTheory.HeterogeneousUserDP.PairInput) (j : Fin 2),
+  DPTheory.HeterogeneousUserDP.anchored (fun x => Finset.univ) (fun x => 0) (fun x => 1 / 4)
+      (fun x => 1 / 2) (fun x => 1 / 6) (DPTheory.HeterogeneousUserDP.adaptiveG x 0) j =
+    DPTheory.HeterogeneousUserDP.signValue (x (↑j == 0) 0) / 16
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptivePrivacy` (`theorem`, L3140)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptivePrivacy :
+DPTheory.ProbApproxDP DPTheory.HeterogeneousUserDP.adaptiveRun DPTheory.HeterogeneousUserDP.Replace
+  1 (3 * Real.exp (-8) + Real.exp (-(19 / 4)))
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptiveFallback` (`theorem`, L3170)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptiveFallback :
+∀ (x : DPTheory.HeterogeneousUserDP.PairInput) (z : DPTheory.HeterogeneousUserDP.Path 2 2),
+  z 0 0 < 0 →
+    have u := DPTheory.HeterogeneousUserDP.stateAt DPTheory.HeterogeneousUserDP.pairStep 0 z 1;
+    DPTheory.HeterogeneousUserDP.deficit Finset.univ (1 / 4)
+          (DPTheory.HeterogeneousUserDP.adaptiveG x 0) =
+        0 ∧
+      DPTheory.HeterogeneousUserDP.deficit Finset.univ (1 / 4)
+            (DPTheory.HeterogeneousUserDP.adaptiveG x u) =
+          1 / 2 ∧
+        ∑ i,
+              DPTheory.HeterogeneousUserDP.smoothWeight Finset.univ (1 / 4)
+                (DPTheory.HeterogeneousUserDP.adaptiveG x u) i =
+            0 ∧
+          DPTheory.HeterogeneousUserDP.smoothCenter Finset.univ (1 / 4)
+              (DPTheory.HeterogeneousUserDP.adaptiveG x u) =
+            0
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptiveFalsePass` (`theorem`, L3186)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptiveFalsePass :
+∀ (x : DPTheory.HeterogeneousUserDP.PairInput) (z : DPTheory.HeterogeneousUserDP.Path 2 2),
+  z 0 0 < 0 →
+    have U := fun x => Finset.univ;
+    have q :=
+      DPTheory.HeterogeneousUserDP.monitor U (fun x => 1 / 4) DPTheory.HeterogeneousUserDP.pairStep
+        0 DPTheory.HeterogeneousUserDP.adaptiveG x z;
+    (1, fun x => -2) ∈
+        DPTheory.HeterogeneousUserDP.tagSet q (DPTheory.HeterogeneousUserDP.misses 2 2)
+          (DPTheory.HeterogeneousUserDP.hits 2 2) ∧
+      DPTheory.HeterogeneousUserDP.smoothCenter Finset.univ (1 / 4)
+          (DPTheory.HeterogeneousUserDP.adaptiveG x
+            (DPTheory.HeterogeneousUserDP.stateAt DPTheory.HeterogeneousUserDP.pairStep 0 z 1)) =
+        0
+```
+
+### `DPTheory.HeterogeneousUserDP.adaptiveBudget` (`theorem`, L3198)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.adaptiveBudget :
+DPTheory.ProbApproxDP DPTheory.HeterogeneousUserDP.adaptiveRun DPTheory.HeterogeneousUserDP.Replace
+  1 (1 / 4)
+```
+
+### `DPTheory.HeterogeneousUserDP.normSq` (`theorem`, L3219)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.normSq :
+∀ {d : ℕ} (x y : DPTheory.HeterogeneousUserDP.Vec d),
+  ‖DPTheory.HeterogeneousUserDP.eu x - DPTheory.HeterogeneousUserDP.eu y‖ ^ 2 =
+    DPTheory.HeterogeneousUserDP.sqDist x y
+```
+
+### `DPTheory.HeterogeneousUserDP.closeOfSq` (`theorem`, L3222)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.closeOfSq :
+∀ {d : ℕ} {x y : DPTheory.HeterogeneousUserDP.Vec d} {r : ℝ},
+  0 ≤ r →
+    DPTheory.HeterogeneousUserDP.sqDist x y ≤ r ^ 2 →
+      ‖DPTheory.HeterogeneousUserDP.eu x - DPTheory.HeterogeneousUserDP.eu y‖ ≤ r
+```
+
+### `DPTheory.HeterogeneousUserDP.clipDistance` (`theorem`, L3226)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.clipDistance :
+∀ {d : ℕ} {r : ℝ},
+  0 ≤ r →
+    ∀ (x c : DPTheory.HeterogeneousUserDP.Vec d),
+      ‖DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.ballClip c r x) -
+            DPTheory.HeterogeneousUserDP.eu c‖ ≤
+        r
+```
+
+### `DPTheory.HeterogeneousUserDP.clipOptimal` (`theorem`, L3230)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.clipOptimal :
+∀ {d : ℕ} {r : ℝ},
+  0 ≤ r →
+    ∀ (x c : DPTheory.HeterogeneousUserDP.Vec d) (z : EuclideanSpace ℝ (Fin d)),
+      ‖z‖ ≤ r →
+        0 ≤
+          inner ℝ
+            (DPTheory.HeterogeneousUserDP.eu x -
+              DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.ballClip c r x))
+            (DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.ballClip c r x) -
+                DPTheory.HeterogeneousUserDP.eu c -
+              z)
+```
+
+### `DPTheory.HeterogeneousUserDP.clipCenterLipschitz` (`theorem`, L3253)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.clipCenterLipschitz :
+∀ {d : ℕ} {r : ℝ},
+  0 ≤ r →
+    ∀ (x c b : DPTheory.HeterogeneousUserDP.Vec d),
+      ‖DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.ballClip c r x) -
+            DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.ballClip b r x)‖ ≤
+        ‖DPTheory.HeterogeneousUserDP.eu c - DPTheory.HeterogeneousUserDP.eu b‖
+```
+
+### `DPTheory.HeterogeneousUserDP.neighborBound` (`theorem`, L3275)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.neighborBound :
+∀ {ι : Type} {d : ℕ} (U : Finset ι) (r : ℝ) (x : ι → DPTheory.HeterogeneousUserDP.Vec d) (i : ι),
+  DPTheory.HeterogeneousUserDP.neighbors U r x i ≤ ↑U.card
+```
+
+### `DPTheory.HeterogeneousUserDP.neighborChange` (`theorem`, L3282)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.neighborChange :
+∀ {ι : Type} {d : ℕ} [DecidableEq ι] {x y : ι → DPTheory.HeterogeneousUserDP.Vec d} {k : ι}
+  (U : Finset ι) (r : ℝ),
+  (∀ (i : ι), i ≠ k → x i = y i) →
+    ∀ {i : ι},
+      i ≠ k →
+        |DPTheory.HeterogeneousUserDP.neighbors U r x i -
+              DPTheory.HeterogeneousUserDP.neighbors U r y i| ≤
+          1
+```
+
+### `DPTheory.HeterogeneousUserDP.weightBounds` (`theorem`, L3294)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.weightBounds :
+∀ {ι : Type} {d : ℕ} (U : Finset ι) (r : ℝ) (x : ι → DPTheory.HeterogeneousUserDP.Vec d) (j : ι),
+  0 ≤ DPTheory.HeterogeneousUserDP.smoothWeight U r x j ∧
+    DPTheory.HeterogeneousUserDP.smoothWeight U r x j ≤ 1
+```
+
+### `DPTheory.HeterogeneousUserDP.supportDiameter` (`theorem`, L3299)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.supportDiameter :
+∀ {ι : Type} {d : ℕ} {U : Finset ι} {r : ℝ} {x : ι → DPTheory.HeterogeneousUserDP.Vec d} {i j : ι},
+  0 ≤ r →
+    0 < DPTheory.HeterogeneousUserDP.smoothWeight U r x i →
+      0 < DPTheory.HeterogeneousUserDP.smoothWeight U r x j →
+        ‖DPTheory.HeterogeneousUserDP.eu (x i) - DPTheory.HeterogeneousUserDP.eu (x j)‖ ≤ 4 * r
+```
+
+### `DPTheory.HeterogeneousUserDP.deficitChange` (`theorem`, L3329)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.deficitChange :
+∀ {ι : Type} {d : ℕ} [DecidableEq ι] {x y : ι → DPTheory.HeterogeneousUserDP.Vec d} {k : ι}
+  (U : Finset ι) (r : ℝ),
+  (∀ (i : ι), i ≠ k → x i = y i) →
+    0 < ↑U.card →
+      |DPTheory.HeterogeneousUserDP.deficit U r x - DPTheory.HeterogeneousUserDP.deficit U r y| ≤
+        2 / ↑U.card
+```
+
+### `DPTheory.HeterogeneousUserDP.massDefect` (`theorem`, L3350)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.massDefect :
+∀ {ι : Type} {d : ℕ} {U : Finset ι} {r : ℝ} {x : ι → DPTheory.HeterogeneousUserDP.Vec d},
+  0 < ↑U.card →
+    DPTheory.HeterogeneousUserDP.deficit U r x < 1 / 64 →
+      ∑ i ∈ U, (↑U.card - DPTheory.HeterogeneousUserDP.neighbors U r x i) ≤ ↑U.card ^ 2 / 64
+```
+
+### `DPTheory.HeterogeneousUserDP.weightMass` (`theorem`, L3359)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.weightMass :
+∀ {ι : Type} {d : ℕ} {U : Finset ι} {r : ℝ} {x : ι → DPTheory.HeterogeneousUserDP.Vec d},
+  0 < ↑U.card →
+    DPTheory.HeterogeneousUserDP.deficit U r x < 1 / 64 →
+      15 / 16 * ↑U.card ≤ ∑ i ∈ U, DPTheory.HeterogeneousUserDP.smoothWeight U r x i
+```
+
+### `DPTheory.HeterogeneousUserDP.weightVariation` (`theorem`, L3380)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.weightVariation :
+∀ {ι : Type} {d : ℕ} [inst : DecidableEq ι] {U : Finset ι} {r : ℝ}
+  {x y : ι → DPTheory.HeterogeneousUserDP.Vec d} {k : ι},
+  32 ≤ ↑U.card →
+    (∀ (i : ι), i ≠ k → x i = y i) →
+      DPTheory.HeterogeneousUserDP.deficit U r x < 1 / 64 →
+        (∑ i ∈ U,
+            if i = k then 0
+            else
+              |DPTheory.HeterogeneousUserDP.smoothWeight U r x i -
+                  DPTheory.HeterogeneousUserDP.smoothWeight U r y i|) ≤
+          2 / 7
+```
+
+### `DPTheory.HeterogeneousUserDP.centerIdentity` (`theorem`, L3423)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.centerIdentity :
+∀ {ι : Type} {d : ℕ} (x : ι → DPTheory.HeterogeneousUserDP.Vec d) (U : Finset ι) (r : ℝ)
+  (z : EuclideanSpace ℝ (Fin d)),
+  0 < ∑ i ∈ U, DPTheory.HeterogeneousUserDP.smoothWeight U r x i →
+    (∑ i ∈ U, DPTheory.HeterogeneousUserDP.smoothWeight U r x i) •
+        (DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.smoothCenter U r x) - z) =
+      ∑ i ∈ U,
+        DPTheory.HeterogeneousUserDP.smoothWeight U r x i •
+          (DPTheory.HeterogeneousUserDP.eu (x i) - z)
+```
+
+### `DPTheory.HeterogeneousUserDP.centerNear` (`theorem`, L3435)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.centerNear :
+∀ {ι : Type} {d : ℕ} {U : Finset ι} {r : ℝ} {x : ι → DPTheory.HeterogeneousUserDP.Vec d},
+  0 ≤ r →
+    ∀ {i : ι},
+      0 < DPTheory.HeterogeneousUserDP.smoothWeight U r x i →
+        0 < ∑ a ∈ U, DPTheory.HeterogeneousUserDP.smoothWeight U r x a →
+          ‖DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.smoothCenter U r x) -
+                DPTheory.HeterogeneousUserDP.eu (x i)‖ ≤
+            4 * r
+```
+
+### `DPTheory.HeterogeneousUserDP.centerSensitivityOne` (`theorem`, L3448)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.centerSensitivityOne :
+∀ {ι : Type} {d : ℕ} [DecidableEq ι] {U : Finset ι} {r : ℝ}
+  {x y : ι → DPTheory.HeterogeneousUserDP.Vec d} {k : ι},
+  32 ≤ ↑U.card →
+    0 ≤ r →
+      (∀ (i : ι), i ≠ k → x i = y i) →
+        DPTheory.HeterogeneousUserDP.deficit U r x < 1 / 64 →
+          ‖DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.smoothCenter U r x) -
+                DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.smoothCenter U r y)‖ ≤
+            17 * r / ↑U.card
+```
+
+### `DPTheory.HeterogeneousUserDP.centerSensitivity` (`theorem`, L3537)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.centerSensitivity :
+∀ {ι : Type} {d : ℕ} [DecidableEq ι] {U : Finset ι} {r : ℝ}
+  {x y : ι → DPTheory.HeterogeneousUserDP.Vec d} {k : ι},
+  32 ≤ ↑U.card →
+    0 ≤ r →
+      (∀ (i : ι), i ≠ k → x i = y i) →
+        min (DPTheory.HeterogeneousUserDP.deficit U r x)
+              (DPTheory.HeterogeneousUserDP.deficit U r y) <
+            1 / 64 →
+          ‖DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.smoothCenter U r x) -
+                DPTheory.HeterogeneousUserDP.eu (DPTheory.HeterogeneousUserDP.smoothCenter U r y)‖ ≤
+            17 * r / ↑U.card
+```
+
+### `DPTheory.HeterogeneousUserDP.euSum` (`theorem`, L3552)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.euSum :
+∀ {ι : Type} [inst : Fintype ι] {d : ℕ} (a : ι → ℝ) (z : ι → DPTheory.HeterogeneousUserDP.Vec d),
+  (DPTheory.HeterogeneousUserDP.eu fun j => ∑ i, a i * z i j) =
+    ∑ i, a i • DPTheory.HeterogeneousUserDP.eu (z i)
+```
+
+### `DPTheory.HeterogeneousUserDP.anchoredSensitivity` (`theorem`, L3558)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.anchoredSensitivity :
+∀ {ι : Type} [inst : Fintype ι] {d J : ℕ} [DecidableEq ι] {U : Fin J → Finset ι} {ρ : Fin J → ℝ}
+  {w r : ι → ℝ} {x y : ι → DPTheory.HeterogeneousUserDP.Vec d} {k : ι} (owner : ι → Fin J)
+  {B D : ℝ},
+  (∀ (j : Fin J), 32 ≤ ↑(U j).card) →
+    (∀ (j : Fin J), 0 ≤ ρ j) →
+      (∀ (i : ι), 0 ≤ w i) →
+        (∀ (i : ι), 0 ≤ r i) →
+          (∀ (i : ι), w i * r i ≤ B) →
+            6 * B + ∑ i, w i * (17 * ρ (owner i) / ↑(U (owner i)).card) ≤ D →
+              (∀ (i : ι), i ≠ k → x i = y i) →
+                (∀ (j : Fin J),
+                    min (DPTheory.HeterogeneousUserDP.deficit (U j) (ρ j) x)
+                        (DPTheory.HeterogeneousUserDP.deficit (U j) (ρ j) y) <
+                      1 / 64) →
+                  DPTheory.HeterogeneousUserDP.sqDist
+                      (DPTheory.HeterogeneousUserDP.anchored U owner ρ w r x)
+                      (DPTheory.HeterogeneousUserDP.anchored U owner ρ w r y) ≤
+                    D ^ 2
+```
+
+### `DPTheory.HeterogeneousUserDP.calibratedTail` (`theorem`, L3600)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.calibratedTail :
+∀ {ε δ K : ℝ},
+  0 < ε →
+    0 < δ →
+      0 < K →
+        ∀ (N : ℕ),
+          8192 / ε * Real.log (2 * (↑N + 1) / δ) ≤ K →
+            DPTheory.HeterogeneousUserDP.tailCost N ε (2 / K) ≤ δ / 2
+```
+
+### `DPTheory.HeterogeneousUserDP.calibratedGaussian` (`theorem`, L3614)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.calibratedGaussian :
+∀ {ε δ D : ℝ} {v : NNReal},
+  0 < ε →
+    ε ≤ 1 →
+      0 < δ →
+        δ ≤ 1 / 4 →
+          ∀ (T : ℕ),
+            ↑T * D ^ 2 / (2 * ↑v) = ε ^ 2 / (32 * Real.log (2 / δ)) →
+              0 < 4 * Real.log (2 / δ) / ε ∧
+                Real.exp
+                    (4 * Real.log (2 / δ) / ε * (0 - 3 / 4 * ε) +
+                      ↑T * DPTheory.HeterogeneousUserDP.charge (↑v) D (4 * Real.log (2 / δ) / ε)) ≤
+                  δ / 2
+```
+
 ### `DPTheory.HeterogeneousUserDP.algorithmThreeDP` (`theorem`, L3642)
 
 ```lean
@@ -1561,6 +3714,18 @@ theorem DPTheory.HeterogeneousUserDP.algorithmThreeDP :
                                           (DPTheory.HeterogeneousUserDP.algorithmThree T ε (2 / K) v
                                             U owner ρ w r step h fun x u i => grad i (x i) u)
                                           DPTheory.HeterogeneousUserDP.Replace ε δ
+```
+
+### `DPTheory.HeterogeneousUserDP.coordinateToEuclidean` (`theorem`, L3687)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.coordinateToEuclidean :
+∀ {d : ℕ} (μ : MeasureTheory.Measure (DPTheory.HeterogeneousUserDP.Vec d))
+  [MeasureTheory.IsProbabilityMeasure μ] (θ : DPTheory.HeterogeneousUserDP.Vec d),
+  ∑ j, ∫ (y : ℝ), min 1 |y - θ j| ∂MeasureTheory.Measure.map (Function.eval j) μ ≤
+    √↑d *
+      ∫ (y : DPTheory.HeterogeneousUserDP.Vec d),
+        min √↑d √(DPTheory.HeterogeneousUserDP.sqDist y θ) ∂μ
 ```
 
 ### `DPTheory.HeterogeneousUserDP.minimaxFromCube` (`theorem`, L3721)
@@ -1632,6 +3797,23 @@ theorem DPTheory.HeterogeneousUserDP.vectorMinimax :
                     DPTheory.HeterogeneousUserDP.euclideanRisk M θ
 ```
 
+### `DPTheory.HeterogeneousUserDP.dyadicCharge` (`theorem`, L3788)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.dyadicCharge :
+∀ {ι : Type} [inst : Fintype ι] {J : ℕ} [DecidableEq ι] [Nonempty ι] {U : Fin J → Finset ι}
+  (owner : ι → Fin J) {ρ : Fin J → ℝ} {w r : ι → ℝ} {K B : ℝ},
+  0 < K →
+    0 ≤ B →
+      (∀ (j : Fin J), K ≤ ↑(U j).card) →
+        (∀ (i : ι), 0 ≤ w i) →
+          (∀ (i : ι), w i * r i ≤ B) →
+            (∀ i ∈ U (owner i), ρ (owner i) ≤ √2 * r i) →
+              (∀ i ∉ U (owner i), ρ (owner i) ≤ √2 * r i / ↑(Fintype.card ι)) →
+                6 * B + ∑ i, w i * (17 * ρ (owner i) / ↑(U (owner i)).card) ≤
+                  (6 + 17 * √2 * (↑J + 1 / K)) * B
+```
+
 ### `DPTheory.HeterogeneousUserDP.demoVecMinimax` (`theorem`, L3836)
 
 ```lean
@@ -1646,6 +3828,25 @@ theorem DPTheory.HeterogeneousUserDP.demoVecMinimax :
       (∀ (j : Fin 2), |θ j| ≤ 1) ∧
         √2 * DPTheory.HeterogeneousUserDP.separation DPTheory.HeterogeneousUserDP.sizes (3 / 2) ≤
           DPTheory.HeterogeneousUserDP.euclideanRisk M θ
+```
+
+### `DPTheory.HeterogeneousUserDP.gdOutputPrivacy` (`theorem`, L3849)
+
+```lean
+theorem DPTheory.HeterogeneousUserDP.gdOutputPrivacy :
+∀ {J d : ℕ} {X : Type} {n : ℕ} {ε δ : ℝ} {Adj : X → X → Prop}
+  {M : X → MeasureTheory.Measure (DPTheory.HeterogeneousUserDP.Full d n (n * J))},
+  DPTheory.ProbApproxDP M Adj ε δ →
+    ∀
+      {step :
+        DPTheory.HeterogeneousUserDP.Vec d →
+          DPTheory.HeterogeneousUserDP.Vec d → DPTheory.HeterogeneousUserDP.Vec d},
+      Measurable (Function.uncurry step) →
+        ∀ (h : DPTheory.HeterogeneousUserDP.Vec d),
+          DPTheory.ProbApproxDP
+            (fun x =>
+              MeasureTheory.Measure.map (DPTheory.HeterogeneousUserDP.gdOutput n J step h) (M x))
+            Adj ε δ
 ```
 
 ## 3. Compiled Non-Vacuity Witnesses (2)
@@ -1697,175 +3898,6 @@ theorem DPTheory.HeterogeneousUserDP.independentRejected :
   1 / 2 ≤ μ.real (Set.Ici 0) ∨ 1 / 2 ≤ μ.real (Set.Ici 0)ᶜ
 ```
 
-## 5. Index of Remaining Public Declarations (168)
+## 5. Index of Remaining Public Declarations (0)
 
-| Line | Kind | Declaration |
-|---:|---|---|
-| L117 | `theorem` | `DPTheory.HeterogeneousUserDP.excess_anti` |
-| L120 | `theorem` | `DPTheory.HeterogeneousUserDP.waterLevel` |
-| L138 | `theorem` | `DPTheory.HeterogeneousUserDP.mass_pos` |
-| L141 | `theorem` | `DPTheory.HeterogeneousUserDP.energy` |
-| L153 | `theorem` | `DPTheory.HeterogeneousUserDP.attained` |
-| L166 | `theorem` | `DPTheory.HeterogeneousUserDP.supporting` |
-| L175 | `theorem` | `DPTheory.HeterogeneousUserDP.primalGap` |
-| L219 | `def` | `DPTheory.HeterogeneousUserDP.dual` |
-| L222 | `theorem` | `DPTheory.HeterogeneousUserDP.dualBound` |
-| L240 | `theorem` | `DPTheory.HeterogeneousUserDP.dualAttained` |
-| L254 | `theorem` | `DPTheory.HeterogeneousUserDP.compareMass` |
-| L267 | `theorem` | `DPTheory.HeterogeneousUserDP.tailRegularity` |
-| L284 | `theorem` | `DPTheory.HeterogeneousUserDP.everyPartition` |
-| L322 | `theorem` | `DPTheory.HeterogeneousUserDP.chainOfAgree` |
-| L381 | `theorem` | `DPTheory.HeterogeneousUserDP.rowNorm` |
-| L392 | `theorem` | `DPTheory.HeterogeneousUserDP.rowAffinity` |
-| L412 | `theorem` | `DPTheory.HeterogeneousUserDP.hellinger` |
-| L444 | `theorem` | `DPTheory.HeterogeneousUserDP.ampNorm` |
-| L450 | `theorem` | `DPTheory.HeterogeneousUserDP.avgIgnore` |
-| L479 | `theorem` | `DPTheory.HeterogeneousUserDP.affinity` |
-| L511 | `theorem` | `DPTheory.HeterogeneousUserDP.switchUser` |
-| L547 | `def` | `DPTheory.HeterogeneousUserDP.signs` |
-| L549 | `theorem` | `DPTheory.HeterogeneousUserDP.hybrid` |
-| L562 | `theorem` | `DPTheory.HeterogeneousUserDP.testing` |
-| L586 | `theorem` | `DPTheory.HeterogeneousUserDP.partitionBound` |
-| L624 | `theorem` | `DPTheory.HeterogeneousUserDP.eventOscillation` |
-| L644 | `theorem` | `DPTheory.HeterogeneousUserDP.riskEvent` |
-| L662 | `theorem` | `DPTheory.HeterogeneousUserDP.testingRisk` |
-| L691 | `theorem` | `DPTheory.HeterogeneousUserDP.binaryLeCam` |
-| L748 | `theorem` | `DPTheory.HeterogeneousUserDP.reducedPrivacy` |
-| L760 | `theorem` | `DPTheory.HeterogeneousUserDP.marginal` |
-| L780 | `theorem` | `DPTheory.HeterogeneousUserDP.transferTest` |
-| L802 | `theorem` | `DPTheory.HeterogeneousUserDP.testCompl` |
-| L845 | `theorem` | `DPTheory.HeterogeneousUserDP.sensitivity` |
-| L861 | `theorem` | `DPTheory.HeterogeneousUserDP.refinementPrivacy` |
-| L873 | `theorem` | `DPTheory.HeterogeneousUserDP.waterPrivacy` |
-| L893 | `theorem` | `DPTheory.HeterogeneousUserDP.gaussianMSE` |
-| L916 | `theorem` | `DPTheory.HeterogeneousUserDP.oneStepMGF` |
-| L938 | `def` | `DPTheory.HeterogeneousUserDP.crossing` |
-| L949 | `theorem` | `DPTheory.HeterogeneousUserDP.stoppedVille` |
-| L981 | `theorem` | `DPTheory.HeterogeneousUserDP.unsafeNoise` |
-| L986 | `theorem` | `DPTheory.HeterogeneousUserDP.calibratedVille` |
-| L1022 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableTag` |
-| L1039 | `theorem` | `DPTheory.HeterogeneousUserDP.svtRatio` |
-| L1095 | `theorem` | `DPTheory.HeterogeneousUserDP.transcriptFactor` |
-| L1118 | `theorem` | `DPTheory.HeterogeneousUserDP.threeWay` |
-| L1144 | `def` | `DPTheory.HeterogeneousUserDP.degree` |
-| L1147 | `def` | `DPTheory.HeterogeneousUserDP.avgDegree` |
-| L1149 | `theorem` | `DPTheory.HeterogeneousUserDP.degreeSensitivity` |
-| L1185 | `def` | `DPTheory.HeterogeneousUserDP.anchorWeight` |
-| L1190 | `theorem` | `DPTheory.HeterogeneousUserDP.zeroAnchor` |
-| L1203 | `theorem` | `DPTheory.HeterogeneousUserDP.falsePass` |
-| L1214 | `theorem` | `DPTheory.HeterogeneousUserDP.atomNorm` |
-| L1227 | `theorem` | `DPTheory.HeterogeneousUserDP.factorMoment` |
-| L1233 | `theorem` | `DPTheory.HeterogeneousUserDP.signCovariance` |
-| L1251 | `theorem` | `DPTheory.HeterogeneousUserDP.weightedVariance` |
-| L1278 | `theorem` | `DPTheory.HeterogeneousUserDP.sampleNorm` |
-| L1287 | `theorem` | `DPTheory.HeterogeneousUserDP.sampleMeanBound` |
-| L1296 | `theorem` | `DPTheory.HeterogeneousUserDP.rawQuery` |
-| L1314 | `theorem` | `DPTheory.HeterogeneousUserDP.profileUpper` |
-| L1340 | `theorem` | `DPTheory.HeterogeneousUserDP.binaryFisher` |
-| L1351 | `def` | `DPTheory.HeterogeneousUserDP.population` |
-| L1355 | `theorem` | `DPTheory.HeterogeneousUserDP.quadraticExcess` |
-| L1358 | `theorem` | `DPTheory.HeterogeneousUserDP.quadraticSCO` |
-| L1375 | `theorem` | `DPTheory.HeterogeneousUserDP.demoRoots` |
-| L1379 | `theorem` | `DPTheory.HeterogeneousUserDP.demoLevel` |
-| L1382 | `theorem` | `DPTheory.HeterogeneousUserDP.demoOptimal` |
-| L1390 | `theorem` | `DPTheory.HeterogeneousUserDP.strictUniformGap` |
-| L1408 | `theorem` | `DPTheory.HeterogeneousUserDP.demoLower` |
-| L1436 | `theorem` | `DPTheory.HeterogeneousUserDP.demoResponds` |
-| L1477 | `theorem` | `DPTheory.HeterogeneousUserDP.constantRisk` |
-| L1513 | `theorem` | `DPTheory.HeterogeneousUserDP.ballClip_bound` |
-| L1530 | `theorem` | `DPTheory.HeterogeneousUserDP.vecSensitivity` |
-| L1561 | `theorem` | `DPTheory.HeterogeneousUserDP.vecWaterPrivacy` |
-| L1579 | `theorem` | `DPTheory.HeterogeneousUserDP.columnMoment` |
-| L1598 | `theorem` | `DPTheory.HeterogeneousUserDP.vecFisher` |
-| L1616 | `theorem` | `DPTheory.HeterogeneousUserDP.vecProfileUpper` |
-| L1663 | `theorem` | `DPTheory.HeterogeneousUserDP.columnPrivacy` |
-| L1753 | `theorem` | `DPTheory.HeterogeneousUserDP.expo_add` |
-| L1756 | `theorem` | `DPTheory.HeterogeneousUserDP.expo_mono` |
-| L1761 | `theorem` | `DPTheory.HeterogeneousUserDP.gPDF_norm` |
-| L1777 | `theorem` | `DPTheory.HeterogeneousUserDP.measurablePath` |
-| L1790 | `theorem` | `DPTheory.HeterogeneousUserDP.splitPath` |
-| L1800 | `theorem` | `DPTheory.HeterogeneousUserDP.pathNorm` |
-| L1832 | `theorem` | `DPTheory.HeterogeneousUserDP.gPDF_form` |
-| L1852 | `theorem` | `DPTheory.HeterogeneousUserDP.shiftPDF` |
-| L1859 | `theorem` | `DPTheory.HeterogeneousUserDP.tiltPDF` |
-| L1876 | `def` | `DPTheory.HeterogeneousUserDP.stoppedStep` |
-| L1905 | `theorem` | `DPTheory.HeterogeneousUserDP.crossingDensity` |
-| L1962 | `theorem` | `DPTheory.HeterogeneousUserDP.haltPartition` |
-| L2004 | `theorem` | `DPTheory.HeterogeneousUserDP.laplaceIntegral` |
-| L2026 | `theorem` | `DPTheory.HeterogeneousUserDP.tapeIntegral` |
-| L2060 | `theorem` | `DPTheory.HeterogeneousUserDP.svtTotal` |
-| L2080 | `theorem` | `DPTheory.HeterogeneousUserDP.svtDominated` |
-| L2093 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableTagMass` |
-| L2117 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableSVT` |
-| L2140 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableJoint` |
-| L2146 | `theorem` | `DPTheory.HeterogeneousUserDP.jointNorm` |
-| L2156 | `theorem` | `DPTheory.HeterogeneousUserDP.stoppedPathVille` |
-| L2250 | `theorem` | `DPTheory.HeterogeneousUserDP.deficitRange` |
-| L2263 | `theorem` | `DPTheory.HeterogeneousUserDP.centerRange` |
-| L2279 | `theorem` | `DPTheory.HeterogeneousUserDP.clipRange` |
-| L2295 | `theorem` | `DPTheory.HeterogeneousUserDP.anchoredRange` |
-| L2309 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableNeighbors` |
-| L2317 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableCenter` |
-| L2330 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableAnchored` |
-| L2359 | `theorem` | `DPTheory.HeterogeneousUserDP.measurablePrefix` |
-| L2372 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableMonitor` |
-| L2461 | `theorem` | `DPTheory.HeterogeneousUserDP.demoVecGap` |
-| L2479 | `theorem` | `DPTheory.HeterogeneousUserDP.pairPrivacy` |
-| L2500 | `theorem` | `DPTheory.HeterogeneousUserDP.pairFallback` |
-| L2523 | `theorem` | `DPTheory.HeterogeneousUserDP.resample` |
-| L2561 | `theorem` | `DPTheory.HeterogeneousUserDP.priorNorm` |
-| L2571 | `theorem` | `DPTheory.HeterogeneousUserDP.riskSlice` |
-| L2585 | `theorem` | `DPTheory.HeterogeneousUserDP.cubeFromSlices` |
-| L2626 | `def` | `DPTheory.HeterogeneousUserDP.moveNoise` |
-| L2631 | `theorem` | `DPTheory.HeterogeneousUserDP.shiftTail` |
-| L2665 | `theorem` | `DPTheory.HeterogeneousUserDP.unsafeTags` |
-| L2715 | `def` | `DPTheory.HeterogeneousUserDP.consPath` |
-| L2718 | `theorem` | `DPTheory.HeterogeneousUserDP.consHead` |
-| L2722 | `theorem` | `DPTheory.HeterogeneousUserDP.consTail` |
-| L2728 | `theorem` | `DPTheory.HeterogeneousUserDP.stateCons` |
-| L2737 | `theorem` | `DPTheory.HeterogeneousUserDP.pathSlice` |
-| L2758 | `theorem` | `DPTheory.HeterogeneousUserDP.prefixCoupling` |
-| L2794 | `def` | `DPTheory.HeterogeneousUserDP.safePrefix` |
-| L2798 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableSafe` |
-| L2808 | `theorem` | `DPTheory.HeterogeneousUserDP.unsafeFull` |
-| L2840 | `theorem` | `DPTheory.HeterogeneousUserDP.stateAgree` |
-| L2852 | `theorem` | `DPTheory.HeterogeneousUserDP.monitorAt` |
-| L2859 | `theorem` | `DPTheory.HeterogeneousUserDP.monitorAgree` |
-| L2872 | `theorem` | `DPTheory.HeterogeneousUserDP.tagAgree` |
-| L2896 | `theorem` | `DPTheory.HeterogeneousUserDP.measurableLocal` |
-| L2905 | `theorem` | `DPTheory.HeterogeneousUserDP.safeIff` |
-| L2912 | `theorem` | `DPTheory.HeterogeneousUserDP.guardedCoupling` |
-| L3082 | `theorem` | `DPTheory.HeterogeneousUserDP.demoVecLower` |
-| L3099 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptiveDeficit` |
-| L3116 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptiveSmall` |
-| L3125 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptiveSignal` |
-| L3140 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptivePrivacy` |
-| L3170 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptiveFallback` |
-| L3186 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptiveFalsePass` |
-| L3198 | `theorem` | `DPTheory.HeterogeneousUserDP.adaptiveBudget` |
-| L3217 | `def` | `DPTheory.HeterogeneousUserDP.eu` |
-| L3219 | `theorem` | `DPTheory.HeterogeneousUserDP.normSq` |
-| L3222 | `theorem` | `DPTheory.HeterogeneousUserDP.closeOfSq` |
-| L3226 | `theorem` | `DPTheory.HeterogeneousUserDP.clipDistance` |
-| L3230 | `theorem` | `DPTheory.HeterogeneousUserDP.clipOptimal` |
-| L3253 | `theorem` | `DPTheory.HeterogeneousUserDP.clipCenterLipschitz` |
-| L3275 | `theorem` | `DPTheory.HeterogeneousUserDP.neighborBound` |
-| L3282 | `theorem` | `DPTheory.HeterogeneousUserDP.neighborChange` |
-| L3294 | `theorem` | `DPTheory.HeterogeneousUserDP.weightBounds` |
-| L3299 | `theorem` | `DPTheory.HeterogeneousUserDP.supportDiameter` |
-| L3329 | `theorem` | `DPTheory.HeterogeneousUserDP.deficitChange` |
-| L3350 | `theorem` | `DPTheory.HeterogeneousUserDP.massDefect` |
-| L3359 | `theorem` | `DPTheory.HeterogeneousUserDP.weightMass` |
-| L3380 | `theorem` | `DPTheory.HeterogeneousUserDP.weightVariation` |
-| L3423 | `theorem` | `DPTheory.HeterogeneousUserDP.centerIdentity` |
-| L3435 | `theorem` | `DPTheory.HeterogeneousUserDP.centerNear` |
-| L3448 | `theorem` | `DPTheory.HeterogeneousUserDP.centerSensitivityOne` |
-| L3537 | `theorem` | `DPTheory.HeterogeneousUserDP.centerSensitivity` |
-| L3552 | `theorem` | `DPTheory.HeterogeneousUserDP.euSum` |
-| L3558 | `theorem` | `DPTheory.HeterogeneousUserDP.anchoredSensitivity` |
-| L3600 | `theorem` | `DPTheory.HeterogeneousUserDP.calibratedTail` |
-| L3614 | `theorem` | `DPTheory.HeterogeneousUserDP.calibratedGaussian` |
-| L3687 | `theorem` | `DPTheory.HeterogeneousUserDP.coordinateToEuclidean` |
-| L3788 | `theorem` | `DPTheory.HeterogeneousUserDP.dyadicCharge` |
-| L3843 | `def` | `DPTheory.HeterogeneousUserDP.gdOutput` |
-| L3849 | `theorem` | `DPTheory.HeterogeneousUserDP.gdOutputPrivacy` |
+_None._

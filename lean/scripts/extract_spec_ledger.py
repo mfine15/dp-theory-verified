@@ -10,7 +10,7 @@ Directly invokes Lean 4's kernel/environment via `scripts/dump_spec_env.lean`
   2. Exact kernel-elaborated raw Lean types (via `Lean.PrettyPrinter.ppExpr`) for:
      - Key domain / privacy / mechanism definitions (structures, inductives, Prop defs,
        mechanisms / measures / PMFs / risk & error definitions)
-     - Top 15-25 headline theorems / lemmas / propositions / corollaries per module
+     - All public theorems / lemmas / propositions / corollaries per module
      - All compiled non-vacuity witnesses
      - All negative-control / anti-gaming theorems
   3. Explicit coverage flags identifying modules missing compiled non-vacuity
@@ -100,28 +100,6 @@ MATH_NEG_EXCLUDE = re.compile(
     re.I,
 )
 
-STRICT_HEADLINE_PAT = re.compile(
-    r"(^|_)(theorem|thm|prop|proposition|corollary|cor|lemma_?\d|lem_?\d|remark\d|example\d|"
-    r"main_theorem|headline_|end_to_end|endToEnd)(_|\d|$)",
-    re.I,
-)
-
-SECONDARY_HEADLINE_PAT = re.compile(
-    r"(lower_bound|upper_bound|separation|barrier|dichotomy|impossibility|impossible|"
-    r"minimax|probApproxDP|probPureDP|probZCDP|probRDP|probFDP|approxDP|pureDP|"
-    r"zcdp_tight|composition|contraction|quarterPower|hotelling|waterfilling|"
-    r"staircase_.*_lower_bound|not_properly_learnable|implies_finite|admits_proper|"
-    r"accuracy_on_good_event|simultaneous_calibration|explicit_sample_size|"
-    r"phasedSGD1d_optimized|phasedSGD1d_adaptive_privacy|d2_zigzag_.*_barrier|"
-    r"iterative_localization_telescope|boosted_restart_schedule|multilevel_estimator|"
-    r"poly_round_comp_|exact_k_round_hybrid|bounded_class_k_round|abstract_class_poly|"
-    r"horizontal_shift_threshold|uniform_mc_threshold|glmMechanism_probApproxDP|"
-    r"wrappedGLMMechanism|preconditioner_.*_lower_bound|fixedLearnerTranscript|"
-    r"arbTranscript_probApproxDP|learner_good_noise_accuracy|coreReducedMech_|"
-    r"dpMFReleaseMech_probZCDP|dpMF_zcdp_|boostingMech_accuracy)",
-    re.I,
-)
-
 KEY_DEF_NAME_PAT = re.compile(
     r"(Adj|DP|FDP|RDP|ZCDP|Privacy|Private|Mech|Alg|Protocol|Oracle|Learner|"
     r"Estimator|Release|Filter|Stream|Turnstile|Presence|Count|Event|Query|"
@@ -157,7 +135,10 @@ def count_lines(path: Path) -> int:
 
 
 def discover_papers() -> list[tuple[str, Path]]:
-    files = list(PAPERS_DIR.glob("*.lean"))
+    # Match the aggregate Lake target, even when unimported drafts are present.
+    imports = (CORE_DIR / "All.lean").read_text()
+    names = re.findall(r"^(?:public\s+)?import\s+DPTheory\.Papers\.(\w+)\b", imports, re.M)
+    files = [PAPERS_DIR / f"{name}.lean" for name in names]
 
     def sort_key(p: Path) -> tuple[int, str]:
         return (0, p.name) if p.name.startswith("Paper") else (1, p.name)
@@ -340,43 +321,12 @@ def classify_module_decls(mod: dict[str, Any]) -> dict[str, Any]:
     neg_controls = [d for d in public_decls if is_neg_control(d)]
     special_raw = {d["rawName"] for d in witnesses} | {d["rawName"] for d in neg_controls}
 
-    # Headline theorems: rank all public theorems (excluding witnesses & neg_controls)
-    cand_thms = [
+    # Print every public theorem in source order. Witnesses and controls
+    # already have full type blocks in their own sections.
+    headlines = [
         d for d in public_decls if d["kind"] == "theorem" and d["rawName"] not in special_raw
     ]
-
-    def thm_score(d: dict[str, Any]) -> float:
-        sn = short_name(d)
-        t = d["type"]
-        score = 0.0
-        if re.search(r"(^|_)(theorem|thm)(_|\d|$)", sn, re.I):
-            score += 500.0
-        elif re.search(r"(^|_)(corollary|cor|main_theorem|headline_)(_|\d|$)", sn, re.I):
-            score += 420.0
-        elif re.search(r"(^|_)(proposition|prop)(_|\d|$)", sn, re.I):
-            score += 360.0
-        elif re.search(r"(^|_)(lemma_?\d|lem_?\d|remark\d|example\d)", sn, re.I):
-            score += 260.0
-        elif STRICT_HEADLINE_PAT.search(sn):
-            score += 240.0
-
-        if SECONDARY_HEADLINE_PAT.search(sn):
-            score += 220.0
-        if DPTHEORY_PRED_PAT.search(t):
-            score += 120.0
-        # Penalize trivial measurability / probability-measure / helper algebra lemmas
-        if re.match(r"^(measurable_|aemeasurable_|isProbabilityMeasure_|inst|.*_nonneg$|.*_pos$|.*_zero$|.*_props$)", sn):
-            score -= 200.0
-        # Reward rich statements (logarithmic / capped)
-        score += min(len(t), 2500) / 15.0
-        return score
-
-    scored = sorted(cand_thms, key=thm_score, reverse=True)
-    # Keep top 20 (or up to 24 if strongly titled theorems exceed 20)
-    strong_count = sum(1 for d in scored if thm_score(d) >= 400.0)
-    target_n = min(max(20, min(strong_count, 24)), len(scored))
-    headline_raw_set = {d["rawName"] for d in scored[:target_n]}
-    headlines = [d for d in cand_thms if d["rawName"] in headline_raw_set]
+    headline_raw_set = {d["rawName"] for d in headlines}
 
     # Exact kernel transitive local def/structure/inductive/abbrev dependencies
     # of every headline theorem, witness, and negative control (ZERO cap).
@@ -653,6 +603,7 @@ def render_master_ledger(
 
     grand_lines_4core = core_lines + papers_lines
     grand_lines_allcore = core_lines + core_extra_lines + papers_lines
+    all_import_lines = count_lines(CORE_DIR / "All.lean")
     grand_local = core_local + papers_local
     grand_vis = core_vis + papers_vis
 
@@ -669,6 +620,11 @@ def render_master_ledger(
     tot_g_impl = sum(m["genImplementedByCount"] for m in all_mods)
     tot_disallowed = sum(len(m["disallowedAxioms"]) for m in all_mods)
 
+    tot_headlines = sum(len(c["headlines"]) for c in core_cls_list + paper_cls_list)
+    tot_theorems = sum(
+        len(c[k]) for c in core_cls_list + paper_cls_list
+        for k in ("headlines", "witnesses", "neg_controls")
+    )
     tot_wit = sum(len(c["witnesses"]) for c in paper_cls_list)
     tot_neg = sum(len(c["neg_controls"]) for c in paper_cls_list)
     tot_core_neg = sum(len(c["neg_controls"]) for c in core_cls_list)
@@ -716,6 +672,15 @@ def render_master_ledger(
         f"- Additional root/audit Core files: `DPTheory.lean` ({count_lines(REPO_ROOT / 'DPTheory.lean')} lines) + "
         f"`DPTheory/Audit.lean` ({count_lines(CORE_DIR / 'Audit.lean')} lines) = {core_extra_lines} lines "
         f"(total lines including root/audit: **{grand_lines_allcore:,}**)."
+    )
+    parts.append(
+        f"- Including `DPTheory/All.lean` ({all_import_lines} lines), "
+        f"all {len(all_mods) + len(CORE_EXTRA_FILES) + 1} project modules total "
+        f"**{grand_lines_allcore + all_import_lines:,}** lines."
+    )
+    parts.append(
+        f"- Full public theorem types: **{tot_theorems:,}** "
+        f"({tot_headlines:,} headlines plus witnesses and negative controls)."
     )
     parts.append(
         f"- Disallowed axioms across all {grand_local:,} local kernel declarations: **{tot_disallowed}**."

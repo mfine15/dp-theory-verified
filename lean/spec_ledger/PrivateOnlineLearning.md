@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 2 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 88 / 88 (0 omitted) |
+| Headline Transitive Local Defs Included | 133 / 133 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 6 |
 | Negative-Control / Anti-Gaming Theorems | 4 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (121)
+## 1. Key Definitions & Transitive Headline Dependencies (139)
 
 ### `DPTheory.PrivateOnlineLearning.Causal` (`def`, L95)
 
@@ -288,6 +288,19 @@ def DPTheory.PrivateOnlineLearning.iid :
 fun {T} s f u => ∑ x, DPTheory.PrivateOnlineLearning.wt s u x * f x
 ```
 
+### `DPTheory.PrivateOnlineLearning.slope` (`def`, L542)
+
+```lean
+def DPTheory.PrivateOnlineLearning.slope :
+{T : ℕ} → ℝ → ((Fin T → Bool) → ℝ) → ℝ → ℝ
+:=
+fun {T} s f u =>
+  ∑ i,
+    ∑ x,
+      DPTheory.PrivateOnlineLearning.wt s u x *
+        (s / 2 * (f (Function.update x i true) - f (Function.update x i false)))
+```
+
 ### `DPTheory.PrivateOnlineLearning.beta` (`def`, L566)
 
 ```lean
@@ -350,6 +363,19 @@ fun {T} M s =>
               DPTheory.PrivateOnlineLearning.signBit (x t) *
                 DPTheory.PrivateOnlineLearning.pred M t x)
             u)
+```
+
+### `DPTheory.PrivateOnlineLearning.linearRegret` (`def`, L733)
+
+```lean
+def DPTheory.PrivateOnlineLearning.linearRegret :
+{T : ℕ} →
+  DPTheory.PrivateOnlineLearning.Learner T →
+    (Fin T → Bool) → ↑DPTheory.PrivateOnlineLearning.Action → ℝ
+:=
+fun {T} M x a =>
+  ∑ t,
+    DPTheory.PrivateOnlineLearning.signBit (x t) * (↑a - DPTheory.PrivateOnlineLearning.pred M t x)
 ```
 
 ### `DPTheory.PrivateOnlineLearning.gaussianVecMech` (`def`, L1125)
@@ -434,6 +460,25 @@ def DPTheory.PrivateOnlineLearning.clip :
 fun r y => max (-1) (min 1 (-y / r))
 ```
 
+### `DPTheory.PrivateOnlineLearning.potential` (`def`, L1607)
+
+```lean
+def DPTheory.PrivateOnlineLearning.potential :
+ℝ → ℝ → ℝ
+:=
+fun r y =>
+  y * DPTheory.PrivateOnlineLearning.clip r y + r / 2 * DPTheory.PrivateOnlineLearning.clip r y ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.past` (`def`, L1637)
+
+```lean
+def DPTheory.PrivateOnlineLearning.past :
+{T : ℕ} → (Fin T → ↑DPTheory.PrivateOnlineLearning.Action) → ℕ → ℝ
+:=
+fun {T} g t => ∑ i, if ↑i < t then ↑(g i) else 0
+```
+
 ### `DPTheory.PrivateOnlineLearning.Node` (`abbrev`, L1686)
 
 ```lean
@@ -498,6 +543,21 @@ fun {T} L r v g =>
     (DPTheory.PrivateOnlineLearning.gaussianVecMech (DPTheory.PrivateOnlineLearning.query L) v g)
 ```
 
+### `DPTheory.PrivateOnlineLearning.simulate` (`def`, L1788)
+
+```lean
+def DPTheory.PrivateOnlineLearning.simulate :
+{T : ℕ} →
+  (L : ℕ) →
+    ℝ →
+      (Fin T → ↑DPTheory.PrivateOnlineLearning.Action) →
+        (DPTheory.PrivateOnlineLearning.Node T L → ℝ) → Fin T → ℝ
+:=
+fun {T} L r g z t =>
+  DPTheory.PrivateOnlineLearning.clip r
+    (∑ i ∈ DPTheory.PrivateOnlineLearning.cells L t, z i + DPTheory.PrivateOnlineLearning.past g ↑t)
+```
+
 ### `DPTheory.PrivateOnlineLearning.regret` (`def`, L1826)
 
 ```lean
@@ -539,6 +599,28 @@ def DPTheory.PrivateOnlineLearning.VectorTree.play :
   ℝ → DPTheory.PrivateOnlineLearning.VectorTree.E d → DPTheory.PrivateOnlineLearning.VectorTree.E d
 :=
 fun {d} r y => -(max r ‖y‖)⁻¹ • y
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.value` (`def`, L1919)
+
+```lean
+def DPTheory.PrivateOnlineLearning.VectorTree.value :
+{d : ℕ} → ℝ → DPTheory.PrivateOnlineLearning.VectorTree.E d → ℝ
+:=
+fun {d} r y =>
+  inner ℝ y (DPTheory.PrivateOnlineLearning.VectorTree.play r y) +
+    r / 2 * ‖DPTheory.PrivateOnlineLearning.VectorTree.play r y‖ ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.history` (`def`, L1955)
+
+```lean
+def DPTheory.PrivateOnlineLearning.VectorTree.history :
+{d T : ℕ} →
+  (Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d) →
+    ℕ → DPTheory.PrivateOnlineLearning.VectorTree.E d
+:=
+fun {d T} g t => ∑ i, if ↑i < t then ↑(g i) else 0
 ```
 
 ### `DPTheory.PrivateOnlineLearning.VectorTree.tree` (`def`, L2015)
@@ -629,6 +711,23 @@ fun {d T} L {r} hr v g =>
   MeasureTheory.Measure.map (DPTheory.PrivateOnlineLearning.VectorTree.release hr)
     (DPTheory.PrivateOnlineLearning.gaussianVecMech
       (DPTheory.PrivateOnlineLearning.VectorTree.tree L) v g)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.runTree` (`def`, L2132)
+
+```lean
+def DPTheory.PrivateOnlineLearning.VectorTree.runTree :
+{d T L : ℕ} →
+  {r : ℝ} →
+    0 < r →
+      (Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d) →
+        (Fin d × DPTheory.PrivateOnlineLearning.Node T L → ℝ) →
+          Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d
+:=
+fun {d T L} {r} hr g z t =>
+  DPTheory.PrivateOnlineLearning.VectorTree.act hr
+    (DPTheory.PrivateOnlineLearning.VectorTree.total t z +
+      DPTheory.PrivateOnlineLearning.VectorTree.history g ↑t)
 ```
 
 ### `DPTheory.PrivateOnlineLearning.VectorTree.Policy` (`abbrev`, L2176)
@@ -744,6 +843,15 @@ def DPTheory.PrivateOnlineLearning.VectorTree.weight :
 fun {d T} s x => ∏ j, DPTheory.PrivateOnlineLearning.VectorTree.prob s (x j)
 ```
 
+### `DPTheory.PrivateOnlineLearning.VectorTree.Law` (`abbrev`, L2493)
+
+```lean
+abbrev DPTheory.PrivateOnlineLearning.VectorTree.Law :
+ℕ → ℕ → Type
+:=
+fun T d => MeasureTheory.Measure (Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d)
+```
+
 ### `DPTheory.PrivateOnlineLearning.VectorTree.coord` (`def`, L2494)
 
 ```lean
@@ -769,6 +877,18 @@ fun {d T} s i t x a =>
   ∑ j,
     DPTheory.PrivateOnlineLearning.VectorTree.score s i (x j) *
       DPTheory.PrivateOnlineLearning.VectorTree.coord t j a
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.omitRow` (`def`, L2560)
+
+```lean
+def DPTheory.PrivateOnlineLearning.VectorTree.omitRow :
+{d T : ℕ} →
+  Fin T →
+    DPTheory.PrivateOnlineLearning.VectorTree.Data T d →
+      DPTheory.PrivateOnlineLearning.VectorTree.Data T d
+:=
+fun {d T} i x j => Function.update (x j) i false
 ```
 
 ### `DPTheory.PrivateOnlineLearning.VectorTree.pack` (`def`, L2634)
@@ -833,6 +953,28 @@ fun {d T} M t x =>
   ∑ j,
     DPTheory.PrivateOnlineLearning.signBit (x j t) *
       DPTheory.PrivateOnlineLearning.VectorTree.mean M t j x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.winnings` (`def`, L2733)
+
+```lean
+def DPTheory.PrivateOnlineLearning.VectorTree.winnings :
+{d T : ℕ} → DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ
+:=
+fun {d T} x =>
+  ∑ j,
+    ∑ t,
+      DPTheory.PrivateOnlineLearning.signBit (x j t) *
+        DPTheory.PrivateOnlineLearning.VectorTree.best (x j)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.envelope` (`def`, L2830)
+
+```lean
+def DPTheory.PrivateOnlineLearning.VectorTree.envelope :
+ℕ → ℝ → ℝ → ℝ
+:=
+fun T k y => 12 * ↑T * (y ^ 2 + k) - (y ^ 4 + 6 * k * y ^ 2 + 3 * k ^ 2 - 2 * k)
 ```
 
 ### `DPTheory.PrivateOnlineLearning.Adaptive.Z` (`def`, L2948)
@@ -941,6 +1083,18 @@ def DPTheory.PrivateOnlineLearning.Adaptive.mark :
 fun {T} s x => if ↑T * s / 4 ≤ ∑ t, DPTheory.PrivateOnlineLearning.signBit (x t) then 1 else 0
 ```
 
+### `DPTheory.PrivateOnlineLearning.Adaptive.chance` (`def`, L3168)
+
+```lean
+def DPTheory.PrivateOnlineLearning.Adaptive.chance :
+ℕ → ℕ → ℝ → ℝ
+:=
+fun m T s =>
+  ∑ x,
+    DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+      DPTheory.PrivateOnlineLearning.Adaptive.mark s x
+```
+
 ### `DPTheory.PrivateOnlineLearning.Adaptive.Law` (`abbrev`, L3240)
 
 ```lean
@@ -983,6 +1137,18 @@ fun {T d} m s i x a =>
   ∑ j,
     DPTheory.PrivateOnlineLearning.Adaptive.score m s i (x j) *
       DPTheory.PrivateOnlineLearning.Adaptive.coord j a
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.omitRow` (`def`, L3316)
+
+```lean
+def DPTheory.PrivateOnlineLearning.Adaptive.omitRow :
+{T d : ℕ} →
+  Fin T →
+    DPTheory.PrivateOnlineLearning.VectorTree.Data T d →
+      DPTheory.PrivateOnlineLearning.VectorTree.Data T d
+:=
+fun {T d} i x j => Function.update (x j) i false
 ```
 
 ### `DPTheory.PrivateOnlineLearning.Adaptive.Plays` (`abbrev`, L3393)
@@ -1138,6 +1304,29 @@ fun {T d} [NeZero d] P B =>
       2 ∂P B
 ```
 
+### `DPTheory.PrivateOnlineLearning.Adaptive.penalty` (`def`, L3641)
+
+```lean
+def DPTheory.PrivateOnlineLearning.Adaptive.penalty :
+{T d : ℕ} → ℕ → ℝ → DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ
+:=
+fun {T d} m s x =>
+  2 *
+      (DPTheory.PrivateOnlineLearning.Adaptive.countGood s x -
+          ↑d * DPTheory.PrivateOnlineLearning.Adaptive.chance m T s) ^
+        2 /
+    (↑d * DPTheory.PrivateOnlineLearning.Adaptive.chance m T s)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.opening` (`def`, L3823)
+
+```lean
+def DPTheory.PrivateOnlineLearning.Adaptive.opening :
+{T d : ℕ} → [NeZero T] → Fin d → Bool → DPTheory.PrivateOnlineLearning.Adaptive.Strategy T d
+:=
+fun {T d} [NeZero T] j b t x k => if t = 0 then if k = j then b else !b else false
+```
+
 ### `DPTheory.PrivateOnlineLearning.DyadicAttack.std` (`abbrev`, L3908)
 
 ```lean
@@ -1229,6 +1418,15 @@ fun pad L i σ =>
   if pad = true then DPTheory.PrivateOnlineLearning.DyadicAttack.residual pad L i σ else σ
 ```
 
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor` (`def`, L4154)
+
+```lean
+def DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor :
+Bool → ℕ → ℝ
+:=
+fun pad L => if pad = true then √(↑L + 2) else 1
+```
+
 ### `DPTheory.PrivateOnlineLearning.DyadicAttack.advance` (`def`, L4171)
 
 ```lean
@@ -1300,6 +1498,16 @@ fun pad T L r σ =>
               z) ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std
 ```
 
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.coarse` (`def`, L4314)
+
+```lean
+def DPTheory.PrivateOnlineLearning.DyadicAttack.coarse :
+{L : ℕ} →
+  DPTheory.PrivateOnlineLearning.DyadicNode L → DPTheory.PrivateOnlineLearning.DyadicNode (L + 2)
+:=
+fun {L} n => ⟨⟨↑n.fst, ⋯⟩, n.snd⟩
+```
+
 ### `DPTheory.PrivateOnlineLearning.response` (`def`, L4514)
 
 ```lean
@@ -1363,7 +1571,62 @@ DPTheory.PrivateOnlineLearning.response (1 / 64) (fun x => x 0)
   DPTheory.PrivateOnlineLearning.oloOut
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (228)
+
+### `DPTheory.PrivateOnlineLearning.shift_eq` (`theorem`, L131)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.shift_eq :
+∀ {B K n : ℕ} [inst : NeZero n] {b : Fin B} {a a' : DPTheory.PrivateOnlineLearning.Play B K n},
+  (∀ (j : Fin B) (i : Fin K), j < b → a j i = a' j i) →
+    DPTheory.PrivateOnlineLearning.shift b a = DPTheory.PrivateOnlineLearning.shift b a'
+```
+
+### `DPTheory.PrivateOnlineLearning.challenge_legal` (`theorem`, L139)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.challenge_legal :
+∀ {B K n : ℕ} [inst : NeZero n] (x : DPTheory.PrivateOnlineLearning.Word B n),
+  DPTheory.PrivateOnlineLearning.Legal (DPTheory.PrivateOnlineLearning.challenge x)
+```
+
+### `DPTheory.PrivateOnlineLearning.realizable` (`theorem`, L144)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.realizable :
+∀ {B K n : ℕ} [inst : NeZero n] (x : DPTheory.PrivateOnlineLearning.Word B n)
+  (a : DPTheory.PrivateOnlineLearning.Play B K n),
+  ∃ w, ∀ (b : Fin B) (t : Fin K), DPTheory.PrivateOnlineLearning.challenge x b t a w = false
+```
+
+### `DPTheory.PrivateOnlineLearning.blockChain` (`theorem`, L148)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.blockChain :
+∀ {B K n : ℕ} [inst : NeZero n] (x : DPTheory.PrivateOnlineLearning.Word B n) (b : Fin B)
+  (v : Fin n),
+  DPTheory.AdjChain DPTheory.PrivateOnlineLearning.Neighbors K
+    (DPTheory.PrivateOnlineLearning.challenge (Function.update x b v))
+    (DPTheory.PrivateOnlineLearning.challenge x)
+```
+
+### `DPTheory.PrivateOnlineLearning.loss_eq` (`theorem`, L185)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.loss_eq :
+∀ {B K n : ℕ} [inst : NeZero n] (x : DPTheory.PrivateOnlineLearning.Word B n) (b : Fin B)
+  (t : Fin K) (a : DPTheory.PrivateOnlineLearning.Play B K n),
+  1 - DPTheory.PrivateOnlineLearning.hit b t (x b) a =
+    if DPTheory.PrivateOnlineLearning.challenge x b t a (a b t) = true then 1 else 0
+```
+
+### `DPTheory.PrivateOnlineLearning.avg_update` (`theorem`, L191)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.avg_update :
+∀ {B n : ℕ} (b : Fin B) (f : DPTheory.PrivateOnlineLearning.Word B n → ℝ),
+  ∑ x, ∑ v, f (Function.update x b v) = ∑ x, ↑n * f x
+```
 
 ### `DPTheory.PrivateOnlineLearning.adaptiveExperts` (`theorem`, L201)
 
@@ -1383,6 +1646,16 @@ theorem DPTheory.PrivateOnlineLearning.adaptiveExperts :
                 DPTheory.PrivateOnlineLearning.challenge x b t a w = false) ∧
           ↑B * ↑K * (1 - (Real.exp (↑K * ε) / ↑n + DPTheory.PrivateOnlineLearning.slack K ε δ)) ≤
             DPTheory.PrivateOnlineLearning.mistakes M x
+```
+
+### `DPTheory.PrivateOnlineLearning.littlestone` (`theorem`, L265)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.littlestone :
+∀ {B n d : ℕ},
+  n ^ B = 2 ^ d →
+    DPTheory.PrivateOnlineLearning.Shatters B n d ∧
+      ∀ (k : ℕ), DPTheory.PrivateOnlineLearning.Shatters B n k → k ≤ d
 ```
 
 ### `DPTheory.PrivateOnlineLearning.properClassification` (`theorem`, L286)
@@ -1408,6 +1681,37 @@ theorem DPTheory.PrivateOnlineLearning.properClassification :
                   DPTheory.PrivateOnlineLearning.properLoss g a b t ∂M g
 ```
 
+### `DPTheory.PrivateOnlineLearning.logBudget` (`theorem`, L305)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.logBudget :
+∀ {K n : ℕ} {ε δ : ℝ},
+  0 ≤ ε →
+    0 < δ →
+      0 < K →
+        0 < n →
+          ↑K * ε ≤ min (Real.log (↑n / 4)) (Real.log (1 / (4 * ↑K * δ))) →
+            Real.exp (↑K * ε) / ↑n + DPTheory.PrivateOnlineLearning.slack K ε δ ≤ 1 / 2
+```
+
+### `DPTheory.PrivateOnlineLearning.expectedMistakes` (`theorem`, L318)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.expectedMistakes :
+∀ {B K n : ℕ} [inst : NeZero n]
+  {M :
+    DPTheory.PrivateOnlineLearning.Game B K n →
+      MeasureTheory.Measure (DPTheory.PrivateOnlineLearning.Play B K n)}
+  (x : DPTheory.PrivateOnlineLearning.Word B n)
+  [MeasureTheory.IsProbabilityMeasure (M (DPTheory.PrivateOnlineLearning.challenge x))],
+  DPTheory.PrivateOnlineLearning.mistakes M x =
+    ∫ (a : DPTheory.PrivateOnlineLearning.Play B K n),
+      ∑ b,
+        ∑ t,
+          DPTheory.PrivateOnlineLearning.properLoss (DPTheory.PrivateOnlineLearning.challenge x) a b
+            t ∂M (DPTheory.PrivateOnlineLearning.challenge x)
+```
+
 ### `DPTheory.PrivateOnlineLearning.realizableLogLower` (`theorem`, L333)
 
 ```lean
@@ -1430,6 +1734,40 @@ theorem DPTheory.PrivateOnlineLearning.realizableLogLower :
                     ∑ b, ∑ t, DPTheory.PrivateOnlineLearning.properLoss g a b t ∂M g
 ```
 
+### `DPTheory.PrivateOnlineLearning.scaledTransfer` (`theorem`, L354)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.scaledTransfer :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {μ ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν] {ε δ M : ℝ},
+  DPTheory.EpsDeltaClose μ ν ε δ →
+    0 ≤ δ →
+      0 < M →
+        ∀ {f : Ω → ℝ},
+          Measurable f →
+            (∀ (x : Ω), 0 ≤ f x) →
+              (∀ (x : Ω), f x ≤ M) → ∫ (x : Ω), f x ∂μ ≤ Real.exp ε * ∫ (x : Ω), f x ∂ν + δ * M
+```
+
+### `DPTheory.PrivateOnlineLearning.transferDifference` (`theorem`, L363)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.transferDifference :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {μ ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν] {ε δ M : ℝ},
+  DPTheory.EpsDeltaClose μ ν ε δ →
+    DPTheory.EpsDeltaClose ν μ ε δ →
+      0 ≤ ε →
+        ε ≤ 1 →
+          0 ≤ δ →
+            0 < M →
+              ∀ {f : Ω → ℝ},
+                Measurable f →
+                  (∀ (x : Ω), |f x| ≤ M) →
+                    ∫ (x : Ω), f x ∂μ - ∫ (x : Ω), f x ∂ν ≤
+                      2 * ε * √(∫ (x : Ω), f x ^ 2 ∂ν) + 2 * δ * M
+```
+
 ### `DPTheory.PrivateOnlineLearning.expectationTransfer` (`theorem`, L409)
 
 ```lean
@@ -1447,6 +1785,264 @@ theorem DPTheory.PrivateOnlineLearning.expectationTransfer :
                   (∀ (x : Ω), |f x| ≤ M) →
                     ∫ (x : Ω), f x ∂ν = 0 →
                       ∫ (x : Ω), f x ∂μ ≤ 2 * ε * √(∫ (x : Ω), f x ^ 2 ∂ν) + 2 * δ * M
+```
+
+### `DPTheory.PrivateOnlineLearning.burn_legal` (`theorem`, L431)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.burn_legal :
+∀ {T N : ℕ} (X : Fin T → Fin N → Bool) (p q : Fin T → DPTheory.PrivateOnlineLearning.Simplex N)
+  (t : Fin T),
+  (∀ j < t, p j = q j) →
+    DPTheory.PrivateOnlineLearning.burn X p t = DPTheory.PrivateOnlineLearning.burn X q t
+```
+
+### `DPTheory.PrivateOnlineLearning.usage_mass` (`theorem`, L441)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.usage_mass :
+∀ {T N : ℕ} (p : Fin T → DPTheory.PrivateOnlineLearning.Simplex N),
+  ∑ i, DPTheory.PrivateOnlineLearning.usage p T i = ↑T
+```
+
+### `DPTheory.PrivateOnlineLearning.burn_comparator` (`theorem`, L446)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.burn_comparator :
+∀ {T N : ℕ} (p : Fin T → DPTheory.PrivateOnlineLearning.Simplex N) (X : Fin T → Fin N → Bool)
+  (good : Finset (Fin N)),
+  T < good.card → ∃ i ∈ good, ∀ (t : Fin T), DPTheory.PrivateOnlineLearning.burn X p t i = X t i
+```
+
+### `DPTheory.PrivateOnlineLearning.capped_bounds` (`theorem`, L468)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.capped_bounds :
+∀ {T N : ℕ} (p : Fin T → DPTheory.PrivateOnlineLearning.Simplex N) (i : Fin N),
+  0 ≤ DPTheory.PrivateOnlineLearning.capped p i ∧
+    DPTheory.PrivateOnlineLearning.capped p i < 2 ∧
+      DPTheory.PrivateOnlineLearning.capped p i ≤ DPTheory.PrivateOnlineLearning.usage p T i
+```
+
+### `DPTheory.PrivateOnlineLearning.burn_energy` (`theorem`, L493)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.burn_energy :
+∀ {T N : ℕ} (p : Fin T → DPTheory.PrivateOnlineLearning.Simplex N),
+  ∑ i, DPTheory.PrivateOnlineLearning.capped p i ^ 2 ≤ 2 * ↑T
+```
+
+### `DPTheory.PrivateOnlineLearning.mass` (`theorem`, L508)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.mass :
+∀ {T : ℕ} (s u : ℝ), ∑ x, DPTheory.PrivateOnlineLearning.wt s u x = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.wt_pos` (`theorem`, L512)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.wt_pos :
+∀ {T : ℕ} {s u : ℝ},
+  0 ≤ s →
+    s ≤ 1 → u ∈ Set.Icc (-1) 1 → ∀ (x : Fin T → Bool), 0 ≤ DPTheory.PrivateOnlineLearning.wt s u x
+```
+
+### `DPTheory.PrivateOnlineLearning.eraseSum` (`theorem`, L519)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.eraseSum :
+∀ {T : ℕ} (s u : ℝ) (f : (Fin T → Bool) → ℝ) (i : Fin T),
+  ∑ x, (∏ j ∈ Finset.univ.erase i, DPTheory.PrivateOnlineLearning.coin s u (x j)) * f x =
+    ∑ x,
+      DPTheory.PrivateOnlineLearning.wt s u x *
+        (f (Function.update x i true) + f (Function.update x i false))
+```
+
+### `DPTheory.PrivateOnlineLearning.iid_deriv` (`theorem`, L546)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.iid_deriv :
+∀ {T : ℕ} (s : ℝ) (f : (Fin T → Bool) → ℝ) (u : ℝ),
+  HasDerivAt (DPTheory.PrivateOnlineLearning.iid s f) (DPTheory.PrivateOnlineLearning.slope s f u) u
+```
+
+### `DPTheory.PrivateOnlineLearning.slope_cont` (`theorem`, L569)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.slope_cont :
+∀ {T : ℕ} (s : ℝ) (f : (Fin T → Bool) → ℝ), Continuous (DPTheory.PrivateOnlineLearning.slope s f)
+```
+
+### `DPTheory.PrivateOnlineLearning.betaStein` (`theorem`, L573)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.betaStein :
+∀ {T : ℕ} (s : ℝ) (f : (Fin T → Bool) → ℝ),
+  ∫ (u : ℝ) in -1..1,
+      DPTheory.PrivateOnlineLearning.beta u * u * DPTheory.PrivateOnlineLearning.iid s f u =
+    ∫ (u : ℝ) in -1..1,
+      DPTheory.PrivateOnlineLearning.kernel u * DPTheory.PrivateOnlineLearning.slope s f u
+```
+
+### `DPTheory.PrivateOnlineLearning.beta_abs` (`theorem`, L596)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.beta_abs :
+∫ (u : ℝ) in -1..1, DPTheory.PrivateOnlineLearning.beta u * |u| = 3 / 8
+```
+
+### `DPTheory.PrivateOnlineLearning.kernel_mass` (`theorem`, L621)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.kernel_mass :
+∫ (u : ℝ) in -1..1, DPTheory.PrivateOnlineLearning.kernel u = 1 / 5
+```
+
+### `DPTheory.PrivateOnlineLearning.pred_change` (`theorem`, L636)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.pred_change :
+∀ {T : ℕ} {M : DPTheory.PrivateOnlineLearning.Learner T} {ε δ : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    ∀ (t : Fin T) {x y : Fin T → Bool},
+      DPTheory.HammingAdj x y →
+        DPTheory.PrivateOnlineLearning.pred M t x - DPTheory.PrivateOnlineLearning.pred M t y ≤
+          2 * (Real.exp ε - 1 + δ)
+```
+
+### `DPTheory.PrivateOnlineLearning.slope_bound` (`theorem`, L652)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.slope_bound :
+∀ {T : ℕ} {M : DPTheory.PrivateOnlineLearning.Learner T} {ε δ s u : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    0 ≤ s →
+      s ≤ 1 →
+        u ∈ Set.Icc (-1) 1 →
+          ∀ (t : Fin T),
+            DPTheory.PrivateOnlineLearning.slope s (DPTheory.PrivateOnlineLearning.pred M t) u ≤
+              ↑T * (s * (Real.exp ε - 1 + δ))
+```
+
+### `DPTheory.PrivateOnlineLearning.conditionBit` (`theorem`, L667)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.conditionBit :
+∀ {T : ℕ} (s u : ℝ) (t : Fin T) (f : (Fin T → Bool) → ℝ),
+  DPTheory.PrivateOnlineLearning.iid s f u =
+    ∑ x,
+      DPTheory.PrivateOnlineLearning.wt s u x *
+        (DPTheory.PrivateOnlineLearning.coin s u true * f (Function.update x t true) +
+          DPTheory.PrivateOnlineLearning.coin s u false * f (Function.update x t false))
+```
+
+### `DPTheory.PrivateOnlineLearning.causal_reward` (`theorem`, L678)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.causal_reward :
+∀ {T : ℕ} {M : DPTheory.PrivateOnlineLearning.Learner T},
+  DPTheory.PrivateOnlineLearning.Causal M →
+    ∀ (s u : ℝ) (t : Fin T),
+      DPTheory.PrivateOnlineLearning.iid s
+          (fun x =>
+            DPTheory.PrivateOnlineLearning.signBit (x t) *
+              DPTheory.PrivateOnlineLearning.pred M t x)
+          u =
+        s * u * DPTheory.PrivateOnlineLearning.iid s (DPTheory.PrivateOnlineLearning.pred M t) u
+```
+
+### `DPTheory.PrivateOnlineLearning.obliviousStein` (`theorem`, L698)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.obliviousStein :
+∀ {T : ℕ} {M : DPTheory.PrivateOnlineLearning.Learner T} {ε δ s : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    DPTheory.PrivateOnlineLearning.Causal M →
+      0 ≤ s →
+        s ≤ 1 →
+          ↑T * (s * (3 / 8 - ↑T * (s * (Real.exp ε - 1 + δ)) / 5)) ≤
+            DPTheory.PrivateOnlineLearning.bayesRegret M s
+```
+
+### `DPTheory.PrivateOnlineLearning.beta_mass` (`theorem`, L723)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.beta_mass :
+∫ (u : ℝ) in -1..1, DPTheory.PrivateOnlineLearning.beta u = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.bayes_le` (`theorem`, L736)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.bayes_le :
+∀ {T : ℕ} {s c : ℝ} (M : DPTheory.PrivateOnlineLearning.Learner T),
+  0 ≤ s →
+    s ≤ 1 →
+      (∀ (x : Fin T → Bool) (a : ↑DPTheory.PrivateOnlineLearning.Action),
+          DPTheory.PrivateOnlineLearning.linearRegret M x a ≤ c) →
+        DPTheory.PrivateOnlineLearning.bayesRegret M s ≤ c
+```
+
+### `DPTheory.PrivateOnlineLearning.scalarOLO` (`theorem`, L785)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.scalarOLO :
+∀ {T : ℕ} {M : DPTheory.PrivateOnlineLearning.Learner T} {ε δ : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    DPTheory.PrivateOnlineLearning.Causal M →
+      0 < T →
+        0 < ε →
+          ε ≤ 1 →
+            δ ≤ 1 / (8 * ↑T) →
+              ∃ x a, 1 / 32 * min (↑T) (1 / ε) ≤ DPTheory.PrivateOnlineLearning.linearRegret M x a
+```
+
+### `DPTheory.PrivateOnlineLearning.action_integrable` (`theorem`, L811)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.action_integrable :
+∀ {T : ℕ} (μ : MeasureTheory.Measure (Fin T → ↑DPTheory.PrivateOnlineLearning.Action))
+  [MeasureTheory.IsProbabilityMeasure μ] (t : Fin T), MeasureTheory.Integrable (fun a => ↑(a t)) μ
+```
+
+### `DPTheory.PrivateOnlineLearning.mean_action` (`theorem`, L818)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.mean_action :
+∀ {T : ℕ} (M : DPTheory.PrivateOnlineLearning.Learner T) (x : Fin T → Bool)
+  [MeasureTheory.IsProbabilityMeasure (M x)] (t : Fin T),
+  DPTheory.PrivateOnlineLearning.pred M t x =
+    ∫ (a : Fin T → ↑DPTheory.PrivateOnlineLearning.Action), ↑(a t) ∂M x
+```
+
+### `DPTheory.PrivateOnlineLearning.scalarExpectedRegret` (`theorem`, L825)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.scalarExpectedRegret :
+∀ {T : ℕ} {M : DPTheory.PrivateOnlineLearning.Learner T} {ε δ : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    DPTheory.PrivateOnlineLearning.Causal M →
+      0 < T →
+        0 < ε →
+          ε ≤ 1 →
+            δ ≤ 1 / (8 * ↑T) →
+              ∃ x u,
+                1 / 32 * min (↑T) (1 / ε) ≤
+                  ∫ (a : Fin T → ↑DPTheory.PrivateOnlineLearning.Action),
+                    ∑ t, -DPTheory.PrivateOnlineLearning.signBit (x t) * (↑(a t) - ↑u) ∂M x
+```
+
+### `DPTheory.PrivateOnlineLearning.epsDeltaClose_of_renyiDiv_le` (`theorem`, L848)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.epsDeltaClose_of_renyiDiv_le :
+∀ {β : Type u_1} [inst : MeasurableSpace β] {P Q : MeasureTheory.Measure β}
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q] {r γ : ℝ},
+  1 < r →
+    0 ≤ γ →
+      DPTheory.renyiDiv r P Q ≤ ENNReal.ofReal γ →
+        ∀ (ε : ℝ), DPTheory.EpsDeltaClose P Q ε (Real.exp (-(r - 1) * (ε - γ)))
 ```
 
 ### `DPTheory.PrivateOnlineLearning.zcdp_to_approxDP` (`theorem`, L972)
@@ -1473,6 +2069,42 @@ theorem DPTheory.PrivateOnlineLearning.zcdp_to_approxDP_calibrated :
           DPTheory.ZCDP M Adj (ε ^ 2 / (16 * Real.log (1 / δ))) → DPTheory.ApproxDP M Adj ε δ
 ```
 
+### `DPTheory.PrivateOnlineLearning.instIsProbabilityMeasureGaussianVecMech` (`theorem`, L1131)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.instIsProbabilityMeasureGaussianVecMech :
+∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype ι] (q : α → ι → ℝ) (v : NNReal) (x : α),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.PrivateOnlineLearning.gaussianVecMech q v x)
+```
+
+### `DPTheory.PrivateOnlineLearning.renyiDiv_pi_gaussianReal` (`theorem`, L1186)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.renyiDiv_pi_gaussianReal :
+∀ {ι : Type u_1} [inst : Fintype ι] {r : ℝ},
+  1 < r →
+    ∀ (μ₁ μ₂ : ι → ℝ) {v : NNReal},
+      v ≠ 0 →
+        DPTheory.renyiDiv r
+            (MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (μ₁ i) v)
+            (MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (μ₂ i) v) =
+          ENNReal.ofReal ((r * ∑ i, (μ₁ i - μ₂ i) ^ 2) / (2 * ↑v))
+```
+
+### `DPTheory.PrivateOnlineLearning.gaussianVecMech_zcdp` (`theorem`, L1267)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.gaussianVecMech_zcdp :
+∀ {α : Type u_1} {ι : Type u_2} [inst : Fintype ι] {Adj : α → α → Prop} {q : α → ι → ℝ} {Δ ρ : ℝ},
+  0 ≤ Δ →
+    0 < ρ →
+      (∀ (x y : α), Adj x y → ∑ i, (q x i - q y i) ^ 2 ≤ Δ ^ 2) →
+        ∀ {v : NNReal},
+          v ≠ 0 →
+            Δ ^ 2 / (2 * ρ) ≤ ↑v →
+              DPTheory.ZCDP (DPTheory.PrivateOnlineLearning.gaussianVecMech q v) Adj ρ
+```
+
 ### `DPTheory.PrivateOnlineLearning.gaussianVecMech_probApproxDP` (`theorem`, L1288)
 
 ```lean
@@ -1489,6 +2121,292 @@ theorem DPTheory.PrivateOnlineLearning.gaussianVecMech_probApproxDP :
                   8 * Δ ^ 2 * Real.log (1 / δ) / ε ^ 2 ≤ ↑v →
                     DPTheory.ProbApproxDP (DPTheory.PrivateOnlineLearning.gaussianVecMech q v) Adj ε
                       δ
+```
+
+### `DPTheory.PrivateOnlineLearning.dyadicNode_unique_at_level` (`theorem`, L1328)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.dyadicNode_unique_at_level :
+∀ {L : ℕ} (lvl : Fin (L + 1)) (i : ℕ) (j₁ j₂ : Fin (2 ^ ↑lvl)),
+  DPTheory.PrivateOnlineLearning.dyadicLeft L ⟨lvl, j₁⟩ ≤ i ∧
+      i < DPTheory.PrivateOnlineLearning.dyadicRight L ⟨lvl, j₁⟩ →
+    DPTheory.PrivateOnlineLearning.dyadicLeft L ⟨lvl, j₂⟩ ≤ i ∧
+        i < DPTheory.PrivateOnlineLearning.dyadicRight L ⟨lvl, j₂⟩ →
+      j₁ = j₂
+```
+
+### `DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux_card_le` (`theorem`, L1360)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux_card_le :
+∀ (L k : ℕ) (hk : k ≤ L) (t : ℕ),
+  (DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux L k hk t).card ≤ k + 1
+```
+
+### `DPTheory.PrivateOnlineLearning.dyadicPrefixNodes_card_le` (`theorem`, L1372)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.dyadicPrefixNodes_card_le :
+∀ (L t : ℕ), (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L t).card ≤ L + 1
+```
+
+### `DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux_indicator_sum` (`theorem`, L1377)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux_indicator_sum :
+∀ (L k : ℕ) (hk : k ≤ L),
+  ∀ t ≤ 2 ^ L,
+    ∀ (i : ℕ),
+      (∑ node ∈ DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux L k hk t,
+          if
+              DPTheory.PrivateOnlineLearning.dyadicLeft L node ≤ i ∧
+                i < DPTheory.PrivateOnlineLearning.dyadicRight L node then
+            1
+          else 0) =
+        if i < t / 2 ^ (L - k) * 2 ^ (L - k) then 1 else 0
+```
+
+### `DPTheory.PrivateOnlineLearning.sum_dyadicPrefixNodes_eq_prefixSum` (`theorem`, L1507)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.sum_dyadicPrefixNodes_eq_prefixSum :
+∀ {N L : ℕ},
+  N ≤ 2 ^ L →
+    ∀ (Δ : Fin N → ℝ) {t : ℕ},
+      t ≤ N →
+        ∑ node ∈ DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L t,
+            DPTheory.PrivateOnlineLearning.dyadicNodeSum L Δ node =
+          ∑ i, if ↑i < t then Δ i else 0
+```
+
+### `DPTheory.PrivateOnlineLearning.dyadicTree_l2_sq_le` (`theorem`, L1524)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.dyadicTree_l2_sq_le :
+∀ {N L : ℕ} (Δ₁ Δ₂ : Fin N → ℝ) {s : ℕ} {B : ℝ},
+  0 ≤ B →
+    {i | Δ₁ i ≠ Δ₂ i}.card ≤ s →
+      (∀ (node : DPTheory.PrivateOnlineLearning.DyadicNode L),
+          |DPTheory.PrivateOnlineLearning.dyadicNodeSum L Δ₁ node -
+                DPTheory.PrivateOnlineLearning.dyadicNodeSum L Δ₂ node| ≤
+            B) →
+        ∑ node,
+            (DPTheory.PrivateOnlineLearning.dyadicNodeSum L Δ₁ node -
+                DPTheory.PrivateOnlineLearning.dyadicNodeSum L Δ₂ node) ^
+              2 ≤
+          B ^ 2 * ↑s * ↑(L + 1)
+```
+
+### `DPTheory.PrivateOnlineLearning.clip_mem` (`theorem`, L1604)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.clip_mem :
+∀ (r y : ℝ), DPTheory.PrivateOnlineLearning.clip r y ∈ Set.Icc (-1) 1
+```
+
+### `DPTheory.PrivateOnlineLearning.strong` (`theorem`, L1609)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.strong :
+∀ {r : ℝ},
+  0 < r →
+    ∀ (y : ℝ) (u : ↑DPTheory.PrivateOnlineLearning.Action),
+      DPTheory.PrivateOnlineLearning.potential r y +
+          r / 2 * (↑u - DPTheory.PrivateOnlineLearning.clip r y) ^ 2 ≤
+        y * ↑u + r / 2 * ↑u ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.oneStep` (`theorem`, L1625)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.oneStep :
+∀ {r : ℝ},
+  0 < r →
+    ∀ (y : ℝ) (g : ↑DPTheory.PrivateOnlineLearning.Action),
+      ↑g * DPTheory.PrivateOnlineLearning.clip r y ≤
+        DPTheory.PrivateOnlineLearning.potential r (y + ↑g) -
+            DPTheory.PrivateOnlineLearning.potential r y +
+          1 / (2 * r)
+```
+
+### `DPTheory.PrivateOnlineLearning.past_step` (`theorem`, L1639)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.past_step :
+∀ {T : ℕ} (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action) (t : Fin T),
+  DPTheory.PrivateOnlineLearning.past g (↑t + 1) = DPTheory.PrivateOnlineLearning.past g ↑t + ↑(g t)
+```
+
+### `DPTheory.PrivateOnlineLearning.fixedNoise` (`theorem`, L1649)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.fixedNoise :
+∀ {T : ℕ} {r R : ℝ},
+  0 < r →
+    0 < R →
+      ∀ (z : ℝ) (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action)
+        (u : ↑DPTheory.PrivateOnlineLearning.Action),
+        ∑ t,
+            ↑(g t) *
+              (DPTheory.PrivateOnlineLearning.clip r
+                  (z + DPTheory.PrivateOnlineLearning.past g ↑t) -
+                ↑u) ≤
+          r / 2 + ↑T * (1 / (2 * r)) + R + z ^ 2 / R
+```
+
+### `DPTheory.PrivateOnlineLearning.cells_card` (`theorem`, L1696)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.cells_card :
+∀ {T : ℕ} (L : ℕ) (t : Fin T), (DPTheory.PrivateOnlineLearning.cells L t).card = L + 1
+```
+
+### `DPTheory.PrivateOnlineLearning.cells_sum` (`theorem`, L1699)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.cells_sum :
+∀ {T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ (t : Fin T) (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action),
+      ∑ i ∈ DPTheory.PrivateOnlineLearning.cells L t, DPTheory.PrivateOnlineLearning.query L g i =
+        DPTheory.PrivateOnlineLearning.past g ↑t
+```
+
+### `DPTheory.PrivateOnlineLearning.treeSensitivity` (`theorem`, L1706)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.treeSensitivity :
+∀ {T L : ℕ} (g h : Fin T → ↑DPTheory.PrivateOnlineLearning.Action),
+  DPTheory.HammingAdj g h →
+    ∑ i,
+        (DPTheory.PrivateOnlineLearning.query L g i - DPTheory.PrivateOnlineLearning.query L h i) ^
+          2 ≤
+      √(4 * (↑L + 1)) ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.instIsProbabilityMeasureForallNodeRealNoise` (`theorem`, L1738)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.instIsProbabilityMeasureForallNodeRealNoise :
+∀ {T L : ℕ} (v : NNReal),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.PrivateOnlineLearning.noise T L v)
+```
+
+### `DPTheory.PrivateOnlineLearning.noise_sum` (`theorem`, L1741)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.noise_sum :
+∀ {T L : ℕ} (S : Finset (DPTheory.PrivateOnlineLearning.Node T L)) (v : NNReal),
+  MeasureTheory.Measure.map (fun z => ∑ i ∈ S, z i) (DPTheory.PrivateOnlineLearning.noise T L v) =
+    ProbabilityTheory.gaussianReal 0 (↑S.card * v)
+```
+
+### `DPTheory.PrivateOnlineLearning.decode_meas` (`theorem`, L1766)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.decode_meas :
+∀ {T L : ℕ} (r : ℝ), Measurable (DPTheory.PrivateOnlineLearning.decode T L r)
+```
+
+### `DPTheory.PrivateOnlineLearning.paddedPrivacy` (`theorem`, L1773)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.paddedPrivacy :
+∀ {T L : ℕ} {ε δ r : ℝ} {v : NNReal},
+  0 < ε →
+    ε ≤ 1 →
+      0 < δ →
+        δ < 1 / 2 →
+          v ≠ 0 →
+            32 * (↑L + 1) * Real.log (1 / δ) / ε ^ 2 ≤ ↑v →
+              DPTheory.ProbApproxDP (DPTheory.PrivateOnlineLearning.padded L r v)
+                DPTheory.HammingAdj ε δ
+```
+
+### `DPTheory.PrivateOnlineLearning.rawZCDP` (`theorem`, L1782)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.rawZCDP :
+∀ {T L : ℕ} {ρ : ℝ} {v : NNReal},
+  0 < ρ →
+    v ≠ 0 →
+      4 * (↑L + 1) / (2 * ρ) ≤ ↑v →
+        DPTheory.ProbZCDP
+          (DPTheory.PrivateOnlineLearning.gaussianVecMech (DPTheory.PrivateOnlineLearning.query L)
+            v)
+          DPTheory.HammingAdj ρ
+```
+
+### `DPTheory.PrivateOnlineLearning.sim_meas` (`theorem`, L1790)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.sim_meas :
+∀ {T L : ℕ} (r : ℝ) (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action),
+  Measurable (DPTheory.PrivateOnlineLearning.simulate L r g)
+```
+
+### `DPTheory.PrivateOnlineLearning.simulation` (`theorem`, L1794)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.simulation :
+∀ {T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ (r : ℝ) (v : NNReal) (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action),
+      DPTheory.PrivateOnlineLearning.padded L r v g =
+        MeasureTheory.Measure.map (DPTheory.PrivateOnlineLearning.simulate L r g)
+          (DPTheory.PrivateOnlineLearning.noise T L v)
+```
+
+### `DPTheory.PrivateOnlineLearning.paddedCausal` (`theorem`, L1813)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.paddedCausal :
+∀ {T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ (r : ℝ) (v : NNReal),
+      DPTheory.PrivateOnlineLearning.Causal (DPTheory.PrivateOnlineLearning.padded L r v)
+```
+
+### `DPTheory.PrivateOnlineLearning.commonLaw` (`theorem`, L1829)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.commonLaw :
+∀ {T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ (r : ℝ) (v : NNReal) (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action)
+      (u : ↑DPTheory.PrivateOnlineLearning.Action),
+      DPTheory.PrivateOnlineLearning.regret L r v g u =
+        ∫ (z : ℝ),
+          ∑ t,
+            ↑(g t) *
+              (DPTheory.PrivateOnlineLearning.clip r
+                  (z + DPTheory.PrivateOnlineLearning.past g ↑t) -
+                ↑u) ∂ProbabilityTheory.gaussianReal 0 ((↑L + 1) * v)
+```
+
+### `DPTheory.PrivateOnlineLearning.paddedRegret` (`theorem`, L1847)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.paddedRegret :
+∀ {T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ {r : ℝ},
+      0 < r →
+        ∀ {v : NNReal},
+          v ≠ 0 →
+            ∀ (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action)
+              (u : ↑DPTheory.PrivateOnlineLearning.Action),
+              DPTheory.PrivateOnlineLearning.regret L r v g u ≤
+                r / 2 + ↑T * (1 / (2 * r)) + 2 * √((↑L + 1) * ↑v)
+```
+
+### `DPTheory.PrivateOnlineLearning.paddedSupport` (`theorem`, L1879)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.paddedSupport :
+∀ {T L : ℕ} (r : ℝ) (v : NNReal) (g : Fin T → ↑DPTheory.PrivateOnlineLearning.Action),
+  ∀ᵐ (a : Fin T → ℝ) ∂DPTheory.PrivateOnlineLearning.padded L r v g,
+    ∀ (t : Fin T), a t ∈ Set.Icc (-1) 1
 ```
 
 ### `DPTheory.PrivateOnlineLearning.paddedFTRL` (`theorem`, L1887)
@@ -1512,6 +2430,252 @@ theorem DPTheory.PrivateOnlineLearning.paddedFTRL :
                         (u : ↑DPTheory.PrivateOnlineLearning.Action),
                         DPTheory.PrivateOnlineLearning.regret L (√↑T) v g u ≤
                           √↑T + 2 * √((↑L + 1) * ↑v)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.feasible` (`theorem`, L1913)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.feasible :
+∀ {d : ℕ} {r : ℝ},
+  0 < r →
+    ∀ (y : DPTheory.PrivateOnlineLearning.VectorTree.E d),
+      ‖DPTheory.PrivateOnlineLearning.VectorTree.play r y‖ ≤ 1
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.optimal` (`theorem`, L1921)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.optimal :
+∀ {d : ℕ} {r : ℝ},
+  0 < r →
+    ∀ (y u : DPTheory.PrivateOnlineLearning.VectorTree.E d),
+      ‖u‖ ≤ 1 →
+        DPTheory.PrivateOnlineLearning.VectorTree.value r y +
+            r / 2 * ‖u - DPTheory.PrivateOnlineLearning.VectorTree.play r y‖ ^ 2 ≤
+          inner ℝ y u + r / 2 * ‖u‖ ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.step` (`theorem`, L1942)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.step :
+∀ {d : ℕ} {r : ℝ},
+  0 < r →
+    ∀ (y : DPTheory.PrivateOnlineLearning.VectorTree.E d)
+      (g : DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+      inner ℝ (↑g) (DPTheory.PrivateOnlineLearning.VectorTree.play r y) ≤
+        DPTheory.PrivateOnlineLearning.VectorTree.value r (y + ↑g) -
+            DPTheory.PrivateOnlineLearning.VectorTree.value r y +
+          1 / (2 * r)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.fixed` (`theorem`, L1958)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.fixed :
+∀ {d T : ℕ} {r R : ℝ},
+  0 < r →
+    0 < R →
+      ∀ (z : DPTheory.PrivateOnlineLearning.VectorTree.E d)
+        (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d)
+        (u : DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+        ∑ t,
+            inner ℝ (↑(g t))
+              (DPTheory.PrivateOnlineLearning.VectorTree.play r
+                  (z + DPTheory.PrivateOnlineLearning.VectorTree.history g ↑t) -
+                ↑u) ≤
+          r / 2 + ↑T * (1 / (2 * r)) + R + ‖z‖ ^ 2 / R
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.flatLaw` (`theorem`, L2001)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.flatLaw :
+∀ {ι κ : Type} [inst : Fintype ι] [inst_1 : Fintype κ] (μ : MeasureTheory.Measure ℝ)
+  [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Measure.map (fun z i => z i.1 i.2)
+      (MeasureTheory.Measure.pi fun x => MeasureTheory.Measure.pi fun x => μ) =
+    MeasureTheory.Measure.pi fun x => μ
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.sensitivity` (`theorem`, L2018)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.sensitivity :
+∀ {d T L : ℕ} (g h : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+  DPTheory.HammingAdj g h →
+    ∑ i,
+        (DPTheory.PrivateOnlineLearning.VectorTree.tree L g i -
+            DPTheory.PrivateOnlineLearning.VectorTree.tree L h i) ^
+          2 ≤
+      √(4 * (↑L + 1)) ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.total_meas` (`theorem`, L2064)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.total_meas :
+∀ {d T L : ℕ} (t : Fin T), Measurable (DPTheory.PrivateOnlineLearning.VectorTree.total t)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.total_tree` (`theorem`, L2068)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.total_tree :
+∀ {d T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ (t : Fin T) (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+      DPTheory.PrivateOnlineLearning.VectorTree.total t
+          (DPTheory.PrivateOnlineLearning.VectorTree.tree L g) =
+        DPTheory.PrivateOnlineLearning.VectorTree.history g ↑t
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.instIsProbabilityMeasureForallFinRealNormal` (`theorem`, L2083)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.instIsProbabilityMeasureForallFinRealNormal :
+∀ {d : ℕ} (v : NNReal),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.PrivateOnlineLearning.VectorTree.normal d v)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.marginal` (`theorem`, L2085)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.marginal :
+∀ {d T L : ℕ} (t : Fin T) (v : NNReal),
+  MeasureTheory.Measure.map (DPTheory.PrivateOnlineLearning.VectorTree.total t)
+      (DPTheory.PrivateOnlineLearning.VectorTree.draw d T L v) =
+    MeasureTheory.Measure.map (WithLp.toLp 2)
+      (DPTheory.PrivateOnlineLearning.VectorTree.normal d ((↑L + 1) * v))
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.act_meas` (`theorem`, L2104)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.act_meas :
+∀ {d : ℕ} {r : ℝ} (hr : 0 < r), Measurable (DPTheory.PrivateOnlineLearning.VectorTree.act hr)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.release_meas` (`theorem`, L2111)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.release_meas :
+∀ {d T L : ℕ} {r : ℝ} (hr : 0 < r),
+  Measurable (DPTheory.PrivateOnlineLearning.VectorTree.release hr)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.jointZCDP` (`theorem`, L2117)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.jointZCDP :
+∀ {d T L : ℕ} {ρ : ℝ} {v : NNReal},
+  0 < ρ →
+    v ≠ 0 →
+      4 * (↑L + 1) / (2 * ρ) ≤ ↑v →
+        DPTheory.ProbZCDP
+          (DPTheory.PrivateOnlineLearning.gaussianVecMech
+            (DPTheory.PrivateOnlineLearning.VectorTree.tree L) v)
+          DPTheory.HammingAdj ρ
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.privacy` (`theorem`, L2123)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.privacy :
+∀ {d T L : ℕ} {ε δ r : ℝ} (hr : 0 < r) {v : NNReal},
+  0 < ε →
+    ε ≤ 1 →
+      0 < δ →
+        δ < 1 / 2 →
+          v ≠ 0 →
+            32 * (↑L + 1) * Real.log (1 / δ) / ε ^ 2 ≤ ↑v →
+              DPTheory.ProbApproxDP (DPTheory.PrivateOnlineLearning.VectorTree.algorithm L hr v)
+                DPTheory.HammingAdj ε δ
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.run_meas` (`theorem`, L2135)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.run_meas :
+∀ {d T L : ℕ} {r : ℝ} (hr : 0 < r) (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+  Measurable (DPTheory.PrivateOnlineLearning.VectorTree.runTree hr g)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.coupling` (`theorem`, L2139)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.coupling :
+∀ {d T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ {r : ℝ} (hr : 0 < r) (v : NNReal)
+      (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+      DPTheory.PrivateOnlineLearning.VectorTree.algorithm L hr v g =
+        MeasureTheory.Measure.map (DPTheory.PrivateOnlineLearning.VectorTree.runTree hr g)
+          (DPTheory.PrivateOnlineLearning.VectorTree.draw d T L v)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.causal` (`theorem`, L2161)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.causal :
+∀ {d T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ {r : ℝ} (hr : 0 < r) (v : NNReal),
+      DPTheory.PrivateOnlineLearning.Causal
+        (DPTheory.PrivateOnlineLearning.VectorTree.algorithm L hr v)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.loss_bound` (`theorem`, L2181)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.loss_bound :
+∀ {d : ℕ} (g u x : DPTheory.PrivateOnlineLearning.VectorTree.Ball d), |inner ℝ (↑g) (↑x - ↑u)| ≤ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.sameRisk` (`theorem`, L2186)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.sameRisk :
+∀ {d T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ {r : ℝ} (hr : 0 < r) (v : NNReal)
+      (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d)
+      (u : DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+      DPTheory.PrivateOnlineLearning.VectorTree.risk
+          (DPTheory.PrivateOnlineLearning.VectorTree.algorithm L hr v) g u =
+        ∫ (z : Fin d → ℝ),
+          ∑ t,
+            inner ℝ (↑(g t))
+              (DPTheory.PrivateOnlineLearning.VectorTree.play r
+                  (WithLp.toLp 2 z + DPTheory.PrivateOnlineLearning.VectorTree.history g ↑t) -
+                ↑u) ∂DPTheory.PrivateOnlineLearning.VectorTree.normal d ((↑L + 1) * v)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.moment` (`theorem`, L2209)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.moment :
+∀ (d : ℕ) (v : NNReal),
+  MeasureTheory.Integrable (fun z => ‖WithLp.toLp 2 z‖ ^ 2)
+      (DPTheory.PrivateOnlineLearning.VectorTree.normal d v) ∧
+    ∫ (z : Fin d → ℝ), ‖WithLp.toLp 2 z‖ ^ 2 ∂DPTheory.PrivateOnlineLearning.VectorTree.normal d v =
+      ↑d * ↑v
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.upper` (`theorem`, L2230)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.upper :
+∀ {d T L : ℕ},
+  T ≤ 2 ^ L →
+    ∀ {r : ℝ} (hr : 0 < r) {v : NNReal},
+      0 < d →
+        v ≠ 0 →
+          ∀ (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d)
+            (u : DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+            DPTheory.PrivateOnlineLearning.VectorTree.risk
+                (DPTheory.PrivateOnlineLearning.VectorTree.algorithm L hr v) g u ≤
+              r / 2 + ↑T * (1 / (2 * r)) + 2 * √(↑d * ((↑L + 1) * ↑v))
 ```
 
 ### `DPTheory.PrivateOnlineLearning.VectorTree.paddedFTRL` (`theorem`, L2257)
@@ -1561,6 +2725,350 @@ DPTheory.ProbZCDP
           408
 ```
 
+### `DPTheory.PrivateOnlineLearning.VectorTree.prob_avg` (`theorem`, L2306)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.prob_avg :
+∀ {T : ℕ} (s : ℝ) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+  ∑ x, DPTheory.PrivateOnlineLearning.VectorTree.prob s x * f x =
+    ∫ (u : ℝ) in -1..1,
+      DPTheory.PrivateOnlineLearning.beta u * DPTheory.PrivateOnlineLearning.iid s f u
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.prob_sum` (`theorem`, L2313)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.prob_sum :
+∀ {T : ℕ} (s : ℝ), ∑ x, DPTheory.PrivateOnlineLearning.VectorTree.prob s x = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.prob_nn` (`theorem`, L2316)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.prob_nn :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+        0 ≤ DPTheory.PrivateOnlineLearning.VectorTree.prob s x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.coeff_le` (`theorem`, L2321)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.coeff_le :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+        |DPTheory.PrivateOnlineLearning.VectorTree.coeff s t x| ≤
+          DPTheory.PrivateOnlineLearning.VectorTree.prob s x * (3 * s / 8)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.score_spec` (`theorem`, L2350)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.score_spec :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+        DPTheory.PrivateOnlineLearning.VectorTree.prob s x *
+              DPTheory.PrivateOnlineLearning.VectorTree.score s t x =
+            DPTheory.PrivateOnlineLearning.VectorTree.coeff s t x ∧
+          |DPTheory.PrivateOnlineLearning.VectorTree.score s t x| ≤ 3 * s / 8
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.score_avg` (`theorem`, L2360)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.score_avg :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+        ∑ x,
+            DPTheory.PrivateOnlineLearning.VectorTree.prob s x *
+              (DPTheory.PrivateOnlineLearning.VectorTree.score s t x * f x) =
+          ∫ (u : ℝ) in -1..1,
+            DPTheory.PrivateOnlineLearning.kernel u *
+              ∑ x,
+                DPTheory.PrivateOnlineLearning.wt s u x *
+                  (s / 2 * (f (Function.update x t true) - f (Function.update x t false)))
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.cancel` (`theorem`, L2381)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.cancel :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+        DPTheory.PrivateOnlineLearning.VectorTree.Blind t f →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.VectorTree.prob s x *
+                (DPTheory.PrivateOnlineLearning.VectorTree.score s t x * f x) =
+            0
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.columnStein` (`theorem`, L2386)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.columnStein :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+        DPTheory.PrivateOnlineLearning.VectorTree.Blind t f →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.VectorTree.prob s x *
+                (DPTheory.PrivateOnlineLearning.signBit (x t) * f x) =
+            s *
+              ∑ i,
+                ∑ x,
+                  DPTheory.PrivateOnlineLearning.VectorTree.prob s x *
+                    (DPTheory.PrivateOnlineLearning.VectorTree.score s i x * f x)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.gain` (`theorem`, L2405)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.gain :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ↑T * (s * (3 / 8)) ≤
+        ∑ x,
+          DPTheory.PrivateOnlineLearning.VectorTree.prob s x *
+            ∑ t,
+              DPTheory.PrivateOnlineLearning.signBit (x t) *
+                DPTheory.PrivateOnlineLearning.VectorTree.best x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.weights` (`theorem`, L2439)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.weights :
+∀ {d T : ℕ} (s : ℝ), ∑ x, DPTheory.PrivateOnlineLearning.VectorTree.weight s x = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.integrateColumn` (`theorem`, L2443)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.integrateColumn :
+∀ {d T : ℕ} (s : ℝ) (j : Fin d) (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+  ∑ x, DPTheory.PrivateOnlineLearning.VectorTree.weight s x * f x =
+    ∑ x,
+      DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+        ∑ y, DPTheory.PrivateOnlineLearning.VectorTree.prob s y * f (Function.update x j y)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.centered` (`theorem`, L2466)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.centered :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (i : Fin T) (j : Fin d) (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+        (∀ (x : Fin d → DPTheory.PrivateOnlineLearning.VectorTree.Col T) (b : Bool),
+            f (Function.update x j (Function.update (x j) i b)) = f x) →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+                (DPTheory.PrivateOnlineLearning.VectorTree.score s i (x j) * f x) =
+            0
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.productStein` (`theorem`, L2477)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.productStein :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (j : Fin d) (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+        (∀ (x : Fin d → DPTheory.PrivateOnlineLearning.VectorTree.Col T) (b : Bool),
+            f (Function.update x j (Function.update (x j) t b)) = f x) →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+                (DPTheory.PrivateOnlineLearning.signBit (x j t) * f x) =
+            s *
+              ∑ i,
+                ∑ x,
+                  DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+                    (DPTheory.PrivateOnlineLearning.VectorTree.score s i (x j) * f x)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.coord_meas` (`theorem`, L2496)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.coord_meas :
+∀ {d T : ℕ} (t : Fin T) (j : Fin d),
+  Measurable (DPTheory.PrivateOnlineLearning.VectorTree.coord t j)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.coord_bd` (`theorem`, L2500)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.coord_bd :
+∀ {d T : ℕ} (t : Fin T) (j : Fin d) (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+  |DPTheory.PrivateOnlineLearning.VectorTree.coord t j a| ≤ 1
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.coord_int` (`theorem`, L2503)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.coord_int :
+∀ {d T : ℕ} (t : Fin T) (j : Fin d) (μ : DPTheory.PrivateOnlineLearning.VectorTree.Law T d)
+  [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable (DPTheory.PrivateOnlineLearning.VectorTree.coord t j) μ
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.pair_int` (`theorem`, L2508)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.pair_int :
+∀ {d T : ℕ} (t : Fin T) (j k : Fin d) (μ : DPTheory.PrivateOnlineLearning.VectorTree.Law T d)
+  [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable
+    (fun a =>
+      DPTheory.PrivateOnlineLearning.VectorTree.coord t j a *
+        DPTheory.PrivateOnlineLearning.VectorTree.coord t k a)
+    μ
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.row_meas` (`theorem`, L2518)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.row_meas :
+∀ {d T : ℕ} (s : ℝ) (i t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+  Measurable (DPTheory.PrivateOnlineLearning.VectorTree.traceRow s i t x)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.energy` (`theorem`, L2521)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.energy :
+∀ {d T : ℕ} (t : Fin T) (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+  ∑ j, DPTheory.PrivateOnlineLearning.VectorTree.coord t j a ^ 2 ≤ 1
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.row_bound` (`theorem`, L2525)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.row_bound :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (i t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+        (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+        |DPTheory.PrivateOnlineLearning.VectorTree.traceRow s i t x a| ≤ √↑d * (3 * s / 8)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.row_mean` (`theorem`, L2536)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.row_mean :
+∀ {d T : ℕ} (s : ℝ) (i t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  (μ : DPTheory.PrivateOnlineLearning.VectorTree.Law T d) [MeasureTheory.IsProbabilityMeasure μ],
+  ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+      DPTheory.PrivateOnlineLearning.VectorTree.traceRow s i t x a ∂μ =
+    ∑ j,
+      DPTheory.PrivateOnlineLearning.VectorTree.score s i (x j) *
+        ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+          DPTheory.PrivateOnlineLearning.VectorTree.coord t j a ∂μ
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.row_sq` (`theorem`, L2542)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.row_sq :
+∀ {d T : ℕ} (s : ℝ) (i t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  (μ : DPTheory.PrivateOnlineLearning.VectorTree.Law T d) [MeasureTheory.IsProbabilityMeasure μ],
+  ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+      DPTheory.PrivateOnlineLearning.VectorTree.traceRow s i t x a ^ 2 ∂μ =
+    ∑ j,
+      ∑ k,
+        DPTheory.PrivateOnlineLearning.VectorTree.score s i (x j) *
+          (DPTheory.PrivateOnlineLearning.VectorTree.score s i (x k) *
+            ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+              DPTheory.PrivateOnlineLearning.VectorTree.coord t j a *
+                DPTheory.PrivateOnlineLearning.VectorTree.coord t k a ∂μ)
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.omit_update` (`theorem`, L2562)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.omit_update :
+∀ {d T : ℕ} (i : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (j : Fin d)
+  (b : Bool),
+  DPTheory.PrivateOnlineLearning.VectorTree.omitRow i
+      (Function.update x j (Function.update (x j) i b)) =
+    DPTheory.PrivateOnlineLearning.VectorTree.omitRow i x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.weight_nn` (`theorem`, L2569)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.weight_nn :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+        0 ≤ DPTheory.PrivateOnlineLearning.VectorTree.weight s x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.decoupled` (`theorem`, L2572)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.decoupled :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (i t : Fin T)
+        (P :
+          DPTheory.PrivateOnlineLearning.VectorTree.Data T d →
+            DPTheory.PrivateOnlineLearning.VectorTree.Law T d)
+        [∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+            MeasureTheory.IsProbabilityMeasure (P x)],
+        ∑ x,
+              DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+                ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+                  DPTheory.PrivateOnlineLearning.VectorTree.traceRow s i t x
+                    a ∂P (DPTheory.PrivateOnlineLearning.VectorTree.omitRow i x) =
+            0 ∧
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+                ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+                  DPTheory.PrivateOnlineLearning.VectorTree.traceRow s i t x a ^
+                    2 ∂P (DPTheory.PrivateOnlineLearning.VectorTree.omitRow i x) ≤
+            (3 * s / 8) ^ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.weightedRoot` (`theorem`, L2620)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.weightedRoot :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+        ∑ x, DPTheory.PrivateOnlineLearning.VectorTree.weight s x * f x ≤ (3 * s / 8) ^ 2 →
+          (∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d), 0 ≤ f x) →
+            ∑ x, DPTheory.PrivateOnlineLearning.VectorTree.weight s x * √(f x) ≤ 3 * s / 8
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.rowAdjacent` (`theorem`, L2651)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.rowAdjacent :
+∀ {d T : ℕ} (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (i : Fin T),
+  DPTheory.HammingAdj (DPTheory.PrivateOnlineLearning.VectorTree.gradients x)
+    (DPTheory.PrivateOnlineLearning.VectorTree.gradients
+      (DPTheory.PrivateOnlineLearning.VectorTree.omitRow i x))
+```
+
 ### `DPTheory.PrivateOnlineLearning.VectorTree.privateTrace` (`theorem`, L2665)
 
 ```lean
@@ -1580,6 +3088,18 @@ theorem DPTheory.PrivateOnlineLearning.VectorTree.privateTrace :
                 2 * ε * (3 * s / 8) + 2 * δ * (√↑d * (3 * s / 8))
 ```
 
+### `DPTheory.PrivateOnlineLearning.VectorTree.pastOnly` (`theorem`, L2693)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.pastOnly :
+∀ {d T : ℕ} {M : DPTheory.PrivateOnlineLearning.VectorTree.Policy T d},
+  DPTheory.PrivateOnlineLearning.Causal M →
+    ∀ (t : Fin T) (j : Fin d) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (b : Bool),
+      DPTheory.PrivateOnlineLearning.VectorTree.mean M t j
+          (Function.update x j (Function.update (x j) t b)) =
+        DPTheory.PrivateOnlineLearning.VectorTree.mean M t j x
+```
+
 ### `DPTheory.PrivateOnlineLearning.VectorTree.rewardBound` (`theorem`, L2714)
 
 ```lean
@@ -1596,6 +3116,36 @@ theorem DPTheory.PrivateOnlineLearning.VectorTree.rewardBound :
                     DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
                       DPTheory.PrivateOnlineLearning.VectorTree.reward M t x ≤
                   s * (↑T * (2 * ε * (3 * s / 8) + 2 * δ * (√↑d * (3 * s / 8))))
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.winningsBound` (`theorem`, L2735)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.winningsBound :
+∀ {d T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ↑d * (↑T * (s * (3 / 8))) ≤
+        ∑ x,
+          DPTheory.PrivateOnlineLearning.VectorTree.weight s x *
+            DPTheory.PrivateOnlineLearning.VectorTree.winnings x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.risk_eq` (`theorem`, L2749)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.risk_eq :
+∀ {d T : ℕ},
+  0 < d →
+    ∀ (M : DPTheory.PrivateOnlineLearning.VectorTree.Policy T d)
+      (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+      [MeasureTheory.IsProbabilityMeasure
+          (M (DPTheory.PrivateOnlineLearning.VectorTree.gradients x))],
+      DPTheory.PrivateOnlineLearning.VectorTree.risk M
+          (DPTheory.PrivateOnlineLearning.VectorTree.gradients x)
+          (DPTheory.PrivateOnlineLearning.VectorTree.benchmark x) =
+        DPTheory.PrivateOnlineLearning.VectorTree.winnings x / ↑d -
+          (∑ t, DPTheory.PrivateOnlineLearning.VectorTree.reward M t x) / √↑d
 ```
 
 ### `DPTheory.PrivateOnlineLearning.VectorTree.obliviousStein` (`theorem`, L2777)
@@ -1618,6 +3168,514 @@ theorem DPTheory.PrivateOnlineLearning.VectorTree.obliviousStein :
                       (DPTheory.PrivateOnlineLearning.VectorTree.benchmark x)
 ```
 
+### `DPTheory.PrivateOnlineLearning.VectorTree.expectedRegret` (`theorem`, L2792)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.expectedRegret :
+∀ {d T : ℕ} {M : DPTheory.PrivateOnlineLearning.VectorTree.Policy T d} {ε δ : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    DPTheory.PrivateOnlineLearning.Causal M →
+      0 < d →
+        0 < T →
+          0 < ε →
+            ε ≤ 1 →
+              δ ≤ 1 / (8 * ↑T) →
+                ∃ g u,
+                  1 / 32 * min (↑T) (√↑d / ε) ≤ DPTheory.PrivateOnlineLearning.VectorTree.risk M g u
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.lowerExample` (`theorem`, L2821)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.lowerExample :
+∀ (P : DPTheory.PrivateOnlineLearning.VectorTree.Policy 1024 4),
+  DPTheory.PrivateOnlineLearning.Causal P →
+    DPTheory.ProbApproxDP P DPTheory.HammingAdj (1 / 256) (1 / 8192) →
+      ∃ g u, 16 ≤ DPTheory.PrivateOnlineLearning.VectorTree.risk P g u
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.walk` (`theorem`, L2834)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.walk :
+∀ {T : ℕ} (S : Finset (Fin T)),
+  DPTheory.PrivateOnlineLearning.iid 0
+      (fun x =>
+        DPTheory.PrivateOnlineLearning.VectorTree.envelope T (↑T - ↑S.card)
+          (∑ i ∈ S, DPTheory.PrivateOnlineLearning.signBit (x i)))
+      0 =
+    DPTheory.PrivateOnlineLearning.VectorTree.envelope T (↑T) 0
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.walk_gain` (`theorem`, L2854)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.walk_gain :
+∀ {T : ℕ},
+  0 < T →
+    √↑T / 2 ≤
+      ∑ x,
+        DPTheory.PrivateOnlineLearning.VectorTree.prob 0 x *
+          ∑ t,
+            DPTheory.PrivateOnlineLearning.signBit (x t) *
+              DPTheory.PrivateOnlineLearning.VectorTree.best x
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.nonprivate` (`theorem`, L2894)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.nonprivate :
+∀ {d T : ℕ} {M : DPTheory.PrivateOnlineLearning.VectorTree.Policy T d},
+  DPTheory.PrivateOnlineLearning.Causal M →
+    (∀ (g : Fin T → DPTheory.PrivateOnlineLearning.VectorTree.Ball d),
+        MeasureTheory.IsProbabilityMeasure (M g)) →
+      0 < d → 0 < T → ∃ g u, √↑T / 2 ≤ DPTheory.PrivateOnlineLearning.VectorTree.risk M g u
+```
+
+### `DPTheory.PrivateOnlineLearning.VectorTree.lower` (`theorem`, L2931)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.VectorTree.lower :
+∀ {d T : ℕ} {M : DPTheory.PrivateOnlineLearning.VectorTree.Policy T d} {ε δ : ℝ},
+  DPTheory.ProbApproxDP M DPTheory.HammingAdj ε δ →
+    DPTheory.PrivateOnlineLearning.Causal M →
+      0 < d →
+        0 < T →
+          0 < ε →
+            ε ≤ 1 →
+              δ ≤ 1 / (8 * ↑T) →
+                ∃ g u,
+                  (√↑T + min (↑T) (√↑d / ε)) / 34 ≤
+                    DPTheory.PrivateOnlineLearning.VectorTree.risk M g u
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.Zpos` (`theorem`, L2953)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.Zpos :
+∀ (m : ℕ), 0 < DPTheory.PrivateOnlineLearning.Adaptive.Z m
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.prior_nn` (`theorem`, L2960)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.prior_nn :
+∀ (m : ℕ) {u : ℝ}, u ∈ Set.Icc (-1) 1 → 0 ≤ DPTheory.PrivateOnlineLearning.Adaptive.prior m u
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.prior_mass` (`theorem`, L2963)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.prior_mass :
+∀ (m : ℕ), ∫ (u : ℝ) in -1..1, DPTheory.PrivateOnlineLearning.Adaptive.prior m u = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.stein_eq` (`theorem`, L2968)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.stein_eq :
+∀ (m : ℕ) (u : ℝ),
+  DPTheory.PrivateOnlineLearning.Adaptive.steinK m u =
+    DPTheory.PrivateOnlineLearning.Adaptive.prior m u * (1 - u ^ 2) / (2 * (↑m + 1))
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.generalStein` (`theorem`, L2972)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.generalStein :
+∀ {T : ℕ} (m : ℕ) (s : ℝ) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+  ∫ (u : ℝ) in -1..1,
+      DPTheory.PrivateOnlineLearning.Adaptive.prior m u * u *
+        DPTheory.PrivateOnlineLearning.iid s f u =
+    ∫ (u : ℝ) in -1..1,
+      DPTheory.PrivateOnlineLearning.Adaptive.steinK m u *
+        DPTheory.PrivateOnlineLearning.slope s f u
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.prob_avg` (`theorem`, L3011)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.prob_avg :
+∀ {T : ℕ} (m : ℕ) (s : ℝ) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+  ∑ x, DPTheory.PrivateOnlineLearning.Adaptive.prob m s x * f x =
+    ∫ (u : ℝ) in -1..1,
+      DPTheory.PrivateOnlineLearning.Adaptive.prior m u * DPTheory.PrivateOnlineLearning.iid s f u
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.prob_sum` (`theorem`, L3018)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.prob_sum :
+∀ {T : ℕ} (m : ℕ) (s : ℝ), ∑ x, DPTheory.PrivateOnlineLearning.Adaptive.prob m s x = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.prob_nn` (`theorem`, L3021)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.prob_nn :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+        0 ≤ DPTheory.PrivateOnlineLearning.Adaptive.prob m s x
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.coeff_le` (`theorem`, L3026)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.coeff_le :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+        |DPTheory.PrivateOnlineLearning.Adaptive.coeff m s t x| ≤
+          DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+            DPTheory.PrivateOnlineLearning.Adaptive.scale m s
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.score_spec` (`theorem`, L3056)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.score_spec :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+        DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+              DPTheory.PrivateOnlineLearning.Adaptive.score m s t x =
+            DPTheory.PrivateOnlineLearning.Adaptive.coeff m s t x ∧
+          |DPTheory.PrivateOnlineLearning.Adaptive.score m s t x| ≤
+            DPTheory.PrivateOnlineLearning.Adaptive.scale m s
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.score_avg` (`theorem`, L3066)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.score_avg :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+        ∑ x,
+            DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+              (DPTheory.PrivateOnlineLearning.Adaptive.score m s t x * f x) =
+          ∫ (u : ℝ) in -1..1,
+            DPTheory.PrivateOnlineLearning.Adaptive.steinK m u *
+              ∑ x,
+                DPTheory.PrivateOnlineLearning.wt s u x *
+                  (s / 2 * (f (Function.update x t true) - f (Function.update x t false)))
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.cancel` (`theorem`, L3087)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.cancel :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+        DPTheory.PrivateOnlineLearning.Adaptive.Blind t f →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+                (DPTheory.PrivateOnlineLearning.Adaptive.score m s t x * f x) =
+            0
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.columnStein` (`theorem`, L3092)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.columnStein :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (f : DPTheory.PrivateOnlineLearning.VectorTree.Col T → ℝ),
+        DPTheory.PrivateOnlineLearning.Adaptive.Blind t f →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+                (DPTheory.PrivateOnlineLearning.signBit (x t) * f x) =
+            s *
+              ∑ i,
+                ∑ x,
+                  DPTheory.PrivateOnlineLearning.Adaptive.prob m s x *
+                    (DPTheory.PrivateOnlineLearning.Adaptive.score m s i x * f x)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.weights` (`theorem`, L3111)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.weights :
+∀ {T d : ℕ} (m : ℕ) (s : ℝ), ∑ x, DPTheory.PrivateOnlineLearning.Adaptive.weight m s x = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.integrateColumn` (`theorem`, L3115)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.integrateColumn :
+∀ {T d : ℕ} (m : ℕ) (s : ℝ) (j : Fin d)
+  (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+  ∑ x, DPTheory.PrivateOnlineLearning.Adaptive.weight m s x * f x =
+    ∑ x,
+      DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+        ∑ y, DPTheory.PrivateOnlineLearning.Adaptive.prob m s y * f (Function.update x j y)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.centered` (`theorem`, L3138)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.centered :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (i : Fin T) (j : Fin d) (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+        (∀ (x : Fin d → DPTheory.PrivateOnlineLearning.VectorTree.Col T) (b : Bool),
+            f (Function.update x j (Function.update (x j) i b)) = f x) →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+                (DPTheory.PrivateOnlineLearning.Adaptive.score m s i (x j) * f x) =
+            0
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.productStein` (`theorem`, L3149)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.productStein :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (t : Fin T) (j : Fin d) (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+        (∀ (x : Fin d → DPTheory.PrivateOnlineLearning.VectorTree.Col T) (b : Bool),
+            f (Function.update x j (Function.update (x j) t b)) = f x) →
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+                (DPTheory.PrivateOnlineLearning.signBit (x j t) * f x) =
+            s *
+              ∑ i,
+                ∑ x,
+                  DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+                    (DPTheory.PrivateOnlineLearning.Adaptive.score m s i (x j) * f x)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.mark_nn` (`theorem`, L3170)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.mark_nn :
+∀ {T : ℕ} (s : ℝ) (x : DPTheory.PrivateOnlineLearning.VectorTree.Col T),
+  0 ≤ DPTheory.PrivateOnlineLearning.Adaptive.mark s x
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.sign_mean` (`theorem`, L3172)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.sign_mean :
+∀ {T : ℕ} (s u : ℝ),
+  DPTheory.PrivateOnlineLearning.iid s (fun x => ∑ t, DPTheory.PrivateOnlineLearning.signBit (x t))
+      u =
+    ↑T * (s * u)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.hit_tail` (`theorem`, L3185)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.hit_tail :
+∀ {T : ℕ} {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      0 < T →
+        ∀ {u : ℝ},
+          u ∈ Set.Icc (1 / 2) (3 / 4) →
+            s / 4 ≤
+              DPTheory.PrivateOnlineLearning.iid s (DPTheory.PrivateOnlineLearning.Adaptive.mark s)
+                u
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.tail` (`theorem`, L3205)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.tail :
+∀ {T : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 → 0 < T → s / (32 * 4 ^ m) ≤ DPTheory.PrivateOnlineLearning.Adaptive.chance m T s
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.active_meas` (`theorem`, L3246)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.active_meas :
+∀ {T d : ℕ} (t : Fin T) (j : Fin d), Measurable (DPTheory.PrivateOnlineLearning.Adaptive.active t j)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.coord_meas` (`theorem`, L3255)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.coord_meas :
+∀ {T d : ℕ} (j : Fin d), Measurable (DPTheory.PrivateOnlineLearning.Adaptive.coord j)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.coord_bd` (`theorem`, L3258)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.coord_bd :
+∀ {T d : ℕ} (j : Fin d) (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+  |DPTheory.PrivateOnlineLearning.Adaptive.coord j a| ≤ 2
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.coord_int` (`theorem`, L3263)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.coord_int :
+∀ {T d : ℕ} (j : Fin d) (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d)
+  [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable (DPTheory.PrivateOnlineLearning.Adaptive.coord j) μ
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.pair_int` (`theorem`, L3268)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.pair_int :
+∀ {T d : ℕ} (j k : Fin d) (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d)
+  [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable
+    (fun a =>
+      DPTheory.PrivateOnlineLearning.Adaptive.coord j a *
+        DPTheory.PrivateOnlineLearning.Adaptive.coord k a)
+    μ
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.row_meas` (`theorem`, L3278)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.row_meas :
+∀ {T d : ℕ} (m : ℕ) (s : ℝ) (i : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+  Measurable (DPTheory.PrivateOnlineLearning.Adaptive.traceRow m s i x)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.row_bound` (`theorem`, L3281)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.row_bound :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (i : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+        (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+        |DPTheory.PrivateOnlineLearning.Adaptive.traceRow m s i x a| ≤
+          DPTheory.PrivateOnlineLearning.Adaptive.scale m s * ↑T
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.row_mean` (`theorem`, L3292)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.row_mean :
+∀ {T d : ℕ} (m : ℕ) (s : ℝ) (i : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d) [MeasureTheory.IsProbabilityMeasure μ],
+  ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+      DPTheory.PrivateOnlineLearning.Adaptive.traceRow m s i x a ∂μ =
+    ∑ j,
+      DPTheory.PrivateOnlineLearning.Adaptive.score m s i (x j) *
+        ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+          DPTheory.PrivateOnlineLearning.Adaptive.coord j a ∂μ
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.row_sq` (`theorem`, L3298)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.row_sq :
+∀ {T d : ℕ} (m : ℕ) (s : ℝ) (i : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d) [MeasureTheory.IsProbabilityMeasure μ],
+  ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+      DPTheory.PrivateOnlineLearning.Adaptive.traceRow m s i x a ^ 2 ∂μ =
+    ∑ j,
+      ∑ k,
+        DPTheory.PrivateOnlineLearning.Adaptive.score m s i (x j) *
+          (DPTheory.PrivateOnlineLearning.Adaptive.score m s i (x k) *
+            ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+              DPTheory.PrivateOnlineLearning.Adaptive.coord j a *
+                DPTheory.PrivateOnlineLearning.Adaptive.coord k a ∂μ)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.omit_update` (`theorem`, L3318)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.omit_update :
+∀ {T d : ℕ} (i : Fin T) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (j : Fin d)
+  (b : Bool),
+  DPTheory.PrivateOnlineLearning.Adaptive.omitRow i
+      (Function.update x j (Function.update (x j) i b)) =
+    DPTheory.PrivateOnlineLearning.Adaptive.omitRow i x
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.weight_nn` (`theorem`, L3325)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.weight_nn :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+        0 ≤ DPTheory.PrivateOnlineLearning.Adaptive.weight m s x
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.decoupled` (`theorem`, L3328)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.decoupled :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (i : Fin T)
+        (P :
+          DPTheory.PrivateOnlineLearning.VectorTree.Data T d →
+            DPTheory.PrivateOnlineLearning.Adaptive.Law T d)
+        [∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+            MeasureTheory.IsProbabilityMeasure (P x)],
+        ∑ x,
+              DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+                ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+                  DPTheory.PrivateOnlineLearning.Adaptive.traceRow m s i x
+                    a ∂P (DPTheory.PrivateOnlineLearning.Adaptive.omitRow i x) =
+            0 ∧
+          ∑ x,
+              DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+                ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+                  DPTheory.PrivateOnlineLearning.Adaptive.traceRow m s i x a ^
+                    2 ∂P (DPTheory.PrivateOnlineLearning.Adaptive.omitRow i x) ≤
+            DPTheory.PrivateOnlineLearning.Adaptive.scale m s ^ 2 * (2 * ↑T)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.weightedRoot` (`theorem`, L3376)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.weightedRoot :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ},
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      ∀ (f : DPTheory.PrivateOnlineLearning.VectorTree.Data T d → ℝ),
+        ∑ x, DPTheory.PrivateOnlineLearning.Adaptive.weight m s x * f x ≤
+            DPTheory.PrivateOnlineLearning.Adaptive.scale m s ^ 2 * (2 * ↑T) →
+          (∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d), 0 ≤ f x) →
+            ∑ x, DPTheory.PrivateOnlineLearning.Adaptive.weight m s x * √(f x) ≤
+              DPTheory.PrivateOnlineLearning.Adaptive.scale m s * √(2 * ↑T)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.attackLegal` (`theorem`, L3406)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.attackLegal :
+∀ {T d : ℕ} (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d),
+  DPTheory.PrivateOnlineLearning.Adaptive.legal (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.attackAdjacent` (`theorem`, L3409)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.attackAdjacent :
+∀ {T d : ℕ} (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (i : Fin T),
+  DPTheory.PrivateOnlineLearning.Adaptive.adjacent
+    (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
+    (DPTheory.PrivateOnlineLearning.Adaptive.attack
+      (DPTheory.PrivateOnlineLearning.Adaptive.omitRow i x))
+```
+
 ### `DPTheory.PrivateOnlineLearning.Adaptive.privateTrace` (`theorem`, L3416)
 
 ```lean
@@ -1638,6 +3696,27 @@ theorem DPTheory.PrivateOnlineLearning.Adaptive.privateTrace :
                   2 * δ * (DPTheory.PrivateOnlineLearning.Adaptive.scale m s * ↑T)
 ```
 
+### `DPTheory.PrivateOnlineLearning.Adaptive.active_int` (`theorem`, L3443)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.active_int :
+∀ {T d : ℕ} (t : Fin T) (j : Fin d) (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d)
+  [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable (DPTheory.PrivateOnlineLearning.Adaptive.active t j) μ
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.blindPlay` (`theorem`, L3457)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.blindPlay :
+∀ {T d : ℕ} {P : DPTheory.PrivateOnlineLearning.Adaptive.Player T d},
+  DPTheory.PrivateOnlineLearning.Causal P →
+    ∀ (t : Fin T) (j : Fin d) (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (b : Bool),
+      DPTheory.PrivateOnlineLearning.Adaptive.playMean P t j
+          (Function.update x j (Function.update (x j) t b)) =
+        DPTheory.PrivateOnlineLearning.Adaptive.playMean P t j x
+```
+
 ### `DPTheory.PrivateOnlineLearning.Adaptive.aggregate` (`theorem`, L3492)
 
 ```lean
@@ -1656,6 +3735,83 @@ theorem DPTheory.PrivateOnlineLearning.Adaptive.aggregate :
                   (↑T *
                     (2 * ε * (DPTheory.PrivateOnlineLearning.Adaptive.scale m s * √(2 * ↑T)) +
                       2 * δ * (DPTheory.PrivateOnlineLearning.Adaptive.scale m s * ↑T)))
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.varianceBound` (`theorem`, L3526)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.varianceBound :
+∀ {T d : ℕ} (m : ℕ) (s : ℝ),
+  ∑ x,
+      DPTheory.PrivateOnlineLearning.Adaptive.weight m s x *
+        (DPTheory.PrivateOnlineLearning.Adaptive.countGood s x -
+            ↑d * DPTheory.PrivateOnlineLearning.Adaptive.chance m T s) ^
+          2 ≤
+    ↑d * DPTheory.PrivateOnlineLearning.Adaptive.chance m T s
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.net_meas` (`theorem`, L3577)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.net_meas :
+∀ {T d : ℕ} (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d) (t : Fin T) (j : Fin d),
+  Measurable
+    (DPTheory.PrivateOnlineLearning.Adaptive.net (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
+      t j)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.champ_int` (`theorem`, L3593)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.champ_int :
+∀ {T d : ℕ} [inst : NeZero d] (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d) [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable
+    (DPTheory.PrivateOnlineLearning.Adaptive.champion
+      (DPTheory.PrivateOnlineLearning.Adaptive.attack x))
+    μ
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.earned_int` (`theorem`, L3608)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.earned_int :
+∀ {T d : ℕ} (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d) [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable
+    (DPTheory.PrivateOnlineLearning.Adaptive.earned
+      (DPTheory.PrivateOnlineLearning.Adaptive.attack x))
+    μ
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.advantage_le` (`theorem`, L3621)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.advantage_le :
+∀ {T d : ℕ} {P : DPTheory.PrivateOnlineLearning.Adaptive.Player T d}
+  (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+  [MeasureTheory.IsProbabilityMeasure (P (DPTheory.PrivateOnlineLearning.Adaptive.attack x))],
+  ∫ (a : Fin T → DPTheory.PrivateOnlineLearning.Simplex d),
+      DPTheory.PrivateOnlineLearning.Adaptive.earned
+        (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
+        a ∂P (DPTheory.PrivateOnlineLearning.Adaptive.attack x) ≤
+    DPTheory.PrivateOnlineLearning.Adaptive.advantage P x
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.champ_lower` (`theorem`, L3644)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.champ_lower :
+∀ {T d : ℕ} (m : ℕ) {s : ℝ} [inst : NeZero d],
+  0 ≤ s →
+    s ≤ 1 / 3 →
+      0 < T →
+        2 * ↑T ≤ ↑d * DPTheory.PrivateOnlineLearning.Adaptive.chance m T s →
+          ∀ (x : DPTheory.PrivateOnlineLearning.VectorTree.Data T d)
+            (a : DPTheory.PrivateOnlineLearning.Adaptive.Plays T d),
+            ↑T * s / 4 - 2 * DPTheory.PrivateOnlineLearning.Adaptive.penalty m s x ≤
+              DPTheory.PrivateOnlineLearning.Adaptive.champion
+                (DPTheory.PrivateOnlineLearning.Adaptive.attack x) a
 ```
 
 ### `DPTheory.PrivateOnlineLearning.Adaptive.burnLower` (`theorem`, L3674)
@@ -1682,6 +3838,21 @@ theorem DPTheory.PrivateOnlineLearning.Adaptive.burnLower :
                           (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
 ```
 
+### `DPTheory.PrivateOnlineLearning.Adaptive.budget_ok` (`theorem`, L3709)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.budget_ok :
+∀ {T : ℕ} (m : ℕ) {s ε δ : ℝ},
+  0 ≤ s →
+    0 ≤ ε →
+      0 < T →
+        δ ≤ ε / (4 * √↑T) →
+          s * (24 * ε * √↑T) ≤ ↑m + 1 →
+            2 * ε * (DPTheory.PrivateOnlineLearning.Adaptive.scale m s * √(2 * ↑T)) +
+                2 * δ * (DPTheory.PrivateOnlineLearning.Adaptive.scale m s * ↑T) ≤
+              1 / 8
+```
+
 ### `DPTheory.PrivateOnlineLearning.Adaptive.example4096` (`theorem`, L3732)
 
 ```lean
@@ -1695,6 +3866,14 @@ theorem DPTheory.PrivateOnlineLearning.Adaptive.example4096 :
           80 ≤
             DPTheory.PrivateOnlineLearning.Adaptive.regret M
               (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.tableSize` (`theorem`, L3745)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.tableSize :
+∀ {T d : ℕ},
+  64 ≤ T → (64 * T) ^ 2 ≤ d → ∃ k, 1536 * ↑T * √↑T * 4 ^ k ≤ ↑d ∧ Real.log ↑d ≤ 24 * (↑k + 1)
 ```
 
 ### `DPTheory.PrivateOnlineLearning.Adaptive.sharp` (`theorem`, L3776)
@@ -1715,6 +3894,29 @@ theorem DPTheory.PrivateOnlineLearning.Adaptive.sharp :
                     min (↑T) (√(↑T * Real.log ↑d) + √↑T * Real.log ↑d / ε) / 18432 - 2 ≤
                       DPTheory.PrivateOnlineLearning.Adaptive.regret P
                         (DPTheory.PrivateOnlineLearning.Adaptive.attack x)
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.openingRegret` (`theorem`, L3827)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.openingRegret :
+∀ {T d : ℕ} [inst : NeZero d] [inst_1 : NeZero T] (j k : Fin d),
+  k ≠ j →
+    ∀ (b : Bool) (a : DPTheory.PrivateOnlineLearning.Adaptive.Plays T d),
+      (DPTheory.PrivateOnlineLearning.Adaptive.champion
+              (DPTheory.PrivateOnlineLearning.Adaptive.opening j b) a -
+            DPTheory.PrivateOnlineLearning.Adaptive.earned
+              (DPTheory.PrivateOnlineLearning.Adaptive.opening j b) a) /
+          2 =
+        if b = true then ↑(a 0) j else 1 - ↑(a 0) j
+```
+
+### `DPTheory.PrivateOnlineLearning.Adaptive.firstIntegrable` (`theorem`, L3858)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.Adaptive.firstIntegrable :
+∀ {T d : ℕ} (t : Fin T) (j : Fin d) (μ : DPTheory.PrivateOnlineLearning.Adaptive.Law T d)
+  [MeasureTheory.IsProbabilityMeasure μ], MeasureTheory.Integrable (fun a => ↑(a t) j) μ
 ```
 
 ### `DPTheory.PrivateOnlineLearning.Adaptive.sharpRate` (`theorem`, L3867)
@@ -1750,6 +3952,465 @@ theorem DPTheory.PrivateOnlineLearning.Adaptive.sharpPure :
                 DPTheory.PrivateOnlineLearning.Adaptive.legal B ∧
                   min (↑T) (√(↑T * Real.log ↑d) + √↑T * Real.log ↑d / ε) / 92160 ≤
                     DPTheory.PrivateOnlineLearning.Adaptive.regret P B
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.mass_lower` (`theorem`, L3910)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.mass_lower :
+∀ {a b : ℝ},
+  0 ≤ a →
+    a ≤ b →
+      b ≤ 2 → (b - a) / 32 ≤ DPTheory.PrivateOnlineLearning.DyadicAttack.std.real (Set.Ioc a b)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.paired` (`theorem`, L3932)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.paired :
+∀ {f : ℝ → ℝ},
+  MeasureTheory.Integrable f DPTheory.PrivateOnlineLearning.DyadicAttack.std →
+    ∫ (x : ℝ), f x + f (-x) ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std =
+      2 * ∫ (x : ℝ), f x ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.window` (`theorem`, L3943)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.window :
+∀ {f : ℝ → ℝ},
+  MeasureTheory.Integrable f DPTheory.PrivateOnlineLearning.DyadicAttack.std →
+    ∀ {a b c : ℝ},
+      0 ≤ a →
+        a ≤ b →
+          b ≤ 2 →
+            0 ≤ c →
+              (∀ (x : ℝ), 0 ≤ f x + f (-x)) →
+                (∀ x ∈ Set.Ioc a b, c ≤ f x + f (-x)) →
+                  (b - a) / 64 * c ≤ ∫ (x : ℝ), f x ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.observed` (`theorem`, L3963)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.observed :
+∀ {r : ℝ},
+  0 < r →
+    ∀ (y : ℝ),
+      DPTheory.PrivateOnlineLearning.DyadicAttack.direction y =
+        if DPTheory.PrivateOnlineLearning.clip r y < 0 then -1 else 1
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.dir_pair` (`theorem`, L3973)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.dir_pair :
+∀ (s w : ℝ),
+  0 ≤
+    DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+        DPTheory.PrivateOnlineLearning.DyadicAttack.direction (s + w) +
+      DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+        DPTheory.PrivateOnlineLearning.DyadicAttack.direction (s - w)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.clip_pair` (`theorem`, L3978)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.clip_pair :
+∀ {r : ℝ},
+  0 < r →
+    ∀ (s w : ℝ),
+      0 ≤
+        DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+            DPTheory.PrivateOnlineLearning.clip r (s + w) +
+          DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+            DPTheory.PrivateOnlineLearning.clip r (s - w)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.aligned` (`theorem`, L3995)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.aligned :
+∀ {r σ s w : ℝ},
+  0 < r →
+    0 < σ →
+      σ ≤ |s| →
+        |w| ≤ σ / 2 →
+          DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+                DPTheory.PrivateOnlineLearning.DyadicAttack.direction (s + w) =
+              1 ∧
+            min 1 (σ / (2 * r)) ≤
+              DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+                DPTheory.PrivateOnlineLearning.clip r (s + w)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.unitInt` (`theorem`, L4014)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.unitInt :
+∀ {f : ℝ → ℝ},
+  Measurable f →
+    (∀ (x : ℝ), |f x| ≤ 1) →
+      MeasureTheory.Integrable f DPTheory.PrivateOnlineLearning.DyadicAttack.std
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.dir_meas` (`theorem`, L4019)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.dir_meas :
+Measurable DPTheory.PrivateOnlineLearning.DyadicAttack.direction
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.dir_abs` (`theorem`, L4022)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.dir_abs :
+∀ (x : ℝ), |DPTheory.PrivateOnlineLearning.DyadicAttack.direction x| = 1
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.clip_abs` (`theorem`, L4024)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.clip_abs :
+∀ (r x : ℝ), |DPTheory.PrivateOnlineLearning.clip r x| ≤ 1
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_lower` (`theorem`, L4026)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.mean_lower :
+∀ {σ s v D c : ℝ},
+  1 ≤ D →
+    |v| ≤ D * σ →
+      0 ≤ c →
+        ∀ {f : ℝ → ℝ},
+          Measurable f →
+            (∀ (x : ℝ), |f x| ≤ 1) →
+              (∀ (w : ℝ),
+                  0 ≤
+                    DPTheory.PrivateOnlineLearning.DyadicAttack.direction s * f (s + w) +
+                      DPTheory.PrivateOnlineLearning.DyadicAttack.direction s * f (s - w)) →
+                (∀ (w : ℝ),
+                    |w| ≤ σ / 2 →
+                      c ≤ DPTheory.PrivateOnlineLearning.DyadicAttack.direction s * f (s + w)) →
+                  1 / (64 * D) * c ≤
+                    DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+                      DPTheory.PrivateOnlineLearning.DyadicAttack.responseMean f v s
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_nn` (`theorem`, L4052)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.mean_nn :
+∀ {s v : ℝ} {f : ℝ → ℝ},
+  Measurable f →
+    (∀ (x : ℝ), |f x| ≤ 1) →
+      (∀ (w : ℝ),
+          0 ≤
+            DPTheory.PrivateOnlineLearning.DyadicAttack.direction s * f (s + w) +
+              DPTheory.PrivateOnlineLearning.DyadicAttack.direction s * f (s - w)) →
+        0 ≤
+          DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+            DPTheory.PrivateOnlineLearning.DyadicAttack.responseMean f v s
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_meas` (`theorem`, L4065)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.mean_meas :
+∀ {f : ℝ → ℝ},
+  Measurable f →
+    ∀ (v : ℝ), Measurable (DPTheory.PrivateOnlineLearning.DyadicAttack.responseMean f v)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_abs` (`theorem`, L4068)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.mean_abs :
+∀ {f : ℝ → ℝ},
+  (∀ (x : ℝ), |f x| ≤ 1) →
+    ∀ (v s : ℝ), |DPTheory.PrivateOnlineLearning.DyadicAttack.responseMean f v s| ≤ 1
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.clip_meas` (`theorem`, L4077)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.clip_meas :
+∀ (r : ℝ), Measurable (DPTheory.PrivateOnlineLearning.clip r)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_meas` (`theorem`, L4079)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_meas :
+∀ (r v w : ℝ), Measurable (DPTheory.PrivateOnlineLearning.DyadicAttack.payoff r v w)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_abs` (`theorem`, L4082)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_abs :
+∀ (r v w s : ℝ), |DPTheory.PrivateOnlineLearning.DyadicAttack.payoff r v w s| ≤ 1
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_eq` (`theorem`, L4087)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_eq :
+∀ (r v w s : ℝ),
+  DPTheory.PrivateOnlineLearning.DyadicAttack.payoff r v w s =
+    DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+        DPTheory.PrivateOnlineLearning.DyadicAttack.responseMean
+          DPTheory.PrivateOnlineLearning.DyadicAttack.direction v s *
+      (DPTheory.PrivateOnlineLearning.DyadicAttack.direction s *
+        DPTheory.PrivateOnlineLearning.DyadicAttack.responseMean
+          (DPTheory.PrivateOnlineLearning.clip r) w s)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_nn` (`theorem`, L4094)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_nn :
+∀ {r : ℝ}, 0 < r → ∀ (v w s : ℝ), 0 ≤ DPTheory.PrivateOnlineLearning.DyadicAttack.payoff r v w s
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_lower` (`theorem`, L4099)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_lower :
+∀ {r σ D v w s : ℝ},
+  0 < r →
+    0 < σ →
+      1 ≤ D →
+        |v| ≤ D * σ →
+          |w| ≤ D * σ →
+            σ ≤ |s| →
+              (1 / (64 * D)) ^ 2 * min 1 (σ / (2 * r)) ≤
+                DPTheory.PrivateOnlineLearning.DyadicAttack.payoff r v w s
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.block_lower` (`theorem`, L4115)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.block_lower :
+∀ {r σ D v w : ℝ},
+  0 < r →
+    0 < σ →
+      1 ≤ D →
+        |v| ≤ D * σ →
+          |w| ≤ D * σ →
+            ∀ (y : ℝ),
+              1 / 64 * ((1 / (64 * D)) ^ 2 * min 1 (σ / (2 * r))) ≤
+                DPTheory.PrivateOnlineLearning.DyadicAttack.block r σ v w y
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.drift_meas` (`theorem`, L4143)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.drift_meas :
+∀ {L : ℕ} (σ : ℝ) (i : ℕ), Measurable (DPTheory.PrivateOnlineLearning.DyadicAttack.drift σ i)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.factor_ge` (`theorem`, L4156)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.factor_ge :
+∀ (pad : Bool) (L : ℕ), 1 ≤ DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor pad L
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.widths` (`theorem`, L4161)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.widths :
+∀ (pad : Bool) (L i : ℕ) {σ : ℝ},
+  0 < σ →
+    |DPTheory.PrivateOnlineLearning.DyadicAttack.residual pad L i σ| ≤
+        DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor pad L * σ ∧
+      |DPTheory.PrivateOnlineLearning.DyadicAttack.lastNoise pad L i σ| ≤
+        DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor pad L * σ
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.advance_meas` (`theorem`, L4174)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.advance_meas :
+∀ {L : ℕ} (pad : Bool) (σ : ℝ) (i : ℕ),
+  Measurable (DPTheory.PrivateOnlineLearning.DyadicAttack.advance pad σ i)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.statesProb` (`theorem`, L4187)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.statesProb :
+∀ (pad : Bool) (L : ℕ) (σ : ℝ) (i : ℕ),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.PrivateOnlineLearning.DyadicAttack.states pad L σ i)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.block_actions` (`theorem`, L4204)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.block_actions :
+∀ {r : ℝ},
+  0 < r →
+    ∀ (σ v w y : ℝ),
+      DPTheory.PrivateOnlineLearning.DyadicAttack.block r σ v w y =
+        ∫ (z : ℝ),
+          ∫ (a : ℝ),
+            ∫ (b : ℝ),
+              (if DPTheory.PrivateOnlineLearning.clip r (y + σ * z + v * a) < 0 then -1 else 1) *
+                DPTheory.PrivateOnlineLearning.clip r
+                  (y + σ * z +
+                    w *
+                      b) ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.persistence` (`theorem`, L4211)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.persistence :
+∀ (pad : Bool) (T L : ℕ) {r σ : ℝ},
+  0 < r →
+    0 < σ →
+      ↑(T / 4) *
+          (1 / 64 *
+            ((1 / (64 * DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor pad L)) ^ 2 *
+              min 1 (σ / (2 * r)))) ≤
+        DPTheory.PrivateOnlineLearning.DyadicAttack.dyadicLoss pad T L r σ
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.early` (`theorem`, L4238)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.early :
+∀ {r t : ℝ},
+  0 < r →
+    t ≤ r / 2 →
+      ∀ (v : ℝ),
+        1 / 4 ≤
+          ∫ (z : ℝ),
+            1 +
+              DPTheory.PrivateOnlineLearning.clip r
+                (t + v * z) ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.constant_lower` (`theorem`, L4260)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.constant_lower :
+∀ (pad : Bool) (T L : ℕ) {r : ℝ},
+  0 < r →
+    ∀ (σ : ℝ), min (↑T) r / 8 ≤ DPTheory.PrivateOnlineLearning.DyadicAttack.constantLoss pad T L r σ
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.allRates` (`theorem`, L4279)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.allRates :
+∀ {T : ℕ} (pad : Bool) (L : ℕ) {r σ : ℝ},
+  0 < r →
+    0 < σ →
+      16 ≤ T →
+        T ≤ 2 ^ (L + 2) →
+          have D := DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor pad L;
+          min (↑T / D ^ 2) (√(↑T * σ) / D) / 4194304 ≤
+            max (DPTheory.PrivateOnlineLearning.DyadicAttack.constantLoss pad T L r σ)
+              (DPTheory.PrivateOnlineLearning.DyadicAttack.dyadicLoss pad T L r σ)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.coarse_injective` (`theorem`, L4319)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.coarse_injective :
+∀ {L : ℕ}, Function.Injective DPTheory.PrivateOnlineLearning.DyadicAttack.coarse
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.coarsePrefix` (`theorem`, L4327)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.coarsePrefix :
+∀ {L : ℕ} (m r : ℕ),
+  r < 4 →
+    m < 2 ^ L →
+      ∀ (k : ℕ) (hk : k ≤ L),
+        DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux (L + 2) k ⋯ (4 * m + r) =
+          Finset.image DPTheory.PrivateOnlineLearning.DyadicAttack.coarse
+            (DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux L k hk m)
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.sharedNode` (`theorem`, L4345)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.sharedNode :
+∀ {L : ℕ} (m : ℕ) (hm : m < 2 ^ L),
+  have a := ⟨⟨L + 1, ⋯⟩, ⟨2 * m, ⋯⟩⟩;
+  have b := ⟨⟨L + 2, ⋯⟩, ⟨4 * m + 2, ⋯⟩⟩;
+  have S :=
+    Finset.image DPTheory.PrivateOnlineLearning.DyadicAttack.coarse
+      (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L m);
+  DPTheory.PrivateOnlineLearning.dyadicPrefixNodes (L + 2) (4 * m + 2) = insert a S ∧
+    DPTheory.PrivateOnlineLearning.dyadicPrefixNodes (L + 2) (4 * m + 3) = insert b (insert a S) ∧
+      (insert a S).card = (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L m).card + 1 ∧
+        (insert b (insert a S)).card =
+          (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L m).card + 2
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.paddingCounts` (`theorem`, L4405)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.paddingCounts :
+∀ {L : ℕ},
+  ∀ m < 2 ^ L,
+    L + 3 - (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes (L + 2) (4 * m + 2)).card =
+        L + 2 - (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L m).card ∧
+      1 + (L + 3 - (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes (L + 2) (4 * m + 3)).card) =
+        L + 2 - (DPTheory.PrivateOnlineLearning.dyadicPrefixNodes L m).card
+```
+
+### `DPTheory.PrivateOnlineLearning.DyadicAttack.transition` (`theorem`, L4415)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.DyadicAttack.transition :
+∀ {L : ℕ} (pad : Bool) {r : ℝ},
+  0 < r →
+    ∀ (σ : ℝ) (i : ℕ) (q : DPTheory.PrivateOnlineLearning.DyadicAttack.State L),
+      DPTheory.PrivateOnlineLearning.DyadicAttack.block r σ
+          (DPTheory.PrivateOnlineLearning.DyadicAttack.residual pad L i σ)
+          (DPTheory.PrivateOnlineLearning.DyadicAttack.lastNoise pad L i σ)
+          (DPTheory.PrivateOnlineLearning.DyadicAttack.drift σ i q) =
+        ∫ (z : ℝ),
+          ∫ (a : ℝ),
+            ∫ (b : ℝ),
+              ((DPTheory.PrivateOnlineLearning.DyadicAttack.advance pad σ i (q, z, a)).2 - q.2) *
+                DPTheory.PrivateOnlineLearning.clip r
+                  (DPTheory.PrivateOnlineLearning.DyadicAttack.drift σ i q + σ * z +
+                    DPTheory.PrivateOnlineLearning.DyadicAttack.lastNoise pad L i σ *
+                      b) ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std ∂DPTheory.PrivateOnlineLearning.DyadicAttack.std
+```
+
+### `DPTheory.PrivateOnlineLearning.responsePrivate` (`theorem`, L4519)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.responsePrivate :
+∀ {X Y : Type} [inst : MeasurableSpace Y] {ε : ℝ},
+  0 ≤ ε →
+    ∀ (read : X → Bool) (out : Bool → Y) (adj : X → X → Prop),
+      DPTheory.ProbPureDP (DPTheory.PrivateOnlineLearning.response ε read out) adj ε
+```
+
+### `DPTheory.PrivateOnlineLearning.responseDifferent` (`theorem`, L4527)
+
+```lean
+theorem DPTheory.PrivateOnlineLearning.responseDifferent :
+∀ {X Y : Type} [inst : MeasurableSpace Y] {ε : ℝ},
+  0 < ε →
+    ∀ {read : X → Bool} {out : Bool → Y} {x y : X},
+      read x = true →
+        read y = false →
+          ∀ (decodeBit : Y → Bool),
+            Measurable decodeBit →
+              Function.LeftInverse decodeBit out →
+                DPTheory.PrivateOnlineLearning.response ε read out x ≠
+                  DPTheory.PrivateOnlineLearning.response ε read out y
 ```
 
 ## 3. Compiled Non-Vacuity Witnesses (6)
@@ -1878,233 +4539,6 @@ theorem DPTheory.PrivateOnlineLearning.independentRejected :
             DPTheory.PrivateOnlineLearning.pred (fun x => μ) t fun x => b)
 ```
 
-## 5. Index of Remaining Public Declarations (226)
+## 5. Index of Remaining Public Declarations (0)
 
-| Line | Kind | Declaration |
-|---:|---|---|
-| L131 | `theorem` | `DPTheory.PrivateOnlineLearning.shift_eq` |
-| L139 | `theorem` | `DPTheory.PrivateOnlineLearning.challenge_legal` |
-| L144 | `theorem` | `DPTheory.PrivateOnlineLearning.realizable` |
-| L148 | `theorem` | `DPTheory.PrivateOnlineLearning.blockChain` |
-| L185 | `theorem` | `DPTheory.PrivateOnlineLearning.loss_eq` |
-| L191 | `theorem` | `DPTheory.PrivateOnlineLearning.avg_update` |
-| L265 | `theorem` | `DPTheory.PrivateOnlineLearning.littlestone` |
-| L305 | `theorem` | `DPTheory.PrivateOnlineLearning.logBudget` |
-| L318 | `theorem` | `DPTheory.PrivateOnlineLearning.expectedMistakes` |
-| L354 | `theorem` | `DPTheory.PrivateOnlineLearning.scaledTransfer` |
-| L363 | `theorem` | `DPTheory.PrivateOnlineLearning.transferDifference` |
-| L431 | `theorem` | `DPTheory.PrivateOnlineLearning.burn_legal` |
-| L441 | `theorem` | `DPTheory.PrivateOnlineLearning.usage_mass` |
-| L446 | `theorem` | `DPTheory.PrivateOnlineLearning.burn_comparator` |
-| L468 | `theorem` | `DPTheory.PrivateOnlineLearning.capped_bounds` |
-| L493 | `theorem` | `DPTheory.PrivateOnlineLearning.burn_energy` |
-| L508 | `theorem` | `DPTheory.PrivateOnlineLearning.mass` |
-| L512 | `theorem` | `DPTheory.PrivateOnlineLearning.wt_pos` |
-| L519 | `theorem` | `DPTheory.PrivateOnlineLearning.eraseSum` |
-| L542 | `def` | `DPTheory.PrivateOnlineLearning.slope` |
-| L546 | `theorem` | `DPTheory.PrivateOnlineLearning.iid_deriv` |
-| L569 | `theorem` | `DPTheory.PrivateOnlineLearning.slope_cont` |
-| L573 | `theorem` | `DPTheory.PrivateOnlineLearning.betaStein` |
-| L596 | `theorem` | `DPTheory.PrivateOnlineLearning.beta_abs` |
-| L621 | `theorem` | `DPTheory.PrivateOnlineLearning.kernel_mass` |
-| L636 | `theorem` | `DPTheory.PrivateOnlineLearning.pred_change` |
-| L652 | `theorem` | `DPTheory.PrivateOnlineLearning.slope_bound` |
-| L667 | `theorem` | `DPTheory.PrivateOnlineLearning.conditionBit` |
-| L678 | `theorem` | `DPTheory.PrivateOnlineLearning.causal_reward` |
-| L698 | `theorem` | `DPTheory.PrivateOnlineLearning.obliviousStein` |
-| L723 | `theorem` | `DPTheory.PrivateOnlineLearning.beta_mass` |
-| L733 | `def` | `DPTheory.PrivateOnlineLearning.linearRegret` |
-| L736 | `theorem` | `DPTheory.PrivateOnlineLearning.bayes_le` |
-| L785 | `theorem` | `DPTheory.PrivateOnlineLearning.scalarOLO` |
-| L811 | `theorem` | `DPTheory.PrivateOnlineLearning.action_integrable` |
-| L818 | `theorem` | `DPTheory.PrivateOnlineLearning.mean_action` |
-| L825 | `theorem` | `DPTheory.PrivateOnlineLearning.scalarExpectedRegret` |
-| L848 | `theorem` | `DPTheory.PrivateOnlineLearning.epsDeltaClose_of_renyiDiv_le` |
-| L1131 | `theorem` | `DPTheory.PrivateOnlineLearning.instIsProbabilityMeasureGaussianVecMech` |
-| L1186 | `theorem` | `DPTheory.PrivateOnlineLearning.renyiDiv_pi_gaussianReal` |
-| L1267 | `theorem` | `DPTheory.PrivateOnlineLearning.gaussianVecMech_zcdp` |
-| L1328 | `theorem` | `DPTheory.PrivateOnlineLearning.dyadicNode_unique_at_level` |
-| L1360 | `theorem` | `DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux_card_le` |
-| L1372 | `theorem` | `DPTheory.PrivateOnlineLearning.dyadicPrefixNodes_card_le` |
-| L1377 | `theorem` | `DPTheory.PrivateOnlineLearning.dyadicPrefixNodesAux_indicator_sum` |
-| L1507 | `theorem` | `DPTheory.PrivateOnlineLearning.sum_dyadicPrefixNodes_eq_prefixSum` |
-| L1524 | `theorem` | `DPTheory.PrivateOnlineLearning.dyadicTree_l2_sq_le` |
-| L1604 | `theorem` | `DPTheory.PrivateOnlineLearning.clip_mem` |
-| L1607 | `def` | `DPTheory.PrivateOnlineLearning.potential` |
-| L1609 | `theorem` | `DPTheory.PrivateOnlineLearning.strong` |
-| L1625 | `theorem` | `DPTheory.PrivateOnlineLearning.oneStep` |
-| L1637 | `def` | `DPTheory.PrivateOnlineLearning.past` |
-| L1639 | `theorem` | `DPTheory.PrivateOnlineLearning.past_step` |
-| L1649 | `theorem` | `DPTheory.PrivateOnlineLearning.fixedNoise` |
-| L1696 | `theorem` | `DPTheory.PrivateOnlineLearning.cells_card` |
-| L1699 | `theorem` | `DPTheory.PrivateOnlineLearning.cells_sum` |
-| L1706 | `theorem` | `DPTheory.PrivateOnlineLearning.treeSensitivity` |
-| L1738 | `theorem` | `DPTheory.PrivateOnlineLearning.instIsProbabilityMeasureForallNodeRealNoise` |
-| L1741 | `theorem` | `DPTheory.PrivateOnlineLearning.noise_sum` |
-| L1766 | `theorem` | `DPTheory.PrivateOnlineLearning.decode_meas` |
-| L1773 | `theorem` | `DPTheory.PrivateOnlineLearning.paddedPrivacy` |
-| L1782 | `theorem` | `DPTheory.PrivateOnlineLearning.rawZCDP` |
-| L1788 | `def` | `DPTheory.PrivateOnlineLearning.simulate` |
-| L1790 | `theorem` | `DPTheory.PrivateOnlineLearning.sim_meas` |
-| L1794 | `theorem` | `DPTheory.PrivateOnlineLearning.simulation` |
-| L1813 | `theorem` | `DPTheory.PrivateOnlineLearning.paddedCausal` |
-| L1829 | `theorem` | `DPTheory.PrivateOnlineLearning.commonLaw` |
-| L1847 | `theorem` | `DPTheory.PrivateOnlineLearning.paddedRegret` |
-| L1879 | `theorem` | `DPTheory.PrivateOnlineLearning.paddedSupport` |
-| L1913 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.feasible` |
-| L1919 | `def` | `DPTheory.PrivateOnlineLearning.VectorTree.value` |
-| L1921 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.optimal` |
-| L1942 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.step` |
-| L1955 | `def` | `DPTheory.PrivateOnlineLearning.VectorTree.history` |
-| L1958 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.fixed` |
-| L2001 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.flatLaw` |
-| L2018 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.sensitivity` |
-| L2064 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.total_meas` |
-| L2068 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.total_tree` |
-| L2083 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.instIsProbabilityMeasureForallFinRealNormal` |
-| L2085 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.marginal` |
-| L2104 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.act_meas` |
-| L2111 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.release_meas` |
-| L2117 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.jointZCDP` |
-| L2123 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.privacy` |
-| L2132 | `def` | `DPTheory.PrivateOnlineLearning.VectorTree.runTree` |
-| L2135 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.run_meas` |
-| L2139 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.coupling` |
-| L2161 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.causal` |
-| L2181 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.loss_bound` |
-| L2186 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.sameRisk` |
-| L2209 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.moment` |
-| L2230 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.upper` |
-| L2306 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.prob_avg` |
-| L2313 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.prob_sum` |
-| L2316 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.prob_nn` |
-| L2321 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.coeff_le` |
-| L2350 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.score_spec` |
-| L2360 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.score_avg` |
-| L2381 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.cancel` |
-| L2386 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.columnStein` |
-| L2405 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.gain` |
-| L2439 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.weights` |
-| L2443 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.integrateColumn` |
-| L2466 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.centered` |
-| L2477 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.productStein` |
-| L2493 | `abbrev` | `DPTheory.PrivateOnlineLearning.VectorTree.Law` |
-| L2496 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.coord_meas` |
-| L2500 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.coord_bd` |
-| L2503 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.coord_int` |
-| L2508 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.pair_int` |
-| L2518 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.row_meas` |
-| L2521 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.energy` |
-| L2525 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.row_bound` |
-| L2536 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.row_mean` |
-| L2542 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.row_sq` |
-| L2560 | `def` | `DPTheory.PrivateOnlineLearning.VectorTree.omitRow` |
-| L2562 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.omit_update` |
-| L2569 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.weight_nn` |
-| L2572 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.decoupled` |
-| L2620 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.weightedRoot` |
-| L2651 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.rowAdjacent` |
-| L2693 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.pastOnly` |
-| L2733 | `def` | `DPTheory.PrivateOnlineLearning.VectorTree.winnings` |
-| L2735 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.winningsBound` |
-| L2749 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.risk_eq` |
-| L2792 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.expectedRegret` |
-| L2821 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.lowerExample` |
-| L2830 | `def` | `DPTheory.PrivateOnlineLearning.VectorTree.envelope` |
-| L2834 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.walk` |
-| L2854 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.walk_gain` |
-| L2894 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.nonprivate` |
-| L2931 | `theorem` | `DPTheory.PrivateOnlineLearning.VectorTree.lower` |
-| L2953 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.Zpos` |
-| L2960 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.prior_nn` |
-| L2963 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.prior_mass` |
-| L2968 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.stein_eq` |
-| L2972 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.generalStein` |
-| L3011 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.prob_avg` |
-| L3018 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.prob_sum` |
-| L3021 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.prob_nn` |
-| L3026 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.coeff_le` |
-| L3056 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.score_spec` |
-| L3066 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.score_avg` |
-| L3087 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.cancel` |
-| L3092 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.columnStein` |
-| L3111 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.weights` |
-| L3115 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.integrateColumn` |
-| L3138 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.centered` |
-| L3149 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.productStein` |
-| L3168 | `def` | `DPTheory.PrivateOnlineLearning.Adaptive.chance` |
-| L3170 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.mark_nn` |
-| L3172 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.sign_mean` |
-| L3185 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.hit_tail` |
-| L3205 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.tail` |
-| L3246 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.active_meas` |
-| L3255 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.coord_meas` |
-| L3258 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.coord_bd` |
-| L3263 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.coord_int` |
-| L3268 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.pair_int` |
-| L3278 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.row_meas` |
-| L3281 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.row_bound` |
-| L3292 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.row_mean` |
-| L3298 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.row_sq` |
-| L3316 | `def` | `DPTheory.PrivateOnlineLearning.Adaptive.omitRow` |
-| L3318 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.omit_update` |
-| L3325 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.weight_nn` |
-| L3328 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.decoupled` |
-| L3376 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.weightedRoot` |
-| L3406 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.attackLegal` |
-| L3409 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.attackAdjacent` |
-| L3443 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.active_int` |
-| L3457 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.blindPlay` |
-| L3526 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.varianceBound` |
-| L3577 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.net_meas` |
-| L3593 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.champ_int` |
-| L3608 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.earned_int` |
-| L3621 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.advantage_le` |
-| L3641 | `def` | `DPTheory.PrivateOnlineLearning.Adaptive.penalty` |
-| L3644 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.champ_lower` |
-| L3709 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.budget_ok` |
-| L3745 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.tableSize` |
-| L3823 | `def` | `DPTheory.PrivateOnlineLearning.Adaptive.opening` |
-| L3827 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.openingRegret` |
-| L3858 | `theorem` | `DPTheory.PrivateOnlineLearning.Adaptive.firstIntegrable` |
-| L3910 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.mass_lower` |
-| L3932 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.paired` |
-| L3943 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.window` |
-| L3963 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.observed` |
-| L3973 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.dir_pair` |
-| L3978 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.clip_pair` |
-| L3995 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.aligned` |
-| L4014 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.unitInt` |
-| L4019 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.dir_meas` |
-| L4022 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.dir_abs` |
-| L4024 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.clip_abs` |
-| L4026 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_lower` |
-| L4052 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_nn` |
-| L4065 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_meas` |
-| L4068 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.mean_abs` |
-| L4077 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.clip_meas` |
-| L4079 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_meas` |
-| L4082 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_abs` |
-| L4087 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_eq` |
-| L4094 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_nn` |
-| L4099 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.payoff_lower` |
-| L4115 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.block_lower` |
-| L4143 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.drift_meas` |
-| L4154 | `def` | `DPTheory.PrivateOnlineLearning.DyadicAttack.depthFactor` |
-| L4156 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.factor_ge` |
-| L4161 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.widths` |
-| L4174 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.advance_meas` |
-| L4187 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.statesProb` |
-| L4204 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.block_actions` |
-| L4211 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.persistence` |
-| L4238 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.early` |
-| L4260 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.constant_lower` |
-| L4279 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.allRates` |
-| L4314 | `def` | `DPTheory.PrivateOnlineLearning.DyadicAttack.coarse` |
-| L4319 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.coarse_injective` |
-| L4327 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.coarsePrefix` |
-| L4345 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.sharedNode` |
-| L4405 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.paddingCounts` |
-| L4415 | `theorem` | `DPTheory.PrivateOnlineLearning.DyadicAttack.transition` |
-| L4519 | `theorem` | `DPTheory.PrivateOnlineLearning.responsePrivate` |
-| L4527 | `theorem` | `DPTheory.PrivateOnlineLearning.responseDifferent` |
+_None._

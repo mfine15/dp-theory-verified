@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 27 / 27 (0 omitted) |
+| Headline Transitive Local Defs Included | 33 / 33 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 3 |
 | Negative-Control / Anti-Gaming Theorems | 4 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (32)
+## 1. Key Definitions & Transitive Headline Dependencies (33)
 
 ### `DPTheory.Paper04.IsProbDist` (`def`, L85)
 
@@ -108,6 +108,15 @@ def DPTheory.Paper04.classVCDim :
 {X : Type u_1} → [Fintype X] → [DecidableEq X] → Finset (X → Bool) → ℕ
 :=
 fun {X} [Fintype X] [DecidableEq X] C => (DPTheory.Paper04.conceptFamily C).vcDim
+```
+
+### `DPTheory.Paper04.optimalHypothesis` (`def`, L344)
+
+```lean
+def DPTheory.Paper04.optimalHypothesis :
+{X : Type u_1} → (X → ℝ) → (X → Bool) → (X → ℝ) → (X → Bool) → X → Bool
+:=
+fun {X} D₁ c₁ D₂ c₂ x => if c₁ x = c₂ x then c₁ x else if D₂ x ≤ D₁ x then c₁ x else c₂ x
 ```
 
 ### `DPTheory.Paper04.peelDist` (`def`, L924)
@@ -384,7 +393,504 @@ def DPTheory.Paper04.prodTreeDist :
 fun k v t p => DPTheory.Paper04.treeDist k (t p.1) p.2 / ↑v
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (96)
+
+### `DPTheory.Paper04.isProbDist_pmfToDist` (`theorem`, L93)
+
+```lean
+theorem DPTheory.Paper04.isProbDist_pmfToDist :
+∀ {X : Type u_1} [inst : Fintype X] (p : PMF X),
+  DPTheory.Paper04.IsProbDist (DPTheory.Paper04.pmfToDist p)
+```
+
+### `DPTheory.Paper04.mem_conceptSupport` (`theorem`, L135)
+
+```lean
+theorem DPTheory.Paper04.mem_conceptSupport :
+∀ {X : Type u_1} [inst : Fintype X] {c : X → Bool} {x : X},
+  x ∈ DPTheory.Paper04.conceptSupport c ↔ c x = true
+```
+
+### `DPTheory.Paper04.conceptSupport_injective` (`theorem`, L139)
+
+```lean
+theorem DPTheory.Paper04.conceptSupport_injective :
+∀ {X : Type u_1} [inst : Fintype X], Function.Injective DPTheory.Paper04.conceptSupport
+```
+
+### `DPTheory.Paper04.shatters_conceptFamily_iff` (`theorem`, L146)
+
+```lean
+theorem DPTheory.Paper04.shatters_conceptFamily_iff :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {C : Finset (X → Bool)} {s : Finset X},
+  (DPTheory.Paper04.conceptFamily C).Shatters s ↔ ∀ t ⊆ s, ∃ c ∈ C, ∀ x ∈ s, c x = decide (x ∈ t)
+```
+
+### `DPTheory.Paper04.conceptErr_nonneg` (`theorem`, L176)
+
+```lean
+theorem DPTheory.Paper04.conceptErr_nonneg :
+∀ {X : Type u_1} [inst : Fintype X] {D : X → ℝ},
+  (∀ (x : X), 0 ≤ D x) → ∀ (c h : X → Bool), 0 ≤ DPTheory.Paper04.conceptErr D c h
+```
+
+### `DPTheory.Paper04.conceptErr_comm` (`theorem`, L181)
+
+```lean
+theorem DPTheory.Paper04.conceptErr_comm :
+∀ {X : Type u_1} [inst : Fintype X] (D : X → ℝ) (c₁ c₂ : X → Bool),
+  DPTheory.Paper04.conceptErr D c₁ c₂ = DPTheory.Paper04.conceptErr D c₂ c₁
+```
+
+### `DPTheory.Paper04.conceptErr_self` (`theorem`, L190)
+
+```lean
+theorem DPTheory.Paper04.conceptErr_self :
+∀ {X : Type u_1} [inst : Fintype X] (D : X → ℝ) (c : X → Bool),
+  DPTheory.Paper04.conceptErr D c c = 0
+```
+
+### `DPTheory.Paper04.conceptErr_le_sum` (`theorem`, L194)
+
+```lean
+theorem DPTheory.Paper04.conceptErr_le_sum :
+∀ {X : Type u_1} [inst : Fintype X] {D : X → ℝ},
+  (∀ (x : X), 0 ≤ D x) → ∀ (c h : X → Bool), DPTheory.Paper04.conceptErr D c h ≤ ∑ x, D x
+```
+
+### `DPTheory.Paper04.conceptErr_triangle` (`theorem`, L202)
+
+```lean
+theorem DPTheory.Paper04.conceptErr_triangle :
+∀ {X : Type u_1} [inst : Fintype X] {D : X → ℝ},
+  (∀ (x : X), 0 ≤ D x) →
+    ∀ (c₁ c₂ c₃ : X → Bool),
+      DPTheory.Paper04.conceptErr D c₁ c₃ ≤
+        DPTheory.Paper04.conceptErr D c₁ c₂ + DPTheory.Paper04.conceptErr D c₂ c₃
+```
+
+### `DPTheory.Paper04.conceptErr_smul` (`theorem`, L218)
+
+```lean
+theorem DPTheory.Paper04.conceptErr_smul :
+∀ {X : Type u_1} [inst : Fintype X] (a : ℝ) (D : X → ℝ) (c h : X → Bool),
+  DPTheory.Paper04.conceptErr (fun x => a * D x) c h = a * DPTheory.Paper04.conceptErr D c h
+```
+
+### `DPTheory.Paper04.disagreementOverlap_nonneg` (`theorem`, L225)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_nonneg :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    (∀ (x : X), 0 ≤ D₂ x) →
+      ∀ (c₁ c₂ : X → Bool), 0 ≤ DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.disagreementOverlap_comm` (`theorem`, L233)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_comm :
+∀ {X : Type u_1} [inst : Fintype X] (D₁ : X → ℝ) (c₁ : X → Bool) (D₂ : X → ℝ) (c₂ : X → Bool),
+  DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ =
+    DPTheory.Paper04.disagreementOverlap D₂ c₂ D₁ c₁
+```
+
+### `DPTheory.Paper04.disagreementOverlap_le_sum_left` (`theorem`, L242)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_le_sum_left :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    ∀ (c₁ c₂ : X → Bool), DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ ≤ ∑ x, D₁ x
+```
+
+### `DPTheory.Paper04.disagreementOverlap_le_sum_right` (`theorem`, L251)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_le_sum_right :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₂ x) →
+    ∀ (c₁ c₂ : X → Bool), DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ ≤ ∑ x, D₂ x
+```
+
+### `DPTheory.Paper04.disagreementOverlap_same_dist` (`theorem`, L257)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_same_dist :
+∀ {X : Type u_1} [inst : Fintype X] (D : X → ℝ) (c₁ c₂ : X → Bool),
+  DPTheory.Paper04.disagreementOverlap D c₁ D c₂ = DPTheory.Paper04.conceptErr D c₁ c₂
+```
+
+### `DPTheory.Paper04.disagreementOverlap_le_one_sub_tvFin` (`theorem`, L266)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_le_one_sub_tvFin :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  DPTheory.Paper04.IsProbDist D₁ →
+    DPTheory.Paper04.IsProbDist D₂ →
+      ∀ (c₁ c₂ : X → Bool),
+        DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ ≤ 1 - DPTheory.tvFin D₁ D₂
+```
+
+### `DPTheory.Paper04.disagreementOverlap_eq_one_sub_tvFin_of_ne` (`theorem`, L288)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_eq_one_sub_tvFin_of_ne :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  DPTheory.Paper04.IsProbDist D₁ →
+    DPTheory.Paper04.IsProbDist D₂ →
+      ∀ {c₁ c₂ : X → Bool},
+        (∀ (x : X), c₁ x ≠ c₂ x) →
+          DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ = 1 - DPTheory.tvFin D₁ D₂
+```
+
+### `DPTheory.Paper04.disagreementOverlap_pmf_le_one_sub_tvProb` (`theorem`, L307)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_pmf_le_one_sub_tvProb :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : MeasurableSpace X] [DiscreteMeasurableSpace X]
+  (p q : PMF X) (c₁ c₂ : X → Bool),
+  DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.pmfToDist p) c₁
+      (DPTheory.Paper04.pmfToDist q) c₂ ≤
+    1 - DPTheory.tvProb p.toMeasure q.toMeasure
+```
+
+### `DPTheory.Paper04.disagreementOverlap_pmf_eq_one_sub_tvProb_of_ne` (`theorem`, L321)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_pmf_eq_one_sub_tvProb_of_ne :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : MeasurableSpace X] [DiscreteMeasurableSpace X]
+  (p q : PMF X) {c₁ c₂ : X → Bool},
+  (∀ (x : X), c₁ x ≠ c₂ x) →
+    DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.pmfToDist p) c₁
+        (DPTheory.Paper04.pmfToDist q) c₂ =
+      1 - DPTheory.tvProb p.toMeasure q.toMeasure
+```
+
+### `DPTheory.Paper04.disagreementOverlap_le_err_add` (`theorem`, L349)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_le_err_add :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    (∀ (x : X), 0 ≤ D₂ x) →
+      ∀ (c₁ c₂ h : X → Bool),
+        DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ ≤
+          DPTheory.Paper04.conceptErr D₁ c₁ h + DPTheory.Paper04.conceptErr D₂ c₂ h
+```
+
+### `DPTheory.Paper04.err_add_optimalHypothesis` (`theorem`, L360)
+
+```lean
+theorem DPTheory.Paper04.err_add_optimalHypothesis :
+∀ {X : Type u_1} [inst : Fintype X] (D₁ : X → ℝ) (c₁ : X → Bool) (D₂ : X → ℝ) (c₂ : X → Bool),
+  DPTheory.Paper04.conceptErr D₁ c₁ (DPTheory.Paper04.optimalHypothesis D₁ c₁ D₂ c₂) +
+      DPTheory.Paper04.conceptErr D₂ c₂ (DPTheory.Paper04.optimalHypothesis D₁ c₁ D₂ c₂) =
+    DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.lemma1_iInf_err_add_eq_disagreementOverlap` (`theorem`, L376)
+
+```lean
+theorem DPTheory.Paper04.lemma1_iInf_err_add_eq_disagreementOverlap :
+∀ {X : Type u_1} [inst : Fintype X] {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    (∀ (x : X), 0 ≤ D₂ x) →
+      ∀ (c₁ c₂ : X → Bool),
+        ⨅ h, DPTheory.Paper04.conceptErr D₁ c₁ h + DPTheory.Paper04.conceptErr D₂ c₂ h =
+          DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.lemma1_alphaConflict_of_two_mul_lt_overlap` (`theorem`, L395)
+
+```lean
+theorem DPTheory.Paper04.lemma1_alphaConflict_of_two_mul_lt_overlap :
+∀ {X : Type u_1} [inst : Fintype X] {α : ℝ} {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    (∀ (x : X), 0 ≤ D₂ x) →
+      ∀ {c₁ c₂ : X → Bool},
+        2 * α < DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ →
+          DPTheory.Paper04.AlphaConflict α D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.lemma1_alpha_lt_overlap_of_alphaConflict` (`theorem`, L404)
+
+```lean
+theorem DPTheory.Paper04.lemma1_alpha_lt_overlap_of_alphaConflict :
+∀ {X : Type u_1} [inst : Fintype X] {α : ℝ} {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    (∀ (x : X), 0 ≤ D₂ x) →
+      ∀ {c₁ c₂ : X → Bool},
+        DPTheory.Paper04.AlphaConflict α D₁ c₁ D₂ c₂ →
+          α < DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.alphaConflict_iff_disjoint_accurate` (`theorem`, L418)
+
+```lean
+theorem DPTheory.Paper04.alphaConflict_iff_disjoint_accurate :
+∀ {X : Type u_1} [inst : Fintype X] {α : ℝ} (D₁ : X → ℝ) (c₁ : X → Bool) (D₂ : X → ℝ)
+  (c₂ : X → Bool),
+  DPTheory.Paper04.AlphaConflict α D₁ c₁ D₂ c₂ ↔
+    Disjoint (DPTheory.Paper04.accurateHypotheses α D₁ c₁)
+      (DPTheory.Paper04.accurateHypotheses α D₂ c₂)
+```
+
+### `DPTheory.Paper04.disjoint_accurate_of_two_mul_lt_overlap` (`theorem`, L432)
+
+```lean
+theorem DPTheory.Paper04.disjoint_accurate_of_two_mul_lt_overlap :
+∀ {X : Type u_1} [inst : Fintype X] {α : ℝ} {D₁ D₂ : X → ℝ},
+  (∀ (x : X), 0 ≤ D₁ x) →
+    (∀ (x : X), 0 ≤ D₂ x) →
+      ∀ {c₁ c₂ : X → Bool},
+        2 * α < DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ →
+          Disjoint (DPTheory.Paper04.accurateHypotheses α D₁ c₁)
+            (DPTheory.Paper04.accurateHypotheses α D₂ c₂)
+```
+
+### `DPTheory.Paper04.lemma1_sharp_upper` (`theorem`, L440)
+
+```lean
+theorem DPTheory.Paper04.lemma1_sharp_upper :
+∀ {α : ℝ},
+  0 < α →
+    α < 1 / 2 →
+      ∃ D₁ D₂ c₁ c₂,
+        DPTheory.Paper04.IsProbDist D₁ ∧
+          DPTheory.Paper04.IsProbDist D₂ ∧
+            DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ = 2 * α ∧
+              ¬DPTheory.Paper04.AlphaConflict α D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.lemma1_sharp_lower` (`theorem`, L465)
+
+```lean
+theorem DPTheory.Paper04.lemma1_sharp_lower :
+∀ {α η : ℝ},
+  0 < α →
+    0 < η →
+      α + η ≤ 1 →
+        ∃ D₁ D₂ c₁ c₂,
+          DPTheory.Paper04.IsProbDist D₁ ∧
+            DPTheory.Paper04.IsProbDist D₂ ∧
+              DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ = α + η ∧
+                DPTheory.Paper04.AlphaConflict α D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.sum_choose_le_exp_div_pow` (`theorem`, L499)
+
+```lean
+theorem DPTheory.Paper04.sum_choose_le_exp_div_pow :
+∀ {v N : ℕ}, 1 ≤ v → v ≤ N → ∑ k ≤ v, ↑(N.choose k) ≤ (Real.exp 1 * ↑N / ↑v) ^ v
+```
+
+### `DPTheory.Paper04.growth_bound_of_vcDim` (`theorem`, L551)
+
+```lean
+theorem DPTheory.Paper04.growth_bound_of_vcDim :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {C : Finset (X → Bool)} {v N : ℕ},
+  DPTheory.Paper04.classVCDim C ≤ v →
+    1 ≤ v →
+      v ≤ N →
+        ∀ (xs : Fin N → X),
+          ↑(Finset.image (fun c i => c (xs i)) C).card ≤ (Real.exp 1 * ↑N / ↑v) ^ v
+```
+
+### `DPTheory.Paper04.exists_separating_sample_of_packing` (`theorem`, L622)
+
+```lean
+theorem DPTheory.Paper04.exists_separating_sample_of_packing :
+∀ {X : Type u_1} [inst : Fintype X] [DecidableEq X] {P : X → ℝ},
+  DPTheory.Paper04.IsProbDist P →
+    ∀ {F : Finset (X → Bool)} {δ : ℝ},
+      (∀ h₁ ∈ F, ∀ h₂ ∈ F, h₁ ≠ h₂ → δ < DPTheory.Paper04.conceptErr P h₁ h₂) →
+        ∀ {N : ℕ},
+          1 ≤ N →
+            2 ≤ F.card →
+              ↑F.card * (↑F.card - 1) / 2 * (1 - δ) ^ N ≤ 1 →
+                ∃ xs, Set.InjOn (fun c i => c (xs i)) ↑F
+```
+
+### `DPTheory.Paper04.sauer_shelah_single_dist_packing` (`theorem`, L759)
+
+```lean
+theorem DPTheory.Paper04.sauer_shelah_single_dist_packing :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {P : X → ℝ},
+  DPTheory.Paper04.IsProbDist P →
+    ∀ {C F : Finset (X → Bool)},
+      F ⊆ C →
+        ∀ {v : ℕ},
+          DPTheory.Paper04.classVCDim C ≤ v →
+            1 ≤ v →
+              ∀ {δ : ℝ},
+                0 < δ →
+                  δ ≤ 1 →
+                    (∀ h₁ ∈ F, ∀ h₂ ∈ F, h₁ ≠ h₂ → δ < DPTheory.Paper04.conceptErr P h₁ h₂) →
+                      ↑F.card ≤ (4 * Real.exp 1 / δ * Real.log (4 * Real.exp 1 / δ)) ^ v
+```
+
+### `DPTheory.Paper04.sauer_shelah_single_dist_packing_sq` (`theorem`, L893)
+
+```lean
+theorem DPTheory.Paper04.sauer_shelah_single_dist_packing_sq :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {P : X → ℝ},
+  DPTheory.Paper04.IsProbDist P →
+    ∀ {C F : Finset (X → Bool)},
+      F ⊆ C →
+        ∀ {v : ℕ},
+          DPTheory.Paper04.classVCDim C ≤ v →
+            1 ≤ v →
+              ∀ {δ : ℝ},
+                0 < δ →
+                  δ ≤ 1 →
+                    (∀ h₁ ∈ F, ∀ h₂ ∈ F, h₁ ≠ h₂ → δ < DPTheory.Paper04.conceptErr P h₁ h₂) →
+                      ↑F.card ≤ (4 * Real.exp 1 / δ) ^ (2 * v)
+```
+
+### `DPTheory.Paper04.peelDist_nonneg` (`theorem`, L929)
+
+```lean
+theorem DPTheory.Paper04.peelDist_nonneg :
+∀ {X : Type u_1} (D P : X → ℝ) (x : X), 0 ≤ DPTheory.Paper04.peelDist D P x
+```
+
+### `DPTheory.Paper04.sub_posPart_eq_min` (`theorem`, L932)
+
+```lean
+theorem DPTheory.Paper04.sub_posPart_eq_min :
+∀ (a p : ℝ), a - max (a - p) 0 = min a p
+```
+
+### `DPTheory.Paper04.min_sub_le_min_posPart` (`theorem`, L939)
+
+```lean
+theorem DPTheory.Paper04.min_sub_le_min_posPart :
+∀ (a b p : ℝ), min a b - p ≤ min (max (a - p) 0) (max (b - p) 0)
+```
+
+### `DPTheory.Paper04.sum_peelDist_le` (`theorem`, L946)
+
+```lean
+theorem DPTheory.Paper04.sum_peelDist_le :
+∀ {X : Type u_1} [inst : Fintype X] {D P : X → ℝ},
+  (∀ (x : X), 0 ≤ D x) →
+    (∀ (x : X), 0 ≤ P x) →
+      ∀ (c c₀ : X → Bool),
+        ∑ x, DPTheory.Paper04.peelDist D P x ≤
+          ∑ x, D x - DPTheory.Paper04.disagreementOverlap D c P c₀
+```
+
+### `DPTheory.Paper04.disagreementOverlap_peelDist_ge` (`theorem`, L961)
+
+```lean
+theorem DPTheory.Paper04.disagreementOverlap_peelDist_ge :
+∀ {X : Type u_1} [inst : Fintype X] (D₁ D₂ P : X → ℝ) (c₁ c₂ : X → Bool),
+  DPTheory.Paper04.disagreementOverlap D₁ c₁ D₂ c₂ - DPTheory.Paper04.conceptErr P c₁ c₂ ≤
+    DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.peelDist D₁ P) c₁
+      (DPTheory.Paper04.peelDist D₂ P) c₂
+```
+
+### `DPTheory.Paper04.exists_large_cluster` (`theorem`, L978)
+
+```lean
+theorem DPTheory.Paper04.exists_large_cluster :
+∀ {X : Type u_1} [inst : Fintype X] {ι : Type u_2} [DecidableEq ι] {C : Finset (X → Bool)}
+  {Pbar : X → ℝ} {δ₀ K : ℝ},
+  0 < δ₀ →
+    (∀ F ⊆ C,
+        (∀ h₁ ∈ F, ∀ h₂ ∈ F, h₁ ≠ h₂ → δ₀ < DPTheory.Paper04.conceptErr Pbar h₁ h₂) → ↑F.card ≤ K) →
+      ∀ {S : Finset ι},
+        S.Nonempty →
+          ∀ (c : ι → X → Bool),
+            (∀ i ∈ S, c i ∈ C) →
+              ∃ S' hstar,
+                S' ⊆ S ∧
+                  S'.Nonempty ∧
+                    ↑S.card ≤ K * ↑S'.card ∧
+                      ∀ j ∈ S', DPTheory.Paper04.conceptErr Pbar (c j) hstar ≤ δ₀
+```
+
+### `DPTheory.Paper04.pivot_peeling_step` (`theorem`, L1070)
+
+```lean
+theorem DPTheory.Paper04.pivot_peeling_step :
+∀ {X : Type u_1} [inst : Fintype X] {ι : Type u_2} [DecidableEq ι] {C : Finset (X → Bool)}
+  {K δ₀ : ℝ},
+  0 < δ₀ →
+    (∀ (P : X → ℝ),
+        DPTheory.Paper04.IsProbDist P →
+          ∀ F ⊆ C,
+            (∀ h₁ ∈ F, ∀ h₂ ∈ F, h₁ ≠ h₂ → δ₀ < DPTheory.Paper04.conceptErr P h₁ h₂) →
+              ↑F.card ≤ K) →
+      ∀ (c : ι → X → Bool) {S : Finset ι},
+        2 ≤ S.card →
+          ∀ (D : ι → X → ℝ) {M_mass γ_cur : ℝ},
+            (∀ i ∈ S, c i ∈ C) →
+              (∀ i ∈ S, ∀ (x : X), 0 ≤ D i x) →
+                (∀ i ∈ S, ∑ x, D i x ≤ M_mass) →
+                  M_mass ≤ 1 →
+                    0 < γ_cur →
+                      (∀ i ∈ S,
+                          ∀ j ∈ S,
+                            i ≠ j →
+                              γ_cur ≤
+                                DPTheory.Paper04.disagreementOverlap (D i) (c i) (D j) (c j)) →
+                        ∃ S' D',
+                          S' ⊆ S ∧
+                            S'.Nonempty ∧
+                              ↑S.card ≤ K * ↑S'.card + 1 ∧
+                                (∀ j ∈ S', ∀ (x : X), 0 ≤ D' j x) ∧
+                                  (∀ j ∈ S', ∑ x, D' j x ≤ M_mass - γ_cur) ∧
+                                    ∀ j ∈ S',
+                                      ∀ k ∈ S',
+                                        j ≠ k →
+                                          γ_cur - 2 * δ₀ ≤
+                                            DPTheory.Paper04.disagreementOverlap (D' j) (c j) (D' k)
+                                              (c k)
+```
+
+### `DPTheory.Paper04.pivot_peeling_induction` (`theorem`, L1156)
+
+```lean
+theorem DPTheory.Paper04.pivot_peeling_induction :
+∀ {X : Type u_1} [inst : Fintype X] {ι : Type u_2} [DecidableEq ι] {C : Finset (X → Bool)}
+  {K δ₀ : ℝ},
+  2 ≤ K →
+    0 < δ₀ →
+      (∀ (P : X → ℝ),
+          DPTheory.Paper04.IsProbDist P →
+            ∀ F ⊆ C,
+              (∀ h₁ ∈ F, ∀ h₂ ∈ F, h₁ ≠ h₂ → δ₀ < DPTheory.Paper04.conceptErr P h₁ h₂) →
+                ↑F.card ≤ K) →
+        ∀ (c : ι → X → Bool) (r : ℕ) (S : Finset ι) (D : ι → X → ℝ) (M_mass γ_cur : ℝ),
+          (∀ i ∈ S, c i ∈ C) →
+            (∀ i ∈ S, ∀ (x : X), 0 ≤ D i x) →
+              (∀ i ∈ S, ∑ x, D i x ≤ M_mass) →
+                M_mass ≤ 1 →
+                  (∀ i ∈ S,
+                      ∀ j ∈ S,
+                        i ≠ j →
+                          γ_cur ≤ DPTheory.Paper04.disagreementOverlap (D i) (c i) (D j) (c j)) →
+                    (∀ s < r, 0 < γ_cur - 2 * ↑s * δ₀) →
+                      M_mass - ∑ s ∈ Finset.range r, (γ_cur - 2 * ↑s * δ₀) < γ_cur - 2 * ↑r * δ₀ →
+                        ↑S.card ≤ (K ^ (r + 1) - 1) / (K - 1)
+```
+
+### `DPTheory.Paper04.geom_sum_le_two_mul_pow` (`theorem`, L1242)
+
+```lean
+theorem DPTheory.Paper04.geom_sum_le_two_mul_pow :
+∀ {K : ℝ}, 2 ≤ K → ∀ (r : ℕ), (K ^ (r + 1) - 1) / (K - 1) ≤ 2 * K ^ r
+```
+
+### `DPTheory.Paper04.sum_range_cast_real` (`theorem`, L1251)
+
+```lean
+theorem DPTheory.Paper04.sum_range_cast_real :
+∀ (n : ℕ), ∑ s ∈ Finset.range n, ↑s = ↑n * (↑n - 1) / 2
+```
 
 ### `DPTheory.Paper04.prop1_tight_peeling_bound` (`theorem`, L1261)
 
@@ -518,6 +1024,13 @@ theorem DPTheory.Paper04.prop1_tight_asymptotic_ub_finite_of_lt_one :
                           Real.log (1 / γ))
 ```
 
+### `DPTheory.Paper04.prop1_asymptotic_error_tendsto_zero` (`theorem`, L1775)
+
+```lean
+theorem DPTheory.Paper04.prop1_asymptotic_error_tendsto_zero :
+Filter.Tendsto DPTheory.Paper04.prop1AsymptoticError (nhdsWithin 0 (Set.Ioi 0)) (nhds 0)
+```
+
 ### `DPTheory.Paper04.prop1_asymptotic_const_two_finite` (`theorem`, L1837)
 
 ```lean
@@ -542,6 +1055,217 @@ theorem DPTheory.Paper04.prop1_asymptotic_const_two_finite :
                                   γ ≤
                                     DPTheory.Paper04.disagreementOverlap (D i) (c i) (D j) (c j)) →
                               ↑(Fintype.card ι) ≤ Real.exp ((2 + η) * (↑v / γ) * Real.log (1 / γ))
+```
+
+### `DPTheory.Paper04.measurableSet_eq_false_of_measurableConcept` (`theorem`, L1887)
+
+```lean
+theorem DPTheory.Paper04.measurableSet_eq_false_of_measurableConcept :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {c : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c → MeasurableSet {x | c x = false}
+```
+
+### `DPTheory.Paper04.measurableSet_eq_bool_of_measurableConcept` (`theorem`, L1895)
+
+```lean
+theorem DPTheory.Paper04.measurableSet_eq_bool_of_measurableConcept :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {c : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c → ∀ (b : Bool), MeasurableSet {x | c x = b}
+```
+
+### `DPTheory.Paper04.measurableSet_ne_of_measurableConcept` (`theorem`, L1902)
+
+```lean
+theorem DPTheory.Paper04.measurableSet_ne_of_measurableConcept :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ → MeasurableSet {x | c₁ x ≠ c₂ x}
+```
+
+### `DPTheory.Paper04.measurableSet_eq_of_measurableConcept` (`theorem`, L1925)
+
+```lean
+theorem DPTheory.Paper04.measurableSet_eq_of_measurableConcept :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ → MeasurableSet {x | c₁ x = c₂ x}
+```
+
+### `DPTheory.Paper04.measConceptErr_nonneg` (`theorem`, L1939)
+
+```lean
+theorem DPTheory.Paper04.measConceptErr_nonneg :
+∀ {X : Type u_1} [inst : MeasurableSpace X] (D : MeasureTheory.Measure X) (c h : X → Bool),
+  0 ≤ DPTheory.Paper04.measConceptErr D c h
+```
+
+### `DPTheory.Paper04.measurableConcept_measOptimalHypothesis` (`theorem`, L1972)
+
+```lean
+theorem DPTheory.Paper04.measurableConcept_measOptimalHypothesis :
+∀ {X : Type u_1} [inst : MeasurableSpace X] (D₁ D₂ μ : MeasureTheory.Measure X) {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ →
+      DPTheory.Paper04.MeasurableConcept (DPTheory.Paper04.measOptimalHypothesis D₁ D₂ μ c₁ c₂)
+```
+
+### `DPTheory.Paper04.measDisagreementOverlapWith_le_err_add` (`theorem`, L1995)
+
+```lean
+theorem DPTheory.Paper04.measDisagreementOverlapWith_le_err_add :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {D₁ D₂ μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂]
+  [MeasureTheory.SigmaFinite μ],
+  D₁.AbsolutelyContinuous μ →
+    D₂.AbsolutelyContinuous μ →
+      ∀ {c₁ c₂ h : X → Bool},
+        DPTheory.Paper04.MeasurableConcept c₁ →
+          DPTheory.Paper04.MeasurableConcept c₂ →
+            DPTheory.Paper04.MeasurableConcept h →
+              DPTheory.Paper04.measDisagreementOverlapWith μ D₁ c₁ D₂ c₂ ≤
+                DPTheory.Paper04.measConceptErr D₁ c₁ h + DPTheory.Paper04.measConceptErr D₂ c₂ h
+```
+
+### `DPTheory.Paper04.meas_err_add_optimalHypothesis` (`theorem`, L2034)
+
+```lean
+theorem DPTheory.Paper04.meas_err_add_optimalHypothesis :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {D₁ D₂ μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂]
+  [MeasureTheory.SigmaFinite μ],
+  D₁.AbsolutelyContinuous μ →
+    D₂.AbsolutelyContinuous μ →
+      ∀ {c₁ c₂ : X → Bool},
+        DPTheory.Paper04.MeasurableConcept c₁ →
+          DPTheory.Paper04.MeasurableConcept c₂ →
+            DPTheory.Paper04.measConceptErr D₁ c₁
+                  (DPTheory.Paper04.measOptimalHypothesis D₁ D₂ μ c₁ c₂) +
+                DPTheory.Paper04.measConceptErr D₂ c₂
+                  (DPTheory.Paper04.measOptimalHypothesis D₁ D₂ μ c₁ c₂) =
+              DPTheory.Paper04.measDisagreementOverlapWith μ D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.measLemma1_iInf_err_add_eq_overlapWith` (`theorem`, L2066)
+
+```lean
+theorem DPTheory.Paper04.measLemma1_iInf_err_add_eq_overlapWith :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {D₁ D₂ μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂]
+  [MeasureTheory.SigmaFinite μ],
+  D₁.AbsolutelyContinuous μ →
+    D₂.AbsolutelyContinuous μ →
+      ∀ {c₁ c₂ : X → Bool},
+        DPTheory.Paper04.MeasurableConcept c₁ →
+          DPTheory.Paper04.MeasurableConcept c₂ →
+            ⨅ h,
+                DPTheory.Paper04.measConceptErr D₁ c₁ ↑h +
+                  DPTheory.Paper04.measConceptErr D₂ c₂ ↑h =
+              DPTheory.Paper04.measDisagreementOverlapWith μ D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.measDisagreementOverlap_eq_of_dominating` (`theorem`, L2096)
+
+```lean
+theorem DPTheory.Paper04.measDisagreementOverlap_eq_of_dominating :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {D₁ D₂ μ : MeasureTheory.Measure X}
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂]
+  [MeasureTheory.SigmaFinite μ],
+  D₁.AbsolutelyContinuous μ →
+    D₂.AbsolutelyContinuous μ →
+      ∀ {c₁ c₂ : X → Bool},
+        DPTheory.Paper04.MeasurableConcept c₁ →
+          DPTheory.Paper04.MeasurableConcept c₂ →
+            DPTheory.Paper04.measDisagreementOverlap D₁ c₁ D₂ c₂ =
+              DPTheory.Paper04.measDisagreementOverlapWith μ D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.measLemma1_iInf_err_add_eq_overlap` (`theorem`, L2109)
+
+```lean
+theorem DPTheory.Paper04.measLemma1_iInf_err_add_eq_overlap :
+∀ {X : Type u_1} [inst : MeasurableSpace X] (D₁ D₂ : MeasureTheory.Measure X)
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂] {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ →
+      ⨅ h, DPTheory.Paper04.measConceptErr D₁ c₁ ↑h + DPTheory.Paper04.measConceptErr D₂ c₂ ↑h =
+        DPTheory.Paper04.measDisagreementOverlap D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.measLemma1_alphaConflict_of_two_mul_lt_overlap` (`theorem`, L2118)
+
+```lean
+theorem DPTheory.Paper04.measLemma1_alphaConflict_of_two_mul_lt_overlap :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {α : ℝ} {D₁ D₂ : MeasureTheory.Measure X}
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂] {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ →
+      2 * α < DPTheory.Paper04.measDisagreementOverlap D₁ c₁ D₂ c₂ →
+        DPTheory.Paper04.MeasAlphaConflict α D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.measLemma1_alpha_lt_overlap_of_alphaConflict` (`theorem`, L2131)
+
+```lean
+theorem DPTheory.Paper04.measLemma1_alpha_lt_overlap_of_alphaConflict :
+∀ {X : Type u_1} [inst : MeasurableSpace X] {α : ℝ} {D₁ D₂ : MeasureTheory.Measure X}
+  [MeasureTheory.IsFiniteMeasure D₁] [MeasureTheory.IsFiniteMeasure D₂] {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ →
+      DPTheory.Paper04.MeasAlphaConflict α D₁ c₁ D₂ c₂ →
+        α < DPTheory.Paper04.measDisagreementOverlap D₁ c₁ D₂ c₂
+```
+
+### `DPTheory.Paper04.measDisagreementOverlap_le_one_sub_tvProb` (`theorem`, L2150)
+
+```lean
+theorem DPTheory.Paper04.measDisagreementOverlap_le_one_sub_tvProb :
+∀ {X : Type u_1} [inst : MeasurableSpace X] (D₁ D₂ : MeasureTheory.Measure X)
+  [MeasureTheory.IsProbabilityMeasure D₁] [MeasureTheory.IsProbabilityMeasure D₂]
+  {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ →
+      DPTheory.Paper04.measDisagreementOverlap D₁ c₁ D₂ c₂ ≤ 1 - DPTheory.tvProb D₁ D₂
+```
+
+### `DPTheory.Paper04.measDisagreementOverlap_eq_one_sub_tvProb_of_ne` (`theorem`, L2205)
+
+```lean
+theorem DPTheory.Paper04.measDisagreementOverlap_eq_one_sub_tvProb_of_ne :
+∀ {X : Type u_1} [inst : MeasurableSpace X] (D₁ D₂ : MeasureTheory.Measure X)
+  [MeasureTheory.IsProbabilityMeasure D₁] [MeasureTheory.IsProbabilityMeasure D₂]
+  {c₁ c₂ : X → Bool},
+  DPTheory.Paper04.MeasurableConcept c₁ →
+    DPTheory.Paper04.MeasurableConcept c₂ →
+      (∀ (x : X), c₁ x ≠ c₂ x) →
+        DPTheory.Paper04.measDisagreementOverlap D₁ c₁ D₂ c₂ = 1 - DPTheory.tvProb D₁ D₂
+```
+
+### `DPTheory.Paper04.hasVCDimLe_finset_iff` (`theorem`, L2241)
+
+```lean
+theorem DPTheory.Paper04.hasVCDimLe_finset_iff :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] (C : Finset (X → Bool)) (v : ℕ),
+  DPTheory.Paper04.HasVCDimLe (↑C) v ↔ DPTheory.Paper04.classVCDim C ≤ v
+```
+
+### `DPTheory.Paper04.exists_finite_coarsening_of_measurable` (`theorem`, L2271)
+
+```lean
+theorem DPTheory.Paper04.exists_finite_coarsening_of_measurable :
+∀ {X : Type u} [inst : MeasurableSpace X] {ι : Type v_u} [Fintype ι] [DecidableEq ι]
+  {C : Set (X → Bool)} {v : ℕ},
+  DPTheory.Paper04.HasVCDimLe C v →
+    ∀ (D : ι → MeasureTheory.Measure X) [∀ (i : ι), MeasureTheory.IsProbabilityMeasure (D i)]
+      (c : ι → X → Bool),
+      (∀ (i : ι), c i ∈ C) →
+        (∀ (i : ι), DPTheory.Paper04.MeasurableConcept (c i)) →
+          ∃ Y x x_1 C_fin D_fin c_fin,
+            DPTheory.Paper04.classVCDim C_fin ≤ v ∧
+              (∀ (i : ι), DPTheory.Paper04.IsProbDist (D_fin i)) ∧
+                (∀ (i : ι), c_fin i ∈ C_fin) ∧
+                  ∀ (i j : ι),
+                    DPTheory.Paper04.measDisagreementOverlap (D i) (c i) (D j) (c j) ≤
+                      DPTheory.Paper04.disagreementOverlap (D_fin i) (c_fin i) (D_fin j) (c_fin j)
 ```
 
 ### `DPTheory.Paper04.theorem1a_vc_zero_measurable` (`theorem`, L2433)
@@ -812,6 +1536,54 @@ theorem DPTheory.Paper04.fixed_dataset_unique_decoding_postprocess_barrier :
                                                           (17 * ↑v / α * Real.log (Real.exp 1 / α))
 ```
 
+### `DPTheory.Paper04.isProbabilityMeasure_labeledSampleMeasure` (`theorem`, L2777)
+
+```lean
+theorem DPTheory.Paper04.isProbabilityMeasure_labeledSampleMeasure :
+∀ {X : Type u_1} [inst : Fintype X] (n : ℕ) [inst_1 : MeasurableSpace (Fin n → X × Bool)]
+  {D : X → ℝ},
+  DPTheory.Paper04.IsProbDist D →
+    ∀ (c : X → Bool),
+      MeasureTheory.IsProbabilityMeasure (DPTheory.Paper04.labeledSampleMeasure n D c)
+```
+
+### `DPTheory.Paper04.lintegral_labeledSampleMeasure` (`theorem`, L2795)
+
+```lean
+theorem DPTheory.Paper04.lintegral_labeledSampleMeasure :
+∀ {X : Type u_1} [inst : Fintype X] (n : ℕ) [inst_1 : MeasurableSpace (Fin n → X × Bool)]
+  [DiscreteMeasurableSpace (Fin n → X × Bool)] (D : X → ℝ) (c : X → Bool)
+  (F : (Fin n → X × Bool) → ENNReal),
+  ∫⁻ (S : Fin n → X × Bool), F S ∂DPTheory.Paper04.labeledSampleMeasure n D c =
+    ∑ xs, ENNReal.ofReal (∏ i, D (xs i)) * F fun i => (xs i, c (xs i))
+```
+
+### `DPTheory.Paper04.dp_pac_packing_lower_bound_pureDP` (`theorem`, L2973)
+
+```lean
+theorem DPTheory.Paper04.dp_pac_packing_lower_bound_pureDP :
+∀ {X : Type u_1} [inst : Fintype X] [inst_1 : DecidableEq X] {n v : ℕ} {ι : Type u_2}
+  [inst_2 : Fintype ι] [DecidableEq ι] [inst_4 : MeasurableSpace (Fin n → X × Bool)]
+  [inst_5 : DiscreteMeasurableSpace (Fin n → X × Bool)] [inst_6 : MeasurableSpace (X → Bool)]
+  [inst_7 : DiscreteMeasurableSpace (X → Bool)] {C : Finset (X → Bool)},
+  DPTheory.Paper04.classVCDim C ≤ v →
+    1 ≤ v →
+      ∀ {α ε β_err : ℝ},
+        0 < α →
+          α < 1 / 2 →
+            ∀ {A : (Fin n → X × Bool) → MeasureTheory.Measure (X → Bool)},
+              DPTheory.Paper04.IsPureDPPACLearner n C ε α β_err A →
+                ∀ (D : ι → X → ℝ) (c : ι → X → Bool),
+                  (∀ (i : ι), DPTheory.Paper04.IsProbDist (D i)) →
+                    (∀ (i : ι), c i ∈ C) →
+                      (∀ (i j : ι),
+                          i ≠ j → DPTheory.Paper04.AlphaConflict α (D i) (c i) (D j) (c j)) →
+                        ↑(Fintype.card ι) * (1 - β_err) ≤ Real.exp (↑n * ε) ∧
+                          (1 ≤ Fintype.card ι →
+                              0 < ε → Real.log (↑(Fintype.card ι) * (1 - β_err)) / ε ≤ ↑n) ∧
+                            ↑(Fintype.card ι) ≤ Real.exp (17 * ↑v / α * Real.log (Real.exp 1 / α))
+```
+
 ### `DPTheory.Paper04.dp_pac_packing_lower_bound_approxDP` (`theorem`, L3057)
 
 ```lean
@@ -895,6 +1667,74 @@ theorem DPTheory.Paper04.dp_pac_unique_decoding_postprocess_approxDP :
                                                   Real.exp (17 * ↑v / α * Real.log (Real.exp 1 / α))
 ```
 
+### `DPTheory.Paper04.treeNode_add_one` (`theorem`, L3316)
+
+```lean
+theorem DPTheory.Paper04.treeNode_add_one :
+∀ (k : ℕ) (ℓ : Fin k) (p : ℕ), DPTheory.Paper04.treeNode k ℓ p + 1 = (2 * p + 1) * 2 ^ (k - ↑ℓ - 1)
+```
+
+### `DPTheory.Paper04.treeNode_lt` (`theorem`, L3328)
+
+```lean
+theorem DPTheory.Paper04.treeNode_lt :
+∀ {k t : ℕ}, t < 2 ^ k → ∀ (ℓ : Fin k), DPTheory.Paper04.treeNode k ℓ (t / 2 ^ (k - ↑ℓ)) < 2 ^ k - 1
+```
+
+### `DPTheory.Paper04.treePathNode_injective` (`theorem`, L3355)
+
+```lean
+theorem DPTheory.Paper04.treePathNode_injective :
+∀ (k : ℕ) (t : Fin (2 ^ k)), Function.Injective (DPTheory.Paper04.treePathNode k t)
+```
+
+### `DPTheory.Paper04.card_treePath` (`theorem`, L3387)
+
+```lean
+theorem DPTheory.Paper04.card_treePath :
+∀ (k : ℕ) (t : Fin (2 ^ k)), (DPTheory.Paper04.treePath k t).card = k
+```
+
+### `DPTheory.Paper04.isProbDist_treeDist` (`theorem`, L3396)
+
+```lean
+theorem DPTheory.Paper04.isProbDist_treeDist :
+∀ {k : ℕ}, 1 ≤ k → ∀ (t : Fin (2 ^ k)), DPTheory.Paper04.IsProbDist (DPTheory.Paper04.treeDist k t)
+```
+
+### `DPTheory.Paper04.classVCDim_treeClass` (`theorem`, L3411)
+
+```lean
+theorem DPTheory.Paper04.classVCDim_treeClass :
+∀ {k : ℕ}, 1 ≤ k → DPTheory.Paper04.classVCDim (DPTheory.Paper04.treeClass k) = 1
+```
+
+### `DPTheory.Paper04.tree_lca_disagreement` (`theorem`, L3454)
+
+```lean
+theorem DPTheory.Paper04.tree_lca_disagreement :
+∀ {k : ℕ} {t₁ t₂ : Fin (2 ^ k)},
+  ↑t₁ < ↑t₂ →
+    ∃ ℓ,
+      DPTheory.Paper04.treePathNode k t₁ ℓ = DPTheory.Paper04.treePathNode k t₂ ℓ ∧
+        DPTheory.Paper04.treeConcept k t₁ (DPTheory.Paper04.treePathNode k t₁ ℓ) ≠
+          DPTheory.Paper04.treeConcept k t₂ (DPTheory.Paper04.treePathNode k t₁ ℓ)
+```
+
+### `DPTheory.Paper04.tree_disagreementOverlap_ge` (`theorem`, L3529)
+
+```lean
+theorem DPTheory.Paper04.tree_disagreementOverlap_ge :
+∀ {k : ℕ},
+  1 ≤ k →
+    ∀ {t₁ t₂ : Fin (2 ^ k)},
+      t₁ ≠ t₂ →
+        1 / ↑k ≤
+          DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.treeDist k t₁)
+            (DPTheory.Paper04.treeConcept k t₁) (DPTheory.Paper04.treeDist k t₂)
+            (DPTheory.Paper04.treeConcept k t₂)
+```
+
 ### `DPTheory.Paper04.theorem1b_vc_one` (`theorem`, L3558)
 
 ```lean
@@ -914,6 +1754,49 @@ theorem DPTheory.Paper04.theorem1b_vc_one :
                   DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.treeDist k t₁)
                     (DPTheory.Paper04.treeConcept k t₁) (DPTheory.Paper04.treeDist k t₂)
                     (DPTheory.Paper04.treeConcept k t₂)
+```
+
+### `DPTheory.Paper04.isProbDist_prodTreeDist` (`theorem`, L3598)
+
+```lean
+theorem DPTheory.Paper04.isProbDist_prodTreeDist :
+∀ {k v : ℕ},
+  1 ≤ k →
+    1 ≤ v →
+      ∀ (t : Fin v → Fin (2 ^ k)), DPTheory.Paper04.IsProbDist (DPTheory.Paper04.prodTreeDist k v t)
+```
+
+### `DPTheory.Paper04.classVCDim_prodTreeClass` (`theorem`, L3611)
+
+```lean
+theorem DPTheory.Paper04.classVCDim_prodTreeClass :
+∀ {k v : ℕ}, 1 ≤ k → DPTheory.Paper04.classVCDim (DPTheory.Paper04.prodTreeClass k v) = v
+```
+
+### `DPTheory.Paper04.prodTree_disagreementOverlap_ge` (`theorem`, L3665)
+
+```lean
+theorem DPTheory.Paper04.prodTree_disagreementOverlap_ge :
+∀ {k v : ℕ},
+  1 ≤ k →
+    1 ≤ v →
+      ∀ (t₁ t₂ : Fin v → Fin (2 ^ k)),
+        ↑(hammingDist t₁ t₂) / (↑v * ↑k) ≤
+          DPTheory.Paper04.disagreementOverlap (DPTheory.Paper04.prodTreeDist k v t₁)
+            (DPTheory.Paper04.prodTreeConcept k v t₁) (DPTheory.Paper04.prodTreeDist k v t₂)
+            (DPTheory.Paper04.prodTreeConcept k v t₂)
+```
+
+### `DPTheory.Paper04.exists_gilbert_varshamov_code` (`theorem`, L3721)
+
+```lean
+theorem DPTheory.Paper04.exists_gilbert_varshamov_code :
+∀ {v q : ℕ},
+  1 ≤ v →
+    1 ≤ q →
+      ∃ W,
+        (∀ t₁ ∈ W, ∀ t₂ ∈ W, t₁ ≠ t₂ → (v + 1) / 2 ≤ hammingDist t₁ t₂) ∧
+          q ^ v ≤ W.card * (2 ^ v * q ^ ((v + 1) / 2 - 1))
 ```
 
 ### `DPTheory.Paper04.theorem1b_general` (`theorem`, L3827)
@@ -1049,84 +1932,6 @@ theorem DPTheory.Paper04.neg_ctrl_vc_zero_no_two_packing :
               i ≠ j → γ ≤ DPTheory.Paper04.disagreementOverlap (D i) (c i) (D j) (c j)
 ```
 
-## 5. Index of Remaining Public Declarations (77)
+## 5. Index of Remaining Public Declarations (0)
 
-| Line | Kind | Declaration |
-|---:|---|---|
-| L93 | `theorem` | `DPTheory.Paper04.isProbDist_pmfToDist` |
-| L135 | `theorem` | `DPTheory.Paper04.mem_conceptSupport` |
-| L139 | `theorem` | `DPTheory.Paper04.conceptSupport_injective` |
-| L146 | `theorem` | `DPTheory.Paper04.shatters_conceptFamily_iff` |
-| L176 | `theorem` | `DPTheory.Paper04.conceptErr_nonneg` |
-| L181 | `theorem` | `DPTheory.Paper04.conceptErr_comm` |
-| L190 | `theorem` | `DPTheory.Paper04.conceptErr_self` |
-| L194 | `theorem` | `DPTheory.Paper04.conceptErr_le_sum` |
-| L202 | `theorem` | `DPTheory.Paper04.conceptErr_triangle` |
-| L218 | `theorem` | `DPTheory.Paper04.conceptErr_smul` |
-| L225 | `theorem` | `DPTheory.Paper04.disagreementOverlap_nonneg` |
-| L233 | `theorem` | `DPTheory.Paper04.disagreementOverlap_comm` |
-| L242 | `theorem` | `DPTheory.Paper04.disagreementOverlap_le_sum_left` |
-| L251 | `theorem` | `DPTheory.Paper04.disagreementOverlap_le_sum_right` |
-| L257 | `theorem` | `DPTheory.Paper04.disagreementOverlap_same_dist` |
-| L266 | `theorem` | `DPTheory.Paper04.disagreementOverlap_le_one_sub_tvFin` |
-| L288 | `theorem` | `DPTheory.Paper04.disagreementOverlap_eq_one_sub_tvFin_of_ne` |
-| L307 | `theorem` | `DPTheory.Paper04.disagreementOverlap_pmf_le_one_sub_tvProb` |
-| L321 | `theorem` | `DPTheory.Paper04.disagreementOverlap_pmf_eq_one_sub_tvProb_of_ne` |
-| L344 | `def` | `DPTheory.Paper04.optimalHypothesis` |
-| L349 | `theorem` | `DPTheory.Paper04.disagreementOverlap_le_err_add` |
-| L360 | `theorem` | `DPTheory.Paper04.err_add_optimalHypothesis` |
-| L376 | `theorem` | `DPTheory.Paper04.lemma1_iInf_err_add_eq_disagreementOverlap` |
-| L395 | `theorem` | `DPTheory.Paper04.lemma1_alphaConflict_of_two_mul_lt_overlap` |
-| L404 | `theorem` | `DPTheory.Paper04.lemma1_alpha_lt_overlap_of_alphaConflict` |
-| L418 | `theorem` | `DPTheory.Paper04.alphaConflict_iff_disjoint_accurate` |
-| L432 | `theorem` | `DPTheory.Paper04.disjoint_accurate_of_two_mul_lt_overlap` |
-| L440 | `theorem` | `DPTheory.Paper04.lemma1_sharp_upper` |
-| L465 | `theorem` | `DPTheory.Paper04.lemma1_sharp_lower` |
-| L499 | `theorem` | `DPTheory.Paper04.sum_choose_le_exp_div_pow` |
-| L551 | `theorem` | `DPTheory.Paper04.growth_bound_of_vcDim` |
-| L622 | `theorem` | `DPTheory.Paper04.exists_separating_sample_of_packing` |
-| L759 | `theorem` | `DPTheory.Paper04.sauer_shelah_single_dist_packing` |
-| L893 | `theorem` | `DPTheory.Paper04.sauer_shelah_single_dist_packing_sq` |
-| L929 | `theorem` | `DPTheory.Paper04.peelDist_nonneg` |
-| L932 | `theorem` | `DPTheory.Paper04.sub_posPart_eq_min` |
-| L939 | `theorem` | `DPTheory.Paper04.min_sub_le_min_posPart` |
-| L946 | `theorem` | `DPTheory.Paper04.sum_peelDist_le` |
-| L961 | `theorem` | `DPTheory.Paper04.disagreementOverlap_peelDist_ge` |
-| L978 | `theorem` | `DPTheory.Paper04.exists_large_cluster` |
-| L1070 | `theorem` | `DPTheory.Paper04.pivot_peeling_step` |
-| L1156 | `theorem` | `DPTheory.Paper04.pivot_peeling_induction` |
-| L1242 | `theorem` | `DPTheory.Paper04.geom_sum_le_two_mul_pow` |
-| L1251 | `theorem` | `DPTheory.Paper04.sum_range_cast_real` |
-| L1775 | `theorem` | `DPTheory.Paper04.prop1_asymptotic_error_tendsto_zero` |
-| L1887 | `theorem` | `DPTheory.Paper04.measurableSet_eq_false_of_measurableConcept` |
-| L1895 | `theorem` | `DPTheory.Paper04.measurableSet_eq_bool_of_measurableConcept` |
-| L1902 | `theorem` | `DPTheory.Paper04.measurableSet_ne_of_measurableConcept` |
-| L1925 | `theorem` | `DPTheory.Paper04.measurableSet_eq_of_measurableConcept` |
-| L1939 | `theorem` | `DPTheory.Paper04.measConceptErr_nonneg` |
-| L1972 | `theorem` | `DPTheory.Paper04.measurableConcept_measOptimalHypothesis` |
-| L1995 | `theorem` | `DPTheory.Paper04.measDisagreementOverlapWith_le_err_add` |
-| L2034 | `theorem` | `DPTheory.Paper04.meas_err_add_optimalHypothesis` |
-| L2066 | `theorem` | `DPTheory.Paper04.measLemma1_iInf_err_add_eq_overlapWith` |
-| L2096 | `theorem` | `DPTheory.Paper04.measDisagreementOverlap_eq_of_dominating` |
-| L2109 | `theorem` | `DPTheory.Paper04.measLemma1_iInf_err_add_eq_overlap` |
-| L2118 | `theorem` | `DPTheory.Paper04.measLemma1_alphaConflict_of_two_mul_lt_overlap` |
-| L2131 | `theorem` | `DPTheory.Paper04.measLemma1_alpha_lt_overlap_of_alphaConflict` |
-| L2150 | `theorem` | `DPTheory.Paper04.measDisagreementOverlap_le_one_sub_tvProb` |
-| L2205 | `theorem` | `DPTheory.Paper04.measDisagreementOverlap_eq_one_sub_tvProb_of_ne` |
-| L2241 | `theorem` | `DPTheory.Paper04.hasVCDimLe_finset_iff` |
-| L2271 | `theorem` | `DPTheory.Paper04.exists_finite_coarsening_of_measurable` |
-| L2777 | `theorem` | `DPTheory.Paper04.isProbabilityMeasure_labeledSampleMeasure` |
-| L2795 | `theorem` | `DPTheory.Paper04.lintegral_labeledSampleMeasure` |
-| L2973 | `theorem` | `DPTheory.Paper04.dp_pac_packing_lower_bound_pureDP` |
-| L3316 | `theorem` | `DPTheory.Paper04.treeNode_add_one` |
-| L3328 | `theorem` | `DPTheory.Paper04.treeNode_lt` |
-| L3355 | `theorem` | `DPTheory.Paper04.treePathNode_injective` |
-| L3387 | `theorem` | `DPTheory.Paper04.card_treePath` |
-| L3396 | `theorem` | `DPTheory.Paper04.isProbDist_treeDist` |
-| L3411 | `theorem` | `DPTheory.Paper04.classVCDim_treeClass` |
-| L3454 | `theorem` | `DPTheory.Paper04.tree_lca_disagreement` |
-| L3529 | `theorem` | `DPTheory.Paper04.tree_disagreementOverlap_ge` |
-| L3598 | `theorem` | `DPTheory.Paper04.isProbDist_prodTreeDist` |
-| L3611 | `theorem` | `DPTheory.Paper04.classVCDim_prodTreeClass` |
-| L3665 | `theorem` | `DPTheory.Paper04.prodTree_disagreementOverlap_ge` |
-| L3721 | `theorem` | `DPTheory.Paper04.exists_gilbert_varshamov_code` |
+_None._

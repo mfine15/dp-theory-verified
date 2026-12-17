@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 41 / 41 (0 omitted) |
+| Headline Transitive Local Defs Included | 61 / 61 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 1 |
 | Negative-Control / Anti-Gaming Theorems | 2 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (49)
+## 1. Key Definitions & Transitive Headline Dependencies (61)
 
 ### `DPTheory.MarginalReleaseBarriers.Scope` (`abbrev`, L62)
 
@@ -97,6 +97,19 @@ fun {d} l y =>
     (∀ (u : DPTheory.MarginalReleaseBarriers.Scope d), |y u| ≤ 1) ∧
       ∀ (c : DPTheory.MarginalReleaseBarriers.Idx d l → ℝ),
         0 ≤ ∑ i, ∑ j, c i * c j * y (symmDiff ↑i ↑j)
+```
+
+### `DPTheory.MarginalReleaseBarriers.moment` (`def`, L120)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.moment :
+{d : ℕ} →
+  DPTheory.MarginalReleaseBarriers.Family d →
+    ℕ →
+      (DPTheory.MarginalReleaseBarriers.Scope d → ℝ) → DPTheory.MarginalReleaseBarriers.Scope d → ℝ
+:=
+fun {d} F L z u =>
+  if h : DPTheory.MarginalReleaseBarriers.Reach F L u then ∏ e ∈ Exists.choose h, z e else 0
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.clip` (`def`, L245)
@@ -239,6 +252,30 @@ def DPTheory.MarginalReleaseBarriers.likelihood :
 fun {d T} U ξ s x => ∏ i ∈ s, (1 + ξ i * DPTheory.MarginalReleaseBarriers.chi (U i) x)
 ```
 
+### `DPTheory.MarginalReleaseBarriers.walsh` (`def`, L741)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.walsh :
+{d T : ℕ} →
+  (Fin T → DPTheory.MarginalReleaseBarriers.Scope d) →
+    (Fin T → ℝ) → Finset (Fin T) → DPTheory.MarginalReleaseBarriers.Scope d → ℝ
+:=
+fun {d T} U ξ s h =>
+  ∑ x,
+    DPTheory.MarginalReleaseBarriers.chi h x * DPTheory.MarginalReleaseBarriers.likelihood U ξ s x
+```
+
+### `DPTheory.MarginalReleaseBarriers.envelope` (`def`, L744)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.envelope :
+{d T : ℕ} →
+  (Fin T → DPTheory.MarginalReleaseBarriers.Scope d) →
+    (Fin T → ℝ) → Finset (Fin T) → DPTheory.MarginalReleaseBarriers.Scope d → ℝ
+:=
+fun {d T} U g s h => ∑ a ∈ s.powerset, if Finset.fold symmDiff ∅ U a = h then ∏ i ∈ a, g i else 0
+```
+
 ### `DPTheory.MarginalReleaseBarriers.DB` (`abbrev`, L818)
 
 ```lean
@@ -287,6 +324,17 @@ fun {d T n} p U g =>
               c * DPTheory.MarginalReleaseBarriers.likelihood U ξ Finset.univ x
 ```
 
+### `DPTheory.MarginalReleaseBarriers.tilt` (`def`, L837)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.tilt :
+{d n : ℕ} →
+  DPTheory.MarginalReleaseBarriers.Scope d →
+    ℝ → Finset (Fin n) → DPTheory.MarginalReleaseBarriers.DB d n → ℝ
+:=
+fun {d n} h s A D => ∏ i ∈ A, (1 + s * DPTheory.MarginalReleaseBarriers.chi h (D i))
+```
+
 ### `DPTheory.MarginalReleaseBarriers.mass` (`def`, L917)
 
 ```lean
@@ -311,6 +359,15 @@ fun {d n} {Ω} [Fintype Ω] M out h =>
   ∀ (D : DPTheory.MarginalReleaseBarriers.DB d n) (b : Bool),
     (∀ (i : Fin n), DPTheory.MarginalReleaseBarriers.chi h (D i) = if b = true then 1 else -1) →
       (∑ o, if out o h = b then 0 else DPTheory.MarginalReleaseBarriers.mass (M D) o) ≤ 1 / 4
+```
+
+### `DPTheory.MarginalReleaseBarriers.sign` (`def`, L929)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.sign :
+Bool → ℝ
+:=
+fun b => if b = true then 1 else -1
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.SumAdj` (`def`, L1020)
@@ -347,6 +404,27 @@ def DPTheory.MarginalReleaseBarriers.layer :
 (d : ℕ) → ℕ → DPTheory.MarginalReleaseBarriers.Family d
 :=
 fun d k => Finset.powersetCard k Finset.univ
+```
+
+### `DPTheory.MarginalReleaseBarriers.pattern` (`def`, L1174)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.pattern :
+{d : ℕ} →
+  (DPTheory.MarginalReleaseBarriers.Scope d → ℝ) → DPTheory.MarginalReleaseBarriers.Row d → ℝ
+:=
+fun {d} y x =>
+  (∑ u, DPTheory.MarginalReleaseBarriers.chi u x * y u) /
+    ↑(Fintype.card (DPTheory.MarginalReleaseBarriers.Row d))
+```
+
+### `DPTheory.MarginalReleaseBarriers.rows` (`def`, L1218)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.rows :
+{d n : ℕ} → DPTheory.MarginalReleaseBarriers.Row d → ℕ → DPTheory.MarginalReleaseBarriers.DB d n
+:=
+fun {d n} x c i => if ↑i < c then x else fun x => false
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.ramp` (`def`, L1340)
@@ -405,6 +483,15 @@ def DPTheory.MarginalReleaseBarriers.highRank :
     (DPTheory.MarginalReleaseBarriers.Scope d → ℝ) → DPTheory.MarginalReleaseBarriers.Scope d → Prop
 :=
 fun {d} Q f u => Finset.card Q < 8 * {v ∈ Q | f v ≤ f u}.card
+```
+
+### `DPTheory.MarginalReleaseBarriers.vertices` (`def`, L1519)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.vertices :
+{d : ℕ} → DPTheory.MarginalReleaseBarriers.Family d → Finset (Fin d)
+:=
+fun {d} A => Finset.biUnion A id
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.coverSize` (`def`, L1542)
@@ -508,6 +595,33 @@ fun {d} Q t =>
     (DPTheory.MarginalReleaseBarriers.restricted Q V).card
 ```
 
+### `DPTheory.MarginalReleaseBarriers.confined` (`def`, L1659)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.confined :
+{d m : ℕ} →
+  DPTheory.MarginalReleaseBarriers.Family d →
+    Finset (Fin m) →
+      DPTheory.MarginalReleaseBarriers.Scope d →
+        Finset (Fin m → DPTheory.MarginalReleaseBarriers.Scope d)
+:=
+fun {d m} Q I V =>
+  Fintype.piFinset fun i => if i ∈ I then DPTheory.MarginalReleaseBarriers.restricted Q V else Q
+```
+
+### `DPTheory.MarginalReleaseBarriers.rare` (`def`, L1674)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.rare :
+{d m : ℕ} →
+  (Fin m → DPTheory.MarginalReleaseBarriers.Scope d) →
+    ℕ → ℕ → Finset (DPTheory.MarginalReleaseBarriers.Family d)
+:=
+fun {d m} P s r =>
+  {A ∈ Finset.powersetCard s (Finset.image P Finset.univ) |
+    Finset.card (DPTheory.MarginalReleaseBarriers.boundary A) ≤ r}
+```
+
 ### `DPTheory.MarginalReleaseBarriers.momentCount` (`def`, L1677)
 
 ```lean
@@ -518,6 +632,25 @@ fun {d} Q k m s r =>
   have t := DPTheory.MarginalReleaseBarriers.coverSize d k s r;
   m.choose s *
     (d.choose t * (DPTheory.MarginalReleaseBarriers.localCount Q t ^ s * Finset.card Q ^ (m - s)))
+```
+
+### `DPTheory.MarginalReleaseBarriers.trouble` (`def`, L2039)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.trouble :
+{d m : ℕ} →
+  ℕ →
+    ℕ →
+      DPTheory.MarginalReleaseBarriers.Family d →
+        ℝ → ℕ → (Fin m → DPTheory.MarginalReleaseBarriers.Scope d) → ℝ
+:=
+fun {d m} L l Q C T P =>
+  (if DPTheory.MarginalReleaseBarriers.Good (Finset.image P Finset.univ) L l then 0 else 1) +
+    32 * ↑T *
+        (C *
+          (↑(DPTheory.MarginalReleaseBarriers.reachable Q (Finset.image P Finset.univ) L).card +
+            1)) /
+      ↑(Finset.card Q)
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.roundBound` (`def`, L2043)
@@ -557,6 +690,15 @@ fun {d} {Ω} [MeasurableSpace Ω] {m} p Q P =>
       (∑ z ∈ DPTheory.MarginalReleaseBarriers.draws Q m, f z) / ↑(Finset.card Q) ^ m
 ```
 
+### `DPTheory.MarginalReleaseBarriers.penalty` (`def`, L2077)
+
+```lean
+def DPTheory.MarginalReleaseBarriers.penalty :
+{Ω : Type} → {m : ℕ} → (Fin m → Ω → ℝ) → Ω → ℝ
+:=
+fun {Ω} {m} X x => 16 * (DPTheory.MarginalReleaseBarriers.count X x - ↑m / 2) ^ 2 / ↑m ^ 2
+```
+
 ### `DPTheory.MarginalReleaseBarriers.leftTriple` (`def`, L2188)
 
 ```lean
@@ -593,7 +735,166 @@ def DPTheory.MarginalReleaseBarriers.randomizedSign :
 fun s => DPTheory.rrBoolPMF (Real.log 2) (decide (0 ≤ s))
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (110)
+
+### `DPTheory.MarginalReleaseBarriers.boundary_xor` (`theorem`, L69)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.boundary_xor :
+∀ {d : ℕ} (A B : DPTheory.MarginalReleaseBarriers.Family d),
+  DPTheory.MarginalReleaseBarriers.boundary (symmDiff A B) =
+    symmDiff (DPTheory.MarginalReleaseBarriers.boundary A)
+      (DPTheory.MarginalReleaseBarriers.boundary B)
+```
+
+### `DPTheory.MarginalReleaseBarriers.Good.mono` (`theorem`, L92)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.Good.mono :
+∀ {d L l : ℕ} {F G : DPTheory.MarginalReleaseBarriers.Family d},
+  DPTheory.MarginalReleaseBarriers.Good F L l → G ⊆ F → DPTheory.MarginalReleaseBarriers.Good G L l
+```
+
+### `DPTheory.MarginalReleaseBarriers.Reach.mono` (`theorem`, L95)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.Reach.mono :
+∀ {d L : ℕ} {F G : DPTheory.MarginalReleaseBarriers.Family d}
+  {u : DPTheory.MarginalReleaseBarriers.Scope d},
+  DPTheory.MarginalReleaseBarriers.Reach G L u →
+    G ⊆ F → DPTheory.MarginalReleaseBarriers.Reach F L u
+```
+
+### `DPTheory.MarginalReleaseBarriers.xor_size` (`theorem`, L100)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.xor_size :
+∀ {α : Type} [inst : DecidableEq α] (A B : Finset α), (symmDiff A B).card ≤ A.card + B.card
+```
+
+### `DPTheory.MarginalReleaseBarriers.Good.unique` (`theorem`, L104)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.Good.unique :
+∀ {d L l : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    ∀ {A B : DPTheory.MarginalReleaseBarriers.Family d},
+      A ⊆ F →
+        B ⊆ F →
+          Finset.card A ≤ L →
+            Finset.card B ≤ L →
+              DPTheory.MarginalReleaseBarriers.boundary A =
+                  DPTheory.MarginalReleaseBarriers.boundary B →
+                A = B
+```
+
+### `DPTheory.MarginalReleaseBarriers.Good.eval` (`theorem`, L124)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.Good.eval :
+∀ {d L l : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    ∀ (z : DPTheory.MarginalReleaseBarriers.Scope d → ℝ)
+      {A : DPTheory.MarginalReleaseBarriers.Family d},
+      A ⊆ F →
+        Finset.card A ≤ L →
+          DPTheory.MarginalReleaseBarriers.moment F L z
+              (DPTheory.MarginalReleaseBarriers.boundary A) =
+            ∏ e ∈ A, z e
+```
+
+### `DPTheory.MarginalReleaseBarriers.Good.join` (`theorem`, L130)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.Good.join :
+∀ {d L l : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    ∀ {i j k : DPTheory.MarginalReleaseBarriers.Idx d l}
+      {A B : DPTheory.MarginalReleaseBarriers.Family d},
+      A ⊆ F →
+        Finset.card A ≤ L →
+          DPTheory.MarginalReleaseBarriers.boundary A = symmDiff ↑i ↑j →
+            B ⊆ F →
+              Finset.card B ≤ L →
+                DPTheory.MarginalReleaseBarriers.boundary B = symmDiff ↑j ↑k →
+                  symmDiff A B ⊆ F ∧
+                    Finset.card (symmDiff A B) ≤ L ∧
+                      DPTheory.MarginalReleaseBarriers.boundary (symmDiff A B) = symmDiff ↑i ↑k
+```
+
+### `DPTheory.MarginalReleaseBarriers.Good.trans` (`theorem`, L142)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.Good.trans :
+∀ {d L l : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    ∀ {i j k : DPTheory.MarginalReleaseBarriers.Idx d l},
+      DPTheory.MarginalReleaseBarriers.Reach F L (symmDiff ↑i ↑j) →
+        DPTheory.MarginalReleaseBarriers.Reach F L (symmDiff ↑j ↑k) →
+          DPTheory.MarginalReleaseBarriers.Reach F L (symmDiff ↑i ↑k)
+```
+
+### `DPTheory.MarginalReleaseBarriers.tensor_psd` (`theorem`, L149)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.tensor_psd :
+∀ {d : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d} {ι : Type} [inst : Fintype ι]
+  [inst_1 : DecidableEq ι] (r : ι → ι) (A : ι → DPTheory.MarginalReleaseBarriers.Family d)
+  (z : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+  (∀ e ∈ F, |z e| ≤ 1) →
+    ∀ (c : ι → ℝ),
+      0 ≤
+        ∑ i,
+          ∑ j,
+            c i * c j *
+              ((if r i = r j then 1 else 0) * ∏ e ∈ F, if e ∈ symmDiff (A i) (A j) then z e else 1)
+```
+
+### `DPTheory.MarginalReleaseBarriers.sparse_extension` (`theorem`, L191)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.sparse_extension :
+∀ {d L l : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    1 ≤ L →
+      ∀ (z : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+        (∀ e ∈ F, |z e| ≤ 1) →
+          DPTheory.MarginalReleaseBarriers.Feasible l
+              (DPTheory.MarginalReleaseBarriers.moment F L z) ∧
+            (∀ e ∈ F, DPTheory.MarginalReleaseBarriers.moment F L z e = z e) ∧
+              ∀ (u : DPTheory.MarginalReleaseBarriers.Scope d),
+                ¬DPTheory.MarginalReleaseBarriers.Reach F L u →
+                  DPTheory.MarginalReleaseBarriers.moment F L z u = 0
+```
+
+### `DPTheory.MarginalReleaseBarriers.clip_box` (`theorem`, L247)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.clip_box :
+∀ (x : ℝ), |DPTheory.MarginalReleaseBarriers.clip x| ≤ 1
+```
+
+### `DPTheory.MarginalReleaseBarriers.clip_gap` (`theorem`, L252)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.clip_gap :
+∀ {x : ℝ},
+  |x| ≤ 1 →
+    ∀ (b : ℝ),
+      (DPTheory.MarginalReleaseBarriers.clip b - b) ^ 2 +
+          (x - DPTheory.MarginalReleaseBarriers.clip b) ^ 2 ≤
+        (x - b) ^ 2
+```
+
+### `DPTheory.MarginalReleaseBarriers.energy_le` (`theorem`, L274)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.energy_le :
+∀ {d l : ℕ} {y : DPTheory.MarginalReleaseBarriers.Scope d → ℝ},
+  DPTheory.MarginalReleaseBarriers.Feasible l y →
+    ∀ (Q : DPTheory.MarginalReleaseBarriers.Family d),
+      DPTheory.MarginalReleaseBarriers.energy Q y ≤ ↑(Finset.card Q)
+```
 
 ### `DPTheory.MarginalReleaseBarriers.projection_comparator` (`theorem`, L279)
 
@@ -618,6 +919,70 @@ theorem DPTheory.MarginalReleaseBarriers.projection_comparator :
                         DPTheory.MarginalReleaseBarriers.loss F w b y
 ```
 
+### `DPTheory.MarginalReleaseBarriers.loss_nonneg` (`theorem`, L302)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.loss_nonneg :
+∀ {d : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d}
+  {w : DPTheory.MarginalReleaseBarriers.Scope d → ℝ},
+  (∀ u ∈ F, 0 ≤ w u) →
+    ∀ (b y : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+      0 ≤ DPTheory.MarginalReleaseBarriers.loss F w b y
+```
+
+### `DPTheory.MarginalReleaseBarriers.exact_projection` (`theorem`, L305)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.exact_projection :
+∀ {d L l : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d}
+  {y w b : DPTheory.MarginalReleaseBarriers.Scope d → ℝ},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    1 ≤ L →
+      (∀ u ∈ F, 0 < w u) →
+        DPTheory.MarginalReleaseBarriers.Feasible l y →
+          (∀ (v : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+              DPTheory.MarginalReleaseBarriers.Feasible l v →
+                DPTheory.MarginalReleaseBarriers.loss F w b y ≤
+                  DPTheory.MarginalReleaseBarriers.loss F w b v) →
+            ∀ u ∈ F, y u = DPTheory.MarginalReleaseBarriers.clip (b u)
+```
+
+### `DPTheory.MarginalReleaseBarriers.rules_imply_sparse` (`theorem`, L325)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.rules_imply_sparse :
+∀ {d L l : ℕ} {F Q : DPTheory.MarginalReleaseBarriers.Family d}
+  {y w b : DPTheory.MarginalReleaseBarriers.Scope d → ℝ},
+  DPTheory.MarginalReleaseBarriers.Good F L l →
+    1 ≤ L →
+      (∀ u ∈ F, 0 ≤ w u) →
+        DPTheory.MarginalReleaseBarriers.Completion l Q F w b y →
+          DPTheory.MarginalReleaseBarriers.energy Q y ≤
+            ↑(DPTheory.MarginalReleaseBarriers.reachable Q F L).card + 1
+```
+
+### `DPTheory.MarginalReleaseBarriers.ridge_accuracy` (`theorem`, L336)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.ridge_accuracy :
+∀ {d l : ℕ} {F Q : DPTheory.MarginalReleaseBarriers.Family d}
+  {y w b : DPTheory.MarginalReleaseBarriers.Scope d → ℝ},
+  1 ≤ Finset.card Q →
+    ∀ (a : ℝ),
+      (∀ (v : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+          DPTheory.MarginalReleaseBarriers.Feasible l v →
+            DPTheory.MarginalReleaseBarriers.loss F w b y +
+                a ^ 2 / (400 * ↑(Finset.card Q)) * DPTheory.MarginalReleaseBarriers.energy Q y ≤
+              DPTheory.MarginalReleaseBarriers.loss F w b v +
+                  a ^ 2 / (400 * ↑(Finset.card Q)) * DPTheory.MarginalReleaseBarriers.energy Q v +
+                a ^ 2 / (400 * ↑(Finset.card Q))) →
+        ∀ (v : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+          DPTheory.MarginalReleaseBarriers.Feasible l v →
+            DPTheory.MarginalReleaseBarriers.loss F w b y -
+                DPTheory.MarginalReleaseBarriers.loss F w b v ≤
+              a ^ 2 / 200
+```
+
 ### `DPTheory.MarginalReleaseBarriers.approximate_projection` (`theorem`, L351)
 
 ```lean
@@ -639,6 +1004,22 @@ theorem DPTheory.MarginalReleaseBarriers.approximate_projection :
                       DPTheory.MarginalReleaseBarriers.loss (Q \ F) w b y + 1 / 100) →
                 1 / 6 ≤ ∑ u ∈ F with b u ≤ 0, w u →
                   1 / 32 ≤ DPTheory.MarginalReleaseBarriers.loss Q w (fun x => 1) y
+```
+
+### `DPTheory.MarginalReleaseBarriers.off_loss` (`theorem`, L387)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.off_loss :
+∀ {d l : ℕ} {y w : DPTheory.MarginalReleaseBarriers.Scope d → ℝ}
+  (Q : DPTheory.MarginalReleaseBarriers.Family d),
+  (∀ u ∈ Q, 0 ≤ w u) →
+    DPTheory.MarginalReleaseBarriers.Feasible l y →
+      ∀ {v : DPTheory.MarginalReleaseBarriers.Scope d → ℝ},
+        DPTheory.MarginalReleaseBarriers.Feasible l v →
+          ∀ (b : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+            DPTheory.MarginalReleaseBarriers.loss Q w b v -
+                DPTheory.MarginalReleaseBarriers.loss Q w b y ≤
+              ∑ u ∈ Q, 4 * w u * (1 + |b u - 1|)
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.positive_weight_risk` (`theorem`, L405)
@@ -665,6 +1046,33 @@ theorem DPTheory.MarginalReleaseBarriers.positive_weight_risk :
                           1 / 32 ≤ DPTheory.MarginalReleaseBarriers.loss Q w (fun x => 1) y
 ```
 
+### `DPTheory.MarginalReleaseBarriers.small_coordinate` (`theorem`, L422)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.small_coordinate :
+∀ {d T : ℕ} (H Q : DPTheory.MarginalReleaseBarriers.Family d),
+  H ⊆ Q →
+    ∀ (y : Fin T → DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+      4 * ∑ t, DPTheory.MarginalReleaseBarriers.energy Q (y t) < ↑(Finset.card H) →
+        ∃ u ∈ H, ∀ (t : Fin T), |y t u| < 1 / 2
+```
+
+### `DPTheory.MarginalReleaseBarriers.energy_failure` (`theorem`, L446)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.energy_failure :
+∀ {d T : ℕ} (H Q : DPTheory.MarginalReleaseBarriers.Family d),
+  H ⊆ Q →
+    Finset.card Q < 8 * Finset.card H →
+      ∀ (y : Fin T → DPTheory.MarginalReleaseBarriers.Scope d → ℝ)
+        (out μ : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+        (∀ u ∈ H, |μ u| = 1) →
+          DPTheory.MarginalReleaseBarriers.WithinRange y out →
+            (∀ (t : Fin T),
+                32 * ↑T * DPTheory.MarginalReleaseBarriers.energy Q (y t) ≤ ↑(Finset.card Q)) →
+              ∃ u ∈ H, 1 / 2 < |out u - μ u|
+```
+
 ### `DPTheory.MarginalReleaseBarriers.boosted_failure` (`theorem`, L467)
 
 ```lean
@@ -687,6 +1095,15 @@ theorem DPTheory.MarginalReleaseBarriers.boosted_failure :
                         (∀ u ∈ F t, 0 < w u) ∧
                           DPTheory.MarginalReleaseBarriers.Completion l Q (F t) w b (y t)) →
                     ∃ u ∈ H, 1 / 2 < |out u - μ u|
+```
+
+### `DPTheory.MarginalReleaseBarriers.pattern_failure` (`theorem`, L482)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.pattern_failure :
+∀ {k : ℕ} (p p' s : (Fin k → Bool) → ℝ),
+  (∀ (b : Fin k → Bool), |s b| = 1) →
+    1 / 2 < |∑ b, s b * (p b - p' b)| → ∃ b, 1 / (2 * 2 ^ k) < |p b - p' b|
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.positive_part` (`theorem`, L497)
@@ -731,6 +1148,21 @@ theorem DPTheory.MarginalReleaseBarriers.private_step :
                       ∫ (x : Ω), f x ∂P - ∫ (x : Ω), f x ∂R ≤ 8 * σ * √(ε ^ 2 + δ)
 ```
 
+### `DPTheory.MarginalReleaseBarriers.count_variance` (`theorem`, L598)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.count_variance :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω] [Finite Ω] {m : ℕ}
+  (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P] (X : Fin m → Ω → ℝ),
+  DPTheory.MarginalReleaseBarriers.Uncorrelated P X →
+    (∀ (i : Fin m) (x : Ω), X i x ^ 2 = X i x) →
+      ∫ (x : Ω),
+          (DPTheory.MarginalReleaseBarriers.count X x -
+              ∫ (y : Ω), DPTheory.MarginalReleaseBarriers.count X y ∂P) ^
+            2 ∂P ≤
+        (√↑m / 2) ^ 2
+```
+
 ### `DPTheory.MarginalReleaseBarriers.private_count_path` (`theorem`, L626)
 
 ```lean
@@ -772,6 +1204,243 @@ theorem DPTheory.MarginalReleaseBarriers.postclip_path :
                       (∀ (i : Fin m), 3 / 4 ≤ ∫ (x : Ω), X i x ∂M (D 0)) →
                         (∀ (i : Fin m), ∫ (x : Ω), X i x ∂M (D n) ≤ 1 / 4) →
                           √↑m / (8 * √(ε ^ 2 + δ)) ≤ ↑n
+```
+
+### `DPTheory.MarginalReleaseBarriers.chi_abs` (`theorem`, L674)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.chi_abs :
+∀ {d : ℕ} (u : DPTheory.MarginalReleaseBarriers.Scope d)
+  (x : DPTheory.MarginalReleaseBarriers.Row d), |DPTheory.MarginalReleaseBarriers.chi u x| = 1
+```
+
+### `DPTheory.MarginalReleaseBarriers.character_product` (`theorem`, L680)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.character_product :
+∀ {d : ℕ} {y : Fin d → ℝ},
+  (∀ (i : Fin d), y i ^ 2 = 1) →
+    ∀ (I J : Finset (Fin d)), (∏ i ∈ I, y i) * ∏ j ∈ J, y j = ∏ i ∈ symmDiff I J, y i
+```
+
+### `DPTheory.MarginalReleaseBarriers.chi_mul` (`theorem`, L711)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.chi_mul :
+∀ {d : ℕ} (u v : DPTheory.MarginalReleaseBarriers.Scope d)
+  (x : DPTheory.MarginalReleaseBarriers.Row d),
+  DPTheory.MarginalReleaseBarriers.chi u x * DPTheory.MarginalReleaseBarriers.chi v x =
+    DPTheory.MarginalReleaseBarriers.chi (symmDiff u v) x
+```
+
+### `DPTheory.MarginalReleaseBarriers.chi_sum` (`theorem`, L715)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.chi_sum :
+∀ {d : ℕ} (u : DPTheory.MarginalReleaseBarriers.Scope d),
+  ∑ x, DPTheory.MarginalReleaseBarriers.chi u x =
+    if u = ∅ then ↑(Fintype.card (DPTheory.MarginalReleaseBarriers.Row d)) else 0
+```
+
+### `DPTheory.MarginalReleaseBarriers.envelope_mass` (`theorem`, L747)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.envelope_mass :
+∀ {d T : ℕ} (U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d) (g : Fin T → ℝ)
+  (s : Finset (Fin T)), ∑ h, DPTheory.MarginalReleaseBarriers.envelope U g s h = ∏ i ∈ s, (1 + g i)
+```
+
+### `DPTheory.MarginalReleaseBarriers.envelope_nonneg` (`theorem`, L753)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.envelope_nonneg :
+∀ {d T : ℕ} {g : Fin T → ℝ},
+  (∀ (i : Fin T), 0 ≤ g i) →
+    ∀ (U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d) (s : Finset (Fin T))
+      (h : DPTheory.MarginalReleaseBarriers.Scope d),
+      0 ≤ DPTheory.MarginalReleaseBarriers.envelope U g s h
+```
+
+### `DPTheory.MarginalReleaseBarriers.envelope_empty` (`theorem`, L762)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.envelope_empty :
+∀ {d T : ℕ} {g : Fin T → ℝ},
+  (∀ (i : Fin T), 0 ≤ g i) →
+    ∀ (U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d) (s : Finset (Fin T)),
+      1 ≤ DPTheory.MarginalReleaseBarriers.envelope U g s ∅
+```
+
+### `DPTheory.MarginalReleaseBarriers.walsh_bound` (`theorem`, L771)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.walsh_bound :
+∀ {d T : ℕ} (U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d) {ξ g : Fin T → ℝ},
+  (∀ (i : Fin T), |ξ i| ≤ g i) →
+    ∀ (s : Finset (Fin T)) (h : DPTheory.MarginalReleaseBarriers.Scope d),
+      |DPTheory.MarginalReleaseBarriers.walsh U ξ s h| ≤
+        DPTheory.MarginalReleaseBarriers.envelope U g s h *
+          ↑(Fintype.card (DPTheory.MarginalReleaseBarriers.Row d))
+```
+
+### `DPTheory.MarginalReleaseBarriers.likelihood_lower` (`theorem`, L798)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.likelihood_lower :
+∀ {d T : ℕ} (U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d) {ξ g : Fin T → ℝ},
+  (∀ (i : Fin T), |ξ i| ≤ g i) →
+    ∀ (s : Finset (Fin T)),
+      ∑ i ∈ s, g i ≤ 1 / 2 →
+        ∀ (x : DPTheory.MarginalReleaseBarriers.Row d),
+          1 - ∑ i ∈ s, g i ≤ DPTheory.MarginalReleaseBarriers.likelihood U ξ s x
+```
+
+### `DPTheory.MarginalReleaseBarriers.split_sum` (`theorem`, L824)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.split_sum :
+∀ {d n : ℕ} (i : Fin n) (f : DPTheory.MarginalReleaseBarriers.DB d n → ℝ),
+  ∑ D, f D = ∑ a, ∑ x, f (DPTheory.MarginalReleaseBarriers.fill i a x)
+```
+
+### `DPTheory.MarginalReleaseBarriers.tilt_nonneg` (`theorem`, L840)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.tilt_nonneg :
+∀ {d n : ℕ} {s : ℝ},
+  |s| = 1 →
+    ∀ (h : DPTheory.MarginalReleaseBarriers.Scope d) (A : Finset (Fin n))
+      (D : DPTheory.MarginalReleaseBarriers.DB d n),
+      0 ≤ DPTheory.MarginalReleaseBarriers.tilt h s A D
+```
+
+### `DPTheory.MarginalReleaseBarriers.tilt_mass` (`theorem`, L847)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.tilt_mass :
+∀ {d : ℕ} {h : DPTheory.MarginalReleaseBarriers.Scope d},
+  h ≠ ∅ →
+    ∀ (s : ℝ) (n : ℕ),
+      ∑ D, DPTheory.MarginalReleaseBarriers.tilt h s Finset.univ D =
+        ↑(Fintype.card (DPTheory.MarginalReleaseBarriers.DB d n))
+```
+
+### `DPTheory.MarginalReleaseBarriers.tilt_step` (`theorem`, L853)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.tilt_step :
+∀ {d T n : ℕ} {p : DPTheory.MarginalReleaseBarriers.DB d n → ℝ}
+  {U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d} {g : Fin T → ℝ},
+  DPTheory.MarginalReleaseBarriers.Factored p U g →
+    ∑ i, g i ≤ 1 / 2 →
+      (∀ (i : Fin T), 0 ≤ g i) →
+        ∀ (h : DPTheory.MarginalReleaseBarriers.Scope d) {s : ℝ},
+          |s| = 1 →
+            ∀ {A : Finset (Fin n)} {i : Fin n},
+              i ∉ A →
+                (1 - 2 * DPTheory.MarginalReleaseBarriers.envelope U g Finset.univ h) *
+                    ∑ D, DPTheory.MarginalReleaseBarriers.tilt h s A D * p D ≤
+                  ∑ D, DPTheory.MarginalReleaseBarriers.tilt h s (insert i A) D * p D
+```
+
+### `DPTheory.MarginalReleaseBarriers.transcript_lower` (`theorem`, L896)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.transcript_lower :
+∀ {d T n : ℕ} {p : DPTheory.MarginalReleaseBarriers.DB d n → ℝ}
+  {U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d} {g : Fin T → ℝ},
+  (∀ (D : DPTheory.MarginalReleaseBarriers.DB d n), 0 ≤ p D) →
+    DPTheory.MarginalReleaseBarriers.Factored p U g →
+      ∑ i, g i ≤ 1 / 2 →
+        (∀ (i : Fin T), 0 ≤ g i) →
+          ∀ (h : DPTheory.MarginalReleaseBarriers.Scope d) {s : ℝ},
+            |s| = 1 →
+              ∀ (A : Finset (Fin n)),
+                (1 - 2 * ↑A.card * DPTheory.MarginalReleaseBarriers.envelope U g Finset.univ h) *
+                    ∑ D, p D ≤
+                  ∑ D, DPTheory.MarginalReleaseBarriers.tilt h s A D * p D
+```
+
+### `DPTheory.MarginalReleaseBarriers.mass_sum` (`theorem`, L919)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.mass_sum :
+∀ {Ω : Type} [inst : Fintype Ω] (P : PMF Ω), ∑ o, DPTheory.MarginalReleaseBarriers.mass P o = 1
+```
+
+### `DPTheory.MarginalReleaseBarriers.weighted_failure` (`theorem`, L931)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.weighted_failure :
+∀ {d n : ℕ} {Ω : Type} [inst : Fintype Ω] {M : DPTheory.MarginalReleaseBarriers.DB d n → PMF Ω}
+  {out : Ω → DPTheory.MarginalReleaseBarriers.Scope d → Bool}
+  {h : DPTheory.MarginalReleaseBarriers.Scope d},
+  h ≠ ∅ →
+    DPTheory.MarginalReleaseBarriers.SignAccurate M out h →
+      ∀ (b : Bool),
+        (∑ o,
+            if out o h = b then 0
+            else
+              ∑ D,
+                DPTheory.MarginalReleaseBarriers.tilt h (DPTheory.MarginalReleaseBarriers.sign b)
+                    Finset.univ D *
+                  DPTheory.MarginalReleaseBarriers.mass (M D) o) ≤
+          ↑(Fintype.card (DPTheory.MarginalReleaseBarriers.DB d n)) / 4
+```
+
+### `DPTheory.MarginalReleaseBarriers.sign_cost` (`theorem`, L958)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.sign_cost :
+∀ {d T n : ℕ} {Ω : Type} [inst : Fintype Ω] {M : DPTheory.MarginalReleaseBarriers.DB d n → PMF Ω}
+  {out : Ω → DPTheory.MarginalReleaseBarriers.Scope d → Bool}
+  {U : Ω → Fin T → DPTheory.MarginalReleaseBarriers.Scope d} {g : Ω → Fin T → ℝ},
+  (∀ (o : Ω),
+      DPTheory.MarginalReleaseBarriers.Factored
+        (fun D => DPTheory.MarginalReleaseBarriers.mass (M D) o) (U o) (g o)) →
+    (∀ (o : Ω), ∑ i, g o i ≤ 1 / 2) →
+      (∀ (o : Ω) (i : Fin T), 0 ≤ g o i) →
+        ∀ {h : DPTheory.MarginalReleaseBarriers.Scope d},
+          h ≠ ∅ →
+            DPTheory.MarginalReleaseBarriers.SignAccurate M out h →
+              ∑ o,
+                  (1 -
+                      2 * ↑n *
+                        DPTheory.MarginalReleaseBarriers.envelope (U o) (g o) Finset.univ h) *
+                    ∑ D, DPTheory.MarginalReleaseBarriers.mass (M D) o ≤
+                ↑(Fintype.card (DPTheory.MarginalReleaseBarriers.DB d n)) / 2
+```
+
+### `DPTheory.MarginalReleaseBarriers.envelope_targets` (`theorem`, L974)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.envelope_targets :
+∀ {d T : ℕ} {H : DPTheory.MarginalReleaseBarriers.Family d},
+  ∅ ∉ H →
+    ∀ (U : Fin T → DPTheory.MarginalReleaseBarriers.Scope d) {g : Fin T → ℝ},
+      (∀ (i : Fin T), 0 ≤ g i) →
+        ∀ {B : ℝ},
+          ∑ i, g i ≤ B →
+            ∑ h ∈ H, DPTheory.MarginalReleaseBarriers.envelope U g Finset.univ h ≤ Real.exp B - 1
+```
+
+### `DPTheory.MarginalReleaseBarriers.adaptive_parity` (`theorem`, L987)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.adaptive_parity :
+∀ {d T n : ℕ} {Ω : Type} [inst : Fintype Ω] {M : DPTheory.MarginalReleaseBarriers.DB d n → PMF Ω}
+  {out : Ω → DPTheory.MarginalReleaseBarriers.Scope d → Bool}
+  {U : Ω → Fin T → DPTheory.MarginalReleaseBarriers.Scope d} {g : Ω → Fin T → ℝ} {B : ℝ},
+  (∀ (o : Ω),
+      DPTheory.MarginalReleaseBarriers.Factored
+        (fun D => DPTheory.MarginalReleaseBarriers.mass (M D) o) (U o) (g o)) →
+    (∀ (o : Ω), ∑ i, g o i ≤ B) →
+      B ≤ 1 / 2 →
+        (∀ (o : Ω) (i : Fin T), 0 ≤ g o i) →
+          ∀ {H : DPTheory.MarginalReleaseBarriers.Family d},
+            ∅ ∉ H →
+              (∀ h ∈ H, DPTheory.MarginalReleaseBarriers.SignAccurate M out h) →
+                ↑(Finset.card H) ≤ 4 * ↑n * (Real.exp B - 1)
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.pure_ratio` (`theorem`, L1024)
@@ -845,6 +1514,36 @@ theorem DPTheory.MarginalReleaseBarriers.private_parity_queries :
                     ↑(Finset.card H) ≤ 4 * ↑n * (Real.exp B - 1)
 ```
 
+### `DPTheory.MarginalReleaseBarriers.reachable_card` (`theorem`, L1105)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.reachable_card :
+∀ {d : ℕ} (Q F : DPTheory.MarginalReleaseBarriers.Family d) (L : ℕ),
+  (DPTheory.MarginalReleaseBarriers.reachable Q F L).card ≤ 2 ^ Finset.card F
+```
+
+### `DPTheory.MarginalReleaseBarriers.two_good` (`theorem`, L1114)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.two_good :
+∀ {d : ℕ} (u v : DPTheory.MarginalReleaseBarriers.Scope d),
+  u ≠ ∅ → v ≠ ∅ → ∀ (l : ℕ), DPTheory.MarginalReleaseBarriers.Good {u, v} 2 l
+```
+
+### `DPTheory.MarginalReleaseBarriers.layer_card` (`theorem`, L1138)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.layer_card :
+∀ (d k : ℕ), Finset.card (DPTheory.MarginalReleaseBarriers.layer d k) = d.choose k
+```
+
+### `DPTheory.MarginalReleaseBarriers.layer_nonempty_scope` (`theorem`, L1141)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.layer_nonempty_scope :
+∀ {d k : ℕ}, k ≠ 0 → ∅ ∉ DPTheory.MarginalReleaseBarriers.layer d k
+```
+
 ### `DPTheory.MarginalReleaseBarriers.short_squared_budget` (`theorem`, L1144)
 
 ```lean
@@ -870,6 +1569,61 @@ theorem DPTheory.MarginalReleaseBarriers.short_squared_budget :
                   ∀ (out : (Fin T → Ω) → DPTheory.MarginalReleaseBarriers.Scope d → Bool),
                     (∀ h ∈ H, DPTheory.MarginalReleaseBarriers.SignAccurate M out h) →
                       ↑(Finset.card H) ≤ 8 * ↑n * √(↑T * b)
+```
+
+### `DPTheory.MarginalReleaseBarriers.recover_parity` (`theorem`, L1178)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.recover_parity :
+∀ {d : ℕ} (y : DPTheory.MarginalReleaseBarriers.Scope d → ℝ)
+  (u : DPTheory.MarginalReleaseBarriers.Scope d),
+  ∑ x, DPTheory.MarginalReleaseBarriers.chi u x * DPTheory.MarginalReleaseBarriers.pattern y x = y u
+```
+
+### `DPTheory.MarginalReleaseBarriers.fourier_failure` (`theorem`, L1190)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.fourier_failure :
+∀ {d : ℕ} (y z : DPTheory.MarginalReleaseBarriers.Scope d → ℝ)
+  (u : DPTheory.MarginalReleaseBarriers.Scope d),
+  1 / 2 < |y u - z u| →
+    ∃ x,
+      1 / (2 * 2 ^ d) <
+        |DPTheory.MarginalReleaseBarriers.pattern y x -
+            DPTheory.MarginalReleaseBarriers.pattern z x|
+```
+
+### `DPTheory.MarginalReleaseBarriers.flip_half` (`theorem`, L1199)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.flip_half :
+∀ {d : ℕ} (F : DPTheory.MarginalReleaseBarriers.Family d),
+  ∅ ∉ F →
+    ∃ x,
+      ∃ J ⊆ F,
+        Finset.card F ≤ 2 * Finset.card J ∧ ∀ u ∈ J, DPTheory.MarginalReleaseBarriers.chi u x = -1
+```
+
+### `DPTheory.MarginalReleaseBarriers.rows_update` (`theorem`, L1220)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.rows_update :
+∀ {d n : ℕ} (x : DPTheory.MarginalReleaseBarriers.Row d) {c : ℕ} (hc : c < n),
+  DPTheory.MarginalReleaseBarriers.rows x (c + 1) =
+    Function.update (DPTheory.MarginalReleaseBarriers.rows x c) ⟨c, hc⟩ x
+```
+
+### `DPTheory.MarginalReleaseBarriers.rows_sum` (`theorem`, L1229)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.rows_sum :
+∀ {d n : ℕ} {x : DPTheory.MarginalReleaseBarriers.Row d}
+  {u : DPTheory.MarginalReleaseBarriers.Scope d},
+  DPTheory.MarginalReleaseBarriers.chi u x = -1 →
+    ∀ {c : ℕ},
+      c ≤ n →
+        DPTheory.MarginalReleaseBarriers.paritySum u (DPTheory.MarginalReleaseBarriers.rows x c) =
+          ↑n - 2 * ↑c
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.postclip_sample` (`theorem`, L1254)
@@ -909,6 +1663,29 @@ theorem DPTheory.MarginalReleaseBarriers.postclip_sample :
                                 √(↑(Finset.card F) / 2) / (8 * √(ε ^ 2 + δ)) ≤ 2 * a * ↑n + 2
 ```
 
+### `DPTheory.MarginalReleaseBarriers.balanced_row` (`theorem`, L1307)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.balanced_row :
+∀ {d : ℕ} (Q : DPTheory.MarginalReleaseBarriers.Family d),
+  9 < Finset.card Q →
+    ∃ x,
+      have j := ↑{u ∈ Q | DPTheory.MarginalReleaseBarriers.chi u x = -1}.card;
+      ↑(Finset.card Q) / 3 ≤ j ∧ j ≤ 2 * ↑(Finset.card Q) / 3
+```
+
+### `DPTheory.MarginalReleaseBarriers.batch_gap` (`theorem`, L1348)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.batch_gap :
+∀ {j q : ℝ},
+  0 < q →
+    q / 3 ≤ j →
+      j ≤ 2 * q / 3 →
+        2 / 9 * (1 - Real.exp (-(1 / 2))) ≤
+          j * Real.exp (1 / 2) / (q - j + j * Real.exp (1 / 2)) - j / q
+```
+
 ### `DPTheory.MarginalReleaseBarriers.conditional_batch` (`theorem`, L1368)
 
 ```lean
@@ -941,6 +1718,24 @@ theorem DPTheory.MarginalReleaseBarriers.conditional_batch :
                                 (DPTheory.MarginalReleaseBarriers.hit J)) →
                           2 / 9 * (1 - Real.exp (-(1 / 2))) * √↑m / (4 * √(ε ^ 2 + δ)) ≤
                             a * ↑n / 2 + 1
+```
+
+### `DPTheory.MarginalReleaseBarriers.maximal_score` (`theorem`, L1444)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.maximal_score :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {T : ℕ} {a : ℝ},
+  0 < a →
+    a ≤ 1 / 16 →
+      ∀ (μ : DPTheory.MarginalReleaseBarriers.Scope d → ℝ),
+        (∀ u ∈ Q, |μ u| = 1) →
+          ∀ (y : Fin T → DPTheory.MarginalReleaseBarriers.Scope d → ℝ) (t : Fin T),
+            (∀ r < t,
+                32 * ↑T * DPTheory.MarginalReleaseBarriers.energy Q (y r) ≤ ↑(Finset.card Q)) →
+              ∀ (u : DPTheory.MarginalReleaseBarriers.Scope d),
+                DPTheory.MarginalReleaseBarriers.highRank Q
+                    (DPTheory.MarginalReleaseBarriers.score a μ y t) u →
+                  DPTheory.MarginalReleaseBarriers.score a μ y t u = ↑(Finset.Iio t).card
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.rejection_failure` (`theorem`, L1477)
@@ -997,6 +1792,336 @@ theorem DPTheory.MarginalReleaseBarriers.rejection_failure :
                                                       L).card +
                                                 1)) →
                                       ∃ u ∈ H, 1 / 2 < |out u - μ u|
+```
+
+### `DPTheory.MarginalReleaseBarriers.incidence_bound` (`theorem`, L1521)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.incidence_bound :
+∀ {d : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d} {k : ℕ},
+  (∀ u ∈ F, Finset.card u ≤ k) →
+    DPTheory.MarginalReleaseBarriers.boundary F ⊆ DPTheory.MarginalReleaseBarriers.vertices F ∧
+      2 * (DPTheory.MarginalReleaseBarriers.vertices F).card ≤
+        k * Finset.card F + Finset.card (DPTheory.MarginalReleaseBarriers.boundary F)
+```
+
+### `DPTheory.MarginalReleaseBarriers.candidate_count` (`theorem`, L1549)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.candidate_count :
+∀ (d k s r : ℕ),
+  (DPTheory.MarginalReleaseBarriers.candidates d k s r).card ≤
+    d.choose (DPTheory.MarginalReleaseBarriers.coverSize d k s r) *
+      ((DPTheory.MarginalReleaseBarriers.coverSize d k s r).choose k).choose s
+```
+
+### `DPTheory.MarginalReleaseBarriers.candidate_mem` (`theorem`, L1557)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.candidate_mem :
+∀ {d : ℕ} {F : DPTheory.MarginalReleaseBarriers.Family d} {k s r : ℕ},
+  F ⊆ DPTheory.MarginalReleaseBarriers.layer d k →
+    Finset.card F = s →
+      Finset.card (DPTheory.MarginalReleaseBarriers.boundary F) ≤ r →
+        F ∈ DPTheory.MarginalReleaseBarriers.candidates d k s r
+```
+
+### `DPTheory.MarginalReleaseBarriers.supersets_mem` (`theorem`, L1573)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.supersets_mem :
+∀ {d : ℕ} {F Q A : DPTheory.MarginalReleaseBarriers.Family d},
+  F ⊆ Q → A ⊆ F → F ∈ DPTheory.MarginalReleaseBarriers.supersets Q A (Finset.card F)
+```
+
+### `DPTheory.MarginalReleaseBarriers.covers_count` (`theorem`, L1588)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.covers_count :
+∀ (d k m s L l : ℕ),
+  (DPTheory.MarginalReleaseBarriers.covers d k m s L l).card ≤
+    DPTheory.MarginalReleaseBarriers.coverBound d k m s L l
+```
+
+### `DPTheory.MarginalReleaseBarriers.bad_support_count` (`theorem`, L1601)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.bad_support_count :
+∀ (d k m L l : ℕ),
+  {F ∈ Finset.powersetCard m (DPTheory.MarginalReleaseBarriers.layer d k) |
+        ¬DPTheory.MarginalReleaseBarriers.Good F L l}.card ≤
+    ∑ s ∈ Finset.Icc 1 (2 * L), DPTheory.MarginalReleaseBarriers.coverBound d k m s L l
+```
+
+### `DPTheory.MarginalReleaseBarriers.exists_good_support` (`theorem`, L1623)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.exists_good_support :
+∀ (d k m L l : ℕ),
+  ∑ s ∈ Finset.Icc 1 (2 * L), DPTheory.MarginalReleaseBarriers.coverBound d k m s L l <
+      (d.choose k).choose m →
+    ∃ F ⊆ DPTheory.MarginalReleaseBarriers.layer d k,
+      Finset.card F = m ∧ DPTheory.MarginalReleaseBarriers.Good F L l
+```
+
+### `DPTheory.MarginalReleaseBarriers.draws_card` (`theorem`, L1643)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.draws_card :
+∀ {d : ℕ} (Q : DPTheory.MarginalReleaseBarriers.Family d) (m : ℕ),
+  (DPTheory.MarginalReleaseBarriers.draws Q m).card = Finset.card Q ^ m
+```
+
+### `DPTheory.MarginalReleaseBarriers.layer_local_count` (`theorem`, L1651)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.layer_local_count :
+∀ (d k t : ℕ),
+  DPTheory.MarginalReleaseBarriers.localCount (DPTheory.MarginalReleaseBarriers.layer d k) t ≤
+    t.choose k
+```
+
+### `DPTheory.MarginalReleaseBarriers.confined_card` (`theorem`, L1662)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.confined_card :
+∀ {d m : ℕ} (Q : DPTheory.MarginalReleaseBarriers.Family d) (I : Finset (Fin m))
+  (V : DPTheory.MarginalReleaseBarriers.Scope d),
+  (DPTheory.MarginalReleaseBarriers.confined Q I V).card =
+    (DPTheory.MarginalReleaseBarriers.restricted Q V).card ^ I.card * Finset.card Q ^ (m - I.card)
+```
+
+### `DPTheory.MarginalReleaseBarriers.choose_positions` (`theorem`, L1681)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.choose_positions :
+∀ {d m : ℕ} {P : Fin m → DPTheory.MarginalReleaseBarriers.Scope d}
+  {A : DPTheory.MarginalReleaseBarriers.Family d},
+  A ⊆ Finset.image P Finset.univ → ∃ I, I.card = Finset.card A ∧ Finset.image P I = A
+```
+
+### `DPTheory.MarginalReleaseBarriers.rare_cover` (`theorem`, L1697)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.rare_cover :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {m k : ℕ},
+  (∀ u ∈ Q, Finset.card u ≤ k) →
+    ∀ {P : Fin m → DPTheory.MarginalReleaseBarriers.Scope d},
+      P ∈ DPTheory.MarginalReleaseBarriers.draws Q m →
+        ∀ (s r : ℕ),
+          (DPTheory.MarginalReleaseBarriers.rare P s r).card ≤
+            ∑ I ∈ Finset.powersetCard s Finset.univ,
+              ∑
+                V ∈
+                  DPTheory.MarginalReleaseBarriers.layer d
+                    (DPTheory.MarginalReleaseBarriers.coverSize d k s r),
+                if P ∈ DPTheory.MarginalReleaseBarriers.confined Q I V then 1 else 0
+```
+
+### `DPTheory.MarginalReleaseBarriers.ordered_moment` (`theorem`, L1740)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.ordered_moment :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k : ℕ},
+  (∀ u ∈ Q, Finset.card u ≤ k) →
+    ∀ (m s r : ℕ),
+      ∑ P ∈ DPTheory.MarginalReleaseBarriers.draws Q m,
+          (DPTheory.MarginalReleaseBarriers.rare P s r).card ≤
+        DPTheory.MarginalReleaseBarriers.momentCount Q k m s r
+```
+
+### `DPTheory.MarginalReleaseBarriers.ordered_bad_count` (`theorem`, L1764)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.ordered_bad_count :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k : ℕ},
+  (∀ u ∈ Q, Finset.card u ≤ k) →
+    ∀ (m L l : ℕ),
+      {P ∈ DPTheory.MarginalReleaseBarriers.draws Q m |
+            ¬DPTheory.MarginalReleaseBarriers.Good (Finset.image P Finset.univ) L l}.card ≤
+        ∑ s ∈ Finset.Icc 1 (2 * L),
+          DPTheory.MarginalReleaseBarriers.momentCount Q k m s
+            (DPTheory.MarginalReleaseBarriers.radius s L l)
+```
+
+### `DPTheory.MarginalReleaseBarriers.ordered_reach_count` (`theorem`, L1794)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.ordered_reach_count :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k : ℕ},
+  (∀ u ∈ Q, Finset.card u ≤ k) →
+    ∅ ∉ Q →
+      ∀ (m L : ℕ),
+        ∑ P ∈ DPTheory.MarginalReleaseBarriers.draws Q m,
+            (DPTheory.MarginalReleaseBarriers.reachable Q (Finset.image P Finset.univ) L).card ≤
+          ∑ s ∈ Finset.Icc 1 L, DPTheory.MarginalReleaseBarriers.momentCount Q k m s k
+```
+
+### `DPTheory.MarginalReleaseBarriers.local_pow` (`theorem`, L1816)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.local_pow :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k : ℕ},
+  (∀ u ∈ Q, Finset.card u ≤ k) →
+    ∅ ∉ Q → ∀ (t : ℕ), DPTheory.MarginalReleaseBarriers.localCount Q t ≤ t ^ k
+```
+
+### `DPTheory.MarginalReleaseBarriers.layer_lower` (`theorem`, L1844)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.layer_lower :
+∀ {d k : ℕ}, k ≤ d → d ^ k ≤ d.choose k * k ^ k
+```
+
+### `DPTheory.MarginalReleaseBarriers.choose_scaled` (`theorem`, L1856)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.choose_scaled :
+∀ (s m : ℕ), m.choose s * s ^ s ≤ (3 * m) ^ s
+```
+
+### `DPTheory.MarginalReleaseBarriers.cover_power` (`theorem`, L1872)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.cover_power :
+∀ {d K t r : ℕ},
+  1 ≤ d →
+    t ≤ d → t ≤ K → 2 * t ≤ K + r → (d.choose t * t ^ K) ^ 2 ≤ (3 ^ K) ^ 2 * (d ^ (K + r) * K ^ K)
+```
+
+### `DPTheory.MarginalReleaseBarriers.moment_exponents` (`theorem`, L1895)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.moment_exponents :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k s m r : ℕ},
+  1 ≤ d →
+    k ≤ d →
+      (∀ u ∈ Q, Finset.card u ≤ k) →
+        ∅ ∉ Q →
+          DPTheory.MarginalReleaseBarriers.layer d k ⊆ Q →
+            s ≤ m →
+              r ≤ k * s →
+                (DPTheory.MarginalReleaseBarriers.momentCount Q k m s r * s ^ s) ^ 2 * d ^ (k * s) ≤
+                  (Finset.card Q ^ m) ^ 2 * d ^ r * ((3 * m) ^ s * 3 ^ (k * s) * k ^ (k * s)) ^ 2 *
+                    (k * s) ^ (k * s)
+```
+
+### `DPTheory.MarginalReleaseBarriers.moment_scaled` (`theorem`, L1934)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.moment_scaled :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k s m r : ℕ},
+  1 ≤ d →
+    k ≤ d →
+      2 ≤ k →
+        (∀ u ∈ Q, Finset.card u ≤ k) →
+          ∅ ∉ Q →
+            DPTheory.MarginalReleaseBarriers.layer d k ⊆ Q →
+              s ≤ m →
+                0 < s →
+                  r ≤ k * s →
+                    DPTheory.MarginalReleaseBarriers.momentCount Q k m s r ^ 2 * (d ^ k) ^ s ≤
+                      (Finset.card Q ^ m) ^ 2 * d ^ r *
+                        (9 * 9 ^ k * k ^ (3 * k) * m ^ 2 * s ^ (k - 2)) ^ s
+```
+
+### `DPTheory.MarginalReleaseBarriers.geometric_moment` (`theorem`, L1957)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.geometric_moment :
+∀ {d L : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k s m r : ℕ},
+  1 ≤ d →
+    k ≤ d →
+      2 ≤ k →
+        (∀ u ∈ Q, Finset.card u ≤ k) →
+          ∅ ∉ Q →
+            DPTheory.MarginalReleaseBarriers.layer d k ⊆ Q →
+              s ≤ m →
+                0 < s →
+                  r ≤ k * s →
+                    s ≤ 2 * L →
+                      16 * (9 * 9 ^ k * k ^ (3 * k) * m ^ 2 * (2 * L) ^ (k - 2)) ≤ d ^ k →
+                        (4 ^ s * DPTheory.MarginalReleaseBarriers.momentCount Q k m s r) ^ 2 ≤
+                          (Finset.card Q ^ m) ^ 2 * d ^ r
+```
+
+### `DPTheory.MarginalReleaseBarriers.normalized_moment` (`theorem`, L1976)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.normalized_moment :
+∀ {d L : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k s m r : ℕ},
+  1 ≤ d →
+    k ≤ d →
+      2 ≤ k →
+        (∀ u ∈ Q, Finset.card u ≤ k) →
+          ∅ ∉ Q →
+            DPTheory.MarginalReleaseBarriers.layer d k ⊆ Q →
+              s ≤ m →
+                0 < s →
+                  r ≤ k * s →
+                    s ≤ 2 * L →
+                      16 * (9 * 9 ^ k * k ^ (3 * k) * m ^ 2 * (2 * L) ^ (k - 2)) ≤ d ^ k →
+                        ↑(DPTheory.MarginalReleaseBarriers.momentCount Q k m s r) /
+                            ↑(Finset.card Q) ^ m ≤
+                          √(↑d ^ r) / 4 ^ s
+```
+
+### `DPTheory.MarginalReleaseBarriers.reach_expectation` (`theorem`, L1990)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.reach_expectation :
+∀ {d L : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {k m : ℕ},
+  1 ≤ d →
+    k ≤ d →
+      2 ≤ k →
+        (∀ u ∈ Q, Finset.card u ≤ k) →
+          ∅ ∉ Q →
+            DPTheory.MarginalReleaseBarriers.layer d k ⊆ Q →
+              L ≤ m →
+                16 * (9 * 9 ^ k * k ^ (3 * k) * m ^ 2 * (2 * L) ^ (k - 2)) ≤ d ^ k →
+                  (∑ P ∈ DPTheory.MarginalReleaseBarriers.draws Q m,
+                        ↑(DPTheory.MarginalReleaseBarriers.reachable Q (Finset.image P Finset.univ)
+                              L).card) /
+                      ↑(Finset.card Q) ^ m ≤
+                    √(↑d ^ k) / 3
+```
+
+### `DPTheory.MarginalReleaseBarriers.calibrated_sample` (`theorem`, L2019)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.calibrated_sample :
+∀ {m S : ℕ} {n a ε t : ℝ},
+  m < 4 * S → 0 < a → 0 < ε → 0 < t → 32 * √↑S * t / (ε * a) ≤ n → 16 * √↑m * t / (ε * a) < n
+```
+
+### `DPTheory.MarginalReleaseBarriers.mean_trouble` (`theorem`, L2053)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.mean_trouble :
+∀ {d : ℕ} {Q : DPTheory.MarginalReleaseBarriers.Family d} {Ω : Type} [inst : MeasurableSpace Ω]
+  [MeasurableSingletonClass Ω] [Finite Ω] {m k : ℕ} (p : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure p] (P : Ω → Fin m → DPTheory.MarginalReleaseBarriers.Scope d),
+  DPTheory.MarginalReleaseBarriers.UniformDraws p Q P →
+    (∀ u ∈ Q, Finset.card u ≤ k) →
+      ∅ ∉ Q →
+        ∀ (T L l : ℕ) {C : ℝ},
+          1 ≤ C →
+            ∫ (x : Ω), DPTheory.MarginalReleaseBarriers.trouble L l Q C T (P x) ∂p ≤
+              DPTheory.MarginalReleaseBarriers.roundBound Q k m L l T C
+```
+
+### `DPTheory.MarginalReleaseBarriers.mean_penalty` (`theorem`, L2080)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.mean_penalty :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω] [Finite Ω] {m : ℕ}
+  (p : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure p],
+  0 < m →
+    ∀ (X : Fin m → Ω → ℝ),
+      (∀ (i : Fin m) (x : Ω), X i x ^ 2 = X i x) →
+        DPTheory.MarginalReleaseBarriers.Uncorrelated p X →
+          (∀ (i : Fin m), ∫ (x : Ω), X i x ∂p = 1 / 2) →
+            ∫ (x : Ω), DPTheory.MarginalReleaseBarriers.penalty X x ∂p ≤ 4 / ↑m
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.boosted_probability` (`theorem`, L2094)
@@ -1070,6 +2195,66 @@ theorem DPTheory.MarginalReleaseBarriers.boosted_probability :
                                                             4 / ↑m)
 ```
 
+### `DPTheory.MarginalReleaseBarriers.pair_good` (`theorem`, L2192)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.pair_good :
+DPTheory.MarginalReleaseBarriers.Good DPTheory.MarginalReleaseBarriers.pair 2 2
+```
+
+### `DPTheory.MarginalReleaseBarriers.triple_count` (`theorem`, L2194)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.triple_count :
+Finset.card (DPTheory.MarginalReleaseBarriers.layer 64 3) = 41664
+```
+
+### `DPTheory.MarginalReleaseBarriers.boosted_instance` (`theorem`, L2196)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.boosted_instance :
+∀ (y : Fin 3 → DPTheory.MarginalReleaseBarriers.Scope 64 → ℝ)
+  (out : DPTheory.MarginalReleaseBarriers.Scope 64 → ℝ),
+  DPTheory.MarginalReleaseBarriers.WithinRange y out →
+    (∀ (t : Fin 3),
+        DPTheory.MarginalReleaseBarriers.Completion 2 (DPTheory.MarginalReleaseBarriers.layer 64 3)
+          DPTheory.MarginalReleaseBarriers.pair (fun x => 1) (fun x => 1) (y t)) →
+      ∃ u ∈ DPTheory.MarginalReleaseBarriers.layer 64 3, 1 / 2 < |out u - 1|
+```
+
+### `DPTheory.MarginalReleaseBarriers.pair_projection` (`theorem`, L2209)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.pair_projection :
+∃ y,
+  DPTheory.MarginalReleaseBarriers.Feasible 2 y ∧
+    (∀ (v : DPTheory.MarginalReleaseBarriers.Scope 64 → ℝ),
+        DPTheory.MarginalReleaseBarriers.Feasible 2 v →
+          DPTheory.MarginalReleaseBarriers.loss DPTheory.MarginalReleaseBarriers.pair (fun x => 1)
+              (fun x => -2) y ≤
+            DPTheory.MarginalReleaseBarriers.loss DPTheory.MarginalReleaseBarriers.pair (fun x => 1)
+              (fun x => -2) v) ∧
+      (∀ u ∈ DPTheory.MarginalReleaseBarriers.pair, y u = -1) ∧
+        DPTheory.MarginalReleaseBarriers.loss DPTheory.MarginalReleaseBarriers.pair (fun x => 1 / 2)
+            (fun x => 1) y =
+          4
+```
+
+### `DPTheory.MarginalReleaseBarriers.dense_escape` (`theorem`, L2224)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.dense_escape :
+(DPTheory.MarginalReleaseBarriers.Feasible 2 fun x => 1) ∧
+  (DPTheory.MarginalReleaseBarriers.loss DPTheory.MarginalReleaseBarriers.pair (fun x => 1)
+        (fun x => 1) fun x => 1) =
+      0 ∧
+    ↑(DPTheory.MarginalReleaseBarriers.reachable (DPTheory.MarginalReleaseBarriers.layer 64 3)
+              DPTheory.MarginalReleaseBarriers.pair 2).card +
+        1 <
+      DPTheory.MarginalReleaseBarriers.energy (DPTheory.MarginalReleaseBarriers.layer 64 3) fun x =>
+        1
+```
+
 ### `DPTheory.MarginalReleaseBarriers.private_query_instance` (`theorem`, L2238)
 
 ```lean
@@ -1090,6 +2275,34 @@ theorem DPTheory.MarginalReleaseBarriers.private_query_instance :
         ∀ (out : (Fin 10 → Ω) → DPTheory.MarginalReleaseBarriers.Scope 64 → Bool),
           ¬∀ h ∈ DPTheory.MarginalReleaseBarriers.layer 64 3,
               DPTheory.MarginalReleaseBarriers.SignAccurate M out h
+```
+
+### `DPTheory.MarginalReleaseBarriers.exact_escape` (`theorem`, L2265)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.exact_escape :
+∀ (h : DPTheory.MarginalReleaseBarriers.Scope 64),
+  DPTheory.MarginalReleaseBarriers.SignAccurate (fun D => PMF.pure (D 0))
+    (fun x u => decide (0 < DPTheory.MarginalReleaseBarriers.chi u x)) h
+```
+
+### `DPTheory.MarginalReleaseBarriers.clipping_equality_control` (`theorem`, L2279)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.clipping_equality_control :
+DPTheory.MarginalReleaseBarriers.clip 0 ≠ 1 ∧
+  (1 - 0) ^ 2 =
+    (DPTheory.MarginalReleaseBarriers.clip 0 - 0) ^ 2 +
+      (1 - DPTheory.MarginalReleaseBarriers.clip 0) ^ 2
+```
+
+### `DPTheory.MarginalReleaseBarriers.pair_only` (`theorem`, L2282)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.pair_only :
+∀ u ∈ DPTheory.MarginalReleaseBarriers.layer 64 3,
+  DPTheory.MarginalReleaseBarriers.Reach DPTheory.MarginalReleaseBarriers.pair 2 u →
+    u ∈ DPTheory.MarginalReleaseBarriers.pair
 ```
 
 ### `DPTheory.MarginalReleaseBarriers.postclip_instance` (`theorem`, L2335)
@@ -1127,6 +2340,31 @@ DPTheory.ProbPureDP (fun s => (DPTheory.MarginalReleaseBarriers.randomizedSign s
   DPTheory.MarginalReleaseBarriers.SumAdj (Real.log 2)
 ```
 
+### `DPTheory.MarginalReleaseBarriers.randomizedSign_failure` (`theorem`, L2360)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.randomizedSign_failure :
+∀ (out : Bool → DPTheory.MarginalReleaseBarriers.Scope 64 → Bool),
+  ¬∀ h ∈ DPTheory.MarginalReleaseBarriers.layer 64 3,
+      DPTheory.MarginalReleaseBarriers.SignAccurate
+        (fun D =>
+          DPTheory.MarginalReleaseBarriers.randomizedSign
+            (DPTheory.MarginalReleaseBarriers.paritySum DPTheory.MarginalReleaseBarriers.leftTriple
+              D))
+        out h
+```
+
+### `DPTheory.MarginalReleaseBarriers.triple_scale` (`theorem`, L2379)
+
+```lean
+theorem DPTheory.MarginalReleaseBarriers.triple_scale :
+16 * (9 * 9 ^ 3 * 3 ^ (3 * 3) * (10 ^ 28) ^ 2 * (2 * 640) ^ (3 - 2)) ≤ (10 ^ 24) ^ 3 ∧
+  10 ^ 24 < (10 ^ 14) ^ 2 ∧
+    10 ^ 14 < 10 ^ 24 ∧
+      10 ^ 28 = (10 ^ 14) ^ 2 ∧
+        (10 ^ 12) ^ 2 = 10 ^ 24 ∧ (10 ^ 18) ^ 4 = (10 ^ 24) ^ 3 ∧ 10 ^ 12 < 10 ^ 14
+```
+
 ## 3. Compiled Non-Vacuity Witnesses (1)
 
 ### `DPTheory.MarginalReleaseBarriers.fitted_witness` (`theorem`, L2310)
@@ -1159,109 +2397,6 @@ theorem DPTheory.MarginalReleaseBarriers.exact_rejected :
         DPTheory.MarginalReleaseBarriers.SumAdj ε δ
 ```
 
-## 5. Index of Remaining Public Declarations (102)
+## 5. Index of Remaining Public Declarations (0)
 
-| Line | Kind | Declaration |
-|---:|---|---|
-| L69 | `theorem` | `DPTheory.MarginalReleaseBarriers.boundary_xor` |
-| L92 | `theorem` | `DPTheory.MarginalReleaseBarriers.Good.mono` |
-| L95 | `theorem` | `DPTheory.MarginalReleaseBarriers.Reach.mono` |
-| L100 | `theorem` | `DPTheory.MarginalReleaseBarriers.xor_size` |
-| L104 | `theorem` | `DPTheory.MarginalReleaseBarriers.Good.unique` |
-| L120 | `def` | `DPTheory.MarginalReleaseBarriers.moment` |
-| L124 | `theorem` | `DPTheory.MarginalReleaseBarriers.Good.eval` |
-| L130 | `theorem` | `DPTheory.MarginalReleaseBarriers.Good.join` |
-| L142 | `theorem` | `DPTheory.MarginalReleaseBarriers.Good.trans` |
-| L149 | `theorem` | `DPTheory.MarginalReleaseBarriers.tensor_psd` |
-| L191 | `theorem` | `DPTheory.MarginalReleaseBarriers.sparse_extension` |
-| L247 | `theorem` | `DPTheory.MarginalReleaseBarriers.clip_box` |
-| L252 | `theorem` | `DPTheory.MarginalReleaseBarriers.clip_gap` |
-| L274 | `theorem` | `DPTheory.MarginalReleaseBarriers.energy_le` |
-| L302 | `theorem` | `DPTheory.MarginalReleaseBarriers.loss_nonneg` |
-| L305 | `theorem` | `DPTheory.MarginalReleaseBarriers.exact_projection` |
-| L325 | `theorem` | `DPTheory.MarginalReleaseBarriers.rules_imply_sparse` |
-| L336 | `theorem` | `DPTheory.MarginalReleaseBarriers.ridge_accuracy` |
-| L387 | `theorem` | `DPTheory.MarginalReleaseBarriers.off_loss` |
-| L422 | `theorem` | `DPTheory.MarginalReleaseBarriers.small_coordinate` |
-| L446 | `theorem` | `DPTheory.MarginalReleaseBarriers.energy_failure` |
-| L482 | `theorem` | `DPTheory.MarginalReleaseBarriers.pattern_failure` |
-| L598 | `theorem` | `DPTheory.MarginalReleaseBarriers.count_variance` |
-| L674 | `theorem` | `DPTheory.MarginalReleaseBarriers.chi_abs` |
-| L680 | `theorem` | `DPTheory.MarginalReleaseBarriers.character_product` |
-| L711 | `theorem` | `DPTheory.MarginalReleaseBarriers.chi_mul` |
-| L715 | `theorem` | `DPTheory.MarginalReleaseBarriers.chi_sum` |
-| L741 | `def` | `DPTheory.MarginalReleaseBarriers.walsh` |
-| L744 | `def` | `DPTheory.MarginalReleaseBarriers.envelope` |
-| L747 | `theorem` | `DPTheory.MarginalReleaseBarriers.envelope_mass` |
-| L753 | `theorem` | `DPTheory.MarginalReleaseBarriers.envelope_nonneg` |
-| L762 | `theorem` | `DPTheory.MarginalReleaseBarriers.envelope_empty` |
-| L771 | `theorem` | `DPTheory.MarginalReleaseBarriers.walsh_bound` |
-| L798 | `theorem` | `DPTheory.MarginalReleaseBarriers.likelihood_lower` |
-| L824 | `theorem` | `DPTheory.MarginalReleaseBarriers.split_sum` |
-| L837 | `def` | `DPTheory.MarginalReleaseBarriers.tilt` |
-| L840 | `theorem` | `DPTheory.MarginalReleaseBarriers.tilt_nonneg` |
-| L847 | `theorem` | `DPTheory.MarginalReleaseBarriers.tilt_mass` |
-| L853 | `theorem` | `DPTheory.MarginalReleaseBarriers.tilt_step` |
-| L896 | `theorem` | `DPTheory.MarginalReleaseBarriers.transcript_lower` |
-| L919 | `theorem` | `DPTheory.MarginalReleaseBarriers.mass_sum` |
-| L929 | `def` | `DPTheory.MarginalReleaseBarriers.sign` |
-| L931 | `theorem` | `DPTheory.MarginalReleaseBarriers.weighted_failure` |
-| L958 | `theorem` | `DPTheory.MarginalReleaseBarriers.sign_cost` |
-| L974 | `theorem` | `DPTheory.MarginalReleaseBarriers.envelope_targets` |
-| L987 | `theorem` | `DPTheory.MarginalReleaseBarriers.adaptive_parity` |
-| L1105 | `theorem` | `DPTheory.MarginalReleaseBarriers.reachable_card` |
-| L1114 | `theorem` | `DPTheory.MarginalReleaseBarriers.two_good` |
-| L1138 | `theorem` | `DPTheory.MarginalReleaseBarriers.layer_card` |
-| L1141 | `theorem` | `DPTheory.MarginalReleaseBarriers.layer_nonempty_scope` |
-| L1174 | `def` | `DPTheory.MarginalReleaseBarriers.pattern` |
-| L1178 | `theorem` | `DPTheory.MarginalReleaseBarriers.recover_parity` |
-| L1190 | `theorem` | `DPTheory.MarginalReleaseBarriers.fourier_failure` |
-| L1199 | `theorem` | `DPTheory.MarginalReleaseBarriers.flip_half` |
-| L1218 | `def` | `DPTheory.MarginalReleaseBarriers.rows` |
-| L1220 | `theorem` | `DPTheory.MarginalReleaseBarriers.rows_update` |
-| L1229 | `theorem` | `DPTheory.MarginalReleaseBarriers.rows_sum` |
-| L1307 | `theorem` | `DPTheory.MarginalReleaseBarriers.balanced_row` |
-| L1348 | `theorem` | `DPTheory.MarginalReleaseBarriers.batch_gap` |
-| L1444 | `theorem` | `DPTheory.MarginalReleaseBarriers.maximal_score` |
-| L1519 | `def` | `DPTheory.MarginalReleaseBarriers.vertices` |
-| L1521 | `theorem` | `DPTheory.MarginalReleaseBarriers.incidence_bound` |
-| L1549 | `theorem` | `DPTheory.MarginalReleaseBarriers.candidate_count` |
-| L1557 | `theorem` | `DPTheory.MarginalReleaseBarriers.candidate_mem` |
-| L1573 | `theorem` | `DPTheory.MarginalReleaseBarriers.supersets_mem` |
-| L1588 | `theorem` | `DPTheory.MarginalReleaseBarriers.covers_count` |
-| L1601 | `theorem` | `DPTheory.MarginalReleaseBarriers.bad_support_count` |
-| L1623 | `theorem` | `DPTheory.MarginalReleaseBarriers.exists_good_support` |
-| L1643 | `theorem` | `DPTheory.MarginalReleaseBarriers.draws_card` |
-| L1651 | `theorem` | `DPTheory.MarginalReleaseBarriers.layer_local_count` |
-| L1659 | `def` | `DPTheory.MarginalReleaseBarriers.confined` |
-| L1662 | `theorem` | `DPTheory.MarginalReleaseBarriers.confined_card` |
-| L1674 | `def` | `DPTheory.MarginalReleaseBarriers.rare` |
-| L1681 | `theorem` | `DPTheory.MarginalReleaseBarriers.choose_positions` |
-| L1697 | `theorem` | `DPTheory.MarginalReleaseBarriers.rare_cover` |
-| L1740 | `theorem` | `DPTheory.MarginalReleaseBarriers.ordered_moment` |
-| L1764 | `theorem` | `DPTheory.MarginalReleaseBarriers.ordered_bad_count` |
-| L1794 | `theorem` | `DPTheory.MarginalReleaseBarriers.ordered_reach_count` |
-| L1816 | `theorem` | `DPTheory.MarginalReleaseBarriers.local_pow` |
-| L1844 | `theorem` | `DPTheory.MarginalReleaseBarriers.layer_lower` |
-| L1856 | `theorem` | `DPTheory.MarginalReleaseBarriers.choose_scaled` |
-| L1872 | `theorem` | `DPTheory.MarginalReleaseBarriers.cover_power` |
-| L1895 | `theorem` | `DPTheory.MarginalReleaseBarriers.moment_exponents` |
-| L1934 | `theorem` | `DPTheory.MarginalReleaseBarriers.moment_scaled` |
-| L1957 | `theorem` | `DPTheory.MarginalReleaseBarriers.geometric_moment` |
-| L1976 | `theorem` | `DPTheory.MarginalReleaseBarriers.normalized_moment` |
-| L1990 | `theorem` | `DPTheory.MarginalReleaseBarriers.reach_expectation` |
-| L2019 | `theorem` | `DPTheory.MarginalReleaseBarriers.calibrated_sample` |
-| L2039 | `def` | `DPTheory.MarginalReleaseBarriers.trouble` |
-| L2053 | `theorem` | `DPTheory.MarginalReleaseBarriers.mean_trouble` |
-| L2077 | `def` | `DPTheory.MarginalReleaseBarriers.penalty` |
-| L2080 | `theorem` | `DPTheory.MarginalReleaseBarriers.mean_penalty` |
-| L2192 | `theorem` | `DPTheory.MarginalReleaseBarriers.pair_good` |
-| L2194 | `theorem` | `DPTheory.MarginalReleaseBarriers.triple_count` |
-| L2196 | `theorem` | `DPTheory.MarginalReleaseBarriers.boosted_instance` |
-| L2209 | `theorem` | `DPTheory.MarginalReleaseBarriers.pair_projection` |
-| L2224 | `theorem` | `DPTheory.MarginalReleaseBarriers.dense_escape` |
-| L2265 | `theorem` | `DPTheory.MarginalReleaseBarriers.exact_escape` |
-| L2279 | `theorem` | `DPTheory.MarginalReleaseBarriers.clipping_equality_control` |
-| L2282 | `theorem` | `DPTheory.MarginalReleaseBarriers.pair_only` |
-| L2360 | `theorem` | `DPTheory.MarginalReleaseBarriers.randomizedSign_failure` |
-| L2379 | `theorem` | `DPTheory.MarginalReleaseBarriers.triple_scale` |
+_None._

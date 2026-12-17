@@ -20,7 +20,7 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 15 / 15 (0 omitted) |
+| Headline Transitive Local Defs Included | 22 / 22 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
 | Negative-Control / Anti-Gaming Theorems | 1 |
 | Witness / Neg-Control Gate | **FLAG: MISSING WITNESSES** |
@@ -312,7 +312,139 @@ fun {α} {β} [MeasurableSpace β] M Adj ρ =>
   (∀ (x : α), MeasureTheory.IsProbabilityMeasure (M x)) ∧ 0 ≤ ρ ∧ DPTheory.ZCDP M Adj ρ
 ```
 
-### Headline Theorems (20)
+### Headline Theorems (54)
+
+### `DPTheory.HammingDist_self` (`theorem`, L62)
+
+```lean
+theorem DPTheory.HammingDist_self :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (x : Fin n → X), DPTheory.HammingDist x x = 0
+```
+
+### `DPTheory.HammingDist_comm` (`theorem`, L66)
+
+```lean
+theorem DPTheory.HammingDist_comm :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (x y : Fin n → X),
+  DPTheory.HammingDist x y = DPTheory.HammingDist y x
+```
+
+### `DPTheory.HammingDist_triangle` (`theorem`, L69)
+
+```lean
+theorem DPTheory.HammingDist_triangle :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (x y z : Fin n → X),
+  DPTheory.HammingDist x z ≤ DPTheory.HammingDist x y + DPTheory.HammingDist y z
+```
+
+### `DPTheory.HammingDist_eq_zero` (`theorem`, L73)
+
+```lean
+theorem DPTheory.HammingDist_eq_zero :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] {x y : Fin n → X},
+  DPTheory.HammingDist x y = 0 ↔ x = y
+```
+
+### `DPTheory.hammingAdj_refl` (`theorem`, L85)
+
+```lean
+theorem DPTheory.hammingAdj_refl :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (x : Fin n → X), DPTheory.HammingAdj x x
+```
+
+### `DPTheory.hammingAdj_symm` (`theorem`, L88)
+
+```lean
+theorem DPTheory.hammingAdj_symm :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] {x y : Fin n → X},
+  DPTheory.HammingAdj x y → DPTheory.HammingAdj y x
+```
+
+### `DPTheory.hammingAdj_update` (`theorem`, L91)
+
+```lean
+theorem DPTheory.hammingAdj_update :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (x : Fin n → X) (i : Fin n) (v : X),
+  DPTheory.HammingAdj x (Function.update x i v)
+```
+
+### `DPTheory.addRemoveAdj_refl` (`theorem`, L106)
+
+```lean
+theorem DPTheory.addRemoveAdj_refl :
+∀ {Y : Type u_2} (s : Multiset Y), DPTheory.AddRemoveAdj s s
+```
+
+### `DPTheory.addRemoveAdj_symm` (`theorem`, L109)
+
+```lean
+theorem DPTheory.addRemoveAdj_symm :
+∀ {Y : Type u_2} {s t : Multiset Y}, DPTheory.AddRemoveAdj s t → DPTheory.AddRemoveAdj t s
+```
+
+### `DPTheory.addRemoveAdj_cons` (`theorem`, L116)
+
+```lean
+theorem DPTheory.addRemoveAdj_cons :
+∀ {Y : Type u_2} (a : Y) (s : Multiset Y), DPTheory.AddRemoveAdj (a ::ₘ s) s
+```
+
+### `DPTheory.addRemoveAdj_cons_right` (`theorem`, L120)
+
+```lean
+theorem DPTheory.addRemoveAdj_cons_right :
+∀ {Y : Type u_2} (a : Y) (s : Multiset Y), DPTheory.AddRemoveAdj s (a ::ₘ s)
+```
+
+### `DPTheory.AdjChain.single` (`theorem`, L129)
+
+```lean
+theorem DPTheory.AdjChain.single :
+∀ {α : Type u_2} {Adj : α → α → Prop} {x y : α}, Adj x y → DPTheory.AdjChain Adj 1 x y
+```
+
+### `DPTheory.AdjChain.trans` (`theorem`, L133)
+
+```lean
+theorem DPTheory.AdjChain.trans :
+∀ {α : Type u_2} {Adj : α → α → Prop} {k₁ k₂ : ℕ} {x y z : α},
+  DPTheory.AdjChain Adj k₁ x y → DPTheory.AdjChain Adj k₂ y z → DPTheory.AdjChain Adj (k₁ + k₂) x z
+```
+
+### `DPTheory.AdjChain.mono` (`theorem`, L142)
+
+```lean
+theorem DPTheory.AdjChain.mono :
+∀ {α : Type u_2} {Adj : α → α → Prop},
+  (∀ (x : α), Adj x x) →
+    ∀ {k₁ k₂ : ℕ},
+      k₁ ≤ k₂ → ∀ {x y : α}, DPTheory.AdjChain Adj k₁ x y → DPTheory.AdjChain Adj k₂ x y
+```
+
+### `DPTheory.AdjChain.symm` (`theorem`, L152)
+
+```lean
+theorem DPTheory.AdjChain.symm :
+∀ {α : Type u_2} {Adj : α → α → Prop},
+  (∀ (x y : α), Adj x y → Adj y x) →
+    ∀ {k : ℕ} {x y : α}, DPTheory.AdjChain Adj k x y → DPTheory.AdjChain Adj k y x
+```
+
+### `DPTheory.adjChain_hammingAdj_of_hammingDist_le` (`theorem`, L160)
+
+```lean
+theorem DPTheory.adjChain_hammingAdj_of_hammingDist_le :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] {k : ℕ} {x y : Fin n → X},
+  DPTheory.HammingDist x y ≤ k → DPTheory.AdjChain DPTheory.HammingAdj k x y
+```
+
+### `DPTheory.adjChain_addRemoveAdj_replace` (`theorem`, L198)
+
+```lean
+theorem DPTheory.adjChain_addRemoveAdj_replace :
+∀ {Y : Type u_2} (a b : Y) (s : Multiset Y),
+  DPTheory.AdjChain DPTheory.AddRemoveAdj 2 (a ::ₘ s) (b ::ₘ s)
+```
 
 ### `DPTheory.approxDP_iff_epsDeltaClose` (`theorem`, L250)
 
@@ -346,6 +478,32 @@ theorem DPTheory.ProbPureDP.toProbApproxDP :
 ∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
   {Adj : α → α → Prop} {ε δ : ℝ},
   DPTheory.ProbPureDP M Adj ε → 0 ≤ δ → DPTheory.ProbApproxDP M Adj ε δ
+```
+
+### `DPTheory.measure_le_mul_add_trans` (`theorem`, L270)
+
+```lean
+theorem DPTheory.measure_le_mul_add_trans :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {μ ν ξ : MeasureTheory.Measure β} {a b c d : ENNReal},
+  (∀ (s : Set β), MeasurableSet s → μ s ≤ a * ν s + b) →
+    (∀ (s : Set β), MeasurableSet s → ν s ≤ c * ξ s + d) →
+      ∀ (s : Set β), MeasurableSet s → μ s ≤ a * c * ξ s + (a * d + b)
+```
+
+### `DPTheory.EpsDeltaClose.refl` (`theorem`, L280)
+
+```lean
+theorem DPTheory.EpsDeltaClose.refl :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (μ : MeasureTheory.Measure β) {ε δ : ℝ},
+  0 ≤ ε → DPTheory.EpsDeltaClose μ μ ε δ
+```
+
+### `DPTheory.EpsDeltaClose.mono` (`theorem`, L291)
+
+```lean
+theorem DPTheory.EpsDeltaClose.mono :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {μ ν : MeasureTheory.Measure β} {ε₁ ε₂ δ₁ δ₂ : ℝ},
+  DPTheory.EpsDeltaClose μ ν ε₁ δ₁ → ε₁ ≤ ε₂ → δ₁ ≤ δ₂ → DPTheory.EpsDeltaClose μ ν ε₂ δ₂
 ```
 
 ### `DPTheory.EpsDeltaClose.trans` (`theorem`, L298)
@@ -384,6 +542,27 @@ theorem DPTheory.approxDP_toReal :
         Adj x y →
           ∀ [MeasureTheory.IsFiniteMeasure (M x)] [MeasureTheory.IsFiniteMeasure (M y)] {s : Set β},
             MeasurableSet s → ((M x) s).toReal ≤ Real.exp ε * ((M y) s).toReal + δ
+```
+
+### `DPTheory.lintegral_le_of_measure_le_mul_add` (`theorem`, L337)
+
+```lean
+theorem DPTheory.lintegral_le_of_measure_le_mul_add :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {μ ν : MeasureTheory.Measure β} {c d : ENNReal},
+  c ≠ ⊤ →
+    (∀ (s : Set β), MeasurableSet s → μ s ≤ c * ν s + d) →
+      ∀ {f : β → ENNReal},
+        Measurable f → (∀ (x : β), f x ≤ 1) → ∫⁻ (x : β), f x ∂μ ≤ c * ∫⁻ (x : β), f x ∂ν + d
+```
+
+### `DPTheory.lintegral_le_of_measure_le_mul` (`theorem`, L397)
+
+```lean
+theorem DPTheory.lintegral_le_of_measure_le_mul :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {μ ν : MeasureTheory.Measure β} {c : ENNReal},
+  c ≠ ⊤ →
+    (∀ (s : Set β), MeasurableSet s → μ s ≤ c * ν s) →
+      ∀ {f : β → ENNReal}, Measurable f → ∫⁻ (x : β), f x ∂μ ≤ c * ∫⁻ (x : β), f x ∂ν
 ```
 
 ### `DPTheory.integral_le_of_approxDP_pair` (`theorem`, L413)
@@ -455,6 +634,40 @@ theorem DPTheory.ProbContinuousFDP.toProbFDP :
   {Adj : α → α → Prop} {f : ℝ → ℝ}, DPTheory.ProbContinuousFDP M Adj f → DPTheory.ProbFDP M Adj f
 ```
 
+### `DPTheory.tradeoffFn_antitone` (`theorem`, L650)
+
+```lean
+theorem DPTheory.tradeoffFn_antitone :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure Q] {t₁ t₂ : ℝ},
+  0 ≤ t₁ → t₁ ≤ t₂ → DPTheory.tradeoffFn P Q t₂ ≤ DPTheory.tradeoffFn P Q t₁
+```
+
+### `DPTheory.tradeoffFn_nonneg` (`theorem`, L660)
+
+```lean
+theorem DPTheory.tradeoffFn_nonneg :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure Q] {t : ℝ}, 0 ≤ t → 0 ≤ DPTheory.tradeoffFn P Q t
+```
+
+### `DPTheory.tradeoffFn_le_one` (`theorem`, L674)
+
+```lean
+theorem DPTheory.tradeoffFn_le_one :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure Q] {t : ℝ}, 0 ≤ t → DPTheory.tradeoffFn P Q t ≤ 1
+```
+
+### `DPTheory.tradeoffFn_self` (`theorem`, L680)
+
+```lean
+theorem DPTheory.tradeoffFn_self :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P] {t : ℝ},
+  t ∈ Set.Icc 0 1 → DPTheory.tradeoffFn P P t = 1 - t
+```
+
 ### `DPTheory.tradeoffFn_le_map` (`theorem`, L694)
 
 ```lean
@@ -467,6 +680,33 @@ theorem DPTheory.tradeoffFn_le_map :
       0 ≤ t →
         DPTheory.tradeoffFn P Q t ≤
           DPTheory.tradeoffFn (MeasureTheory.Measure.map g P) (MeasureTheory.Measure.map g Q) t
+```
+
+### `DPTheory.tradeoffFn_le_one_sub` (`theorem`, L712)
+
+```lean
+theorem DPTheory.tradeoffFn_le_one_sub :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q] {t : ℝ},
+  t ∈ Set.Icc 0 1 → DPTheory.tradeoffFn P Q t ≤ 1 - t
+```
+
+### `DPTheory.tradeoffFn_convexOn` (`theorem`, L720)
+
+```lean
+theorem DPTheory.tradeoffFn_convexOn :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],
+  ConvexOn ℝ (Set.Icc 0 1) (DPTheory.tradeoffFn P Q)
+```
+
+### `DPTheory.isValidTradeoff_tradeoffFn` (`theorem`, L796)
+
+```lean
+theorem DPTheory.isValidTradeoff_tradeoffFn :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],
+  DPTheory.IsValidTradeoff (DPTheory.tradeoffFn P Q)
 ```
 
 ### `DPTheory.tradeoffFn_le_bind` (`theorem`, L804)
@@ -545,6 +785,47 @@ theorem DPTheory.renyiDiv_of_ac :
             ENNReal.ofReal ((r - 1)⁻¹ * Real.log (∫⁻ (x : β), μ.rnDeriv ν x ^ r ∂ν).toReal)
 ```
 
+### `DPTheory.renyiDiv_of_not_ac` (`theorem`, L1052)
+
+```lean
+theorem DPTheory.renyiDiv_of_not_ac :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {r : ℝ},
+  1 < r → ∀ {μ ν : MeasureTheory.Measure β}, ¬μ.AbsolutelyContinuous ν → DPTheory.renyiDiv r μ ν = ⊤
+```
+
+### `DPTheory.renyiDiv_self` (`theorem`, L1056)
+
+```lean
+theorem DPTheory.renyiDiv_self :
+∀ {β : Type u_2} [inst : MeasurableSpace β] (r : ℝ) (μ : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ], DPTheory.renyiDiv r μ μ = 0
+```
+
+### `DPTheory.lintegral_pmf_toMeasure` (`theorem`, L1080)
+
+```lean
+theorem DPTheory.lintegral_pmf_toMeasure :
+∀ {β : Type u_2} [inst : MeasurableSpace β] [DiscreteMeasurableSpace β] (p : PMF β)
+  (f : β → ENNReal), ∫⁻ (x : β), f x ∂p.toMeasure = ∑' (x : β), f x * p x
+```
+
+### `DPTheory.renyiDiv_pmf_eq` (`theorem`, L1095)
+
+```lean
+theorem DPTheory.renyiDiv_pmf_eq :
+∀ {β : Type u_2} [inst : MeasurableSpace β] [DiscreteMeasurableSpace β] (r : ℝ) (p q : PMF β),
+  DPTheory.renyiDiv r p.toMeasure q.toMeasure = DPTheory.renyiDivPMF r p q
+```
+
+### `DPTheory.zcdp_iff_forall_rdp` (`theorem`, L1172)
+
+```lean
+theorem DPTheory.zcdp_iff_forall_rdp :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ρ : ℝ},
+  DPTheory.ZCDP M Adj ρ ↔ ∀ (r : ℝ), 1 < r → DPTheory.RDP M Adj r (r * ρ)
+```
+
 ### Built-in Negative Controls (1)
 
 ### `DPTheory.discontinuousZeroOne_valid_not_continuous` (`theorem`, L563)
@@ -595,7 +876,81 @@ fun {α} {β} [MeasurableSpace β] κ x x_1 =>
     x_1
 ```
 
-### Headline Theorems (20)
+### Headline Theorems (42)
+
+### `DPTheory.PureDP.mono` (`theorem`, L52)
+
+```lean
+theorem DPTheory.PureDP.mono :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ε₁ ε₂ : ℝ}, DPTheory.PureDP M Adj ε₁ → ε₁ ≤ ε₂ → DPTheory.PureDP M Adj ε₂
+```
+
+### `DPTheory.ApproxDP.mono` (`theorem`, L58)
+
+```lean
+theorem DPTheory.ApproxDP.mono :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ε₁ ε₂ δ₁ δ₂ : ℝ},
+  DPTheory.ApproxDP M Adj ε₁ δ₁ → ε₁ ≤ ε₂ → δ₁ ≤ δ₂ → DPTheory.ApproxDP M Adj ε₂ δ₂
+```
+
+### `DPTheory.RDP.mono` (`theorem`, L65)
+
+```lean
+theorem DPTheory.RDP.mono :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {r ε₁ ε₂ : ℝ}, DPTheory.RDP M Adj r ε₁ → ε₁ ≤ ε₂ → DPTheory.RDP M Adj r ε₂
+```
+
+### `DPTheory.ZCDP.mono` (`theorem`, L69)
+
+```lean
+theorem DPTheory.ZCDP.mono :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ρ₁ ρ₂ : ℝ}, DPTheory.ZCDP M Adj ρ₁ → ρ₁ ≤ ρ₂ → DPTheory.ZCDP M Adj ρ₂
+```
+
+### `DPTheory.FDP.mono` (`theorem`, L75)
+
+```lean
+theorem DPTheory.FDP.mono :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {f₁ f₂ : ℝ → ℝ},
+  DPTheory.FDP M Adj f₁ → (∀ t ∈ Set.Icc 0 1, f₂ t ≤ f₁ t) → DPTheory.FDP M Adj f₂
+```
+
+### `DPTheory.PureDP.postprocess_map` (`theorem`, L90)
+
+```lean
+theorem DPTheory.PureDP.postprocess_map :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {M : α → MeasureTheory.Measure β} {Adj : α → α → Prop} {ε : ℝ},
+  DPTheory.PureDP M Adj ε →
+    ∀ {f : β → γ}, Measurable f → DPTheory.PureDP (fun x => MeasureTheory.Measure.map f (M x)) Adj ε
+```
+
+### `DPTheory.ApproxDP.postprocess_map` (`theorem`, L98)
+
+```lean
+theorem DPTheory.ApproxDP.postprocess_map :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {M : α → MeasureTheory.Measure β} {Adj : α → α → Prop} {ε δ : ℝ},
+  DPTheory.ApproxDP M Adj ε δ →
+    ∀ {f : β → γ},
+      Measurable f → DPTheory.ApproxDP (fun x => MeasureTheory.Measure.map f (M x)) Adj ε δ
+```
+
+### `DPTheory.FDP.postprocess_map` (`theorem`, L106)
+
+```lean
+theorem DPTheory.FDP.postprocess_map :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {M : α → MeasureTheory.Measure β} {Adj : α → α → Prop}
+  [∀ (x : α), MeasureTheory.IsProbabilityMeasure (M x)] {fn : ℝ → ℝ},
+  DPTheory.FDP M Adj fn →
+    ∀ {f : β → γ}, Measurable f → DPTheory.FDP (fun x => MeasureTheory.Measure.map f (M x)) Adj fn
+```
 
 ### `DPTheory.FDP.postprocess_bind` (`theorem`, L113)
 
@@ -611,6 +966,17 @@ theorem DPTheory.FDP.postprocess_bind :
           DPTheory.FDP (fun x => (M x).bind K) Adj fn
 ```
 
+### `DPTheory.PureDP.postprocess_bind` (`theorem`, L121)
+
+```lean
+theorem DPTheory.PureDP.postprocess_bind :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {M : α → MeasureTheory.Measure β} {Adj : α → α → Prop} {ε : ℝ},
+  DPTheory.PureDP M Adj ε →
+    ∀ {K : β → MeasureTheory.Measure γ},
+      Measurable K → DPTheory.PureDP (fun x => (M x).bind K) Adj ε
+```
+
 ### `DPTheory.ApproxDP.postprocess_bind` (`theorem`, L131)
 
 ```lean
@@ -622,6 +988,122 @@ theorem DPTheory.ApproxDP.postprocess_bind :
       Measurable K →
         ∀ [∀ (b : β), MeasureTheory.IsProbabilityMeasure (K b)],
           DPTheory.ApproxDP (fun x => (M x).bind K) Adj ε δ
+```
+
+### `DPTheory.pmf_bind_toMeasure` (`theorem`, L142)
+
+```lean
+theorem DPTheory.pmf_bind_toMeasure :
+∀ {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β] [inst_1 : MeasurableSpace γ]
+  [DiscreteMeasurableSpace β] [DiscreteMeasurableSpace γ] (p : PMF β) (K : β → PMF γ),
+  (p.bind K).toMeasure = p.toMeasure.bind fun b => (K b).toMeasure
+```
+
+### `DPTheory.pmf_map_toMeasure` (`theorem`, L160)
+
+```lean
+theorem DPTheory.pmf_map_toMeasure :
+∀ {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β] [inst_1 : MeasurableSpace γ]
+  [DiscreteMeasurableSpace β] [DiscreteMeasurableSpace γ] (p : PMF β) (f : β → γ),
+  (PMF.map f p).toMeasure = MeasureTheory.Measure.map f p.toMeasure
+```
+
+### `DPTheory.PureDP.postprocess_pmf_map` (`theorem`, L191)
+
+```lean
+theorem DPTheory.PureDP.postprocess_pmf_map :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {Adj : α → α → Prop} [DiscreteMeasurableSpace β]
+  [DiscreteMeasurableSpace γ] {P : α → PMF β} {ε : ℝ},
+  DPTheory.PureDP (fun x => (P x).toMeasure) Adj ε →
+    ∀ (f : β → γ), DPTheory.PureDP (fun x => (PMF.map f (P x)).toMeasure) Adj ε
+```
+
+### `DPTheory.ApproxDP.postprocess_pmf_map` (`theorem`, L199)
+
+```lean
+theorem DPTheory.ApproxDP.postprocess_pmf_map :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {Adj : α → α → Prop} [DiscreteMeasurableSpace β]
+  [DiscreteMeasurableSpace γ] {P : α → PMF β} {ε δ : ℝ},
+  DPTheory.ApproxDP (fun x => (P x).toMeasure) Adj ε δ →
+    ∀ (f : β → γ), DPTheory.ApproxDP (fun x => (PMF.map f (P x)).toMeasure) Adj ε δ
+```
+
+### `DPTheory.PureDP.postprocess_pmf_bind` (`theorem`, L207)
+
+```lean
+theorem DPTheory.PureDP.postprocess_pmf_bind :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {Adj : α → α → Prop} [DiscreteMeasurableSpace β]
+  [DiscreteMeasurableSpace γ] {P : α → PMF β} {ε : ℝ},
+  DPTheory.PureDP (fun x => (P x).toMeasure) Adj ε →
+    ∀ (K : β → PMF γ), DPTheory.PureDP (fun x => ((P x).bind K).toMeasure) Adj ε
+```
+
+### `DPTheory.ApproxDP.postprocess_pmf_bind` (`theorem`, L215)
+
+```lean
+theorem DPTheory.ApproxDP.postprocess_pmf_bind :
+∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace β]
+  [inst_1 : MeasurableSpace γ] {Adj : α → α → Prop} [DiscreteMeasurableSpace β]
+  [DiscreteMeasurableSpace γ] {P : α → PMF β} {ε δ : ℝ},
+  DPTheory.ApproxDP (fun x => (P x).toMeasure) Adj ε δ →
+    ∀ (K : β → PMF γ), DPTheory.ApproxDP (fun x => ((P x).bind K).toMeasure) Adj ε δ
+```
+
+### `DPTheory.PureDP.group_privacy` (`theorem`, L232)
+
+```lean
+theorem DPTheory.PureDP.group_privacy :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ε : ℝ},
+  DPTheory.PureDP M Adj ε → ∀ (k : ℕ), DPTheory.PureDP M (DPTheory.AdjChain Adj k) (↑k * ε)
+```
+
+### `DPTheory.ApproxDP.group_privacy` (`theorem`, L252)
+
+```lean
+theorem DPTheory.ApproxDP.group_privacy :
+∀ {α : Type u_1} {β : Type u_2} [inst : MeasurableSpace β] {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ε δ : ℝ},
+  DPTheory.ApproxDP M Adj ε δ →
+    0 ≤ δ →
+      ∀ (k : ℕ),
+        DPTheory.ApproxDP M (DPTheory.AdjChain Adj k) (↑k * ε)
+          ((∑ j ∈ Finset.range k, Real.exp (↑j * ε)) * δ)
+```
+
+### `DPTheory.group_privacy_delta_closed_form` (`theorem`, L302)
+
+```lean
+theorem DPTheory.group_privacy_delta_closed_form :
+∀ {ε : ℝ},
+  ε ≠ 0 →
+    ∀ (k : ℕ), ∑ j ∈ Finset.range k, Real.exp (↑j * ε) = (Real.exp (↑k * ε) - 1) / (Real.exp ε - 1)
+```
+
+### `DPTheory.PureDP.group_privacy_hamming` (`theorem`, L312)
+
+```lean
+theorem DPTheory.PureDP.group_privacy_hamming :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {n : ℕ} {X : Type u_3} [inst_1 : DecidableEq X]
+  {M : (Fin n → X) → MeasureTheory.Measure β} {ε : ℝ},
+  DPTheory.PureDP M DPTheory.HammingAdj ε →
+    ∀ (k : ℕ), DPTheory.PureDP M (fun x y => DPTheory.HammingDist x y ≤ k) (↑k * ε)
+```
+
+### `DPTheory.ApproxDP.group_privacy_hamming` (`theorem`, L319)
+
+```lean
+theorem DPTheory.ApproxDP.group_privacy_hamming :
+∀ {β : Type u_2} [inst : MeasurableSpace β] {n : ℕ} {X : Type u_3} [inst_1 : DecidableEq X]
+  {M : (Fin n → X) → MeasureTheory.Measure β} {ε δ : ℝ},
+  DPTheory.ApproxDP M DPTheory.HammingAdj ε δ →
+    0 ≤ δ →
+      ∀ (k : ℕ),
+        DPTheory.ApproxDP M (fun x y => DPTheory.HammingDist x y ≤ k) (↑k * ε)
+          ((∑ j ∈ Finset.range k, Real.exp (↑j * ε)) * δ)
 ```
 
 ### `DPTheory.PureDP.adaptive_compProd` (`theorem`, L346)
@@ -784,6 +1266,23 @@ theorem DPTheory.ApproxDP.pi_comp :
   (∀ (j : Fin k), 0 ≤ δ j) →
     (∀ (j : Fin k), DPTheory.ApproxDP (M j) Adj (ε j) (δ j)) →
       DPTheory.ApproxDP (fun x => MeasureTheory.Measure.pi fun j => M j x) Adj (∑ j, ε j) (∑ j, δ j)
+```
+
+### `DPTheory.measurable_finSnoc` (`theorem`, L686)
+
+```lean
+theorem DPTheory.measurable_finSnoc :
+∀ {k : ℕ} {β : Type u_4} [inst : MeasurableSpace β], Measurable fun p => Fin.snoc p.1 p.2
+```
+
+### `DPTheory.instIsProbabilityMeasureAdaptivePi` (`theorem`, L706)
+
+```lean
+theorem DPTheory.instIsProbabilityMeasureAdaptivePi :
+∀ {α : Type u_4} {β : Type u_5} [inst : MeasurableSpace β]
+  (κ : (j : ℕ) → α → ProbabilityTheory.Kernel (Fin j → β) β)
+  [∀ (j : ℕ) (x : α), ProbabilityTheory.IsMarkovKernel (κ j x)] (k : ℕ) (x : α),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.adaptivePi κ k x)
 ```
 
 ### `DPTheory.PureDP.adaptive_pi` (`theorem`, L715)
@@ -1046,7 +1545,15 @@ def DPTheory.gaussianMech :
 fun {α} q v x => ProbabilityTheory.gaussianReal (q x) v
 ```
 
-### Headline Theorems (20)
+### Headline Theorems (36)
+
+### `DPTheory.rrBoolPMF_apply` (`theorem`, L133)
+
+```lean
+theorem DPTheory.rrBoolPMF_apply :
+∀ (ε : ℝ) (x b : Bool),
+  (DPTheory.rrBoolPMF ε x) b = ENNReal.ofReal ((if b = x then Real.exp ε else 1) / (Real.exp ε + 1))
+```
 
 ### `DPTheory.rrBoolPMF_pureDP` (`theorem`, L137)
 
@@ -1065,6 +1572,17 @@ theorem DPTheory.rrBoolPMF_tight :
     ∀ {ε ε' : ℝ}, ε' < ε → ¬DPTheory.PureDP (fun x => (DPTheory.rrBoolPMF ε x).toMeasure) Adj ε'
 ```
 
+### `DPTheory.rrBoolEstimator_expectation` (`theorem`, L173)
+
+```lean
+theorem DPTheory.rrBoolEstimator_expectation :
+∀ {ε : ℝ},
+  0 < ε →
+    ∀ (x : Bool),
+      ∫ (y : Bool), DPTheory.rrBoolEstimator ε y ∂(DPTheory.rrBoolPMF ε x).toMeasure =
+        DPTheory.signBool x
+```
+
 ### `DPTheory.rrBoolEstimator_variance` (`theorem`, L189)
 
 ```lean
@@ -1076,6 +1594,15 @@ theorem DPTheory.rrBoolEstimator_variance :
           (DPTheory.rrBoolEstimator ε y - DPTheory.signBool x) ^
             2 ∂(DPTheory.rrBoolPMF ε x).toMeasure =
         4 * Real.exp ε / (Real.exp ε - 1) ^ 2
+```
+
+### `DPTheory.rrFinPMF_apply` (`theorem`, L240)
+
+```lean
+theorem DPTheory.rrFinPMF_apply :
+∀ {k : ℕ} [inst : NeZero k] (ε : ℝ) (x y : Fin k),
+  (DPTheory.rrFinPMF ε x) y =
+    ENNReal.ofReal ((if y = x then Real.exp ε else 1) / (Real.exp ε + ↑k - 1))
 ```
 
 ### `DPTheory.rrFinPMF_pureDP` (`theorem`, L245)
@@ -1118,6 +1645,14 @@ theorem DPTheory.rrFinEstimator_variance :
           (DPTheory.rrFinEstimator k ε z y - if x = z then 1 else 0) ^
             2 ∂(DPTheory.rrFinPMF ε x).toMeasure =
         (if x = z then (↑k - 1) * Real.exp ε else Real.exp ε + ↑k - 2) / (Real.exp ε - 1) ^ 2
+```
+
+### `DPTheory.expPartition_pos` (`theorem`, L409)
+
+```lean
+theorem DPTheory.expPartition_pos :
+∀ {α : Type u_1} {Ω : Type u_2} [inst : Fintype Ω] [Nonempty Ω] (c : ℝ) (u : α → Ω → ℝ) (x : α),
+  0 < DPTheory.expPartition c u x
 ```
 
 ### `DPTheory.boltzmannPMF_apply` (`theorem`, L424)
@@ -1210,6 +1745,36 @@ theorem DPTheory.weightedPMF_approxDP :
     DPTheory.ApproxDP (fun x => (DPTheory.weightedPMF (w x) ⋯ ⋯).toMeasure) Adj ε δ
 ```
 
+### `DPTheory.discLapWeight_nonneg` (`theorem`, L700)
+
+```lean
+theorem DPTheory.discLapWeight_nonneg :
+∀ {α : ℝ}, 0 < α → ∀ (k : ℤ), 0 ≤ DPTheory.discLapWeight α k
+```
+
+### `DPTheory.hasSum_discLapWeight` (`theorem`, L707)
+
+```lean
+theorem DPTheory.hasSum_discLapWeight :
+∀ {α : ℝ}, 0 < α → HasSum (fun k => ENNReal.ofReal (DPTheory.discLapWeight α k)) 1
+```
+
+### `DPTheory.discLapPMF_apply` (`theorem`, L762)
+
+```lean
+theorem DPTheory.discLapPMF_apply :
+∀ (α : ℝ) (hα : 0 < α) (k : ℤ),
+  (DPTheory.discLapPMF α hα) k = ENNReal.ofReal (DPTheory.discLapWeight α k)
+```
+
+### `DPTheory.discLapMech_apply` (`theorem`, L771)
+
+```lean
+theorem DPTheory.discLapMech_apply :
+∀ {α : Type u_1} (q : α → ℤ) (Δ : ℕ) (hΔ : 0 < Δ) (ε : ℝ) (hε : 0 < ε) (x : α) (k : ℤ),
+  (DPTheory.discLapMech q Δ hΔ ε hε x) k = (DPTheory.discLapPMF (ε / ↑Δ) ⋯) (k - q x)
+```
+
 ### `DPTheory.discLapMech_pureDP` (`theorem`, L783)
 
 ```lean
@@ -1217,6 +1782,70 @@ theorem DPTheory.discLapMech_pureDP :
 ∀ {α : Type u_1} {Adj : α → α → Prop} {q : α → ℤ} {Δ : ℕ} (hΔ : 0 < Δ) {ε : ℝ} (hε : 0 < ε),
   (∀ (x y : α), Adj x y → |q x - q y| ≤ ↑Δ) →
     DPTheory.PureDP (fun x => (DPTheory.discLapMech q Δ hΔ ε hε x).toMeasure) Adj ε
+```
+
+### `DPTheory.discLapWeight_neg` (`theorem`, L834)
+
+```lean
+theorem DPTheory.discLapWeight_neg :
+∀ (α : ℝ) (k : ℤ), DPTheory.discLapWeight α (-k) = DPTheory.discLapWeight α k
+```
+
+### `DPTheory.discLapPMF_neg` (`theorem`, L838)
+
+```lean
+theorem DPTheory.discLapPMF_neg :
+∀ (α : ℝ) (hα : 0 < α) (k : ℤ), (DPTheory.discLapPMF α hα) (-k) = (DPTheory.discLapPMF α hα) k
+```
+
+### `DPTheory.discLapPMF_tail_eq` (`theorem`, L857)
+
+```lean
+theorem DPTheory.discLapPMF_tail_eq :
+∀ {α : ℝ} (hα : 0 < α) (t : ℕ),
+  (DPTheory.discLapPMF α hα).toMeasure {k | ↑t < |k|} =
+    ENNReal.ofReal (2 * Real.exp (-α) ^ (t + 1) / (1 + Real.exp (-α)))
+```
+
+### `DPTheory.discLapPMF_tail_le` (`theorem`, L952)
+
+```lean
+theorem DPTheory.discLapPMF_tail_le :
+∀ {α : ℝ} (hα : 0 < α) (t : ℕ),
+  (DPTheory.discLapPMF α hα).toMeasure {k | ↑t < |k|} ≤ ENNReal.ofReal (Real.exp (-α * ↑t))
+```
+
+### `DPTheory.discLapPMF_mean` (`theorem`, L1108)
+
+```lean
+theorem DPTheory.discLapPMF_mean :
+∀ {α : ℝ} (hα : 0 < α), ∫ (k : ℤ), ↑k ∂(DPTheory.discLapPMF α hα).toMeasure = 0
+```
+
+### `DPTheory.discLapPMF_variance` (`theorem`, L1165)
+
+```lean
+theorem DPTheory.discLapPMF_variance :
+∀ {α : ℝ} (hα : 0 < α),
+  ∫ (k : ℤ), ↑k ^ 2 ∂(DPTheory.discLapPMF α hα).toMeasure =
+    2 * Real.exp (-α) / (1 - Real.exp (-α)) ^ 2
+```
+
+### `DPTheory.instIsProbabilityMeasureGaussianMech` (`theorem`, L1204)
+
+```lean
+theorem DPTheory.instIsProbabilityMeasureGaussianMech :
+∀ {α : Type u_1} (q : α → ℝ) (v : NNReal) (x : α),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.gaussianMech q v x)
+```
+
+### `DPTheory.gaussianReal_absolutelyContinuous` (`theorem`, L1208)
+
+```lean
+theorem DPTheory.gaussianReal_absolutelyContinuous :
+∀ (μ₁ μ₂ : ℝ) {v : NNReal},
+  v ≠ 0 →
+    (ProbabilityTheory.gaussianReal μ₁ v).AbsolutelyContinuous (ProbabilityTheory.gaussianReal μ₂ v)
 ```
 
 ### `DPTheory.gaussianReal_rnDeriv_gaussianReal` (`theorem`, L1225)
@@ -1343,7 +1972,7 @@ theorem DPTheory.bool_id_not_rdp :
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 2 / 2 (0 omitted) |
+| Headline Transitive Local Defs Included | 9 / 9 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 0 |
 | Negative-Control / Anti-Gaming Theorems | 0 |
 | Witness / Neg-Control Gate | **FLAG: MISSING BOTH** |
@@ -1449,7 +2078,7 @@ def DPTheory.hellingerSqPMF :
 fun {Ω} [Fintype Ω] p q => DPTheory.hellingerSqFin (fun ω => (p ω).toReal) fun ω => (q ω).toReal
 ```
 
-### Headline Theorems (20)
+### Headline Theorems (61)
 
 ### `DPTheory.packing_lower_bound_pureDP` (`theorem`, L70)
 
@@ -1575,6 +2204,55 @@ theorem DPTheory.ApproxDP.event_lower_bound_avg :
               ENNReal.ofReal ((∑ j ∈ Finset.range n, Real.exp (↑j * ε)) * δ)
 ```
 
+### `DPTheory.tvProb_nonneg` (`theorem`, L241)
+
+```lean
+theorem DPTheory.tvProb_nonneg :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β), 0 ≤ DPTheory.tvProb μ ν
+```
+
+### `DPTheory.tvProb_comm` (`theorem`, L244)
+
+```lean
+theorem DPTheory.tvProb_comm :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β),
+  DPTheory.tvProb μ ν = DPTheory.tvProb ν μ
+```
+
+### `DPTheory.tvProb_self` (`theorem`, L247)
+
+```lean
+theorem DPTheory.tvProb_self :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ : MeasureTheory.Measure β), DPTheory.tvProb μ μ = 0
+```
+
+### `DPTheory.tvProb_triangle` (`theorem`, L251)
+
+```lean
+theorem DPTheory.tvProb_triangle :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν ξ : MeasureTheory.Measure β)
+  [MeasureTheory.IsFiniteMeasure μ] [MeasureTheory.IsFiniteMeasure ν]
+  [MeasureTheory.IsFiniteMeasure ξ], DPTheory.tvProb μ ξ ≤ DPTheory.tvProb μ ν + DPTheory.tvProb ν ξ
+```
+
+### `DPTheory.tvProb_le_one` (`theorem`, L256)
+
+```lean
+theorem DPTheory.tvProb_le_one :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν],
+  DPTheory.tvProb μ ν ≤ 1
+```
+
+### `DPTheory.abs_sub_le_tvProb` (`theorem`, L263)
+
+```lean
+theorem DPTheory.abs_sub_le_tvProb :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν] {s : Set β},
+  MeasurableSet s → |(μ s).toReal - (ν s).toReal| ≤ DPTheory.tvProb μ ν
+```
+
 ### `DPTheory.tvProb_eq_of_isHahnDecomposition` (`theorem`, L337)
 
 ```lean
@@ -1594,6 +2272,17 @@ theorem DPTheory.tvProb_map_le :
   Measurable f →
     DPTheory.tvProb (MeasureTheory.Measure.map f μ) (MeasureTheory.Measure.map f ν) ≤
       DPTheory.tvProb μ ν
+```
+
+### `DPTheory.abs_integral_sub_le_tvProb` (`theorem`, L375)
+
+```lean
+theorem DPTheory.abs_integral_sub_le_tvProb :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν] {φ : β → ℝ},
+  Measurable φ →
+    (∀ (x : β), 0 ≤ φ x) →
+      (∀ (x : β), φ x ≤ 1) → |∫ (x : β), φ x ∂μ - ∫ (x : β), φ x ∂ν| ≤ DPTheory.tvProb μ ν
 ```
 
 ### `DPTheory.tvProb_prod_left` (`theorem`, L405)
@@ -1639,6 +2328,142 @@ theorem DPTheory.tvProb_pi_le_sum :
   [∀ (j : Fin k), MeasureTheory.IsProbabilityMeasure (ν j)],
   DPTheory.tvProb (MeasureTheory.Measure.pi μ) (MeasureTheory.Measure.pi ν) ≤
     ∑ j, DPTheory.tvProb (μ j) (ν j)
+```
+
+### `DPTheory.klDiv_prod_eq_add` (`theorem`, L517)
+
+```lean
+theorem DPTheory.klDiv_prod_eq_add :
+∀ {β : Type u_1} [inst : MeasurableSpace β] {γ : Type u_2} [inst_1 : MeasurableSpace γ]
+  (μ₁ ν₁ : MeasureTheory.Measure β) (μ₂ ν₂ : MeasureTheory.Measure γ)
+  [MeasureTheory.IsProbabilityMeasure μ₁] [MeasureTheory.IsProbabilityMeasure ν₁]
+  [MeasureTheory.IsProbabilityMeasure μ₂] [MeasureTheory.IsProbabilityMeasure ν₂],
+  InformationTheory.klDiv (μ₁.prod μ₂) (ν₁.prod ν₂) =
+    InformationTheory.klDiv μ₁ ν₁ + InformationTheory.klDiv μ₂ ν₂
+```
+
+### `DPTheory.klDiv_pi_eq_sum` (`theorem`, L544)
+
+```lean
+theorem DPTheory.klDiv_pi_eq_sum :
+∀ {k : ℕ} {γ : Fin k → Type u_2} [inst : (j : Fin k) → MeasurableSpace (γ j)]
+  (μ ν : (j : Fin k) → MeasureTheory.Measure (γ j))
+  [∀ (j : Fin k), MeasureTheory.IsProbabilityMeasure (μ j)]
+  [∀ (j : Fin k), MeasureTheory.IsProbabilityMeasure (ν j)],
+  InformationTheory.klDiv (MeasureTheory.Measure.pi μ) (MeasureTheory.Measure.pi ν) =
+    ∑ j, InformationTheory.klDiv (μ j) (ν j)
+```
+
+### `DPTheory.three_mul_sq_le_klFun` (`theorem`, L582)
+
+```lean
+theorem DPTheory.three_mul_sq_le_klFun :
+∀ {x : ℝ}, 0 ≤ x → 3 * (x - 1) ^ 2 ≤ (2 * x + 4) * InformationTheory.klFun x
+```
+
+### `DPTheory.pinsker_inequality_real` (`theorem`, L682)
+
+```lean
+theorem DPTheory.pinsker_inequality_real :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν],
+  InformationTheory.klDiv μ ν ≠ ⊤ →
+    2 * DPTheory.tvProb μ ν ^ 2 ≤ (InformationTheory.klDiv μ ν).toReal
+```
+
+### `DPTheory.pinsker_inequality` (`theorem`, L772)
+
+```lean
+theorem DPTheory.pinsker_inequality :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν],
+  ENNReal.ofReal (2 * DPTheory.tvProb μ ν ^ 2) ≤ InformationTheory.klDiv μ ν
+```
+
+### `DPTheory.tvProb_le_sqrt_half_klDiv` (`theorem`, L784)
+
+```lean
+theorem DPTheory.tvProb_le_sqrt_half_klDiv :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν],
+  InformationTheory.klDiv μ ν ≠ ⊤ →
+    DPTheory.tvProb μ ν ≤ √((InformationTheory.klDiv μ ν).toReal / 2)
+```
+
+### `DPTheory.le_cam_two_point` (`theorem`, L794)
+
+```lean
+theorem DPTheory.le_cam_two_point :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (P₀ P₁ : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P₀] [MeasureTheory.IsProbabilityMeasure P₁] {E : Set β},
+  MeasurableSet E → 1 - DPTheory.tvProb P₀ P₁ ≤ (P₀ Eᶜ).toReal + (P₁ E).toReal
+```
+
+### `DPTheory.le_cam_two_point_kl` (`theorem`, L809)
+
+```lean
+theorem DPTheory.le_cam_two_point_kl :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (P₀ P₁ : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P₀] [MeasureTheory.IsProbabilityMeasure P₁],
+  InformationTheory.klDiv P₀ P₁ ≠ ⊤ →
+    ∀ {E : Set β},
+      MeasurableSet E →
+        1 - √((InformationTheory.klDiv P₀ P₁).toReal / 2) ≤ (P₀ Eᶜ).toReal + (P₁ E).toReal
+```
+
+### `DPTheory.le_cam_two_point_test` (`theorem`, L818)
+
+```lean
+theorem DPTheory.le_cam_two_point_test :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (P₀ P₁ : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P₀] [MeasureTheory.IsProbabilityMeasure P₁] {φ : β → ℝ},
+  Measurable φ →
+    (∀ (x : β), 0 ≤ φ x) →
+      (∀ (x : β), φ x ≤ 1) → 1 - DPTheory.tvProb P₀ P₁ ≤ 1 - ∫ (x : β), φ x ∂P₀ + ∫ (x : β), φ x ∂P₁
+```
+
+### `DPTheory.chiSqDiv_of_not_ac` (`theorem`, L836)
+
+```lean
+theorem DPTheory.chiSqDiv_of_not_ac :
+∀ {β : Type u_1} [inst : MeasurableSpace β] {μ ν : MeasureTheory.Measure β},
+  ¬μ.AbsolutelyContinuous ν → DPTheory.chiSqDiv μ ν = ⊤
+```
+
+### `DPTheory.chiSqDiv_self` (`theorem`, L839)
+
+```lean
+theorem DPTheory.chiSqDiv_self :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ], DPTheory.chiSqDiv μ μ = 0
+```
+
+### `DPTheory.klDiv_le_chiSqDiv` (`theorem`, L847)
+
+```lean
+theorem DPTheory.klDiv_le_chiSqDiv :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (μ ν : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure μ] [MeasureTheory.IsProbabilityMeasure ν],
+  InformationTheory.klDiv μ ν ≤ DPTheory.chiSqDiv μ ν
+```
+
+### `DPTheory.PureDP.absolutelyContinuous` (`theorem`, L866)
+
+```lean
+theorem DPTheory.PureDP.absolutelyContinuous :
+∀ {β : Type u_1} [inst : MeasurableSpace β] {α : Type u_2} {M : α → MeasureTheory.Measure β}
+  {Adj : α → α → Prop} {ε : ℝ},
+  DPTheory.PureDP M Adj ε → ∀ {x y : α}, Adj x y → (M x).AbsolutelyContinuous (M y)
+```
+
+### `DPTheory.PureDP.rnDeriv_le` (`theorem`, L878)
+
+```lean
+theorem DPTheory.PureDP.rnDeriv_le :
+∀ {β : Type u_1} [inst : MeasurableSpace β] {α : Type u_2} {M : α → MeasureTheory.Measure β}
+  [∀ (x : α), MeasureTheory.IsProbabilityMeasure (M x)] {Adj : α → α → Prop} {ε : ℝ},
+  DPTheory.PureDP M Adj ε →
+    ∀ {x y : α}, Adj x y → ∀ᵐ (z : β) ∂M y, (M x).rnDeriv (M y) z ≤ ENNReal.ofReal (Real.exp ε)
 ```
 
 ### `DPTheory.PureDP.exp_neg_le_rnDeriv` (`theorem`, L887)
@@ -1715,4 +2540,187 @@ theorem DPTheory.klDiv_symm_le_of_pureDP :
           Adj y x →
             InformationTheory.klDiv (M x) (M y) + InformationTheory.klDiv (M y) (M x) ≤
               ENNReal.ofReal (ε ^ 2)
+```
+
+### `DPTheory.chiSqFin_nonneg` (`theorem`, L1235)
+
+```lean
+theorem DPTheory.chiSqFin_nonneg :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ}, (∀ (ω : Ω), 0 ≤ q ω) → 0 ≤ DPTheory.chiSqFin p q
+```
+
+### `DPTheory.hellingerSqFin_nonneg` (`theorem`, L1238)
+
+```lean
+theorem DPTheory.hellingerSqFin_nonneg :
+∀ {Ω : Type u_1} [inst : Fintype Ω] (p q : Ω → ℝ), 0 ≤ DPTheory.hellingerSqFin p q
+```
+
+### `DPTheory.tvFin_nonneg` (`theorem`, L1241)
+
+```lean
+theorem DPTheory.tvFin_nonneg :
+∀ {Ω : Type u_1} [inst : Fintype Ω] (p q : Ω → ℝ), 0 ≤ DPTheory.tvFin p q
+```
+
+### `DPTheory.klDivFin_eq_sum_klFun` (`theorem`, L1244)
+
+```lean
+theorem DPTheory.klDivFin_eq_sum_klFun :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  ∑ ω, p ω = 1 →
+    ∑ ω, q ω = 1 →
+      (∀ (ω : Ω), q ω = 0 → p ω = 0) →
+        DPTheory.klDivFin p q = ∑ ω, q ω * InformationTheory.klFun (p ω / q ω)
+```
+
+### `DPTheory.klDivFin_nonneg` (`theorem`, L1261)
+
+```lean
+theorem DPTheory.klDivFin_nonneg :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) →
+    ∑ ω, p ω = 1 →
+      (∀ (ω : Ω), 0 ≤ q ω) →
+        ∑ ω, q ω = 1 → (∀ (ω : Ω), q ω = 0 → p ω = 0) → 0 ≤ DPTheory.klDivFin p q
+```
+
+### `DPTheory.klDivFin_le_chiSqFin` (`theorem`, L1271)
+
+```lean
+theorem DPTheory.klDivFin_le_chiSqFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) →
+    ∑ ω, p ω = 1 →
+      (∀ (ω : Ω), 0 ≤ q ω) →
+        ∑ ω, q ω = 1 →
+          (∀ (ω : Ω), q ω = 0 → p ω = 0) → DPTheory.klDivFin p q ≤ DPTheory.chiSqFin p q
+```
+
+### `DPTheory.klDivFin_le_log_one_add_chiSqFin` (`theorem`, L1302)
+
+```lean
+theorem DPTheory.klDivFin_le_log_one_add_chiSqFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) →
+    ∑ ω, p ω = 1 →
+      (∀ (ω : Ω), 0 ≤ q ω) →
+        ∑ ω, q ω = 1 →
+          (∀ (ω : Ω), q ω = 0 → p ω = 0) →
+            DPTheory.klDivFin p q ≤ Real.log (1 + DPTheory.chiSqFin p q)
+```
+
+### `DPTheory.two_mul_hellingerSqFin_le_klDivFin` (`theorem`, L1350)
+
+```lean
+theorem DPTheory.two_mul_hellingerSqFin_le_klDivFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) →
+    ∑ ω, p ω = 1 →
+      (∀ (ω : Ω), 0 ≤ q ω) →
+        ∑ ω, q ω = 1 →
+          (∀ (ω : Ω), q ω = 0 → p ω = 0) → 2 * DPTheory.hellingerSqFin p q ≤ DPTheory.klDivFin p q
+```
+
+### `DPTheory.hellingerSqFin_le_tvFin` (`theorem`, L1390)
+
+```lean
+theorem DPTheory.hellingerSqFin_le_tvFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) → (∀ (ω : Ω), 0 ≤ q ω) → DPTheory.hellingerSqFin p q ≤ DPTheory.tvFin p q
+```
+
+### `DPTheory.tvFin_sq_le_two_mul_hellingerSqFin` (`theorem`, L1413)
+
+```lean
+theorem DPTheory.tvFin_sq_le_two_mul_hellingerSqFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) →
+    ∑ ω, p ω = 1 →
+      (∀ (ω : Ω), 0 ≤ q ω) → ∑ ω, q ω = 1 → DPTheory.tvFin p q ^ 2 ≤ 2 * DPTheory.hellingerSqFin p q
+```
+
+### `DPTheory.tvFin_sq_le_quarter_chiSqFin` (`theorem`, L1459)
+
+```lean
+theorem DPTheory.tvFin_sq_le_quarter_chiSqFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ q ω) →
+    ∑ ω, q ω = 1 →
+      (∀ (ω : Ω), q ω = 0 → p ω = 0) → DPTheory.tvFin p q ^ 2 ≤ DPTheory.chiSqFin p q / 4
+```
+
+### `DPTheory.tvFin_sq_le_half_klDivFin` (`theorem`, L1487)
+
+```lean
+theorem DPTheory.tvFin_sq_le_half_klDivFin :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {p q : Ω → ℝ},
+  (∀ (ω : Ω), 0 ≤ p ω) →
+    ∑ ω, p ω = 1 →
+      (∀ (ω : Ω), 0 ≤ q ω) →
+        ∑ ω, q ω = 1 →
+          (∀ (ω : Ω), q ω = 0 → p ω = 0) → 2 * DPTheory.tvFin p q ^ 2 ≤ DPTheory.klDivFin p q
+```
+
+### `DPTheory.klDivPMF_le_chiSqPMF` (`theorem`, L1596)
+
+```lean
+theorem DPTheory.klDivPMF_le_chiSqPMF :
+∀ {Ω : Type u_1} [inst : Fintype Ω] (p q : PMF Ω), DPTheory.klDivPMF p q ≤ DPTheory.chiSqPMF p q
+```
+
+### `DPTheory.two_mul_tvPMF_sq_le_klDivPMF` (`theorem`, L1606)
+
+```lean
+theorem DPTheory.two_mul_tvPMF_sq_le_klDivPMF :
+∀ {Ω : Type u_1} [inst : Fintype Ω] (p q : PMF Ω),
+  ENNReal.ofReal (2 * DPTheory.tvPMF p q ^ 2) ≤ DPTheory.klDivPMF p q
+```
+
+### `DPTheory.four_mul_tvPMF_sq_le_chiSqPMF` (`theorem`, L1617)
+
+```lean
+theorem DPTheory.four_mul_tvPMF_sq_le_chiSqPMF :
+∀ {Ω : Type u_1} [inst : Fintype Ω] (p q : PMF Ω),
+  ENNReal.ofReal (4 * DPTheory.tvPMF p q ^ 2) ≤ DPTheory.chiSqPMF p q
+```
+
+### `DPTheory.klDivPMF_pure_ne` (`theorem`, L1629)
+
+```lean
+theorem DPTheory.klDivPMF_pure_ne :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {a b : Ω},
+  a ≠ b → DPTheory.klDivPMF (PMF.pure a) (PMF.pure b) = ⊤
+```
+
+### `DPTheory.chiSqPMF_pure_ne` (`theorem`, L1638)
+
+```lean
+theorem DPTheory.chiSqPMF_pure_ne :
+∀ {Ω : Type u_1} [inst : Fintype Ω] {a b : Ω},
+  a ≠ b → DPTheory.chiSqPMF (PMF.pure a) (PMF.pure b) = ⊤
+```
+
+### `DPTheory.klDiv_pmf_eq_klDivPMF` (`theorem`, L1684)
+
+```lean
+theorem DPTheory.klDiv_pmf_eq_klDivPMF :
+∀ {Ω : Type u_1} [inst : Fintype Ω] [inst_1 : MeasurableSpace Ω] [DiscreteMeasurableSpace Ω]
+  (p q : PMF Ω), InformationTheory.klDiv p.toMeasure q.toMeasure = DPTheory.klDivPMF p q
+```
+
+### `DPTheory.chiSqDiv_pmf_eq_chiSqPMF` (`theorem`, L1712)
+
+```lean
+theorem DPTheory.chiSqDiv_pmf_eq_chiSqPMF :
+∀ {Ω : Type u_1} [inst : Fintype Ω] [inst_1 : MeasurableSpace Ω] [DiscreteMeasurableSpace Ω]
+  (p q : PMF Ω), DPTheory.chiSqDiv p.toMeasure q.toMeasure = DPTheory.chiSqPMF p q
+```
+
+### `DPTheory.tvProb_pmf_eq_tvPMF` (`theorem`, L1744)
+
+```lean
+theorem DPTheory.tvProb_pmf_eq_tvPMF :
+∀ {Ω : Type u_1} [inst : Fintype Ω] [inst_1 : MeasurableSpace Ω] [DiscreteMeasurableSpace Ω]
+  (p q : PMF Ω), DPTheory.tvProb p.toMeasure q.toMeasure = DPTheory.tvPMF p q
 ```

@@ -8,10 +8,10 @@
 |---|---|
 | File | `DPTheory/Papers/PureDPDesignAdaptiveRegression.lean` |
 | Module | `DPTheory.Papers.PureDPDesignAdaptiveRegression` |
-| SHA-256 | `1c1ffa65de0c5e0d19868571d570495b5e03bdd22c5d29d2ffba188247f0ba9f` |
-| Line Count | 2,190 |
-| Total Local Kernel Declarations | 241 |
-| User-Visible Declarations | 160 (160 public, 0 private) |
+| SHA-256 | `1db48bba0cf3a81ce2831fc28675f3c02190f4fd4a7e71fb43f2f547c34fea7d` |
+| Line Count | 2,674 |
+| Total Local Kernel Declarations | 300 |
+| User-Visible Declarations | 183 (174 public, 9 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
@@ -20,14 +20,14 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 36 / 36 (0 omitted) |
-| Compiled Non-Vacuity Witnesses | 7 |
+| Headline Transitive Local Defs Included | 51 / 51 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 8 |
 | Negative-Control / Anti-Gaming Theorems | 4 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (39)
+## 1. Key Definitions & Transitive Headline Dependencies (54)
 
-### `DPTheory.DesignAdaptive.edits` (`def`, L77)
+### `DPTheory.DesignAdaptive.edits` (`def`, L86)
 
 ```lean
 def DPTheory.DesignAdaptive.edits :
@@ -36,7 +36,7 @@ def DPTheory.DesignAdaptive.edits :
 fun {n} {X} [DecidableEq X] P s => Nat.find ⋯
 ```
 
-### `DPTheory.DesignAdaptive.weight` (`def`, L106)
+### `DPTheory.DesignAdaptive.weight` (`def`, L115)
 
 ```lean
 def DPTheory.DesignAdaptive.weight :
@@ -48,7 +48,7 @@ fun {n} {X} {Y} [DecidableEq X] P ε s θ =>
   ENNReal.ofReal (Real.exp (-(ε / 2) * ↑(DPTheory.DesignAdaptive.edits (P θ) s)))
 ```
 
-### `DPTheory.DesignAdaptive.raw` (`def`, L109)
+### `DPTheory.DesignAdaptive.raw` (`def`, L118)
 
 ```lean
 def DPTheory.DesignAdaptive.raw :
@@ -64,7 +64,7 @@ fun {n} {X} {Y} [DecidableEq X] [MeasurableSpace Y] μ P ε s =>
   μ.withDensity (DPTheory.DesignAdaptive.weight P ε s)
 ```
 
-### `DPTheory.DesignAdaptive.shell` (`def`, L111)
+### `DPTheory.DesignAdaptive.shell` (`def`, L120)
 
 ```lean
 def DPTheory.DesignAdaptive.shell :
@@ -80,7 +80,7 @@ fun {n} {X} {Y} [DecidableEq X] [MeasurableSpace Y] μ P ε s =>
   ((DPTheory.DesignAdaptive.raw μ P ε s) Set.univ)⁻¹ • DPTheory.DesignAdaptive.raw μ P ε s
 ```
 
-### `DPTheory.DesignAdaptive.V` (`abbrev`, L199)
+### `DPTheory.DesignAdaptive.V` (`abbrev`, L208)
 
 ```lean
 abbrev DPTheory.DesignAdaptive.V :
@@ -89,7 +89,7 @@ abbrev DPTheory.DesignAdaptive.V :
 fun d => EuclideanSpace ℝ (Fin d)
 ```
 
-### `DPTheory.DesignAdaptive.Row` (`abbrev`, L200)
+### `DPTheory.DesignAdaptive.Row` (`abbrev`, L209)
 
 ```lean
 abbrev DPTheory.DesignAdaptive.Row :
@@ -98,7 +98,7 @@ abbrev DPTheory.DesignAdaptive.Row :
 fun d => DPTheory.DesignAdaptive.V d × ℝ
 ```
 
-### `DPTheory.DesignAdaptive.energy` (`def`, L203)
+### `DPTheory.DesignAdaptive.energy` (`def`, L212)
 
 ```lean
 def DPTheory.DesignAdaptive.energy :
@@ -108,7 +108,7 @@ def DPTheory.DesignAdaptive.energy :
 fun {n d} s v T => (∑ i ∈ T, inner ℝ (s i).1 v ^ 2) / ↑n
 ```
 
-### `DPTheory.DesignAdaptive.crossTerm` (`def`, L206)
+### `DPTheory.DesignAdaptive.crossTerm` (`def`, L215)
 
 ```lean
 def DPTheory.DesignAdaptive.crossTerm :
@@ -120,7 +120,7 @@ def DPTheory.DesignAdaptive.crossTerm :
 fun {n d} g s θ v T => (∑ i ∈ T, ((s i).2 - g (inner ℝ (s i).1 θ)) * inner ℝ (s i).1 v) / ↑n
 ```
 
-### `DPTheory.DesignAdaptive.resilient` (`def`, L209)
+### `DPTheory.DesignAdaptive.resilient` (`def`, L218)
 
 ```lean
 def DPTheory.DesignAdaptive.resilient :
@@ -132,7 +132,7 @@ fun {n d} η s v =>
       DPTheory.DesignAdaptive.energy s v T ≤ DPTheory.DesignAdaptive.energy s v Finset.univ / 4
 ```
 
-### `DPTheory.DesignAdaptive.goodLevel` (`def`, L212)
+### `DPTheory.DesignAdaptive.goodLevel` (`def`, L221)
 
 ```lean
 def DPTheory.DesignAdaptive.goodLevel :
@@ -156,7 +156,7 @@ fun {n d} g η C σ τ slack m θ s =>
                     √(DPTheory.DesignAdaptive.energy s v Finset.univ)
 ```
 
-### `DPTheory.DesignAdaptive.good` (`def`, L222)
+### `DPTheory.DesignAdaptive.good` (`def`, L231)
 
 ```lean
 def DPTheory.DesignAdaptive.good :
@@ -167,7 +167,7 @@ def DPTheory.DesignAdaptive.good :
 fun {n d} g η C σ τ slack θ s => ∃ m, DPTheory.DesignAdaptive.goodLevel g η C σ τ slack m θ s
 ```
 
-### `DPTheory.DesignAdaptive.ballShell` (`def`, L225)
+### `DPTheory.DesignAdaptive.ballShell` (`def`, L234)
 
 ```lean
 def DPTheory.DesignAdaptive.ballShell :
@@ -182,7 +182,7 @@ fun {n d} R P ε =>
   DPTheory.DesignAdaptive.shell (MeasureTheory.volume.restrict (Metric.closedBall 0 R)) P ε
 ```
 
-### `DPTheory.DesignAdaptive.varianceGood` (`def`, L245)
+### `DPTheory.DesignAdaptive.varianceGood` (`def`, L254)
 
 ```lean
 def DPTheory.DesignAdaptive.varianceGood :
@@ -194,7 +194,7 @@ fun {n} η s x =>
     v ≤ 4 * s ∧ ∀ (T : Finset (Fin n)), ↑T.card ≤ η * ↑n → (∑ i ∈ T, (x i).1 ^ 2) / ↑n ≤ v / 4
 ```
 
-### `DPTheory.DesignAdaptive.gridScore` (`def`, L250)
+### `DPTheory.DesignAdaptive.gridScore` (`def`, L259)
 
 ```lean
 def DPTheory.DesignAdaptive.gridScore :
@@ -204,7 +204,7 @@ fun {n} J η x j =>
   -↑(DPTheory.DesignAdaptive.edits (DPTheory.DesignAdaptive.varianceGood η (2⁻¹ ^ ↑j)) x)
 ```
 
-### `DPTheory.DesignAdaptive.close` (`def`, L265)
+### `DPTheory.DesignAdaptive.close` (`def`, L274)
 
 ```lean
 def DPTheory.DesignAdaptive.close :
@@ -219,7 +219,7 @@ fun {n d} η σ a b s =>
     DPTheory.DesignAdaptive.resilient η s (b - a)
 ```
 
-### `DPTheory.DesignAdaptive.interval` (`def`, L271)
+### `DPTheory.DesignAdaptive.interval` (`def`, L280)
 
 ```lean
 def DPTheory.DesignAdaptive.interval :
@@ -228,7 +228,7 @@ def DPTheory.DesignAdaptive.interval :
 fun j => Set.Icc (3 / 4 * 2 ^ j) (5 / 4 * 2 ^ j)
 ```
 
-### `DPTheory.DesignAdaptive.shear` (`def`, L384)
+### `DPTheory.DesignAdaptive.shear` (`def`, L393)
 
 ```lean
 def DPTheory.DesignAdaptive.shear :
@@ -237,7 +237,7 @@ def DPTheory.DesignAdaptive.shear :
 fun {d} R u a b => (a / R) ^ 2 + ‖b - a • u‖ ^ 2 / 4
 ```
 
-### `DPTheory.DesignAdaptive.embedScalar` (`def`, L584)
+### `DPTheory.DesignAdaptive.embedScalar` (`def`, L593)
 
 ```lean
 def DPTheory.DesignAdaptive.embedScalar :
@@ -246,7 +246,7 @@ def DPTheory.DesignAdaptive.embedScalar :
 fun r => (WithLp.toLp 2 fun x => r.1, r.2)
 ```
 
-### `DPTheory.DesignAdaptive.localized` (`def`, L586)
+### `DPTheory.DesignAdaptive.localized` (`def`, L595)
 
 ```lean
 def DPTheory.DesignAdaptive.localized :
@@ -266,7 +266,7 @@ fun {n} J Γ σ η α C ε j s =>
     DPTheory.DesignAdaptive.embedScalar (s i)
 ```
 
-### `DPTheory.DesignAdaptive.blockMass` (`def`, L620)
+### `DPTheory.DesignAdaptive.blockMass` (`def`, L629)
 
 ```lean
 def DPTheory.DesignAdaptive.blockMass :
@@ -275,7 +275,7 @@ def DPTheory.DesignAdaptive.blockMass :
 fun {L} k j => ↑(k j) * 2⁻¹ ^ ↑j
 ```
 
-### `DPTheory.DesignAdaptive.budget` (`def`, L622)
+### `DPTheory.DesignAdaptive.budget` (`def`, L631)
 
 ```lean
 def DPTheory.DesignAdaptive.budget :
@@ -285,7 +285,7 @@ fun {L} k ε j =>
   ε / 2 * DPTheory.DesignAdaptive.blockMass k j / ∑ i, DPTheory.DesignAdaptive.blockMass k i
 ```
 
-### `DPTheory.DesignAdaptive.residualRow` (`def`, L637)
+### `DPTheory.DesignAdaptive.residualRow` (`def`, L646)
 
 ```lean
 def DPTheory.DesignAdaptive.residualRow :
@@ -297,7 +297,7 @@ def DPTheory.DesignAdaptive.residualRow :
 fun {d k} a θ idx x => (WithLp.toLp 2 fun i => a (idx i) * x.1.ofLp (idx i), x.2 - inner ℝ x.1 θ)
 ```
 
-### `DPTheory.DesignAdaptive.refinement` (`def`, L641)
+### `DPTheory.DesignAdaptive.refinement` (`def`, L650)
 
 ```lean
 def DPTheory.DesignAdaptive.refinement :
@@ -322,7 +322,7 @@ fun {n d k} a θ idx ε η C σ α threshold s =>
       DPTheory.DesignAdaptive.residualRow a θ idx (s i)
 ```
 
-### `DPTheory.DesignAdaptive.excess` (`def`, L681)
+### `DPTheory.DesignAdaptive.excess` (`def`, L690)
 
 ```lean
 def DPTheory.DesignAdaptive.excess :
@@ -331,7 +331,7 @@ def DPTheory.DesignAdaptive.excess :
 fun ψ t s => ψ (t + s) - ψ t - deriv ψ t * s
 ```
 
-### `DPTheory.DesignAdaptive.lapCDF` (`def`, L777)
+### `DPTheory.DesignAdaptive.lapCDF` (`def`, L786)
 
 ```lean
 def DPTheory.DesignAdaptive.lapCDF :
@@ -340,7 +340,7 @@ def DPTheory.DesignAdaptive.lapCDF :
 fun x => if x ≤ 0 then Real.exp x / 2 else 1 - Real.exp (-x) / 2
 ```
 
-### `DPTheory.DesignAdaptive.margin` (`def`, L831)
+### `DPTheory.DesignAdaptive.margin` (`def`, L840)
 
 ```lean
 def DPTheory.DesignAdaptive.margin :
@@ -355,7 +355,7 @@ fun {n d} η σ ε a b s =>
   ε * (η * ↑n / 2 - ↑(DPTheory.DesignAdaptive.edits (DPTheory.DesignAdaptive.close η σ a b) s))
 ```
 
-### `DPTheory.DesignAdaptive.lapGate` (`def`, L834)
+### `DPTheory.DesignAdaptive.lapGate` (`def`, L843)
 
 ```lean
 def DPTheory.DesignAdaptive.lapGate :
@@ -375,7 +375,7 @@ fun {n d} η σ ε a b s =>
       MeasureTheory.Measure.dirac a
 ```
 
-### `DPTheory.DesignAdaptive.gatedEstimator` (`def`, L985)
+### `DPTheory.DesignAdaptive.gatedEstimator` (`def`, L994)
 
 ```lean
 def DPTheory.DesignAdaptive.gatedEstimator :
@@ -397,7 +397,7 @@ fun {n d} A B η σ ε s =>
     DPTheory.DesignAdaptive.lapGate η σ ε p.1 p.2 fun i => s (Fin.natAdd (n + n) i)
 ```
 
-### `DPTheory.DesignAdaptive.shearLoss` (`def`, L1023)
+### `DPTheory.DesignAdaptive.shearLoss` (`def`, L1032)
 
 ```lean
 def DPTheory.DesignAdaptive.shearLoss :
@@ -406,7 +406,7 @@ def DPTheory.DesignAdaptive.shearLoss :
 fun {d} R Γ u p => DPTheory.DesignAdaptive.shear R u (p.1 - Γ * R) (p.2 - (Γ * R) • u)
 ```
 
-### `DPTheory.DesignAdaptive.ols` (`def`, L1135)
+### `DPTheory.DesignAdaptive.ols` (`def`, L1144)
 
 ```lean
 def DPTheory.DesignAdaptive.ols :
@@ -415,7 +415,7 @@ def DPTheory.DesignAdaptive.ols :
 fun {n} s => (∑ i, (s i).1 * (s i).2) / ∑ i, (s i).1 ^ 2
 ```
 
-### `DPTheory.DesignAdaptive.jointRefinement` (`def`, L1306)
+### `DPTheory.DesignAdaptive.jointRefinement` (`def`, L1315)
 
 ```lean
 def DPTheory.DesignAdaptive.jointRefinement :
@@ -441,7 +441,7 @@ fun {n d L} k a idx e α threshold η C σ θ s =>
       DPTheory.DesignAdaptive.refinement a θ (idx j) (e j) η C σ (α j) (threshold j) s)
 ```
 
-### `DPTheory.DesignAdaptive.whiten` (`def`, L1346)
+### `DPTheory.DesignAdaptive.whiten` (`def`, L1355)
 
 ```lean
 def DPTheory.DesignAdaptive.whiten :
@@ -450,7 +450,7 @@ def DPTheory.DesignAdaptive.whiten :
 fun {d} a x => (WithLp.toLp 2 fun i => a i * x.1.ofLp i, x.2)
 ```
 
-### `DPTheory.DesignAdaptive.projectBack` (`def`, L1349)
+### `DPTheory.DesignAdaptive.projectBack` (`def`, L1358)
 
 ```lean
 def DPTheory.DesignAdaptive.projectBack :
@@ -459,7 +459,7 @@ def DPTheory.DesignAdaptive.projectBack :
 fun {d} a R v => WithLp.toLp 2 fun i => a i * (R / max R ‖v‖) * v.ofLp i
 ```
 
-### `DPTheory.DesignAdaptive.coarse` (`def`, L1352)
+### `DPTheory.DesignAdaptive.coarse` (`def`, L1361)
 
 ```lean
 def DPTheory.DesignAdaptive.coarse :
@@ -480,7 +480,53 @@ fun {n d} a Γ σ η C ε s =>
       DPTheory.DesignAdaptive.whiten a (s i))
 ```
 
-### `DPTheory.DesignAdaptive.softplus` (`def`, L1955)
+### `DPTheory.DesignAdaptive.removed` (`def`, L1397)
+
+```lean
+def DPTheory.DesignAdaptive.removed :
+{n d : ℕ} →
+  (Fin n → DPTheory.DesignAdaptive.Row d) → (Fin n → DPTheory.DesignAdaptive.Row d) → Finset (Fin n)
+:=
+fun {n d} s t => {i | s i ≠ t i}
+```
+
+### `DPTheory.DesignAdaptive.deletionCost` (`def`, L1437)
+
+```lean
+def DPTheory.DesignAdaptive.deletionCost :
+ℝ → ℝ → ℝ → ℝ → ℕ → ℕ → ℝ
+:=
+fun C σ τ slack n k => τ + C * (σ * (↑k / ↑n) * Real.log (Real.exp 1 * ↑n / ↑k) + slack)
+```
+
+### `DPTheory.DesignAdaptive.variance` (`def`, L1514)
+
+```lean
+def DPTheory.DesignAdaptive.variance :
+{n : ℕ} → (Fin n → ℝ × ℝ) → Finset (Fin n) → ℝ
+:=
+fun {n} x T => (∑ i ∈ T, (x i).1 ^ 2) / ↑n
+```
+
+### `DPTheory.DesignAdaptive.cosinePrior` (`def`, L1613)
+
+```lean
+def DPTheory.DesignAdaptive.cosinePrior :
+ℝ → ℝ → ℝ
+:=
+fun r x => Real.cos (Real.pi * x / (2 * r)) ^ 2 / r
+```
+
+### `DPTheory.DesignAdaptive.cosineSlope` (`def`, L1614)
+
+```lean
+def DPTheory.DesignAdaptive.cosineSlope :
+ℝ → ℝ → ℝ
+:=
+fun r x => -(Real.pi / r ^ 2) * Real.sin (Real.pi * x / (2 * r)) * Real.cos (Real.pi * x / (2 * r))
+```
+
+### `DPTheory.DesignAdaptive.softplus` (`def`, L1964)
 
 ```lean
 def DPTheory.DesignAdaptive.softplus :
@@ -489,7 +535,7 @@ def DPTheory.DesignAdaptive.softplus :
 fun t => Real.log (1 + Real.exp t)
 ```
 
-### `DPTheory.DesignAdaptive.reassemble` (`def`, L2030)
+### `DPTheory.DesignAdaptive.reassemble` (`def`, L2039)
 
 ```lean
 def DPTheory.DesignAdaptive.reassemble :
@@ -504,7 +550,7 @@ fun {d L} a k idx out =>
   out.1 + ∑ j, ∑ i, (a (idx j i) * (out.2 j).ofLp i) • PiLp.single 2 (idx j i) 1
 ```
 
-### `DPTheory.DesignAdaptive.spectralEstimator` (`def`, L2045)
+### `DPTheory.DesignAdaptive.spectralEstimator` (`def`, L2054)
 
 ```lean
 def DPTheory.DesignAdaptive.spectralEstimator :
@@ -531,7 +577,7 @@ fun {d L} n m k a idx e α threshold η C Γ σ ε s =>
         s (Fin.natAdd n i))
 ```
 
-### `DPTheory.DesignAdaptive.bands` (`def`, L2064)
+### `DPTheory.DesignAdaptive.bands` (`def`, L2073)
 
 ```lean
 def DPTheory.DesignAdaptive.bands :
@@ -541,7 +587,7 @@ fun {d} L a A =>
   Fin.cons {i | a i ≤ 2⁻¹ ^ L * A} fun j => {i | 2⁻¹ ^ (↑j + 1) * A < a i ∧ a i ≤ 2⁻¹ ^ ↑j * A}
 ```
 
-### `DPTheory.DesignAdaptive.bandEstimator` (`def`, L2070)
+### `DPTheory.DesignAdaptive.bandEstimator` (`def`, L2079)
 
 ```lean
 def DPTheory.DesignAdaptive.bandEstimator :
@@ -567,9 +613,216 @@ fun {d} n m L a A α threshold η C Γ σ ε =>
     (Fin.cons 0 fun x => threshold) η C Γ σ ε
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+### `DPTheory.DesignAdaptive.designSamples` (`def`, L2138)
 
-### `DPTheory.DesignAdaptive.raw_change` (`theorem`, L137)
+```lean
+def DPTheory.DesignAdaptive.designSamples :
+ℕ → ℝ → ℝ → ℝ → ℝ → ℕ
+:=
+fun d K σ τ β =>
+  ⌈max 1
+      (max (16384 * K ^ 4 * DPTheory.HG06.pubV d β) ((16 * σ / τ) ^ 2 * DPTheory.HG06.pubV d β))⌉₊
+```
+
+### `DPTheory.DesignAdaptive.IsotropicRegression` (`structure`, L2264)
+
+```lean
+structure DPTheory.DesignAdaptive.IsotropicRegression : {d : ℕ} →
+  {Ω : Type} →
+    [inst : MeasurableSpace Ω] →
+      MeasureTheory.Measure Ω →
+        (Ω → DPTheory.DesignAdaptive.Row d) → DPTheory.DesignAdaptive.V d → ℝ → ℝ → Prop where
+  .iso : ∀ {d : ℕ} {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d} {K σ : ℝ},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ →
+    ∀ (u v : DPTheory.DesignAdaptive.V d),
+      ∫ (w : Ω), inner ℝ (row w).1 u * inner ℝ (row w).1 v ∂ν = inner ℝ v u
+  .centered : ∀ {d : ℕ} {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d} {K σ : ℝ},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ →
+    ∀ (v : DPTheory.DesignAdaptive.V d),
+      ∫ (w : Ω), ((row w).2 - inner ℝ (row w).1 θ) * inner ℝ (row w).1 v ∂ν = 0
+  .bounded : ∀ {d : ℕ} {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d} {K σ : ℝ},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ → ∀ (w : Ω), ‖(row w).1‖ ≤ K
+  .noise : ∀ {d : ℕ} {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d} {K σ : ℝ},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ →
+    ∀ (w : Ω), |(row w).2 - inner ℝ (row w).1 θ| ≤ σ
+```
+
+### `DPTheory.DesignAdaptive.covarianceControl` (`def`, L2273)
+
+```lean
+def DPTheory.DesignAdaptive.covarianceControl :
+{n d : ℕ} → (Fin n → DPTheory.DesignAdaptive.Row d) → Prop
+:=
+fun {n d} s =>
+  ∀ (v : DPTheory.DesignAdaptive.V d),
+    ‖v‖ ^ 2 / 2 ≤ DPTheory.DesignAdaptive.energy s v Finset.univ ∧
+      DPTheory.DesignAdaptive.energy s v Finset.univ ≤ 2 * ‖v‖ ^ 2
+```
+
+### `DPTheory.DesignAdaptive.designEvent` (`def`, L2333)
+
+```lean
+def DPTheory.DesignAdaptive.designEvent :
+{d : ℕ} →
+  {Ω : Type} →
+    (n : ℕ) →
+      (Ω → DPTheory.DesignAdaptive.Row d) →
+        DPTheory.DesignAdaptive.V d → ℝ → ℝ → ℝ → Set (Fin n → Ω)
+:=
+fun {d} {Ω} n row θ K σ τ =>
+  {w |
+    DPTheory.DesignAdaptive.good id (1 / (8 * K ^ 2)) 1 (2 * K * σ) (τ / 2) τ θ (row ∘ w) ∧
+      DPTheory.DesignAdaptive.covarianceControl (row ∘ w)}
+```
+
+### `DPTheory.DesignAdaptive.shellEdits` (`def`, L2403)
+
+```lean
+def DPTheory.DesignAdaptive.shellEdits :
+ℕ → ℝ → ℝ → ℝ → ℝ → ℕ
+:=
+fun d R τ ε β => ⌈Real.log ((R / (τ / 4)) ^ d / (β / 4)) / (ε / 2)⌉₊
+```
+
+### `DPTheory.DesignAdaptive.regressionSamples` (`def`, L2407)
+
+```lean
+def DPTheory.DesignAdaptive.regressionSamples :
+ℕ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℕ
+:=
+fun d R K σ ε α β =>
+  have τ := α / 32;
+  max (DPTheory.DesignAdaptive.designSamples d K σ τ β)
+    ⌈↑(DPTheory.DesignAdaptive.shellEdits d R τ ε β) * max (4 * K) (4 * K * σ / τ) ^ 2⌉₊
+```
+
+### `DPTheory.DesignAdaptive.predictionRisk` (`def`, L2457)
+
+```lean
+def DPTheory.DesignAdaptive.predictionRisk :
+{d : ℕ} →
+  {Ω : Type} →
+    [inst : MeasurableSpace Ω] →
+      MeasureTheory.Measure Ω →
+        (Ω → DPTheory.DesignAdaptive.Row d) →
+          DPTheory.DesignAdaptive.V d → DPTheory.DesignAdaptive.V d → ℝ
+:=
+fun {d} {Ω} [MeasurableSpace Ω] ν row θ φ => ∫ (w : Ω), inner ℝ (row w).1 (θ - φ) ^ 2 ∂ν
+```
+
+### `DPTheory.DesignAdaptive.regressionShell` (`def`, L2466)
+
+```lean
+def DPTheory.DesignAdaptive.regressionShell :
+{n d : ℕ} →
+  ℝ →
+    ℝ →
+      ℝ →
+        ℝ →
+          ℝ →
+            (Fin n → DPTheory.DesignAdaptive.Row d) →
+              MeasureTheory.Measure (DPTheory.DesignAdaptive.V d)
+:=
+fun {n d} R K σ ε α =>
+  DPTheory.DesignAdaptive.ballShell R
+    (DPTheory.DesignAdaptive.good id (1 / (8 * K ^ 2)) 1 (2 * K * σ) (α / 32) (2 * (α / 32))) ε
+```
+
+### `DPTheory.DesignAdaptive.signNoiseRow` (`def`, L2521)
+
+```lean
+def DPTheory.DesignAdaptive.signNoiseRow :
+Bool × Bool → DPTheory.DesignAdaptive.Row 1
+:=
+fun w =>
+  (WithLp.toLp 2 fun x => DPTheory.HG06.designSign w.1,
+    DPTheory.HG06.designSign w.1 + DPTheory.HG06.designSign w.2)
+```
+
+### `DPTheory.DesignAdaptive.unitSlope` (`def`, L2525)
+
+```lean
+def DPTheory.DesignAdaptive.unitSlope :
+DPTheory.DesignAdaptive.V 1
+:=
+WithLp.toLp 2 fun x => 1
+```
+
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (107)
+
+### `DPTheory.DesignAdaptive.edits_le` (`theorem`, L89)
+
+```lean
+theorem DPTheory.DesignAdaptive.edits_le :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (P : (Fin n → X) → Prop) (s : Fin n → X),
+  DPTheory.DesignAdaptive.edits P s ≤ n
+```
+
+### `DPTheory.DesignAdaptive.edits_le_dist` (`theorem`, L92)
+
+```lean
+theorem DPTheory.DesignAdaptive.edits_le_dist :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] {P : (Fin n → X) → Prop} {s t : Fin n → X},
+  P t → DPTheory.DesignAdaptive.edits P s ≤ DPTheory.HammingDist s t
+```
+
+### `DPTheory.DesignAdaptive.edits_spec` (`theorem`, L96)
+
+```lean
+theorem DPTheory.DesignAdaptive.edits_spec :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (P : (Fin n → X) → Prop) (s : Fin n → X),
+  DPTheory.DesignAdaptive.edits P s = n ∨
+    ∃ t, P t ∧ DPTheory.HammingDist s t = DPTheory.DesignAdaptive.edits P s
+```
+
+### `DPTheory.DesignAdaptive.edits_zero` (`theorem`, L100)
+
+```lean
+theorem DPTheory.DesignAdaptive.edits_zero :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] {P : (Fin n → X) → Prop} {s : Fin n → X},
+  P s → DPTheory.DesignAdaptive.edits P s = 0
+```
+
+### `DPTheory.DesignAdaptive.edits_lipschitz` (`theorem`, L103)
+
+```lean
+theorem DPTheory.DesignAdaptive.edits_lipschitz :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] (P : (Fin n → X) → Prop) {s t : Fin n → X},
+  DPTheory.HammingAdj s t →
+    DPTheory.DesignAdaptive.edits P s ≤ DPTheory.DesignAdaptive.edits P t + 1
+```
+
+### `DPTheory.DesignAdaptive.raw_sandwich` (`theorem`, L123)
+
+```lean
+theorem DPTheory.DesignAdaptive.raw_sandwich :
+∀ {n : ℕ} {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] {ε : ℝ} [inst_1 : MeasurableSpace Y]
+  (μ : MeasureTheory.Measure Y) (P : Y → (Fin n → X) → Prop),
+  0 ≤ ε →
+    ∀ (s : Fin n → X),
+      ENNReal.ofReal (Real.exp (-(ε / 2) * ↑n)) • μ ≤ DPTheory.DesignAdaptive.raw μ P ε s ∧
+        DPTheory.DesignAdaptive.raw μ P ε s ≤ μ
+```
+
+### `DPTheory.DesignAdaptive.partition_valid` (`theorem`, L139)
+
+```lean
+theorem DPTheory.DesignAdaptive.partition_valid :
+∀ {n : ℕ} {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] {ε : ℝ} [inst_1 : MeasurableSpace Y]
+  (μ : MeasureTheory.Measure Y) (P : Y → (Fin n → X) → Prop),
+  0 < μ Set.univ →
+    μ Set.univ < ⊤ →
+      0 ≤ ε →
+        ∀ (s : Fin n → X),
+          (DPTheory.DesignAdaptive.raw μ P ε s) Set.univ ≠ 0 ∧
+            (DPTheory.DesignAdaptive.raw μ P ε s) Set.univ ≠ ⊤
+```
+
+### `DPTheory.DesignAdaptive.raw_change` (`theorem`, L146)
 
 ```lean
 theorem DPTheory.DesignAdaptive.raw_change :
@@ -582,7 +835,95 @@ theorem DPTheory.DesignAdaptive.raw_change :
           ENNReal.ofReal (Real.exp (ε / 2)) • DPTheory.DesignAdaptive.raw μ P ε t
 ```
 
-### `DPTheory.DesignAdaptive.scale_packing` (`theorem`, L281)
+### `DPTheory.DesignAdaptive.shell_private` (`theorem`, L159)
+
+```lean
+theorem DPTheory.DesignAdaptive.shell_private :
+∀ {n : ℕ} {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] {ε : ℝ} [inst_1 : MeasurableSpace Y]
+  (μ : MeasureTheory.Measure Y) (P : Y → (Fin n → X) → Prop),
+  0 < μ Set.univ →
+    μ Set.univ < ⊤ →
+      0 ≤ ε → DPTheory.ProbPureDP (DPTheory.DesignAdaptive.shell μ P ε) DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.shell_tail` (`theorem`, L185)
+
+```lean
+theorem DPTheory.DesignAdaptive.shell_tail :
+∀ {n : ℕ} {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] {ε : ℝ} [inst_1 : MeasurableSpace Y]
+  (μ : MeasureTheory.Measure Y) (P : Y → (Fin n → X) → Prop),
+  0 ≤ ε →
+    ∀ (s : Fin n → X) {G B : Set Y},
+      MeasurableSet G →
+        MeasurableSet B →
+          (∀ θ ∈ G, P θ s) →
+            ∀ {k : ℕ},
+              (∀ θ ∈ B, k ≤ DPTheory.DesignAdaptive.edits (P θ) s) →
+                (DPTheory.DesignAdaptive.shell μ P ε s) B ≤
+                  (μ G)⁻¹ * (ENNReal.ofReal (Real.exp (-(ε / 2) * ↑k)) * μ B)
+```
+
+### `DPTheory.DesignAdaptive.ballShell_private` (`theorem`, L237)
+
+```lean
+theorem DPTheory.DesignAdaptive.ballShell_private :
+∀ {n d : ℕ} {ε R : ℝ},
+  0 < R →
+    ∀ (P : DPTheory.DesignAdaptive.V d → (Fin n → DPTheory.DesignAdaptive.Row d) → Prop),
+      0 ≤ ε → DPTheory.ProbPureDP (DPTheory.DesignAdaptive.ballShell R P ε) DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.regression_private` (`theorem`, L242)
+
+```lean
+theorem DPTheory.DesignAdaptive.regression_private :
+∀ {n d : ℕ} {ε Γ κ σ : ℝ},
+  1 ≤ Γ →
+    1 ≤ κ →
+      0 < σ →
+        ∀ (α η C : ℝ),
+          0 ≤ ε →
+            DPTheory.ProbPureDP
+              (DPTheory.DesignAdaptive.ballShell (2 * ((Γ + 1) * √κ * σ))
+                (DPTheory.DesignAdaptive.good id η C σ (α * σ / 2) (α * σ)) ε)
+              DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.glm_private` (`theorem`, L248)
+
+```lean
+theorem DPTheory.DesignAdaptive.glm_private :
+∀ {n d : ℕ} {ε Γ κ : ℝ},
+  1 ≤ Γ →
+    1 ≤ κ →
+      ∀ (ψ : ℝ → ℝ) (η C σ τ : ℝ),
+        0 ≤ ε →
+          DPTheory.ProbPureDP
+            (DPTheory.DesignAdaptive.ballShell (2 * ((Γ + 1) * √κ))
+              (DPTheory.DesignAdaptive.good (deriv ψ) η C σ τ τ) ε)
+            DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.localization_private` (`theorem`, L262)
+
+```lean
+theorem DPTheory.DesignAdaptive.localization_private :
+∀ {n : ℕ} {ε : ℝ} (J : ℕ) (η : ℝ),
+  0 ≤ ε →
+    DPTheory.ProbPureDP
+      (fun x => (DPTheory.expMechPMF (DPTheory.DesignAdaptive.gridScore J η) 1 ε x).toMeasure)
+      DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.separated` (`theorem`, L283)
+
+```lean
+theorem DPTheory.DesignAdaptive.separated :
+∀ {i j : ℕ},
+  i < j → Disjoint (DPTheory.DesignAdaptive.interval i) (DPTheory.DesignAdaptive.interval j)
+```
+
+### `DPTheory.DesignAdaptive.scale_packing` (`theorem`, L290)
 
 ```lean
 theorem DPTheory.DesignAdaptive.scale_packing :
@@ -597,7 +938,7 @@ theorem DPTheory.DesignAdaptive.scale_packing :
         ↑J * (3 / 4 - (∑ i ∈ Finset.range n, Real.exp (↑i * ε)) * δ) ≤ Real.exp (↑n * ε)
 ```
 
-### `DPTheory.DesignAdaptive.scalar_lower` (`theorem`, L310)
+### `DPTheory.DesignAdaptive.scalar_lower` (`theorem`, L319)
 
 ```lean
 theorem DPTheory.DesignAdaptive.scalar_lower :
@@ -613,7 +954,7 @@ theorem DPTheory.DesignAdaptive.scalar_lower :
           Real.log ((↑J + 1) * (3 / 4)) / ε ≤ ↑n
 ```
 
-### `DPTheory.DesignAdaptive.unbounded_scale_lower` (`theorem`, L318)
+### `DPTheory.DesignAdaptive.unbounded_scale_lower` (`theorem`, L327)
 
 ```lean
 theorem DPTheory.DesignAdaptive.unbounded_scale_lower :
@@ -630,7 +971,7 @@ theorem DPTheory.DesignAdaptive.unbounded_scale_lower :
             Real.log (1 + 3 * ε / (4 * δ)) / ε ≤ ↑n
 ```
 
-### `DPTheory.DesignAdaptive.volume_lower` (`theorem`, L339)
+### `DPTheory.DesignAdaptive.volume_lower` (`theorem`, L348)
 
 ```lean
 theorem DPTheory.DesignAdaptive.volume_lower :
@@ -650,7 +991,44 @@ theorem DPTheory.DesignAdaptive.volume_lower :
                 3 / 4 ≤ Real.exp (↑n * ε) * r ^ d
 ```
 
-### `DPTheory.DesignAdaptive.multidimensional_lower` (`theorem`, L427)
+### `DPTheory.DesignAdaptive.shear_bounds` (`theorem`, L396)
+
+```lean
+theorem DPTheory.DesignAdaptive.shear_bounds :
+∀ {d : ℕ} {R : ℝ},
+  2 ≤ R →
+    ∀ {u : DPTheory.DesignAdaptive.V d},
+      ‖u‖ ≤ 1 →
+        ∀ (a : ℝ) (b : DPTheory.DesignAdaptive.V d),
+          (a ^ 2 + ‖b‖ ^ 2) / (4 * R ^ 2) ≤ DPTheory.DesignAdaptive.shear R u a b ∧
+            DPTheory.DesignAdaptive.shear R u a b ≤ a ^ 2 + ‖b‖ ^ 2
+```
+
+### `DPTheory.DesignAdaptive.shear_snr` (`theorem`, L416)
+
+```lean
+theorem DPTheory.DesignAdaptive.shear_snr :
+∀ {d : ℕ} (Γ : ℝ) {R : ℝ},
+  0 < R →
+    ∀ (u : DPTheory.DesignAdaptive.V d),
+      DPTheory.DesignAdaptive.shear R u (Γ * R) ((Γ * R) • u) = Γ ^ 2
+```
+
+### `DPTheory.DesignAdaptive.angular_error` (`theorem`, L420)
+
+```lean
+theorem DPTheory.DesignAdaptive.angular_error :
+∀ {d : ℕ} {Γ R α : ℝ},
+  0 < Γ →
+    0 < R →
+      0 < α →
+        α ≤ Γ / 4 →
+          ∀ {u : DPTheory.DesignAdaptive.V d} {a : ℝ} {b : DPTheory.DesignAdaptive.V d},
+            DPTheory.DesignAdaptive.shear R u (a - Γ * R) (b - (Γ * R) • u) ≤ α ^ 2 →
+              dist (a⁻¹ • b) u ≤ 4 * α / (Γ * R)
+```
+
+### `DPTheory.DesignAdaptive.multidimensional_lower` (`theorem`, L436)
 
 ```lean
 theorem DPTheory.DesignAdaptive.multidimensional_lower :
@@ -674,7 +1052,56 @@ theorem DPTheory.DesignAdaptive.multidimensional_lower :
                   Real.log (3 / 4) + ↑d * Real.log (Γ * R / (4 * α)) ≤ ↑n * ε
 ```
 
-### `DPTheory.DesignAdaptive.split_private` (`theorem`, L536)
+### `DPTheory.DesignAdaptive.global_coercivity` (`theorem`, L456)
+
+```lean
+theorem DPTheory.DesignAdaptive.global_coercivity :
+∀ {g : ℝ → ℝ},
+  Monotone g →
+    Differentiable ℝ g →
+      ∀ {B μ t : ℝ},
+        |t| ≤ B →
+          0 ≤ μ →
+            (∀ (x : ℝ), |x| ≤ B + 1 → μ ≤ deriv g x) →
+              ∀ (s : ℝ), μ * min (s ^ 2) |s| ≤ (g (t + s) - g t) * s
+```
+
+### `DPTheory.DesignAdaptive.exp_moment_envelope` (`theorem`, L488)
+
+```lean
+theorem DPTheory.DesignAdaptive.exp_moment_envelope :
+∀ {K : ℝ},
+  0 < K →
+    ∀ (z : ℝ),
+      z ^ 2 ≤ 1 / 2 + 1 / 8 * Real.exp (z ^ 2 / K ^ 2) + if 1 / 2 ≤ z ^ 2 then 16 * K ^ 4 else 0
+```
+
+### `DPTheory.DesignAdaptive.anti_concentration` (`theorem`, L503)
+
+```lean
+theorem DPTheory.DesignAdaptive.anti_concentration :
+∀ {Y : Type u_2} [inst : MeasurableSpace Y] (ν : MeasureTheory.Measure Y)
+  [MeasureTheory.IsProbabilityMeasure ν] {K : ℝ},
+  0 < K →
+    ∀ (z : Y → ℝ),
+      Measurable z →
+        ∫ (y : Y), z y ^ 2 ∂ν = 1 →
+          MeasureTheory.Integrable (fun y => Real.exp (z y ^ 2 / K ^ 2)) ν →
+            ∫ (y : Y), Real.exp (z y ^ 2 / K ^ 2) ∂ν ≤ 2 →
+              ∀ (bad : Set Y),
+                ν.real bad ≤ 1 / (256 * K ^ 4) →
+                  3 / (256 * K ^ 4) ≤ ν.real ({y | 1 / 2 ≤ z y ^ 2} \ bad)
+```
+
+### `DPTheory.DesignAdaptive.one_edit` (`theorem`, L540)
+
+```lean
+theorem DPTheory.DesignAdaptive.one_edit :
+∀ {n : ℕ} {X : Type u_1} [inst : DecidableEq X] {s t : Fin n → X},
+  DPTheory.HammingAdj s t ↔ ∀ (i j : Fin n), s i ≠ t i → s j ≠ t j → i = j
+```
+
+### `DPTheory.DesignAdaptive.split_private` (`theorem`, L545)
 
 ```lean
 theorem DPTheory.DesignAdaptive.split_private :
@@ -689,7 +1116,17 @@ theorem DPTheory.DesignAdaptive.split_private :
           DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.two_stage_private` (`theorem`, L590)
+### `DPTheory.DesignAdaptive.rowwise_private` (`theorem`, L586)
+
+```lean
+theorem DPTheory.DesignAdaptive.rowwise_private :
+∀ {n : ℕ} {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] {ε : ℝ} [inst_1 : MeasurableSpace Y]
+  {W : Type u_4} [inst_2 : DecidableEq W] (f : X → W) {A : (Fin n → W) → MeasureTheory.Measure Y},
+  DPTheory.ProbPureDP A DPTheory.HammingAdj ε →
+    DPTheory.ProbPureDP (fun s => A fun i => f (s i)) DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.two_stage_private` (`theorem`, L599)
 
 ```lean
 theorem DPTheory.DesignAdaptive.two_stage_private :
@@ -707,7 +1144,42 @@ theorem DPTheory.DesignAdaptive.two_stage_private :
             DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.dyadic_private` (`theorem`, L656)
+### `DPTheory.DesignAdaptive.spectral_trace` (`theorem`, L614)
+
+```lean
+theorem DPTheory.DesignAdaptive.spectral_trace :
+∀ {d : ℕ} (a : ℕ → ℝ) {M : ℝ},
+  0 ≤ M → (∀ i < d, (↑i + 1) * a i ≤ M) → ∑ i ∈ Finset.range d, a i ≤ M * (1 + Real.log ↑d)
+```
+
+### `DPTheory.DesignAdaptive.budget_nonneg` (`theorem`, L634)
+
+```lean
+theorem DPTheory.DesignAdaptive.budget_nonneg :
+∀ {ε : ℝ} {L : ℕ} (k : Fin L → ℕ), 0 ≤ ε → ∀ (j : Fin L), 0 ≤ DPTheory.DesignAdaptive.budget k ε j
+```
+
+### `DPTheory.DesignAdaptive.budget_sum` (`theorem`, L638)
+
+```lean
+theorem DPTheory.DesignAdaptive.budget_sum :
+∀ {ε : ℝ} {L : ℕ} (k : Fin L → ℕ), 0 ≤ ε → ∑ j, DPTheory.DesignAdaptive.budget k ε j ≤ ε / 2
+```
+
+### `DPTheory.DesignAdaptive.refinement_private` (`theorem`, L656)
+
+```lean
+theorem DPTheory.DesignAdaptive.refinement_private :
+∀ {n d : ℕ} {ε : ℝ} {k : ℕ} (a : Fin d → ℝ) (θ : DPTheory.DesignAdaptive.V d) (idx : Fin k → Fin d),
+  0 ≤ ε →
+    ∀ (η C : ℝ) {σ : ℝ},
+      0 < σ →
+        ∀ (α threshold : ℝ),
+          DPTheory.ProbPureDP (DPTheory.DesignAdaptive.refinement a θ idx ε η C σ α threshold)
+            DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.dyadic_private` (`theorem`, L665)
 
 ```lean
 theorem DPTheory.DesignAdaptive.dyadic_private :
@@ -725,7 +1197,166 @@ theorem DPTheory.DesignAdaptive.dyadic_private :
             DPTheory.HammingAdj (ε / 2)
 ```
 
-### `DPTheory.DesignAdaptive.pair_private` (`theorem`, L968)
+### `DPTheory.DesignAdaptive.dyadic_cost` (`theorem`, L678)
+
+```lean
+theorem DPTheory.DesignAdaptive.dyadic_cost :
+∀ {ε : ℝ} {L : ℕ} (k : Fin L → ℕ),
+  0 < ε →
+    ∀ (j : Fin L),
+      0 < k j →
+        DPTheory.DesignAdaptive.blockMass k j / DPTheory.DesignAdaptive.budget k ε j =
+          (2 * ∑ i, DPTheory.DesignAdaptive.blockMass k i) / ε
+```
+
+### `DPTheory.DesignAdaptive.excess_lower` (`theorem`, L692)
+
+```lean
+theorem DPTheory.DesignAdaptive.excess_lower :
+∀ {ψ : ℝ → ℝ},
+  Differentiable ℝ ψ →
+    Monotone (deriv ψ) →
+      Differentiable ℝ (deriv ψ) →
+        ∀ {B μ t : ℝ},
+          |t| ≤ B →
+            0 ≤ μ →
+              (∀ (x : ℝ), |x| ≤ B + 1 → μ ≤ deriv (deriv ψ) x) →
+                ∀ (s : ℝ), μ / 2 * min (s ^ 2) |s| ≤ DPTheory.DesignAdaptive.excess ψ t s
+```
+
+### `DPTheory.DesignAdaptive.logistic_coercivity` (`theorem`, L728)
+
+```lean
+theorem DPTheory.DesignAdaptive.logistic_coercivity :
+∀ {B t : ℝ},
+  |t| ≤ B → ∀ (s : ℝ), (-(B + 1)).sigmoid ^ 2 * min (s ^ 2) |s| ≤ ((t + s).sigmoid - t.sigmoid) * s
+```
+
+### `DPTheory.DesignAdaptive.population_excess` (`theorem`, L739)
+
+```lean
+theorem DPTheory.DesignAdaptive.population_excess :
+∀ {Y : Type u_2} [inst : MeasurableSpace Y] (ν : MeasureTheory.Measure Y)
+  [MeasureTheory.IsProbabilityMeasure ν] {ψ : ℝ → ℝ},
+  Differentiable ℝ ψ →
+    Monotone (deriv ψ) →
+      Differentiable ℝ (deriv ψ) →
+        ∀ {B μ K r : ℝ},
+          0 ≤ μ →
+            0 ≤ r →
+              (∀ (x : ℝ), |x| ≤ B + 1 → μ ≤ deriv (deriv ψ) x) →
+                ∀ (z t : Y → ℝ),
+                  Measurable z →
+                    Measurable t →
+                      0 < K →
+                        ∫ (y : Y), z y ^ 2 ∂ν = 1 →
+                          MeasureTheory.Integrable (fun y => Real.exp (z y ^ 2 / K ^ 2)) ν →
+                            ∫ (y : Y), Real.exp (z y ^ 2 / K ^ 2) ∂ν ≤ 2 →
+                              ν.real {y | B < |t y|} ≤ 1 / (256 * K ^ 4) →
+                                MeasureTheory.Integrable
+                                    (fun y => DPTheory.DesignAdaptive.excess ψ (t y) (r * z y)) ν →
+                                  μ / (512 * K ^ 4) * min (r ^ 2) r ≤
+                                    ∫ (y : Y), DPTheory.DesignAdaptive.excess ψ (t y) (r * z y) ∂ν
+```
+
+### `DPTheory.DesignAdaptive.lapCDF_pos` (`theorem`, L789)
+
+```lean
+theorem DPTheory.DesignAdaptive.lapCDF_pos :
+∀ (x : ℝ), 0 < DPTheory.DesignAdaptive.lapCDF x
+```
+
+### `DPTheory.DesignAdaptive.lapCDF_symm` (`theorem`, L795)
+
+```lean
+theorem DPTheory.DesignAdaptive.lapCDF_symm :
+∀ (x : ℝ), DPTheory.DesignAdaptive.lapCDF x + DPTheory.DesignAdaptive.lapCDF (-x) = 1
+```
+
+### `DPTheory.DesignAdaptive.lapCDF_mono` (`theorem`, L805)
+
+```lean
+theorem DPTheory.DesignAdaptive.lapCDF_mono :
+Monotone DPTheory.DesignAdaptive.lapCDF
+```
+
+### `DPTheory.DesignAdaptive.lapCDF_shift` (`theorem`, L814)
+
+```lean
+theorem DPTheory.DesignAdaptive.lapCDF_shift :
+∀ {ε x y : ℝ},
+  0 ≤ ε →
+    x - y ≤ ε → DPTheory.DesignAdaptive.lapCDF x ≤ Real.exp ε * DPTheory.DesignAdaptive.lapCDF y
+```
+
+### `DPTheory.DesignAdaptive.lapGate_private` (`theorem`, L847)
+
+```lean
+theorem DPTheory.DesignAdaptive.lapGate_private :
+∀ {n d : ℕ} {ε : ℝ} (η σ : ℝ) (a b : DPTheory.DesignAdaptive.V d),
+  0 ≤ ε → DPTheory.ProbPureDP (DPTheory.DesignAdaptive.lapGate η σ ε a b) DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.lapGate_errors` (`theorem`, L867)
+
+```lean
+theorem DPTheory.DesignAdaptive.lapGate_errors :
+∀ {n d : ℕ} {ε : ℝ} (η σ : ℝ) (a b : DPTheory.DesignAdaptive.V d),
+  0 ≤ ε →
+    ∀ (s : Fin n → DPTheory.DesignAdaptive.Row d),
+      (DPTheory.DesignAdaptive.close η σ a b s →
+          DPTheory.DesignAdaptive.lapCDF (-DPTheory.DesignAdaptive.margin η σ ε a b s) ≤
+            Real.exp (-ε * (η * ↑n / 2)) / 2) ∧
+        (η * ↑n ≤ ↑(DPTheory.DesignAdaptive.edits (DPTheory.DesignAdaptive.close η σ a b) s) →
+          DPTheory.DesignAdaptive.lapCDF (DPTheory.DesignAdaptive.margin η σ ε a b s) ≤
+            Real.exp (-ε * (η * ↑n / 2)) / 2)
+```
+
+### `DPTheory.DesignAdaptive.closed_forall` (`theorem`, L889)
+
+```lean
+theorem DPTheory.DesignAdaptive.closed_forall :
+∀ {ι : Type u_3} {U : Type u_4} [inst : TopologicalSpace U] {P : U → ι → Prop},
+  (∀ (i : ι), IsClosed {u | P u i}) → IsClosed {u | ∀ (i : ι), P u i}
+```
+
+### `DPTheory.DesignAdaptive.projected_closed` (`theorem`, L894)
+
+```lean
+theorem DPTheory.DesignAdaptive.projected_closed :
+∀ {U : Type u_3} {W : Type u_4} [inst : NormedAddCommGroup U] [inst_1 : NormedAddCommGroup W]
+  [ProperSpace U] [ProperSpace W] [inst_4 : MeasurableSpace U] [BorelSpace U] {S : Set (U × W)},
+  IsClosed S → MeasurableSet (Prod.fst '' S)
+```
+
+### `DPTheory.DesignAdaptive.distance_measurable` (`theorem`, L903)
+
+```lean
+theorem DPTheory.DesignAdaptive.distance_measurable :
+∀ {n : ℕ} {U : Type u_3} {W : Type u_4} [inst : NormedAddCommGroup U]
+  [inst_1 : NormedAddCommGroup W] [ProperSpace U] [ProperSpace W] [inst_4 : MeasurableSpace U]
+  [BorelSpace U] [inst_6 : DecidableEq W] (P : U → (Fin n → W) → Prop),
+  IsClosed {p | P p.1 p.2} →
+    ∀ (s : U → Fin n → W),
+      Continuous s → Measurable fun u => DPTheory.DesignAdaptive.edits (P u) (s u)
+```
+
+### `DPTheory.DesignAdaptive.close_closed` (`theorem`, L947)
+
+```lean
+theorem DPTheory.DesignAdaptive.close_closed :
+∀ {n d : ℕ} (η σ : ℝ), IsClosed {p | DPTheory.DesignAdaptive.close η σ p.1.1 p.1.2 p.2}
+```
+
+### `DPTheory.DesignAdaptive.gate_measurable` (`theorem`, L961)
+
+```lean
+theorem DPTheory.DesignAdaptive.gate_measurable :
+∀ {n d : ℕ} (η σ ε : ℝ) (s : Fin n → DPTheory.DesignAdaptive.Row d),
+  Measurable fun p => DPTheory.DesignAdaptive.lapGate η σ ε p.1 p.2 s
+```
+
+### `DPTheory.DesignAdaptive.pair_private` (`theorem`, L977)
 
 ```lean
 theorem DPTheory.DesignAdaptive.pair_private :
@@ -741,7 +1372,7 @@ theorem DPTheory.DesignAdaptive.pair_private :
         DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.gated_private` (`theorem`, L992)
+### `DPTheory.DesignAdaptive.gated_private` (`theorem`, L1001)
 
 ```lean
 theorem DPTheory.DesignAdaptive.gated_private :
@@ -754,7 +1385,19 @@ theorem DPTheory.DesignAdaptive.gated_private :
       DPTheory.ProbPureDP (DPTheory.DesignAdaptive.gatedEstimator A B η σ ε) DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.risk_lower` (`theorem`, L1026)
+### `DPTheory.DesignAdaptive.success_of_mean` (`theorem`, L1012)
+
+```lean
+theorem DPTheory.DesignAdaptive.success_of_mean :
+∀ {Y : Type u_2} [inst : MeasurableSpace Y] (ν : MeasureTheory.Measure Y)
+  [MeasureTheory.IsProbabilityMeasure ν] {f : Y → ℝ},
+  Measurable f →
+    (∀ (y : Y), 0 ≤ f y) →
+      MeasureTheory.Integrable f ν →
+        ∀ {r : ℝ}, 0 < r → ∫ (y : Y), f y ∂ν ≤ r / 4 → ENNReal.ofReal (3 / 4) ≤ ν {y | f y ≤ r}
+```
+
+### `DPTheory.DesignAdaptive.risk_lower` (`theorem`, L1035)
 
 ```lean
 theorem DPTheory.DesignAdaptive.risk_lower :
@@ -777,7 +1420,90 @@ theorem DPTheory.DesignAdaptive.risk_lower :
                         DPTheory.DesignAdaptive.shearLoss R Γ u p ∂(ρ u).bind M
 ```
 
-### `DPTheory.DesignAdaptive.jointRefinement_private` (`theorem`, L1311)
+### `DPTheory.DesignAdaptive.gate_conversion` (`theorem`, L1074)
+
+```lean
+theorem DPTheory.DesignAdaptive.gate_conversion :
+∀ {Y : Type u_2} [inst : MeasurableSpace Y] (ν : MeasureTheory.Measure Y)
+  [MeasureTheory.IsProbabilityMeasure ν] (a b gap : Y → ℝ) (accept : Set Y) (α D : ℝ),
+  (∀ (y : Y), 0 ≤ a y ∧ a y ≤ D) →
+    (∀ (y : Y), 0 ≤ b y ∧ b y ≤ D) →
+      (∀ (y : Y), gap y ≤ a y + b y ∧ b y ≤ a y + gap y) →
+        α ≤ 1 / 8 →
+          Measurable a →
+            Measurable b →
+              Measurable gap →
+                MeasurableSet accept →
+                  MeasureTheory.Integrable (fun y => (if y ∈ accept then b y else a y) ^ 2) ν →
+                    ∫ (y : Y), (if y ∈ accept then b y else a y) ^ 2 ∂ν ≤
+                      α ^ 2 + D ^ 2 * ν.real {y | 1 / 16 < a y} + 9 * ν.real {y | α < b y} +
+                        D ^ 2 * ν.real ({y | gap y ≤ 1 / 2} ∩ acceptᶜ ∪ {y | 2 < gap y} ∩ accept)
+```
+
+### `DPTheory.DesignAdaptive.level_closed` (`theorem`, L1199)
+
+```lean
+theorem DPTheory.DesignAdaptive.level_closed :
+∀ {n d : ℕ} {g : ℝ → ℝ},
+  Continuous g →
+    ∀ (η C σ τ slack : ℝ) (m : ℕ),
+      IsClosed {p | DPTheory.DesignAdaptive.goodLevel g η C σ τ slack m p.1 p.2}
+```
+
+### `DPTheory.DesignAdaptive.edits_exists_measurable` (`theorem`, L1231)
+
+```lean
+theorem DPTheory.DesignAdaptive.edits_exists_measurable :
+∀ {n : ℕ} {X : Type u_1} {Y : Type u_2} [inst : DecidableEq X] [inst_1 : MeasurableSpace Y]
+  (P : ℕ → Y → (Fin n → X) → Prop) (s : Y → Fin n → X),
+  (∀ (i : ℕ), Measurable fun y => DPTheory.DesignAdaptive.edits (P i y) (s y)) →
+    Measurable fun y => DPTheory.DesignAdaptive.edits (fun t => ∃ i, P i y t) (s y)
+```
+
+### `DPTheory.DesignAdaptive.score_measurable` (`theorem`, L1253)
+
+```lean
+theorem DPTheory.DesignAdaptive.score_measurable :
+∀ {n d : ℕ} {g : ℝ → ℝ},
+  Continuous g →
+    ∀ (η C σ τ slack ε : ℝ),
+      Measurable
+        (Function.uncurry
+          (DPTheory.DesignAdaptive.weight (DPTheory.DesignAdaptive.good g η C σ τ slack) ε))
+```
+
+### `DPTheory.DesignAdaptive.shell_measurable` (`theorem`, L1262)
+
+```lean
+theorem DPTheory.DesignAdaptive.shell_measurable :
+∀ {n d : ℕ} {g : ℝ → ℝ},
+  Continuous g →
+    ∀ (η C σ τ slack ε R : ℝ),
+      Measurable
+        (DPTheory.DesignAdaptive.ballShell R (DPTheory.DesignAdaptive.good g η C σ τ slack) ε)
+```
+
+### `DPTheory.DesignAdaptive.measurable_independent` (`theorem`, L1282)
+
+```lean
+theorem DPTheory.DesignAdaptive.measurable_independent :
+∀ {Y : Type u_2} {L : ℕ} {W : Fin L → Type u_3} [inst : (j : Fin L) → MeasurableSpace (W j)]
+  [inst_1 : MeasurableSpace Y] (M : (j : Fin L) → Y → MeasureTheory.Measure (W j)),
+  (∀ (j : Fin L), Measurable (M j)) →
+    (∀ (j : Fin L) (y : Y), MeasureTheory.IsProbabilityMeasure (M j y)) →
+      Measurable fun y => MeasureTheory.Measure.pi fun j => M j y
+```
+
+### `DPTheory.DesignAdaptive.refinement_measurable` (`theorem`, L1301)
+
+```lean
+theorem DPTheory.DesignAdaptive.refinement_measurable :
+∀ {n d k : ℕ} (a : Fin d → ℝ) (idx : Fin k → Fin d) (ε η C σ α threshold : ℝ)
+  (s : Fin n → DPTheory.DesignAdaptive.Row d),
+  Measurable fun θ => DPTheory.DesignAdaptive.refinement a θ idx ε η C σ α threshold s
+```
+
+### `DPTheory.DesignAdaptive.jointRefinement_private` (`theorem`, L1320)
 
 ```lean
 theorem DPTheory.DesignAdaptive.jointRefinement_private :
@@ -792,7 +1518,31 @@ theorem DPTheory.DesignAdaptive.jointRefinement_private :
             DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.spectral_split_private` (`theorem`, L1366)
+### `DPTheory.DesignAdaptive.jointRefinement_measurable` (`theorem`, L1336)
+
+```lean
+theorem DPTheory.DesignAdaptive.jointRefinement_measurable :
+∀ {n d L : ℕ} (k : Fin L → ℕ) (a : Fin d → ℝ) (idx : (j : Fin L) → Fin (k j) → Fin d)
+  (e α threshold : Fin L → ℝ) (η C : ℝ) {σ : ℝ},
+  0 < σ →
+    (∀ (j : Fin L), 0 ≤ e j) →
+      ∀ (s : Fin n → DPTheory.DesignAdaptive.Row d),
+        Measurable fun θ => DPTheory.DesignAdaptive.jointRefinement k a idx e α threshold η C σ θ s
+```
+
+### `DPTheory.DesignAdaptive.coarse_private` (`theorem`, L1365)
+
+```lean
+theorem DPTheory.DesignAdaptive.coarse_private :
+∀ {n d : ℕ} {ε : ℝ} (a : Fin d → ℝ) {Γ σ : ℝ},
+  1 ≤ Γ →
+    0 < σ →
+      ∀ (η C : ℝ),
+        0 ≤ ε →
+          DPTheory.ProbPureDP (DPTheory.DesignAdaptive.coarse a Γ σ η C ε) DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.spectral_split_private` (`theorem`, L1375)
 
 ```lean
 theorem DPTheory.DesignAdaptive.spectral_split_private :
@@ -811,7 +1561,230 @@ theorem DPTheory.DesignAdaptive.spectral_split_private :
             DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.bounded_transfer` (`theorem`, L1690)
+### `DPTheory.DesignAdaptive.tail_budget` (`theorem`, L1388)
+
+```lean
+theorem DPTheory.DesignAdaptive.tail_budget :
+∀ {ε : ℝ} {L : ℕ} (k : Fin L → ℕ),
+  0 ≤ ε → ∑ j, Fin.cons (ε / 2) (DPTheory.DesignAdaptive.budget k ε) j ≤ ε
+```
+
+### `DPTheory.DesignAdaptive.agree_kept` (`theorem`, L1399)
+
+```lean
+theorem DPTheory.DesignAdaptive.agree_kept :
+∀ {n d : ℕ} (s t : Fin n → DPTheory.DesignAdaptive.Row d),
+  ∀ i ∈ (DPTheory.DesignAdaptive.removed s t)ᶜ, s i = t i
+```
+
+### `DPTheory.DesignAdaptive.energy_kept` (`theorem`, L1402)
+
+```lean
+theorem DPTheory.DesignAdaptive.energy_kept :
+∀ {n d : ℕ} {s t : Fin n → DPTheory.DesignAdaptive.Row d} (v : DPTheory.DesignAdaptive.V d),
+  DPTheory.DesignAdaptive.energy s v (DPTheory.DesignAdaptive.removed s t)ᶜ =
+    DPTheory.DesignAdaptive.energy t v (DPTheory.DesignAdaptive.removed s t)ᶜ
+```
+
+### `DPTheory.DesignAdaptive.energy_nonneg` (`theorem`, L1408)
+
+```lean
+theorem DPTheory.DesignAdaptive.energy_nonneg :
+∀ {n d : ℕ} (s : Fin n → DPTheory.DesignAdaptive.Row d) (v : DPTheory.DesignAdaptive.V d)
+  (T : Finset (Fin n)), 0 ≤ DPTheory.DesignAdaptive.energy s v T
+```
+
+### `DPTheory.DesignAdaptive.retained` (`theorem`, L1411)
+
+```lean
+theorem DPTheory.DesignAdaptive.retained :
+∀ {n d : ℕ} {s : Fin n → DPTheory.DesignAdaptive.Row d} {v : DPTheory.DesignAdaptive.V d}
+  {T : Finset (Fin n)} {η : ℝ},
+  DPTheory.DesignAdaptive.resilient η s v →
+    ↑T.card ≤ η * ↑n →
+      3 / 4 * DPTheory.DesignAdaptive.energy s v Finset.univ ≤
+          DPTheory.DesignAdaptive.energy s v Tᶜ ∧
+        DPTheory.DesignAdaptive.energy s v Tᶜ ≤ DPTheory.DesignAdaptive.energy s v Finset.univ
+```
+
+### `DPTheory.DesignAdaptive.covariance_stability` (`theorem`, L1419)
+
+```lean
+theorem DPTheory.DesignAdaptive.covariance_stability :
+∀ {n d : ℕ} {s t : Fin n → DPTheory.DesignAdaptive.Row d} {v : DPTheory.DesignAdaptive.V d} {η : ℝ},
+  DPTheory.DesignAdaptive.resilient η s v →
+    DPTheory.DesignAdaptive.resilient η t v →
+      ↑(DPTheory.HammingDist s t) ≤ η * ↑n →
+        3 / 4 * DPTheory.DesignAdaptive.energy s v Finset.univ ≤
+            DPTheory.DesignAdaptive.energy t v Finset.univ ∧
+          DPTheory.DesignAdaptive.energy t v Finset.univ ≤
+            4 / 3 * DPTheory.DesignAdaptive.energy s v Finset.univ
+```
+
+### `DPTheory.DesignAdaptive.far_gate` (`theorem`, L1427)
+
+```lean
+theorem DPTheory.DesignAdaptive.far_gate :
+∀ {n d : ℕ} {s : Fin n → DPTheory.DesignAdaptive.Row d} {a b : DPTheory.DesignAdaptive.V d}
+  {η σ : ℝ},
+  η ≤ 1 →
+    DPTheory.DesignAdaptive.resilient η s (b - a) →
+      4 / 3 * σ ^ 2 < DPTheory.DesignAdaptive.energy s (b - a) Finset.univ →
+        η * ↑n ≤ ↑(DPTheory.DesignAdaptive.edits (DPTheory.DesignAdaptive.close η σ a b) s)
+```
+
+### `DPTheory.DesignAdaptive.cross_kept` (`theorem`, L1440)
+
+```lean
+theorem DPTheory.DesignAdaptive.cross_kept :
+∀ {n d : ℕ} {s : Fin n → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d}
+  {η C σ τ slack : ℝ} {g : ℝ → ℝ},
+  DPTheory.DesignAdaptive.good g η C σ τ slack θ s →
+    0 ≤ C →
+      0 ≤ slack →
+        ∀ (v : DPTheory.DesignAdaptive.V d) {T : Finset (Fin n)},
+          ↑T.card ≤ η * ↑n →
+            |DPTheory.DesignAdaptive.crossTerm g s θ v Tᶜ| ≤
+              DPTheory.DesignAdaptive.deletionCost C σ τ slack n T.card *
+                √(DPTheory.DesignAdaptive.energy s v Finset.univ)
+```
+
+### `DPTheory.DesignAdaptive.cross_identity` (`theorem`, L1457)
+
+```lean
+theorem DPTheory.DesignAdaptive.cross_identity :
+∀ {n d : ℕ} (s t : Fin n → DPTheory.DesignAdaptive.Row d) (θ φ : DPTheory.DesignAdaptive.V d),
+  DPTheory.DesignAdaptive.crossTerm id t φ (θ - φ) (DPTheory.DesignAdaptive.removed s t)ᶜ =
+    DPTheory.DesignAdaptive.crossTerm id s θ (θ - φ) (DPTheory.DesignAdaptive.removed s t)ᶜ +
+      DPTheory.DesignAdaptive.energy s (θ - φ) (DPTheory.DesignAdaptive.removed s t)ᶜ
+```
+
+### `DPTheory.DesignAdaptive.linear_soundness` (`theorem`, L1469)
+
+```lean
+theorem DPTheory.DesignAdaptive.linear_soundness :
+∀ {n d : ℕ} {s t : Fin n → DPTheory.DesignAdaptive.Row d} {θ φ : DPTheory.DesignAdaptive.V d}
+  {η C σ τ slack : ℝ},
+  DPTheory.DesignAdaptive.good id η C σ τ slack θ s →
+    DPTheory.DesignAdaptive.good id η C σ τ slack φ t →
+      0 ≤ C →
+        0 ≤ slack →
+          0 ≤ τ →
+            0 ≤ σ →
+              η ≤ 1 →
+                ↑(DPTheory.HammingDist s t) ≤ η * ↑n →
+                  √(DPTheory.DesignAdaptive.energy s (θ - φ) Finset.univ) ≤
+                    4 *
+                      DPTheory.DesignAdaptive.deletionCost C σ τ slack n (DPTheory.HammingDist s t)
+```
+
+### `DPTheory.DesignAdaptive.variance_lower` (`theorem`, L1516)
+
+```lean
+theorem DPTheory.DesignAdaptive.variance_lower :
+∀ {n : ℕ} {s t : Fin n → ℝ × ℝ} {η : ℝ},
+  (∀ (T : Finset (Fin n)),
+      ↑T.card ≤ η * ↑n →
+        DPTheory.DesignAdaptive.variance s T ≤ DPTheory.DesignAdaptive.variance s Finset.univ / 4) →
+    ↑(DPTheory.HammingDist s t) ≤ η * ↑n →
+      3 / 4 * DPTheory.DesignAdaptive.variance s Finset.univ ≤
+        DPTheory.DesignAdaptive.variance t Finset.univ
+```
+
+### `DPTheory.DesignAdaptive.grid_exists` (`theorem`, L1533)
+
+```lean
+theorem DPTheory.DesignAdaptive.grid_exists :
+∀ {J : ℕ} {v : ℝ}, 2⁻¹ ^ J ≤ v → v ≤ 1 → ∃ j, v ≤ 2⁻¹ ^ ↑j ∧ 2⁻¹ ^ ↑j ≤ 2 * v
+```
+
+### `DPTheory.DesignAdaptive.localization_tail` (`theorem`, L1547)
+
+```lean
+theorem DPTheory.DesignAdaptive.localization_tail :
+∀ {n : ℕ} {ε : ℝ} {J : ℕ} {v η : ℝ},
+  0 ≤ ε →
+    η ≤ 1 →
+      2⁻¹ ^ J ≤ v →
+        v ≤ 1 →
+          ∀ (s : Fin n → ℝ × ℝ),
+            v / 2 ≤ DPTheory.DesignAdaptive.variance s Finset.univ ∧
+                DPTheory.DesignAdaptive.variance s Finset.univ ≤ 3 * v / 2 →
+              (∀ (T : Finset (Fin n)),
+                  ↑T.card ≤ η * ↑n →
+                    DPTheory.DesignAdaptive.variance s T ≤
+                      DPTheory.DesignAdaptive.variance s Finset.univ / 4) →
+                (DPTheory.expMechPMF (DPTheory.DesignAdaptive.gridScore J η) 1 ε s).toMeasure
+                    {j | 2⁻¹ ^ ↑j ∉ Set.Icc (v / 16) (8 * v)} ≤
+                  ENNReal.ofReal ((↑J + 1) * Real.exp (-(ε * (η * ↑n) / 2)))
+```
+
+### `DPTheory.DesignAdaptive.cosine_derivative` (`theorem`, L1616)
+
+```lean
+theorem DPTheory.DesignAdaptive.cosine_derivative :
+∀ {r : ℝ},
+  0 < r →
+    ∀ (x : ℝ),
+      HasDerivAt (DPTheory.DesignAdaptive.cosinePrior r) (DPTheory.DesignAdaptive.cosineSlope r x) x
+```
+
+### `DPTheory.DesignAdaptive.cosine_normalized` (`theorem`, L1625)
+
+```lean
+theorem DPTheory.DesignAdaptive.cosine_normalized :
+∀ {r : ℝ}, 0 < r → ∫ (x : ℝ) in -r..r, DPTheory.DesignAdaptive.cosinePrior r x = 1
+```
+
+### `DPTheory.DesignAdaptive.cosine_endpoints` (`theorem`, L1643)
+
+```lean
+theorem DPTheory.DesignAdaptive.cosine_endpoints :
+∀ {r : ℝ},
+  0 < r →
+    DPTheory.DesignAdaptive.cosinePrior r r = 0 ∧ DPTheory.DesignAdaptive.cosinePrior r (-r) = 0
+```
+
+### `DPTheory.DesignAdaptive.cosine_stein` (`theorem`, L1649)
+
+```lean
+theorem DPTheory.DesignAdaptive.cosine_stein :
+∀ {r : ℝ},
+  0 < r →
+    ∀ {g : ℝ → ℝ},
+      ContDiff ℝ 1 g →
+        ∫ (x : ℝ) in -r..r, DPTheory.DesignAdaptive.cosinePrior r x * (1 + deriv g x) =
+          1 - ∫ (x : ℝ) in -r..r, DPTheory.DesignAdaptive.cosineSlope r x * g x
+```
+
+### `DPTheory.DesignAdaptive.cosine_score_bound` (`theorem`, L1665)
+
+```lean
+theorem DPTheory.DesignAdaptive.cosine_score_bound :
+∀ {r c : ℝ},
+  0 < r →
+    0 < c →
+      ∀ (x b : ℝ),
+        DPTheory.DesignAdaptive.cosineSlope r x * b ≤
+          c * (DPTheory.DesignAdaptive.cosinePrior r x * b ^ 2) +
+            Real.pi ^ 2 / (4 * c * r ^ 2) * (1 / r - DPTheory.DesignAdaptive.cosinePrior r x)
+```
+
+### `DPTheory.DesignAdaptive.cosine_stein_lower` (`theorem`, L1674)
+
+```lean
+theorem DPTheory.DesignAdaptive.cosine_stein_lower :
+∀ {r c : ℝ},
+  0 < r →
+    0 < c →
+      ∀ {g : ℝ → ℝ},
+        ContDiff ℝ 1 g →
+          (1 - c * ∫ (x : ℝ) in -r..r, DPTheory.DesignAdaptive.cosinePrior r x * g x ^ 2) -
+              Real.pi ^ 2 / (4 * c * r ^ 2) ≤
+            ∫ (x : ℝ) in -r..r, DPTheory.DesignAdaptive.cosinePrior r x * (1 + deriv g x)
+```
+
+### `DPTheory.DesignAdaptive.bounded_transfer` (`theorem`, L1699)
 
 ```lean
 theorem DPTheory.DesignAdaptive.bounded_transfer :
@@ -829,7 +1802,7 @@ theorem DPTheory.DesignAdaptive.bounded_transfer :
                     ∫ (y : Y), f y ∂M s ≤ Real.exp ε * ∫ (y : Y), f y ∂M t + δ * T
 ```
 
-### `DPTheory.DesignAdaptive.signed_transfer` (`theorem`, L1702)
+### `DPTheory.DesignAdaptive.signed_transfer` (`theorem`, L1711)
 
 ```lean
 theorem DPTheory.DesignAdaptive.signed_transfer :
@@ -847,7 +1820,147 @@ theorem DPTheory.DesignAdaptive.signed_transfer :
                     ∫ (y : Y), f y ∂M t + (Real.exp ε - 1) * ∫ (y : Y), |f y| ∂M t + 2 * δ * T
 ```
 
-### `DPTheory.DesignAdaptive.logistic_design_lower` (`theorem`, L1980)
+### `DPTheory.DesignAdaptive.score_second_moment_bound` (`theorem`, L1757)
+
+```lean
+theorem DPTheory.DesignAdaptive.score_second_moment_bound :
+∀ {d : ℕ} (a eigen : Fin d → ℝ) {upper : ℝ},
+  (∀ (j : Fin d), eigen j ≤ upper) → ∑ j, eigen j * a j ^ 2 ≤ upper * ∑ j, a j ^ 2
+```
+
+### `DPTheory.DesignAdaptive.energy_subset` (`theorem`, L1766)
+
+```lean
+theorem DPTheory.DesignAdaptive.energy_subset :
+∀ {n d : ℕ} (s : Fin n → DPTheory.DesignAdaptive.Row d) (v : DPTheory.DesignAdaptive.V d)
+  (T : Finset (Fin n)),
+  DPTheory.DesignAdaptive.energy s v T ≤ DPTheory.DesignAdaptive.energy s v Finset.univ
+```
+
+### `DPTheory.DesignAdaptive.cross_change` (`theorem`, L1771)
+
+```lean
+theorem DPTheory.DesignAdaptive.cross_change :
+∀ {n d : ℕ} (s : Fin n → DPTheory.DesignAdaptive.Row d) (θ φ v : DPTheory.DesignAdaptive.V d)
+  (T : Finset (Fin n)),
+  |DPTheory.DesignAdaptive.crossTerm id s φ v T - DPTheory.DesignAdaptive.crossTerm id s θ v T| ≤
+    √(DPTheory.DesignAdaptive.energy s (θ - φ) Finset.univ) *
+      √(DPTheory.DesignAdaptive.energy s v Finset.univ)
+```
+
+### `DPTheory.DesignAdaptive.linear_complete` (`theorem`, L1793)
+
+```lean
+theorem DPTheory.DesignAdaptive.linear_complete :
+∀ {n d : ℕ} {s : Fin n → DPTheory.DesignAdaptive.Row d} {θ φ : DPTheory.DesignAdaptive.V d}
+  {η C σ τ : ℝ},
+  1 ≤ C →
+    0 ≤ τ →
+      DPTheory.DesignAdaptive.good id η C σ (τ / 2) τ θ s →
+        √(DPTheory.DesignAdaptive.energy s (θ - φ) Finset.univ) ≤ τ / 2 →
+          DPTheory.DesignAdaptive.good id η C σ τ (2 * τ) φ s
+```
+
+### `DPTheory.DesignAdaptive.cost_mono` (`theorem`, L1812)
+
+```lean
+theorem DPTheory.DesignAdaptive.cost_mono :
+∀ {j k n : ℕ},
+  j ≤ k →
+    k ≤ n →
+      ∀ {C σ : ℝ},
+        0 ≤ C →
+          0 ≤ σ →
+            ∀ (τ slack : ℝ),
+              DPTheory.DesignAdaptive.deletionCost C σ τ slack n j ≤
+                DPTheory.DesignAdaptive.deletionCost C σ τ slack n k
+```
+
+### `DPTheory.DesignAdaptive.empirical_shell_accuracy` (`theorem`, L1844)
+
+```lean
+theorem DPTheory.DesignAdaptive.empirical_shell_accuracy :
+∀ {n d : ℕ} {ε : ℝ} {s : Fin n → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d}
+  {η C σ τ R r : ℝ},
+  1 ≤ C →
+    0 ≤ σ →
+      0 ≤ τ →
+        η ≤ 1 →
+          0 ≤ ε →
+            DPTheory.DesignAdaptive.good id η C σ (τ / 2) τ θ s →
+              ∀ {k : ℕ},
+                ↑k ≤ η * ↑n →
+                  0 < r →
+                    ‖θ‖ + r ≤ R →
+                      (∀ φ ∈ Metric.closedBall θ r,
+                          √(DPTheory.DesignAdaptive.energy s (θ - φ) Finset.univ) ≤ τ / 2) →
+                        (DPTheory.DesignAdaptive.ballShell R
+                              (DPTheory.DesignAdaptive.good id η C σ τ (2 * τ)) ε s)
+                            {φ |
+                              4 * DPTheory.DesignAdaptive.deletionCost C σ τ (2 * τ) n k <
+                                √(DPTheory.DesignAdaptive.energy s (θ - φ) Finset.univ)} ≤
+                          ENNReal.ofReal ((R / r) ^ d * Real.exp (-(ε / 2) * ↑k))
+```
+
+### `DPTheory.DesignAdaptive.scalar_energy` (`theorem`, L1898)
+
+```lean
+theorem DPTheory.DesignAdaptive.scalar_energy :
+∀ {n : ℕ} (s : Fin n → DPTheory.DesignAdaptive.Row 1),
+  (∀ (i : Fin n), (s i).1.ofLp 0 ^ 2 = 1) →
+    ∀ (v : DPTheory.DesignAdaptive.V 1) (T : Finset (Fin n)),
+      DPTheory.DesignAdaptive.energy s v T = ↑T.card * ‖v‖ ^ 2 / ↑n
+```
+
+### `DPTheory.DesignAdaptive.exact_fit_good` (`theorem`, L1906)
+
+```lean
+theorem DPTheory.DesignAdaptive.exact_fit_good :
+∀ {n : ℕ} {s : Fin n → DPTheory.DesignAdaptive.Row 1},
+  0 < n →
+    (∀ (i : Fin n), (s i).1.ofLp 0 ^ 2 = 1) →
+      ∀ (θ : DPTheory.DesignAdaptive.V 1),
+        (∀ (i : Fin n), (s i).2 = inner ℝ (s i).1 θ) →
+          DPTheory.DesignAdaptive.good id (1 / 100) 1 1 (1 / 512 / 2) (1 / 512) θ s
+```
+
+### `DPTheory.DesignAdaptive.sign_design_accuracy` (`theorem`, L1928)
+
+```lean
+theorem DPTheory.DesignAdaptive.sign_design_accuracy :
+∀ {s : Fin 65536 → DPTheory.DesignAdaptive.Row 1},
+  (∀ (i : Fin 65536), (s i).1.ofLp 0 ^ 2 = 1) →
+    ∀ (θ : DPTheory.DesignAdaptive.V 1),
+      ‖θ‖ ≤ 1 →
+        (∀ (i : Fin 65536), (s i).2 = inner ℝ (s i).1 θ) →
+          (DPTheory.DesignAdaptive.ballShell 4
+                (DPTheory.DesignAdaptive.good id (1 / 100) 1 1 (1 / 512) (2 * (1 / 512))) 1 s)
+              {φ | 1 / 16 < ‖θ - φ‖} ≤
+            ENNReal.ofReal (1 / 16)
+```
+
+### `DPTheory.DesignAdaptive.softplus_derivative` (`theorem`, L1966)
+
+```lean
+theorem DPTheory.DesignAdaptive.softplus_derivative :
+∀ (t : ℝ), HasDerivAt DPTheory.DesignAdaptive.softplus t.sigmoid t
+```
+
+### `DPTheory.DesignAdaptive.softplus_gradient` (`theorem`, L1975)
+
+```lean
+theorem DPTheory.DesignAdaptive.softplus_gradient :
+deriv DPTheory.DesignAdaptive.softplus = Real.sigmoid
+```
+
+### `DPTheory.DesignAdaptive.logistic_curvature` (`theorem`, L1978)
+
+```lean
+theorem DPTheory.DesignAdaptive.logistic_curvature :
+∀ {x B : ℝ}, |x| ≤ B + 1 → (-(B + 1)).sigmoid ^ 2 ≤ deriv (deriv DPTheory.DesignAdaptive.softplus) x
+```
+
+### `DPTheory.DesignAdaptive.logistic_design_lower` (`theorem`, L1989)
 
 ```lean
 theorem DPTheory.DesignAdaptive.logistic_design_lower :
@@ -898,7 +2011,15 @@ theorem DPTheory.DesignAdaptive.logistic_design_lower :
                           Real.log (3 / 4) + ↑d * Real.log (1 * R / (4 * α)) ≤ ↑n * ε
 ```
 
-### `DPTheory.DesignAdaptive.spectralEstimator_private` (`theorem`, L2052)
+### `DPTheory.DesignAdaptive.reassemble_measurable` (`theorem`, L2044)
+
+```lean
+theorem DPTheory.DesignAdaptive.reassemble_measurable :
+∀ {d L : ℕ} (a : Fin d → ℝ) (k : Fin L → ℕ) (idx : (j : Fin L) → Fin (k j) → Fin d),
+  Measurable (DPTheory.DesignAdaptive.reassemble a k idx)
+```
+
+### `DPTheory.DesignAdaptive.spectralEstimator_private` (`theorem`, L2061)
 
 ```lean
 theorem DPTheory.DesignAdaptive.spectralEstimator_private :
@@ -913,7 +2034,20 @@ theorem DPTheory.DesignAdaptive.spectralEstimator_private :
             DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.DesignAdaptive.unbounded_signal_lower` (`theorem`, L2097)
+### `DPTheory.DesignAdaptive.bandEstimator_private` (`theorem`, L2087)
+
+```lean
+theorem DPTheory.DesignAdaptive.bandEstimator_private :
+∀ {d : ℕ} {ε : ℝ} (n m L : ℕ) (a : Fin d → ℝ) (A : ℝ) (α : Fin (L + 1) → ℝ) (threshold η C : ℝ)
+  {Γ σ : ℝ},
+  1 ≤ Γ →
+    0 < σ →
+      0 ≤ ε →
+        DPTheory.ProbPureDP (DPTheory.DesignAdaptive.bandEstimator n m L a A α threshold η C Γ σ ε)
+          DPTheory.HammingAdj ε
+```
+
+### `DPTheory.DesignAdaptive.unbounded_signal_lower` (`theorem`, L2106)
 
 ```lean
 theorem DPTheory.DesignAdaptive.unbounded_signal_lower :
@@ -929,7 +2063,7 @@ theorem DPTheory.DesignAdaptive.unbounded_signal_lower :
             Real.log (1 + 3 * ε / (4 * δ)) / ε ≤ ↑n
 ```
 
-### `DPTheory.DesignAdaptive.gated_regression_private` (`theorem`, L2113)
+### `DPTheory.DesignAdaptive.gated_regression_private` (`theorem`, L2122)
 
 ```lean
 theorem DPTheory.DesignAdaptive.gated_regression_private :
@@ -949,9 +2083,67 @@ theorem DPTheory.DesignAdaptive.gated_regression_private :
               DPTheory.HammingAdj ε
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (7)
+### `DPTheory.DesignAdaptive.iid_design_good_high_prob` (`theorem`, L2337)
 
-### `DPTheory.DesignAdaptive.regression_gate_witness` (`theorem`, L1151)
+```lean
+theorem DPTheory.DesignAdaptive.iid_design_good_high_prob :
+∀ {n d : ℕ} {Ω : Type} [Finite Ω] [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {K σ τ β : ℝ}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ →
+    1 ≤ K →
+      0 < σ →
+        0 < τ →
+          0 < β →
+            β ≤ 1 →
+              DPTheory.DesignAdaptive.designSamples d K σ τ β ≤ n →
+                (DPTheory.HG06.iidRows ν n) (DPTheory.DesignAdaptive.designEvent n row θ K σ τ)ᶜ ≤
+                    ENNReal.ofReal (β / 2) ∧
+                  1 - ENNReal.ofReal (β / 2) ≤
+                    (DPTheory.HG06.iidRows ν n) (DPTheory.DesignAdaptive.designEvent n row θ K σ τ)
+```
+
+### `DPTheory.DesignAdaptive.predictionRisk_eq` (`theorem`, L2462)
+
+```lean
+theorem DPTheory.DesignAdaptive.predictionRisk_eq :
+∀ {d : ℕ} {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω} {K σ : ℝ}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ →
+    ∀ (φ : DPTheory.DesignAdaptive.V d),
+      DPTheory.DesignAdaptive.predictionRisk ν row θ φ = ‖θ - φ‖ ^ 2
+```
+
+### `DPTheory.DesignAdaptive.pure_dp_regression_end_to_end` (`theorem`, L2471)
+
+```lean
+theorem DPTheory.DesignAdaptive.pure_dp_regression_end_to_end :
+∀ {n d : ℕ} {ε : ℝ} {Ω : Type} [Finite Ω] [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {K σ α β R : ℝ}
+  {row : Ω → DPTheory.DesignAdaptive.Row d} {θ : DPTheory.DesignAdaptive.V d},
+  DPTheory.DesignAdaptive.IsotropicRegression ν row θ K σ →
+    1 ≤ K →
+      0 < σ →
+        0 < ε →
+          0 < α →
+            0 < β →
+              β ≤ 1 →
+                ‖θ‖ + α / 32 / 4 ≤ R →
+                  DPTheory.DesignAdaptive.regressionSamples d R K σ ε α β ≤ n →
+                    have M := DPTheory.DesignAdaptive.regressionShell R K σ ε α;
+                    have law := (DPTheory.HG06.iidRows ν n).bind fun w => M (row ∘ w);
+                    DPTheory.ProbPureDP M DPTheory.HammingAdj ε ∧
+                      Measurable M ∧
+                        MeasureTheory.IsProbabilityMeasure law ∧
+                          law {φ | α ^ 2 < DPTheory.DesignAdaptive.predictionRisk ν row θ φ} ≤
+                              ENNReal.ofReal β ∧
+                            1 - ENNReal.ofReal β ≤
+                              law {φ | DPTheory.DesignAdaptive.predictionRisk ν row θ φ ≤ α ^ 2}
+```
+
+## 3. Compiled Non-Vacuity Witnesses (8)
+
+### `DPTheory.DesignAdaptive.regression_gate_witness` (`theorem`, L1160)
 
 ```lean
 theorem DPTheory.DesignAdaptive.regression_gate_witness :
@@ -965,7 +2157,7 @@ DPTheory.ProbPureDP
   DPTheory.HammingAdj 1
 ```
 
-### `DPTheory.DesignAdaptive.logistic_witness` (`theorem`, L1158)
+### `DPTheory.DesignAdaptive.logistic_witness` (`theorem`, L1167)
 
 ```lean
 theorem DPTheory.DesignAdaptive.logistic_witness :
@@ -979,7 +2171,7 @@ DPTheory.ProbPureDP
     (-5).sigmoid ^ 2 * min ((1 / 8) ^ 2) |1 / 8| ≤ ((1 + 1 / 8).sigmoid - Real.sigmoid 1) * (1 / 8)
 ```
 
-### `DPTheory.DesignAdaptive.spectrum_witness` (`theorem`, L1171)
+### `DPTheory.DesignAdaptive.spectrum_witness` (`theorem`, L1180)
 
 ```lean
 theorem DPTheory.DesignAdaptive.spectrum_witness :
@@ -993,7 +2185,7 @@ DPTheory.ProbPureDP
     DPTheory.DesignAdaptive.budget (fun x => 1) 1 1 = 1 / 6
 ```
 
-### `DPTheory.DesignAdaptive.scalar_witness` (`theorem`, L1180)
+### `DPTheory.DesignAdaptive.scalar_witness` (`theorem`, L1189)
 
 ```lean
 theorem DPTheory.DesignAdaptive.scalar_witness :
@@ -1007,7 +2199,7 @@ DPTheory.ProbPureDP
   DPTheory.HammingAdj 1
 ```
 
-### `DPTheory.DesignAdaptive.scalar_scale_witness` (`theorem`, L1573)
+### `DPTheory.DesignAdaptive.scalar_scale_witness` (`theorem`, L1582)
 
 ```lean
 theorem DPTheory.DesignAdaptive.scalar_scale_witness :
@@ -1021,7 +2213,7 @@ theorem DPTheory.DesignAdaptive.scalar_scale_witness :
           ENNReal.ofReal (3 / 4)
 ```
 
-### `DPTheory.DesignAdaptive.plane_scale_witness` (`theorem`, L1584)
+### `DPTheory.DesignAdaptive.plane_scale_witness` (`theorem`, L1593)
 
 ```lean
 theorem DPTheory.DesignAdaptive.plane_scale_witness :
@@ -1039,7 +2231,7 @@ theorem DPTheory.DesignAdaptive.plane_scale_witness :
           ENNReal.ofReal (3 / 4)
 ```
 
-### `DPTheory.DesignAdaptive.split_spectrum_witness` (`theorem`, L2091)
+### `DPTheory.DesignAdaptive.split_spectrum_witness` (`theorem`, L2100)
 
 ```lean
 theorem DPTheory.DesignAdaptive.split_spectrum_witness :
@@ -1049,23 +2241,48 @@ DPTheory.ProbPureDP
   DPTheory.HammingAdj 1
 ```
 
+### `DPTheory.DesignAdaptive.witness_pure_dp_regression` (`theorem`, L2575)
+
+```lean
+theorem DPTheory.DesignAdaptive.witness_pure_dp_regression :
+have ν := DPTheory.HG06.signLaw.prod DPTheory.HG06.signLaw;
+have M := DPTheory.DesignAdaptive.regressionShell 2 1 1 1 (1 / 2);
+have law :=
+  (DPTheory.HG06.iidRows ν 16777216).bind fun w => M (DPTheory.DesignAdaptive.signNoiseRow ∘ w);
+DPTheory.ProbPureDP M DPTheory.HammingAdj 1 ∧
+  MeasureTheory.IsProbabilityMeasure law ∧
+    DPTheory.DesignAdaptive.predictionRisk ν DPTheory.DesignAdaptive.signNoiseRow
+          DPTheory.DesignAdaptive.unitSlope 0 =
+        1 ∧
+      1 - ENNReal.ofReal (1 / 4) ≤
+        law
+          {φ |
+            DPTheory.DesignAdaptive.predictionRisk ν DPTheory.DesignAdaptive.signNoiseRow
+                  DPTheory.DesignAdaptive.unitSlope φ ≤
+                1 / 4 ∧
+              DPTheory.DesignAdaptive.predictionRisk ν DPTheory.DesignAdaptive.signNoiseRow
+                  DPTheory.DesignAdaptive.unitSlope φ <
+                DPTheory.DesignAdaptive.predictionRisk ν DPTheory.DesignAdaptive.signNoiseRow
+                  DPTheory.DesignAdaptive.unitSlope 0}
+```
+
 ## 4. Negative-Control / Anti-Gaming Theorems (4)
 
-### `DPTheory.DesignAdaptive.logistic_scale_counterexample` (`theorem`, L523)
+### `DPTheory.DesignAdaptive.logistic_scale_counterexample` (`theorem`, L532)
 
 ```lean
 theorem DPTheory.DesignAdaptive.logistic_scale_counterexample :
 ∀ (y : ℝ), y = 0 ∨ y = 1 → 2 < Real.exp ((y - 1 / 2) ^ 2 / (1 / 2) ^ 2)
 ```
 
-### `DPTheory.DesignAdaptive.zero_rejected` (`theorem`, L1129)
+### `DPTheory.DesignAdaptive.zero_rejected` (`theorem`, L1138)
 
 ```lean
 theorem DPTheory.DesignAdaptive.zero_rejected :
 ∀ (ε δ : ℝ), ¬DPTheory.ProbApproxDP (fun x => 0) DPTheory.HammingAdj ε δ
 ```
 
-### `DPTheory.DesignAdaptive.ols_rejected` (`theorem`, L1137)
+### `DPTheory.DesignAdaptive.ols_rejected` (`theorem`, L1146)
 
 ```lean
 theorem DPTheory.DesignAdaptive.ols_rejected :
@@ -1075,7 +2292,7 @@ theorem DPTheory.DesignAdaptive.ols_rejected :
         DPTheory.HammingAdj ε δ
 ```
 
-### `DPTheory.DesignAdaptive.independent_rejected` (`theorem`, L1144)
+### `DPTheory.DesignAdaptive.independent_rejected` (`theorem`, L1153)
 
 ```lean
 theorem DPTheory.DesignAdaptive.independent_rejected :
@@ -1084,97 +2301,8 @@ theorem DPTheory.DesignAdaptive.independent_rejected :
       3 / 4 ≤ ν.real (DPTheory.DesignAdaptive.interval 1))
 ```
 
-## 5. Index of Remaining Public Declarations (90)
+## 5. Index of Remaining Public Declarations (1)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L80 | `theorem` | `DPTheory.DesignAdaptive.edits_le` |
-| L83 | `theorem` | `DPTheory.DesignAdaptive.edits_le_dist` |
-| L87 | `theorem` | `DPTheory.DesignAdaptive.edits_spec` |
-| L91 | `theorem` | `DPTheory.DesignAdaptive.edits_zero` |
-| L94 | `theorem` | `DPTheory.DesignAdaptive.edits_lipschitz` |
-| L114 | `theorem` | `DPTheory.DesignAdaptive.raw_sandwich` |
-| L130 | `theorem` | `DPTheory.DesignAdaptive.partition_valid` |
-| L150 | `theorem` | `DPTheory.DesignAdaptive.shell_private` |
-| L176 | `theorem` | `DPTheory.DesignAdaptive.shell_tail` |
-| L228 | `theorem` | `DPTheory.DesignAdaptive.ballShell_private` |
-| L233 | `theorem` | `DPTheory.DesignAdaptive.regression_private` |
-| L239 | `theorem` | `DPTheory.DesignAdaptive.glm_private` |
-| L253 | `theorem` | `DPTheory.DesignAdaptive.localization_private` |
-| L274 | `theorem` | `DPTheory.DesignAdaptive.separated` |
-| L387 | `theorem` | `DPTheory.DesignAdaptive.shear_bounds` |
-| L407 | `theorem` | `DPTheory.DesignAdaptive.shear_snr` |
-| L411 | `theorem` | `DPTheory.DesignAdaptive.angular_error` |
-| L447 | `theorem` | `DPTheory.DesignAdaptive.global_coercivity` |
-| L479 | `theorem` | `DPTheory.DesignAdaptive.exp_moment_envelope` |
-| L494 | `theorem` | `DPTheory.DesignAdaptive.anti_concentration` |
-| L531 | `theorem` | `DPTheory.DesignAdaptive.one_edit` |
-| L577 | `theorem` | `DPTheory.DesignAdaptive.rowwise_private` |
-| L605 | `theorem` | `DPTheory.DesignAdaptive.spectral_trace` |
-| L625 | `theorem` | `DPTheory.DesignAdaptive.budget_nonneg` |
-| L629 | `theorem` | `DPTheory.DesignAdaptive.budget_sum` |
-| L647 | `theorem` | `DPTheory.DesignAdaptive.refinement_private` |
-| L669 | `theorem` | `DPTheory.DesignAdaptive.dyadic_cost` |
-| L683 | `theorem` | `DPTheory.DesignAdaptive.excess_lower` |
-| L719 | `theorem` | `DPTheory.DesignAdaptive.logistic_coercivity` |
-| L730 | `theorem` | `DPTheory.DesignAdaptive.population_excess` |
-| L780 | `theorem` | `DPTheory.DesignAdaptive.lapCDF_pos` |
-| L786 | `theorem` | `DPTheory.DesignAdaptive.lapCDF_symm` |
-| L796 | `theorem` | `DPTheory.DesignAdaptive.lapCDF_mono` |
-| L805 | `theorem` | `DPTheory.DesignAdaptive.lapCDF_shift` |
-| L838 | `theorem` | `DPTheory.DesignAdaptive.lapGate_private` |
-| L858 | `theorem` | `DPTheory.DesignAdaptive.lapGate_errors` |
-| L880 | `theorem` | `DPTheory.DesignAdaptive.closed_forall` |
-| L885 | `theorem` | `DPTheory.DesignAdaptive.projected_closed` |
-| L894 | `theorem` | `DPTheory.DesignAdaptive.distance_measurable` |
-| L938 | `theorem` | `DPTheory.DesignAdaptive.close_closed` |
-| L952 | `theorem` | `DPTheory.DesignAdaptive.gate_measurable` |
-| L1003 | `theorem` | `DPTheory.DesignAdaptive.success_of_mean` |
-| L1065 | `theorem` | `DPTheory.DesignAdaptive.gate_conversion` |
-| L1190 | `theorem` | `DPTheory.DesignAdaptive.level_closed` |
-| L1222 | `theorem` | `DPTheory.DesignAdaptive.edits_exists_measurable` |
-| L1244 | `theorem` | `DPTheory.DesignAdaptive.score_measurable` |
-| L1253 | `theorem` | `DPTheory.DesignAdaptive.shell_measurable` |
-| L1273 | `theorem` | `DPTheory.DesignAdaptive.measurable_independent` |
-| L1292 | `theorem` | `DPTheory.DesignAdaptive.refinement_measurable` |
-| L1327 | `theorem` | `DPTheory.DesignAdaptive.jointRefinement_measurable` |
-| L1356 | `theorem` | `DPTheory.DesignAdaptive.coarse_private` |
-| L1379 | `theorem` | `DPTheory.DesignAdaptive.tail_budget` |
-| L1388 | `def` | `DPTheory.DesignAdaptive.removed` |
-| L1390 | `theorem` | `DPTheory.DesignAdaptive.agree_kept` |
-| L1393 | `theorem` | `DPTheory.DesignAdaptive.energy_kept` |
-| L1399 | `theorem` | `DPTheory.DesignAdaptive.energy_nonneg` |
-| L1402 | `theorem` | `DPTheory.DesignAdaptive.retained` |
-| L1410 | `theorem` | `DPTheory.DesignAdaptive.covariance_stability` |
-| L1418 | `theorem` | `DPTheory.DesignAdaptive.far_gate` |
-| L1428 | `def` | `DPTheory.DesignAdaptive.deletionCost` |
-| L1431 | `theorem` | `DPTheory.DesignAdaptive.cross_kept` |
-| L1448 | `theorem` | `DPTheory.DesignAdaptive.cross_identity` |
-| L1460 | `theorem` | `DPTheory.DesignAdaptive.linear_soundness` |
-| L1505 | `def` | `DPTheory.DesignAdaptive.variance` |
-| L1507 | `theorem` | `DPTheory.DesignAdaptive.variance_lower` |
-| L1524 | `theorem` | `DPTheory.DesignAdaptive.grid_exists` |
-| L1538 | `theorem` | `DPTheory.DesignAdaptive.localization_tail` |
-| L1604 | `def` | `DPTheory.DesignAdaptive.cosinePrior` |
-| L1605 | `def` | `DPTheory.DesignAdaptive.cosineSlope` |
-| L1607 | `theorem` | `DPTheory.DesignAdaptive.cosine_derivative` |
-| L1616 | `theorem` | `DPTheory.DesignAdaptive.cosine_normalized` |
-| L1634 | `theorem` | `DPTheory.DesignAdaptive.cosine_endpoints` |
-| L1640 | `theorem` | `DPTheory.DesignAdaptive.cosine_stein` |
-| L1656 | `theorem` | `DPTheory.DesignAdaptive.cosine_score_bound` |
-| L1665 | `theorem` | `DPTheory.DesignAdaptive.cosine_stein_lower` |
-| L1745 | `def` | `DPTheory.DesignAdaptive.diagonalScore` |
-| L1748 | `theorem` | `DPTheory.DesignAdaptive.score_second_moment_bound` |
-| L1757 | `theorem` | `DPTheory.DesignAdaptive.energy_subset` |
-| L1762 | `theorem` | `DPTheory.DesignAdaptive.cross_change` |
-| L1784 | `theorem` | `DPTheory.DesignAdaptive.linear_complete` |
-| L1803 | `theorem` | `DPTheory.DesignAdaptive.cost_mono` |
-| L1835 | `theorem` | `DPTheory.DesignAdaptive.empirical_shell_accuracy` |
-| L1889 | `theorem` | `DPTheory.DesignAdaptive.scalar_energy` |
-| L1897 | `theorem` | `DPTheory.DesignAdaptive.exact_fit_good` |
-| L1919 | `theorem` | `DPTheory.DesignAdaptive.sign_design_accuracy` |
-| L1957 | `theorem` | `DPTheory.DesignAdaptive.softplus_derivative` |
-| L1966 | `theorem` | `DPTheory.DesignAdaptive.softplus_gradient` |
-| L1969 | `theorem` | `DPTheory.DesignAdaptive.logistic_curvature` |
-| L2035 | `theorem` | `DPTheory.DesignAdaptive.reassemble_measurable` |
-| L2078 | `theorem` | `DPTheory.DesignAdaptive.bandEstimator_private` |
+| L1754 | `def` | `DPTheory.DesignAdaptive.diagonalScore` |

@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 6 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 1 |
-| Headline Transitive Local Defs Included | 56 / 56 (0 omitted) |
+| Headline Transitive Local Defs Included | 76 / 76 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 7 |
 | Negative-Control / Anti-Gaming Theorems | 5 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (78)
+## 1. Key Definitions & Transitive Headline Dependencies (85)
 
 ### `DPTheory.Paper03.IsContinuousTradeoff` (`def`, L153)
 
@@ -603,6 +603,21 @@ inductive DPTheory.Paper03.BoolGate : Type
   | DPTheory.Paper03.BoolGate.xor : ℕ → ℕ → DPTheory.Paper03.BoolGate
 ```
 
+### `DPTheory.Paper03.BoolGate.mapWires` (`def`, L6391)
+
+```lean
+def DPTheory.Paper03.BoolGate.mapWires :
+(ℕ → ℕ) → DPTheory.Paper03.BoolGate → DPTheory.Paper03.BoolGate
+:=
+fun f x =>
+  match x with
+  | DPTheory.Paper03.BoolGate.const b => DPTheory.Paper03.BoolGate.const b
+  | DPTheory.Paper03.BoolGate.not w => DPTheory.Paper03.BoolGate.not (f w)
+  | DPTheory.Paper03.BoolGate.and w₁ w₂ => DPTheory.Paper03.BoolGate.and (f w₁) (f w₂)
+  | DPTheory.Paper03.BoolGate.or w₁ w₂ => DPTheory.Paper03.BoolGate.or (f w₁) (f w₂)
+  | DPTheory.Paper03.BoolGate.xor w₁ w₂ => DPTheory.Paper03.BoolGate.xor (f w₁) (f w₂)
+```
+
 ### `DPTheory.Paper03.evalGate` (`def`, L6398)
 
 ```lean
@@ -650,6 +665,28 @@ def DPTheory.Paper03.DagWF :
 ℕ → List DPTheory.Paper03.BoolGate → Prop
 :=
 fun n x => List.brecOn x (DPTheory.Paper03.DagWF._f n)
+```
+
+### `DPTheory.Paper03.remapWire` (`def`, L6436)
+
+```lean
+def DPTheory.Paper03.remapWire :
+(n' : ℕ) → ℕ → (Fin n' → ℕ) → ℕ → ℕ
+:=
+fun n' base inMap w => if h : w < n' then inMap ⟨w, h⟩ else base + (w - n')
+```
+
+### `DPTheory.Paper03.appendDag` (`def`, L6439)
+
+```lean
+def DPTheory.Paper03.appendDag :
+ℕ →
+  (n' : ℕ) →
+    (Fin n' → ℕ) →
+      List DPTheory.Paper03.BoolGate →
+        List DPTheory.Paper03.BoolGate → List DPTheory.Paper03.BoolGate
+:=
+fun n n' inMap acc x => List.brecOn x (DPTheory.Paper03.appendDag._f n n' inMap acc)
 ```
 
 ### `DPTheory.Paper03.BoolCircuit` (`structure`, L6512)
@@ -709,6 +746,15 @@ def DPTheory.Paper03.MultiBoolCircuit.eval :
 fun {n m} C x i => DPTheory.Paper03.evalWire x C.gates (C.outs i)
 ```
 
+### `DPTheory.Paper03.BoolCircuit.constFalse` (`def`, L6535)
+
+```lean
+def DPTheory.Paper03.BoolCircuit.constFalse :
+(n : ℕ) → DPTheory.Paper03.BoolCircuit n
+:=
+fun n => { gates := [DPTheory.Paper03.BoolGate.const false], out := n, wf_gates := ⋯, wf_out := ⋯ }
+```
+
 ### `DPTheory.Paper03.minBoolCircuitSize` (`def`, L6882)
 
 ```lean
@@ -741,6 +787,19 @@ fun {a ℓ} idx =>
   (⟨↑idx / ℓ, ⋯⟩, ⟨↑idx % ℓ, ⋯⟩)
 ```
 
+### `DPTheory.Paper03.evalBoolSuffix` (`def`, L6951)
+
+```lean
+def DPTheory.Paper03.evalBoolSuffix :
+{ℓ j d : ℕ} →
+  ((i : Fin d) → DPTheory.Paper03.MultiBoolCircuit ((j + 1 + ↑i) * ℓ) ℓ) →
+    (Fin j → Fin ℓ → Bool) → (Fin ℓ → Bool) → (m : ℕ) → m ≤ d → Fin (j + 1 + m) → Fin ℓ → Bool
+:=
+fun {ℓ j d} M y_lt y x x_1 =>
+  Nat.brecOn (motive := fun x => x ≤ d → Fin (j + 1 + x) → Fin ℓ → Bool) x
+    (DPTheory.Paper03.evalBoolSuffix._f M y_lt y) x_1
+```
+
 ### `DPTheory.Paper03.flattenTranscript` (`def`, L7086)
 
 ```lean
@@ -748,6 +807,17 @@ def DPTheory.Paper03.flattenTranscript :
 {a ℓ : ℕ} → (Fin a → Fin ℓ → Bool) → Fin (a * ℓ) → Bool
 :=
 fun {a ℓ} z idx => z (DPTheory.Paper03.splitFlatIdx idx).1 (DPTheory.Paper03.splitFlatIdx idx).2
+```
+
+### `DPTheory.Paper03.BoolCircuit.bnot` (`def`, L7090)
+
+```lean
+def DPTheory.Paper03.BoolCircuit.bnot :
+{n : ℕ} → DPTheory.Paper03.BoolCircuit n → DPTheory.Paper03.BoolCircuit n
+:=
+fun {n} C =>
+  { gates := DPTheory.Paper03.BoolGate.not C.out :: C.gates, out := n + C.gates.length,
+    wf_gates := ⋯, wf_out := ⋯ }
 ```
 
 ### `DPTheory.Paper03.RandPolyBoolCircuits` (`def`, L7101)
@@ -827,6 +897,16 @@ fun {ℓ} {Q} cs =>
   { Ω := cs.Ω, instM := cs.instM, μ := cs.μ, instP := ⋯,
     sample := fun κ r z ω => (cs.C κ r ω).eval (DPTheory.Paper03.flattenTranscript z),
     measurable_sample := ⋯, law_sample := ⋯ }
+```
+
+### `DPTheory.Paper03.MultiBoolCircuit.castInput` (`def`, L7142)
+
+```lean
+def DPTheory.Paper03.MultiBoolCircuit.castInput :
+{n n' m : ℕ} →
+  n = n' → DPTheory.Paper03.MultiBoolCircuit n m → DPTheory.Paper03.MultiBoolCircuit n' m
+:=
+fun {n n' m} h C => h ▸ C
 ```
 
 ### `DPTheory.Paper03.PKE` (`structure`, L7501)
@@ -993,7 +1073,225 @@ fun q hq =>
     S_nonneg := ⋯, size_le := ⋯ }
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (160)
+
+### `DPTheory.Paper03.validTradeoff_f_one_eq_zero` (`theorem`, L158)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_f_one_eq_zero :
+∀ {f : ℝ → ℝ}, DPTheory.IsValidTradeoff f → f 1 = 0
+```
+
+### `DPTheory.Paper03.validTradeoff_f_zero_le_one` (`theorem`, L162)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_f_zero_le_one :
+∀ {f : ℝ → ℝ}, DPTheory.IsValidTradeoff f → f 0 ≤ 1
+```
+
+### `DPTheory.Paper03.validTradeoff_f_nonneg` (`theorem`, L166)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_f_nonneg :
+∀ {f : ℝ → ℝ}, DPTheory.IsValidTradeoff f → ∀ {t : ℝ}, t ∈ Set.Icc 0 1 → 0 ≤ f t
+```
+
+### `DPTheory.Paper03.validTradeoff_f_le_one_sub` (`theorem`, L170)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_f_le_one_sub :
+∀ {f : ℝ → ℝ}, DPTheory.IsValidTradeoff f → ∀ {t : ℝ}, t ∈ Set.Icc 0 1 → f t ≤ 1 - t
+```
+
+### `DPTheory.Paper03.validTradeoff_f_le_one` (`theorem`, L174)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_f_le_one :
+∀ {f : ℝ → ℝ}, DPTheory.IsValidTradeoff f → ∀ {t : ℝ}, t ∈ Set.Icc 0 1 → f t ≤ 1
+```
+
+### `DPTheory.Paper03.tradeoffModulus_nonneg` (`theorem`, L183)
+
+```lean
+theorem DPTheory.Paper03.tradeoffModulus_nonneg :
+∀ {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f → ∀ {η : ℝ}, η ∈ Set.Icc 0 1 → 0 ≤ DPTheory.Paper03.tradeoffModulus f η
+```
+
+### `DPTheory.Paper03.validTradeoff_sub_le_modulus` (`theorem`, L189)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_sub_le_modulus :
+∀ {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f →
+    ∀ {x y : ℝ},
+      x ∈ Set.Icc 0 1 →
+        y ∈ Set.Icc 0 1 → x ≤ y → f x - f y ≤ DPTheory.Paper03.tradeoffModulus f (y - x)
+```
+
+### `DPTheory.Paper03.tradeoffModulus_bound` (`theorem`, L222)
+
+```lean
+theorem DPTheory.Paper03.tradeoffModulus_bound :
+∀ {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f →
+    ∀ {x y η : ℝ},
+      x ∈ Set.Icc 0 1 →
+        y ∈ Set.Icc 0 1 →
+          η ∈ Set.Icc 0 1 → |x - y| ≤ η → |f x - f y| ≤ DPTheory.Paper03.tradeoffModulus f η
+```
+
+### `DPTheory.Paper03.validTradeoff_le_shift_add_modulus` (`theorem`, L248)
+
+```lean
+theorem DPTheory.Paper03.validTradeoff_le_shift_add_modulus :
+∀ {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f →
+    ∀ {x η : ℝ},
+      x ∈ Set.Icc 0 1 →
+        η ∈ Set.Icc 0 1 → f x - DPTheory.Paper03.tradeoffModulus f η ≤ f (min 1 (x + η))
+```
+
+### `DPTheory.Paper03.isContinuousTradeoff_epsDeltaSym` (`theorem`, L264)
+
+```lean
+theorem DPTheory.Paper03.isContinuousTradeoff_epsDeltaSym :
+∀ {ε δ : ℝ},
+  0 ≤ ε → 0 ≤ δ → DPTheory.Paper03.IsContinuousTradeoff (DPTheory.epsDeltaSymTradeoff ε δ)
+```
+
+### `DPTheory.Paper03.tradeoffModulus_epsDeltaSym` (`theorem`, L312)
+
+```lean
+theorem DPTheory.Paper03.tradeoffModulus_epsDeltaSym :
+∀ {ε δ η : ℝ},
+  0 ≤ ε →
+    δ ≤ 1 → DPTheory.Paper03.tradeoffModulus (DPTheory.epsDeltaSymTradeoff ε δ) η ≤ Real.exp ε * η
+```
+
+### `DPTheory.Paper03.tradeoffModulus_epsDeltaSym_exp_neg` (`theorem`, L332)
+
+```lean
+theorem DPTheory.Paper03.tradeoffModulus_epsDeltaSym_exp_neg :
+∀ {ε δ q : ℝ},
+  0 ≤ ε →
+    δ ≤ 1 →
+      0 < q →
+        DPTheory.Paper03.tradeoffModulus (DPTheory.epsDeltaSymTradeoff ε δ)
+            (Real.exp (-(ε + Real.log q))) ≤
+          1 / q
+```
+
+### `DPTheory.Paper03.hasPolyLogInvModulus_epsDeltaSym` (`theorem`, L356)
+
+```lean
+theorem DPTheory.Paper03.hasPolyLogInvModulus_epsDeltaSym :
+∀ (k : ℕ → ℕ) (ε δ : ℕ → ℕ → ℝ),
+  (∀ (κ : ℕ) (j : Fin (k κ)), 0 ≤ ε κ ↑j) →
+    (∀ (κ : ℕ) (j : Fin (k κ)), 0 ≤ δ κ ↑j) →
+      (∀ (κ : ℕ) (j : Fin (k κ)), δ κ ↑j ≤ 1) →
+        ∀ {E : ℕ → ℝ},
+          (∀ (κ : ℕ), 0 ≤ E κ) →
+            DPTheory.Paper03.IsPolyBounded E →
+              (∀ (κ : ℕ) (j : Fin (k κ)), ε κ ↑j ≤ E κ) →
+                DPTheory.Paper03.HasPolyLogInvModulus k fun κ j =>
+                  DPTheory.epsDeltaSymTradeoff (ε κ j) (δ κ j)
+```
+
+### `DPTheory.Paper03.bernMeasure_isProbability` (`theorem`, L423)
+
+```lean
+theorem DPTheory.Paper03.bernMeasure_isProbability :
+∀ {p : ℝ}, p ∈ Set.Icc 0 1 → MeasureTheory.IsProbabilityMeasure (DPTheory.Paper03.bernMeasure p)
+```
+
+### `DPTheory.Paper03.bernMeasure_true` (`theorem`, L431)
+
+```lean
+theorem DPTheory.Paper03.bernMeasure_true :
+∀ {p : ℝ}, (DPTheory.Paper03.bernMeasure p) {true} = ENNReal.ofReal p
+```
+
+### `DPTheory.Paper03.bernMeasure_false` (`theorem`, L434)
+
+```lean
+theorem DPTheory.Paper03.bernMeasure_false :
+∀ {p : ℝ}, (DPTheory.Paper03.bernMeasure p) {false} = ENNReal.ofReal (1 - p)
+```
+
+### `DPTheory.Paper03.integral_bernMeasure` (`theorem`, L437)
+
+```lean
+theorem DPTheory.Paper03.integral_bernMeasure :
+∀ {p : ℝ},
+  p ∈ Set.Icc 0 1 →
+    ∀ (φ : Bool → ℝ),
+      ∫ (b : Bool), φ b ∂DPTheory.Paper03.bernMeasure p = p * φ true + (1 - p) * φ false
+```
+
+### `DPTheory.Paper03.tradeoffFn_bernMeasure_le_vertex` (`theorem`, L449)
+
+```lean
+theorem DPTheory.Paper03.tradeoffFn_bernMeasure_le_vertex :
+∀ {p q : ℝ},
+  p ∈ Set.Icc 0 1 →
+    q ∈ Set.Icc 0 1 →
+      DPTheory.tradeoffFn (DPTheory.Paper03.bernMeasure p) (DPTheory.Paper03.bernMeasure q) p ≤
+        1 - q
+```
+
+### `DPTheory.Paper03.tradeoffFn_bernMeasure_ge` (`theorem`, L465)
+
+```lean
+theorem DPTheory.Paper03.tradeoffFn_bernMeasure_ge :
+∀ {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f →
+    ∀ {ν p q : ℝ},
+      0 ≤ ν →
+        p ∈ Set.Icc 0 1 →
+          q ∈ Set.Icc 0 1 →
+            f p - ν ≤ 1 - q →
+              f (1 - p) - ν ≤ q →
+                ∀ α ∈ Set.Icc 0 1,
+                  max 0 (f α - ν) ≤
+                    DPTheory.tradeoffFn (DPTheory.Paper03.bernMeasure p)
+                      (DPTheory.Paper03.bernMeasure q) α
+```
+
+### `DPTheory.Paper03.BinaryObserver.integrable` (`theorem`, L551)
+
+```lean
+theorem DPTheory.Paper03.BinaryObserver.integrable :
+∀ {Y : Type u_1} [inst : MeasurableSpace Y] (D : DPTheory.Paper03.BinaryObserver Y)
+  (μ : MeasureTheory.Measure Y) [MeasureTheory.IsProbabilityMeasure μ],
+  MeasureTheory.Integrable D.acceptProb μ
+```
+
+### `DPTheory.Paper03.BinaryObserver.prob_mem_Icc` (`theorem`, L559)
+
+```lean
+theorem DPTheory.Paper03.BinaryObserver.prob_mem_Icc :
+∀ {Y : Type u_1} [inst : MeasurableSpace Y] (D : DPTheory.Paper03.BinaryObserver Y)
+  (μ : MeasureTheory.Measure Y) [MeasureTheory.IsProbabilityMeasure μ], D.prob μ ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.BinaryObserver.prob_compl` (`theorem`, L567)
+
+```lean
+theorem DPTheory.Paper03.BinaryObserver.prob_compl :
+∀ {Y : Type u_1} [inst : MeasurableSpace Y] (D : DPTheory.Paper03.BinaryObserver Y)
+  (μ : MeasureTheory.Measure Y) [MeasureTheory.IsProbabilityMeasure μ],
+  D.compl.prob μ = 1 - D.prob μ
+```
+
+### `DPTheory.Paper03.BinaryObserver.bind_eq_pushMeasure` (`theorem`, L584)
+
+```lean
+theorem DPTheory.Paper03.BinaryObserver.bind_eq_pushMeasure :
+∀ {Y : Type u_1} [inst : MeasurableSpace Y] (D : DPTheory.Paper03.BinaryObserver Y)
+  (μ : MeasureTheory.Measure Y) [MeasureTheory.IsProbabilityMeasure μ],
+  μ.bind D.toKernel = D.pushMeasure μ
+```
 
 ### `DPTheory.Paper03.binary_observer_tradeoff_iff` (`theorem`, L637)
 
@@ -1056,6 +1354,36 @@ theorem DPTheory.Paper03.approxDP_iff_binary_observer_epsDelta :
                       DPTheory.tradeoffFn (D.pushMeasure (M y)) (D.pushMeasure (M x)) t)
 ```
 
+### `DPTheory.Paper03.measurable_bernoulliMixKernel` (`theorem`, L828)
+
+```lean
+theorem DPTheory.Paper03.measurable_bernoulliMixKernel :
+∀ {Y : Type u_1} {Z : Type u_2} [inst : MeasurableSpace Y] [inst_1 : MeasurableSpace Z]
+  {K₁ K₂ : Y → MeasureTheory.Measure Z},
+  Measurable K₁ →
+    Measurable K₂ →
+      (∀ (y : Y), MeasureTheory.IsProbabilityMeasure (K₁ y)) →
+        (∀ (y : Y), MeasureTheory.IsProbabilityMeasure (K₂ y)) →
+          ∀ (w : ℝ), Measurable (DPTheory.Paper03.bernoulliMixKernel K₁ K₂ w)
+```
+
+### `DPTheory.Paper03.bind_bernoulliMixKernel` (`theorem`, L849)
+
+```lean
+theorem DPTheory.Paper03.bind_bernoulliMixKernel :
+∀ {Y : Type u_1} {Z : Type u_2} [inst : MeasurableSpace Y] [inst_1 : MeasurableSpace Z]
+  (μ : MeasureTheory.Measure Y) [MeasureTheory.IsProbabilityMeasure μ]
+  {K₁ K₂ : Y → MeasureTheory.Measure Z},
+  Measurable K₁ →
+    Measurable K₂ →
+      (∀ (y : Y), MeasureTheory.IsProbabilityMeasure (K₁ y)) →
+        (∀ (y : Y), MeasureTheory.IsProbabilityMeasure (K₂ y)) →
+          ∀ (w : ℝ),
+            μ.bind (DPTheory.Paper03.bernoulliMixKernel K₁ K₂ w) =
+              ENNReal.ofReal w • (MeasureTheory.Measure.dirac true).prod (μ.bind K₁) +
+                ENNReal.ofReal (1 - w) • (MeasureTheory.Measure.dirac false).prod (μ.bind K₂)
+```
+
 ### `DPTheory.Paper03.tradeoffFn_bernoulliMixKernel_le` (`theorem`, L891)
 
 ```lean
@@ -1079,6 +1407,603 @@ theorem DPTheory.Paper03.tradeoffFn_bernoulliMixKernel_le :
                         (1 - w) * DPTheory.tradeoffFn (P.bind K₂) (Q.bind K₂) α₂
 ```
 
+### `DPTheory.Paper03.isBernoulliMixtureClosed_nat_markov` (`theorem`, L1009)
+
+```lean
+theorem DPTheory.Paper03.isBernoulliMixtureClosed_nat_markov :
+∀ {Y : Type u_1} [inst : MeasurableSpace Y],
+  DPTheory.Paper03.IsBernoulliMixtureClosed
+    {K | Measurable K ∧ ∀ (y : Y), MeasureTheory.IsProbabilityMeasure (K y)}
+```
+
+### `DPTheory.Paper03.observerTradeoff_convex_and_lipschitz` (`theorem`, L1027)
+
+```lean
+theorem DPTheory.Paper03.observerTradeoff_convex_and_lipschitz :
+∀ {Y : Type u_1} {Z : Type u_2} [inst : MeasurableSpace Y] [inst_1 : MeasurableSpace Z]
+  (P Q : MeasureTheory.Measure Y) [MeasureTheory.IsProbabilityMeasure P]
+  [MeasureTheory.IsProbabilityMeasure Q] (O : Set (Y → MeasureTheory.Measure Z)),
+  O.Nonempty →
+    (∀ K ∈ O, Measurable K) →
+      (∀ K ∈ O, ∀ (y : Y), MeasureTheory.IsProbabilityMeasure (K y)) →
+        DPTheory.Paper03.IsBernoulliMixtureClosed O →
+          DPTheory.IsValidTradeoff (DPTheory.Paper03.observerTradeoff O P Q) ∧
+            ∀ α₀ ∈ Set.Ioc 0 1,
+              ∀ x ∈ Set.Icc α₀ 1,
+                ∀ y ∈ Set.Icc α₀ 1,
+                  |DPTheory.Paper03.observerTradeoff O P Q x -
+                        DPTheory.Paper03.observerTradeoff O P Q y| ≤
+                    α₀⁻¹ * |x - y|
+```
+
+### `DPTheory.Paper03.isContinuousTradeoff_id` (`theorem`, L1183)
+
+```lean
+theorem DPTheory.Paper03.isContinuousTradeoff_id :
+DPTheory.Paper03.IsContinuousTradeoff DPTheory.Paper03.idTradeoff
+```
+
+### `DPTheory.Paper03.canonicalStieltjes_apply_of_neg` (`theorem`, L1269)
+
+```lean
+theorem DPTheory.Paper03.canonicalStieltjes_apply_of_neg :
+∀ {f : ℝ → ℝ} (hf : DPTheory.Paper03.IsContinuousTradeoff f) {x : ℝ},
+  x < 0 → (DPTheory.Paper03.canonicalStieltjes f hf) x = 0
+```
+
+### `DPTheory.Paper03.canonicalStieltjes_apply_of_mem_Icc` (`theorem`, L1274)
+
+```lean
+theorem DPTheory.Paper03.canonicalStieltjes_apply_of_mem_Icc :
+∀ {f : ℝ → ℝ} (hf : DPTheory.Paper03.IsContinuousTradeoff f) {x : ℝ},
+  x ∈ Set.Icc 0 1 → (DPTheory.Paper03.canonicalStieltjes f hf) x = 1 - f x
+```
+
+### `DPTheory.Paper03.canonicalStieltjes_apply_of_gt_one` (`theorem`, L1279)
+
+```lean
+theorem DPTheory.Paper03.canonicalStieltjes_apply_of_gt_one :
+∀ {f : ℝ → ℝ} (hf : DPTheory.Paper03.IsContinuousTradeoff f) {x : ℝ},
+  1 < x → (DPTheory.Paper03.canonicalStieltjes f hf) x = 1
+```
+
+### `DPTheory.Paper03.canonicalStieltjes_tendsto_atBot` (`theorem`, L1285)
+
+```lean
+theorem DPTheory.Paper03.canonicalStieltjes_tendsto_atBot :
+∀ {f : ℝ → ℝ} (hf : DPTheory.Paper03.IsContinuousTradeoff f),
+  Filter.Tendsto (⇑(DPTheory.Paper03.canonicalStieltjes f hf)) Filter.atBot (nhds 0)
+```
+
+### `DPTheory.Paper03.canonicalStieltjes_tendsto_atTop` (`theorem`, L1291)
+
+```lean
+theorem DPTheory.Paper03.canonicalStieltjes_tendsto_atTop :
+∀ {f : ℝ → ℝ} (hf : DPTheory.Paper03.IsContinuousTradeoff f),
+  Filter.Tendsto (⇑(DPTheory.Paper03.canonicalStieltjes f hf)) Filter.atTop (nhds 1)
+```
+
+### `DPTheory.Paper03.instIsProbabilityMeasureCanonicalQ` (`theorem`, L1306)
+
+```lean
+theorem DPTheory.Paper03.instIsProbabilityMeasureCanonicalQ :
+∀ (f : ℝ → ℝ) (hf : DPTheory.Paper03.IsContinuousTradeoff f),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.Paper03.canonicalQ f hf)
+```
+
+### `DPTheory.Paper03.instIsProbabilityMeasureCanonicalP` (`theorem`, L1311)
+
+```lean
+theorem DPTheory.Paper03.instIsProbabilityMeasureCanonicalP :
+MeasureTheory.IsProbabilityMeasure DPTheory.Paper03.canonicalP
+```
+
+### `DPTheory.Paper03.canonicalQ_Iic` (`theorem`, L1314)
+
+```lean
+theorem DPTheory.Paper03.canonicalQ_Iic :
+∀ (f : ℝ → ℝ) (hf : DPTheory.Paper03.IsContinuousTradeoff f) {a : ℝ},
+  a ∈ Set.Icc 0 1 → (DPTheory.Paper03.canonicalQ f hf) (Set.Iic a) = ENNReal.ofReal (1 - f a)
+```
+
+### `DPTheory.Paper03.canonicalP_Iic` (`theorem`, L1323)
+
+```lean
+theorem DPTheory.Paper03.canonicalP_Iic :
+∀ {a : ℝ}, a ∈ Set.Icc 0 1 → DPTheory.Paper03.canonicalP (Set.Iic a) = ENNReal.ofReal a
+```
+
+### `DPTheory.Paper03.canonicalP_eq_volume_restrict_Icc` (`theorem`, L1330)
+
+```lean
+theorem DPTheory.Paper03.canonicalP_eq_volume_restrict_Icc :
+DPTheory.Paper03.canonicalP = MeasureTheory.volume.restrict (Set.Icc 0 1)
+```
+
+### `DPTheory.Paper03.integral_indicator_Iic_canonicalQ` (`theorem`, L1360)
+
+```lean
+theorem DPTheory.Paper03.integral_indicator_Iic_canonicalQ :
+∀ (f : ℝ → ℝ) (hf : DPTheory.Paper03.IsContinuousTradeoff f) {a : ℝ},
+  a ∈ Set.Icc 0 1 →
+    ∫ (u : ℝ), (Set.Iic a).indicator (fun x => 1) u ∂DPTheory.Paper03.canonicalQ f hf = 1 - f a
+```
+
+### `DPTheory.Paper03.integral_indicator_Iic_canonicalP` (`theorem`, L1367)
+
+```lean
+theorem DPTheory.Paper03.integral_indicator_Iic_canonicalP :
+∀ {a : ℝ},
+  a ∈ Set.Icc 0 1 → ∫ (u : ℝ), (Set.Iic a).indicator (fun x => 1) u ∂DPTheory.Paper03.canonicalP = a
+```
+
+### `DPTheory.Paper03.tradeoffFn_canonicalPair` (`theorem`, L1499)
+
+```lean
+theorem DPTheory.Paper03.tradeoffFn_canonicalPair :
+∀ (f : ℝ → ℝ) (hf : DPTheory.Paper03.IsContinuousTradeoff f),
+  ∀ α ∈ Set.Icc 0 1,
+    DPTheory.tradeoffFn DPTheory.Paper03.canonicalP (DPTheory.Paper03.canonicalQ f hf) α = f α
+```
+
+### `DPTheory.Paper03.isValidTradeoff_tensorTradeoff` (`theorem`, L1812)
+
+```lean
+theorem DPTheory.Paper03.isValidTradeoff_tensorTradeoff :
+∀ (k : ℕ) (fs : Fin k → ℝ → ℝ) (hfs : ∀ (j : Fin k), DPTheory.Paper03.IsContinuousTradeoff (fs j)),
+  DPTheory.IsValidTradeoff (DPTheory.Paper03.tensorTradeoff k fs hfs)
+```
+
+### `DPTheory.Paper03.continuousOn_tradeoffFn` (`theorem`, L1819)
+
+```lean
+theorem DPTheory.Paper03.continuousOn_tradeoffFn :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],
+  ContinuousOn (DPTheory.tradeoffFn P Q) (Set.Icc 0 1)
+```
+
+### `DPTheory.Paper03.isContinuousTradeoff_tradeoffFn` (`theorem`, L1984)
+
+```lean
+theorem DPTheory.Paper03.isContinuousTradeoff_tradeoffFn :
+∀ {β : Type u_1} [inst : MeasurableSpace β] (P Q : MeasureTheory.Measure β)
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],
+  DPTheory.Paper03.IsContinuousTradeoff (DPTheory.tradeoffFn P Q)
+```
+
+### `DPTheory.Paper03.isContinuousTradeoff_tensorTradeoff` (`theorem`, L1991)
+
+```lean
+theorem DPTheory.Paper03.isContinuousTradeoff_tensorTradeoff :
+∀ (k : ℕ) (fs : Fin k → ℝ → ℝ) (hfs : ∀ (j : Fin k), DPTheory.Paper03.IsContinuousTradeoff (fs j)),
+  DPTheory.Paper03.IsContinuousTradeoff (DPTheory.Paper03.tensorTradeoff k fs hfs)
+```
+
+### `DPTheory.Paper03.tensorTradeoff_id` (`theorem`, L1998)
+
+```lean
+theorem DPTheory.Paper03.tensorTradeoff_id :
+∀ (k : ℕ),
+  ∀ α ∈ Set.Icc 0 1,
+    DPTheory.Paper03.tensorTradeoff k (fun x => DPTheory.Paper03.idTradeoff) ⋯ α =
+      DPTheory.Paper03.idTradeoff α
+```
+
+### `DPTheory.Paper03.tensorTradeoff_one` (`theorem`, L2007)
+
+```lean
+theorem DPTheory.Paper03.tensorTradeoff_one :
+∀ (f : ℝ → ℝ) (hf : DPTheory.Paper03.IsContinuousTradeoff f),
+  ∀ α ∈ Set.Icc 0 1, DPTheory.Paper03.tensorTradeoff 1 (fun x => f) ⋯ α = f α
+```
+
+### `DPTheory.Paper03.isContinuousTradeoff_gaussianTradeoff` (`theorem`, L2043)
+
+```lean
+theorem DPTheory.Paper03.isContinuousTradeoff_gaussianTradeoff :
+∀ (μ : ℝ), DPTheory.Paper03.IsContinuousTradeoff (DPTheory.Paper03.gaussianTradeoff μ)
+```
+
+### `DPTheory.Paper03.gaussianReal_apply_eq_integral` (`theorem`, L2047)
+
+```lean
+theorem DPTheory.Paper03.gaussianReal_apply_eq_integral :
+∀ (μ : ℝ) {s : Set ℝ},
+  MeasurableSet s →
+    (ProbabilityTheory.gaussianReal μ 1).real s =
+      ∫ (t : ℝ) in s, ProbabilityTheory.gaussianPDFReal μ 1 t
+```
+
+### `DPTheory.Paper03.stdNormalCDF_eq_integral` (`theorem`, L2055)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_eq_integral :
+∀ (x : ℝ),
+  DPTheory.Paper03.stdNormalCDF x = ∫ (t : ℝ) in Set.Iic x, ProbabilityTheory.gaussianPDFReal 0 1 t
+```
+
+### `DPTheory.Paper03.stdNormalCDF_strictMono` (`theorem`, L2059)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_strictMono :
+StrictMono DPTheory.Paper03.stdNormalCDF
+```
+
+### `DPTheory.Paper03.stdNormalCDF_continuous` (`theorem`, L2078)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_continuous :
+Continuous DPTheory.Paper03.stdNormalCDF
+```
+
+### `DPTheory.Paper03.stdNormalCDF_mem_Ioo` (`theorem`, L2102)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_mem_Ioo :
+∀ (x : ℝ), DPTheory.Paper03.stdNormalCDF x ∈ Set.Ioo 0 1
+```
+
+### `DPTheory.Paper03.stdNormalCDF_tendsto_atTop` (`theorem`, L2129)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_tendsto_atTop :
+Filter.Tendsto DPTheory.Paper03.stdNormalCDF Filter.atTop (nhds 1)
+```
+
+### `DPTheory.Paper03.stdNormalCDF_neg` (`theorem`, L2150)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_neg :
+∀ (x : ℝ), DPTheory.Paper03.stdNormalCDF (-x) = 1 - DPTheory.Paper03.stdNormalCDF x
+```
+
+### `DPTheory.Paper03.stdNormalCDF_tendsto_atBot` (`theorem`, L2171)
+
+```lean
+theorem DPTheory.Paper03.stdNormalCDF_tendsto_atBot :
+Filter.Tendsto DPTheory.Paper03.stdNormalCDF Filter.atBot (nhds 0)
+```
+
+### `DPTheory.Paper03.exists_stdNormalCDF_eq` (`theorem`, L2178)
+
+```lean
+theorem DPTheory.Paper03.exists_stdNormalCDF_eq :
+∀ {p : ℝ}, p ∈ Set.Ioo 0 1 → ∃ z, DPTheory.Paper03.stdNormalCDF z = p
+```
+
+### `DPTheory.Paper03.gaussianReal_Iic_eq_stdNormalCDF` (`theorem`, L2186)
+
+```lean
+theorem DPTheory.Paper03.gaussianReal_Iic_eq_stdNormalCDF :
+∀ (μ x : ℝ),
+  (ProbabilityTheory.gaussianReal μ 1).real (Set.Iic x) = DPTheory.Paper03.stdNormalCDF (x - μ)
+```
+
+### `DPTheory.Paper03.gaussianTradeoff_one_sub_cdf` (`theorem`, L2195)
+
+```lean
+theorem DPTheory.Paper03.gaussianTradeoff_one_sub_cdf :
+∀ {μ : ℝ},
+  0 ≤ μ →
+    ∀ (z : ℝ),
+      DPTheory.Paper03.gaussianTradeoff μ (1 - DPTheory.Paper03.stdNormalCDF z) =
+        DPTheory.Paper03.stdNormalCDF (z - μ)
+```
+
+### `DPTheory.Paper03.gaussianTradeoff_zero_eq_one` (`theorem`, L2295)
+
+```lean
+theorem DPTheory.Paper03.gaussianTradeoff_zero_eq_one :
+∀ (μ : ℝ), DPTheory.Paper03.gaussianTradeoff μ 0 = 1
+```
+
+### `DPTheory.Paper03.gaussian_tail_upper` (`theorem`, L2313)
+
+```lean
+theorem DPTheory.Paper03.gaussian_tail_upper :
+∀ {y : ℝ}, 0 ≤ y → 1 - DPTheory.Paper03.stdNormalCDF y ≤ 1 / 2 * Real.exp (-y ^ 2 / 2)
+```
+
+### `DPTheory.Paper03.gaussian_tail_lower` (`theorem`, L2363)
+
+```lean
+theorem DPTheory.Paper03.gaussian_tail_lower :
+∀ {z : ℝ}, 1 ≤ z → 1 / 10 * Real.exp (-z ^ 2) ≤ 1 - DPTheory.Paper03.stdNormalCDF z
+```
+
+### `DPTheory.Paper03.tradeoffModulus_gaussianTradeoff_exp_neg` (`theorem`, L2407)
+
+```lean
+theorem DPTheory.Paper03.tradeoffModulus_gaussianTradeoff_exp_neg :
+∀ {μ q : ℝ},
+  0 ≤ μ →
+    1 ≤ q →
+      DPTheory.Paper03.tradeoffModulus (DPTheory.Paper03.gaussianTradeoff μ)
+          (Real.exp (-((μ + √(2 * Real.log (max (Real.exp 1) q))) ^ 2 + Real.log 10))) ≤
+        1 / q
+```
+
+### `DPTheory.Paper03.hasPolyLogInvModulus_gaussian` (`theorem`, L2459)
+
+```lean
+theorem DPTheory.Paper03.hasPolyLogInvModulus_gaussian :
+∀ (k : ℕ → ℕ) (μ : ℕ → ℕ → ℝ),
+  (∀ (κ : ℕ) (j : Fin (k κ)), 0 ≤ μ κ ↑j) →
+    ∀ {M : ℕ → ℝ},
+      (∀ (κ : ℕ), 0 ≤ M κ) →
+        DPTheory.Paper03.IsPolyBounded M →
+          (∀ (κ : ℕ) (j : Fin (k κ)), μ κ ↑j ≤ M κ) →
+            DPTheory.Paper03.HasPolyLogInvModulus k fun κ j =>
+              DPTheory.Paper03.gaussianTradeoff (μ κ j)
+```
+
+### `DPTheory.Paper03.gaussianReal_pi_map_linear` (`theorem`, L2568)
+
+```lean
+theorem DPTheory.Paper03.gaussianReal_pi_map_linear :
+∀ {k : ℕ} (m a : Fin k → ℝ),
+  MeasureTheory.Measure.map (fun x => ∑ j, a j * x j)
+      (MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (m j) 1) =
+    ProbabilityTheory.gaussianReal (∑ j, a j * m j) (∑ j, a j ^ 2).toNNReal
+```
+
+### `DPTheory.Paper03.gaussian_pi_tradeoff_eq` (`theorem`, L2641)
+
+```lean
+theorem DPTheory.Paper03.gaussian_pi_tradeoff_eq :
+∀ {k : ℕ} (μ : Fin k → ℝ),
+  ∀ α ∈ Set.Icc 0 1,
+    DPTheory.tradeoffFn (MeasureTheory.Measure.pi fun x => ProbabilityTheory.gaussianReal 0 1)
+        (MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (μ j) 1) α =
+      DPTheory.Paper03.gaussianTradeoff (√(∑ j, μ j ^ 2)) α
+```
+
+### `DPTheory.Paper03.tensorTradeoff_gaussian` (`theorem`, L2838)
+
+```lean
+theorem DPTheory.Paper03.tensorTradeoff_gaussian :
+∀ {k : ℕ} (μ : Fin k → ℝ),
+  (∀ (j : Fin k), 0 ≤ μ j) →
+    ∀ α ∈ Set.Icc 0 1,
+      DPTheory.Paper03.tensorTradeoff k (fun j => DPTheory.Paper03.gaussianTradeoff (μ j)) ⋯ α =
+        DPTheory.Paper03.gaussianTradeoff (√(∑ j, μ j ^ 2)) α
+```
+
+### `DPTheory.Paper03.tensorTradeoff_gaussian_const` (`theorem`, L3003)
+
+```lean
+theorem DPTheory.Paper03.tensorTradeoff_gaussian_const :
+∀ (k : ℕ) {μ : ℝ},
+  0 ≤ μ →
+    ∀ α ∈ Set.Icc 0 1,
+      DPTheory.Paper03.tensorTradeoff k (fun x => DPTheory.Paper03.gaussianTradeoff μ) ⋯ α =
+        DPTheory.Paper03.gaussianTradeoff (√↑k * μ) α
+```
+
+### `DPTheory.Paper03.pmf_sum_toReal` (`theorem`, L3041)
+
+```lean
+theorem DPTheory.Paper03.pmf_sum_toReal :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y), ∑ y, (P y).toReal = 1
+```
+
+### `DPTheory.Paper03.integral_pmf_toMeasure` (`theorem`, L3048)
+
+```lean
+theorem DPTheory.Paper03.integral_pmf_toMeasure :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : MeasurableSpace Y] [DiscreteMeasurableSpace Y]
+  (P : PMF Y) (g : Y → ℝ), ∫ (y : Y), g y ∂P.toMeasure = DPTheory.Paper03.pmfExpect P g
+```
+
+### `DPTheory.Paper03.pmfTailProb_add_leProb` (`theorem`, L3056)
+
+```lean
+theorem DPTheory.Paper03.pmfTailProb_add_leProb :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ) (t : ℝ),
+  DPTheory.Paper03.pmfTailProb P E t + DPTheory.Paper03.pmfLeProb P E t = 1
+```
+
+### `DPTheory.Paper03.pmfTailProb_mem_Icc` (`theorem`, L3068)
+
+```lean
+theorem DPTheory.Paper03.pmfTailProb_mem_Icc :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ) (t : ℝ),
+  DPTheory.Paper03.pmfTailProb P E t ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.pmfLeProb_mem_Icc` (`theorem`, L3075)
+
+```lean
+theorem DPTheory.Paper03.pmfLeProb_mem_Icc :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ) (t : ℝ),
+  DPTheory.Paper03.pmfLeProb P E t ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.pmfBoolProb_mem_Icc` (`theorem`, L3081)
+
+```lean
+theorem DPTheory.Paper03.pmfBoolProb_mem_Icc :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (C : Y → Bool),
+  DPTheory.Paper03.pmfBoolProb P C ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.pmfTailProb_antitone` (`theorem`, L3088)
+
+```lean
+theorem DPTheory.Paper03.pmfTailProb_antitone :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ),
+  Antitone (DPTheory.Paper03.pmfTailProb P E)
+```
+
+### `DPTheory.Paper03.pmfExpect_eq_integral_tailProb` (`theorem`, L3099)
+
+```lean
+theorem DPTheory.Paper03.pmfExpect_eq_integral_tailProb :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ) {B : ℝ},
+  0 ≤ B →
+    (∀ (y : Y), 0 ≤ E y) →
+      (∀ (y : Y), E y ≤ B) →
+        DPTheory.Paper03.pmfExpect P E = ∫ (t : ℝ) in 0..B, DPTheory.Paper03.pmfTailProb P E t
+```
+
+### `DPTheory.Paper03.le_scoreMax` (`theorem`, L3135)
+
+```lean
+theorem DPTheory.Paper03.le_scoreMax :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] (E : Y → ℝ) (y : Y),
+  E y ≤ DPTheory.Paper03.scoreMax E
+```
+
+### `DPTheory.Paper03.scoreMax_mem_Icc` (`theorem`, L3138)
+
+```lean
+theorem DPTheory.Paper03.scoreMax_mem_Icc :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] {E : Y → ℝ},
+  (∀ (y : Y), E y ∈ Set.Icc 0 1) → DPTheory.Paper03.scoreMax E ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.bathtubOrder_antitone` (`theorem`, L3150)
+
+```lean
+theorem DPTheory.Paper03.bathtubOrder_antitone :
+∀ {Y : Type u_1} [inst : Fintype Y] (E : Y → ℝ), Antitone (E ∘ ⇑(DPTheory.Paper03.bathtubOrder E))
+```
+
+### `DPTheory.Paper03.bathtubOrder_zero_eq_scoreMax` (`theorem`, L3154)
+
+```lean
+theorem DPTheory.Paper03.bathtubOrder_zero_eq_scoreMax :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] (E : Y → ℝ),
+  E ((DPTheory.Paper03.bathtubOrder E) ⟨0, ⋯⟩) = DPTheory.Paper03.scoreMax E
+```
+
+### `DPTheory.Paper03.bathtubPrefix_zero` (`theorem`, L3167)
+
+```lean
+theorem DPTheory.Paper03.bathtubPrefix_zero :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ),
+  DPTheory.Paper03.bathtubPrefix P E 0 = 0
+```
+
+### `DPTheory.Paper03.bathtubPrefix_card` (`theorem`, L3170)
+
+```lean
+theorem DPTheory.Paper03.bathtubPrefix_card :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ),
+  DPTheory.Paper03.bathtubPrefix P E (Fintype.card Y) = 1
+```
+
+### `DPTheory.Paper03.bathtubPrefix_succ` (`theorem`, L3178)
+
+```lean
+theorem DPTheory.Paper03.bathtubPrefix_succ :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ) {r : ℕ} (hr : r < Fintype.card Y),
+  DPTheory.Paper03.bathtubPrefix P E (r + 1) =
+    DPTheory.Paper03.bathtubPrefix P E r + (P ((DPTheory.Paper03.bathtubOrder E) ⟨r, hr⟩)).toReal
+```
+
+### `DPTheory.Paper03.bathtubPrefix_mono` (`theorem`, L3190)
+
+```lean
+theorem DPTheory.Paper03.bathtubPrefix_mono :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ),
+  Monotone (DPTheory.Paper03.bathtubPrefix P E)
+```
+
+### `DPTheory.Paper03.bathtubPrefix_mem_Icc` (`theorem`, L3198)
+
+```lean
+theorem DPTheory.Paper03.bathtubPrefix_mem_Icc :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (E : Y → ℝ) (r : ℕ),
+  DPTheory.Paper03.bathtubPrefix P E r ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.bathtubWeight_nonneg` (`theorem`, L3215)
+
+```lean
+theorem DPTheory.Paper03.bathtubWeight_nonneg :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f →
+    ∀ (E : Y → ℝ) (i : Fin (Fintype.card Y)), 0 ≤ DPTheory.Paper03.bathtubWeight P f E i
+```
+
+### `DPTheory.Paper03.bathtubWeight_sum_prefix` (`theorem`, L3224)
+
+```lean
+theorem DPTheory.Paper03.bathtubWeight_sum_prefix :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : PMF Y) (f : ℝ → ℝ) (E : Y → ℝ) {k : ℕ},
+  1 ≤ k →
+    k ≤ Fintype.card Y →
+      ∑ i with ↑i < k, DPTheory.Paper03.bathtubWeight P f E i =
+        1 - f (DPTheory.Paper03.bathtubPrefix P E k)
+```
+
+### `DPTheory.Paper03.bathtubWeight_sum_all` (`theorem`, L3251)
+
+```lean
+theorem DPTheory.Paper03.bathtubWeight_sum_all :
+∀ {Y : Type u_1} [inst : Fintype Y] [Nonempty Y] (P : PMF Y) {f : ℝ → ℝ},
+  DPTheory.IsValidTradeoff f → ∀ (E : Y → ℝ), ∑ i, DPTheory.Paper03.bathtubWeight P f E i = 1
+```
+
+### `DPTheory.Paper03.bathtubPMF_apply_order` (`theorem`, L3269)
+
+```lean
+theorem DPTheory.Paper03.bathtubPMF_apply_order :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] (P : PMF Y) {f : ℝ → ℝ}
+  (hf : DPTheory.IsValidTradeoff f) (E : Y → ℝ) (i : Fin (Fintype.card Y)),
+  ((DPTheory.Paper03.bathtubPMF P f hf E) ((DPTheory.Paper03.bathtubOrder E) i)).toReal =
+    DPTheory.Paper03.bathtubWeight P f E i
+```
+
+### `DPTheory.Paper03.bathtub_fdp` (`theorem`, L3331)
+
+```lean
+theorem DPTheory.Paper03.bathtub_fdp :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] [inst_2 : MeasurableSpace Y]
+  [DiscreteMeasurableSpace Y] (P : PMF Y) {f : ℝ → ℝ} (hf : DPTheory.IsValidTradeoff f) (E : Y → ℝ),
+  ∀ α ∈ Set.Icc 0 1,
+    f α ≤ DPTheory.tradeoffFn P.toMeasure (DPTheory.Paper03.bathtubPMF P f hf E).toMeasure α
+```
+
+### `DPTheory.Paper03.bathtub_superlevel_prob` (`theorem`, L3578)
+
+```lean
+theorem DPTheory.Paper03.bathtub_superlevel_prob :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] (P : PMF Y) {f : ℝ → ℝ}
+  (hf : DPTheory.IsValidTradeoff f) (E : Y → ℝ) {t : ℝ},
+  t < DPTheory.Paper03.scoreMax E →
+    DPTheory.Paper03.pmfTailProb (DPTheory.Paper03.bathtubPMF P f hf E) E t =
+      1 - f (DPTheory.Paper03.pmfTailProb P E t)
+```
+
+### `DPTheory.Paper03.bathtub_layer_cake_gap` (`theorem`, L3641)
+
+```lean
+theorem DPTheory.Paper03.bathtub_layer_cake_gap :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] (P Q : PMF Y) {f : ℝ → ℝ}
+  (hf : DPTheory.IsValidTradeoff f) {E : Y → ℝ},
+  (∀ (y : Y), E y ∈ Set.Icc 0 1) →
+    DPTheory.Paper03.pmfExpect Q E -
+        DPTheory.Paper03.pmfExpect (DPTheory.Paper03.bathtubPMF P f hf E) E =
+      ∫ (t : ℝ) in 0..DPTheory.Paper03.scoreMax E,
+        f (DPTheory.Paper03.pmfTailProb P E t) - DPTheory.Paper03.pmfLeProb Q E t
+```
+
+### `DPTheory.Paper03.bathtub_lp_optimal` (`theorem`, L3669)
+
+```lean
+theorem DPTheory.Paper03.bathtub_lp_optimal :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : Nonempty Y] [inst_2 : MeasurableSpace Y]
+  [DiscreteMeasurableSpace Y] (P Q' : PMF Y) {f : ℝ → ℝ} (hf : DPTheory.IsValidTradeoff f)
+  {E : Y → ℝ},
+  (∀ (y : Y), E y ∈ Set.Icc 0 1) →
+    (∀ α ∈ Set.Icc 0 1, f α ≤ DPTheory.tradeoffFn P.toMeasure Q'.toMeasure α) →
+      DPTheory.Paper03.pmfExpect Q' E ≤
+        DPTheory.Paper03.pmfExpect (DPTheory.Paper03.bathtubPMF P f hf E) E
+```
+
 ### `DPTheory.Paper03.bathtub_isGreatest_expect` (`theorem`, L3713)
 
 ```lean
@@ -1092,6 +2017,150 @@ theorem DPTheory.Paper03.bathtub_isGreatest_expect :
           (∀ α ∈ Set.Icc 0 1, f α ≤ DPTheory.tradeoffFn P.toMeasure Q'.toMeasure α) ∧
             v = DPTheory.Paper03.pmfExpect Q' E}
       (DPTheory.Paper03.pmfExpect (DPTheory.Paper03.bathtubPMF P f hf E) E)
+```
+
+### `DPTheory.Paper03.boolToReal_mem_Icc` (`theorem`, L3740)
+
+```lean
+theorem DPTheory.Paper03.boolToReal_mem_Icc :
+∀ (b : Bool), DPTheory.Paper03.boolToReal b ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.boolToReal_sq` (`theorem`, L3743)
+
+```lean
+theorem DPTheory.Paper03.boolToReal_sq :
+∀ (b : Bool), DPTheory.Paper03.boolToReal b ^ 2 = DPTheory.Paper03.boolToReal b
+```
+
+### `DPTheory.Paper03.measurable_boolToReal` (`theorem`, L3746)
+
+```lean
+theorem DPTheory.Paper03.measurable_boolToReal :
+Measurable DPTheory.Paper03.boolToReal
+```
+
+### `DPTheory.Paper03.scoreOfCircuit_mem_Icc` (`theorem`, L3754)
+
+```lean
+theorem DPTheory.Paper03.scoreOfCircuit_mem_Icc :
+∀ {Y : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω] (B : Y → Ω → Bool)
+  (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ],
+  (∀ (y : Y), Measurable (B y)) → ∀ (y : Y), DPTheory.Paper03.scoreOfCircuit B μ y ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.empiricalScore_eq_card_div` (`theorem`, L3778)
+
+```lean
+theorem DPTheory.Paper03.empiricalScore_eq_card_div :
+∀ {Y : Type u_1} {Ω : Type u_2} (B : Y → Ω → Bool) (M : ℕ) (y : Y) (ρ : Fin M → Ω),
+  DPTheory.Paper03.empiricalScore B M y ρ = ↑{m | B y (ρ m) = true}.card / ↑M
+```
+
+### `DPTheory.Paper03.empiricalScore_mem_Icc` (`theorem`, L3788)
+
+```lean
+theorem DPTheory.Paper03.empiricalScore_mem_Icc :
+∀ {Y : Type u_1} {Ω : Type u_2} (B : Y → Ω → Bool) {M : ℕ},
+  0 < M → ∀ (y : Y) (ρ : Fin M → Ω), DPTheory.Paper03.empiricalScore B M y ρ ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.measurable_empiricalScore` (`theorem`, L3796)
+
+```lean
+theorem DPTheory.Paper03.measurable_empiricalScore :
+∀ {Y : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω] (B : Y → Ω → Bool),
+  (∀ (y : Y), Measurable (B y)) →
+    ∀ (M : ℕ) (y : Y), Measurable (DPTheory.Paper03.empiricalScore B M y)
+```
+
+### `DPTheory.Paper03.thresholdCircuit_iff_empiricalScore_gt` (`theorem`, L3803)
+
+```lean
+theorem DPTheory.Paper03.thresholdCircuit_iff_empiricalScore_gt :
+∀ {Y : Type u_1} {Ω : Type u_2} (B : Y → Ω → Bool) {M : ℕ},
+  0 < M →
+    ∀ (ρ : Fin M → Ω) {t : ℝ},
+      0 ≤ t →
+        ∀ (y : Y),
+          DPTheory.Paper03.thresholdCircuit B M ρ (⌊↑M * t⌋₊ + 1) y = true ↔
+            t < DPTheory.Paper03.empiricalScore B M y ρ
+```
+
+### `DPTheory.Paper03.hoeffding_empirical_tail` (`theorem`, L3823)
+
+```lean
+theorem DPTheory.Paper03.hoeffding_empirical_tail :
+∀ {Y : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω] (B : Y → Ω → Bool)
+  (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ],
+  (∀ (y : Y), Measurable (B y)) →
+    ∀ {M : ℕ},
+      0 < M →
+        ∀ (y : Y) {η : ℝ},
+          0 ≤ η →
+            (MeasureTheory.Measure.pi fun x => μ).real
+                {ρ |
+                  DPTheory.Paper03.scoreOfCircuit B μ y + η ≤
+                    DPTheory.Paper03.empiricalScore B M y ρ} ≤
+              Real.exp (-2 * ↑M * η ^ 2)
+```
+
+### `DPTheory.Paper03.empirical_overshoot_variance_bound` (`theorem`, L3869)
+
+```lean
+theorem DPTheory.Paper03.empirical_overshoot_variance_bound :
+∀ {Y : Type u_1} {Ω : Type u_2} [inst : MeasurableSpace Ω] (B : Y → Ω → Bool)
+  (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ],
+  (∀ (y : Y), Measurable (B y)) →
+    ∀ {M : ℕ},
+      0 < M →
+        ∀ (y : Y) {Bmax : ℝ},
+          DPTheory.Paper03.scoreOfCircuit B μ y ≤ Bmax →
+            (∫ (ρ : Fin M → Ω),
+                max 0
+                  (DPTheory.Paper03.empiricalScore B M y ρ -
+                    Bmax) ∂MeasureTheory.Measure.pi fun x => μ) ≤
+              1 / (2 * √↑M)
+```
+
+### `DPTheory.Paper03.horizontal_shift_expected_gap` (`theorem`, L4030)
+
+```lean
+theorem DPTheory.Paper03.horizontal_shift_expected_gap :
+∀ {Y : Type u_1} {Ω : Type u_2} [inst : Fintype Y] [inst_1 : MeasurableSpace Ω]
+  [inst_2 : Nonempty Y] (P Q : PMF Y) {f : ℝ → ℝ} (hf : DPTheory.Paper03.IsContinuousTradeoff f)
+  (B : Y → Ω → Bool) (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ],
+  (∀ (y : Y), Measurable (B y)) →
+    ∀ {γ θ η δ₁ δ₂ R : ℝ} {M : ℕ},
+      0 < γ →
+        0 < θ →
+          θ < 1 →
+            0 < η →
+              0 < δ₁ →
+                0 < δ₂ →
+                  η + δ₁ + δ₂ = θ * γ →
+                    0 < R →
+                      DPTheory.Paper03.tradeoffModulus f (Real.exp (-R)) ≤ δ₁ →
+                        1 / (4 * δ₂ ^ 2) ≤ ↑M →
+                          R / (2 * η ^ 2) ≤ ↑M →
+                            γ <
+                                DPTheory.Paper03.pmfExpect Q (DPTheory.Paper03.scoreOfCircuit B μ) -
+                                  DPTheory.Paper03.pmfExpect
+                                    (DPTheory.Paper03.bathtubPMF P f ⋯
+                                      (DPTheory.Paper03.scoreOfCircuit B μ))
+                                    (DPTheory.Paper03.scoreOfCircuit B μ) →
+                              (1 - θ) * γ <
+                                ∫ (ρ : Fin M → Ω),
+                                  ∫ (t : ℝ) in
+                                    Set.Ioc 0
+                                      (DPTheory.Paper03.scoreMax
+                                        (DPTheory.Paper03.scoreOfCircuit B μ)),
+                                    f
+                                        (DPTheory.Paper03.pmfTailProb P
+                                          (fun x => DPTheory.Paper03.empiricalScore B M x ρ) t) -
+                                      DPTheory.Paper03.pmfLeProb Q
+                                        (fun x => DPTheory.Paper03.empiricalScore B M x ρ)
+                                        t ∂MeasureTheory.Measure.pi fun x => μ
 ```
 
 ### `DPTheory.Paper03.horizontal_shift_threshold_extraction_tight` (`theorem`, L4454)
@@ -1195,6 +2264,36 @@ theorem DPTheory.Paper03.uniform_mc_threshold_extraction :
                                 (fun x => DPTheory.Paper03.empiricalScore B M x p.1) p.2}
 ```
 
+### `DPTheory.Paper03.pmfExpect_adaptiveTranscriptPMF_succ` (`theorem`, L4754)
+
+```lean
+theorem DPTheory.Paper03.pmfExpect_adaptiveTranscriptPMF_succ :
+∀ {Y : Type u_1} [inst : Fintype Y] (P : (j : ℕ) → (Fin j → Y) → PMF Y) (k : ℕ)
+  (g : (Fin (k + 1) → Y) → ℝ),
+  DPTheory.Paper03.pmfExpect (DPTheory.Paper03.adaptiveTranscriptPMF P (k + 1)) g =
+    DPTheory.Paper03.pmfExpect (DPTheory.Paper03.adaptiveTranscriptPMF P k) fun y_lt =>
+      DPTheory.Paper03.pmfExpect (P k y_lt) fun y => g (Fin.snoc y_lt y)
+```
+
+### `DPTheory.Paper03.discreteMeasurableSpace_fin_pi` (`theorem`, L4807)
+
+```lean
+theorem DPTheory.Paper03.discreteMeasurableSpace_fin_pi :
+∀ {Y : Type u_1} [Fintype Y] [inst : MeasurableSpace Y] [DiscreteMeasurableSpace Y] (j : ℕ),
+  DiscreteMeasurableSpace (Fin j → Y)
+```
+
+### `DPTheory.Paper03.adaptiveTranscriptPMF_toMeasure_eq_adaptivePi` (`theorem`, L4820)
+
+```lean
+theorem DPTheory.Paper03.adaptiveTranscriptPMF_toMeasure_eq_adaptivePi :
+∀ {Y : Type u_1} [inst : Fintype Y] [inst_1 : MeasurableSpace Y]
+  [inst_2 : DiscreteMeasurableSpace Y] (P : (j : ℕ) → (Fin j → Y) → PMF Y) (k : ℕ),
+  (DPTheory.Paper03.adaptiveTranscriptPMF P k).toMeasure =
+    DPTheory.adaptivePi (fun j x => { toFun := fun y_lt => (P j y_lt).toMeasure, measurable' := ⋯ })
+      k ()
+```
+
 ### `DPTheory.Paper03.backward_canonical_pullback` (`theorem`, L5117)
 
 ```lean
@@ -1210,6 +2309,83 @@ theorem DPTheory.Paper03.backward_canonical_pullback :
       DPTheory.Paper03.tensorTradeoff k (fun j => fs ↑j) ⋯ α ≤
         DPTheory.tradeoffFn (DPTheory.Paper03.adaptiveTranscriptPMF P k).toMeasure
           (DPTheory.Paper03.adaptiveTranscriptPMF Q' k).toMeasure α
+```
+
+### `DPTheory.Paper03.adaptiveTranscriptPMF_eq_bind_suffixRun` (`theorem`, L5188)
+
+```lean
+theorem DPTheory.Paper03.adaptiveTranscriptPMF_eq_bind_suffixRun :
+∀ {Y : Type u_1} (Q : (j : ℕ) → (Fin j → Y) → PMF Y) (r d : ℕ),
+  DPTheory.Paper03.adaptiveTranscriptPMF Q (r + d) =
+    (DPTheory.Paper03.adaptiveTranscriptPMF Q r).bind (DPTheory.Paper03.suffixRun Q r d)
+```
+
+### `DPTheory.Paper03.adaptiveTranscriptPMF_congr` (`theorem`, L5203)
+
+```lean
+theorem DPTheory.Paper03.adaptiveTranscriptPMF_congr :
+∀ {Y : Type u_1} {Q₁ Q₂ : (j : ℕ) → (Fin j → Y) → PMF Y} {m : ℕ},
+  (∀ j < m, Q₁ j = Q₂ j) →
+    DPTheory.Paper03.adaptiveTranscriptPMF Q₁ m = DPTheory.Paper03.adaptiveTranscriptPMF Q₂ m
+```
+
+### `DPTheory.Paper03.suffixRun_congr` (`theorem`, L5214)
+
+```lean
+theorem DPTheory.Paper03.suffixRun_congr :
+∀ {Y : Type u_1} {Q₁ Q₂ : (j : ℕ) → (Fin j → Y) → PMF Y} {r d : ℕ},
+  (∀ (j : ℕ), r ≤ j → j < r + d → Q₁ j = Q₂ j) →
+    ∀ (y_le : Fin r → Y),
+      DPTheory.Paper03.suffixRun Q₁ r d y_le = DPTheory.Paper03.suffixRun Q₂ r d y_le
+```
+
+### `DPTheory.Paper03.pmfExpect_bind` (`theorem`, L5225)
+
+```lean
+theorem DPTheory.Paper03.pmfExpect_bind :
+∀ {A : Type u_1} {B : Type u_2} [inst : Fintype A] [inst_1 : Fintype B] (p : PMF A) (K : A → PMF B)
+  (g : B → ℝ),
+  DPTheory.Paper03.pmfExpect (p.bind K) g =
+    DPTheory.Paper03.pmfExpect p fun a => DPTheory.Paper03.pmfExpect (K a) g
+```
+
+### `DPTheory.Paper03.realSuffixScore_mem_Icc` (`theorem`, L5256)
+
+```lean
+theorem DPTheory.Paper03.realSuffixScore_mem_Icc :
+∀ {Y : Type u_1} [inst : Fintype Y] (Q : (r : ℕ) → (Fin r → Y) → PMF Y) (k : ℕ) {j : ℕ} (hj : j < k)
+  {φ : (Fin k → Y) → ℝ},
+  (∀ (z : Fin k → Y), φ z ∈ Set.Icc 0 1) →
+    ∀ (y_lt : Fin j → Y) (y : Y), DPTheory.Paper03.realSuffixScore Q k hj φ y_lt y ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Paper03.hybrid_step_identity` (`theorem`, L5275)
+
+```lean
+theorem DPTheory.Paper03.hybrid_step_identity :
+∀ {Y : Type u_1} [inst : Fintype Y] (Q' Q : (r : ℕ) → (Fin r → Y) → PMF Y) (k : ℕ) {j : ℕ}
+  (hj : j < k) (φ : (Fin k → Y) → ℝ),
+  DPTheory.Paper03.pmfExpect
+        (DPTheory.Paper03.adaptiveTranscriptPMF (DPTheory.Paper03.hybridKernel Q' Q j) k) φ -
+      DPTheory.Paper03.pmfExpect
+        (DPTheory.Paper03.adaptiveTranscriptPMF (DPTheory.Paper03.hybridKernel Q' Q (j + 1)) k) φ =
+    DPTheory.Paper03.pmfExpect (DPTheory.Paper03.adaptiveTranscriptPMF Q' j) fun y_lt =>
+      DPTheory.Paper03.pmfExpect (Q j y_lt) (DPTheory.Paper03.realSuffixScore Q k hj φ y_lt) -
+        DPTheory.Paper03.pmfExpect (Q' j y_lt) (DPTheory.Paper03.realSuffixScore Q k hj φ y_lt)
+```
+
+### `DPTheory.Paper03.hybrid_telescope_identity` (`theorem`, L5319)
+
+```lean
+theorem DPTheory.Paper03.hybrid_telescope_identity :
+∀ {Y : Type u_1} [inst : Fintype Y] (Q' Q : (r : ℕ) → (Fin r → Y) → PMF Y) (k : ℕ)
+  (φ : (Fin k → Y) → ℝ),
+  DPTheory.Paper03.pmfExpect (DPTheory.Paper03.adaptiveTranscriptPMF Q k) φ -
+      DPTheory.Paper03.pmfExpect (DPTheory.Paper03.adaptiveTranscriptPMF Q' k) φ =
+    ∑ j,
+      DPTheory.Paper03.pmfExpect (DPTheory.Paper03.adaptiveTranscriptPMF Q' ↑j) fun y_lt =>
+        DPTheory.Paper03.pmfExpect (Q (↑j) y_lt) (DPTheory.Paper03.realSuffixScore Q k ⋯ φ y_lt) -
+          DPTheory.Paper03.pmfExpect (Q' (↑j) y_lt) (DPTheory.Paper03.realSuffixScore Q k ⋯ φ y_lt)
 ```
 
 ### `DPTheory.Paper03.exact_k_round_hybrid_dichotomy` (`theorem`, L5359)
@@ -1368,6 +2544,71 @@ theorem DPTheory.Paper03.abstract_class_poly_round_composition :
                     (fun κ => (DPTheory.Paper03.adaptiveTranscriptPMF (P κ) (k κ)).toMeasure)
                     (fun κ => (DPTheory.Paper03.adaptiveTranscriptPMF (Q κ) (k κ)).toMeasure)
                     fun κ => DPTheory.Paper03.tensorTradeoff (k κ) (fun j => fs κ ↑j) ⋯
+```
+
+### `DPTheory.Paper03.polySize_threshold_closure` (`theorem`, L5837)
+
+```lean
+theorem DPTheory.Paper03.polySize_threshold_closure :
+∀ {Y : ℕ → Type} {k : ℕ → ℕ} {Ω : (κ : ℕ) → Fin (k κ) → Type}
+  (cost : DPTheory.Paper03.CircuitCostModel Y)
+  (B : (κ : ℕ) → (j : Fin (k κ)) → (Fin ↑j → Y κ) → Y κ → Ω κ j → Bool) {S : ℕ → ℝ},
+  (∀ (κ : ℕ), 0 ≤ S κ) →
+    DPTheory.Paper03.IsPolyBounded S →
+      (∀ (κ : ℕ) (j : Fin (k κ)) (y_lt : Fin ↑j → Y κ) (ω : Ω κ j),
+          (cost.size κ fun y => B κ j y_lt y ω) ≤ S κ) →
+        ∀ (M : ℕ → ℕ),
+          (DPTheory.Paper03.IsPolyBounded fun κ => ↑(M κ)) →
+            ∀ (sel : (κ : ℕ) → Option ((j : Fin (k κ)) × (Fin ↑j → Y κ) × (Fin (M κ) → Ω κ j) × ℕ)),
+              (fun κ y =>
+                  match sel κ with
+                  | none => false
+                  | some ⟨j, (y_lt, ρ, τ)⟩ =>
+                    DPTheory.Paper03.thresholdCircuit (B κ j y_lt) (M κ) ρ τ y) ∈
+                DPTheory.Paper03.PolySizeCircuits cost
+```
+
+### `DPTheory.Paper03.SuffixMechanismSamplers.measurable_runSuffix` (`theorem`, L5929)
+
+```lean
+theorem DPTheory.Paper03.SuffixMechanismSamplers.measurable_runSuffix :
+∀ {Y : ℕ → Type} [inst : (κ : ℕ) → Fintype (Y κ)] [inst_1 : (κ : ℕ) → MeasurableSpace (Y κ)]
+  [inst_2 : ∀ (κ : ℕ), DiscreteMeasurableSpace (Y κ)] {Q : (κ r : ℕ) → (Fin r → Y κ) → PMF (Y κ)}
+  (sam : DPTheory.Paper03.SuffixMechanismSamplers Y Q) (κ r d : ℕ) (y_le : Fin (r + 1) → Y κ),
+  Measurable (sam.runSuffix κ r d y_le)
+```
+
+### `DPTheory.Paper03.SuffixMechanismSamplers.law_runSuffix` (`theorem`, L5974)
+
+```lean
+theorem DPTheory.Paper03.SuffixMechanismSamplers.law_runSuffix :
+∀ {Y : ℕ → Type} [inst : (κ : ℕ) → Fintype (Y κ)] [inst_1 : (κ : ℕ) → MeasurableSpace (Y κ)]
+  [inst_2 : ∀ (κ : ℕ), DiscreteMeasurableSpace (Y κ)] {Q : (κ r : ℕ) → (Fin r → Y κ) → PMF (Y κ)}
+  (sam : DPTheory.Paper03.SuffixMechanismSamplers Y Q) (κ r d : ℕ) (y_le : Fin (r + 1) → Y κ),
+  MeasureTheory.Measure.map (sam.runSuffix κ r d y_le)
+      (MeasureTheory.Measure.pi fun i => sam.μ κ (r + ↑i)) =
+    (DPTheory.Paper03.suffixRun (Q κ) (r + 1) d y_le).toMeasure
+```
+
+### `DPTheory.Paper03.scoreOfCircuit_realSuffixCircuit` (`theorem`, L6099)
+
+```lean
+theorem DPTheory.Paper03.scoreOfCircuit_realSuffixCircuit :
+∀ {Y : ℕ → Type} [inst : (κ : ℕ) → Fintype (Y κ)] [inst_1 : (κ : ℕ) → MeasurableSpace (Y κ)]
+  [inst_2 : ∀ (κ : ℕ), DiscreteMeasurableSpace (Y κ)] {k : ℕ → ℕ}
+  {Q : (κ r : ℕ) → (Fin r → Y κ) → PMF (Y κ)} (sam : DPTheory.Paper03.SuffixMechanismSamplers Y Q)
+  {Ω_D : ℕ → Type} [inst_3 : (κ : ℕ) → MeasurableSpace (Ω_D κ)]
+  (μ_D : (κ : ℕ) → MeasureTheory.Measure (Ω_D κ))
+  [∀ (κ : ℕ), MeasureTheory.IsProbabilityMeasure (μ_D κ)]
+  (D : (κ : ℕ) → DPTheory.Paper03.BinaryObserver (Fin (k κ) → Y κ))
+  (D_circ : (κ : ℕ) → (Fin (k κ) → Y κ) → Ω_D κ → Bool),
+  (∀ (κ : ℕ) (z : Fin (k κ) → Y κ), Measurable (D_circ κ z)) →
+    (∀ (κ : ℕ) (z : Fin (k κ) → Y κ),
+        (D κ).acceptProb z = ∫ (ω_D : Ω_D κ), DPTheory.Paper03.boolToReal (D_circ κ z ω_D) ∂μ_D κ) →
+      ∀ (κ : ℕ) (j : Fin (k κ)) (y_lt : Fin ↑j → Y κ) (y : Y κ),
+        DPTheory.Paper03.scoreOfCircuit (DPTheory.Paper03.realSuffixCircuit sam D_circ κ j y_lt)
+            ((MeasureTheory.Measure.pi fun i => sam.μ κ (↑j + ↑i)).prod (μ_D κ)) y =
+          DPTheory.Paper03.realSuffixScore (Q κ) (k κ) ⋯ (D κ).acceptProb y_lt y
 ```
 
 ### `DPTheory.Paper03.poly_round_comp_fdp_composition` (`theorem`, L6153)
@@ -1587,6 +2828,158 @@ theorem DPTheory.Paper03.poly_round_comp_epsDelta_composition :
                                   (fun j => DPTheory.epsDeltaSymTradeoff (ε κ ↑j) (δ κ ↑j)) ⋯
 ```
 
+### `DPTheory.Paper03.evalWire_cons_of_lt` (`theorem`, L6421)
+
+```lean
+theorem DPTheory.Paper03.evalWire_cons_of_lt :
+∀ {n : ℕ} (x : Fin n → Bool) (g : DPTheory.Paper03.BoolGate) (gs : List DPTheory.Paper03.BoolGate)
+  {w : ℕ},
+  w < n + gs.length → DPTheory.Paper03.evalWire x (g :: gs) w = DPTheory.Paper03.evalWire x gs w
+```
+
+### `DPTheory.Paper03.appendDag_length` (`theorem`, L6446)
+
+```lean
+theorem DPTheory.Paper03.appendDag_length :
+∀ (n n' : ℕ) (inMap : Fin n' → ℕ) (acc sub : List DPTheory.Paper03.BoolGate),
+  (DPTheory.Paper03.appendDag n n' inMap acc sub).length = sub.length + acc.length
+```
+
+### `DPTheory.Paper03.appendDag_wf` (`theorem`, L6452)
+
+```lean
+theorem DPTheory.Paper03.appendDag_wf :
+∀ (n n' : ℕ) (inMap : Fin n' → ℕ) (acc sub : List DPTheory.Paper03.BoolGate),
+  DPTheory.Paper03.DagWF n acc →
+    DPTheory.Paper03.DagWF n' sub →
+      (∀ (i : Fin n'), inMap i < n + acc.length) →
+        DPTheory.Paper03.DagWF n (DPTheory.Paper03.appendDag n n' inMap acc sub)
+```
+
+### `DPTheory.Paper03.evalWire_appendDag_old` (`theorem`, L6473)
+
+```lean
+theorem DPTheory.Paper03.evalWire_appendDag_old :
+∀ {n n' : ℕ} (x : Fin n → Bool) (inMap : Fin n' → ℕ) (acc sub : List DPTheory.Paper03.BoolGate)
+  {w : ℕ},
+  w < n + acc.length →
+    DPTheory.Paper03.evalWire x (DPTheory.Paper03.appendDag n n' inMap acc sub) w =
+      DPTheory.Paper03.evalWire x acc w
+```
+
+### `DPTheory.Paper03.evalWire_appendDag` (`theorem`, L6483)
+
+```lean
+theorem DPTheory.Paper03.evalWire_appendDag :
+∀ {n n' : ℕ} (x : Fin n → Bool) (inMap : Fin n' → ℕ) (acc sub : List DPTheory.Paper03.BoolGate),
+  DPTheory.Paper03.DagWF n' sub →
+    (∀ (i : Fin n'), inMap i < n + acc.length) →
+      ∀ w < n' + sub.length,
+        DPTheory.Paper03.evalWire x (DPTheory.Paper03.appendDag n n' inMap acc sub)
+            (DPTheory.Paper03.remapWire n' (n + acc.length) inMap w) =
+          DPTheory.Paper03.evalWire (fun i => DPTheory.Paper03.evalWire x acc (inMap i)) sub w
+```
+
+### `DPTheory.Paper03.BoolCircuit.eval_constFalse` (`theorem`, L6538)
+
+```lean
+theorem DPTheory.Paper03.BoolCircuit.eval_constFalse :
+∀ (n : ℕ) (x : Fin n → Bool), (DPTheory.Paper03.BoolCircuit.constFalse n).eval x = false
+```
+
+### `DPTheory.Paper03.exists_boolCircuit` (`theorem`, L6542)
+
+```lean
+theorem DPTheory.Paper03.exists_boolCircuit :
+∀ {n : ℕ} (f : (Fin n → Bool) → Bool), ∃ C, ∀ (x : Fin n → Bool), C.eval x = f x
+```
+
+### `DPTheory.Paper03.exists_boolCircuit_threshold` (`theorem`, L6714)
+
+```lean
+theorem DPTheory.Paper03.exists_boolCircuit_threshold :
+∀ {n M : ℕ} (b : Fin M → DPTheory.Paper03.BoolCircuit n) (τ : ℕ),
+  ∃ C,
+    (∀ (x : Fin n → Bool), C.eval x = decide (τ ≤ {m | (b m).eval x = true}.card)) ∧
+      C.size ≤ ∑ m, (b m).size + 2 * M ^ 2 + 2
+```
+
+### `DPTheory.Paper03.minBoolCircuitSize_nonneg` (`theorem`, L6888)
+
+```lean
+theorem DPTheory.Paper03.minBoolCircuitSize_nonneg :
+∀ {n : ℕ} (f : (Fin n → Bool) → Bool), 0 ≤ DPTheory.Paper03.minBoolCircuitSize f
+```
+
+### `DPTheory.Paper03.minBoolCircuitSize_le` (`theorem`, L6892)
+
+```lean
+theorem DPTheory.Paper03.minBoolCircuitSize_le :
+∀ {n : ℕ} {f : (Fin n → Bool) → Bool} (C : DPTheory.Paper03.BoolCircuit n),
+  (∀ (x : Fin n → Bool), C.eval x = f x) → DPTheory.Paper03.minBoolCircuitSize f ≤ ↑C.size
+```
+
+### `DPTheory.Paper03.boolCircuit_suffixCompose_size_le` (`theorem`, L6965)
+
+```lean
+theorem DPTheory.Paper03.boolCircuit_suffixCompose_size_le :
+∀ {ℓ k j d : ℕ} (hk : j + 1 + d = k)
+  (M : (i : Fin d) → DPTheory.Paper03.MultiBoolCircuit ((j + 1 + ↑i) * ℓ) ℓ)
+  (D : DPTheory.Paper03.BoolCircuit (k * ℓ)) (y_lt : Fin j → Fin ℓ → Bool),
+  ∃ C,
+    C.size ≤ 2 + ∑ i, (M i).size + D.size ∧
+      ∀ (y : Fin ℓ → Bool),
+        C.eval y =
+          D.eval fun idx =>
+            have p := DPTheory.Paper03.splitFlatIdx (Fin.cast ⋯ idx);
+            DPTheory.Paper03.evalBoolSuffix M y_lt y d ⋯ p.1 p.2
+```
+
+### `DPTheory.Paper03.BoolCircuit.eval_bnot` (`theorem`, L7094)
+
+```lean
+theorem DPTheory.Paper03.BoolCircuit.eval_bnot :
+∀ {n : ℕ} (C : DPTheory.Paper03.BoolCircuit n) (x : Fin n → Bool), C.bnot.eval x = !C.eval x
+```
+
+### `DPTheory.Paper03.BoolCircuit.size_bnot` (`theorem`, L7098)
+
+```lean
+theorem DPTheory.Paper03.BoolCircuit.size_bnot :
+∀ {n : ℕ} (C : DPTheory.Paper03.BoolCircuit n), C.bnot.size = C.size + 1
+```
+
+### `DPTheory.Paper03.MultiBoolCircuit.castInput_size` (`theorem`, L7146)
+
+```lean
+theorem DPTheory.Paper03.MultiBoolCircuit.castInput_size :
+∀ {n n' m : ℕ} (h : n = n') (C : DPTheory.Paper03.MultiBoolCircuit n m),
+  (DPTheory.Paper03.MultiBoolCircuit.castInput h C).size = C.size
+```
+
+### `DPTheory.Paper03.MultiBoolCircuit.castInput_eval_flat` (`theorem`, L7150)
+
+```lean
+theorem DPTheory.Paper03.MultiBoolCircuit.castInput_eval_flat :
+∀ {a a' l m : ℕ} (h : a = a') (C : DPTheory.Paper03.MultiBoolCircuit (a * l) m)
+  (z : Fin a' → Fin l → Bool),
+  (DPTheory.Paper03.MultiBoolCircuit.castInput ⋯ C).eval (DPTheory.Paper03.flattenTranscript z) =
+    C.eval (DPTheory.Paper03.flattenTranscript (z ∘ Fin.cast h))
+```
+
+### `DPTheory.Paper03.BoolCircuitSuffixSamplers.runSuffix_eq_evalBoolSuffix` (`theorem`, L7157)
+
+```lean
+theorem DPTheory.Paper03.BoolCircuitSuffixSamplers.runSuffix_eq_evalBoolSuffix :
+∀ {ℓ : ℕ → ℕ} {Q : (κ r : ℕ) → (Fin r → Fin (ℓ κ) → Bool) → PMF (Fin (ℓ κ) → Bool)}
+  (cs : DPTheory.Paper03.BoolCircuitSuffixSamplers ℓ Q) (κ j d : ℕ)
+  (y_lt : Fin j → Fin (ℓ κ) → Bool) (y : Fin (ℓ κ) → Bool) (ω : (i : Fin d) → cs.Ω κ (j + ↑i))
+  (m : ℕ) (hm : m ≤ d),
+  (cs.toSuffixSamplers.runSuffix κ j m (Fin.snoc y_lt y) fun i => ω ⟨↑i, ⋯⟩) =
+    DPTheory.Paper03.evalBoolSuffix
+      (fun i => DPTheory.Paper03.MultiBoolCircuit.castInput ⋯ (cs.C κ (j + ↑i) (ω i))) y_lt y m hm
+```
+
 ### `DPTheory.Paper03.boolCircuit_poly_round_comp_fdp_composition` (`theorem`, L7182)
 
 ```lean
@@ -1609,6 +3002,24 @@ theorem DPTheory.Paper03.boolCircuit_poly_round_comp_fdp_composition :
                 (fun κ => (DPTheory.Paper03.adaptiveTranscriptPMF (P κ) (k κ)).toMeasure)
                 (fun κ => (DPTheory.Paper03.adaptiveTranscriptPMF (Q κ) (k κ)).toMeasure) fun κ =>
                 DPTheory.Paper03.tensorTradeoff (k κ) (fun j => fs κ ↑j) ⋯
+```
+
+### `DPTheory.Paper03.boolCircuit_hround_of_unconditional` (`theorem`, L7281)
+
+```lean
+theorem DPTheory.Paper03.boolCircuit_hround_of_unconditional :
+∀ (ℓ k : ℕ → ℕ) (P Q : (κ r : ℕ) → (Fin r → Fin (ℓ κ) → Bool) → PMF (Fin (ℓ κ) → Bool))
+  (fs : ℕ → ℕ → ℝ → ℝ),
+  (∀ (κ : ℕ) (j : Fin (k κ)) (z : Fin ↑j → Fin (ℓ κ) → Bool) (C : (Fin (ℓ κ) → Bool) → Bool),
+      fs κ (↑j) (DPTheory.Paper03.pmfBoolProb (P κ (↑j) z) C) ≤
+        1 - DPTheory.Paper03.pmfBoolProb (Q κ (↑j) z) C) →
+    ∀ C ∈ DPTheory.Paper03.PolySizeCircuits (DPTheory.Paper03.boolCircuitCostModel ℓ),
+      ∃ ν,
+        (∀ (κ : ℕ), 0 ≤ ν κ) ∧
+          DPTheory.Paper03.IsNegligible ν ∧
+            ∀ (κ : ℕ) (j : Fin (k κ)) (y_lt : Fin ↑j → Fin (ℓ κ) → Bool),
+              fs κ (↑j) (DPTheory.Paper03.pmfBoolProb (P κ (↑j) y_lt) (C κ)) - ν κ ≤
+                1 - DPTheory.Paper03.pmfBoolProb (Q κ (↑j) y_lt) (C κ)
 ```
 
 ### `DPTheory.Paper03.boolCircuit_poly_round_comp_gdp_composition` (`theorem`, L7297)
@@ -1704,6 +3115,52 @@ theorem DPTheory.Paper03.boolCircuit_poly_round_comp_epsDelta_composition :
                         fun κ =>
                         DPTheory.Paper03.tensorTradeoff (k κ)
                           (fun j => DPTheory.epsDeltaSymTradeoff (ε κ ↑j) (δ κ ↑j)) ⋯
+```
+
+### `DPTheory.Paper03.PKE.brute_correct` (`theorem`, L7520)
+
+```lean
+theorem DPTheory.Paper03.PKE.brute_correct :
+∀ {PK SK CT : Type} (E : DPTheory.Paper03.PKE PK SK CT) (w : Bool) (y : PK × CT),
+  (E.M₁ w) y ≠ 0 → E.brute y = w
+```
+
+### `DPTheory.Paper03.wire2_mem_oneCoordObservers` (`theorem`, L7747)
+
+```lean
+theorem DPTheory.Paper03.wire2_mem_oneCoordObservers :
+(fun x => DPTheory.Paper03.wire2 Bool) ∈ DPTheory.Paper03.oneCoordObservers
+```
+
+### `DPTheory.Paper03.otpPKE_M₁` (`theorem`, L7750)
+
+```lean
+theorem DPTheory.Paper03.otpPKE_M₁ :
+∀ (w : Bool),
+  DPTheory.Paper03.otpPKE.M₁ w = PMF.map (fun b => (b, w ^^ b)) DPTheory.Paper03.unifBoolPMF
+```
+
+### `DPTheory.Paper03.toy_xor_encryption_broken_by_two_input_circuit` (`theorem`, L7753)
+
+```lean
+theorem DPTheory.Paper03.toy_xor_encryption_broken_by_two_input_circuit :
+have recovers := fun C =>
+  ∀ (m : Bool), (PMF.map (fun y => C.eval ![y.1, y.2]) (DPTheory.Paper03.otpPKE.M₁ m)) m = 1;
+(∃ C, C.size = 2 ∧ recovers C) ∧ ∃ C, C.size = 4 ∧ recovers C
+```
+
+### `DPTheory.Paper03.otpPKE_ind_cpa` (`theorem`, L7776)
+
+```lean
+theorem DPTheory.Paper03.otpPKE_ind_cpa :
+∀ D ∈ DPTheory.Paper03.oneCoordObservers,
+  ∃ ν,
+    (∀ (κ : ℕ), 0 ≤ ν κ) ∧
+      DPTheory.Paper03.IsNegligible ν ∧
+        ∀ (κ : ℕ),
+          |(D κ).prob (DPTheory.Paper03.otpPKE.M₁ false).toMeasure -
+                (D κ).prob (DPTheory.Paper03.otpPKE.M₁ true).toMeasure| ≤
+            ν κ
 ```
 
 ## 3. Compiled Non-Vacuity Witnesses (7)
@@ -1956,155 +3413,8 @@ theorem DPTheory.Paper03.zero_measure_not_probApproxDP_paper03 :
   (ε δ : ℝ), ¬DPTheory.ProbApproxDP (fun x => 0) Adj ε δ
 ```
 
-## 5. Index of Remaining Public Declarations (148)
+## 5. Index of Remaining Public Declarations (1)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L158 | `theorem` | `DPTheory.Paper03.validTradeoff_f_one_eq_zero` |
-| L162 | `theorem` | `DPTheory.Paper03.validTradeoff_f_zero_le_one` |
-| L166 | `theorem` | `DPTheory.Paper03.validTradeoff_f_nonneg` |
-| L170 | `theorem` | `DPTheory.Paper03.validTradeoff_f_le_one_sub` |
-| L174 | `theorem` | `DPTheory.Paper03.validTradeoff_f_le_one` |
-| L183 | `theorem` | `DPTheory.Paper03.tradeoffModulus_nonneg` |
-| L189 | `theorem` | `DPTheory.Paper03.validTradeoff_sub_le_modulus` |
-| L222 | `theorem` | `DPTheory.Paper03.tradeoffModulus_bound` |
-| L248 | `theorem` | `DPTheory.Paper03.validTradeoff_le_shift_add_modulus` |
-| L264 | `theorem` | `DPTheory.Paper03.isContinuousTradeoff_epsDeltaSym` |
-| L312 | `theorem` | `DPTheory.Paper03.tradeoffModulus_epsDeltaSym` |
-| L332 | `theorem` | `DPTheory.Paper03.tradeoffModulus_epsDeltaSym_exp_neg` |
-| L356 | `theorem` | `DPTheory.Paper03.hasPolyLogInvModulus_epsDeltaSym` |
-| L423 | `theorem` | `DPTheory.Paper03.bernMeasure_isProbability` |
-| L431 | `theorem` | `DPTheory.Paper03.bernMeasure_true` |
-| L434 | `theorem` | `DPTheory.Paper03.bernMeasure_false` |
-| L437 | `theorem` | `DPTheory.Paper03.integral_bernMeasure` |
-| L449 | `theorem` | `DPTheory.Paper03.tradeoffFn_bernMeasure_le_vertex` |
-| L465 | `theorem` | `DPTheory.Paper03.tradeoffFn_bernMeasure_ge` |
-| L551 | `theorem` | `DPTheory.Paper03.BinaryObserver.integrable` |
-| L559 | `theorem` | `DPTheory.Paper03.BinaryObserver.prob_mem_Icc` |
-| L567 | `theorem` | `DPTheory.Paper03.BinaryObserver.prob_compl` |
-| L584 | `theorem` | `DPTheory.Paper03.BinaryObserver.bind_eq_pushMeasure` |
-| L828 | `theorem` | `DPTheory.Paper03.measurable_bernoulliMixKernel` |
-| L849 | `theorem` | `DPTheory.Paper03.bind_bernoulliMixKernel` |
-| L1009 | `theorem` | `DPTheory.Paper03.isBernoulliMixtureClosed_nat_markov` |
-| L1027 | `theorem` | `DPTheory.Paper03.observerTradeoff_convex_and_lipschitz` |
-| L1183 | `theorem` | `DPTheory.Paper03.isContinuousTradeoff_id` |
-| L1269 | `theorem` | `DPTheory.Paper03.canonicalStieltjes_apply_of_neg` |
-| L1274 | `theorem` | `DPTheory.Paper03.canonicalStieltjes_apply_of_mem_Icc` |
-| L1279 | `theorem` | `DPTheory.Paper03.canonicalStieltjes_apply_of_gt_one` |
-| L1285 | `theorem` | `DPTheory.Paper03.canonicalStieltjes_tendsto_atBot` |
-| L1291 | `theorem` | `DPTheory.Paper03.canonicalStieltjes_tendsto_atTop` |
-| L1306 | `theorem` | `DPTheory.Paper03.instIsProbabilityMeasureCanonicalQ` |
-| L1311 | `theorem` | `DPTheory.Paper03.instIsProbabilityMeasureCanonicalP` |
-| L1314 | `theorem` | `DPTheory.Paper03.canonicalQ_Iic` |
-| L1323 | `theorem` | `DPTheory.Paper03.canonicalP_Iic` |
-| L1330 | `theorem` | `DPTheory.Paper03.canonicalP_eq_volume_restrict_Icc` |
-| L1360 | `theorem` | `DPTheory.Paper03.integral_indicator_Iic_canonicalQ` |
-| L1367 | `theorem` | `DPTheory.Paper03.integral_indicator_Iic_canonicalP` |
-| L1499 | `theorem` | `DPTheory.Paper03.tradeoffFn_canonicalPair` |
-| L1812 | `theorem` | `DPTheory.Paper03.isValidTradeoff_tensorTradeoff` |
-| L1819 | `theorem` | `DPTheory.Paper03.continuousOn_tradeoffFn` |
-| L1984 | `theorem` | `DPTheory.Paper03.isContinuousTradeoff_tradeoffFn` |
-| L1991 | `theorem` | `DPTheory.Paper03.isContinuousTradeoff_tensorTradeoff` |
-| L1998 | `theorem` | `DPTheory.Paper03.tensorTradeoff_id` |
-| L2007 | `theorem` | `DPTheory.Paper03.tensorTradeoff_one` |
-| L2043 | `theorem` | `DPTheory.Paper03.isContinuousTradeoff_gaussianTradeoff` |
-| L2047 | `theorem` | `DPTheory.Paper03.gaussianReal_apply_eq_integral` |
-| L2055 | `theorem` | `DPTheory.Paper03.stdNormalCDF_eq_integral` |
-| L2059 | `theorem` | `DPTheory.Paper03.stdNormalCDF_strictMono` |
-| L2078 | `theorem` | `DPTheory.Paper03.stdNormalCDF_continuous` |
-| L2102 | `theorem` | `DPTheory.Paper03.stdNormalCDF_mem_Ioo` |
-| L2129 | `theorem` | `DPTheory.Paper03.stdNormalCDF_tendsto_atTop` |
-| L2150 | `theorem` | `DPTheory.Paper03.stdNormalCDF_neg` |
-| L2171 | `theorem` | `DPTheory.Paper03.stdNormalCDF_tendsto_atBot` |
-| L2178 | `theorem` | `DPTheory.Paper03.exists_stdNormalCDF_eq` |
-| L2186 | `theorem` | `DPTheory.Paper03.gaussianReal_Iic_eq_stdNormalCDF` |
-| L2195 | `theorem` | `DPTheory.Paper03.gaussianTradeoff_one_sub_cdf` |
-| L2295 | `theorem` | `DPTheory.Paper03.gaussianTradeoff_zero_eq_one` |
-| L2313 | `theorem` | `DPTheory.Paper03.gaussian_tail_upper` |
-| L2363 | `theorem` | `DPTheory.Paper03.gaussian_tail_lower` |
-| L2407 | `theorem` | `DPTheory.Paper03.tradeoffModulus_gaussianTradeoff_exp_neg` |
-| L2459 | `theorem` | `DPTheory.Paper03.hasPolyLogInvModulus_gaussian` |
-| L2568 | `theorem` | `DPTheory.Paper03.gaussianReal_pi_map_linear` |
-| L2641 | `theorem` | `DPTheory.Paper03.gaussian_pi_tradeoff_eq` |
-| L2838 | `theorem` | `DPTheory.Paper03.tensorTradeoff_gaussian` |
-| L3003 | `theorem` | `DPTheory.Paper03.tensorTradeoff_gaussian_const` |
-| L3041 | `theorem` | `DPTheory.Paper03.pmf_sum_toReal` |
-| L3048 | `theorem` | `DPTheory.Paper03.integral_pmf_toMeasure` |
-| L3056 | `theorem` | `DPTheory.Paper03.pmfTailProb_add_leProb` |
-| L3068 | `theorem` | `DPTheory.Paper03.pmfTailProb_mem_Icc` |
-| L3075 | `theorem` | `DPTheory.Paper03.pmfLeProb_mem_Icc` |
-| L3081 | `theorem` | `DPTheory.Paper03.pmfBoolProb_mem_Icc` |
-| L3088 | `theorem` | `DPTheory.Paper03.pmfTailProb_antitone` |
-| L3099 | `theorem` | `DPTheory.Paper03.pmfExpect_eq_integral_tailProb` |
-| L3135 | `theorem` | `DPTheory.Paper03.le_scoreMax` |
-| L3138 | `theorem` | `DPTheory.Paper03.scoreMax_mem_Icc` |
-| L3150 | `theorem` | `DPTheory.Paper03.bathtubOrder_antitone` |
-| L3154 | `theorem` | `DPTheory.Paper03.bathtubOrder_zero_eq_scoreMax` |
-| L3167 | `theorem` | `DPTheory.Paper03.bathtubPrefix_zero` |
-| L3170 | `theorem` | `DPTheory.Paper03.bathtubPrefix_card` |
-| L3178 | `theorem` | `DPTheory.Paper03.bathtubPrefix_succ` |
-| L3190 | `theorem` | `DPTheory.Paper03.bathtubPrefix_mono` |
-| L3198 | `theorem` | `DPTheory.Paper03.bathtubPrefix_mem_Icc` |
-| L3215 | `theorem` | `DPTheory.Paper03.bathtubWeight_nonneg` |
-| L3224 | `theorem` | `DPTheory.Paper03.bathtubWeight_sum_prefix` |
-| L3251 | `theorem` | `DPTheory.Paper03.bathtubWeight_sum_all` |
-| L3269 | `theorem` | `DPTheory.Paper03.bathtubPMF_apply_order` |
-| L3331 | `theorem` | `DPTheory.Paper03.bathtub_fdp` |
-| L3578 | `theorem` | `DPTheory.Paper03.bathtub_superlevel_prob` |
-| L3641 | `theorem` | `DPTheory.Paper03.bathtub_layer_cake_gap` |
-| L3669 | `theorem` | `DPTheory.Paper03.bathtub_lp_optimal` |
-| L3740 | `theorem` | `DPTheory.Paper03.boolToReal_mem_Icc` |
-| L3743 | `theorem` | `DPTheory.Paper03.boolToReal_sq` |
-| L3746 | `theorem` | `DPTheory.Paper03.measurable_boolToReal` |
-| L3754 | `theorem` | `DPTheory.Paper03.scoreOfCircuit_mem_Icc` |
-| L3778 | `theorem` | `DPTheory.Paper03.empiricalScore_eq_card_div` |
-| L3788 | `theorem` | `DPTheory.Paper03.empiricalScore_mem_Icc` |
-| L3796 | `theorem` | `DPTheory.Paper03.measurable_empiricalScore` |
-| L3803 | `theorem` | `DPTheory.Paper03.thresholdCircuit_iff_empiricalScore_gt` |
-| L3823 | `theorem` | `DPTheory.Paper03.hoeffding_empirical_tail` |
-| L3869 | `theorem` | `DPTheory.Paper03.empirical_overshoot_variance_bound` |
-| L4030 | `theorem` | `DPTheory.Paper03.horizontal_shift_expected_gap` |
-| L4754 | `theorem` | `DPTheory.Paper03.pmfExpect_adaptiveTranscriptPMF_succ` |
-| L4807 | `theorem` | `DPTheory.Paper03.discreteMeasurableSpace_fin_pi` |
-| L4820 | `theorem` | `DPTheory.Paper03.adaptiveTranscriptPMF_toMeasure_eq_adaptivePi` |
-| L5188 | `theorem` | `DPTheory.Paper03.adaptiveTranscriptPMF_eq_bind_suffixRun` |
-| L5203 | `theorem` | `DPTheory.Paper03.adaptiveTranscriptPMF_congr` |
-| L5214 | `theorem` | `DPTheory.Paper03.suffixRun_congr` |
-| L5225 | `theorem` | `DPTheory.Paper03.pmfExpect_bind` |
-| L5256 | `theorem` | `DPTheory.Paper03.realSuffixScore_mem_Icc` |
-| L5275 | `theorem` | `DPTheory.Paper03.hybrid_step_identity` |
-| L5319 | `theorem` | `DPTheory.Paper03.hybrid_telescope_identity` |
-| L5837 | `theorem` | `DPTheory.Paper03.polySize_threshold_closure` |
-| L5929 | `theorem` | `DPTheory.Paper03.SuffixMechanismSamplers.measurable_runSuffix` |
-| L5974 | `theorem` | `DPTheory.Paper03.SuffixMechanismSamplers.law_runSuffix` |
-| L6099 | `theorem` | `DPTheory.Paper03.scoreOfCircuit_realSuffixCircuit` |
-| L6391 | `def` | `DPTheory.Paper03.BoolGate.mapWires` |
-| L6421 | `theorem` | `DPTheory.Paper03.evalWire_cons_of_lt` |
-| L6436 | `def` | `DPTheory.Paper03.remapWire` |
-| L6439 | `def` | `DPTheory.Paper03.appendDag` |
-| L6446 | `theorem` | `DPTheory.Paper03.appendDag_length` |
-| L6452 | `theorem` | `DPTheory.Paper03.appendDag_wf` |
-| L6473 | `theorem` | `DPTheory.Paper03.evalWire_appendDag_old` |
-| L6483 | `theorem` | `DPTheory.Paper03.evalWire_appendDag` |
-| L6535 | `def` | `DPTheory.Paper03.BoolCircuit.constFalse` |
-| L6538 | `theorem` | `DPTheory.Paper03.BoolCircuit.eval_constFalse` |
-| L6542 | `theorem` | `DPTheory.Paper03.exists_boolCircuit` |
 | L6631 | `def` | `DPTheory.Paper03.buildThresholdRow` |
-| L6714 | `theorem` | `DPTheory.Paper03.exists_boolCircuit_threshold` |
-| L6888 | `theorem` | `DPTheory.Paper03.minBoolCircuitSize_nonneg` |
-| L6892 | `theorem` | `DPTheory.Paper03.minBoolCircuitSize_le` |
-| L6951 | `def` | `DPTheory.Paper03.evalBoolSuffix` |
-| L6965 | `theorem` | `DPTheory.Paper03.boolCircuit_suffixCompose_size_le` |
-| L7090 | `def` | `DPTheory.Paper03.BoolCircuit.bnot` |
-| L7094 | `theorem` | `DPTheory.Paper03.BoolCircuit.eval_bnot` |
-| L7098 | `theorem` | `DPTheory.Paper03.BoolCircuit.size_bnot` |
-| L7142 | `def` | `DPTheory.Paper03.MultiBoolCircuit.castInput` |
-| L7146 | `theorem` | `DPTheory.Paper03.MultiBoolCircuit.castInput_size` |
-| L7150 | `theorem` | `DPTheory.Paper03.MultiBoolCircuit.castInput_eval_flat` |
-| L7157 | `theorem` | `DPTheory.Paper03.BoolCircuitSuffixSamplers.runSuffix_eq_evalBoolSuffix` |
-| L7281 | `theorem` | `DPTheory.Paper03.boolCircuit_hround_of_unconditional` |
-| L7520 | `theorem` | `DPTheory.Paper03.PKE.brute_correct` |
-| L7747 | `theorem` | `DPTheory.Paper03.wire2_mem_oneCoordObservers` |
-| L7750 | `theorem` | `DPTheory.Paper03.otpPKE_M₁` |
-| L7753 | `theorem` | `DPTheory.Paper03.toy_xor_encryption_broken_by_two_input_circuit` |
-| L7776 | `theorem` | `DPTheory.Paper03.otpPKE_ind_cpa` |

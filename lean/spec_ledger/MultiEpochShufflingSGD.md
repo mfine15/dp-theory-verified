@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 27 / 27 (0 omitted) |
+| Headline Transitive Local Defs Included | 40 / 40 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 2 |
 | Negative-Control / Anti-Gaming Theorems | 3 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (33)
+## 1. Key Definitions & Transitive Headline Dependencies (42)
 
 ### `DPTheory.MultiEpoch.W` (`def`, L75)
 
@@ -34,6 +34,25 @@ def DPTheory.MultiEpoch.W :
 ℝ → ℝ → ℝ
 :=
 fun u z => Real.exp (u * z - u ^ 2 / 2)
+```
+
+### `DPTheory.MultiEpoch.target` (`def`, L93)
+
+```lean
+def DPTheory.MultiEpoch.target :
+ℝ → ℕ → ℝ → ℝ
+:=
+fun w n z => Real.exp (w * z + w ^ 2 / 2) / ↑n
+```
+
+### `DPTheory.MultiEpoch.J` (`def`, L96)
+
+```lean
+def DPTheory.MultiEpoch.J :
+ℝ → ℕ → ℝ → ℝ
+:=
+fun w n a =>
+  ∫ (z : ℝ), DPTheory.MultiEpoch.target w n z ^ (a - 1) ∂ProbabilityTheory.gaussianReal 0 1
 ```
 
 ### `DPTheory.MultiEpoch.base` (`def`, L127)
@@ -99,6 +118,15 @@ def DPTheory.MultiEpoch.inverseCost :
 ℝ → ℕ → ℕ → ℝ
 :=
 fun w n E => ↑E * (w ^ 2 / 2 + w ^ 2 / (2 * ↑n))
+```
+
+### `DPTheory.MultiEpoch.envelope` (`def`, L272)
+
+```lean
+def DPTheory.MultiEpoch.envelope :
+{n : ℕ} → ℝ → (Fin n → ℝ) → ℝ
+:=
+fun {n} w z => ∏ i, Real.exp (-w / ↑n * z i + w ^ 2 / (2 * ↑n))
 ```
 
 ### `DPTheory.MultiEpoch.singleTarget` (`def`, L354)
@@ -222,6 +250,15 @@ def DPTheory.MultiEpoch.jump :
 fun k f q L c => ∫ (z : Fin k → ℝ), DPTheory.MultiEpoch.payoff f q L c z ∂DPTheory.MultiEpoch.base k
 ```
 
+### `DPTheory.MultiEpoch.test` (`def`, L686)
+
+```lean
+def DPTheory.MultiEpoch.test :
+{n : ℕ} → (Fin n → ℝ) → (Fin n → ℝ) → (Fin n → ℝ) → ℝ
+:=
+fun {n} v d z => Real.exp (∑ i, (v i * z i + d i))
+```
+
 ### `DPTheory.MultiEpoch.ell` (`def`, L803)
 
 ```lean
@@ -257,6 +294,15 @@ fun k f q rate =>
             Filter.atTop (nhds 1)
 ```
 
+### `DPTheory.MultiEpoch.logTarget` (`def`, L908)
+
+```lean
+def DPTheory.MultiEpoch.logTarget :
+ℝ → ℝ → ℝ → ℝ
+:=
+fun w L z => w * z + w ^ 2 / 2 - L
+```
+
 ### `DPTheory.MultiEpoch.logForward` (`def`, L910)
 
 ```lean
@@ -276,6 +322,17 @@ fun u c L =>
   ∫ (z : ℝ),
     Real.exp
       ((c * L - 1) * DPTheory.MultiEpoch.logForward u L z) ∂ProbabilityTheory.gaussianReal 0 1
+```
+
+### `DPTheory.MultiEpoch.forwardRate` (`def`, L1141)
+
+```lean
+def DPTheory.MultiEpoch.forwardRate :
+ℝ → ℝ → ℝ
+:=
+fun u c =>
+  if 2 * u ^ 2 * c ≤ 1 then 2 * u ^ 2 * c ^ 2 - c
+  else if u ^ 2 * c ≤ 1 then c - 1 / (2 * u ^ 2) else u ^ 2 * c ^ 2 / 2
 ```
 
 ### `DPTheory.MultiEpoch.Dual` (`def`, L1186)
@@ -299,6 +356,24 @@ def DPTheory.MultiEpoch.slotMixture :
 fun n w =>
   (↑n)⁻¹ •
     ∑ i, MeasureTheory.Measure.pi fun j => ProbabilityTheory.gaussianReal (if j = i then w else 0) 1
+```
+
+### `DPTheory.MultiEpoch.critLo` (`def`, L1564)
+
+```lean
+def DPTheory.MultiEpoch.critLo :
+ℝ → ℝ → ℝ
+:=
+fun u R => Real.log (√(2 * Real.pi))⁻¹ - (R / u + 1) ^ 2 / 2 - 1 / (2 * u ^ 2)
+```
+
+### `DPTheory.MultiEpoch.critHi` (`def`, L1565)
+
+```lean
+def DPTheory.MultiEpoch.critHi :
+ℝ → ℝ → ℝ
+:=
+fun u R => (R / u) ^ 2 / 2 + 1 / u ^ 2 + R / u ^ 2 * (u ^ 2 / 2 + Real.log 4 + Real.log R - R)
 ```
 
 ### `DPTheory.MultiEpoch.normalVector` (`def`, L1720)
@@ -394,6 +469,15 @@ fun {X} {u} {d} {ι} [Fintype ι] g n b E x =>
   (↑(Fintype.card ι))⁻¹ • ∑ i, DPTheory.MultiEpoch.vectorTranscript (g i) n b E x
 ```
 
+### `DPTheory.MultiEpoch.boxFailure` (`def`, L1988)
+
+```lean
+def DPTheory.MultiEpoch.boxFailure :
+(n : ℕ) → Set (Fin n → ℝ)
+:=
+fun n => {z | ∃ i, 8 * DPTheory.MultiEpoch.ell n - 1 < |z i|}
+```
+
 ### `DPTheory.MultiEpoch.thresholdDelta` (`def`, L1990)
 
 ```lean
@@ -424,7 +508,143 @@ def DPTheory.MultiEpoch.raw :
 fun x => if x 0 = true then 1 else -1
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (95)
+
+### `DPTheory.MultiEpoch.normal_exp` (`theorem`, L77)
+
+```lean
+theorem DPTheory.MultiEpoch.normal_exp :
+∀ (t c : ℝ),
+  ∫ (z : ℝ), Real.exp (t * z + c) ∂ProbabilityTheory.gaussianReal 0 1 = Real.exp (t ^ 2 / 2 + c)
+```
+
+### `DPTheory.MultiEpoch.fourthMoment` (`theorem`, L84)
+
+```lean
+theorem DPTheory.MultiEpoch.fourthMoment :
+∀ (u : ℝ) (n : ℕ),
+  ∫ (z : ℝ), (DPTheory.MultiEpoch.W u z / ↑n) ^ 4 ∂ProbabilityTheory.gaussianReal 0 1 =
+    Real.exp (6 * u ^ 2) / ↑n ^ 4
+```
+
+### `DPTheory.MultiEpoch.J_exact` (`theorem`, L99)
+
+```lean
+theorem DPTheory.MultiEpoch.J_exact :
+∀ (w a : ℝ) {n : ℕ},
+  0 < n → DPTheory.MultiEpoch.J w n a = Real.exp ((a - 1) * (a * w ^ 2 / 2 - Real.log ↑n))
+```
+
+### `DPTheory.MultiEpoch.J_rate` (`theorem`, L113)
+
+```lean
+theorem DPTheory.MultiEpoch.J_rate :
+∀ (w c : ℝ),
+  Filter.Tendsto (fun n => Real.log (DPTheory.MultiEpoch.J w n (c * Real.log ↑n)) / Real.log ↑n ^ 2)
+    Filter.atTop (nhds (w ^ 2 * c ^ 2 / 2 - c))
+```
+
+### `DPTheory.MultiEpoch.base_prob` (`theorem`, L129)
+
+```lean
+theorem DPTheory.MultiEpoch.base_prob :
+∀ (n : ℕ), MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.base n)
+```
+
+### `DPTheory.MultiEpoch.likelihood_pos` (`theorem`, L133)
+
+```lean
+theorem DPTheory.MultiEpoch.likelihood_pos :
+∀ {n : ℕ} (w : ℝ), 0 < n → ∀ (z : Fin n → ℝ), 0 < DPTheory.MultiEpoch.likelihood w z
+```
+
+### `DPTheory.MultiEpoch.tiltIntegral` (`theorem`, L138)
+
+```lean
+theorem DPTheory.MultiEpoch.tiltIntegral :
+∀ {n : ℕ} (v : Fin n → ℝ),
+  ∫ (z : Fin n → ℝ), ∏ i, DPTheory.MultiEpoch.W (v i) (z i) ∂DPTheory.MultiEpoch.base n = 1
+```
+
+### `DPTheory.MultiEpoch.slotIntegral` (`theorem`, L144)
+
+```lean
+theorem DPTheory.MultiEpoch.slotIntegral :
+∀ {n : ℕ} (w : ℝ) (i : Fin n),
+  ∫ (z : Fin n → ℝ), DPTheory.MultiEpoch.W w (z i) ∂DPTheory.MultiEpoch.base n = 1
+```
+
+### `DPTheory.MultiEpoch.slotPair` (`theorem`, L151)
+
+```lean
+theorem DPTheory.MultiEpoch.slotPair :
+∀ {n : ℕ} (w : ℝ) (i j : Fin n),
+  ∫ (z : Fin n → ℝ),
+      DPTheory.MultiEpoch.W w (z i) * DPTheory.MultiEpoch.W w (z j) ∂DPTheory.MultiEpoch.base n =
+    if i = j then Real.exp (w ^ 2) else 1
+```
+
+### `DPTheory.MultiEpoch.intOfNe` (`theorem`, L172)
+
+```lean
+theorem DPTheory.MultiEpoch.intOfNe :
+∀ {Ω : Type u_1} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω} {f : Ω → ℝ},
+  ∫ (x : Ω), f x ∂μ ≠ 0 → MeasureTheory.Integrable f μ
+```
+
+### `DPTheory.MultiEpoch.likelihood_mean` (`theorem`, L177)
+
+```lean
+theorem DPTheory.MultiEpoch.likelihood_mean :
+∀ {n : ℕ} (w : ℝ),
+  0 < n → ∫ (z : Fin n → ℝ), DPTheory.MultiEpoch.likelihood w z ∂DPTheory.MultiEpoch.base n = 1
+```
+
+### `DPTheory.MultiEpoch.likelihood_second` (`theorem`, L183)
+
+```lean
+theorem DPTheory.MultiEpoch.likelihood_second :
+∀ {n : ℕ} (w : ℝ),
+  0 < n →
+    ∫ (z : Fin n → ℝ), DPTheory.MultiEpoch.likelihood w z ^ 2 ∂DPTheory.MultiEpoch.base n =
+      1 + (Real.exp (w ^ 2) - 1) / ↑n
+```
+
+### `DPTheory.MultiEpoch.reference_prob` (`theorem`, L198)
+
+```lean
+theorem DPTheory.MultiEpoch.reference_prob :
+∀ (n E : ℕ), MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.reference n E)
+```
+
+### `DPTheory.MultiEpoch.ratio_pos` (`theorem`, L204)
+
+```lean
+theorem DPTheory.MultiEpoch.ratio_pos :
+∀ {n E : ℕ} (w : ℝ), 0 < n → ∀ (z : Fin E → Fin n → ℝ), 0 < DPTheory.MultiEpoch.ratio w z
+```
+
+### `DPTheory.MultiEpoch.ratio_meas` (`theorem`, L207)
+
+```lean
+theorem DPTheory.MultiEpoch.ratio_meas :
+∀ {n E : ℕ} (w : ℝ), Measurable fun z => ENNReal.ofReal (DPTheory.MultiEpoch.ratio w z)
+```
+
+### `DPTheory.MultiEpoch.shifted_prob` (`theorem`, L214)
+
+```lean
+theorem DPTheory.MultiEpoch.shifted_prob :
+∀ {n : ℕ} (w : ℝ),
+  0 < n → ∀ (E : ℕ), MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.shifted n E w)
+```
+
+### `DPTheory.MultiEpoch.cost_nonneg` (`theorem`, L225)
+
+```lean
+theorem DPTheory.MultiEpoch.cost_nonneg :
+∀ (w : ℝ) (n E : ℕ), 0 ≤ DPTheory.MultiEpoch.cost w n E
+```
 
 ### `DPTheory.MultiEpoch.exact_shuffled_R2` (`theorem`, L230)
 
@@ -453,6 +673,25 @@ theorem DPTheory.MultiEpoch.uniform_R2 :
           Filter.atTop (nhds 1)
 ```
 
+### `DPTheory.MultiEpoch.envelope_mean` (`theorem`, L274)
+
+```lean
+theorem DPTheory.MultiEpoch.envelope_mean :
+∀ {n : ℕ} (w : ℝ),
+  0 < n →
+    ∫ (z : Fin n → ℝ), DPTheory.MultiEpoch.envelope w z ∂DPTheory.MultiEpoch.base n =
+      Real.exp (w ^ 2 / 2 + w ^ 2 / (2 * ↑n))
+```
+
+### `DPTheory.MultiEpoch.inverse_bound` (`theorem`, L283)
+
+```lean
+theorem DPTheory.MultiEpoch.inverse_bound :
+∀ {n : ℕ} (w : ℝ),
+  0 < n →
+    ∀ (z : Fin n → ℝ), (DPTheory.MultiEpoch.likelihood w z)⁻¹ ≤ DPTheory.MultiEpoch.envelope w z
+```
+
 ### `DPTheory.MultiEpoch.reverse_R2` (`theorem`, L311)
 
 ```lean
@@ -464,6 +703,44 @@ theorem DPTheory.MultiEpoch.reverse_R2 :
         ENNReal.ofReal (DPTheory.MultiEpoch.inverseCost w n E)
 ```
 
+### `DPTheory.MultiEpoch.singleTarget_RDP` (`theorem`, L361)
+
+```lean
+theorem DPTheory.MultiEpoch.singleTarget_RDP :
+∀ {n : ℕ} (w : ℝ),
+  0 < n →
+    ∀ (E : ℕ),
+      DPTheory.ProbRDP (DPTheory.MultiEpoch.singleTarget n E w) DPTheory.HammingAdj 2
+        (DPTheory.MultiEpoch.budget w n E)
+```
+
+### `DPTheory.MultiEpoch.amplification` (`theorem`, L376)
+
+```lean
+theorem DPTheory.MultiEpoch.amplification :
+∀ {n E : ℕ} {w : ℝ}, w ≠ 0 → 1 < n → 0 < E → DPTheory.MultiEpoch.budget w n E < ↑E * w ^ 2
+```
+
+### `DPTheory.MultiEpoch.tails` (`theorem`, L392)
+
+```lean
+theorem DPTheory.MultiEpoch.tails :
+∀ (μ : ℝ) {t : ℝ},
+  0 ≤ t → (ProbabilityTheory.gaussianReal μ 1).real {x | t < |x - μ|} ≤ 2 * Real.exp (-t ^ 2 / 2)
+```
+
+### `DPTheory.MultiEpoch.overflow` (`theorem`, L409)
+
+```lean
+theorem DPTheory.MultiEpoch.overflow :
+∀ {d : ℕ} (μ : Fin d → ℝ) {B M : ℝ},
+  M ≤ B →
+    (∀ (i : Fin d), |μ i| ≤ M) →
+      (MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (μ i) 1).real
+          {x | ∃ i, B < |x i|} ≤
+        2 * ↑d * Real.exp (-(B - M) ^ 2 / 2)
+```
+
 ### `DPTheory.MultiEpoch.gaussian_event` (`theorem`, L429)
 
 ```lean
@@ -473,6 +750,48 @@ theorem DPTheory.MultiEpoch.gaussian_event :
     |μ - ν| ≤ D →
       DPTheory.EpsDeltaClose (ProbabilityTheory.gaussianReal μ 1)
         (ProbabilityTheory.gaussianReal ν 1) (D * t + D ^ 2 / 2) (2 * Real.exp (-t ^ 2 / 2))
+```
+
+### `DPTheory.MultiEpoch.step_markov` (`theorem`, L486)
+
+```lean
+theorem DPTheory.MultiEpoch.step_markov :
+∀ {n E : ℕ} {X : Type} {b : ℕ} {u : ℝ} (g : DPTheory.MultiEpoch.Policy X u)
+  (perm : DPTheory.MultiEpoch.Schedule n b E) (j : ℕ) (x : Fin (n * b) → X),
+  ProbabilityTheory.IsMarkovKernel (DPTheory.MultiEpoch.step g perm j x)
+```
+
+### `DPTheory.MultiEpoch.transcript_prob` (`theorem`, L495)
+
+```lean
+theorem DPTheory.MultiEpoch.transcript_prob :
+∀ {X : Type} {u : ℝ} (g : DPTheory.MultiEpoch.Policy X u) (n b E : ℕ) (x : Fin (n * b) → X),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.transcript g n b E x)
+```
+
+### `DPTheory.MultiEpoch.total_charge` (`theorem`, L508)
+
+```lean
+theorem DPTheory.MultiEpoch.total_charge :
+∀ {n E b : ℕ} (perm : DPTheory.MultiEpoch.Schedule n b E) (i : Fin (n * b)) (v : ℝ),
+  ∑ j, DPTheory.MultiEpoch.charge perm i v ↑j = ↑E * v
+```
+
+### `DPTheory.MultiEpoch.batch_compare` (`theorem`, L514)
+
+```lean
+theorem DPTheory.MultiEpoch.batch_compare :
+∀ {n E : ℕ} {X : Type} {b : ℕ} {u : ℝ} (g : DPTheory.MultiEpoch.Policy X u)
+  (perm : DPTheory.MultiEpoch.Schedule n b E) {x y : Fin (n * b) → X} (i : Fin (n * b)),
+  (∀ (l : Fin (n * b)), l ≠ i → x l = y l) →
+    ∀ (j : ℕ) (h : Fin j → ℝ) (R : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ → ℝ → ℝ → Prop)
+      (v w : ℝ),
+      (∀ (μ : ℝ), R (ProbabilityTheory.gaussianReal μ 1) (ProbabilityTheory.gaussianReal μ 1) 0 0) →
+        (∀ (μ ν : ℝ),
+            |μ - ν| ≤ 2 * u →
+              R (ProbabilityTheory.gaussianReal μ 1) (ProbabilityTheory.gaussianReal ν 1) v w) →
+          R ((DPTheory.MultiEpoch.step g perm j x) h) ((DPTheory.MultiEpoch.step g perm j y) h)
+            (DPTheory.MultiEpoch.charge perm i v j) (DPTheory.MultiEpoch.charge perm i w j)
 ```
 
 ### `DPTheory.MultiEpoch.batch_private` (`theorem`, L550)
@@ -503,6 +822,223 @@ theorem DPTheory.MultiEpoch.adaptive_approxDP :
           (↑E * (2 * u * t + (2 * u) ^ 2 / 2)) (↑E * (2 * Real.exp (-t ^ 2 / 2)))
 ```
 
+### `DPTheory.MultiEpoch.payoff_range` (`theorem`, L612)
+
+```lean
+theorem DPTheory.MultiEpoch.payoff_range :
+∀ {n : ℕ} (f : ℝ → ℝ) (q L c : ℝ) (z : Fin n → ℝ),
+  DPTheory.MultiEpoch.payoff f q L c z ∈ Set.Icc 0 1
+```
+
+### `DPTheory.MultiEpoch.payoff_int` (`theorem`, L619)
+
+```lean
+theorem DPTheory.MultiEpoch.payoff_int :
+∀ {f : ℝ → ℝ},
+  Measurable f →
+    ∀ (q L c : ℝ) (k : ℕ),
+      MeasureTheory.Integrable (DPTheory.MultiEpoch.payoff f q L c) (DPTheory.MultiEpoch.base k)
+```
+
+### `DPTheory.MultiEpoch.interval_lower` (`theorem`, L633)
+
+```lean
+theorem DPTheory.MultiEpoch.interval_lower :
+∀ {x : ℝ},
+  0 ≤ x →
+    Real.exp (Real.log (√(2 * Real.pi))⁻¹ - (x + 1) ^ 2 / 2) ≤
+      (ProbabilityTheory.gaussianReal 0 1).real (Set.Icc x (x + 1))
+```
+
+### `DPTheory.MultiEpoch.jump_lower` (`theorem`, L650)
+
+```lean
+theorem DPTheory.MultiEpoch.jump_lower :
+∀ {k : ℕ},
+  0 < k →
+    ∀ {f : ℝ → ℝ},
+      Measurable f →
+        ∀ {q L c x : ℝ},
+          0 ≤ x →
+            c ≤ q * L →
+              (∀ (y : ℝ), x ≤ y → q * L + 1 ≤ f y) →
+                Real.exp
+                    (Real.log (1 - Real.exp (-1)) +
+                      ↑k * (Real.log (√(2 * Real.pi))⁻¹ - (x + 1) ^ 2 / 2)) ≤
+                  DPTheory.MultiEpoch.jump k f q L c
+```
+
+### `DPTheory.MultiEpoch.test_mean` (`theorem`, L689)
+
+```lean
+theorem DPTheory.MultiEpoch.test_mean :
+∀ {n : ℕ} (v d : Fin n → ℝ),
+  ∫ (z : Fin n → ℝ), DPTheory.MultiEpoch.test v d z ∂DPTheory.MultiEpoch.base n =
+    Real.exp (∑ i, (v i ^ 2 / 2 + d i))
+```
+
+### `DPTheory.MultiEpoch.test_int` (`theorem`, L695)
+
+```lean
+theorem DPTheory.MultiEpoch.test_int :
+∀ {n : ℕ} (v d : Fin n → ℝ),
+  MeasureTheory.Integrable (DPTheory.MultiEpoch.test v d) (DPTheory.MultiEpoch.base n)
+```
+
+### `DPTheory.MultiEpoch.jump_upper` (`theorem`, L698)
+
+```lean
+theorem DPTheory.MultiEpoch.jump_upper :
+∀ {f : ℝ → ℝ} {a s q L C : ℝ},
+  0 < a →
+    0 < s →
+      0 ≤ L →
+        (∀ (y : ℝ), f y ≤ q * L + a * (y - s * L) + C) →
+          ∀ (k : ℕ) (c : ℝ),
+            DPTheory.MultiEpoch.jump k f q L c ≤ Real.exp (↑k * (-(s * L) ^ 2 / 2 + s * L / a * C))
+```
+
+### `DPTheory.MultiEpoch.cutoff_loss` (`theorem`, L730)
+
+```lean
+theorem DPTheory.MultiEpoch.cutoff_loss :
+∀ {f : ℝ → ℝ},
+  Measurable f →
+    ∀ {a s q L C c : ℝ},
+      0 < a →
+        0 < q →
+          q ≤ a * s →
+            0 ≤ L →
+              0 ≤ C →
+                0 ≤ c →
+                  c ≤ q * L / 2 →
+                    (∀ (y : ℝ), f y ≤ q * L + a * (y - s * L) + C) →
+                      ∀ (k : ℕ),
+                        DPTheory.MultiEpoch.jump k f q L 0 - DPTheory.MultiEpoch.jump k f q L c ≤
+                          ↑k *
+                            Real.exp
+                              (↑k * (-(s * L) ^ 2 / 2 + s * L / a * C) - (q / (2 * a) * L) ^ 2 / 2)
+```
+
+### `DPTheory.MultiEpoch.ell_top` (`theorem`, L805)
+
+```lean
+theorem DPTheory.MultiEpoch.ell_top :
+Filter.Tendsto DPTheory.MultiEpoch.ell Filter.atTop Filter.atTop
+```
+
+### `DPTheory.MultiEpoch.quadratic_limit` (`theorem`, L815)
+
+```lean
+theorem DPTheory.MultiEpoch.quadratic_limit :
+∀ (a b c : ℝ),
+  Filter.Tendsto
+    (fun n =>
+      (a * DPTheory.MultiEpoch.ell n ^ 2 + b * DPTheory.MultiEpoch.ell n + c) /
+        DPTheory.MultiEpoch.ell n ^ 2)
+    Filter.atTop (nhds a)
+```
+
+### `DPTheory.MultiEpoch.jump_law` (`theorem`, L825)
+
+```lean
+theorem DPTheory.MultiEpoch.jump_law :
+∀ {k : ℕ},
+  0 < k →
+    ∀ {f : ℝ → ℝ → ℝ} {a s q C B : ℝ},
+      0 < a →
+        0 < s →
+          0 < q →
+            q ≤ a * s →
+              0 ≤ C →
+                0 ≤ B →
+                  (∀ (L : ℝ), Measurable (f L)) →
+                    (∀ (L : ℝ), 1 ≤ L → ∀ (y : ℝ), f L y ≤ q * L + a * (y - s * L) + C) →
+                      (∀ (L : ℝ), 1 ≤ L → ∀ (y : ℝ), s * L + B ≤ y → q * L + 1 ≤ f L y) →
+                        DPTheory.MultiEpoch.JumpLaw k f q (↑k * s ^ 2 / 2)
+```
+
+### `DPTheory.MultiEpoch.target_jump` (`theorem`, L913)
+
+```lean
+theorem DPTheory.MultiEpoch.target_jump :
+∀ {k : ℕ},
+  0 < k →
+    ∀ {w q : ℝ},
+      0 < w →
+        0 < q →
+          DPTheory.MultiEpoch.JumpLaw k (DPTheory.MultiEpoch.logTarget w) q
+            (↑k * ((1 + q) / w) ^ 2 / 2)
+```
+
+### `DPTheory.MultiEpoch.forward_bounds` (`theorem`, L929)
+
+```lean
+theorem DPTheory.MultiEpoch.forward_bounds :
+∀ (u : ℝ) {L : ℝ},
+  1 ≤ L →
+    ∀ (y : ℝ),
+      DPTheory.MultiEpoch.logForward u L y ≤ 2 * u * y - L + (2 * u ^ 2 + Real.log 2) ∧
+        DPTheory.MultiEpoch.logForward u L y ≤ u * y + (2 * u ^ 2 + Real.log 2) ∧
+          min (2 * u * y - L) (u * y) - Real.log 2 ≤ DPTheory.MultiEpoch.logForward u L y
+```
+
+### `DPTheory.MultiEpoch.forward_jump` (`theorem`, L952)
+
+```lean
+theorem DPTheory.MultiEpoch.forward_jump :
+∀ {u : ℝ} {k : ℕ},
+  0 < k →
+    ∀ {q : ℝ},
+      0 < u →
+        0 < q →
+          DPTheory.MultiEpoch.JumpLaw k (DPTheory.MultiEpoch.logForward u) q
+            (↑k * max ((1 + q) / (2 * u)) (q / u) ^ 2 / 2)
+```
+
+### `DPTheory.MultiEpoch.canonical_cut` (`theorem`, L985)
+
+```lean
+theorem DPTheory.MultiEpoch.canonical_cut :
+∀ (k : ℕ) (f : ℝ → ℝ → ℝ) (q rate : ℝ),
+  DPTheory.MultiEpoch.JumpLaw k f q rate →
+    Filter.Tendsto
+      (fun n =>
+        DPTheory.MultiEpoch.jump k (f (DPTheory.MultiEpoch.ell n)) q (DPTheory.MultiEpoch.ell n)
+            (3 * DPTheory.MultiEpoch.ell n ^ (3 / 4) / 2) /
+          DPTheory.MultiEpoch.jump k (f (DPTheory.MultiEpoch.ell n)) q (DPTheory.MultiEpoch.ell n)
+            0)
+      Filter.atTop (nhds 1)
+```
+
+### `DPTheory.MultiEpoch.gaussian_cdf` (`theorem`, L999)
+
+```lean
+theorem DPTheory.MultiEpoch.gaussian_cdf :
+∀ (μ x : ℝ),
+  (ProbabilityTheory.gaussianReal μ 1) (Set.Iic x) =
+    (ProbabilityTheory.gaussianReal 0 1) (Set.Iic (x - μ))
+```
+
+### `DPTheory.MultiEpoch.ordered_tv` (`theorem`, L1008)
+
+```lean
+theorem DPTheory.MultiEpoch.ordered_tv :
+∀ {μ ν : ℝ},
+  ν ≤ μ →
+    DPTheory.tvProb (ProbabilityTheory.gaussianReal μ 1) (ProbabilityTheory.gaussianReal ν 1) ≤
+      (μ - ν) / √(2 * Real.pi)
+```
+
+### `DPTheory.MultiEpoch.gaussian_tv` (`theorem`, L1044)
+
+```lean
+theorem DPTheory.MultiEpoch.gaussian_tv :
+∀ (μ ν : ℝ),
+  DPTheory.tvProb (ProbabilityTheory.gaussianReal μ 1) (ProbabilityTheory.gaussianReal ν 1) ≤
+    |μ - ν| / √(2 * Real.pi)
+```
+
 ### `DPTheory.MultiEpoch.hockey_event_tv` (`theorem`, L1052)
 
 ```lean
@@ -515,6 +1051,106 @@ theorem DPTheory.MultiEpoch.hockey_event_tv :
       MeasurableSet A →
         |P.real A - t * Q.real A - (P'.real A - t * Q'.real A)| ≤
           DPTheory.tvProb P P' + t * DPTheory.tvProb Q Q'
+```
+
+### `DPTheory.MultiEpoch.forward_saddle` (`theorem`, L1067)
+
+```lean
+theorem DPTheory.MultiEpoch.forward_saddle :
+∀ {u c a s p : ℝ},
+  0 < u →
+    0 < c →
+      0 < s →
+        c * a = s →
+          p ≤ 2 * u * s - 1 →
+            p ≤ u * s →
+              (∀ (L y : ℝ), 1 ≤ L → min (2 * u * y - L) (u * y) ≤ p * L + a * (y - s * L)) →
+                Filter.Tendsto
+                  (fun n =>
+                    Real.log (DPTheory.MultiEpoch.forwardMoment u c (DPTheory.MultiEpoch.ell n)) /
+                      DPTheory.MultiEpoch.ell n ^ 2)
+                  Filter.atTop (nhds (c * p - s ^ 2 / 2))
+```
+
+### `DPTheory.MultiEpoch.forward_rate` (`theorem`, L1145)
+
+```lean
+theorem DPTheory.MultiEpoch.forward_rate :
+∀ {u c : ℝ},
+  0 < u →
+    0 < c →
+      Filter.Tendsto
+        (fun n =>
+          Real.log (DPTheory.MultiEpoch.forwardMoment u c (DPTheory.MultiEpoch.ell n)) /
+            DPTheory.MultiEpoch.ell n ^ 2)
+        Filter.atTop (nhds (DPTheory.MultiEpoch.forwardRate u c))
+```
+
+### `DPTheory.MultiEpoch.dual_of_moment` (`theorem`, L1191)
+
+```lean
+theorem DPTheory.MultiEpoch.dual_of_moment :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {P Q : MeasureTheory.Measure Ω} {p q : ℝ} {M : ENNReal}
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],
+  p.HolderConjugate q →
+    P.AbsolutelyContinuous Q →
+      ∫⁻ (x : Ω), P.rnDeriv Q x ^ p ∂Q ≤ M → DPTheory.MultiEpoch.Dual p q M P Q
+```
+
+### `DPTheory.MultiEpoch.dual_ac` (`theorem`, L1201)
+
+```lean
+theorem DPTheory.MultiEpoch.dual_ac :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {P Q : MeasureTheory.Measure Ω} {p q : ℝ} {M : ENNReal},
+  p.HolderConjugate q → DPTheory.MultiEpoch.Dual p q M P Q → P.AbsolutelyContinuous Q
+```
+
+### `DPTheory.MultiEpoch.dual_moment` (`theorem`, L1212)
+
+```lean
+theorem DPTheory.MultiEpoch.dual_moment :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {P Q : MeasureTheory.Measure Ω} {p q : ℝ} {M : ENNReal}
+  [MeasureTheory.IsProbabilityMeasure P] [MeasureTheory.IsProbabilityMeasure Q],
+  p.HolderConjugate q → DPTheory.MultiEpoch.Dual p q M P Q → ∫⁻ (x : Ω), P.rnDeriv Q x ^ p ∂Q ≤ M
+```
+
+### `DPTheory.MultiEpoch.dual_map` (`theorem`, L1262)
+
+```lean
+theorem DPTheory.MultiEpoch.dual_map :
+∀ {Ω Γ : Type} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Γ]
+  {P Q : MeasureTheory.Measure Ω} {p q : ℝ} {M : ENNReal},
+  DPTheory.MultiEpoch.Dual p q M P Q →
+    ∀ {g : Ω → Γ},
+      Measurable g →
+        DPTheory.MultiEpoch.Dual p q M (MeasureTheory.Measure.map g P)
+          (MeasureTheory.Measure.map g Q)
+```
+
+### `DPTheory.MultiEpoch.dual_comp` (`theorem`, L1268)
+
+```lean
+theorem DPTheory.MultiEpoch.dual_comp :
+∀ {Ω Γ : Type} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Γ]
+  {P Q : MeasureTheory.Measure Ω} {p q : ℝ} {M N : ENNReal} [MeasureTheory.IsProbabilityMeasure P]
+  [MeasureTheory.IsProbabilityMeasure Q] {κ η : ProbabilityTheory.Kernel Ω Γ}
+  [ProbabilityTheory.IsMarkovKernel κ] [ProbabilityTheory.IsMarkovKernel η],
+  p.HolderConjugate q →
+    DPTheory.MultiEpoch.Dual p q M P Q →
+      (∀ (x : Ω), DPTheory.MultiEpoch.Dual p q N (κ x) (η x)) →
+        DPTheory.MultiEpoch.Dual p q (M * N) (P.compProd κ) (Q.compProd η)
+```
+
+### `DPTheory.MultiEpoch.dual_uniform` (`theorem`, L1289)
+
+```lean
+theorem DPTheory.MultiEpoch.dual_uniform :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {p q : ℝ} {M : ENNReal} {ι : Type} [inst_1 : Fintype ι]
+  [Nonempty ι] {μ ν : ι → MeasureTheory.Measure Ω},
+  p.HolderConjugate q →
+    (∀ (i : ι), DPTheory.MultiEpoch.Dual p q M (μ i) (ν i)) →
+      DPTheory.MultiEpoch.Dual p q M ((↑(Fintype.card ι))⁻¹ • ∑ i, μ i)
+        ((↑(Fintype.card ι))⁻¹ • ∑ i, ν i)
 ```
 
 ### `DPTheory.MultiEpoch.dual_from_renyi` (`theorem`, L1316)
@@ -570,6 +1206,113 @@ theorem DPTheory.MultiEpoch.adaptive_RDP :
       (↑E * (p * (2 * u) ^ 2 / 2))
 ```
 
+### `DPTheory.MultiEpoch.pi_tilt` (`theorem`, L1410)
+
+```lean
+theorem DPTheory.MultiEpoch.pi_tilt :
+∀ {n : ℕ} {Ω : Type} [inst : MeasurableSpace Ω] {μ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure μ] (f : Fin n → Ω → ℝ),
+  (∀ (i : Fin n) (x : Ω), 0 ≤ f i x) →
+    (∀ (i : Fin n), ∫ (x : Ω), f i x ∂μ = 1) →
+      (MeasureTheory.Measure.pi fun i => μ.withDensity fun x => ENNReal.ofReal (f i x)) =
+        (MeasureTheory.Measure.pi fun x => μ).withDensity fun z => ENNReal.ofReal (∏ i, f i (z i))
+```
+
+### `DPTheory.MultiEpoch.gaussian_tilt` (`theorem`, L1434)
+
+```lean
+theorem DPTheory.MultiEpoch.gaussian_tilt :
+∀ (w : ℝ),
+  ((ProbabilityTheory.gaussianReal 0 1).withDensity fun z =>
+      ENNReal.ofReal (DPTheory.MultiEpoch.W w z)) =
+    ProbabilityTheory.gaussianReal w 1
+```
+
+### `DPTheory.MultiEpoch.slot_mixture_eq` (`theorem`, L1448)
+
+```lean
+theorem DPTheory.MultiEpoch.slot_mixture_eq :
+∀ {n : ℕ},
+  0 < n →
+    ∀ (w : ℝ),
+      DPTheory.MultiEpoch.slotMixture n w =
+        (DPTheory.MultiEpoch.base n).withDensity fun z =>
+          ENNReal.ofReal (DPTheory.MultiEpoch.likelihood w z)
+```
+
+### `DPTheory.MultiEpoch.shifted_as_shuffling` (`theorem`, L1477)
+
+```lean
+theorem DPTheory.MultiEpoch.shifted_as_shuffling :
+∀ {n : ℕ},
+  0 < n →
+    ∀ (w : ℝ) (E : ℕ),
+      DPTheory.MultiEpoch.shifted n E w =
+        MeasureTheory.Measure.pi fun x => DPTheory.MultiEpoch.slotMixture n w
+```
+
+### `DPTheory.MultiEpoch.tilt_identity` (`theorem`, L1487)
+
+```lean
+theorem DPTheory.MultiEpoch.tilt_identity :
+∀ (u α : ℝ) {n : ℕ},
+  0 < n →
+    ∫ (z : ℝ),
+        Real.exp
+          ((α - 1) *
+            DPTheory.MultiEpoch.logForward u (DPTheory.MultiEpoch.ell n)
+              z) ∂ProbabilityTheory.gaussianReal 0 1 =
+      DPTheory.MultiEpoch.J (2 * u) n α *
+        ∫ (z : ℝ),
+          Real.exp
+            ((1 - α) *
+              Real.log
+                (1 - 1 / ↑n +
+                  Real.exp
+                    (u * z + 2 * u ^ 2 * α - u ^ 2 / 2 -
+                      DPTheory.MultiEpoch.ell n))) ∂ProbabilityTheory.gaussianReal 0 1
+```
+
+### `DPTheory.MultiEpoch.critical_identity` (`theorem`, L1524)
+
+```lean
+theorem DPTheory.MultiEpoch.critical_identity :
+∀ {n : ℕ} {u : ℝ},
+  0 < u →
+    0 < n →
+      DPTheory.MultiEpoch.J (2 * u) n (DPTheory.MultiEpoch.ell n / (2 * u ^ 2)) = 1 ∧
+        DPTheory.MultiEpoch.forwardMoment u (1 / (2 * u ^ 2)) (DPTheory.MultiEpoch.ell n) =
+          ∫ (z : ℝ),
+            Real.exp
+              ((1 - DPTheory.MultiEpoch.ell n / (2 * u ^ 2)) *
+                Real.log
+                  (1 - 1 / ↑n + Real.exp (u * z - u ^ 2 / 2))) ∂ProbabilityTheory.gaussianReal 0 1
+```
+
+### `DPTheory.MultiEpoch.log_mix_lower` (`theorem`, L1541)
+
+```lean
+theorem DPTheory.MultiEpoch.log_mix_lower :
+∀ {x r b : ℝ},
+  0 ≤ b → b ≤ 1 / 2 → 0 < r → r ≤ 1 → r * (x - Real.log r) - 2 * b ≤ Real.log (1 - b + Real.exp x)
+```
+
+### `DPTheory.MultiEpoch.critical_bounds` (`theorem`, L1567)
+
+```lean
+theorem DPTheory.MultiEpoch.critical_bounds :
+∀ {n : ℕ} {u : ℝ},
+  0 < u →
+    2 ≤ n →
+      4 * u ^ 2 ≤ DPTheory.MultiEpoch.ell n →
+        0 < Real.log (DPTheory.MultiEpoch.ell n) →
+          4 * Real.log (DPTheory.MultiEpoch.ell n) ≤ DPTheory.MultiEpoch.ell n →
+            Real.exp (DPTheory.MultiEpoch.critLo u (Real.log (DPTheory.MultiEpoch.ell n))) ≤
+                DPTheory.MultiEpoch.forwardMoment u (1 / (2 * u ^ 2)) (DPTheory.MultiEpoch.ell n) ∧
+              DPTheory.MultiEpoch.forwardMoment u (1 / (2 * u ^ 2)) (DPTheory.MultiEpoch.ell n) ≤
+                Real.exp (DPTheory.MultiEpoch.critHi u (Real.log (DPTheory.MultiEpoch.ell n)))
+```
+
 ### `DPTheory.MultiEpoch.critical_separation` (`theorem`, L1667)
 
 ```lean
@@ -582,6 +1325,63 @@ theorem DPTheory.MultiEpoch.critical_separation :
             (DPTheory.MultiEpoch.forwardMoment u (1 / (2 * u ^ 2)) (DPTheory.MultiEpoch.ell n)) /
           Real.log (DPTheory.MultiEpoch.ell n) ^ 2)
       Filter.atTop (nhds (-1 / (2 * u ^ 2)))
+```
+
+### `DPTheory.MultiEpoch.normalVector_prob` (`theorem`, L1722)
+
+```lean
+theorem DPTheory.MultiEpoch.normalVector_prob :
+∀ {d : ℕ} (v : Fin d → ℝ), MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.normalVector v)
+```
+
+### `DPTheory.MultiEpoch.normalVector_pi` (`theorem`, L1725)
+
+```lean
+theorem DPTheory.MultiEpoch.normalVector_pi :
+∀ {d : ℕ} (v : Fin d → ℝ),
+  DPTheory.MultiEpoch.normalVector v =
+    MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (v i) 1
+```
+
+### `DPTheory.MultiEpoch.vector_dual_zero` (`theorem`, L1735)
+
+```lean
+theorem DPTheory.MultiEpoch.vector_dual_zero :
+∀ {d : ℕ} {p q : ℝ},
+  p.HolderConjugate q →
+    ∀ (v : Fin d → ℝ),
+      DPTheory.MultiEpoch.Dual p q (ENNReal.ofReal (Real.exp ((p - 1) * ((p * ∑ i, v i ^ 2) / 2))))
+        (DPTheory.MultiEpoch.normalVector v) (DPTheory.MultiEpoch.base d)
+```
+
+### `DPTheory.MultiEpoch.vector_dual` (`theorem`, L1761)
+
+```lean
+theorem DPTheory.MultiEpoch.vector_dual :
+∀ {d : ℕ} {p q : ℝ},
+  p.HolderConjugate q →
+    ∀ (v w : Fin d → ℝ),
+      DPTheory.MultiEpoch.Dual p q
+        (ENNReal.ofReal (Real.exp ((p - 1) * ((p * ∑ i, (v i - w i) ^ 2) / 2))))
+        (DPTheory.MultiEpoch.normalVector v) (DPTheory.MultiEpoch.normalVector w)
+```
+
+### `DPTheory.MultiEpoch.vectorStep_markov` (`theorem`, L1802)
+
+```lean
+theorem DPTheory.MultiEpoch.vectorStep_markov :
+∀ {n E : ℕ} {X : Type} {b : ℕ} {u : ℝ} {d : ℕ} (g : DPTheory.MultiEpoch.VectorPolicy X d u)
+  (perm : DPTheory.MultiEpoch.Schedule n b E) (j : ℕ) (x : Fin (n * b) → X),
+  ProbabilityTheory.IsMarkovKernel (DPTheory.MultiEpoch.vectorStep g perm j x)
+```
+
+### `DPTheory.MultiEpoch.vectorTranscript_prob` (`theorem`, L1812)
+
+```lean
+theorem DPTheory.MultiEpoch.vectorTranscript_prob :
+∀ {X : Type} {u : ℝ} {d : ℕ} (g : DPTheory.MultiEpoch.VectorPolicy X d u) (n b E : ℕ)
+  (x : Fin (n * b) → X),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.vectorTranscript g n b E x)
 ```
 
 ### `DPTheory.MultiEpoch.vector_step_RDP` (`theorem`, L1817)
@@ -608,6 +1408,14 @@ theorem DPTheory.MultiEpoch.vector_RDP :
   1 < p →
     DPTheory.ProbRDP (DPTheory.MultiEpoch.vectorTranscript g n b E) DPTheory.HammingAdj p
       (↑E * (p * (2 * u) ^ 2 / 2))
+```
+
+### `DPTheory.MultiEpoch.rdp_two_approx` (`theorem`, L1900)
+
+```lean
+theorem DPTheory.MultiEpoch.rdp_two_approx :
+∀ {Ω Γ : Type} [inst : MeasurableSpace Γ] {M : Ω → MeasureTheory.Measure Γ} {Adj : Ω → Ω → Prop}
+  {v ε : ℝ}, DPTheory.ProbRDP M Adj 2 v → 0 ≤ ε → DPTheory.ProbApproxDP M Adj ε (Real.exp (v - ε))
 ```
 
 ### `DPTheory.MultiEpoch.vector_approxDP` (`theorem`, L1923)
@@ -642,6 +1450,56 @@ theorem DPTheory.MultiEpoch.randomized_RDP :
   1 < p →
     DPTheory.ProbRDP (DPTheory.MultiEpoch.randomized g n b E) DPTheory.HammingAdj p
       (↑E * (p * (2 * u) ^ 2 / 2))
+```
+
+### `DPTheory.MultiEpoch.zeroOut_variance` (`theorem`, L1956)
+
+```lean
+theorem DPTheory.MultiEpoch.zeroOut_variance :
+∀ (u : ℝ),
+  ∫ (z : ℝ),
+      (DPTheory.MultiEpoch.W (2 * u) z - DPTheory.MultiEpoch.W u z) ^
+        2 ∂ProbabilityTheory.gaussianReal 0 1 =
+    Real.exp (4 * u ^ 2) + Real.exp (u ^ 2) - 2 * Real.exp (2 * u ^ 2)
+```
+
+### `DPTheory.MultiEpoch.box_meas` (`theorem`, L1992)
+
+```lean
+theorem DPTheory.MultiEpoch.box_meas :
+∀ (n : ℕ), MeasurableSet (DPTheory.MultiEpoch.boxFailure n)
+```
+
+### `DPTheory.MultiEpoch.box_prob` (`theorem`, L1997)
+
+```lean
+theorem DPTheory.MultiEpoch.box_prob :
+∀ {n : ℕ},
+  1 ≤ DPTheory.MultiEpoch.ell n →
+    ∀ (v : Fin n → ℝ),
+      (∀ (i : Fin n), |v i| ≤ 1) →
+        (MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (v i) 1)
+            (DPTheory.MultiEpoch.boxFailure n) ≤
+          ENNReal.ofReal (DPTheory.MultiEpoch.thresholdDelta n)
+```
+
+### `DPTheory.MultiEpoch.mixture_prob` (`theorem`, L2004)
+
+```lean
+theorem DPTheory.MultiEpoch.mixture_prob :
+∀ {n : ℕ},
+  0 < n → ∀ (w : ℝ), MeasureTheory.IsProbabilityMeasure (DPTheory.MultiEpoch.slotMixture n w)
+```
+
+### `DPTheory.MultiEpoch.mixture_box` (`theorem`, L2008)
+
+```lean
+theorem DPTheory.MultiEpoch.mixture_box :
+∀ {n : ℕ},
+  0 < n →
+    1 ≤ DPTheory.MultiEpoch.ell n →
+      (DPTheory.MultiEpoch.slotMixture n 1) (DPTheory.MultiEpoch.boxFailure n) ≤
+        ENNReal.ofReal (DPTheory.MultiEpoch.thresholdDelta n)
 ```
 
 ### `DPTheory.MultiEpoch.one_pass_close` (`theorem`, L2016)
@@ -682,6 +1540,31 @@ theorem DPTheory.MultiEpoch.epoch_threshold :
           (8 * DPTheory.MultiEpoch.ell n) (DPTheory.MultiEpoch.thresholdDelta n) ∧
         ¬DPTheory.ProbApproxDP (DPTheory.MultiEpoch.singleTarget n 2 1) DPTheory.HammingAdj
             (8 * DPTheory.MultiEpoch.ell n) (DPTheory.MultiEpoch.thresholdDelta n)
+```
+
+### `DPTheory.MultiEpoch.renyi_window` (`theorem`, L2200)
+
+```lean
+theorem DPTheory.MultiEpoch.renyi_window :
+Filter.Tendsto
+    (fun n =>
+      Real.log (DPTheory.MultiEpoch.forwardMoment 1 1 (DPTheory.MultiEpoch.ell n)) /
+        DPTheory.MultiEpoch.ell n ^ 2)
+    Filter.atTop (nhds (1 / 2)) ∧
+  Filter.Tendsto (fun n => Real.log (DPTheory.MultiEpoch.J 1 n (1 * Real.log ↑n)) / Real.log ↑n ^ 2)
+      Filter.atTop (nhds (-1 / 2)) ∧
+    Filter.Tendsto
+      (fun n => Real.log (DPTheory.MultiEpoch.J 2 n (1 * Real.log ↑n)) / Real.log ↑n ^ 2)
+      Filter.atTop (nhds 1)
+```
+
+### `DPTheory.MultiEpoch.jump_splitting` (`theorem`, L2213)
+
+```lean
+theorem DPTheory.MultiEpoch.jump_splitting :
+DPTheory.MultiEpoch.JumpLaw 1 (DPTheory.MultiEpoch.logForward 1) 2 2 ∧
+  DPTheory.MultiEpoch.JumpLaw 2 (DPTheory.MultiEpoch.logForward 1) 1 1 ∧
+    DPTheory.MultiEpoch.JumpLaw 1 (DPTheory.MultiEpoch.logTarget 1) 2 (9 / 2)
 ```
 
 ## 3. Compiled Non-Vacuity Witnesses (2)
@@ -742,91 +1625,6 @@ theorem DPTheory.MultiEpoch.identity_rejected :
   δ < 1 → ¬DPTheory.ProbApproxDP (fun x => MeasureTheory.Measure.dirac x) DPTheory.HammingAdj ε δ
 ```
 
-## 5. Index of Remaining Public Declarations (84)
+## 5. Index of Remaining Public Declarations (0)
 
-| Line | Kind | Declaration |
-|---:|---|---|
-| L77 | `theorem` | `DPTheory.MultiEpoch.normal_exp` |
-| L84 | `theorem` | `DPTheory.MultiEpoch.fourthMoment` |
-| L93 | `def` | `DPTheory.MultiEpoch.target` |
-| L96 | `def` | `DPTheory.MultiEpoch.J` |
-| L99 | `theorem` | `DPTheory.MultiEpoch.J_exact` |
-| L113 | `theorem` | `DPTheory.MultiEpoch.J_rate` |
-| L129 | `theorem` | `DPTheory.MultiEpoch.base_prob` |
-| L133 | `theorem` | `DPTheory.MultiEpoch.likelihood_pos` |
-| L138 | `theorem` | `DPTheory.MultiEpoch.tiltIntegral` |
-| L144 | `theorem` | `DPTheory.MultiEpoch.slotIntegral` |
-| L151 | `theorem` | `DPTheory.MultiEpoch.slotPair` |
-| L172 | `theorem` | `DPTheory.MultiEpoch.intOfNe` |
-| L177 | `theorem` | `DPTheory.MultiEpoch.likelihood_mean` |
-| L183 | `theorem` | `DPTheory.MultiEpoch.likelihood_second` |
-| L198 | `theorem` | `DPTheory.MultiEpoch.reference_prob` |
-| L204 | `theorem` | `DPTheory.MultiEpoch.ratio_pos` |
-| L207 | `theorem` | `DPTheory.MultiEpoch.ratio_meas` |
-| L214 | `theorem` | `DPTheory.MultiEpoch.shifted_prob` |
-| L225 | `theorem` | `DPTheory.MultiEpoch.cost_nonneg` |
-| L272 | `def` | `DPTheory.MultiEpoch.envelope` |
-| L274 | `theorem` | `DPTheory.MultiEpoch.envelope_mean` |
-| L283 | `theorem` | `DPTheory.MultiEpoch.inverse_bound` |
-| L361 | `theorem` | `DPTheory.MultiEpoch.singleTarget_RDP` |
-| L376 | `theorem` | `DPTheory.MultiEpoch.amplification` |
-| L392 | `theorem` | `DPTheory.MultiEpoch.tails` |
-| L409 | `theorem` | `DPTheory.MultiEpoch.overflow` |
-| L486 | `theorem` | `DPTheory.MultiEpoch.step_markov` |
-| L495 | `theorem` | `DPTheory.MultiEpoch.transcript_prob` |
-| L508 | `theorem` | `DPTheory.MultiEpoch.total_charge` |
-| L514 | `theorem` | `DPTheory.MultiEpoch.batch_compare` |
-| L612 | `theorem` | `DPTheory.MultiEpoch.payoff_range` |
-| L619 | `theorem` | `DPTheory.MultiEpoch.payoff_int` |
-| L633 | `theorem` | `DPTheory.MultiEpoch.interval_lower` |
-| L650 | `theorem` | `DPTheory.MultiEpoch.jump_lower` |
-| L686 | `def` | `DPTheory.MultiEpoch.test` |
-| L689 | `theorem` | `DPTheory.MultiEpoch.test_mean` |
-| L695 | `theorem` | `DPTheory.MultiEpoch.test_int` |
-| L698 | `theorem` | `DPTheory.MultiEpoch.jump_upper` |
-| L730 | `theorem` | `DPTheory.MultiEpoch.cutoff_loss` |
-| L805 | `theorem` | `DPTheory.MultiEpoch.ell_top` |
-| L815 | `theorem` | `DPTheory.MultiEpoch.quadratic_limit` |
-| L825 | `theorem` | `DPTheory.MultiEpoch.jump_law` |
-| L908 | `def` | `DPTheory.MultiEpoch.logTarget` |
-| L913 | `theorem` | `DPTheory.MultiEpoch.target_jump` |
-| L929 | `theorem` | `DPTheory.MultiEpoch.forward_bounds` |
-| L952 | `theorem` | `DPTheory.MultiEpoch.forward_jump` |
-| L985 | `theorem` | `DPTheory.MultiEpoch.canonical_cut` |
-| L999 | `theorem` | `DPTheory.MultiEpoch.gaussian_cdf` |
-| L1008 | `theorem` | `DPTheory.MultiEpoch.ordered_tv` |
-| L1044 | `theorem` | `DPTheory.MultiEpoch.gaussian_tv` |
-| L1067 | `theorem` | `DPTheory.MultiEpoch.forward_saddle` |
-| L1141 | `def` | `DPTheory.MultiEpoch.forwardRate` |
-| L1145 | `theorem` | `DPTheory.MultiEpoch.forward_rate` |
-| L1191 | `theorem` | `DPTheory.MultiEpoch.dual_of_moment` |
-| L1201 | `theorem` | `DPTheory.MultiEpoch.dual_ac` |
-| L1212 | `theorem` | `DPTheory.MultiEpoch.dual_moment` |
-| L1262 | `theorem` | `DPTheory.MultiEpoch.dual_map` |
-| L1268 | `theorem` | `DPTheory.MultiEpoch.dual_comp` |
-| L1289 | `theorem` | `DPTheory.MultiEpoch.dual_uniform` |
-| L1410 | `theorem` | `DPTheory.MultiEpoch.pi_tilt` |
-| L1434 | `theorem` | `DPTheory.MultiEpoch.gaussian_tilt` |
-| L1448 | `theorem` | `DPTheory.MultiEpoch.slot_mixture_eq` |
-| L1477 | `theorem` | `DPTheory.MultiEpoch.shifted_as_shuffling` |
-| L1487 | `theorem` | `DPTheory.MultiEpoch.tilt_identity` |
-| L1524 | `theorem` | `DPTheory.MultiEpoch.critical_identity` |
-| L1541 | `theorem` | `DPTheory.MultiEpoch.log_mix_lower` |
-| L1564 | `def` | `DPTheory.MultiEpoch.critLo` |
-| L1565 | `def` | `DPTheory.MultiEpoch.critHi` |
-| L1567 | `theorem` | `DPTheory.MultiEpoch.critical_bounds` |
-| L1722 | `theorem` | `DPTheory.MultiEpoch.normalVector_prob` |
-| L1725 | `theorem` | `DPTheory.MultiEpoch.normalVector_pi` |
-| L1735 | `theorem` | `DPTheory.MultiEpoch.vector_dual_zero` |
-| L1761 | `theorem` | `DPTheory.MultiEpoch.vector_dual` |
-| L1802 | `theorem` | `DPTheory.MultiEpoch.vectorStep_markov` |
-| L1812 | `theorem` | `DPTheory.MultiEpoch.vectorTranscript_prob` |
-| L1900 | `theorem` | `DPTheory.MultiEpoch.rdp_two_approx` |
-| L1956 | `theorem` | `DPTheory.MultiEpoch.zeroOut_variance` |
-| L1988 | `def` | `DPTheory.MultiEpoch.boxFailure` |
-| L1992 | `theorem` | `DPTheory.MultiEpoch.box_meas` |
-| L1997 | `theorem` | `DPTheory.MultiEpoch.box_prob` |
-| L2004 | `theorem` | `DPTheory.MultiEpoch.mixture_prob` |
-| L2008 | `theorem` | `DPTheory.MultiEpoch.mixture_box` |
-| L2200 | `theorem` | `DPTheory.MultiEpoch.renyi_window` |
-| L2213 | `theorem` | `DPTheory.MultiEpoch.jump_splitting` |
+_None._

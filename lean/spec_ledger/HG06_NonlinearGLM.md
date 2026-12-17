@@ -20,12 +20,12 @@
 | `partial` (user / compiler `_unsafe_rec`) | 0 / 0 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 0 |
-| Headline Transitive Local Defs Included | 102 / 102 (0 omitted) |
+| Headline Transitive Local Defs Included | 142 / 142 (0 omitted) |
 | Compiled Non-Vacuity Witnesses | 4 |
 | Negative-Control / Anti-Gaming Theorems | 2 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (114)
+## 1. Key Definitions & Transitive Headline Dependencies (143)
 
 ### `DPTheory.HG06.GLMRow` (`abbrev`, L211)
 
@@ -108,6 +108,17 @@ def DPTheory.HG06.gNorm :
 fun {d} G v => √(DPTheory.HG06.quadForm G v)
 ```
 
+### `DPTheory.HG06.pdSqrt` (`def`, L529)
+
+```lean
+def DPTheory.HG06.pdSqrt :
+{d : ℕ} → (G : Matrix (Fin d) (Fin d) ℝ) → G.PosDef → Matrix (Fin d) (Fin d) ℝ
+:=
+fun {d} G hG =>
+  have U := ↑⋯.eigenvectorUnitary;
+  (U * Matrix.diagonal fun i => √(⋯.eigenvalues i)) * U.transpose
+```
+
 ### `DPTheory.HG06.pdInvSqrt` (`def`, L535)
 
 ```lean
@@ -117,6 +128,15 @@ def DPTheory.HG06.pdInvSqrt :
 fun {d} G hG =>
   have U := ↑⋯.eigenvectorUnitary;
   (U * Matrix.diagonal fun i => (√(⋯.eigenvalues i))⁻¹) * U.transpose
+```
+
+### `DPTheory.HG06.nuclearNorm` (`def`, L916)
+
+```lean
+def DPTheory.HG06.nuclearNorm :
+{d : ℕ} → (E : Matrix (Fin d) (Fin d) ℝ) → E.IsHermitian → ℝ
+:=
+fun {d} E hE => ∑ i, |hE.eigenvalues i|
 ```
 
 ### `DPTheory.HG06.gramSet` (`def`, L1029)
@@ -169,6 +189,28 @@ fun {n d} D t rule =>
       match rule S with
       | some i => i ∈ S ∧ t < DPTheory.HG06.leverage D S i
       | none => ∀ i ∈ S, DPTheory.HG06.leverage D S i ≤ t
+```
+
+### `DPTheory.HG06.peelLoopFuel` (`def`, L1168)
+
+```lean
+def DPTheory.HG06.peelLoopFuel :
+{n d : ℕ} →
+  DPTheory.HG06.Dataset n d →
+    (Finset (Fin n) → Option (Fin n)) → ℕ → Finset (Fin n) → Finset (Fin n)
+:=
+fun {n d} D rule x x_1 =>
+  Nat.brecOn (motive := fun x => Finset (Fin n) → Finset (Fin n)) x
+    (DPTheory.HG06.peelLoopFuel._f D rule) x_1
+```
+
+### `DPTheory.HG06.peelLoop` (`def`, L1180)
+
+```lean
+def DPTheory.HG06.peelLoop :
+{n d : ℕ} → DPTheory.HG06.Dataset n d → (Finset (Fin n) → Option (Fin n)) → Finset (Fin n)
+:=
+fun {n d} D rule => DPTheory.HG06.peelLoopFuel D rule n Finset.univ
 ```
 
 ### `DPTheory.HG06.thresh` (`def`, L1241)
@@ -996,6 +1038,28 @@ def DPTheory.HG06.binaryIID :
 fun n p => MeasureTheory.Measure.pi fun x => DPTheory.HG06.binaryLaw p
 ```
 
+### `DPTheory.HG06.binaryScore` (`def`, L9170)
+
+```lean
+def DPTheory.HG06.binaryScore :
+↑unitInterval → DPTheory.HG06.BinaryDraw → ℝ
+:=
+fun p w => ↑p - 1 / 2 - DPTheory.HG06.designSign w.2 / 2
+```
+
+### `DPTheory.HG06.binaryGoodSet` (`def`, L9340)
+
+```lean
+def DPTheory.HG06.binaryGoodSet :
+(n : ℕ) → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → Set (Fin n → DPTheory.HG06.BinaryDraw)
+:=
+fun n B M Γ ε δ β t f =>
+  {w |
+    DPTheory.HG06.GoodDesignEvent (DPTheory.HG06.binaryData w) 1 (fun x => t) B 1
+      (DPTheory.HG06.pubU n 1 β) (DPTheory.HG06.pubQ0 1) M (DPTheory.HG06.pubA n 1 Γ β)
+      (DPTheory.HG06.pubEll n 1 1 β) (DPTheory.HG06.pubK ε δ β) f}
+```
+
 ### `DPTheory.HG06.scalarFailure` (`def`, L9390)
 
 ```lean
@@ -1055,6 +1119,15 @@ def DPTheory.HG06.modelResidual :
 {d : ℕ} → (Fin d → ℝ) → (ℝ → ℝ) → DPTheory.HG06.GLMRow d → ℝ
 :=
 fun {d} θ f x => f (x.1 ⬝ᵥ θ) - x.2
+```
+
+### `DPTheory.HG06.sampleScore` (`def`, L10096)
+
+```lean
+def DPTheory.HG06.sampleScore :
+{n d : ℕ} → DPTheory.HG06.Dataset n d → (Fin d → ℝ) → (ℝ → ℝ) → Fin d → ℝ
+:=
+fun {n d} D θ f => (↑n)⁻¹ • ∑ i, DPTheory.HG06.modelResidual θ f (D i) • (D i).1
 ```
 
 ### `DPTheory.HG06.gramError` (`def`, L10099)
@@ -1140,6 +1213,15 @@ abbrev DPTheory.HG06.BlockDraw :
 fun l r => (Fin l → ℝ) × (Fin r → ℝ)
 ```
 
+### `DPTheory.HG06.BlockIndex` (`abbrev`, L10466)
+
+```lean
+abbrev DPTheory.HG06.BlockIndex :
+ℕ → ℕ → Type
+:=
+fun l r => Fin l × Fin r
+```
+
 ### `DPTheory.HG06.blockLaw` (`def`, L10468)
 
 ```lean
@@ -1149,6 +1231,24 @@ def DPTheory.HG06.blockLaw :
 fun l r => (DPTheory.HG06.stdGaussian l).prod (DPTheory.HG06.stdGaussian r)
 ```
 
+### `DPTheory.HG06.blockEntry` (`def`, L10472)
+
+```lean
+def DPTheory.HG06.blockEntry :
+{l r : ℕ} → DPTheory.HG06.BlockIndex l r → DPTheory.HG06.BlockDraw l r → ℝ
+:=
+fun {l r} a z => z.1 a.1 * z.2 a.2
+```
+
+### `DPTheory.HG06.blockScore` (`def`, L10534)
+
+```lean
+def DPTheory.HG06.blockScore :
+{l r : ℕ} → (DPTheory.HG06.BlockIndex l r → ℝ) → DPTheory.HG06.BlockDraw l r → ℝ
+:=
+fun {l r} c z => ∑ a, c a * DPTheory.HG06.blockEntry a z
+```
+
 ### `DPTheory.HG06.blockDataset` (`def`, L10559)
 
 ```lean
@@ -1156,6 +1256,15 @@ def DPTheory.HG06.blockDataset :
 (n l r : ℕ) → MeasureTheory.Measure (Fin n → (Fin l → ℝ) × (Fin r → ℝ))
 :=
 fun n l r => MeasureTheory.Measure.pi fun x => DPTheory.HG06.blockLaw l r
+```
+
+### `DPTheory.HG06.projectorBlock` (`def`, L10685)
+
+```lean
+def DPTheory.HG06.projectorBlock :
+{l r : ℕ} → Matrix (Fin (l + r)) (Fin (l + r)) ℝ → DPTheory.HG06.BlockIndex l r → ℝ
+:=
+fun {l r} Q a => Q (finSumFinEquiv (Sum.inl a.1)) (finSumFinEquiv (Sum.inr a.2))
 ```
 
 ### `DPTheory.HG06.Rotation` (`abbrev`, L10755)
@@ -1183,6 +1292,33 @@ def DPTheory.HG06.rotationLaw :
 (d : ℕ) → MeasureTheory.Measure ↥(DPTheory.HG06.Rotation d)
 :=
 fun d => MeasureTheory.Measure.haarMeasure (DPTheory.HG06.rotationSpace d)
+```
+
+### `DPTheory.HG06.permRot` (`def`, L10769)
+
+```lean
+def DPTheory.HG06.permRot :
+{d : ℕ} → Equiv.Perm (Fin d) → ↥(DPTheory.HG06.Rotation d)
+:=
+fun {d} σ => ⟨Equiv.Perm.permMatrix ℝ σ, ⋯⟩
+```
+
+### `DPTheory.HG06.rotDiag` (`def`, L10778)
+
+```lean
+def DPTheory.HG06.rotDiag :
+{d : ℕ} → Matrix (Fin d) (Fin d) ℝ → ↥(DPTheory.HG06.Rotation d) → Fin d → ℝ
+:=
+fun {d} Q U i => (↑U * Q * (↑U).transpose) i i
+```
+
+### `DPTheory.HG06.hitSpace` (`def`, L10795)
+
+```lean
+def DPTheory.HG06.hitSpace :
+{d : ℕ} → Matrix (Fin d) (Fin d) ℝ → Finset (Fin d) → Set ↥(DPTheory.HG06.Rotation d)
+:=
+fun {d} Q S => {U | 15 * ↑S.card / 16 ≤ ∑ i ∈ S, DPTheory.HG06.rotDiag Q U i}
 ```
 
 ### `DPTheory.HG06.testMatrix` (`def`, L10935)
@@ -1232,6 +1368,45 @@ def DPTheory.HG06.spikedData :
 fun {d n} S s w i => (DPTheory.HG06.spikeFactor S s w.1).mulVec (w.2 i)
 ```
 
+### `DPTheory.HG06.givens` (`def`, L11136)
+
+```lean
+def DPTheory.HG06.givens :
+{d : ℕ} → Fin d → Fin d → ℝ → Matrix (Fin d) (Fin d) ℝ
+:=
+fun {d} i j t =>
+  Matrix.of fun k l =>
+    if k = i then Real.cos t * 1 i l + Real.sin t * 1 j l
+    else if k = j then Real.cos t * 1 j l - Real.sin t * 1 i l else 1 k l
+```
+
+### `DPTheory.HG06.planeRot` (`def`, L11155)
+
+```lean
+def DPTheory.HG06.planeRot :
+{d : ℕ} → {i j : Fin d} → i ≠ j → ℝ → ↥(DPTheory.HG06.Rotation d)
+:=
+fun {d} {i j} h t => ⟨DPTheory.HG06.givens i j t, ⋯⟩
+```
+
+### `DPTheory.HG06.rotEntry` (`def`, L11165)
+
+```lean
+def DPTheory.HG06.rotEntry :
+{d : ℕ} → Matrix (Fin d) (Fin d) ℝ → ↥(DPTheory.HG06.Rotation d) → Fin d → Fin d → ℝ
+:=
+fun {d} A U i j => (↑U * A * (↑U).transpose) i j
+```
+
+### `DPTheory.HG06.tilt` (`def`, L11193)
+
+```lean
+def DPTheory.HG06.tilt :
+{d : ℕ} → Finset (Fin d) → Matrix (Fin d) (Fin d) ℝ → ↥(DPTheory.HG06.Rotation d) → ℝ
+:=
+fun {d} S A U => Real.exp ((∑ k ∈ S, DPTheory.HG06.rotDiag A U k) / 2)
+```
+
 ### `DPTheory.HG06.axisScale` (`def`, L11428)
 
 ```lean
@@ -1250,6 +1425,24 @@ def DPTheory.HG06.spikeDraw :
 fun {d} S b U z => (↑U).transpose.mulVec fun i => DPTheory.HG06.axisScale S b i * z i
 ```
 
+### `DPTheory.HG06.spikeDensity` (`def`, L11434)
+
+```lean
+def DPTheory.HG06.spikeDensity :
+{d : ℕ} → Finset (Fin d) → ℝ → ↥(DPTheory.HG06.Rotation d) → (Fin d → ℝ) → ℝ
+:=
+fun {d} S b U x => b⁻¹ ^ S.card * Real.exp (((1 - (b ^ 2)⁻¹) * ∑ i ∈ S, (↑U).mulVec x i ^ 2) / 2)
+```
+
+### `DPTheory.HG06.spikeScatter` (`def`, L11472)
+
+```lean
+def DPTheory.HG06.spikeScatter :
+{d n : ℕ} → ℝ → (Fin n → Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ
+:=
+fun {d n} b X => (1 - (b ^ 2)⁻¹) • ∑ i, DPTheory.HG06.outerProd (X i)
+```
+
 ### `DPTheory.HG06.normalRows` (`def`, L11494)
 
 ```lean
@@ -1266,6 +1459,15 @@ def DPTheory.HG06.highAxes :
 (l r : ℕ) → Finset (Fin (l + r))
 :=
 fun l r => Finset.map (Function.Embedding.inr.trans finSumFinEquiv.toEmbedding) Finset.univ
+```
+
+### `DPTheory.HG06.lowAxes` (`def`, L11561)
+
+```lean
+def DPTheory.HG06.lowAxes :
+(l r : ℕ) → Finset (Fin (l + r))
+:=
+fun l r => Finset.map (Function.Embedding.inl.trans finSumFinEquiv.toEmbedding) Finset.univ
 ```
 
 ### `DPTheory.HG06.joinBlock` (`def`, L11571)
@@ -1325,6 +1527,37 @@ def DPTheory.HG06.projectorBox :
 fun d r => Set.univ.pi fun x => Set.univ.pi fun x => Set.Icc (-√↑r) √↑r
 ```
 
+### `DPTheory.HG06.scoreGap` (`def`, L11653)
+
+```lean
+def DPTheory.HG06.scoreGap :
+{d : ℕ} →
+  Finset (Fin d) → DPTheory.HG06.MatR d → ↥(DPTheory.HG06.Rotation d) → DPTheory.HG06.MatR d → ℝ
+:=
+fun {d} S A U Q =>
+  ↑d * (DPTheory.HG06.haarPlane S U * Q).trace - ↑S.card ^ 2 -
+    ∑ i ∈ S, ∑ j ∈ Sᶜ, DPTheory.HG06.rotEntry Q U i j * DPTheory.HG06.rotEntry A U i j
+```
+
+### `DPTheory.HG06.blockQ` (`def`, L11682)
+
+```lean
+def DPTheory.HG06.blockQ :
+{l r : ℕ} →
+  ↥(DPTheory.HG06.Rotation (l + r)) → DPTheory.HG06.MatR (l + r) → DPTheory.HG06.BlockIndex l r → ℝ
+:=
+fun {l r} U Q => DPTheory.HG06.projectorBlock (↑U * Q * (↑U).transpose)
+```
+
+### `DPTheory.HG06.spikeG` (`def`, L11695)
+
+```lean
+def DPTheory.HG06.spikeG :
+ℝ → ℝ
+:=
+fun b => (b ^ 2 - 1) / b
+```
+
 ### `DPTheory.HG06.FitSpace` (`abbrev`, L11735)
 
 ```lean
@@ -1332,6 +1565,15 @@ abbrev DPTheory.HG06.FitSpace :
 ℕ → ℕ → ℕ → Type
 :=
 fun n l r => ↥(DPTheory.HG06.Rotation (l + r)) × DPTheory.HG06.Blocks n l r
+```
+
+### `DPTheory.HG06.PairSpace` (`abbrev`, L11736)
+
+```lean
+abbrev DPTheory.HG06.PairSpace :
+ℕ → ℕ → ℕ → Type
+:=
+fun n l r => DPTheory.HG06.FitSpace n l r × DPTheory.HG06.Blocks n l r
 ```
 
 ### `DPTheory.HG06.fitLaw` (`def`, L11737)
@@ -1356,6 +1598,16 @@ def DPTheory.HG06.pairLaw :
 fun n l r => (DPTheory.HG06.fitLaw n l r).prod (DPTheory.HG06.blockDataset n l r)
 ```
 
+### `DPTheory.HG06.omitRow` (`def`, L11742)
+
+```lean
+def DPTheory.HG06.omitRow :
+{n l r : ℕ} →
+  Fin n → DPTheory.HG06.PairSpace n l r → DPTheory.HG06.FitSpace n l r × DPTheory.HG06.BlockDraw l r
+:=
+fun {n l r} i w => ((w.1.1, Function.update w.1.2 i (w.2 i)), w.1.2 i)
+```
+
 ### `DPTheory.HG06.designP` (`def`, L11782)
 
 ```lean
@@ -1363,6 +1615,26 @@ def DPTheory.HG06.designP :
 {n l r : ℕ} → DPTheory.HG06.FitSpace n l r → Matrix (Fin (l + r)) (Fin (l + r)) ℝ
 :=
 fun {n l r} w => DPTheory.HG06.haarPlane (DPTheory.HG06.highAxes l r) w.1
+```
+
+### `DPTheory.HG06.rowScore` (`def`, L11784)
+
+```lean
+def DPTheory.HG06.rowScore :
+{n l r : ℕ} → ℝ → Fin n → DPTheory.HG06.FitSpace n l r → DPTheory.HG06.MatR (l + r) → ℝ
+:=
+fun {n l r} b i w Q =>
+  DPTheory.HG06.spikeG b * DPTheory.HG06.blockScore (DPTheory.HG06.blockQ w.1 Q) (w.2 i)
+```
+
+### `DPTheory.HG06.rowEnvelope` (`def`, L11787)
+
+```lean
+def DPTheory.HG06.rowEnvelope :
+{n l r : ℕ} → ℝ → Fin n → DPTheory.HG06.FitSpace n l r → ℝ
+:=
+fun {n l r} b i w =>
+  DPTheory.HG06.spikeG b * (DPTheory.HG06.eucNorm (w.2 i).1 * DPTheory.HG06.eucNorm (w.2 i).2)
 ```
 
 ### `DPTheory.HG06.PreKernel` (`abbrev`, L11815)
@@ -1381,6 +1653,21 @@ def DPTheory.HG06.fitData :
 {n l r : ℕ} → ℝ → DPTheory.HG06.FitSpace n l r → DPTheory.HG06.RawRows n (l + r)
 :=
 fun {n l r} b w => DPTheory.HG06.decode b w.1 w.2
+```
+
+### `DPTheory.HG06.gapMean` (`def`, L11865)
+
+```lean
+def DPTheory.HG06.gapMean :
+{n l r : ℕ} →
+  DPTheory.HG06.PreKernel n (l + r) →
+    (DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)) →
+      ℝ → ↥(DPTheory.HG06.Rotation (l + r)) → DPTheory.HG06.RawRows n (l + r) → ℝ
+:=
+fun {n l r} M Q b U X =>
+  ∫ (T : DPTheory.HG06.MatR (l + r)),
+    DPTheory.HG06.scoreGap (DPTheory.HG06.highAxes l r) (DPTheory.HG06.spikeScatter b X) U
+      (Q T) ∂M X
 ```
 
 ### `DPTheory.HG06.spikeScale` (`def`, L12079)
@@ -1413,7 +1700,1313 @@ fun {d r} M y =>
       ↑y.1 * (Matrix.trace M + 1) * DPTheory.HG06.quadForm (↑y.2) v ≤ DPTheory.HG06.quadForm M v
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (363)
+
+### `DPTheory.HG06.rowReplaceAdj_refl` (`theorem`, L221)
+
+```lean
+theorem DPTheory.HG06.rowReplaceAdj_refl :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d), DPTheory.HG06.RowReplaceAdj D D
+```
+
+### `DPTheory.HG06.rowReplaceAdj_symm` (`theorem`, L224)
+
+```lean
+theorem DPTheory.HG06.rowReplaceAdj_symm :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d},
+  DPTheory.HG06.RowReplaceAdj D D' → DPTheory.HG06.RowReplaceAdj D' D
+```
+
+### `DPTheory.HG06.rowReplaceAdj_iff_hammingAdj` (`theorem`, L230)
+
+```lean
+theorem DPTheory.HG06.rowReplaceAdj_iff_hammingAdj :
+∀ {n d : ℕ} (D D' : DPTheory.HG06.Dataset n d),
+  DPTheory.HG06.RowReplaceAdj D D' ↔ DPTheory.HammingAdj D D'
+```
+
+### `DPTheory.HG06.sqNorm_nonneg` (`theorem`, L288)
+
+```lean
+theorem DPTheory.HG06.sqNorm_nonneg :
+∀ {d : ℕ} (v : Fin d → ℝ), 0 ≤ DPTheory.HG06.sqNorm v
+```
+
+### `DPTheory.HG06.sqNorm_eq_sum_sq` (`theorem`, L292)
+
+```lean
+theorem DPTheory.HG06.sqNorm_eq_sum_sq :
+∀ {d : ℕ} (v : Fin d → ℝ), DPTheory.HG06.sqNorm v = ∑ i, v i ^ 2
+```
+
+### `DPTheory.HG06.sqNorm_eq_zero_iff` (`theorem`, L296)
+
+```lean
+theorem DPTheory.HG06.sqNorm_eq_zero_iff :
+∀ {d : ℕ} {v : Fin d → ℝ}, DPTheory.HG06.sqNorm v = 0 ↔ v = 0
+```
+
+### `DPTheory.HG06.eucNorm_nonneg` (`theorem`, L307)
+
+```lean
+theorem DPTheory.HG06.eucNorm_nonneg :
+∀ {d : ℕ} (v : Fin d → ℝ), 0 ≤ DPTheory.HG06.eucNorm v
+```
+
+### `DPTheory.HG06.eucNorm_sq` (`theorem`, L310)
+
+```lean
+theorem DPTheory.HG06.eucNorm_sq :
+∀ {d : ℕ} (v : Fin d → ℝ), DPTheory.HG06.eucNorm v ^ 2 = DPTheory.HG06.sqNorm v
+```
+
+### `DPTheory.HG06.eucNorm_zero` (`theorem`, L313)
+
+```lean
+theorem DPTheory.HG06.eucNorm_zero :
+∀ {d : ℕ}, DPTheory.HG06.eucNorm 0 = 0
+```
+
+### `DPTheory.HG06.eucNorm_smul` (`theorem`, L316)
+
+```lean
+theorem DPTheory.HG06.eucNorm_smul :
+∀ {d : ℕ} (c : ℝ) (v : Fin d → ℝ), DPTheory.HG06.eucNorm (c • v) = |c| * DPTheory.HG06.eucNorm v
+```
+
+### `DPTheory.HG06.dotProduct_abs_le_eucNorm` (`theorem`, L322)
+
+```lean
+theorem DPTheory.HG06.dotProduct_abs_le_eucNorm :
+∀ {d : ℕ} (u v : Fin d → ℝ), |u ⬝ᵥ v| ≤ DPTheory.HG06.eucNorm u * DPTheory.HG06.eucNorm v
+```
+
+### `DPTheory.HG06.eucNorm_add_le` (`theorem`, L334)
+
+```lean
+theorem DPTheory.HG06.eucNorm_add_le :
+∀ {d : ℕ} (u v : Fin d → ℝ),
+  DPTheory.HG06.eucNorm (u + v) ≤ DPTheory.HG06.eucNorm u + DPTheory.HG06.eucNorm v
+```
+
+### `DPTheory.HG06.eucNorm_sum_le` (`theorem`, L354)
+
+```lean
+theorem DPTheory.HG06.eucNorm_sum_le :
+∀ {ι : Type u_1} {d : ℕ} (s : Finset ι) (f : ι → Fin d → ℝ),
+  DPTheory.HG06.eucNorm (∑ i ∈ s, f i) ≤ ∑ i ∈ s, DPTheory.HG06.eucNorm (f i)
+```
+
+### `DPTheory.HG06.outerProd_apply` (`theorem`, L363)
+
+```lean
+theorem DPTheory.HG06.outerProd_apply :
+∀ {d : ℕ} (x : Fin d → ℝ) (i j : Fin d), DPTheory.HG06.outerProd x i j = x i * x j
+```
+
+### `DPTheory.HG06.outerProd_isHermitian` (`theorem`, L366)
+
+```lean
+theorem DPTheory.HG06.outerProd_isHermitian :
+∀ {d : ℕ} (x : Fin d → ℝ), (DPTheory.HG06.outerProd x).IsHermitian
+```
+
+### `DPTheory.HG06.outerProd_posSemidef` (`theorem`, L370)
+
+```lean
+theorem DPTheory.HG06.outerProd_posSemidef :
+∀ {d : ℕ} (x : Fin d → ℝ), (DPTheory.HG06.outerProd x).PosSemidef
+```
+
+### `DPTheory.HG06.outerProd_mulVec` (`theorem`, L373)
+
+```lean
+theorem DPTheory.HG06.outerProd_mulVec :
+∀ {d : ℕ} (x v : Fin d → ℝ), (DPTheory.HG06.outerProd x).mulVec v = (x ⬝ᵥ v) • x
+```
+
+### `DPTheory.HG06.quadForm_outerProd` (`theorem`, L380)
+
+```lean
+theorem DPTheory.HG06.quadForm_outerProd :
+∀ {d : ℕ} (x v : Fin d → ℝ), DPTheory.HG06.quadForm (DPTheory.HG06.outerProd x) v = (x ⬝ᵥ v) ^ 2
+```
+
+### `DPTheory.HG06.trace_outerProd` (`theorem`, L385)
+
+```lean
+theorem DPTheory.HG06.trace_outerProd :
+∀ {d : ℕ} (x : Fin d → ℝ), (DPTheory.HG06.outerProd x).trace = DPTheory.HG06.sqNorm x
+```
+
+### `DPTheory.HG06.quadForm_add` (`theorem`, L389)
+
+```lean
+theorem DPTheory.HG06.quadForm_add :
+∀ {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm (A + B) v = DPTheory.HG06.quadForm A v + DPTheory.HG06.quadForm B v
+```
+
+### `DPTheory.HG06.quadForm_sub` (`theorem`, L393)
+
+```lean
+theorem DPTheory.HG06.quadForm_sub :
+∀ {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm (A - B) v = DPTheory.HG06.quadForm A v - DPTheory.HG06.quadForm B v
+```
+
+### `DPTheory.HG06.quadForm_smul` (`theorem`, L397)
+
+```lean
+theorem DPTheory.HG06.quadForm_smul :
+∀ {d : ℕ} (c : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm (c • A) v = c * DPTheory.HG06.quadForm A v
+```
+
+### `DPTheory.HG06.quadForm_zero` (`theorem`, L401)
+
+```lean
+theorem DPTheory.HG06.quadForm_zero :
+∀ {d : ℕ} (v : Fin d → ℝ), DPTheory.HG06.quadForm 0 v = 0
+```
+
+### `DPTheory.HG06.quadForm_one` (`theorem`, L405)
+
+```lean
+theorem DPTheory.HG06.quadForm_one :
+∀ {d : ℕ} (v : Fin d → ℝ), DPTheory.HG06.quadForm 1 v = DPTheory.HG06.sqNorm v
+```
+
+### `DPTheory.HG06.quadForm_sum` (`theorem`, L409)
+
+```lean
+theorem DPTheory.HG06.quadForm_sum :
+∀ {ι : Type u_1} {d : ℕ} (s : Finset ι) (A : ι → Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm (∑ i ∈ s, A i) v = ∑ i ∈ s, DPTheory.HG06.quadForm (A i) v
+```
+
+### `DPTheory.HG06.quadForm_conj` (`theorem`, L418)
+
+```lean
+theorem DPTheory.HG06.quadForm_conj :
+∀ {d : ℕ} (C M : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm (C.transpose * M * C) v = DPTheory.HG06.quadForm M (C.mulVec v)
+```
+
+### `DPTheory.HG06.quadForm_mul_outerProd_mul` (`theorem`, L427)
+
+```lean
+theorem DPTheory.HG06.quadForm_mul_outerProd_mul :
+∀ {d : ℕ} (C : Matrix (Fin d) (Fin d) ℝ) (x : Fin d → ℝ),
+  C * DPTheory.HG06.outerProd x * C.transpose = DPTheory.HG06.outerProd (C.mulVec x)
+```
+
+### `DPTheory.HG06.isHermitian_iff_transpose` (`theorem`, L440)
+
+```lean
+theorem DPTheory.HG06.isHermitian_iff_transpose :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}, A.IsHermitian ↔ A.transpose = A
+```
+
+### `DPTheory.HG06.isHermitian_smul` (`theorem`, L444)
+
+```lean
+theorem DPTheory.HG06.isHermitian_smul :
+∀ {d : ℕ} (c : ℝ) {A : Matrix (Fin d) (Fin d) ℝ}, A.IsHermitian → (c • A).IsHermitian
+```
+
+### `DPTheory.HG06.isHermitian_sum` (`theorem`, L449)
+
+```lean
+theorem DPTheory.HG06.isHermitian_sum :
+∀ {ι : Type u_1} {d : ℕ} (s : Finset ι) (A : ι → Matrix (Fin d) (Fin d) ℝ),
+  (∀ i ∈ s, (A i).IsHermitian) → (∑ i ∈ s, A i).IsHermitian
+```
+
+### `DPTheory.HG06.posSemidef_iff_quadForm` (`theorem`, L454)
+
+```lean
+theorem DPTheory.HG06.posSemidef_iff_quadForm :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.PosSemidef ↔ A.IsHermitian ∧ ∀ (v : Fin d → ℝ), 0 ≤ DPTheory.HG06.quadForm A v
+```
+
+### `DPTheory.HG06.posDef_iff_quadForm` (`theorem`, L459)
+
+```lean
+theorem DPTheory.HG06.posDef_iff_quadForm :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.PosDef ↔ A.IsHermitian ∧ ∀ (v : Fin d → ℝ), v ≠ 0 → 0 < DPTheory.HG06.quadForm A v
+```
+
+### `DPTheory.HG06.psdLe_iff_quadForm` (`theorem`, L464)
+
+```lean
+theorem DPTheory.HG06.psdLe_iff_quadForm :
+∀ {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℝ},
+  A.IsHermitian →
+    B.IsHermitian →
+      (DPTheory.HG06.psdLe A B ↔
+        ∀ (v : Fin d → ℝ), DPTheory.HG06.quadForm A v ≤ DPTheory.HG06.quadForm B v)
+```
+
+### `DPTheory.HG06.psdLe_refl` (`theorem`, L479)
+
+```lean
+theorem DPTheory.HG06.psdLe_refl :
+∀ {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ), DPTheory.HG06.psdLe A A
+```
+
+### `DPTheory.HG06.psdLe_trans` (`theorem`, L484)
+
+```lean
+theorem DPTheory.HG06.psdLe_trans :
+∀ {d : ℕ} {A B C : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.psdLe A B → DPTheory.HG06.psdLe B C → DPTheory.HG06.psdLe A C
+```
+
+### `DPTheory.HG06.psdLe_add` (`theorem`, L491)
+
+```lean
+theorem DPTheory.HG06.psdLe_add :
+∀ {d : ℕ} {A₁ B₁ A₂ B₂ : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.psdLe A₁ B₁ → DPTheory.HG06.psdLe A₂ B₂ → DPTheory.HG06.psdLe (A₁ + A₂) (B₁ + B₂)
+```
+
+### `DPTheory.HG06.psdLe_smul` (`theorem`, L498)
+
+```lean
+theorem DPTheory.HG06.psdLe_smul :
+∀ {d : ℕ} {c : ℝ},
+  0 ≤ c →
+    ∀ {A B : Matrix (Fin d) (Fin d) ℝ},
+      DPTheory.HG06.psdLe A B → DPTheory.HG06.psdLe (c • A) (c • B)
+```
+
+### `DPTheory.HG06.psdLe_conj` (`theorem`, L504)
+
+```lean
+theorem DPTheory.HG06.psdLe_conj :
+∀ {d : ℕ} (C : Matrix (Fin d) (Fin d) ℝ) {A B : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.psdLe A B → DPTheory.HG06.psdLe (C.transpose * A * C) (C.transpose * B * C)
+```
+
+### `DPTheory.HG06.psdLe_posDef` (`theorem`, L512)
+
+```lean
+theorem DPTheory.HG06.psdLe_posDef :
+∀ {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℝ},
+  A.PosDef → B.IsHermitian → DPTheory.HG06.psdLe A B → B.PosDef
+```
+
+### `DPTheory.HG06.posDef_smul` (`theorem`, L520)
+
+```lean
+theorem DPTheory.HG06.posDef_smul :
+∀ {d : ℕ} {c : ℝ}, 0 < c → ∀ {A : Matrix (Fin d) (Fin d) ℝ}, A.PosDef → (c • A).PosDef
+```
+
+### `DPTheory.HG06.eigenvectorUnitary_mul_transpose` (`theorem`, L541)
+
+```lean
+theorem DPTheory.HG06.eigenvectorUnitary_mul_transpose :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsHermitian),
+  ↑hA.eigenvectorUnitary * (↑hA.eigenvectorUnitary).transpose = 1
+```
+
+### `DPTheory.HG06.transpose_mul_eigenvectorUnitary` (`theorem`, L547)
+
+```lean
+theorem DPTheory.HG06.transpose_mul_eigenvectorUnitary :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsHermitian),
+  (↑hA.eigenvectorUnitary).transpose * ↑hA.eigenvectorUnitary = 1
+```
+
+### `DPTheory.HG06.spectral_eq_U_diag_Ut` (`theorem`, L553)
+
+```lean
+theorem DPTheory.HG06.spectral_eq_U_diag_Ut :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsHermitian),
+  A = ↑hA.eigenvectorUnitary * Matrix.diagonal hA.eigenvalues * (↑hA.eigenvectorUnitary).transpose
+```
+
+### `DPTheory.HG06.pdSqrt_transpose` (`theorem`, L561)
+
+```lean
+theorem DPTheory.HG06.pdSqrt_transpose :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  (DPTheory.HG06.pdSqrt G hG).transpose = DPTheory.HG06.pdSqrt G hG
+```
+
+### `DPTheory.HG06.pdSqrt_isHermitian` (`theorem`, L566)
+
+```lean
+theorem DPTheory.HG06.pdSqrt_isHermitian :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef), (DPTheory.HG06.pdSqrt G hG).IsHermitian
+```
+
+### `DPTheory.HG06.pdInvSqrt_transpose` (`theorem`, L570)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_transpose :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  (DPTheory.HG06.pdInvSqrt G hG).transpose = DPTheory.HG06.pdInvSqrt G hG
+```
+
+### `DPTheory.HG06.pdInvSqrt_isHermitian` (`theorem`, L575)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_isHermitian :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef), (DPTheory.HG06.pdInvSqrt G hG).IsHermitian
+```
+
+### `DPTheory.HG06.pdSqrt_mul_self` (`theorem`, L579)
+
+```lean
+theorem DPTheory.HG06.pdSqrt_mul_self :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  DPTheory.HG06.pdSqrt G hG * DPTheory.HG06.pdSqrt G hG = G
+```
+
+### `DPTheory.HG06.pdSqrt_mul_pdInvSqrt` (`theorem`, L597)
+
+```lean
+theorem DPTheory.HG06.pdSqrt_mul_pdInvSqrt :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  DPTheory.HG06.pdSqrt G hG * DPTheory.HG06.pdInvSqrt G hG = 1
+```
+
+### `DPTheory.HG06.pdInvSqrt_mul_pdSqrt` (`theorem`, L620)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_mul_pdSqrt :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  DPTheory.HG06.pdInvSqrt G hG * DPTheory.HG06.pdSqrt G hG = 1
+```
+
+### `DPTheory.HG06.pdInvSqrt_mul_self` (`theorem`, L626)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_mul_self :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  DPTheory.HG06.pdInvSqrt G hG * DPTheory.HG06.pdInvSqrt G hG = G⁻¹
+```
+
+### `DPTheory.HG06.pdInvSqrt_mul_G_mul_pdInvSqrt` (`theorem`, L639)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_mul_G_mul_pdInvSqrt :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef),
+  DPTheory.HG06.pdInvSqrt G hG * G * DPTheory.HG06.pdInvSqrt G hG = 1
+```
+
+### `DPTheory.HG06.pdSqrt_isUnit` (`theorem`, L647)
+
+```lean
+theorem DPTheory.HG06.pdSqrt_isUnit :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef), IsUnit (DPTheory.HG06.pdSqrt G hG)
+```
+
+### `DPTheory.HG06.pdInvSqrt_isUnit` (`theorem`, L651)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_isUnit :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef), IsUnit (DPTheory.HG06.pdInvSqrt G hG)
+```
+
+### `DPTheory.HG06.pdInvSqrt_posDef` (`theorem`, L655)
+
+```lean
+theorem DPTheory.HG06.pdInvSqrt_posDef :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef), (DPTheory.HG06.pdInvSqrt G hG).PosDef
+```
+
+### `DPTheory.HG06.quadForm_pdSqrt_eq_sqNorm` (`theorem`, L688)
+
+```lean
+theorem DPTheory.HG06.quadForm_pdSqrt_eq_sqNorm :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm G v = DPTheory.HG06.sqNorm ((DPTheory.HG06.pdSqrt G hG).mulVec v)
+```
+
+### `DPTheory.HG06.quadForm_inv_eq_sqNorm_pdInvSqrt` (`theorem`, L695)
+
+```lean
+theorem DPTheory.HG06.quadForm_inv_eq_sqNorm_pdInvSqrt :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef) (v : Fin d → ℝ),
+  DPTheory.HG06.quadForm G⁻¹ v = DPTheory.HG06.sqNorm ((DPTheory.HG06.pdInvSqrt G hG).mulVec v)
+```
+
+### `DPTheory.HG06.gNorm_eq_eucNorm_pdSqrt` (`theorem`, L702)
+
+```lean
+theorem DPTheory.HG06.gNorm_eq_eucNorm_pdSqrt :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef) (v : Fin d → ℝ),
+  DPTheory.HG06.gNorm G v = DPTheory.HG06.eucNorm ((DPTheory.HG06.pdSqrt G hG).mulVec v)
+```
+
+### `DPTheory.HG06.gNorm_inv_eq_eucNorm_pdInvSqrt` (`theorem`, L707)
+
+```lean
+theorem DPTheory.HG06.gNorm_inv_eq_eucNorm_pdInvSqrt :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef) (v : Fin d → ℝ),
+  DPTheory.HG06.gNorm G⁻¹ v = DPTheory.HG06.eucNorm ((DPTheory.HG06.pdInvSqrt G hG).mulVec v)
+```
+
+### `DPTheory.HG06.gNorm_nonneg` (`theorem`, L712)
+
+```lean
+theorem DPTheory.HG06.gNorm_nonneg :
+∀ {d : ℕ} (G : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → ℝ), 0 ≤ DPTheory.HG06.gNorm G v
+```
+
+### `DPTheory.HG06.gNorm_sq` (`theorem`, L715)
+
+```lean
+theorem DPTheory.HG06.gNorm_sq :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosSemidef → ∀ (v : Fin d → ℝ), DPTheory.HG06.gNorm G v ^ 2 = DPTheory.HG06.quadForm G v
+```
+
+### `DPTheory.HG06.gNorm_add_le` (`theorem`, L719)
+
+```lean
+theorem DPTheory.HG06.gNorm_add_le :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef →
+    ∀ (u v : Fin d → ℝ),
+      DPTheory.HG06.gNorm G (u + v) ≤ DPTheory.HG06.gNorm G u + DPTheory.HG06.gNorm G v
+```
+
+### `DPTheory.HG06.gNorm_smul` (`theorem`, L725)
+
+```lean
+theorem DPTheory.HG06.gNorm_smul :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef →
+    ∀ (c : ℝ) (v : Fin d → ℝ), DPTheory.HG06.gNorm G (c • v) = |c| * DPTheory.HG06.gNorm G v
+```
+
+### `DPTheory.HG06.gNorm_sub_comm` (`theorem`, L729)
+
+```lean
+theorem DPTheory.HG06.gNorm_sub_comm :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef → ∀ (u v : Fin d → ℝ), DPTheory.HG06.gNorm G (u - v) = DPTheory.HG06.gNorm G (v - u)
+```
+
+### `DPTheory.HG06.gNorm_inv_add_le` (`theorem`, L735)
+
+```lean
+theorem DPTheory.HG06.gNorm_inv_add_le :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef →
+    ∀ (u v : Fin d → ℝ),
+      DPTheory.HG06.gNorm G⁻¹ (u + v) ≤ DPTheory.HG06.gNorm G⁻¹ u + DPTheory.HG06.gNorm G⁻¹ v
+```
+
+### `DPTheory.HG06.gNorm_inv_sum_le` (`theorem`, L739)
+
+```lean
+theorem DPTheory.HG06.gNorm_inv_sum_le :
+∀ {ι : Type u_1} {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef →
+    ∀ (s : Finset ι) (f : ι → Fin d → ℝ),
+      DPTheory.HG06.gNorm G⁻¹ (∑ i ∈ s, f i) ≤ ∑ i ∈ s, DPTheory.HG06.gNorm G⁻¹ (f i)
+```
+
+### `DPTheory.HG06.abs_dotProduct_le_gNorm_inv_mul_gNorm` (`theorem`, L752)
+
+```lean
+theorem DPTheory.HG06.abs_dotProduct_le_gNorm_inv_mul_gNorm :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef → ∀ (x v : Fin d → ℝ), |x ⬝ᵥ v| ≤ DPTheory.HG06.gNorm G⁻¹ x * DPTheory.HG06.gNorm G v
+```
+
+### `DPTheory.HG06.quadForm_eigenvector_col` (`theorem`, L769)
+
+```lean
+theorem DPTheory.HG06.quadForm_eigenvector_col :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsHermitian) (k : Fin d),
+  have U := ↑hA.eigenvectorUnitary;
+  have u := fun j => U j k;
+  DPTheory.HG06.sqNorm u = 1 ∧ DPTheory.HG06.quadForm A u = hA.eigenvalues k
+```
+
+### `DPTheory.HG06.psdLe_inv_of_psdLe` (`theorem`, L794)
+
+```lean
+theorem DPTheory.HG06.psdLe_inv_of_psdLe :
+∀ {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℝ},
+  A.PosDef → B.PosDef → DPTheory.HG06.psdLe A B → DPTheory.HG06.psdLe B⁻¹ A⁻¹
+```
+
+### `DPTheory.HG06.outerProd_psdLe_of_leverage` (`theorem`, L882)
+
+```lean
+theorem DPTheory.HG06.outerProd_psdLe_of_leverage :
+∀ {d : ℕ} {G : Matrix (Fin d) (Fin d) ℝ},
+  G.PosDef →
+    ∀ {x : Fin d → ℝ} {t : ℝ},
+      DPTheory.HG06.quadForm G⁻¹ x ≤ t → DPTheory.HG06.psdLe (DPTheory.HG06.outerProd x) (t • G)
+```
+
+### `DPTheory.HG06.quadForm_inv_le_of_smul_psdLe` (`theorem`, L899)
+
+```lean
+theorem DPTheory.HG06.quadForm_inv_le_of_smul_psdLe :
+∀ {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℝ},
+  A.PosDef →
+    B.PosDef →
+      ∀ {c : ℝ},
+        0 < c →
+          DPTheory.HG06.psdLe (c • B) A →
+            ∀ (x : Fin d → ℝ), DPTheory.HG06.quadForm A⁻¹ x ≤ c⁻¹ * DPTheory.HG06.quadForm B⁻¹ x
+```
+
+### `DPTheory.HG06.nuclearNorm_nonneg` (`theorem`, L920)
+
+```lean
+theorem DPTheory.HG06.nuclearNorm_nonneg :
+∀ {d : ℕ} {E : Matrix (Fin d) (Fin d) ℝ} (hE : E.IsHermitian), 0 ≤ DPTheory.HG06.nuclearNorm E hE
+```
+
+### `DPTheory.HG06.nuclearNorm_weighted_outerProd_sum_le` (`theorem`, L924)
+
+```lean
+theorem DPTheory.HG06.nuclearNorm_weighted_outerProd_sum_le :
+∀ {α : Type u_1} {d : ℕ} (s : Finset α) (c : α → ℝ) (y : α → Fin d → ℝ)
+  (hE : (∑ a ∈ s, c a • DPTheory.HG06.outerProd (y a)).IsHermitian),
+  DPTheory.HG06.nuclearNorm (∑ a ∈ s, c a • DPTheory.HG06.outerProd (y a)) hE ≤
+    ∑ a ∈ s, |c a| * DPTheory.HG06.sqNorm (y a)
+```
+
+### `DPTheory.HG06.abs_eigenvalue_le_nuclearNorm` (`theorem`, L965)
+
+```lean
+theorem DPTheory.HG06.abs_eigenvalue_le_nuclearNorm :
+∀ {d : ℕ} {E : Matrix (Fin d) (Fin d) ℝ} (hE : E.IsHermitian) (i : Fin d),
+  |hE.eigenvalues i| ≤ DPTheory.HG06.nuclearNorm E hE
+```
+
+### `DPTheory.HG06.abs_quadForm_le_nuclearNorm` (`theorem`, L969)
+
+```lean
+theorem DPTheory.HG06.abs_quadForm_le_nuclearNorm :
+∀ {d : ℕ} {E : Matrix (Fin d) (Fin d) ℝ} (hE : E.IsHermitian) (v : Fin d → ℝ),
+  |DPTheory.HG06.quadForm E v| ≤ DPTheory.HG06.nuclearNorm E hE * DPTheory.HG06.sqNorm v
+```
+
+### `DPTheory.HG06.nuclearNorm_congr` (`theorem`, L997)
+
+```lean
+theorem DPTheory.HG06.nuclearNorm_congr :
+∀ {d : ℕ} {A B : Matrix (Fin d) (Fin d) ℝ},
+  A = B →
+    ∀ (hA : A.IsHermitian) (hB : B.IsHermitian),
+      DPTheory.HG06.nuclearNorm A hA = DPTheory.HG06.nuclearNorm B hB
+```
+
+### `DPTheory.HG06.abs_log_one_add_le` (`theorem`, L1002)
+
+```lean
+theorem DPTheory.HG06.abs_log_one_add_le :
+∀ {t : ℝ}, |t| ≤ 1 / 2 → |Real.log (1 + t)| ≤ 2 * |t|
+```
+
+### `DPTheory.HG06.gramSet_isHermitian` (`theorem`, L1033)
+
+```lean
+theorem DPTheory.HG06.gramSet_isHermitian :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (S : Finset (Fin n)),
+  (DPTheory.HG06.gramSet D S).IsHermitian
+```
+
+### `DPTheory.HG06.gramSet_posSemidef` (`theorem`, L1037)
+
+```lean
+theorem DPTheory.HG06.gramSet_posSemidef :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (S : Finset (Fin n)),
+  (DPTheory.HG06.gramSet D S).PosSemidef
+```
+
+### `DPTheory.HG06.gramSet_mono` (`theorem`, L1045)
+
+```lean
+theorem DPTheory.HG06.gramSet_mono :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {S₁ S₂ : Finset (Fin n)},
+  S₁ ⊆ S₂ → DPTheory.HG06.psdLe (DPTheory.HG06.gramSet D S₁) (DPTheory.HG06.gramSet D S₂)
+```
+
+### `DPTheory.HG06.gramSet_congr` (`theorem`, L1054)
+
+```lean
+theorem DPTheory.HG06.gramSet_congr :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {S : Finset (Fin n)},
+  (∀ i ∈ S, (D i).1 = (D' i).1) → DPTheory.HG06.gramSet D S = DPTheory.HG06.gramSet D' S
+```
+
+### `DPTheory.HG06.gramSet_insert_of_not_mem` (`theorem`, L1059)
+
+```lean
+theorem DPTheory.HG06.gramSet_insert_of_not_mem :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {S : Finset (Fin n)} {p : Fin n},
+  p ∉ S →
+    DPTheory.HG06.gramSet D (insert p S) =
+      DPTheory.HG06.outerProd (D p).1 + DPTheory.HG06.gramSet D S
+```
+
+### `DPTheory.HG06.gramSet_erase_add` (`theorem`, L1064)
+
+```lean
+theorem DPTheory.HG06.gramSet_erase_add :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {S : Finset (Fin n)} {p : Fin n},
+  p ∈ S →
+    DPTheory.HG06.gramSet D S =
+      DPTheory.HG06.outerProd (D p).1 + DPTheory.HG06.gramSet D (S.erase p)
+```
+
+### `DPTheory.HG06.leverage_anti_subset` (`theorem`, L1077)
+
+```lean
+theorem DPTheory.HG06.leverage_anti_subset :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {S₁ S₂ : Finset (Fin n)},
+  S₁ ⊆ S₂ →
+    (DPTheory.HG06.gramSet D S₁).PosDef →
+      ∀ (i : Fin n), DPTheory.HG06.leverage D S₂ i ≤ DPTheory.HG06.leverage D S₁ i
+```
+
+### `DPTheory.HG06.isFeasible_union` (`theorem`, L1087)
+
+```lean
+theorem DPTheory.HG06.isFeasible_union :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ} {A B : Finset (Fin n)},
+  DPTheory.HG06.IsFeasible D t A →
+    DPTheory.HG06.IsFeasible D t B → DPTheory.HG06.IsFeasible D t (A ∪ B)
+```
+
+### `DPTheory.HG06.isFeasible_mono_thresh` (`theorem`, L1096)
+
+```lean
+theorem DPTheory.HG06.isFeasible_mono_thresh :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t₁ t₂ : ℝ},
+  t₁ ≤ t₂ →
+    ∀ {S : Finset (Fin n)}, DPTheory.HG06.IsFeasible D t₁ S → DPTheory.HG06.IsFeasible D t₂ S
+```
+
+### `DPTheory.HG06.subset_greatestFeasible` (`theorem`, L1105)
+
+```lean
+theorem DPTheory.HG06.subset_greatestFeasible :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ} {S : Finset (Fin n)},
+  DPTheory.HG06.IsFeasible D t S → S ⊆ DPTheory.HG06.greatestFeasible D t
+```
+
+### `DPTheory.HG06.greatestFeasible_isFeasible` (`theorem`, L1112)
+
+```lean
+theorem DPTheory.HG06.greatestFeasible_isFeasible :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ},
+  (∃ S, DPTheory.HG06.IsFeasible D t S) →
+    DPTheory.HG06.IsFeasible D t (DPTheory.HG06.greatestFeasible D t)
+```
+
+### `DPTheory.HG06.greatestFeasible_eq_empty_of_not_exists` (`theorem`, L1137)
+
+```lean
+theorem DPTheory.HG06.greatestFeasible_eq_empty_of_not_exists :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ},
+  (¬∃ S, DPTheory.HG06.IsFeasible D t S) → DPTheory.HG06.greatestFeasible D t = ∅
+```
+
+### `DPTheory.HG06.greatestFeasible_isFeasible_of_nonempty` (`theorem`, L1146)
+
+```lean
+theorem DPTheory.HG06.greatestFeasible_isFeasible_of_nonempty :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ},
+  (DPTheory.HG06.greatestFeasible D t).Nonempty →
+    DPTheory.HG06.IsFeasible D t (DPTheory.HG06.greatestFeasible D t)
+```
+
+### `DPTheory.HG06.greatestFeasible_mono` (`theorem`, L1153)
+
+```lean
+theorem DPTheory.HG06.greatestFeasible_mono :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t₁ t₂ : ℝ},
+  t₁ ≤ t₂ → DPTheory.HG06.greatestFeasible D t₁ ⊆ DPTheory.HG06.greatestFeasible D t₂
+```
+
+### `DPTheory.HG06.peelLoopFuel_eq_greatestFeasible` (`theorem`, L1185)
+
+```lean
+theorem DPTheory.HG06.peelLoopFuel_eq_greatestFeasible :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ} {rule : Finset (Fin n) → Option (Fin n)},
+  DPTheory.HG06.ValidPeelRule D t rule →
+    ∀ (fuel : ℕ) (S : Finset (Fin n)),
+      S.card ≤ fuel →
+        DPTheory.HG06.greatestFeasible D t ⊆ S →
+          DPTheory.HG06.peelLoopFuel D rule fuel S = DPTheory.HG06.greatestFeasible D t
+```
+
+### `DPTheory.HG06.peelLoop_eq_greatestFeasible` (`theorem`, L1232)
+
+```lean
+theorem DPTheory.HG06.peelLoop_eq_greatestFeasible :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {t : ℝ} {rule : Finset (Fin n) → Option (Fin n)},
+  DPTheory.HG06.ValidPeelRule D t rule →
+    DPTheory.HG06.peelLoop D rule = DPTheory.HG06.greatestFeasible D t
+```
+
+### `DPTheory.HG06.thresh_pos` (`theorem`, L1245)
+
+```lean
+theorem DPTheory.HG06.thresh_pos :
+∀ {ℓ : ℝ} {j : ℕ}, 0 < 8 / ℓ - ↑j → 0 < DPTheory.HG06.thresh ℓ j
+```
+
+### `DPTheory.HG06.thresh_lt_one` (`theorem`, L1248)
+
+```lean
+theorem DPTheory.HG06.thresh_lt_one :
+∀ {ℓ : ℝ} {j : ℕ}, 1 < 8 / ℓ - ↑j → DPTheory.HG06.thresh ℓ j < 1
+```
+
+### `DPTheory.HG06.thresh_mono` (`theorem`, L1252)
+
+```lean
+theorem DPTheory.HG06.thresh_mono :
+∀ {ℓ : ℝ} {j₁ j₂ : ℕ},
+  j₁ ≤ j₂ → 0 < 8 / ℓ - ↑j₂ → DPTheory.HG06.thresh ℓ j₁ ≤ DPTheory.HG06.thresh ℓ j₂
+```
+
+### `DPTheory.HG06.thresh_shift_identity` (`theorem`, L1258)
+
+```lean
+theorem DPTheory.HG06.thresh_shift_identity :
+∀ {ℓ : ℝ} {j : ℕ},
+  1 < 8 / ℓ - ↑j →
+    DPTheory.HG06.thresh ℓ j / (1 - DPTheory.HG06.thresh ℓ j) = DPTheory.HG06.thresh ℓ (j + 1)
+```
+
+### `DPTheory.HG06.thresh_le_quarter_ell` (`theorem`, L1269)
+
+```lean
+theorem DPTheory.HG06.thresh_le_quarter_ell :
+∀ {ℓ : ℝ} {k j : ℕ}, 0 < ℓ → ↑k * ℓ ≤ 1 / 4 → j ≤ 2 * k → DPTheory.HG06.thresh ℓ j ≤ ℓ / 4
+```
+
+### `DPTheory.HG06.denom_gt_one_of_kl` (`theorem`, L1282)
+
+```lean
+theorem DPTheory.HG06.denom_gt_one_of_kl :
+∀ {ℓ : ℝ} {k j : ℕ}, 0 < ℓ → ℓ ≤ 1 / 4 → ↑k * ℓ ≤ 1 / 4 → j ≤ 2 * k → 1 < 8 / ℓ - ↑j
+```
+
+### `DPTheory.HG06.greatestFeasible_neighbor_subset` (`theorem`, L1291)
+
+```lean
+theorem DPTheory.HG06.greatestFeasible_neighbor_subset :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {j : ℕ},
+      1 < 8 / ℓ - ↑j →
+        (DPTheory.HG06.greatestFeasible D (DPTheory.HG06.thresh ℓ j)).erase p ⊆
+          DPTheory.HG06.greatestFeasible D' (DPTheory.HG06.thresh ℓ (j + 1))
+```
+
+### `DPTheory.HG06.filterScore_le_k` (`theorem`, L1352)
+
+```lean
+theorem DPTheory.HG06.filterScore_le_k :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ), DPTheory.HG06.filterScore D ℓ k ≤ k
+```
+
+### `DPTheory.HG06.filterScore_le_of_le` (`theorem`, L1356)
+
+```lean
+theorem DPTheory.HG06.filterScore_le_of_le :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k j : ℕ),
+  j ≤ k →
+    DPTheory.HG06.filterScore D ℓ k ≤
+      j + (n - (DPTheory.HG06.greatestFeasible D (DPTheory.HG06.thresh ℓ j)).card)
+```
+
+### `DPTheory.HG06.filterScore_neighbor_le_add_two` (`theorem`, L1362)
+
+```lean
+theorem DPTheory.HG06.filterScore_neighbor_le_add_two :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d},
+  DPTheory.HG06.RowReplaceAdj D D' →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      (∀ j ≤ k, 1 < 8 / ℓ - ↑j) →
+        DPTheory.HG06.filterScore D' ℓ k ≤ DPTheory.HG06.filterScore D ℓ k + 2
+```
+
+### `DPTheory.HG06.filterScore_neighbor_diff_le_two` (`theorem`, L1394)
+
+```lean
+theorem DPTheory.HG06.filterScore_neighbor_diff_le_two :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d},
+  DPTheory.HG06.RowReplaceAdj D D' →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      (∀ j ≤ k, 1 < 8 / ℓ - ↑j) →
+        |↑(DPTheory.HG06.filterScore D ℓ k) - ↑(DPTheory.HG06.filterScore D' ℓ k)| ≤ 2
+```
+
+### `DPTheory.HG06.s1Score_nonneg` (`theorem`, L1409)
+
+```lean
+theorem DPTheory.HG06.s1Score_nonneg :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ), 0 ≤ DPTheory.HG06.s1Score D ℓ k
+```
+
+### `DPTheory.HG06.abs_s1Score_sub_le_one` (`theorem`, L1414)
+
+```lean
+theorem DPTheory.HG06.abs_s1Score_sub_le_one :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d},
+  DPTheory.HG06.RowReplaceAdj D D' →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      (∀ j ≤ k, 1 < 8 / ℓ - ↑j) → |DPTheory.HG06.s1Score D ℓ k - DPTheory.HG06.s1Score D' ℓ k| ≤ 1
+```
+
+### `DPTheory.HG06.avgWeight_nonneg` (`theorem`, L1437)
+
+```lean
+theorem DPTheory.HG06.avgWeight_nonneg :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (i : Fin n),
+  0 ≤ DPTheory.HG06.avgWeight D ℓ k i
+```
+
+### `DPTheory.HG06.avgWeight_le_one` (`theorem`, L1443)
+
+```lean
+theorem DPTheory.HG06.avgWeight_le_one :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (i : Fin n),
+  DPTheory.HG06.avgWeight D ℓ k i ≤ 1
+```
+
+### `DPTheory.HG06.weightedGram_isHermitian` (`theorem`, L1461)
+
+```lean
+theorem DPTheory.HG06.weightedGram_isHermitian :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ),
+  (DPTheory.HG06.weightedGram D ℓ k).IsHermitian
+```
+
+### `DPTheory.HG06.weightedGram_posSemidef` (`theorem`, L1465)
+
+```lean
+theorem DPTheory.HG06.weightedGram_posSemidef :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ),
+  (DPTheory.HG06.weightedGram D ℓ k).PosSemidef
+```
+
+### `DPTheory.HG06.greatestFeasible_k_feasible_of_score_lt` (`theorem`, L1475)
+
+```lean
+theorem DPTheory.HG06.greatestFeasible_k_feasible_of_score_lt :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ},
+  1 ≤ k →
+    k < n →
+      0 < ℓ →
+        ℓ ≤ 1 / 4 →
+          ↑k * ℓ ≤ 1 / 4 →
+            DPTheory.HG06.filterScore D ℓ k < k →
+              DPTheory.HG06.IsFeasible D (DPTheory.HG06.thresh ℓ k)
+                  (DPTheory.HG06.greatestFeasible D (DPTheory.HG06.thresh ℓ k)) ∧
+                n - (DPTheory.HG06.greatestFeasible D (DPTheory.HG06.thresh ℓ k)).card < k
+```
+
+### `DPTheory.HG06.avgWeight_eq_one_of_mem_Sk` (`theorem`, L1501)
+
+```lean
+theorem DPTheory.HG06.avgWeight_eq_one_of_mem_Sk :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ},
+  1 ≤ k →
+    0 < ℓ →
+      ℓ ≤ 1 / 4 →
+        ↑k * ℓ ≤ 1 / 4 →
+          ∀ {i : Fin n},
+            i ∈ DPTheory.HG06.greatestFeasible D (DPTheory.HG06.thresh ℓ k) →
+              DPTheory.HG06.avgWeight D ℓ k i = 1
+```
+
+### `DPTheory.HG06.mem_S2k_of_avgWeight_pos` (`theorem`, L1523)
+
+```lean
+theorem DPTheory.HG06.mem_S2k_of_avgWeight_pos :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ},
+  0 < ℓ →
+    ℓ ≤ 1 / 4 →
+      ↑k * ℓ ≤ 1 / 4 →
+        ∀ {i : Fin n},
+          0 < DPTheory.HG06.avgWeight D ℓ k i →
+            i ∈ DPTheory.HG06.greatestFeasible D (DPTheory.HG06.thresh ℓ (2 * k))
+```
+
+### `DPTheory.HG06.weightedGram_posDef_and_leverage_le_half` (`theorem`, L1552)
+
+```lean
+theorem DPTheory.HG06.weightedGram_posDef_and_leverage_le_half :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ},
+  1 ≤ k →
+    k < n →
+      0 < ℓ →
+        ℓ ≤ 1 / 4 →
+          ↑k * ℓ ≤ 1 / 4 →
+            DPTheory.HG06.filterScore D ℓ k < k →
+              (DPTheory.HG06.weightedGram D ℓ k).PosDef ∧
+                ∀ (i : Fin n),
+                  0 < DPTheory.HG06.avgWeight D ℓ k i →
+                    DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k)⁻¹ (D i).1 ≤ ℓ / 2
+```
+
+### `DPTheory.HG06.avgWeight_neighbor_l1_bounds` (`theorem`, L1632)
+
+```lean
+theorem DPTheory.HG06.avgWeight_neighbor_l1_bounds :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      1 ≤ k →
+        k < n →
+          0 < ℓ →
+            ℓ ≤ 1 / 4 →
+              ↑k * ℓ ≤ 1 / 4 →
+                DPTheory.HG06.filterScore D ℓ k < k →
+                  DPTheory.HG06.filterScore D' ℓ k < k →
+                    ∑ i ∈ Finset.univ.erase p,
+                          max (DPTheory.HG06.avgWeight D ℓ k i - DPTheory.HG06.avgWeight D' ℓ k i)
+                            0 ≤
+                        1 ∧
+                      ∑ i ∈ Finset.univ.erase p,
+                            max (DPTheory.HG06.avgWeight D' ℓ k i - DPTheory.HG06.avgWeight D ℓ k i)
+                              0 ≤
+                          1 ∧
+                        ∑ i ∈ Finset.univ.erase p,
+                                |DPTheory.HG06.avgWeight D ℓ k i -
+                                    DPTheory.HG06.avgWeight D' ℓ k i| +
+                              DPTheory.HG06.avgWeight D ℓ k p +
+                            DPTheory.HG06.avgWeight D' ℓ k p ≤
+                          4
+```
+
+### `DPTheory.HG06.weightedGram_neighbor_psd_and_cross_leverage` (`theorem`, L1740)
+
+```lean
+theorem DPTheory.HG06.weightedGram_neighbor_psd_and_cross_leverage :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      1 ≤ k →
+        k < n →
+          0 < ℓ →
+            ℓ ≤ 1 / 4 →
+              ↑k * ℓ ≤ 1 / 4 →
+                DPTheory.HG06.filterScore D ℓ k < k →
+                  DPTheory.HG06.filterScore D' ℓ k < k →
+                    DPTheory.HG06.psdLe ((1 - 2 * ℓ) • DPTheory.HG06.weightedGram D ℓ k)
+                        (DPTheory.HG06.weightedGram D' ℓ k) ∧
+                      DPTheory.HG06.psdLe ((1 - 2 * ℓ) • DPTheory.HG06.weightedGram D' ℓ k)
+                          (DPTheory.HG06.weightedGram D ℓ k) ∧
+                        (∀ (i : Fin n),
+                            0 < DPTheory.HG06.avgWeight D ℓ k i →
+                              DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D' ℓ k)⁻¹ (D i).1 ≤
+                                ℓ) ∧
+                          ∀ (i : Fin n),
+                            0 < DPTheory.HG06.avgWeight D' ℓ k i →
+                              DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k)⁻¹ (D' i).1 ≤
+                                ℓ
+```
+
+### `DPTheory.HG06.weightedGram_nuclearNorm_le` (`theorem`, L1862)
+
+```lean
+theorem DPTheory.HG06.weightedGram_nuclearNorm_le :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      1 ≤ k →
+        k < n →
+          0 < ℓ →
+            ℓ ≤ 1 / 4 →
+              ↑k * ℓ ≤ 1 / 4 →
+                DPTheory.HG06.filterScore D ℓ k < k →
+                  DPTheory.HG06.filterScore D' ℓ k < k →
+                    ∀ (hG : (DPTheory.HG06.weightedGram D ℓ k).PosDef)
+                      (hE :
+                        (DPTheory.HG06.pdInvSqrt (DPTheory.HG06.weightedGram D ℓ k) hG *
+                              (DPTheory.HG06.weightedGram D' ℓ k -
+                                DPTheory.HG06.weightedGram D ℓ k) *
+                            DPTheory.HG06.pdInvSqrt (DPTheory.HG06.weightedGram D ℓ k)
+                              hG).IsHermitian),
+                      DPTheory.HG06.nuclearNorm
+                          (DPTheory.HG06.pdInvSqrt (DPTheory.HG06.weightedGram D ℓ k) hG *
+                              (DPTheory.HG06.weightedGram D' ℓ k -
+                                DPTheory.HG06.weightedGram D ℓ k) *
+                            DPTheory.HG06.pdInvSqrt (DPTheory.HG06.weightedGram D ℓ k) hG)
+                          hE ≤
+                        4 * ℓ
+```
+
+### `DPTheory.HG06.softMask_nonneg` (`theorem`, L2008)
+
+```lean
+theorem DPTheory.HG06.softMask_nonneg :
+∀ (B t : ℝ), 0 ≤ DPTheory.HG06.softMask B t
+```
+
+### `DPTheory.HG06.softMask_le_one` (`theorem`, L2011)
+
+```lean
+theorem DPTheory.HG06.softMask_le_one :
+∀ (B t : ℝ), DPTheory.HG06.softMask B t ≤ 1
+```
+
+### `DPTheory.HG06.softMask_eq_one_of_abs_le` (`theorem`, L2014)
+
+```lean
+theorem DPTheory.HG06.softMask_eq_one_of_abs_le :
+∀ {B t : ℝ}, |t| ≤ B + 1 / 4 → DPTheory.HG06.softMask B t = 1
+```
+
+### `DPTheory.HG06.abs_lt_of_softMask_pos` (`theorem`, L2019)
+
+```lean
+theorem DPTheory.HG06.abs_lt_of_softMask_pos :
+∀ {B t : ℝ}, 0 < DPTheory.HG06.softMask B t → |t| < B + 1 / 2
+```
+
+### `DPTheory.HG06.softMask_lipschitz` (`theorem`, L2026)
+
+```lean
+theorem DPTheory.HG06.softMask_lipschitz :
+∀ (B s t : ℝ), |DPTheory.HG06.softMask B s - DPTheory.HG06.softMask B t| ≤ 4 * |s - t|
+```
+
+### `DPTheory.HG06.maskedGram_isHermitian` (`theorem`, L2053)
+
+```lean
+theorem DPTheory.HG06.maskedGram_isHermitian :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  (DPTheory.HG06.maskedGram D ℓ k B v).IsHermitian
+```
+
+### `DPTheory.HG06.maskedGram_posSemidef` (`theorem`, L2057)
+
+```lean
+theorem DPTheory.HG06.maskedGram_posSemidef :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  (DPTheory.HG06.maskedGram D ℓ k B v).PosSemidef
+```
+
+### `DPTheory.HG06.maskedGram_psdLe_weightedGram` (`theorem`, L2067)
+
+```lean
+theorem DPTheory.HG06.maskedGram_psdLe_weightedGram :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.psdLe (DPTheory.HG06.maskedGram D ℓ k B v) (DPTheory.HG06.weightedGram D ℓ k)
+```
+
+### `DPTheory.HG06.rayleighSet_nonempty` (`theorem`, L2088)
+
+```lean
+theorem DPTheory.HG06.rayleighSet_nonempty :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  0 < d →
+    {r |
+        ∃ u,
+          u ≠ 0 ∧
+            r =
+              DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B v) u /
+                DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) u}.Nonempty
+```
+
+### `DPTheory.HG06.rayleighSet_bddBelow` (`theorem`, L2099)
+
+```lean
+theorem DPTheory.HG06.rayleighSet_bddBelow :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+    BddBelow
+      {r |
+        ∃ u,
+          u ≠ 0 ∧
+            r =
+              DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B v) u /
+                DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) u}
+```
+
+### `DPTheory.HG06.rayleighH_nonneg` (`theorem`, L2108)
+
+```lean
+theorem DPTheory.HG06.rayleighH_nonneg :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  0 ≤ DPTheory.HG06.rayleighH D ℓ k B v
+```
+
+### `DPTheory.HG06.rayleighH_le_one` (`theorem`, L2118)
+
+```lean
+theorem DPTheory.HG06.rayleighH_le_one :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.rayleighH D ℓ k B v ≤ 1
+```
+
+### `DPTheory.HG06.rayleighH_mul_quadForm_le` (`theorem`, L2130)
+
+```lean
+theorem DPTheory.HG06.rayleighH_mul_quadForm_le :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v u : Fin d → ℝ),
+  (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+    0 < d →
+      DPTheory.HG06.rayleighH D ℓ k B v *
+          DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) u ≤
+        DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B v) u
+```
+
+### `DPTheory.HG06.le_rayleighH_of_forall` (`theorem`, L2143)
+
+```lean
+theorem DPTheory.HG06.le_rayleighH_of_forall :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ) (v : Fin d → ℝ),
+  (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+    0 < d →
+      ∀ {c : ℝ},
+        (∀ (u : Fin d → ℝ),
+            c * DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) u ≤
+              DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B v) u) →
+          c ≤ DPTheory.HG06.rayleighH D ℓ k B v
+```
+
+### `DPTheory.HG06.maskedGram_neighbor_diff_psdLe` (`theorem`, L2153)
+
+```lean
+theorem DPTheory.HG06.maskedGram_neighbor_diff_psdLe :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      1 ≤ k →
+        k < n →
+          0 < ℓ →
+            ℓ ≤ 1 / 4 →
+              ↑k * ℓ ≤ 1 / 4 →
+                DPTheory.HG06.filterScore D ℓ k < k →
+                  DPTheory.HG06.filterScore D' ℓ k < k →
+                    ∀ (B : ℝ) (v u : Fin d → ℝ),
+                      |DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D' ℓ k B v) u -
+                            DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B v) u| ≤
+                        4 * ℓ * DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) u
+```
+
+### `DPTheory.HG06.rayleighH_neighbor_diff_le` (`theorem`, L2272)
+
+```lean
+theorem DPTheory.HG06.rayleighH_neighbor_diff_le :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ},
+      1 ≤ k →
+        k < n →
+          0 < d →
+            0 < ℓ →
+              ℓ ≤ 1 / 4 →
+                ↑k * ℓ ≤ 1 / 4 →
+                  DPTheory.HG06.filterScore D ℓ k < k →
+                    DPTheory.HG06.filterScore D' ℓ k < k →
+                      ∀ (B : ℝ) (v : Fin d → ℝ),
+                        |DPTheory.HG06.rayleighH D' ℓ k B v - DPTheory.HG06.rayleighH D ℓ k B v| ≤
+                          8 * ℓ
+```
+
+### `DPTheory.HG06.rayleighH_lipschitz` (`theorem`, L2369)
+
+```lean
+theorem DPTheory.HG06.rayleighH_lipschitz :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ},
+  1 ≤ k →
+    k < n →
+      0 < d →
+        0 < ℓ →
+          ℓ ≤ 1 / 4 →
+            ↑k * ℓ ≤ 1 / 4 →
+              DPTheory.HG06.filterScore D ℓ k < k →
+                ∀ (B : ℝ) (u v : Fin d → ℝ),
+                  |DPTheory.HG06.rayleighH D ℓ k B u - DPTheory.HG06.rayleighH D ℓ k B v| ≤
+                    4 * √ℓ * DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k) (u - v)
+```
+
+### `DPTheory.HG06.abs_clip_le` (`theorem`, L2456)
+
+```lean
+theorem DPTheory.HG06.abs_clip_le :
+∀ {M : ℝ}, 0 ≤ M → ∀ (t : ℝ), |DPTheory.HG06.clip M t| ≤ M
+```
+
+### `DPTheory.HG06.clip_eq_of_abs_le` (`theorem`, L2463)
+
+```lean
+theorem DPTheory.HG06.clip_eq_of_abs_le :
+∀ {M t : ℝ}, |t| ≤ M → DPTheory.HG06.clip M t = t
+```
+
+### `DPTheory.HG06.clip_mono` (`theorem`, L2468)
+
+```lean
+theorem DPTheory.HG06.clip_mono :
+∀ (M : ℝ), Monotone (DPTheory.HG06.clip M)
+```
+
+### `DPTheory.HG06.clip_lip` (`theorem`, L2473)
+
+```lean
+theorem DPTheory.HG06.clip_lip :
+∀ (M s t : ℝ), |DPTheory.HG06.clip M s - DPTheory.HG06.clip M t| ≤ |s - t|
+```
+
+### `DPTheory.HG06.clip_link_secant_nonneg` (`theorem`, L2485)
+
+```lean
+theorem DPTheory.HG06.clip_link_secant_nonneg :
+∀ {f : ℝ → ℝ} {B μ M : ℝ},
+  DPTheory.HG06.LinkSpec f B μ M →
+    ∀ (s t : ℝ), 0 ≤ (DPTheory.HG06.clip M (f s) - DPTheory.HG06.clip M (f t)) * (s - t)
+```
+
+### `DPTheory.HG06.clip_link_secant_le_sq` (`theorem`, L2492)
+
+```lean
+theorem DPTheory.HG06.clip_link_secant_le_sq :
+∀ {f : ℝ → ℝ} {B μ M : ℝ},
+  DPTheory.HG06.LinkSpec f B μ M →
+    ∀ (s t : ℝ), (DPTheory.HG06.clip M (f s) - DPTheory.HG06.clip M (f t)) * (s - t) ≤ (s - t) ^ 2
+```
+
+### `DPTheory.HG06.clip_link_secant_ge_mu` (`theorem`, L2503)
+
+```lean
+theorem DPTheory.HG06.clip_link_secant_ge_mu :
+∀ {f : ℝ → ℝ} {B μ M : ℝ},
+  DPTheory.HG06.LinkSpec f B μ M →
+    ∀ {s t : ℝ},
+      |s| ≤ B + 1 →
+        |t| ≤ B + 1 →
+          μ * (s - t) ^ 2 ≤ (DPTheory.HG06.clip M (f s) - DPTheory.HG06.clip M (f t)) * (s - t)
+```
+
+### `DPTheory.HG06.gradF_eq_sum` (`theorem`, L2522)
+
+```lean
+theorem DPTheory.HG06.gradF_eq_sum :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (M : ℝ) (f : ℝ → ℝ) (v : Fin d → ℝ),
+  DPTheory.HG06.gradF D ℓ k M f v =
+    ∑ i,
+      (DPTheory.HG06.avgWeight D ℓ k i *
+          (DPTheory.HG06.clip M (f ((D i).1 ⬝ᵥ v)) - DPTheory.HG06.clip M (D i).2 +
+            (D i).1 ⬝ᵥ v / ↑n)) •
+        (D i).1
+```
 
 ### `DPTheory.HG06.solverStep_contraction` (`theorem`, L2552)
 
@@ -1427,6 +3020,433 @@ theorem DPTheory.HG06.solverStep_contraction :
           DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
               (DPTheory.HG06.solverStep D ℓ k M f u - DPTheory.HG06.solverStep D ℓ k M f v) ≤
             (1 - 1 / (2 * ↑n)) * DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k) (u - v)
+```
+
+### `DPTheory.HG06.exists_unique_gradF_eq_zero` (`theorem`, L2771)
+
+```lean
+theorem DPTheory.HG06.exists_unique_gradF_eq_zero :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+  1 ≤ n →
+    DPTheory.HG06.LinkSpec f B μ M →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef → ∃! b, DPTheory.HG06.gradF D ℓ k M f b = 0
+```
+
+### `DPTheory.HG06.gradF_exactMinimizer_eq_zero` (`theorem`, L2861)
+
+```lean
+theorem DPTheory.HG06.gradF_exactMinimizer_eq_zero :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+  1 ≤ n →
+    DPTheory.HG06.LinkSpec f B μ M →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        DPTheory.HG06.gradF D ℓ k M f (DPTheory.HG06.exactMinimizer D ℓ k M f) = 0
+```
+
+### `DPTheory.HG06.gradF_strong_monotone_ridge` (`theorem`, L2877)
+
+```lean
+theorem DPTheory.HG06.gradF_strong_monotone_ridge :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+  DPTheory.HG06.LinkSpec f B μ M →
+    ∀ (u v : Fin d → ℝ),
+      (↑n)⁻¹ * DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) (u - v) ≤
+        (DPTheory.HG06.gradF D ℓ k M f u - DPTheory.HG06.gradF D ℓ k M f v) ⬝ᵥ (u - v)
+```
+
+### `DPTheory.HG06.rayleighH_ge_one_eighth` (`theorem`, L2924)
+
+```lean
+theorem DPTheory.HG06.rayleighH_ge_one_eighth :
+∀ {hBar h_b ℓ : ℝ}, 1 / 6 < hBar → |hBar - h_b| ≤ 5 * ℓ → ℓ ≤ 1 / 120 → 1 / 8 ≤ h_b
+```
+
+### `DPTheory.HG06.self_bounding_gNorm_sq` (`theorem`, L2931)
+
+```lean
+theorem DPTheory.HG06.self_bounding_gNorm_sq :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B : ℝ},
+  0 ≤ B →
+    0 < d →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        ∀ {b : Fin d → ℝ},
+          1 / 8 ≤ DPTheory.HG06.rayleighH D ℓ k B b →
+            DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k) b / 8 ≤
+                DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B b) b ∧
+              DPTheory.HG06.quadForm (DPTheory.HG06.maskedGram D ℓ k B b) b ≤ ↑n * (B + 1) ^ 2
+```
+
+### `DPTheory.HG06.gNorm_le_of_self_bounding` (`theorem`, L2973)
+
+```lean
+theorem DPTheory.HG06.gNorm_le_of_self_bounding :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B : ℝ},
+  0 ≤ B →
+    0 < d →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        ∀ {b : Fin d → ℝ},
+          1 / 8 ≤ DPTheory.HG06.rayleighH D ℓ k B b →
+            DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k) b ≤ √(8 * ↑n) * (B + 1)
+```
+
+### `DPTheory.HG06.neighbor_gradF_at_b_le` (`theorem`, L2985)
+
+```lean
+theorem DPTheory.HG06.neighbor_gradF_at_b_le :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+      1 ≤ k →
+        k < n →
+          0 < d →
+            0 < ℓ →
+              8 * ℓ ≤ 1 →
+                ↑k * ℓ ≤ 1 / 4 →
+                  DPTheory.HG06.LinkSpec f B μ M →
+                    (B + 1) / √↑n ≤ M →
+                      DPTheory.HG06.filterScore D ℓ k < k →
+                        DPTheory.HG06.filterScore D' ℓ k < k →
+                          ∀ {b : Fin d → ℝ},
+                            DPTheory.HG06.gradF D ℓ k M f b = 0 →
+                              1 / 8 ≤ DPTheory.HG06.rayleighH D ℓ k B b →
+                                DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)⁻¹
+                                    (DPTheory.HG06.gradF D' ℓ k M f b) ≤
+                                  12 * M * √ℓ
+```
+
+### `DPTheory.HG06.neighbor_local_strong_monotone` (`theorem`, L3138)
+
+```lean
+theorem DPTheory.HG06.neighbor_local_strong_monotone :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+      1 ≤ k →
+        k < n →
+          0 < d →
+            0 < ℓ →
+              ℓ ≤ 1 / 64 →
+                ↑k * ℓ ≤ 1 / 4 →
+                  DPTheory.HG06.LinkSpec f B μ M →
+                    DPTheory.HG06.filterScore D ℓ k < k →
+                      DPTheory.HG06.filterScore D' ℓ k < k →
+                        ∀ {b v₁ v₂ : Fin d → ℝ},
+                          1 / 8 ≤ DPTheory.HG06.rayleighH D ℓ k B b →
+                            DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k) (v₁ - b) ≤
+                                1 / (4 * √ℓ) →
+                              DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k) (v₂ - b) ≤
+                                  1 / (4 * √ℓ) →
+                                μ / 16 *
+                                    DPTheory.HG06.quadForm (DPTheory.HG06.weightedGram D ℓ k)
+                                      (v₁ - v₂) ≤
+                                  (DPTheory.HG06.gradF D' ℓ k M f v₁ -
+                                      DPTheory.HG06.gradF D' ℓ k M f v₂) ⬝ᵥ
+                                    (v₁ - v₂)
+```
+
+### `DPTheory.HG06.neighbor_minimizer_trapping` (`theorem`, L3249)
+
+```lean
+theorem DPTheory.HG06.neighbor_minimizer_trapping :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+      1 ≤ k →
+        k < n →
+          0 < d →
+            0 < ℓ →
+              ℓ ≤ 1 / 64 →
+                ↑k * ℓ ≤ 1 / 4 →
+                  DPTheory.HG06.LinkSpec f B μ M →
+                    (B + 1) / √↑n ≤ M →
+                      192 * M * ℓ / μ < 1 / 4 →
+                        DPTheory.HG06.filterScore D ℓ k < k →
+                          DPTheory.HG06.filterScore D' ℓ k < k →
+                            ∀ {b b' : Fin d → ℝ},
+                              DPTheory.HG06.gradF D ℓ k M f b = 0 →
+                                DPTheory.HG06.gradF D' ℓ k M f b' = 0 →
+                                  1 / 8 ≤ DPTheory.HG06.rayleighH D ℓ k B b →
+                                    DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+                                          (b' - b) ≤
+                                        192 * M * √ℓ / μ ∧
+                                      DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+                                          (b' - b) ≤
+                                        1 / (4 * √ℓ)
+```
+
+### `DPTheory.HG06.neighbor_approx_and_certificate_sensitivity` (`theorem`, L3356)
+
+```lean
+theorem DPTheory.HG06.neighbor_approx_and_certificate_sensitivity :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d} {p : Fin n},
+  (∀ (i : Fin n), i ≠ p → D i = D' i) →
+    ∀ {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+      1 ≤ k →
+        k < n →
+          0 < d →
+            0 < ℓ →
+              ℓ ≤ 1 / 120 →
+                ↑k * ℓ ≤ 1 / 4 →
+                  DPTheory.HG06.LinkSpec f B μ M →
+                    (B + 1) / √↑n ≤ M →
+                      (↑n ^ 2)⁻¹ ≤ √ℓ →
+                        192 * M * ℓ / μ < 1 / 4 →
+                          DPTheory.HG06.filterScore D ℓ k < k →
+                            DPTheory.HG06.filterScore D' ℓ k < k →
+                              ∀ {b b' bBar bBar' : Fin d → ℝ} {hBar hBar' : ℝ},
+                                DPTheory.HG06.gradF D ℓ k M f b = 0 →
+                                  DPTheory.HG06.gradF D' ℓ k M f b' = 0 →
+                                    DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+                                          (bBar - b) ≤
+                                        (↑n ^ 2)⁻¹ →
+                                      DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D' ℓ k)
+                                            (bBar' - b') ≤
+                                          (↑n ^ 2)⁻¹ →
+                                        |hBar - DPTheory.HG06.rayleighH D ℓ k B bBar| ≤ ℓ →
+                                          |hBar' - DPTheory.HG06.rayleighH D' ℓ k B bBar'| ≤ ℓ →
+                                            1 / 6 < hBar →
+                                              DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+                                                    (bBar' - bBar) ≤
+                                                  200 * M * √ℓ / μ ∧
+                                                |hBar' - hBar| ≤ 1024 * M * ℓ / μ
+```
+
+### `DPTheory.HG06.safetyScore_nonneg` (`theorem`, L3476)
+
+```lean
+theorem DPTheory.HG06.safetyScore_nonneg :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ},
+  0 < ℓ →
+    ∀ (k : ℕ) {M μ : ℝ},
+      0 < M →
+        0 < μ →
+          ∀ (hBar : DPTheory.HG06.Dataset n d → ℝ), 0 ≤ DPTheory.HG06.safetyScore D ℓ k M μ hBar
+```
+
+### `DPTheory.HG06.abs_safetyScore_sub_le_one` (`theorem`, L3484)
+
+```lean
+theorem DPTheory.HG06.abs_safetyScore_sub_le_one :
+∀ {n d : ℕ} {D D' : DPTheory.HG06.Dataset n d},
+  DPTheory.HG06.RowReplaceAdj D D' →
+    ∀ {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+      1 ≤ k →
+        k < n →
+          0 < d →
+            0 < ℓ →
+              ℓ ≤ 1 / 120 →
+                ↑k * ℓ ≤ 1 / 4 →
+                  DPTheory.HG06.LinkSpec f B μ M →
+                    (B + 1) / √↑n ≤ M →
+                      (↑n ^ 2)⁻¹ ≤ √ℓ →
+                        192 * M * ℓ / μ < 1 / 4 →
+                          ∀ (bBar : DPTheory.HG06.Dataset n d → Fin d → ℝ)
+                            (hBar : DPTheory.HG06.Dataset n d → ℝ),
+                            (∀ (X : DPTheory.HG06.Dataset n d),
+                                DPTheory.HG06.filterScore X ℓ k < k →
+                                  DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram X ℓ k)
+                                      (bBar X - DPTheory.HG06.exactMinimizer X ℓ k M f) ≤
+                                    (↑n ^ 2)⁻¹) →
+                              (∀ (X : DPTheory.HG06.Dataset n d),
+                                  DPTheory.HG06.filterScore X ℓ k < k →
+                                    |hBar X - DPTheory.HG06.rayleighH X ℓ k B (bBar X)| ≤ ℓ) →
+                                |DPTheory.HG06.safetyScore D ℓ k M μ hBar -
+                                      DPTheory.HG06.safetyScore D' ℓ k M μ hBar| ≤
+                                  1
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureStdGaussian` (`theorem`, L3630)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureStdGaussian :
+∀ (d : ℕ), MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.stdGaussian d)
+```
+
+### `DPTheory.HG06.pi_gaussianReal_eq_withDensity` (`theorem`, L3634)
+
+```lean
+theorem DPTheory.HG06.pi_gaussianReal_eq_withDensity :
+∀ {d : ℕ} (m : Fin d → ℝ) (v : Fin d → NNReal),
+  (∀ (i : Fin d), v i ≠ 0) →
+    (MeasureTheory.Measure.pi fun i => ProbabilityTheory.gaussianReal (m i) (v i)) =
+      MeasureTheory.volume.withDensity fun z => ∏ i, ProbabilityTheory.gaussianPDF (m i) (v i) (z i)
+```
+
+### `DPTheory.HG06.stdGaussian_eq_withDensity` (`theorem`, L3686)
+
+```lean
+theorem DPTheory.HG06.stdGaussian_eq_withDensity :
+∀ (d : ℕ),
+  DPTheory.HG06.stdGaussian d =
+    MeasureTheory.volume.withDensity fun z =>
+      ENNReal.ofReal ((√(2 * Real.pi))⁻¹ ^ d * Real.exp (-DPTheory.HG06.sqNorm z / 2))
+```
+
+### `DPTheory.HG06.stdGaussian_map_orthogonal` (`theorem`, L3702)
+
+```lean
+theorem DPTheory.HG06.stdGaussian_map_orthogonal :
+∀ {d : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ},
+  Q.transpose * Q = 1 →
+    MeasureTheory.Measure.map Q.mulVec (DPTheory.HG06.stdGaussian d) = DPTheory.HG06.stdGaussian d
+```
+
+### `DPTheory.HG06.lintegral_exp_quarter_sq_gaussianReal` (`theorem`, L3751)
+
+```lean
+theorem DPTheory.HG06.lintegral_exp_quarter_sq_gaussianReal :
+∫⁻ (x : ℝ), ENNReal.ofReal (Real.exp (x ^ 2 / 4)) ∂ProbabilityTheory.gaussianReal 0 1 =
+  ENNReal.ofReal √2
+```
+
+### `DPTheory.HG06.lintegral_exp_mul_gaussianReal` (`theorem`, L3782)
+
+```lean
+theorem DPTheory.HG06.lintegral_exp_mul_gaussianReal :
+∀ (a : ℝ),
+  ∫⁻ (x : ℝ), ENNReal.ofReal (Real.exp (a * x)) ∂ProbabilityTheory.gaussianReal 0 1 =
+    ENNReal.ofReal (Real.exp (a ^ 2 / 2))
+```
+
+### `DPTheory.HG06.lintegral_exp_linear_stdGaussian` (`theorem`, L3807)
+
+```lean
+theorem DPTheory.HG06.lintegral_exp_linear_stdGaussian :
+∀ {d : ℕ} (a : Fin d → ℝ),
+  ∫⁻ (z : Fin d → ℝ), ENNReal.ofReal (Real.exp (∑ i, a i * z i)) ∂DPTheory.HG06.stdGaussian d =
+    ENNReal.ofReal (Real.exp (DPTheory.HG06.sqNorm a / 2))
+```
+
+### `DPTheory.HG06.lintegral_exp_quarter_sqNorm_stdGaussian` (`theorem`, L3833)
+
+```lean
+theorem DPTheory.HG06.lintegral_exp_quarter_sqNorm_stdGaussian :
+∀ (d : ℕ),
+  ∫⁻ (z : Fin d → ℝ),
+      ENNReal.ofReal (Real.exp (DPTheory.HG06.sqNorm z / 4)) ∂DPTheory.HG06.stdGaussian d =
+    ENNReal.ofReal (√2 ^ d)
+```
+
+### `DPTheory.HG06.stdGaussian_convex_sq_tail` (`theorem`, L3864)
+
+```lean
+theorem DPTheory.HG06.stdGaussian_convex_sq_tail :
+∀ {d : ℕ} (w : Fin d → ℝ),
+  (∀ (i : Fin d), 0 ≤ w i) →
+    ∑ i, w i = 1 →
+      ∀ (D_param : ℝ),
+        (DPTheory.HG06.stdGaussian d) {z | 4 * D_param < ∑ i, w i * z i ^ 2} ≤
+          ENNReal.ofReal (√2 * Real.exp (-D_param))
+```
+
+### `DPTheory.HG06.stdGaussian_linear_tail` (`theorem`, L3941)
+
+```lean
+theorem DPTheory.HG06.stdGaussian_linear_tail :
+∀ {d : ℕ} (a : Fin d → ℝ) {ε D_param : ℝ},
+  0 < ε →
+    0 < D_param →
+      DPTheory.HG06.sqNorm a ≤ ε ^ 2 / (256 * D_param) →
+        (DPTheory.HG06.stdGaussian d) {z | ε / 8 < ∑ i, a i * z i} ≤
+          ENNReal.ofReal (Real.exp (-2 * D_param))
+```
+
+### `DPTheory.HG06.measurable_gaussianRelease_map` (`theorem`, L4007)
+
+```lean
+theorem DPTheory.HG06.measurable_gaussianRelease_map :
+∀ {d : ℕ} (bBar : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℝ) (hG : G.PosDef) (τ : ℝ),
+  Measurable fun z => bBar + τ • (DPTheory.HG06.pdInvSqrt G hG).mulVec z
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureGaussianRelease` (`theorem`, L4012)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureGaussianRelease :
+∀ {d : ℕ} (bBar : Fin d → ℝ) (G : Matrix (Fin d) (Fin d) ℝ) (hG : G.PosDef) (τ : ℝ),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.gaussianRelease bBar G hG τ)
+```
+
+### `DPTheory.HG06.gaussianRelease_epsDeltaClose` (`theorem`, L4018)
+
+```lean
+theorem DPTheory.HG06.gaussianRelease_epsDeltaClose :
+∀ {d : ℕ} {bBar bBar' : Fin d → ℝ} {G G' : Matrix (Fin d) (Fin d) ℝ} (hG : G.PosDef)
+  (hG' : G'.PosDef) {τ ℓ ε δ D_param : ℝ},
+  0 < τ →
+    0 < ℓ →
+      4 * ℓ ≤ 1 / 2 →
+        0 < ε →
+          ε ≤ 1 →
+            0 < D_param →
+              Real.exp (-D_param) ≤ δ / 16 →
+                ∀
+                  (hE_herm :
+                    (DPTheory.HG06.pdInvSqrt G hG * (G' - G) *
+                        DPTheory.HG06.pdInvSqrt G hG).IsHermitian),
+                  DPTheory.HG06.nuclearNorm
+                        (DPTheory.HG06.pdInvSqrt G hG * (G' - G) * DPTheory.HG06.pdInvSqrt G hG)
+                        hE_herm ≤
+                      4 * ℓ →
+                    DPTheory.HG06.eucNorm
+                          (τ⁻¹ • (DPTheory.HG06.pdSqrt G hG).mulVec (bBar - bBar')) ≤
+                        ε / (32 * √D_param) →
+                      4 * ℓ + 8 * D_param * ℓ + ε / 8 + ε ^ 2 / (1024 * D_param) ≤ ε / 2 →
+                        DPTheory.EpsDeltaClose (DPTheory.HG06.gaussianRelease bBar G hG τ)
+                          (DPTheory.HG06.gaussianRelease bBar' G' hG' τ) (ε / 2) (δ / 4)
+```
+
+### `DPTheory.HG06.laplaceTailProb_bounds` (`theorem`, L4475)
+
+```lean
+theorem DPTheory.HG06.laplaceTailProb_bounds :
+∀ {b : ℝ},
+  0 < b → ∀ (x : ℝ), 0 < DPTheory.HG06.laplaceTailProb b x ∧ DPTheory.HG06.laplaceTailProb b x < 1
+```
+
+### `DPTheory.HG06.laplaceTailProb_pureDP` (`theorem`, L4487)
+
+```lean
+theorem DPTheory.HG06.laplaceTailProb_pureDP :
+∀ {b : ℝ},
+  0 < b →
+    ∀ {x y : ℝ},
+      |x - y| ≤ 1 →
+        DPTheory.HG06.laplaceTailProb b x ≤ Real.exp (1 / b) * DPTheory.HG06.laplaceTailProb b y ∧
+          1 - DPTheory.HG06.laplaceTailProb b x ≤
+            Real.exp (1 / b) * (1 - DPTheory.HG06.laplaceTailProb b y)
+```
+
+### `DPTheory.HG06.gatePassProb_bounds` (`theorem`, L4562)
+
+```lean
+theorem DPTheory.HG06.gatePassProb_bounds :
+∀ {ε : ℝ},
+  0 < ε →
+    ∀ (D_param s : ℝ),
+      0 ≤ DPTheory.HG06.gatePassProb ε D_param s ∧ DPTheory.HG06.gatePassProb ε D_param s ≤ 1
+```
+
+### `DPTheory.HG06.gatePassProb_le_of_le_one` (`theorem`, L4570)
+
+```lean
+theorem DPTheory.HG06.gatePassProb_le_of_le_one :
+∀ {ε δ D_param s : ℝ},
+  0 < ε →
+    0 < D_param →
+      Real.exp (-D_param) ≤ δ / 16 → s ≤ 1 → DPTheory.HG06.gatePassProb ε D_param s ≤ δ / 32
+```
+
+### `DPTheory.HG06.glmMechanism_isProbabilityMeasure` (`theorem`, L4612)
+
+```lean
+theorem DPTheory.HG06.glmMechanism_isProbabilityMeasure :
+∀ {n d : ℕ} (ℓ : ℝ) (k : ℕ) (M μ : ℝ) {ε : ℝ},
+  0 < ε →
+    ∀ (D_param τ : ℝ) (bBar : DPTheory.HG06.Dataset n d → Fin d → ℝ)
+      (hBar : DPTheory.HG06.Dataset n d → ℝ) (D : DPTheory.HG06.Dataset n d),
+      MeasureTheory.IsProbabilityMeasure
+        (DPTheory.HG06.glmMechanism ℓ k M μ ε D_param τ bBar hBar D)
 ```
 
 ### `DPTheory.HG06.glmMechanism_probApproxDP_quarter` (`theorem`, L4631)
@@ -1515,6 +3535,216 @@ theorem DPTheory.HG06.glmMechanism_probApproxDP :
                                               DPTheory.HG06.RowReplaceAdj ε δ
 ```
 
+### `DPTheory.HG06.solverIter_dist_le` (`theorem`, L4916)
+
+```lean
+theorem DPTheory.HG06.solverIter_dist_le :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+  1 ≤ n →
+    DPTheory.HG06.LinkSpec f B μ M →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        ∀ (m : ℕ) (v₀ : Fin d → ℝ),
+          DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+              (DPTheory.HG06.solverIter D ℓ k M f m v₀ - DPTheory.HG06.exactMinimizer D ℓ k M f) ≤
+            (1 - 1 / (2 * ↑n)) ^ m *
+              DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+                (v₀ - DPTheory.HG06.exactMinimizer D ℓ k M f)
+```
+
+### `DPTheory.HG06.gNorm_inv_weighted_sum_le` (`theorem`, L4948)
+
+```lean
+theorem DPTheory.HG06.gNorm_inv_weighted_sum_le :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ},
+  (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+    ∀ (c : Fin n → ℝ),
+      DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)⁻¹
+          (∑ i, (DPTheory.HG06.avgWeight D ℓ k i * c i) • (D i).1) ≤
+        √(∑ i, DPTheory.HG06.avgWeight D ℓ k i * c i ^ 2)
+```
+
+### `DPTheory.HG06.gNorm_exactMinimizer_le_worst_case` (`theorem`, L5012)
+
+```lean
+theorem DPTheory.HG06.gNorm_exactMinimizer_le_worst_case :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+  1 ≤ n →
+    DPTheory.HG06.LinkSpec f B μ M →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+            (DPTheory.HG06.exactMinimizer D ℓ k M f) ≤
+          2 * M * ↑n * √↑n
+```
+
+### `DPTheory.HG06.solverIter_le_inv_n_sq` (`theorem`, L5068)
+
+```lean
+theorem DPTheory.HG06.solverIter_le_inv_n_sq :
+∀ {n d : ℕ} (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+  1 ≤ n →
+    DPTheory.HG06.LinkSpec f B μ M →
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        ∀ {m : ℕ},
+          2 * ↑n * Real.log (4 * M * ↑n ^ 4) ≤ ↑m →
+            DPTheory.HG06.gNorm (DPTheory.HG06.weightedGram D ℓ k)
+                (DPTheory.HG06.solverIter D ℓ k M f m 0 - DPTheory.HG06.exactMinimizer D ℓ k M f) ≤
+              (↑n ^ 2)⁻¹
+```
+
+### `DPTheory.HG06.gramSet_transformDataset` (`theorem`, L5122)
+
+```lean
+theorem DPTheory.HG06.gramSet_transformDataset :
+∀ {n d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (D : DPTheory.HG06.Dataset n d) (S : Finset (Fin n)),
+  DPTheory.HG06.gramSet (DPTheory.HG06.transformDataset A D) S =
+    A * DPTheory.HG06.gramSet D S * A.transpose
+```
+
+### `DPTheory.HG06.posDef_conj_of_det_ne_zero` (`theorem`, L5129)
+
+```lean
+theorem DPTheory.HG06.posDef_conj_of_det_ne_zero :
+∀ {d : ℕ} {A M : Matrix (Fin d) (Fin d) ℝ}, A.det ≠ 0 → ((A * M * A.transpose).PosDef ↔ M.PosDef)
+```
+
+### `DPTheory.HG06.leverage_transformDataset` (`theorem`, L5172)
+
+```lean
+theorem DPTheory.HG06.leverage_transformDataset :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (D : DPTheory.HG06.Dataset n d) (S : Finset (Fin n)),
+      (DPTheory.HG06.gramSet D S).PosDef →
+        ∀ (i : Fin n),
+          DPTheory.HG06.leverage (DPTheory.HG06.transformDataset A D) S i =
+            DPTheory.HG06.leverage D S i
+```
+
+### `DPTheory.HG06.affine_equivariance` (`theorem`, L5195)
+
+```lean
+theorem DPTheory.HG06.affine_equivariance :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (B : ℝ),
+      (∀ (t : ℝ),
+          DPTheory.HG06.greatestFeasible (DPTheory.HG06.transformDataset A D) t =
+            DPTheory.HG06.greatestFeasible D t) ∧
+        DPTheory.HG06.filterScore (DPTheory.HG06.transformDataset A D) ℓ k =
+            DPTheory.HG06.filterScore D ℓ k ∧
+          DPTheory.HG06.avgWeight (DPTheory.HG06.transformDataset A D) ℓ k =
+              DPTheory.HG06.avgWeight D ℓ k ∧
+            DPTheory.HG06.weightedGram (DPTheory.HG06.transformDataset A D) ℓ k =
+                A * DPTheory.HG06.weightedGram D ℓ k * A.transpose ∧
+              ∀ (v : Fin d → ℝ),
+                DPTheory.HG06.rayleighH (DPTheory.HG06.transformDataset A D) ℓ k B
+                    (A.transpose⁻¹.mulVec v) =
+                  DPTheory.HG06.rayleighH D ℓ k B v
+```
+
+### `DPTheory.HG06.exactMinimizer_affine_equivariant` (`theorem`, L5302)
+
+```lean
+theorem DPTheory.HG06.exactMinimizer_affine_equivariant :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (D : DPTheory.HG06.Dataset n d) {ℓ : ℝ} {k : ℕ} {B μ M : ℝ} {f : ℝ → ℝ},
+      1 ≤ n →
+        DPTheory.HG06.LinkSpec f B μ M →
+          (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+            DPTheory.HG06.exactMinimizer (DPTheory.HG06.transformDataset A D) ℓ k M f =
+              A.transpose⁻¹.mulVec (DPTheory.HG06.exactMinimizer D ℓ k M f)
+```
+
+### `DPTheory.HG06.predictionNorm_affine_invariant` (`theorem`, L5348)
+
+```lean
+theorem DPTheory.HG06.predictionNorm_affine_invariant :
+∀ {d : ℕ} {A Sig : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (θ₁ θ₂ : Fin d → ℝ),
+      DPTheory.HG06.gNorm (A * Sig * A.transpose)
+          (A.transpose⁻¹.mulVec θ₁ - A.transpose⁻¹.mulVec θ₂) =
+        DPTheory.HG06.gNorm Sig (θ₁ - θ₂)
+```
+
+### `DPTheory.HG06.gradF_transformDataset` (`theorem`, L5363)
+
+```lean
+theorem DPTheory.HG06.gradF_transformDataset :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (M : ℝ) (f : ℝ → ℝ) (v : Fin d → ℝ),
+      DPTheory.HG06.gradF (DPTheory.HG06.transformDataset A D) ℓ k M f (A.transpose⁻¹.mulVec v) =
+        A.mulVec (DPTheory.HG06.gradF D ℓ k M f v)
+```
+
+### `DPTheory.HG06.solverStep_affine_equivariant` (`theorem`, L5396)
+
+```lean
+theorem DPTheory.HG06.solverStep_affine_equivariant :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (M : ℝ) (f : ℝ → ℝ),
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        ∀ (v : Fin d → ℝ),
+          DPTheory.HG06.solverStep (DPTheory.HG06.transformDataset A D) ℓ k M f
+              (A.transpose⁻¹.mulVec v) =
+            A.transpose⁻¹.mulVec (DPTheory.HG06.solverStep D ℓ k M f v)
+```
+
+### `DPTheory.HG06.solverIter_affine_equivariant` (`theorem`, L5425)
+
+```lean
+theorem DPTheory.HG06.solverIter_affine_equivariant :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (D : DPTheory.HG06.Dataset n d) (ℓ : ℝ) (k : ℕ) (M : ℝ) (f : ℝ → ℝ),
+      (DPTheory.HG06.weightedGram D ℓ k).PosDef →
+        ∀ (m : ℕ),
+          DPTheory.HG06.solverIter (DPTheory.HG06.transformDataset A D) ℓ k M f m 0 =
+            A.transpose⁻¹.mulVec (DPTheory.HG06.solverIter D ℓ k M f m 0)
+```
+
+### `DPTheory.HG06.gaussianRelease_map_affine` (`theorem`, L5437)
+
+```lean
+theorem DPTheory.HG06.gaussianRelease_map_affine :
+∀ {d : ℕ} {A G : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (hG : G.PosDef) (hG' : (A * G * A.transpose).PosDef) (bBar : Fin d → ℝ) (τ : ℝ),
+      MeasureTheory.Measure.map A.transpose⁻¹.mulVec (DPTheory.HG06.gaussianRelease bBar G hG τ) =
+        DPTheory.HG06.gaussianRelease (A.transpose⁻¹.mulVec bBar) (A * G * A.transpose) hG' τ
+```
+
+### `DPTheory.HG06.glmMechanism_affine_equivariant` (`theorem`, L5486)
+
+```lean
+theorem DPTheory.HG06.glmMechanism_affine_equivariant :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (ℓ : ℝ) (k : ℕ) (M μ ε D_param τ : ℝ) (bBar : DPTheory.HG06.Dataset n d → Fin d → ℝ)
+      (hBar : DPTheory.HG06.Dataset n d → ℝ) (D : DPTheory.HG06.Dataset n d),
+      ((DPTheory.HG06.weightedGram D ℓ k).PosDef →
+          bBar (DPTheory.HG06.transformDataset A D) = A.transpose⁻¹.mulVec (bBar D)) →
+        hBar (DPTheory.HG06.transformDataset A D) = hBar D →
+          MeasureTheory.Measure.map (Sum.map id A.transpose⁻¹.mulVec)
+              (DPTheory.HG06.glmMechanism ℓ k M μ ε D_param τ bBar hBar D) =
+            DPTheory.HG06.glmMechanism ℓ k M μ ε D_param τ bBar hBar
+              (DPTheory.HG06.transformDataset A D)
+```
+
+### `DPTheory.HG06.stdGaussian_eucNorm_tail` (`theorem`, L5570)
+
+```lean
+theorem DPTheory.HG06.stdGaussian_eucNorm_tail :
+∀ {d : ℕ} {V H : ℝ},
+  3 * ↑d + H ≤ V →
+    0 < H →
+      (DPTheory.HG06.stdGaussian d) {z | 4 * √V < DPTheory.HG06.eucNorm z} ≤
+        ENNReal.ofReal (Real.exp (-H))
+```
+
 ### `DPTheory.HG06.accuracy_on_good_event` (`theorem`, L5628)
 
 ```lean
@@ -1576,6 +3806,64 @@ theorem DPTheory.HG06.accuracy_on_good_event :
                                                                 ENNReal.ofReal (β / 4)
 ```
 
+### `DPTheory.HG06.headline_sample_rate` (`theorem`, L6127)
+
+```lean
+theorem DPTheory.HG06.headline_sample_rate :
+∀ {d : ℕ} {α ε μ K M Γ L D_param V U : ℝ} {n : ℕ},
+  1 ≤ d →
+    0 < α →
+      0 < ε →
+        0 < μ →
+          1 ≤ K →
+            1 ≤ M →
+              0 ≤ Γ →
+                1 ≤ L →
+                  0 < D_param →
+                    D_param ≤ L →
+                      0 < V →
+                        V ≤ 4 * ↑d * L →
+                          0 < U →
+                            U ≤ 4 * ↑d * L →
+                              5200 * ↑d * L / (μ ^ 2 * α ^ 2) ≤ ↑n →
+                                36 * Γ / (μ * α) ≤ ↑n →
+                                  10 ^ 7 * K * M * ↑d * L ^ 2 / (μ * α * ε) ≤ ↑n →
+                                    18 / α ≤ ↑n ^ 2 →
+                                      have ℓ := 128 * K ^ 2 * U / ↑n;
+                                      have a := 4 * √(V / ↑n) + 2 * Γ / ↑n;
+                                      have τ := 6400 * M * √(ℓ * D_param) / (μ * ε);
+                                      3 * a / μ + 3 / ↑n ^ 2 + 8 * τ * √(V / ↑n) ≤ α
+```
+
+### `DPTheory.HG06.publicChecks_derive_side_conditions` (`theorem`, L6428)
+
+```lean
+theorem DPTheory.HG06.publicChecks_derive_side_conditions :
+∀ {n d : ℕ} {B μ M K Γ ε δ β : ℝ},
+  DPTheory.HG06.PublicChecksPassed n d B μ M K Γ ε δ β →
+    1 ≤ DPTheory.HG06.pubK ε δ β ∧
+      DPTheory.HG06.pubK ε δ β < n ∧
+        0 < DPTheory.HG06.pubEll n d K β ∧
+          DPTheory.HG06.pubEll n d K β ≤ 1 / 600 ∧
+            ↑(DPTheory.HG06.pubK ε δ β) * DPTheory.HG06.pubEll n d K β ≤ 1 / 4 ∧
+              (↑n ^ 2)⁻¹ ≤ √(DPTheory.HG06.pubEll n d K β) ∧
+                192 * M * DPTheory.HG06.pubEll n d K β / μ < 1 / 4 ∧
+                  0 < DPTheory.HG06.pubD δ ∧
+                    Real.exp (-DPTheory.HG06.pubD δ) ≤ δ / 16 ∧
+                      0 < DPTheory.HG06.pubH β ∧
+                        Real.exp (-DPTheory.HG06.pubH β) ≤ β / 64 ∧
+                          0 < DPTheory.HG06.pubTau n d K μ M ε δ β ∧
+                            4 * DPTheory.HG06.pubEll n d K β +
+                                      8 * DPTheory.HG06.pubD δ * DPTheory.HG06.pubEll n d K β +
+                                    ε / 8 +
+                                  ε ^ 2 / (1024 * DPTheory.HG06.pubD δ) ≤
+                                ε / 2 ∧
+                              0 < DPTheory.HG06.pubR0 K ∧
+                                20 * DPTheory.HG06.pubR0 K ^ 2 ≤ DPTheory.HG06.pubQ0 K ∧
+                                  2 + 4 * (DPTheory.HG06.pubD δ + DPTheory.HG06.pubH β) / ε ≤
+                                    ↑(DPTheory.HG06.pubK ε δ β)
+```
+
 ### `DPTheory.HG06.wrappedGLMMechanism_probApproxDP_quarter` (`theorem`, L6551)
 
 ```lean
@@ -1598,6 +3886,18 @@ theorem DPTheory.HG06.wrappedGLMMechanism_probApproxDP :
       0 < δ →
         DPTheory.ProbApproxDP (DPTheory.HG06.wrappedGLMMechanism B μ M K Γ ε δ β f)
           DPTheory.HG06.RowReplaceAdj ε δ
+```
+
+### `DPTheory.HG06.wrappedGLMMechanism_affine_equivariant` (`theorem`, L6591)
+
+```lean
+theorem DPTheory.HG06.wrappedGLMMechanism_affine_equivariant :
+∀ {n d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.det ≠ 0 →
+    ∀ (B μ M K Γ ε δ β : ℝ) (f : ℝ → ℝ) (D : DPTheory.HG06.Dataset n d),
+      MeasureTheory.Measure.map (Sum.map id A.transpose⁻¹.mulVec)
+          (DPTheory.HG06.wrappedGLMMechanism B μ M K Γ ε δ β f D) =
+        DPTheory.HG06.wrappedGLMMechanism B μ M K Γ ε δ β f (DPTheory.HG06.transformDataset A D)
 ```
 
 ### `DPTheory.HG06.simultaneous_calibration_and_accuracy` (`theorem`, L6631)
@@ -1700,6 +4000,120 @@ theorem DPTheory.HG06.wrappedGLMMechanism_end_to_end_on_good_event :
                                       ENNReal.ofReal (β / 4)
 ```
 
+### `DPTheory.HG06.spikedCov_isHermitian` (`theorem`, L7218)
+
+```lean
+theorem DPTheory.HG06.spikedCov_isHermitian :
+∀ {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ} {r : ℕ},
+  DPTheory.HG06.IsOrthProjector P r → ∀ (s : ℝ), (DPTheory.HG06.spikedCov P s).IsHermitian
+```
+
+### `DPTheory.HG06.orthProjector_eigenvalues_zero_or_one` (`theorem`, L7222)
+
+```lean
+theorem DPTheory.HG06.orthProjector_eigenvalues_zero_or_one :
+∀ {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ} {r : ℕ} (hP : DPTheory.HG06.IsOrthProjector P r)
+  (i : Fin d), ⋯.eigenvalues i = 0 ∨ ⋯.eigenvalues i = 1
+```
+
+### `DPTheory.HG06.orthProjector_card_ones` (`theorem`, L7260)
+
+```lean
+theorem DPTheory.HG06.orthProjector_card_ones :
+∀ {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ} {r : ℕ} (hP : DPTheory.HG06.IsOrthProjector P r),
+  {i | ⋯.eigenvalues i = 1}.card = r
+```
+
+### `DPTheory.HG06.spikedCov_posDef` (`theorem`, L7276)
+
+```lean
+theorem DPTheory.HG06.spikedCov_posDef :
+∀ {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ} {r : ℕ},
+  DPTheory.HG06.IsOrthProjector P r → ∀ {s : ℝ}, 1 ≤ s → (DPTheory.HG06.spikedCov P s).PosDef
+```
+
+### `DPTheory.HG06.compl_mul_spikedCov_mul_compl` (`theorem`, L7293)
+
+```lean
+theorem DPTheory.HG06.compl_mul_spikedCov_mul_compl :
+∀ {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ} {r : ℕ},
+  DPTheory.HG06.IsOrthProjector P r →
+    ∀ (s : ℝ), (1 - P) * DPTheory.HG06.spikedCov P s * (1 - P) = 1 - P
+```
+
+### `DPTheory.HG06.preconditioner_sandwich_iff` (`theorem`, L7305)
+
+```lean
+theorem DPTheory.HG06.preconditioner_sandwich_iff :
+∀ {d : ℕ} {T Sig : Matrix (Fin d) (Fin d) ℝ},
+  T.det ≠ 0 →
+    ∀ {a C : ℝ},
+      0 < a →
+        1 ≤ C →
+          (DPTheory.HG06.psdLe ((1 / (a * C)) • 1) (T * Sig * T.transpose) ∧
+              DPTheory.HG06.psdLe (T * Sig * T.transpose) ((1 / a) • 1) ↔
+            DPTheory.HG06.psdLe (a • Sig) (T⁻¹ * T⁻¹.transpose) ∧
+              DPTheory.HG06.psdLe (T⁻¹ * T⁻¹.transpose) ((a * C) • Sig))
+```
+
+### `DPTheory.HG06.preconditioner_to_projector_overlap` (`theorem`, L7739)
+
+```lean
+theorem DPTheory.HG06.preconditioner_to_projector_overlap :
+∀ {d r : ℕ},
+  1 ≤ r →
+    r ≤ d →
+      ∀ {P : Matrix (Fin d) (Fin d) ℝ},
+        DPTheory.HG06.IsOrthProjector P r →
+          ∀ {T : Matrix (Fin d) (Fin d) ℝ},
+            T.det ≠ 0 →
+              ∀ {a C : ℝ},
+                0 < a →
+                  1 ≤ C →
+                    DPTheory.HG06.psdLe ((1 / (a * C)) • 1)
+                          (T * DPTheory.HG06.spikedCov P (16 * C) * T.transpose) ∧
+                        DPTheory.HG06.psdLe (T * DPTheory.HG06.spikedCov P (16 * C) * T.transpose)
+                          ((1 / a) • 1) →
+                      have M := T⁻¹ * T⁻¹.transpose;
+                      ∃ (hM : M.PosDef),
+                        have Q := DPTheory.HG06.topProjector M hM r;
+                        DPTheory.HG06.IsOrthProjector Q r ∧ 15 * ↑r / 16 ≤ (P * Q).trace
+```
+
+### `DPTheory.HG06.precondSuccess_implies_overlap` (`theorem`, L7880)
+
+```lean
+theorem DPTheory.HG06.precondSuccess_implies_overlap :
+∀ {d r : ℕ},
+  1 ≤ r →
+    r ≤ d →
+      ∀ {P : Matrix (Fin d) (Fin d) ℝ},
+        DPTheory.HG06.IsOrthProjector P r →
+          ∀ {C : ℝ},
+            1 ≤ C →
+              ∀ {T Q : Matrix (Fin d) (Fin d) ℝ},
+                DPTheory.HG06.PrecondSuccess P C T →
+                  (∀ (hM : (T⁻¹ * T⁻¹.transpose).PosDef),
+                      DPTheory.HG06.IsTopProjector (T⁻¹ * T⁻¹.transpose) hM r Q) →
+                    DPTheory.HG06.IsOrthProjector Q r ∧ 15 * ↑r / 16 ≤ (P * Q).trace
+```
+
+### `DPTheory.HG06.trace_mul_orthProjector_nonneg` (`theorem`, L7915)
+
+```lean
+theorem DPTheory.HG06.trace_mul_orthProjector_nonneg :
+∀ {d r₁ r₂ : ℕ} {P Q : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.IsOrthProjector P r₁ → DPTheory.HG06.IsOrthProjector Q r₂ → 0 ≤ (P * Q).trace
+```
+
+### `DPTheory.HG06.trace_mul_orthProjector_le` (`theorem`, L7931)
+
+```lean
+theorem DPTheory.HG06.trace_mul_orthProjector_le :
+∀ {d r₁ r₂ : ℕ} {P Q : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.IsOrthProjector P r₁ → DPTheory.HG06.IsOrthProjector Q r₂ → (P * Q).trace ≤ ↑r₂
+```
+
 ### `DPTheory.HG06.approxDP_score_bound_uncentered` (`theorem`, L7963)
 
 ```lean
@@ -1735,6 +4149,13 @@ theorem DPTheory.HG06.approxDP_score_bound :
                   (∀ (ω : Ω), |Z ω| ≤ L) →
                     ∫ (ω : Ω), Z ω ∂Q = 0 →
                       ∫ (ω : Ω), Z ω ∂P ≤ 2 * ε * ∫ (ω : Ω), |Z ω| ∂Q + 2 * δ * L
+```
+
+### `DPTheory.HG06.instBorelSpaceMatrixReal` (`theorem`, L8076)
+
+```lean
+theorem DPTheory.HG06.instBorelSpaceMatrixReal :
+∀ (d : ℕ), BorelSpace (Matrix (Fin d) (Fin d) ℝ)
 ```
 
 ### `DPTheory.HG06.preconditioner_approxDP_lower_bound` (`theorem`, L8123)
@@ -1813,6 +4234,172 @@ theorem DPTheory.HG06.preconditioner_pureDP_lower_bound :
                             49 * ↑d * ↑r / 1024 + Real.log (3 / 4) ≤ ↑n * ε
 ```
 
+### `DPTheory.HG06.logistic_link_satisfies_LinkSpec` (`theorem`, L8604)
+
+```lean
+theorem DPTheory.HG06.logistic_link_satisfies_LinkSpec :
+∀ {B : ℝ}, 0 ≤ B → DPTheory.HG06.LinkSpec DPTheory.HG06.logisticLink B (Real.exp (-(B + 1)) / 4) 1
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureBoolSignLaw` (`theorem`, L9139)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureBoolSignLaw :
+MeasureTheory.IsProbabilityMeasure DPTheory.HG06.signLaw
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureProdBoolBinaryLaw` (`theorem`, L9141)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureProdBoolBinaryLaw :
+∀ (p : ↑unitInterval), MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.binaryLaw p)
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureForallFinProdBoolBinaryIID` (`theorem`, L9148)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureForallFinProdBoolBinaryIID :
+∀ (n : ℕ) (p : ↑unitInterval), MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.binaryIID n p)
+```
+
+### `DPTheory.HG06.binaryData_measurable` (`theorem`, L9152)
+
+```lean
+theorem DPTheory.HG06.binaryData_measurable :
+∀ (n : ℕ), Measurable DPTheory.HG06.binaryData
+```
+
+### `DPTheory.HG06.binary_design_isotropic` (`theorem`, L9155)
+
+```lean
+theorem DPTheory.HG06.binary_design_isotropic :
+∫ (b : Bool), DPTheory.HG06.designSign b ∂DPTheory.HG06.signLaw = 0 ∧
+  ∀ (b : Bool), DPTheory.HG06.designSign b ^ 2 = 1
+```
+
+### `DPTheory.HG06.binary_response_mean` (`theorem`, L9163)
+
+```lean
+theorem DPTheory.HG06.binary_response_mean :
+∀ {f : ℝ → ℝ},
+  Function.Odd f →
+    ∀ {t : ℝ} {p : ↑unitInterval},
+      ↑p = 1 / 2 + f t →
+        ∀ (b : Bool),
+          ∫ (c : Bool),
+              (DPTheory.HG06.binaryRow (b, c)).2 ∂ProbabilityTheory.bernoulliMeasure true false p =
+            f (DPTheory.HG06.designSign b * t)
+```
+
+### `DPTheory.HG06.binaryScore_mean` (`theorem`, L9173)
+
+```lean
+theorem DPTheory.HG06.binaryScore_mean :
+∀ (p : ↑unitInterval),
+  ∫ (w : Bool × Bool), DPTheory.HG06.binaryScore p w ∂DPTheory.HG06.binaryLaw p = 0
+```
+
+### `DPTheory.HG06.binaryScore_tail` (`theorem`, L9181)
+
+```lean
+theorem DPTheory.HG06.binaryScore_tail :
+∀ {n : ℕ},
+  1 ≤ n →
+    ∀ (p : ↑unitInterval) {β : ℝ},
+      0 < DPTheory.HG06.pubH β →
+        Real.exp (-DPTheory.HG06.pubH β) ≤ β / 64 →
+          (DPTheory.HG06.binaryIID n p)
+              {w |
+                4 * √(DPTheory.HG06.pubV 1 β / ↑n) <
+                  |(↑n)⁻¹ * ∑ i, DPTheory.HG06.binaryScore p (w i)|} ≤
+            ENNReal.ofReal (β / 32)
+```
+
+### `DPTheory.HG06.scalarNorm` (`theorem`, L9243)
+
+```lean
+theorem DPTheory.HG06.scalarNorm :
+∀ (v : Fin 1 → ℝ), DPTheory.HG06.gNorm 1 v = |v 0|
+```
+
+### `DPTheory.HG06.binaryGram` (`theorem`, L9246)
+
+```lean
+theorem DPTheory.HG06.binaryGram :
+∀ {n : ℕ} (w : Fin n → DPTheory.HG06.BinaryDraw) (T : Finset (Fin n)),
+  DPTheory.HG06.gramSet (DPTheory.HG06.binaryData w) T = ↑T.card • 1
+```
+
+### `DPTheory.HG06.scalarOrder` (`theorem`, L9254)
+
+```lean
+theorem DPTheory.HG06.scalarOrder :
+∀ {a b : ℝ}, a ≤ b → DPTheory.HG06.psdLe (a • 1) (b • 1)
+```
+
+### `DPTheory.HG06.binaryGood` (`theorem`, L9260)
+
+```lean
+theorem DPTheory.HG06.binaryGood :
+∀ {n : ℕ} {B μ M Γ ε δ β t : ℝ} {f : ℝ → ℝ},
+  DPTheory.HG06.PublicChecksPassed n 1 B μ M 1 Γ ε δ β →
+    Function.Odd f →
+      |t| ≤ B →
+        |t| ≤ Γ →
+          ∀ {p : ↑unitInterval},
+            ↑p = 1 / 2 + f t →
+              ∀ (w : Fin n → DPTheory.HG06.BinaryDraw),
+                |(↑n)⁻¹ * ∑ i, DPTheory.HG06.binaryScore p (w i)| ≤
+                    4 * √(DPTheory.HG06.pubV 1 β / ↑n) →
+                  DPTheory.HG06.GoodDesignEvent (DPTheory.HG06.binaryData w) 1 (fun x => t) B 1
+                    (DPTheory.HG06.pubU n 1 β) (DPTheory.HG06.pubQ0 1) M
+                    (DPTheory.HG06.pubA n 1 Γ β) (DPTheory.HG06.pubEll n 1 1 β)
+                    (DPTheory.HG06.pubK ε δ β) f
+```
+
+### `DPTheory.HG06.binaryIID_bad_design` (`theorem`, L9344)
+
+```lean
+theorem DPTheory.HG06.binaryIID_bad_design :
+∀ {n : ℕ} {B μ M Γ ε δ β t : ℝ} {f : ℝ → ℝ},
+  DPTheory.HG06.PublicChecksPassed n 1 B μ M 1 Γ ε δ β →
+    Function.Odd f →
+      |t| ≤ B →
+        |t| ≤ Γ →
+          ∀ {p : ↑unitInterval},
+            ↑p = 1 / 2 + f t →
+              (DPTheory.HG06.binaryIID n p) (DPTheory.HG06.binaryGoodSet n B M Γ ε δ β t f)ᶜ ≤
+                ENNReal.ofReal (β / 32)
+```
+
+### `DPTheory.HG06.bind_failure_bound` (`theorem`, L9356)
+
+```lean
+theorem DPTheory.HG06.bind_failure_bound :
+∀ {Ω : Type u_1} {Y : Type u_2} [inst : MeasurableSpace Ω] [inst_1 : MeasurableSpace Y]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν]
+  {K : Ω → MeasureTheory.Measure Y},
+  AEMeasurable K ν →
+    (∀ (w : Ω), MeasureTheory.IsProbabilityMeasure (K w)) →
+      ∀ {G : Set Ω},
+        MeasurableSet G →
+          ∀ {E : Set Y},
+            MeasurableSet E →
+              ∀ {β : ℝ},
+                0 ≤ β →
+                  ν Gᶜ ≤ ENNReal.ofReal (3 * β / 4) →
+                    (∀ w ∈ G, (K w) E ≤ ENNReal.ofReal (β / 4)) →
+                      MeasureTheory.IsProbabilityMeasure (ν.bind K) ∧
+                        (ν.bind K) E ≤ ENNReal.ofReal β ∧ 1 - ENNReal.ofReal β ≤ (ν.bind K) Eᶜ
+```
+
+### `DPTheory.HG06.scalarFailure_measurable` (`theorem`, L9395)
+
+```lean
+theorem DPTheory.HG06.scalarFailure_measurable :
+∀ (t α : ℝ), MeasurableSet (DPTheory.HG06.scalarFailure t α)
+```
+
 ### `DPTheory.HG06.wrappedGLMMechanism_binaryIID` (`theorem`, L9401)
 
 ```lean
@@ -1842,6 +4429,141 @@ theorem DPTheory.HG06.wrappedGLMMechanism_binaryIID :
                                     1 - ENNReal.ofReal β ≤ law (DPTheory.HG06.scalarFailure t α)ᶜ
 ```
 
+### `DPTheory.HG06.logisticLink_odd` (`theorem`, L9429)
+
+```lean
+theorem DPTheory.HG06.logisticLink_odd :
+Function.Odd DPTheory.HG06.logisticLink
+```
+
+### `DPTheory.HG06.logisticIID_no_constant` (`theorem`, L9458)
+
+```lean
+theorem DPTheory.HG06.logisticIID_no_constant :
+∀ (ν : MeasureTheory.Measure (DPTheory.HG06.GLMOutput 1)) [MeasureTheory.IsProbabilityMeasure ν],
+  ∃ t, |t| ≤ 1 ∧ ENNReal.ofReal (1 / 4) < ν (DPTheory.HG06.scalarFailure t (1 / 4))
+```
+
+### `DPTheory.HG06.requiredSampleSize_interpolate` (`theorem`, L9477)
+
+```lean
+theorem DPTheory.HG06.requiredSampleSize_interpolate :
+∀ {n d : ℕ} {K M μ Γ B α ε δ β : ℝ},
+  1 ≤ d →
+    0 < α →
+      0 < ε →
+        0 < δ →
+          0 < β →
+            1 ≤ K →
+              1 ≤ M →
+                0 < μ →
+                  μ ≤ 1 →
+                    0 ≤ Γ →
+                      DPTheory.HG06.requiredSampleSize d K M μ Γ B α ε δ β ≤ n →
+                        ∃ a,
+                          0 < a ∧ a ≤ α ∧ DPTheory.HG06.requiredSampleSize d K M μ Γ B a ε δ β = n
+```
+
+### `DPTheory.HG06.binaryIID_above_threshold` (`theorem`, L9523)
+
+```lean
+theorem DPTheory.HG06.binaryIID_above_threshold :
+∀ {n : ℕ} {B μ M Γ α ε δ β t : ℝ} {f : ℝ → ℝ},
+  0 < α →
+    α ≤ 1 →
+      0 < ε →
+        ε ≤ 1 →
+          0 < δ →
+            δ < 1 →
+              0 < β →
+                β ≤ 1 / 4 →
+                  DPTheory.HG06.LinkSpec f B μ M →
+                    Function.Odd f →
+                      |t| ≤ B →
+                        |t| ≤ Γ →
+                          ∀ {p : ↑unitInterval},
+                            ↑p = 1 / 2 + f t →
+                              DPTheory.HG06.requiredSampleSize 1 1 M μ Γ B α ε δ β ≤ n →
+                                have W := DPTheory.HG06.wrappedGLMMechanism B μ M 1 Γ ε δ β f;
+                                have law :=
+                                  (DPTheory.HG06.binaryIID n p).bind (W ∘ DPTheory.HG06.binaryData);
+                                DPTheory.ProbApproxDP W DPTheory.HG06.RowReplaceAdj ε (δ / 4) ∧
+                                  1 - ENNReal.ofReal (3 * β / 4) ≤
+                                      (DPTheory.HG06.binaryIID n p)
+                                        (DPTheory.HG06.binaryGoodSet n B M Γ ε δ β t f) ∧
+                                    MeasureTheory.IsProbabilityMeasure law ∧
+                                      law (DPTheory.HG06.scalarFailure t α) ≤ ENNReal.ofReal β ∧
+                                        1 - ENNReal.ofReal β ≤
+                                          law (DPTheory.HG06.scalarFailure t α)ᶜ
+```
+
+### `DPTheory.HG06.lintegral_exp_neg_sq_gaussianReal` (`theorem`, L9571)
+
+```lean
+theorem DPTheory.HG06.lintegral_exp_neg_sq_gaussianReal :
+∫⁻ (x : ℝ), ENNReal.ofReal (Real.exp (-3 * x ^ 2 / 2)) ∂ProbabilityTheory.gaussianReal 0 1 =
+  ENNReal.ofReal (1 / 2)
+```
+
+### `DPTheory.HG06.gaussianProjector_moment` (`theorem`, L9595)
+
+```lean
+theorem DPTheory.HG06.gaussianProjector_moment :
+∀ {d r : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.IsOrthProjector Q r →
+    ∫⁻ (z : Fin d → ℝ),
+        ENNReal.ofReal
+          (Real.exp
+            (7 / 4 * DPTheory.HG06.quadForm Q z -
+              3 / 2 * DPTheory.HG06.sqNorm z)) ∂DPTheory.HG06.stdGaussian d =
+      ENNReal.ofReal (√2 ^ r * (1 / 2) ^ (d - r))
+```
+
+### `DPTheory.HG06.gaussianLine_projector` (`theorem`, L9674)
+
+```lean
+theorem DPTheory.HG06.gaussianLine_projector :
+∀ {d : ℕ}, 2 ≤ d → ∀ (z : Fin d → ℝ), DPTheory.HG06.IsOrthProjector (DPTheory.HG06.gaussianLine z) 1
+```
+
+### `DPTheory.HG06.gaussianLine_measurable` (`theorem`, L9694)
+
+```lean
+theorem DPTheory.HG06.gaussianLine_measurable :
+∀ (d : ℕ), Measurable DPTheory.HG06.gaussianLine
+```
+
+### `DPTheory.HG06.gaussianLine_trace` (`theorem`, L9707)
+
+```lean
+theorem DPTheory.HG06.gaussianLine_trace :
+∀ {d : ℕ} (z : Fin d → ℝ) (Q : Matrix (Fin d) (Fin d) ℝ),
+  DPTheory.HG06.sqNorm z * (DPTheory.HG06.gaussianLine z * Q).trace = DPTheory.HG06.quadForm Q z
+```
+
+### `DPTheory.HG06.gaussianLine_overlap_tail` (`theorem`, L9721)
+
+```lean
+theorem DPTheory.HG06.gaussianLine_overlap_tail :
+∀ {d : ℕ},
+  2 ≤ d →
+    DPTheory.HG06.RandomProjectorOverlapTail (DPTheory.HG06.stdGaussian d) 1
+      DPTheory.HG06.gaussianLine
+```
+
+### `DPTheory.HG06.lineSamples_covariance_factor` (`theorem`, L9760)
+
+```lean
+theorem DPTheory.HG06.lineSamples_covariance_factor :
+∀ {d : ℕ},
+  2 ≤ d →
+    ∀ {C : ℝ},
+      1 ≤ C →
+        ∀ (z : Fin d → ℝ),
+          have A := 1 + (√(16 * C) - 1) • DPTheory.HG06.gaussianLine z;
+          A * A.transpose = DPTheory.HG06.spikedCov (DPTheory.HG06.gaussianLine z) (16 * C)
+```
+
 ### `DPTheory.HG06.preconditioner_pureDP_gaussianLine` (`theorem`, L9773)
 
 ```lean
@@ -1864,6 +4586,153 @@ theorem DPTheory.HG06.preconditioner_pureDP_gaussianLine :
                               T} ∂(DPTheory.HG06.stdGaussian d).prod
                           (MeasureTheory.Measure.pi fun x => DPTheory.HG06.stdGaussian d) →
                     49 * ↑d / 1024 + Real.log (3 / 4) ≤ ↑n * ε
+```
+
+### `DPTheory.HG06.eucNorm_neg` (`theorem`, L9809)
+
+```lean
+theorem DPTheory.HG06.eucNorm_neg :
+∀ {d : ℕ} (x : Fin d → ℝ), DPTheory.HG06.eucNorm (-x) = DPTheory.HG06.eucNorm x
+```
+
+### `DPTheory.HG06.packing_quarter_separated_le` (`theorem`, L9813)
+
+```lean
+theorem DPTheory.HG06.packing_quarter_separated_le :
+∀ {k : ℕ} (S : Finset (Fin k → ℝ)),
+  (∀ x ∈ S, DPTheory.HG06.eucNorm x ≤ 1) →
+    (∀ x ∈ S, ∀ y ∈ S, x ≠ y → 1 / 4 < DPTheory.HG06.eucNorm (x - y)) → S.card ≤ 9 ^ k
+```
+
+### `DPTheory.HG06.exists_quarter_net` (`theorem`, L9910)
+
+```lean
+theorem DPTheory.HG06.exists_quarter_net :
+∀ (k : ℕ),
+  ∃ N,
+    N.card ≤ 9 ^ k ∧
+      (∀ x ∈ N, DPTheory.HG06.eucNorm x = 1) ∧
+        ∀ (u : Fin k → ℝ),
+          DPTheory.HG06.eucNorm u = 1 → ∃ x ∈ N, DPTheory.HG06.eucNorm (u - x) ≤ 1 / 4
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureForallFinIidRows` (`theorem`, L9972)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureForallFinIidRows :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] {n : ℕ},
+  MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.iidRows ν n)
+```
+
+### `DPTheory.HG06.iidDataset_measurable` (`theorem`, L9974)
+
+```lean
+theorem DPTheory.HG06.iidDataset_measurable :
+∀ {Ω : Type} [Finite Ω] [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω] {d : ℕ} (n : ℕ)
+  (row : Ω → DPTheory.HG06.GLMRow d), Measurable fun w => row ∘ w
+```
+
+### `DPTheory.HG06.iid_bernstein_side` (`theorem`, L9977)
+
+```lean
+theorem DPTheory.HG06.iid_bernstein_side :
+∀ {Ω : Type} [Finite Ω] [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {n : ℕ} {g : Ω → ℝ} {t : ℝ},
+  0 < t →
+    (∀ (x : Ω), |t * g x| ≤ 1) →
+      ∫ (x : Ω), g x ∂ν = 0 →
+        ∫ (x : Ω), g x ^ 2 ∂ν ≤ 1 →
+          1 ≤ n →
+            (DPTheory.HG06.iidRows ν n).real {w | 3 * t ≤ (↑n)⁻¹ * ∑ i, g (w i)} ≤
+              Real.exp (-2 * ↑n * t ^ 2)
+```
+
+### `DPTheory.HG06.iid_bernstein_net` (`theorem`, L10017)
+
+```lean
+theorem DPTheory.HG06.iid_bernstein_net :
+∀ {Ω : Type} [Finite Ω] [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {n d : ℕ} {ι : Type}
+  (S : Finset ι) (g : ι → Ω → ℝ) {t β : ℝ},
+  0 < t →
+    1 ≤ n →
+      ↑n * t ^ 2 = DPTheory.HG06.pubV d β →
+        Real.exp (-DPTheory.HG06.pubH β) ≤ β / 64 →
+          0 ≤ DPTheory.HG06.pubH β →
+            S.card ≤ 9 ^ (2 * d) →
+              (∀ i ∈ S, ∀ (x : Ω), |t * g i x| ≤ 1) →
+                (∀ i ∈ S, ∫ (x : Ω), g i x ∂ν = 0) →
+                  (∀ i ∈ S, ∫ (x : Ω), g i x ^ 2 ∂ν ≤ 1) →
+                    (DPTheory.HG06.iidRows ν n).real
+                        {w | ∃ i ∈ S, 3 * t < |(↑n)⁻¹ * ∑ j, g i (w j)|} ≤
+                      β / 32
+```
+
+### `DPTheory.HG06.eucNorm_of_net` (`theorem`, L10059)
+
+```lean
+theorem DPTheory.HG06.eucNorm_of_net :
+∀ {d : ℕ} {N : Finset (Fin d → ℝ)},
+  (∀ (u : Fin d → ℝ),
+      DPTheory.HG06.eucNorm u = 1 → ∃ x ∈ N, DPTheory.HG06.eucNorm (u - x) ≤ 1 / 4) →
+    ∀ {v : Fin d → ℝ} {a : ℝ}, 0 ≤ a → (∀ x ∈ N, |x ⬝ᵥ v| ≤ a) → DPTheory.HG06.eucNorm v ≤ 4 / 3 * a
+```
+
+### `DPTheory.HG06.matrix_bound_of_net` (`theorem`, L10079)
+
+```lean
+theorem DPTheory.HG06.matrix_bound_of_net :
+∀ {d : ℕ} {N : Finset (Fin d → ℝ)},
+  (∀ (u : Fin d → ℝ),
+      DPTheory.HG06.eucNorm u = 1 → ∃ x ∈ N, DPTheory.HG06.eucNorm (u - x) ≤ 1 / 4) →
+    ∀ {A : Matrix (Fin d) (Fin d) ℝ},
+      A.IsHermitian →
+        (∀ x ∈ N, ∀ y ∈ N, |x ⬝ᵥ A.mulVec y| ≤ 1 / 8) →
+          ∀ (v : Fin d → ℝ), DPTheory.HG06.eucNorm (A.mulVec v) ≤ 1 / 4 * DPTheory.HG06.eucNorm v
+```
+
+### `DPTheory.HG06.goodDesign_of_bounded` (`theorem`, L10103)
+
+```lean
+theorem DPTheory.HG06.goodDesign_of_bounded :
+∀ {n d : ℕ} {B μ M K Γ ε δ β : ℝ} {f : ℝ → ℝ} {θ : Fin d → ℝ},
+  DPTheory.HG06.PublicChecksPassed n d B μ M K Γ ε δ β →
+    DPTheory.HG06.LinkSpec f B μ M →
+      DPTheory.HG06.eucNorm θ ≤ Γ →
+        ∀ (D : DPTheory.HG06.Dataset n d),
+          (∀ (i : Fin n), DPTheory.HG06.eucNorm (D i).1 ≤ K) →
+            (∀ (i : Fin n), |(D i).2| ≤ M) →
+              (∀ (i : Fin n), |(D i).1 ⬝ᵥ θ| ≤ B) →
+                (∀ (v : Fin d → ℝ),
+                    DPTheory.HG06.eucNorm ((DPTheory.HG06.gramError D).mulVec v) ≤
+                      1 / 4 * DPTheory.HG06.eucNorm v) →
+                  DPTheory.HG06.eucNorm (DPTheory.HG06.sampleScore D θ f) ≤
+                      4 * √(DPTheory.HG06.pubV d β / ↑n) →
+                    DPTheory.HG06.GoodDesignEvent D 1 θ B K (DPTheory.HG06.pubU n d β)
+                      (DPTheory.HG06.pubQ0 K) M (DPTheory.HG06.pubA n d Γ β)
+                      (DPTheory.HG06.pubEll n d K β) (DPTheory.HG06.pubK ε δ β) f
+```
+
+### `DPTheory.HG06.boundedIID_bad_design` (`theorem`, L10224)
+
+```lean
+theorem DPTheory.HG06.boundedIID_bad_design :
+∀ {Ω : Type} [Finite Ω] [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω]
+  {ν : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure ν] {n d : ℕ}
+  {B μ M K Γ ε δ β : ℝ} {f : ℝ → ℝ} {θ : Fin d → ℝ} {row : Ω → DPTheory.HG06.GLMRow d},
+  DPTheory.HG06.BoundedIsotropicModel ν row θ f B M K Γ →
+    DPTheory.HG06.PublicChecksPassed n d B μ M K Γ ε δ β →
+      DPTheory.HG06.LinkSpec f B μ M →
+        (DPTheory.HG06.iidRows ν n) (DPTheory.HG06.boundedGoodSet n row θ f B M K Γ ε δ β)ᶜ ≤
+          ENNReal.ofReal (β / 16)
+```
+
+### `DPTheory.HG06.glmFailure_measurable` (`theorem`, L10337)
+
+```lean
+theorem DPTheory.HG06.glmFailure_measurable :
+∀ {d : ℕ} (θ : Fin d → ℝ) (α : ℝ), MeasurableSet (DPTheory.HG06.glmFailure θ α)
 ```
 
 ### `DPTheory.HG06.wrappedGLMMechanism_boundedIID` (`theorem`, L10345)
@@ -1898,6 +4767,426 @@ theorem DPTheory.HG06.wrappedGLMMechanism_boundedIID :
                                       1 - ENNReal.ofReal β ≤ law (DPTheory.HG06.glmFailure θ α)ᶜ
 ```
 
+### `DPTheory.HG06.gaussianReal_stein` (`theorem`, L10390)
+
+```lean
+theorem DPTheory.HG06.gaussianReal_stein :
+∀ {f f' : ℝ → ℝ},
+  (∀ (x : ℝ), HasDerivAt f (f' x) x) →
+    MeasureTheory.Integrable f (ProbabilityTheory.gaussianReal 0 1) →
+      MeasureTheory.Integrable f' (ProbabilityTheory.gaussianReal 0 1) →
+        MeasureTheory.Integrable (fun x => x * f x) (ProbabilityTheory.gaussianReal 0 1) →
+          ∫ (x : ℝ), x * f x ∂ProbabilityTheory.gaussianReal 0 1 =
+            ∫ (x : ℝ), f' x ∂ProbabilityTheory.gaussianReal 0 1
+```
+
+### `DPTheory.HG06.gaussianReal_second` (`theorem`, L10426)
+
+```lean
+theorem DPTheory.HG06.gaussianReal_second :
+MeasureTheory.Integrable (fun x => x * x) (ProbabilityTheory.gaussianReal 0 1) ∧
+  ∫ (x : ℝ), x * x ∂ProbabilityTheory.gaussianReal 0 1 = 1
+```
+
+### `DPTheory.HG06.iid_coord_moments` (`theorem`, L10437)
+
+```lean
+theorem DPTheory.HG06.iid_coord_moments :
+∀ {n : ℕ} {A : Type} [inst : MeasurableSpace A] {ν : MeasureTheory.Measure A}
+  [MeasureTheory.IsProbabilityMeasure ν] {g : A → ℝ},
+  MeasureTheory.Integrable g ν →
+    ∫ (x : A), g x ∂ν = 0 →
+      MeasureTheory.Integrable (fun x => g x * g x) ν →
+        ∫ (x : A), g x * g x ∂ν = 1 →
+          ∀ (i j : Fin n),
+            have μ := MeasureTheory.Measure.pi fun x => ν;
+            MeasureTheory.Integrable (fun w => g (w i)) μ ∧
+              ∫ (w : Fin n → A), g (w i) ∂μ = 0 ∧
+                MeasureTheory.Integrable (fun w => g (w i) * g (w j)) μ ∧
+                  ∫ (w : Fin n → A), g (w i) * g (w j) ∂μ = if i = j then 1 else 0
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureProdForallFinRealBlockLaw` (`theorem`, L10470)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureProdForallFinRealBlockLaw :
+∀ {l r : ℕ}, MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.blockLaw l r)
+```
+
+### `DPTheory.HG06.blockEntry_moments` (`theorem`, L10474)
+
+```lean
+theorem DPTheory.HG06.blockEntry_moments :
+∀ {l r : ℕ} (a b : DPTheory.HG06.BlockIndex l r),
+  MeasureTheory.Integrable (DPTheory.HG06.blockEntry a) (DPTheory.HG06.blockLaw l r) ∧
+    ∫ (z : (Fin l → ℝ) × (Fin r → ℝ)), DPTheory.HG06.blockEntry a z ∂DPTheory.HG06.blockLaw l r =
+        0 ∧
+      MeasureTheory.Integrable
+          (fun z => DPTheory.HG06.blockEntry a z * DPTheory.HG06.blockEntry b z)
+          (DPTheory.HG06.blockLaw l r) ∧
+        ∫ (z : (Fin l → ℝ) × (Fin r → ℝ)),
+            DPTheory.HG06.blockEntry a z *
+              DPTheory.HG06.blockEntry b z ∂DPTheory.HG06.blockLaw l r =
+          if a = b then 1 else 0
+```
+
+### `DPTheory.HG06.sum_square_orthogonal` (`theorem`, L10498)
+
+```lean
+theorem DPTheory.HG06.sum_square_orthogonal :
+∀ {Ω ι : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω} [inst_1 : Fintype ι]
+  [inst_2 : DecidableEq ι] (X : ι → Ω → ℝ),
+  (∀ (a b : ι), MeasureTheory.Integrable (fun z => X a z * X b z) ν) →
+    (∀ (a b : ι), ∫ (z : Ω), X a z * X b z ∂ν = if a = b then 1 else 0) →
+      ∀ (c : ι → ℝ),
+        MeasureTheory.Integrable (fun z => (∑ a, c a * X a z) ^ 2) ν ∧
+          ∫ (z : Ω), (∑ a, c a * X a z) ^ 2 ∂ν = ∑ a, c a ^ 2
+```
+
+### `DPTheory.HG06.abs_integral_bound_of_square` (`theorem`, L10521)
+
+```lean
+theorem DPTheory.HG06.abs_integral_bound_of_square :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] {f : Ω → ℝ},
+  MeasureTheory.Integrable f ν →
+    MeasureTheory.Integrable (fun z => f z ^ 2) ν →
+      (∫ (z : Ω), |f z| ∂ν) ^ 2 ≤ ∫ (z : Ω), f z ^ 2 ∂ν
+```
+
+### `DPTheory.HG06.gaussian_replacement_moments` (`theorem`, L10537)
+
+```lean
+theorem DPTheory.HG06.gaussian_replacement_moments :
+∀ {l r : ℕ} (c : DPTheory.HG06.BlockIndex l r → ℝ),
+  ∑ a, c a ^ 2 ≤ ↑r →
+    MeasureTheory.Integrable (DPTheory.HG06.blockScore c) (DPTheory.HG06.blockLaw l r) ∧
+      ∫ (z : (Fin l → ℝ) × (Fin r → ℝ)), DPTheory.HG06.blockScore c z ∂DPTheory.HG06.blockLaw l r =
+          0 ∧
+        ∫ (z : (Fin l → ℝ) × (Fin r → ℝ)),
+              DPTheory.HG06.blockScore c z ^ 2 ∂DPTheory.HG06.blockLaw l r =
+            ∑ a, c a ^ 2 ∧
+          ∫ (z : (Fin l → ℝ) × (Fin r → ℝ)),
+              |DPTheory.HG06.blockScore c z| ∂DPTheory.HG06.blockLaw l r ≤
+            √↑r
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureForallFinProdForallRealBlockDataset` (`theorem`, L10562)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureForallFinProdForallRealBlockDataset :
+∀ {l r n : ℕ}, MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.blockDataset n l r)
+```
+
+### `DPTheory.HG06.gaussian_block_energy` (`theorem`, L10564)
+
+```lean
+theorem DPTheory.HG06.gaussian_block_energy :
+∀ (n l r : ℕ),
+  have E := fun w => ∑ a, (∑ i, DPTheory.HG06.blockEntry a (w i)) ^ 2;
+  MeasureTheory.Integrable E (DPTheory.HG06.blockDataset n l r) ∧
+    ∫ (w : Fin n → (Fin l → ℝ) × (Fin r → ℝ)), E w ∂DPTheory.HG06.blockDataset n l r = ↑n * ↑l * ↑r
+```
+
+### `DPTheory.HG06.integral_abs_of_sq_le` (`theorem`, L10588)
+
+```lean
+theorem DPTheory.HG06.integral_abs_of_sq_le :
+∀ {Ω : Type} [inst : MeasurableSpace Ω] {ν : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ν] {f g : Ω → ℝ},
+  Measurable f →
+    MeasureTheory.Integrable g ν →
+      (∀ (z : Ω), f z ^ 2 ≤ g z) →
+        MeasureTheory.Integrable f ν ∧ ∫ (z : Ω), |f z| ∂ν ≤ √(∫ (z : Ω), g z ∂ν)
+```
+
+### `DPTheory.HG06.gaussian_block_envelope` (`theorem`, L10601)
+
+```lean
+theorem DPTheory.HG06.gaussian_block_envelope :
+∀ (l r : ℕ),
+  MeasureTheory.Integrable (fun z => DPTheory.HG06.eucNorm z.1 * DPTheory.HG06.eucNorm z.2)
+      (DPTheory.HG06.blockLaw l r) ∧
+    ∫ (z : (Fin l → ℝ) × (Fin r → ℝ)),
+        DPTheory.HG06.eucNorm z.1 * DPTheory.HG06.eucNorm z.2 ∂DPTheory.HG06.blockLaw l r ≤
+      √(↑l * ↑r)
+```
+
+### `DPTheory.HG06.gaussian_nonprivate_sum` (`theorem`, L10627)
+
+```lean
+theorem DPTheory.HG06.gaussian_nonprivate_sum :
+∀ {l r n : ℕ} (c : (Fin n → DPTheory.HG06.BlockDraw l r) → DPTheory.HG06.BlockIndex l r → ℝ),
+  Measurable c →
+    (∀ (w : Fin n → DPTheory.HG06.BlockDraw l r), ∑ a, c w a ^ 2 ≤ ↑r) →
+      MeasureTheory.Integrable (fun w => ∑ i, DPTheory.HG06.blockScore (c w) (w i))
+          (DPTheory.HG06.blockDataset n l r) ∧
+        ∫ (w : Fin n → (Fin l → ℝ) × (Fin r → ℝ)),
+            |∑ i, DPTheory.HG06.blockScore (c w) (w i)| ∂DPTheory.HG06.blockDataset n l r ≤
+          ↑r * √(↑n * ↑l)
+```
+
+### `DPTheory.HG06.gaussian_independent_replacement` (`theorem`, L10654)
+
+```lean
+theorem DPTheory.HG06.gaussian_independent_replacement :
+∀ {A : Type} [inst : MeasurableSpace A] (ν : MeasureTheory.Measure A)
+  [MeasureTheory.IsProbabilityMeasure ν] {l r : ℕ} (c : A → DPTheory.HG06.BlockIndex l r → ℝ),
+  Measurable c →
+    (∀ (a : A), ∑ j, c a j ^ 2 ≤ ↑r) →
+      have S := fun p => DPTheory.HG06.blockScore (c p.1) p.2;
+      have μ := ν.prod (DPTheory.HG06.blockLaw l r);
+      MeasureTheory.Integrable S μ ∧
+        ∫ (p : A × (Fin l → ℝ) × (Fin r → ℝ)), S p ∂μ = 0 ∧
+          ∫ (p : A × (Fin l → ℝ) × (Fin r → ℝ)), |S p| ∂μ ≤ √↑r
+```
+
+### `DPTheory.HG06.sum_split_block` (`theorem`, L10691)
+
+```lean
+theorem DPTheory.HG06.sum_split_block :
+∀ {l r : ℕ} (f : Fin (l + r) → ℝ),
+  ∑ i, f i = ∑ i, f (finSumFinEquiv (Sum.inl i)) + ∑ j, f (finSumFinEquiv (Sum.inr j))
+```
+
+### `DPTheory.HG06.projectorBlock_frobenius` (`theorem`, L10696)
+
+```lean
+theorem DPTheory.HG06.projectorBlock_frobenius :
+∀ {l r : ℕ} {Q : Matrix (Fin (l + r)) (Fin (l + r)) ℝ},
+  DPTheory.HG06.IsOrthProjector Q r → ∑ a, DPTheory.HG06.projectorBlock Q a ^ 2 ≤ ↑r
+```
+
+### `DPTheory.HG06.projectorBlock_envelope` (`theorem`, L10709)
+
+```lean
+theorem DPTheory.HG06.projectorBlock_envelope :
+∀ {l r : ℕ} {Q : Matrix (Fin (l + r)) (Fin (l + r)) ℝ},
+  DPTheory.HG06.IsOrthProjector Q r →
+    ∀ (z : DPTheory.HG06.BlockDraw l r),
+      |DPTheory.HG06.blockScore (DPTheory.HG06.projectorBlock Q) z| ≤
+        DPTheory.HG06.eucNorm z.1 * DPTheory.HG06.eucNorm z.2
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureSubtypeMatrixFinRealMemSubmonoidRotationRotationLaw` (`theorem`, L10762)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureSubtypeMatrixFinRealMemSubmonoidRotationRotationLaw :
+∀ (d : ℕ), MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.rotationLaw d)
+```
+
+### `DPTheory.HG06.instIsMulLeftInvariantSubtypeMatrixFinRealMemSubmonoidRotationRotationLaw` (`theorem`, L10765)
+
+```lean
+theorem DPTheory.HG06.instIsMulLeftInvariantSubtypeMatrixFinRealMemSubmonoidRotationRotationLaw :
+∀ (d : ℕ), (DPTheory.HG06.rotationLaw d).IsMulLeftInvariant
+```
+
+### `DPTheory.HG06.rot_transpose` (`theorem`, L10773)
+
+```lean
+theorem DPTheory.HG06.rot_transpose :
+∀ {d : ℕ} (U : ↥(DPTheory.HG06.Rotation d)), ↑U * (↑U).transpose = 1 ∧ (↑U).transpose * ↑U = 1
+```
+
+### `DPTheory.HG06.rotDiag_perm` (`theorem`, L10781)
+
+```lean
+theorem DPTheory.HG06.rotDiag_perm :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (σ : Equiv.Perm (Fin d)) (U : ↥(DPTheory.HG06.Rotation d))
+  (i : Fin d),
+  DPTheory.HG06.rotDiag Q (DPTheory.HG06.permRot σ * U) i = DPTheory.HG06.rotDiag Q U (σ i)
+```
+
+### `DPTheory.HG06.rotDiag_cont` (`theorem`, L10798)
+
+```lean
+theorem DPTheory.HG06.rotDiag_cont :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (i : Fin d),
+  Continuous fun U => DPTheory.HG06.rotDiag Q U i
+```
+
+### `DPTheory.HG06.hitSpace_meas` (`theorem`, L10803)
+
+```lean
+theorem DPTheory.HG06.hitSpace_meas :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (S : Finset (Fin d)),
+  MeasurableSet (DPTheory.HG06.hitSpace Q S)
+```
+
+### `DPTheory.HG06.hitSpace_perm` (`theorem`, L10807)
+
+```lean
+theorem DPTheory.HG06.hitSpace_perm :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (S : Finset (Fin d)) (σ : Equiv.Perm (Fin d))
+  (U : ↥(DPTheory.HG06.Rotation d)),
+  DPTheory.HG06.permRot σ * U ∈ DPTheory.HG06.hitSpace Q S ↔
+    U ∈ DPTheory.HG06.hitSpace Q (Finset.map (Equiv.toEmbedding σ) S)
+```
+
+### `DPTheory.HG06.hitSpace_eq_prob` (`theorem`, L10812)
+
+```lean
+theorem DPTheory.HG06.hitSpace_eq_prob :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) {S T : Finset (Fin d)},
+  S.card = T.card →
+    (DPTheory.HG06.rotationLaw d) (DPTheory.HG06.hitSpace Q S) =
+      (DPTheory.HG06.rotationLaw d) (DPTheory.HG06.hitSpace Q T)
+```
+
+### `DPTheory.HG06.hitSpace_eq_integral` (`theorem`, L10822)
+
+```lean
+theorem DPTheory.HG06.hitSpace_eq_integral :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (S : Finset (Fin d)) {i j : Fin d},
+  i ∈ S →
+    j ∈ S →
+      ∫ (U : ↥(DPTheory.HG06.Rotation d)) in DPTheory.HG06.hitSpace Q S,
+          DPTheory.HG06.rotDiag Q U i ∂DPTheory.HG06.rotationLaw d =
+        ∫ (U : ↥(DPTheory.HG06.Rotation d)) in DPTheory.HG06.hitSpace Q S,
+          DPTheory.HG06.rotDiag Q U j ∂DPTheory.HG06.rotationLaw d
+```
+
+### `DPTheory.HG06.hitSpace_tangent` (`theorem`, L10846)
+
+```lean
+theorem DPTheory.HG06.hitSpace_tangent :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (S : Finset (Fin d)) (a : Fin d → ℝ),
+  (∀ (i : Fin d), 0 ≤ a i) →
+    (∀ (i : Fin d), a i ≠ 0 → i ∈ S) →
+      (DPTheory.HG06.rotationLaw d) (DPTheory.HG06.hitSpace Q S) ≤
+        ∫⁻ (U : ↥(DPTheory.HG06.Rotation d)),
+          ENNReal.ofReal
+            (Real.exp
+              (∑ i,
+                a i * (7 / 4 * DPTheory.HG06.rotDiag Q U i - 3 / 2))) ∂DPTheory.HG06.rotationLaw d
+```
+
+### `DPTheory.HG06.gaussianSample_spectral` (`theorem`, L10896)
+
+```lean
+theorem DPTheory.HG06.gaussianSample_spectral :
+∀ {d r : ℕ} (X : Fin r → Fin d → ℝ),
+  r ≤ d →
+    ∃ V a S,
+      S.card = r ∧
+        (∀ (i : Fin d), 0 ≤ a i) ∧
+          (∀ (i : Fin d), a i ≠ 0 → i ∈ S) ∧
+            ∀ (B : Matrix (Fin d) (Fin d) ℝ),
+              ∑ j, DPTheory.HG06.quadForm B (X j) = ∑ i, a i * DPTheory.HG06.rotDiag B V⁻¹ i
+```
+
+### `DPTheory.HG06.rotDiag_test` (`theorem`, L10937)
+
+```lean
+theorem DPTheory.HG06.rotDiag_test :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (U : ↥(DPTheory.HG06.Rotation d)) (i : Fin d),
+  DPTheory.HG06.rotDiag (DPTheory.HG06.testMatrix Q) U i =
+    7 / 4 * DPTheory.HG06.rotDiag Q U i - 3 / 2
+```
+
+### `DPTheory.HG06.hitSpace_le_mgf` (`theorem`, L10944)
+
+```lean
+theorem DPTheory.HG06.hitSpace_le_mgf :
+∀ {d : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ) (S : Finset (Fin d)) (X : Fin S.card → Fin d → ℝ),
+  (DPTheory.HG06.rotationLaw d) (DPTheory.HG06.hitSpace Q S) ≤
+    ∫⁻ (U : ↥(DPTheory.HG06.Rotation d)),
+      ENNReal.ofReal
+        (Real.exp
+          (∑ j,
+            DPTheory.HG06.quadForm (DPTheory.HG06.testMatrix Q)
+              ((↑U).transpose.mulVec (X j)))) ∂DPTheory.HG06.rotationLaw d
+```
+
+### `DPTheory.HG06.sampleTest_integral` (`theorem`, L10960)
+
+```lean
+theorem DPTheory.HG06.sampleTest_integral :
+∀ {d r : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.IsOrthProjector Q r →
+    ∀ (m : ℕ) (U : ↥(DPTheory.HG06.Rotation d)),
+      (∫⁻ (X : Fin m → Fin d → ℝ),
+          ENNReal.ofReal
+            (Real.exp
+              (∑ j,
+                DPTheory.HG06.quadForm (DPTheory.HG06.testMatrix Q)
+                  ((↑U).transpose.mulVec
+                    (X j)))) ∂MeasureTheory.Measure.pi fun x => DPTheory.HG06.stdGaussian d) =
+        ENNReal.ofReal ((√2 ^ r * (1 / 2) ^ (d - r)) ^ m)
+```
+
+### `DPTheory.HG06.haar_hitSpace_bound` (`theorem`, L10994)
+
+```lean
+theorem DPTheory.HG06.haar_hitSpace_bound :
+∀ {d r : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ},
+  DPTheory.HG06.IsOrthProjector Q r →
+    2 * r ≤ d →
+      ∀ (S : Finset (Fin d)),
+        S.card = r →
+          (DPTheory.HG06.rotationLaw d) (DPTheory.HG06.hitSpace Q S) ≤
+            ENNReal.ofReal (Real.exp (-49 * ↑d * ↑r / 1024))
+```
+
+### `DPTheory.HG06.haarPlane_measurable` (`theorem`, L11033)
+
+```lean
+theorem DPTheory.HG06.haarPlane_measurable :
+∀ {d : ℕ} (S : Finset (Fin d)), Measurable (DPTheory.HG06.haarPlane S)
+```
+
+### `DPTheory.HG06.haarPlane_trace` (`theorem`, L11038)
+
+```lean
+theorem DPTheory.HG06.haarPlane_trace :
+∀ {d : ℕ} (S : Finset (Fin d)) (U : ↥(DPTheory.HG06.Rotation d)) (Q : Matrix (Fin d) (Fin d) ℝ),
+  (DPTheory.HG06.haarPlane S U * Q).trace = ∑ i ∈ S, DPTheory.HG06.rotDiag Q U i
+```
+
+### `DPTheory.HG06.haarPlane_projector` (`theorem`, L11045)
+
+```lean
+theorem DPTheory.HG06.haarPlane_projector :
+∀ {d : ℕ} (S : Finset (Fin d)) (U : ↥(DPTheory.HG06.Rotation d)),
+  DPTheory.HG06.IsOrthProjector (DPTheory.HG06.haarPlane S U) S.card
+```
+
+### `DPTheory.HG06.haarPlane_overlap_tail` (`theorem`, L11065)
+
+```lean
+theorem DPTheory.HG06.haarPlane_overlap_tail :
+∀ {d : ℕ} (S : Finset (Fin d)),
+  2 * S.card ≤ d →
+    DPTheory.HG06.RandomProjectorOverlapTail (DPTheory.HG06.rotationLaw d) S.card
+      (DPTheory.HG06.haarPlane S)
+```
+
+### `DPTheory.HG06.spikeFactor_covariance` (`theorem`, L11075)
+
+```lean
+theorem DPTheory.HG06.spikeFactor_covariance :
+∀ {d : ℕ} (S : Finset (Fin d)) {s : ℝ},
+  0 ≤ s →
+    ∀ (U : ↥(DPTheory.HG06.Rotation d)),
+      DPTheory.HG06.spikeFactor S s U * (DPTheory.HG06.spikeFactor S s U).transpose =
+        DPTheory.HG06.spikedCov (DPTheory.HG06.haarPlane S U) s
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinRealMemSubmonoidRotationForallForallSpikedExperiment` (`theorem`, L11088)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinRealMemSubmonoidRotationForallForallSpikedExperiment :
+∀ (n d : ℕ), MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.spikedExperiment n d)
+```
+
+### `DPTheory.HG06.spikedData_measurable` (`theorem`, L11096)
+
+```lean
+theorem DPTheory.HG06.spikedData_measurable :
+∀ {d : ℕ} (n : ℕ) (S : Finset (Fin d)) (s : ℝ), Measurable (DPTheory.HG06.spikedData S s)
+```
+
 ### `DPTheory.HG06.preconditioner_pureDP_haar` (`theorem`, L11102)
 
 ```lean
@@ -1920,6 +5209,669 @@ theorem DPTheory.HG06.preconditioner_pureDP_haar :
                               DPTheory.HG06.PrecondSuccess (DPTheory.HG06.haarPlane S w.1) C
                                 T} ∂DPTheory.HG06.spikedExperiment n d →
                       49 * ↑d * ↑S.card / 1024 + Real.log (3 / 4) ≤ ↑n * ε
+```
+
+### `DPTheory.HG06.givens_mul` (`theorem`, L11142)
+
+```lean
+theorem DPTheory.HG06.givens_mul :
+∀ {d : ℕ} {i j : Fin d},
+  i ≠ j →
+    ∀ (t : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) (k l : Fin d),
+      (DPTheory.HG06.givens i j t * A) k l =
+        if k = i then Real.cos t * A i l + Real.sin t * A j l
+        else if k = j then Real.cos t * A j l - Real.sin t * A i l else A k l
+```
+
+### `DPTheory.HG06.rotEntry_symm` (`theorem`, L11168)
+
+```lean
+theorem DPTheory.HG06.rotEntry_symm :
+∀ {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ},
+  A.IsHermitian →
+    ∀ (U : ↥(DPTheory.HG06.Rotation d)) (i j : Fin d),
+      DPTheory.HG06.rotEntry A U j i = DPTheory.HG06.rotEntry A U i j
+```
+
+### `DPTheory.HG06.rotEntry_shift` (`theorem`, L11175)
+
+```lean
+theorem DPTheory.HG06.rotEntry_shift :
+∀ {d : ℕ} {i j : Fin d} (h : i ≠ j) (t : ℝ) (A : Matrix (Fin d) (Fin d) ℝ)
+  (U : ↥(DPTheory.HG06.Rotation d)) (k l : Fin d),
+  DPTheory.HG06.rotEntry A (DPTheory.HG06.planeRot h t * U) k l =
+    (DPTheory.HG06.givens i j t * (↑U * A * (↑U).transpose) *
+        (DPTheory.HG06.givens i j t).transpose)
+      k l
+```
+
+### `DPTheory.HG06.mul_givens` (`theorem`, L11183)
+
+```lean
+theorem DPTheory.HG06.mul_givens :
+∀ {d : ℕ} {i j : Fin d},
+  i ≠ j →
+    ∀ (t : ℝ) (A : Matrix (Fin d) (Fin d) ℝ) (k l : Fin d),
+      (A * (DPTheory.HG06.givens i j t).transpose) k l =
+        if l = i then Real.cos t * A k i + Real.sin t * A k j
+        else if l = j then Real.cos t * A k j - Real.sin t * A k i else A k l
+```
+
+### `DPTheory.HG06.rotated_tilt` (`theorem`, L11196)
+
+```lean
+theorem DPTheory.HG06.rotated_tilt :
+∀ {d : ℕ} {i j : Fin d} {S : Finset (Fin d)},
+  i ∈ S →
+    j ∉ S →
+      ∀ (h : i ≠ j) (t : ℝ) {A : Matrix (Fin d) (Fin d) ℝ},
+        A.IsHermitian →
+          ∀ (U : ↥(DPTheory.HG06.Rotation d)),
+            DPTheory.HG06.tilt S A (DPTheory.HG06.planeRot h t * U) =
+              DPTheory.HG06.tilt S A U *
+                Real.exp
+                  (Real.sin t ^ 2 / 2 *
+                      (DPTheory.HG06.rotDiag A U j - DPTheory.HG06.rotDiag A U i) +
+                    Real.cos t * Real.sin t * DPTheory.HG06.rotEntry A U i j)
+```
+
+### `DPTheory.HG06.rotated_entry` (`theorem`, L11221)
+
+```lean
+theorem DPTheory.HG06.rotated_entry :
+∀ {d : ℕ} {i j : Fin d} (h : i ≠ j) (t : ℝ) {Q : Matrix (Fin d) (Fin d) ℝ},
+  Q.IsHermitian →
+    ∀ (U : ↥(DPTheory.HG06.Rotation d)),
+      DPTheory.HG06.rotEntry Q (DPTheory.HG06.planeRot h t * U) i j =
+        (Real.cos t ^ 2 - Real.sin t ^ 2) * DPTheory.HG06.rotEntry Q U i j +
+          Real.cos t * Real.sin t * (DPTheory.HG06.rotDiag Q U j - DPTheory.HG06.rotDiag Q U i)
+```
+
+### `DPTheory.HG06.compact_haar_derivative` (`theorem`, L11233)
+
+```lean
+theorem DPTheory.HG06.compact_haar_derivative :
+∀ {d : ℕ} (F F' : ℝ → ↥(DPTheory.HG06.Rotation d) → ℝ),
+  (∀ (t : ℝ), Continuous (F t)) →
+    Continuous (Function.uncurry F') →
+      (∀ (t : ℝ) (U : ↥(DPTheory.HG06.Rotation d)), HasDerivAt (fun x => F x U) (F' t U) t) →
+        (∀ (t : ℝ),
+            ∫ (U : ↥(DPTheory.HG06.Rotation d)), F t U ∂DPTheory.HG06.rotationLaw d =
+              ∫ (U : ↥(DPTheory.HG06.Rotation d)), F 0 U ∂DPTheory.HG06.rotationLaw d) →
+          ∫ (U : ↥(DPTheory.HG06.Rotation d)), F' 0 U ∂DPTheory.HG06.rotationLaw d = 0
+```
+
+### `DPTheory.HG06.tilt_cont` (`theorem`, L11253)
+
+```lean
+theorem DPTheory.HG06.tilt_cont :
+∀ {d : ℕ} (S : Finset (Fin d)) (A : Matrix (Fin d) (Fin d) ℝ), Continuous (DPTheory.HG06.tilt S A)
+```
+
+### `DPTheory.HG06.haar_cross_derivative` (`theorem`, L11259)
+
+```lean
+theorem DPTheory.HG06.haar_cross_derivative :
+∀ {d : ℕ} {S : Finset (Fin d)} {i j : Fin d},
+  i ∈ S →
+    j ∉ S →
+      ∀ {A Q : Matrix (Fin d) (Fin d) ℝ},
+        A.IsHermitian →
+          Q.IsHermitian →
+            ∫ (U : ↥(DPTheory.HG06.Rotation d)),
+                (DPTheory.HG06.rotDiag Q U j - DPTheory.HG06.rotDiag Q U i +
+                    DPTheory.HG06.rotEntry Q U i j * DPTheory.HG06.rotEntry A U i j) *
+                  DPTheory.HG06.tilt S A U ∂DPTheory.HG06.rotationLaw d =
+              0
+```
+
+### `DPTheory.HG06.haar_rotation_stein` (`theorem`, L11308)
+
+```lean
+theorem DPTheory.HG06.haar_rotation_stein :
+∀ {d : ℕ} (S : Finset (Fin d)) {A Q : Matrix (Fin d) (Fin d) ℝ},
+  A.IsHermitian →
+    DPTheory.HG06.IsOrthProjector Q S.card →
+      ∫ (U : ↥(DPTheory.HG06.Rotation d)),
+          (↑d * (DPTheory.HG06.haarPlane S U * Q).trace - ↑S.card ^ 2) *
+            DPTheory.HG06.tilt S A U ∂DPTheory.HG06.rotationLaw d =
+        ∫ (U : ↥(DPTheory.HG06.Rotation d)),
+          (∑ i ∈ S, ∑ j ∈ Sᶜ, DPTheory.HG06.rotEntry Q U i j * DPTheory.HG06.rotEntry A U i j) *
+            DPTheory.HG06.tilt S A U ∂DPTheory.HG06.rotationLaw d
+```
+
+### `DPTheory.HG06.pi_density` (`theorem`, L11361)
+
+```lean
+theorem DPTheory.HG06.pi_density :
+∀ {n : ℕ} {A : Type} [inst : MeasurableSpace A] (μ : MeasureTheory.Measure A)
+  [MeasureTheory.IsProbabilityMeasure μ] (ν : Fin n → MeasureTheory.Measure A)
+  [∀ (i : Fin n), MeasureTheory.IsProbabilityMeasure (ν i)] (f : Fin n → A → ℝ),
+  (∀ (i : Fin n), Measurable (f i)) →
+    (∀ (i : Fin n) (x : A), 0 ≤ f i x) →
+      (∀ (i : Fin n), ν i = μ.withDensity fun x => ENNReal.ofReal (f i x)) →
+        MeasureTheory.Measure.pi ν =
+          (MeasureTheory.Measure.pi fun x => μ).withDensity fun z => ENNReal.ofReal (∏ i, f i (z i))
+```
+
+### `DPTheory.HG06.scalar_scale_density` (`theorem`, L11399)
+
+```lean
+theorem DPTheory.HG06.scalar_scale_density :
+∀ {b : ℝ},
+  0 < b →
+    MeasureTheory.Measure.map (fun x => b * x) (ProbabilityTheory.gaussianReal 0 1) =
+      (ProbabilityTheory.gaussianReal 0 1).withDensity fun x =>
+        ENNReal.ofReal (b⁻¹ * Real.exp ((1 - (b ^ 2)⁻¹) * x ^ 2 / 2))
+```
+
+### `DPTheory.HG06.map_tilt` (`theorem`, L11418)
+
+```lean
+theorem DPTheory.HG06.map_tilt :
+∀ {A B : Type} [inst : MeasurableSpace A] [inst_1 : MeasurableSpace B] {μ : MeasureTheory.Measure A}
+  {ν : MeasureTheory.Measure B} {f : A → B},
+  MeasureTheory.MeasurePreserving f μ ν →
+    ∀ {g : B → ENNReal},
+      Measurable g → MeasureTheory.Measure.map f (μ.withDensity (g ∘ f)) = ν.withDensity g
+```
+
+### `DPTheory.HG06.spikeDraw_map` (`theorem`, L11438)
+
+```lean
+theorem DPTheory.HG06.spikeDraw_map :
+∀ {d : ℕ} (S : Finset (Fin d)) {b : ℝ},
+  0 < b →
+    ∀ (U : ↥(DPTheory.HG06.Rotation d)),
+      MeasureTheory.Measure.map (DPTheory.HG06.spikeDraw S b U) (DPTheory.HG06.stdGaussian d) =
+        (DPTheory.HG06.stdGaussian d).withDensity fun x =>
+          ENNReal.ofReal (DPTheory.HG06.spikeDensity S b U x)
+```
+
+### `DPTheory.HG06.spikeScatter_entry` (`theorem`, L11475)
+
+```lean
+theorem DPTheory.HG06.spikeScatter_entry :
+∀ {d n : ℕ} (b : ℝ) (X : Fin n → Fin d → ℝ) (U : ↥(DPTheory.HG06.Rotation d)) (i j : Fin d),
+  DPTheory.HG06.rotEntry (DPTheory.HG06.spikeScatter b X) U i j =
+    (1 - (b ^ 2)⁻¹) * ∑ k, (↑U).mulVec (X k) i * (↑U).mulVec (X k) j
+```
+
+### `DPTheory.HG06.spikeDensity_dataset` (`theorem`, L11483)
+
+```lean
+theorem DPTheory.HG06.spikeDensity_dataset :
+∀ {d n : ℕ} (S : Finset (Fin d)) (b : ℝ) (U : ↥(DPTheory.HG06.Rotation d)) (X : Fin n → Fin d → ℝ),
+  ∏ i, DPTheory.HG06.spikeDensity S b U (X i) =
+    (b⁻¹ ^ S.card) ^ n * DPTheory.HG06.tilt S (DPTheory.HG06.spikeScatter b X) U
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureForallFinForallRealNormalRows` (`theorem`, L11495)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureForallFinForallRealNormalRows :
+∀ {d n : ℕ}, MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.normalRows n d)
+```
+
+### `DPTheory.HG06.spikeRows_map` (`theorem`, L11497)
+
+```lean
+theorem DPTheory.HG06.spikeRows_map :
+∀ {d : ℕ} (S : Finset (Fin d)) {b : ℝ},
+  0 < b →
+    ∀ (U : ↥(DPTheory.HG06.Rotation d)) (n : ℕ),
+      MeasureTheory.Measure.map (fun w i => DPTheory.HG06.spikeDraw S b U (w i))
+          (DPTheory.HG06.normalRows n d) =
+        (DPTheory.HG06.normalRows n d).withDensity fun X =>
+          ENNReal.ofReal
+            ((b⁻¹ ^ S.card) ^ n * DPTheory.HG06.tilt S (DPTheory.HG06.spikeScatter b X) U)
+```
+
+### `DPTheory.HG06.joint_tilt_map` (`theorem`, L11509)
+
+```lean
+theorem DPTheory.HG06.joint_tilt_map :
+∀ {A B C : Type} [inst : MeasurableSpace A] [inst_1 : MeasurableSpace B]
+  [inst_2 : MeasurableSpace C] {μ : MeasureTheory.Measure A} {ν : MeasureTheory.Measure B}
+  {ρ : MeasureTheory.Measure C} [MeasureTheory.IsProbabilityMeasure ν]
+  [MeasureTheory.IsProbabilityMeasure ρ] {f : A → B → C},
+  Measurable (Function.uncurry f) →
+    ∀ {L : A → C → ℝ},
+      Measurable (Function.uncurry L) →
+        (∀ (a : A),
+            MeasureTheory.Measure.map (f a) ν = ρ.withDensity fun x => ENNReal.ofReal (L a x)) →
+          MeasureTheory.Measure.map (fun w => (w.1, f w.1 w.2)) (μ.prod ν) =
+            (μ.prod ρ).withDensity fun w => ENNReal.ofReal (L w.1 w.2)
+```
+
+### `DPTheory.HG06.integral_tilt_zero` (`theorem`, L11531)
+
+```lean
+theorem DPTheory.HG06.integral_tilt_zero :
+∀ {A B C : Type} [inst : MeasurableSpace A] [inst_1 : MeasurableSpace B]
+  [inst_2 : MeasurableSpace C] {μ : MeasureTheory.Measure A} {ν : MeasureTheory.Measure B}
+  {ρ : MeasureTheory.Measure C} [MeasureTheory.IsProbabilityMeasure μ]
+  [MeasureTheory.IsProbabilityMeasure ν] [MeasureTheory.IsProbabilityMeasure ρ] {f : A → B → C},
+  Measurable (Function.uncurry f) →
+    ∀ {L : A → C → ℝ},
+      Measurable (Function.uncurry L) →
+        (∀ (a : A) (x : C), 0 ≤ L a x) →
+          (∀ (a : A),
+              MeasureTheory.Measure.map (f a) ν = ρ.withDensity fun x => ENNReal.ofReal (L a x)) →
+            ∀ (g : A → C → ℝ),
+              Measurable (Function.uncurry g) →
+                MeasureTheory.Integrable (fun w => g w.1 (f w.1 w.2)) (μ.prod ν) →
+                  (∀ (x : C), ∫ (a : A), L a x * g a x ∂μ = 0) →
+                    ∫ (w : A × B), g w.1 (f w.1 w.2) ∂μ.prod ν = 0
+```
+
+### `DPTheory.HG06.highAxes_card` (`theorem`, L11564)
+
+```lean
+theorem DPTheory.HG06.highAxes_card :
+∀ (l r : ℕ), (DPTheory.HG06.highAxes l r).card = r
+```
+
+### `DPTheory.HG06.highAxes_compl` (`theorem`, L11566)
+
+```lean
+theorem DPTheory.HG06.highAxes_compl :
+∀ (l r : ℕ), (DPTheory.HG06.highAxes l r)ᶜ = DPTheory.HG06.lowAxes l r
+```
+
+### `DPTheory.HG06.joinBlock_preserving` (`theorem`, L11574)
+
+```lean
+theorem DPTheory.HG06.joinBlock_preserving :
+∀ (l r : ℕ),
+  MeasureTheory.MeasurePreserving DPTheory.HG06.joinBlock (DPTheory.HG06.blockLaw l r)
+    (DPTheory.HG06.stdGaussian (l + r))
+```
+
+### `DPTheory.HG06.decode_cont` (`theorem`, L11592)
+
+```lean
+theorem DPTheory.HG06.decode_cont :
+∀ {n l r : ℕ} (b : ℝ), Continuous (Function.uncurry (DPTheory.HG06.decode b))
+```
+
+### `DPTheory.HG06.decode_map` (`theorem`, L11608)
+
+```lean
+theorem DPTheory.HG06.decode_map :
+∀ {l r : ℕ} {b : ℝ},
+  0 < b →
+    ∀ (U : ↥(DPTheory.HG06.Rotation (l + r))) (n : ℕ),
+      MeasureTheory.Measure.map (DPTheory.HG06.decode b U) (DPTheory.HG06.blockDataset n l r) =
+        (DPTheory.HG06.normalRows n (l + r)).withDensity fun X =>
+          ENNReal.ofReal
+            ((b⁻¹ ^ (DPTheory.HG06.highAxes l r).card) ^ n *
+              DPTheory.HG06.tilt (DPTheory.HG06.highAxes l r) (DPTheory.HG06.spikeScatter b X) U)
+```
+
+### `DPTheory.HG06.matrixSecondCountable` (`theorem`, L11619)
+
+```lean
+theorem DPTheory.HG06.matrixSecondCountable :
+∀ (d : ℕ), SecondCountableTopology (DPTheory.HG06.MatR d)
+```
+
+### `DPTheory.HG06.projector_mem_box` (`theorem`, L11626)
+
+```lean
+theorem DPTheory.HG06.projector_mem_box :
+∀ {d r : ℕ} {Q : DPTheory.HG06.MatR d},
+  DPTheory.HG06.IsOrthProjector Q r → Q ∈ DPTheory.HG06.projectorBox d r
+```
+
+### `DPTheory.HG06.projector_integrable` (`theorem`, L11640)
+
+```lean
+theorem DPTheory.HG06.projector_integrable :
+∀ {d r : ℕ} {A : Type} [inst : MeasurableSpace A] {ν : MeasureTheory.Measure A}
+  [MeasureTheory.IsFiniteMeasure ν] {U : A → ↥(DPTheory.HG06.Rotation d)}
+  {Q : A → DPTheory.HG06.MatR d},
+  Measurable U →
+    Measurable Q →
+      (∀ (a : A), DPTheory.HG06.IsOrthProjector (Q a) r) →
+        ∀ {F : ↥(DPTheory.HG06.Rotation d) × DPTheory.HG06.MatR d → ℝ},
+          Continuous F → MeasureTheory.Integrable (fun a => F (U a, Q a)) ν
+```
+
+### `DPTheory.HG06.averaged_stein` (`theorem`, L11657)
+
+```lean
+theorem DPTheory.HG06.averaged_stein :
+∀ {d : ℕ} (S : Finset (Fin d)) {A : DPTheory.HG06.MatR d},
+  Matrix.IsHermitian A →
+    ∀ (ν : MeasureTheory.Measure (DPTheory.HG06.MatR d)) [MeasureTheory.IsProbabilityMeasure ν]
+      {Q : DPTheory.HG06.MatR d → DPTheory.HG06.MatR d},
+      Measurable Q →
+        (∀ (T : DPTheory.HG06.MatR d), DPTheory.HG06.IsOrthProjector (Q T) S.card) →
+          ∫ (U : ↥(DPTheory.HG06.Rotation d)),
+              DPTheory.HG06.tilt S A U *
+                ∫ (T : DPTheory.HG06.MatR d),
+                  DPTheory.HG06.scoreGap S A U (Q T) ∂ν ∂DPTheory.HG06.rotationLaw d =
+            0
+```
+
+### `DPTheory.HG06.rot_projector` (`theorem`, L11685)
+
+```lean
+theorem DPTheory.HG06.rot_projector :
+∀ {d r : ℕ} {Q : DPTheory.HG06.MatR d},
+  DPTheory.HG06.IsOrthProjector Q r →
+    ∀ (U : ↥(DPTheory.HG06.Rotation d)), DPTheory.HG06.IsOrthProjector (↑U * Q * (↑U).transpose) r
+```
+
+### `DPTheory.HG06.scatter_cross` (`theorem`, L11697)
+
+```lean
+theorem DPTheory.HG06.scatter_cross :
+∀ {n l r : ℕ} {b : ℝ},
+  0 < b →
+    ∀ (U : ↥(DPTheory.HG06.Rotation (l + r))) (w : DPTheory.HG06.Blocks n l r) (i : Fin r)
+      (j : Fin l),
+      DPTheory.HG06.rotEntry (DPTheory.HG06.spikeScatter b (DPTheory.HG06.decode b U w)) U
+          (finSumFinEquiv (Sum.inr i)) (finSumFinEquiv (Sum.inl j)) =
+        DPTheory.HG06.spikeG b * ∑ k, DPTheory.HG06.blockEntry (j, i) (w k)
+```
+
+### `DPTheory.HG06.scoreGap_decode` (`theorem`, L11714)
+
+```lean
+theorem DPTheory.HG06.scoreGap_decode :
+∀ {n l r : ℕ} {b : ℝ},
+  0 < b →
+    ∀ (U : ↥(DPTheory.HG06.Rotation (l + r))) (w : DPTheory.HG06.Blocks n l r)
+      {Q : DPTheory.HG06.MatR (l + r)},
+      DPTheory.HG06.IsOrthProjector Q r →
+        DPTheory.HG06.scoreGap (DPTheory.HG06.highAxes l r)
+            (DPTheory.HG06.spikeScatter b (DPTheory.HG06.decode b U w)) U Q =
+          ↑(l + r) * (DPTheory.HG06.haarPlane (DPTheory.HG06.highAxes l r) U * Q).trace - ↑r ^ 2 -
+            ∑ k, DPTheory.HG06.spikeG b * DPTheory.HG06.blockScore (DPTheory.HG06.blockQ U Q) (w k)
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinHAddNatRealMemSubmonoidRotationForallForallFitLaw` (`theorem`, L11739)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinHAddNatRealMemSubmonoidRotationForallForallFitLaw :
+∀ {n l r : ℕ}, MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.fitLaw n l r)
+```
+
+### `DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinHAddNatRealMemSubmonoidRotationForallForallPairLaw` (`theorem`, L11740)
+
+```lean
+theorem DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinHAddNatRealMemSubmonoidRotationForallForallPairLaw :
+∀ {n l r : ℕ}, MeasureTheory.IsProbabilityMeasure (DPTheory.HG06.pairLaw n l r)
+```
+
+### `DPTheory.HG06.omitRow_preserving` (`theorem`, L11745)
+
+```lean
+theorem DPTheory.HG06.omitRow_preserving :
+∀ {n l r : ℕ} (i : Fin n),
+  MeasureTheory.MeasurePreserving (DPTheory.HG06.omitRow i) (DPTheory.HG06.pairLaw n l r)
+    ((DPTheory.HG06.fitLaw n l r).prod (DPTheory.HG06.blockLaw l r))
+```
+
+### `DPTheory.HG06.preserving_integral` (`theorem`, L11769)
+
+```lean
+theorem DPTheory.HG06.preserving_integral :
+∀ {A B : Type} [inst : MeasurableSpace A] [inst_1 : MeasurableSpace B] {μ : MeasureTheory.Measure A}
+  {ν : MeasureTheory.Measure B} {f : A → B},
+  MeasureTheory.MeasurePreserving f μ ν →
+    ∀ {g : B → ℝ}, MeasureTheory.Integrable g ν → ∫ (a : A), g (f a) ∂μ = ∫ (b : B), g b ∂ν
+```
+
+### `DPTheory.HG06.score_kernel_meas` (`theorem`, L11775)
+
+```lean
+theorem DPTheory.HG06.score_kernel_meas :
+∀ {A B C : Type} [inst : MeasurableSpace A] [inst_1 : MeasurableSpace B]
+  [inst_2 : MeasurableSpace C] {M : ProbabilityTheory.Kernel B C}
+  [ProbabilityTheory.IsMarkovKernel M] {D : A → B},
+  Measurable D →
+    ∀ {F : A → C → ℝ},
+      Measurable (Function.uncurry F) → Measurable fun a => ∫ (T : C), F a T ∂M (D a)
+```
+
+### `DPTheory.HG06.designP_proj` (`theorem`, L11790)
+
+```lean
+theorem DPTheory.HG06.designP_proj :
+∀ {n l r : ℕ} (w : DPTheory.HG06.FitSpace n l r),
+  DPTheory.HG06.IsOrthProjector (DPTheory.HG06.designP w) r
+```
+
+### `DPTheory.HG06.rowScore_le` (`theorem`, L11793)
+
+```lean
+theorem DPTheory.HG06.rowScore_le :
+∀ {n l r : ℕ} {b : ℝ},
+  0 ≤ DPTheory.HG06.spikeG b →
+    ∀ (i : Fin n) (w : DPTheory.HG06.FitSpace n l r) {Q : DPTheory.HG06.MatR (l + r)},
+      DPTheory.HG06.IsOrthProjector Q r →
+        |DPTheory.HG06.rowScore b i w Q| ≤ DPTheory.HG06.rowEnvelope b i w
+```
+
+### `DPTheory.HG06.rowEnvelope_moment` (`theorem`, L11799)
+
+```lean
+theorem DPTheory.HG06.rowEnvelope_moment :
+∀ {n l r : ℕ} {b : ℝ},
+  0 ≤ DPTheory.HG06.spikeG b →
+    ∀ (i : Fin n),
+      MeasureTheory.Integrable (DPTheory.HG06.rowEnvelope b i) (DPTheory.HG06.fitLaw n l r) ∧
+        ∫ (w : ↥(DPTheory.HG06.Rotation (l + r)) × (Fin n → (Fin l → ℝ) × (Fin r → ℝ))),
+            DPTheory.HG06.rowEnvelope b i w ∂DPTheory.HG06.fitLaw n l r ≤
+          DPTheory.HG06.spikeG b * √(↑(l + r) * ↑r)
+```
+
+### `DPTheory.HG06.compose_second_meas` (`theorem`, L11810)
+
+```lean
+theorem DPTheory.HG06.compose_second_meas :
+∀ {A B C : Type} [inst : MeasurableSpace A] [inst_1 : MeasurableSpace B]
+  [inst_2 : MeasurableSpace C] (F : A → B → ℝ),
+  Measurable (Function.uncurry F) →
+    ∀ {Q : C → B}, Measurable Q → Measurable (Function.uncurry fun a c => F a (Q c))
+```
+
+### `DPTheory.HG06.fitData_meas` (`theorem`, L11822)
+
+```lean
+theorem DPTheory.HG06.fitData_meas :
+∀ {n l r : ℕ} (b : ℝ), Measurable (DPTheory.HG06.fitData b)
+```
+
+### `DPTheory.HG06.rowScore_measurable` (`theorem`, L11824)
+
+```lean
+theorem DPTheory.HG06.rowScore_measurable :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} (b : ℝ) (i : Fin n),
+  Measurable Q → Measurable (Function.uncurry fun w T => DPTheory.HG06.rowScore b i w (Q T))
+```
+
+### `DPTheory.HG06.score_orig_int` (`theorem`, L11831)
+
+```lean
+theorem DPTheory.HG06.score_orig_int :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} {b : ℝ}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      0 ≤ DPTheory.HG06.spikeG b →
+        ∀ (i : Fin n),
+          MeasureTheory.Integrable
+            (fun w =>
+              ∫ (T : DPTheory.HG06.MatR (l + r)),
+                DPTheory.HG06.rowScore b i w (Q T) ∂M (DPTheory.HG06.fitData b w))
+            (DPTheory.HG06.fitLaw n l r)
+```
+
+### `DPTheory.HG06.score_one_int` (`theorem`, L11842)
+
+```lean
+theorem DPTheory.HG06.score_one_int :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} {b : ℝ}
+  (ν : MeasureTheory.Measure (DPTheory.HG06.MatR (l + r))) [MeasureTheory.IsProbabilityMeasure ν],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      0 ≤ DPTheory.HG06.spikeG b →
+        ∀ (i : Fin n) (w : DPTheory.HG06.FitSpace n l r),
+          MeasureTheory.Integrable (fun T => DPTheory.HG06.rowScore b i w (Q T)) ν
+```
+
+### `DPTheory.HG06.overlap_int` (`theorem`, L11850)
+
+```lean
+theorem DPTheory.HG06.overlap_int :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      ∀ (b : ℝ),
+        MeasureTheory.Integrable
+          (fun w =>
+            ∫ (T : DPTheory.HG06.MatR (l + r)),
+              (DPTheory.HG06.designP w * Q T).trace ∂M (DPTheory.HG06.fitData b w))
+          (DPTheory.HG06.fitLaw n l r)
+```
+
+### `DPTheory.HG06.gapMean_meas` (`theorem`, L11869)
+
+```lean
+theorem DPTheory.HG06.gapMean_meas :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q → ∀ (b : ℝ), Measurable (Function.uncurry (DPTheory.HG06.gapMean M Q b))
+```
+
+### `DPTheory.HG06.gapMean_zero` (`theorem`, L11879)
+
+```lean
+theorem DPTheory.HG06.gapMean_zero :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      ∀ (b : ℝ) (X : DPTheory.HG06.RawRows n (l + r)),
+        ∫ (U : ↥(DPTheory.HG06.Rotation (l + r))),
+            (b⁻¹ ^ (DPTheory.HG06.highAxes l r).card) ^ n *
+                DPTheory.HG06.tilt (DPTheory.HG06.highAxes l r) (DPTheory.HG06.spikeScatter b X) U *
+              DPTheory.HG06.gapMean M Q b U X ∂DPTheory.HG06.rotationLaw (l + r) =
+          0
+```
+
+### `DPTheory.HG06.spiked_score_identity` (`theorem`, L11893)
+
+```lean
+theorem DPTheory.HG06.spiked_score_identity :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} {b : ℝ}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      0 < b →
+        0 ≤ DPTheory.HG06.spikeG b →
+          ↑(l + r) *
+                ∫ (w : ↥(DPTheory.HG06.Rotation (l + r)) × (Fin n → (Fin l → ℝ) × (Fin r → ℝ))),
+                  ∫ (T : DPTheory.HG06.MatR (l + r)),
+                    (DPTheory.HG06.designP w *
+                        Q T).trace ∂M (DPTheory.HG06.fitData b w) ∂DPTheory.HG06.fitLaw n l r -
+              ↑r ^ 2 =
+            ∑ i,
+              ∫ (w : ↥(DPTheory.HG06.Rotation (l + r)) × (Fin n → (Fin l → ℝ) × (Fin r → ℝ))),
+                ∫ (T : DPTheory.HG06.MatR (l + r)),
+                  DPTheory.HG06.rowScore b i w
+                    (Q T) ∂M (DPTheory.HG06.fitData b w) ∂DPTheory.HG06.fitLaw n l r
+```
+
+### `DPTheory.HG06.replaced_moments` (`theorem`, L11941)
+
+```lean
+theorem DPTheory.HG06.replaced_moments :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} {b : ℝ}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      0 ≤ DPTheory.HG06.spikeG b →
+        ∀ (i : Fin n),
+          have D' := fun w =>
+            Function.update (DPTheory.HG06.fitData b w.1) i (DPTheory.HG06.decode b w.1.1 w.2 i);
+          have Z := fun w =>
+            ∫ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.rowScore b i w.1 (Q T) ∂M (D' w);
+          have R := fun w =>
+            ∫ (T : DPTheory.HG06.MatR (l + r)), |DPTheory.HG06.rowScore b i w.1 (Q T)| ∂M (D' w);
+          MeasureTheory.Integrable Z (DPTheory.HG06.pairLaw n l r) ∧
+            MeasureTheory.Integrable R (DPTheory.HG06.pairLaw n l r) ∧
+              ∫ (w :
+                    (↥(DPTheory.HG06.Rotation (l + r)) × (Fin n → (Fin l → ℝ) × (Fin r → ℝ))) ×
+                      (Fin n → (Fin l → ℝ) × (Fin r → ℝ))),
+                    Z w ∂DPTheory.HG06.pairLaw n l r =
+                  0 ∧
+                ∫ (w :
+                    (↥(DPTheory.HG06.Rotation (l + r)) × (Fin n → (Fin l → ℝ) × (Fin r → ℝ))) ×
+                      (Fin n → (Fin l → ℝ) × (Fin r → ℝ))),
+                    R w ∂DPTheory.HG06.pairLaw n l r ≤
+                  DPTheory.HG06.spikeG b * √↑r
+```
+
+### `DPTheory.HG06.spiked_nonprivate_bound` (`theorem`, L12023)
+
+```lean
+theorem DPTheory.HG06.spiked_nonprivate_bound :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} {b : ℝ}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      0 ≤ DPTheory.HG06.spikeG b →
+        ∑ i,
+            ∫ (w : ↥(DPTheory.HG06.Rotation (l + r)) × (Fin n → (Fin l → ℝ) × (Fin r → ℝ))),
+              ∫ (T : DPTheory.HG06.MatR (l + r)),
+                DPTheory.HG06.rowScore b i w
+                  (Q T) ∂M (DPTheory.HG06.fitData b w) ∂DPTheory.HG06.fitLaw n l r ≤
+          DPTheory.HG06.spikeG b * ↑r * √(↑n * ↑(l + r))
+```
+
+### `DPTheory.HG06.fixed_score_meas` (`theorem`, L12073)
+
+```lean
+theorem DPTheory.HG06.fixed_score_meas :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)} (b : ℝ) (i : Fin n),
+  Measurable Q →
+    ∀ (w : DPTheory.HG06.FitSpace n l r), Measurable fun T => DPTheory.HG06.rowScore b i w (Q T)
+```
+
+### `DPTheory.HG06.spikeScale_spec` (`theorem`, L12081)
+
+```lean
+theorem DPTheory.HG06.spikeScale_spec :
+∀ {C : ℝ},
+  1 ≤ C →
+    0 < DPTheory.HG06.spikeScale C ∧
+      0 ≤ DPTheory.HG06.spikeG (DPTheory.HG06.spikeScale C) ∧
+        DPTheory.HG06.spikeG (DPTheory.HG06.spikeScale C) = (16 * C - 1) / √(16 * C)
+```
+
+### `DPTheory.HG06.spikedGaussianScore_verified` (`theorem`, L12090)
+
+```lean
+theorem DPTheory.HG06.spikedGaussianScore_verified :
+∀ {n l r : ℕ} {Q : DPTheory.HG06.MatR (l + r) → DPTheory.HG06.MatR (l + r)}
+  (M : DPTheory.HG06.PreKernel n (l + r)) [ProbabilityTheory.IsMarkovKernel M],
+  Measurable Q →
+    (∀ (T : DPTheory.HG06.MatR (l + r)), DPTheory.HG06.IsOrthProjector (Q T) r) →
+      ∀ {C : ℝ},
+        1 ≤ C →
+          1 ≤ l + r →
+            have a := DPTheory.HG06.spikeScale C;
+            DPTheory.HG06.SpikedGaussianScoreAssumptions (DPTheory.HG06.pairLaw n l r) r C
+              (fun w => DPTheory.HG06.designP w.1) (fun w => DPTheory.HG06.fitData a w.1)
+              (fun w => DPTheory.HG06.decode a w.1.1 w.2) (⇑M) Q
+              (fun i w => DPTheory.HG06.rowScore a i w.1) fun i w =>
+              DPTheory.HG06.rowEnvelope a i w.1
 ```
 
 ### `DPTheory.HG06.preconditioner_approxDP_haar` (`theorem`, L12132)
@@ -1951,6 +5903,113 @@ theorem DPTheory.HG06.preconditioner_approxDP_haar :
                         have d := l + r;
                         have g := (16 * C - 1) / √(16 * C);
                         max (↑d / (25 * g ^ 2)) (↑d * √↑r / (10 * g * (ε + δ * √↑d))) ≤ ↑n
+```
+
+### `DPTheory.HG06.decode_covariance_factor` (`theorem`, L12166)
+
+```lean
+theorem DPTheory.HG06.decode_covariance_factor :
+∀ {n l r : ℕ} (C : ℝ),
+  1 ≤ C →
+    ∀ (U : ↥(DPTheory.HG06.Rotation (l + r))),
+      have S := DPTheory.HG06.highAxes l r;
+      have A :=
+        (↑U).transpose * Matrix.diagonal (DPTheory.HG06.axisScale S (DPTheory.HG06.spikeScale C));
+      (∀ (z : DPTheory.HG06.Blocks n l r) (i : Fin n),
+          DPTheory.HG06.decode (DPTheory.HG06.spikeScale C) U z i =
+            A.mulVec (DPTheory.HG06.joinBlock (z i))) ∧
+        A * A.transpose = DPTheory.HG06.spikedCov (DPTheory.HG06.haarPlane S U) (16 * C)
+```
+
+### `DPTheory.HG06.measurable_fiber_max` (`theorem`, L12205)
+
+```lean
+theorem DPTheory.HG06.measurable_fiber_max :
+∀ {X A Y : Type} [inst : MeasurableSpace X] [inst_1 : TopologicalSpace A]
+  [inst_2 : MeasurableSpace A] [BorelSpace A] [inst_4 : TopologicalSpace Y] [CompactSpace Y]
+  (R : A → Y → Prop),
+  IsClosed {z | R z.1 z.2} →
+    ∀ {f : X → A},
+      Measurable f →
+        (∀ (x : X), ∃ y, R (f x) y) →
+          ∀ {g : Y → ℝ},
+            Continuous g →
+              ∃ b,
+                Measurable b ∧
+                  (∀ (x : X), ∃ y, R (f x) y ∧ g y = b x) ∧ ∀ (x : X) (y : Y), R (f x) y → g y ≤ b x
+```
+
+### `DPTheory.HG06.select_coords` (`theorem`, L12228)
+
+```lean
+theorem DPTheory.HG06.select_coords :
+∀ {X Y ι : Type} [inst : MeasurableSpace X] [inst_1 : TopologicalSpace Y] [CompactSpace Y]
+  (g : ι → Y → ℝ),
+  (∀ (i : ι), Continuous (g i)) →
+    ∀ (S : Finset ι) {A : Type} [inst_3 : TopologicalSpace A] [inst_4 : MeasurableSpace A]
+      [BorelSpace A] [SecondCountableTopology A] (R : A → Y → Prop),
+      IsClosed {z | R z.1 z.2} →
+        ∀ {f : X → A},
+          Measurable f →
+            (∀ (x : X), ∃ y, R (f x) y) →
+              ∃ y, (∀ (x : X), R (f x) (y x)) ∧ ∀ i ∈ S, Measurable (g i ∘ y)
+```
+
+### `DPTheory.HG06.closed_feasibleTop` (`theorem`, L12258)
+
+```lean
+theorem DPTheory.HG06.closed_feasibleTop :
+∀ (d r : ℕ), IsClosed {z | DPTheory.HG06.feasibleTop z.1 z.2}
+```
+
+### `DPTheory.HG06.invGram_measurable` (`theorem`, L12274)
+
+```lean
+theorem DPTheory.HG06.invGram_measurable :
+∀ (d : ℕ), Measurable fun T => T⁻¹ * T⁻¹.transpose
+```
+
+### `DPTheory.HG06.invGram_psd` (`theorem`, L12283)
+
+```lean
+theorem DPTheory.HG06.invGram_psd :
+∀ {d : ℕ} (T : DPTheory.HG06.MatR d), (T⁻¹ * T⁻¹.transpose).PosSemidef
+```
+
+### `DPTheory.HG06.topProjector_domination` (`theorem`, L12287)
+
+```lean
+theorem DPTheory.HG06.topProjector_domination :
+∀ {d r : ℕ} (hr1 : 1 ≤ r) (hrd : r ≤ d) {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.PosDef) {t : ℝ},
+  t ≤ ⋯.eigenvalues₀ ⟨r - 1, ⋯⟩ →
+    ∃ Q, DPTheory.HG06.IsOrthProjector Q r ∧ DPTheory.HG06.psdLe (t • Q) M
+```
+
+### `DPTheory.HG06.optimal_feasible_top` (`theorem`, L12339)
+
+```lean
+theorem DPTheory.HG06.optimal_feasible_top :
+∀ {d r : ℕ} {M : DPTheory.HG06.MatR d} (hM : Matrix.PosDef M),
+  1 ≤ r →
+    r ≤ d →
+      ∀ {y : DPTheory.HG06.Candidate d r},
+        DPTheory.HG06.feasibleTop M y →
+          (∀ (z : DPTheory.HG06.Candidate d r), DPTheory.HG06.feasibleTop M z → ↑z.1 ≤ ↑y.1) →
+            DPTheory.HG06.IsTopProjector M hM r ↑y.2
+```
+
+### `DPTheory.HG06.measurable_top_projector` (`theorem`, L12373)
+
+```lean
+theorem DPTheory.HG06.measurable_top_projector :
+∀ {d r : ℕ},
+  1 ≤ r →
+    r ≤ d →
+      ∃ Q,
+        Measurable Q ∧
+          (∀ (T : DPTheory.HG06.MatR d), DPTheory.HG06.IsOrthProjector (Q T) r) ∧
+            ∀ (T : Matrix (Fin d) (Fin d) ℝ) (h : (T⁻¹ * T⁻¹.transpose).PosDef),
+              DPTheory.HG06.IsTopProjector (T⁻¹ * T⁻¹.transpose) h r (Q T)
 ```
 
 ### `DPTheory.HG06.preconditioner_approxDP_spiked` (`theorem`, L12407)
@@ -2097,380 +6156,8 @@ theorem DPTheory.HG06.unnoised_mle_not_probApproxDP :
         DPTheory.HG06.RowReplaceAdj ε δ
 ```
 
-## 5. Index of Remaining Public Declarations (373)
+## 5. Index of Remaining Public Declarations (1)
 
 | Line | Kind | Declaration |
 |---:|---|---|
-| L221 | `theorem` | `DPTheory.HG06.rowReplaceAdj_refl` |
-| L224 | `theorem` | `DPTheory.HG06.rowReplaceAdj_symm` |
-| L230 | `theorem` | `DPTheory.HG06.rowReplaceAdj_iff_hammingAdj` |
-| L288 | `theorem` | `DPTheory.HG06.sqNorm_nonneg` |
-| L292 | `theorem` | `DPTheory.HG06.sqNorm_eq_sum_sq` |
-| L296 | `theorem` | `DPTheory.HG06.sqNorm_eq_zero_iff` |
-| L307 | `theorem` | `DPTheory.HG06.eucNorm_nonneg` |
-| L310 | `theorem` | `DPTheory.HG06.eucNorm_sq` |
-| L313 | `theorem` | `DPTheory.HG06.eucNorm_zero` |
-| L316 | `theorem` | `DPTheory.HG06.eucNorm_smul` |
-| L322 | `theorem` | `DPTheory.HG06.dotProduct_abs_le_eucNorm` |
-| L334 | `theorem` | `DPTheory.HG06.eucNorm_add_le` |
-| L354 | `theorem` | `DPTheory.HG06.eucNorm_sum_le` |
-| L363 | `theorem` | `DPTheory.HG06.outerProd_apply` |
-| L366 | `theorem` | `DPTheory.HG06.outerProd_isHermitian` |
-| L370 | `theorem` | `DPTheory.HG06.outerProd_posSemidef` |
-| L373 | `theorem` | `DPTheory.HG06.outerProd_mulVec` |
-| L380 | `theorem` | `DPTheory.HG06.quadForm_outerProd` |
-| L385 | `theorem` | `DPTheory.HG06.trace_outerProd` |
-| L389 | `theorem` | `DPTheory.HG06.quadForm_add` |
-| L393 | `theorem` | `DPTheory.HG06.quadForm_sub` |
-| L397 | `theorem` | `DPTheory.HG06.quadForm_smul` |
-| L401 | `theorem` | `DPTheory.HG06.quadForm_zero` |
-| L405 | `theorem` | `DPTheory.HG06.quadForm_one` |
-| L409 | `theorem` | `DPTheory.HG06.quadForm_sum` |
-| L418 | `theorem` | `DPTheory.HG06.quadForm_conj` |
-| L427 | `theorem` | `DPTheory.HG06.quadForm_mul_outerProd_mul` |
-| L440 | `theorem` | `DPTheory.HG06.isHermitian_iff_transpose` |
-| L444 | `theorem` | `DPTheory.HG06.isHermitian_smul` |
-| L449 | `theorem` | `DPTheory.HG06.isHermitian_sum` |
-| L454 | `theorem` | `DPTheory.HG06.posSemidef_iff_quadForm` |
-| L459 | `theorem` | `DPTheory.HG06.posDef_iff_quadForm` |
-| L464 | `theorem` | `DPTheory.HG06.psdLe_iff_quadForm` |
-| L479 | `theorem` | `DPTheory.HG06.psdLe_refl` |
-| L484 | `theorem` | `DPTheory.HG06.psdLe_trans` |
-| L491 | `theorem` | `DPTheory.HG06.psdLe_add` |
-| L498 | `theorem` | `DPTheory.HG06.psdLe_smul` |
-| L504 | `theorem` | `DPTheory.HG06.psdLe_conj` |
-| L512 | `theorem` | `DPTheory.HG06.psdLe_posDef` |
-| L520 | `theorem` | `DPTheory.HG06.posDef_smul` |
-| L529 | `def` | `DPTheory.HG06.pdSqrt` |
-| L541 | `theorem` | `DPTheory.HG06.eigenvectorUnitary_mul_transpose` |
-| L547 | `theorem` | `DPTheory.HG06.transpose_mul_eigenvectorUnitary` |
-| L553 | `theorem` | `DPTheory.HG06.spectral_eq_U_diag_Ut` |
-| L561 | `theorem` | `DPTheory.HG06.pdSqrt_transpose` |
-| L566 | `theorem` | `DPTheory.HG06.pdSqrt_isHermitian` |
-| L570 | `theorem` | `DPTheory.HG06.pdInvSqrt_transpose` |
-| L575 | `theorem` | `DPTheory.HG06.pdInvSqrt_isHermitian` |
-| L579 | `theorem` | `DPTheory.HG06.pdSqrt_mul_self` |
-| L597 | `theorem` | `DPTheory.HG06.pdSqrt_mul_pdInvSqrt` |
-| L620 | `theorem` | `DPTheory.HG06.pdInvSqrt_mul_pdSqrt` |
-| L626 | `theorem` | `DPTheory.HG06.pdInvSqrt_mul_self` |
-| L639 | `theorem` | `DPTheory.HG06.pdInvSqrt_mul_G_mul_pdInvSqrt` |
-| L647 | `theorem` | `DPTheory.HG06.pdSqrt_isUnit` |
-| L651 | `theorem` | `DPTheory.HG06.pdInvSqrt_isUnit` |
-| L655 | `theorem` | `DPTheory.HG06.pdInvSqrt_posDef` |
-| L688 | `theorem` | `DPTheory.HG06.quadForm_pdSqrt_eq_sqNorm` |
-| L695 | `theorem` | `DPTheory.HG06.quadForm_inv_eq_sqNorm_pdInvSqrt` |
-| L702 | `theorem` | `DPTheory.HG06.gNorm_eq_eucNorm_pdSqrt` |
-| L707 | `theorem` | `DPTheory.HG06.gNorm_inv_eq_eucNorm_pdInvSqrt` |
-| L712 | `theorem` | `DPTheory.HG06.gNorm_nonneg` |
-| L715 | `theorem` | `DPTheory.HG06.gNorm_sq` |
-| L719 | `theorem` | `DPTheory.HG06.gNorm_add_le` |
-| L725 | `theorem` | `DPTheory.HG06.gNorm_smul` |
-| L729 | `theorem` | `DPTheory.HG06.gNorm_sub_comm` |
-| L735 | `theorem` | `DPTheory.HG06.gNorm_inv_add_le` |
-| L739 | `theorem` | `DPTheory.HG06.gNorm_inv_sum_le` |
-| L752 | `theorem` | `DPTheory.HG06.abs_dotProduct_le_gNorm_inv_mul_gNorm` |
-| L769 | `theorem` | `DPTheory.HG06.quadForm_eigenvector_col` |
-| L794 | `theorem` | `DPTheory.HG06.psdLe_inv_of_psdLe` |
-| L882 | `theorem` | `DPTheory.HG06.outerProd_psdLe_of_leverage` |
-| L899 | `theorem` | `DPTheory.HG06.quadForm_inv_le_of_smul_psdLe` |
-| L916 | `def` | `DPTheory.HG06.nuclearNorm` |
-| L920 | `theorem` | `DPTheory.HG06.nuclearNorm_nonneg` |
-| L924 | `theorem` | `DPTheory.HG06.nuclearNorm_weighted_outerProd_sum_le` |
-| L965 | `theorem` | `DPTheory.HG06.abs_eigenvalue_le_nuclearNorm` |
-| L969 | `theorem` | `DPTheory.HG06.abs_quadForm_le_nuclearNorm` |
-| L997 | `theorem` | `DPTheory.HG06.nuclearNorm_congr` |
-| L1002 | `theorem` | `DPTheory.HG06.abs_log_one_add_le` |
-| L1033 | `theorem` | `DPTheory.HG06.gramSet_isHermitian` |
-| L1037 | `theorem` | `DPTheory.HG06.gramSet_posSemidef` |
-| L1045 | `theorem` | `DPTheory.HG06.gramSet_mono` |
-| L1054 | `theorem` | `DPTheory.HG06.gramSet_congr` |
-| L1059 | `theorem` | `DPTheory.HG06.gramSet_insert_of_not_mem` |
-| L1064 | `theorem` | `DPTheory.HG06.gramSet_erase_add` |
-| L1077 | `theorem` | `DPTheory.HG06.leverage_anti_subset` |
-| L1087 | `theorem` | `DPTheory.HG06.isFeasible_union` |
-| L1096 | `theorem` | `DPTheory.HG06.isFeasible_mono_thresh` |
-| L1105 | `theorem` | `DPTheory.HG06.subset_greatestFeasible` |
-| L1112 | `theorem` | `DPTheory.HG06.greatestFeasible_isFeasible` |
-| L1137 | `theorem` | `DPTheory.HG06.greatestFeasible_eq_empty_of_not_exists` |
-| L1146 | `theorem` | `DPTheory.HG06.greatestFeasible_isFeasible_of_nonempty` |
-| L1153 | `theorem` | `DPTheory.HG06.greatestFeasible_mono` |
-| L1168 | `def` | `DPTheory.HG06.peelLoopFuel` |
-| L1180 | `def` | `DPTheory.HG06.peelLoop` |
-| L1185 | `theorem` | `DPTheory.HG06.peelLoopFuel_eq_greatestFeasible` |
-| L1232 | `theorem` | `DPTheory.HG06.peelLoop_eq_greatestFeasible` |
-| L1245 | `theorem` | `DPTheory.HG06.thresh_pos` |
-| L1248 | `theorem` | `DPTheory.HG06.thresh_lt_one` |
-| L1252 | `theorem` | `DPTheory.HG06.thresh_mono` |
-| L1258 | `theorem` | `DPTheory.HG06.thresh_shift_identity` |
-| L1269 | `theorem` | `DPTheory.HG06.thresh_le_quarter_ell` |
-| L1282 | `theorem` | `DPTheory.HG06.denom_gt_one_of_kl` |
-| L1291 | `theorem` | `DPTheory.HG06.greatestFeasible_neighbor_subset` |
-| L1352 | `theorem` | `DPTheory.HG06.filterScore_le_k` |
-| L1356 | `theorem` | `DPTheory.HG06.filterScore_le_of_le` |
-| L1362 | `theorem` | `DPTheory.HG06.filterScore_neighbor_le_add_two` |
-| L1394 | `theorem` | `DPTheory.HG06.filterScore_neighbor_diff_le_two` |
-| L1409 | `theorem` | `DPTheory.HG06.s1Score_nonneg` |
-| L1414 | `theorem` | `DPTheory.HG06.abs_s1Score_sub_le_one` |
-| L1437 | `theorem` | `DPTheory.HG06.avgWeight_nonneg` |
-| L1443 | `theorem` | `DPTheory.HG06.avgWeight_le_one` |
-| L1461 | `theorem` | `DPTheory.HG06.weightedGram_isHermitian` |
-| L1465 | `theorem` | `DPTheory.HG06.weightedGram_posSemidef` |
-| L1475 | `theorem` | `DPTheory.HG06.greatestFeasible_k_feasible_of_score_lt` |
-| L1501 | `theorem` | `DPTheory.HG06.avgWeight_eq_one_of_mem_Sk` |
-| L1523 | `theorem` | `DPTheory.HG06.mem_S2k_of_avgWeight_pos` |
-| L1552 | `theorem` | `DPTheory.HG06.weightedGram_posDef_and_leverage_le_half` |
-| L1632 | `theorem` | `DPTheory.HG06.avgWeight_neighbor_l1_bounds` |
-| L1740 | `theorem` | `DPTheory.HG06.weightedGram_neighbor_psd_and_cross_leverage` |
-| L1862 | `theorem` | `DPTheory.HG06.weightedGram_nuclearNorm_le` |
-| L2008 | `theorem` | `DPTheory.HG06.softMask_nonneg` |
-| L2011 | `theorem` | `DPTheory.HG06.softMask_le_one` |
-| L2014 | `theorem` | `DPTheory.HG06.softMask_eq_one_of_abs_le` |
-| L2019 | `theorem` | `DPTheory.HG06.abs_lt_of_softMask_pos` |
-| L2026 | `theorem` | `DPTheory.HG06.softMask_lipschitz` |
-| L2053 | `theorem` | `DPTheory.HG06.maskedGram_isHermitian` |
-| L2057 | `theorem` | `DPTheory.HG06.maskedGram_posSemidef` |
-| L2067 | `theorem` | `DPTheory.HG06.maskedGram_psdLe_weightedGram` |
-| L2088 | `theorem` | `DPTheory.HG06.rayleighSet_nonempty` |
-| L2099 | `theorem` | `DPTheory.HG06.rayleighSet_bddBelow` |
-| L2108 | `theorem` | `DPTheory.HG06.rayleighH_nonneg` |
-| L2118 | `theorem` | `DPTheory.HG06.rayleighH_le_one` |
-| L2130 | `theorem` | `DPTheory.HG06.rayleighH_mul_quadForm_le` |
-| L2143 | `theorem` | `DPTheory.HG06.le_rayleighH_of_forall` |
-| L2153 | `theorem` | `DPTheory.HG06.maskedGram_neighbor_diff_psdLe` |
-| L2272 | `theorem` | `DPTheory.HG06.rayleighH_neighbor_diff_le` |
-| L2369 | `theorem` | `DPTheory.HG06.rayleighH_lipschitz` |
-| L2456 | `theorem` | `DPTheory.HG06.abs_clip_le` |
-| L2463 | `theorem` | `DPTheory.HG06.clip_eq_of_abs_le` |
-| L2468 | `theorem` | `DPTheory.HG06.clip_mono` |
-| L2473 | `theorem` | `DPTheory.HG06.clip_lip` |
-| L2485 | `theorem` | `DPTheory.HG06.clip_link_secant_nonneg` |
-| L2492 | `theorem` | `DPTheory.HG06.clip_link_secant_le_sq` |
-| L2503 | `theorem` | `DPTheory.HG06.clip_link_secant_ge_mu` |
-| L2522 | `theorem` | `DPTheory.HG06.gradF_eq_sum` |
-| L2771 | `theorem` | `DPTheory.HG06.exists_unique_gradF_eq_zero` |
-| L2861 | `theorem` | `DPTheory.HG06.gradF_exactMinimizer_eq_zero` |
-| L2877 | `theorem` | `DPTheory.HG06.gradF_strong_monotone_ridge` |
-| L2924 | `theorem` | `DPTheory.HG06.rayleighH_ge_one_eighth` |
-| L2931 | `theorem` | `DPTheory.HG06.self_bounding_gNorm_sq` |
-| L2973 | `theorem` | `DPTheory.HG06.gNorm_le_of_self_bounding` |
-| L2985 | `theorem` | `DPTheory.HG06.neighbor_gradF_at_b_le` |
-| L3138 | `theorem` | `DPTheory.HG06.neighbor_local_strong_monotone` |
-| L3249 | `theorem` | `DPTheory.HG06.neighbor_minimizer_trapping` |
-| L3356 | `theorem` | `DPTheory.HG06.neighbor_approx_and_certificate_sensitivity` |
-| L3476 | `theorem` | `DPTheory.HG06.safetyScore_nonneg` |
-| L3484 | `theorem` | `DPTheory.HG06.abs_safetyScore_sub_le_one` |
-| L3630 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureStdGaussian` |
-| L3634 | `theorem` | `DPTheory.HG06.pi_gaussianReal_eq_withDensity` |
-| L3686 | `theorem` | `DPTheory.HG06.stdGaussian_eq_withDensity` |
-| L3702 | `theorem` | `DPTheory.HG06.stdGaussian_map_orthogonal` |
-| L3751 | `theorem` | `DPTheory.HG06.lintegral_exp_quarter_sq_gaussianReal` |
-| L3782 | `theorem` | `DPTheory.HG06.lintegral_exp_mul_gaussianReal` |
-| L3807 | `theorem` | `DPTheory.HG06.lintegral_exp_linear_stdGaussian` |
-| L3833 | `theorem` | `DPTheory.HG06.lintegral_exp_quarter_sqNorm_stdGaussian` |
-| L3864 | `theorem` | `DPTheory.HG06.stdGaussian_convex_sq_tail` |
-| L3941 | `theorem` | `DPTheory.HG06.stdGaussian_linear_tail` |
-| L4007 | `theorem` | `DPTheory.HG06.measurable_gaussianRelease_map` |
-| L4012 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureGaussianRelease` |
-| L4018 | `theorem` | `DPTheory.HG06.gaussianRelease_epsDeltaClose` |
-| L4475 | `theorem` | `DPTheory.HG06.laplaceTailProb_bounds` |
-| L4487 | `theorem` | `DPTheory.HG06.laplaceTailProb_pureDP` |
-| L4562 | `theorem` | `DPTheory.HG06.gatePassProb_bounds` |
-| L4570 | `theorem` | `DPTheory.HG06.gatePassProb_le_of_le_one` |
-| L4612 | `theorem` | `DPTheory.HG06.glmMechanism_isProbabilityMeasure` |
-| L4916 | `theorem` | `DPTheory.HG06.solverIter_dist_le` |
-| L4948 | `theorem` | `DPTheory.HG06.gNorm_inv_weighted_sum_le` |
-| L5012 | `theorem` | `DPTheory.HG06.gNorm_exactMinimizer_le_worst_case` |
-| L5068 | `theorem` | `DPTheory.HG06.solverIter_le_inv_n_sq` |
-| L5122 | `theorem` | `DPTheory.HG06.gramSet_transformDataset` |
-| L5129 | `theorem` | `DPTheory.HG06.posDef_conj_of_det_ne_zero` |
-| L5172 | `theorem` | `DPTheory.HG06.leverage_transformDataset` |
-| L5195 | `theorem` | `DPTheory.HG06.affine_equivariance` |
-| L5302 | `theorem` | `DPTheory.HG06.exactMinimizer_affine_equivariant` |
-| L5348 | `theorem` | `DPTheory.HG06.predictionNorm_affine_invariant` |
-| L5363 | `theorem` | `DPTheory.HG06.gradF_transformDataset` |
-| L5396 | `theorem` | `DPTheory.HG06.solverStep_affine_equivariant` |
-| L5425 | `theorem` | `DPTheory.HG06.solverIter_affine_equivariant` |
-| L5437 | `theorem` | `DPTheory.HG06.gaussianRelease_map_affine` |
-| L5486 | `theorem` | `DPTheory.HG06.glmMechanism_affine_equivariant` |
-| L5570 | `theorem` | `DPTheory.HG06.stdGaussian_eucNorm_tail` |
-| L6127 | `theorem` | `DPTheory.HG06.headline_sample_rate` |
-| L6428 | `theorem` | `DPTheory.HG06.publicChecks_derive_side_conditions` |
-| L6591 | `theorem` | `DPTheory.HG06.wrappedGLMMechanism_affine_equivariant` |
-| L7218 | `theorem` | `DPTheory.HG06.spikedCov_isHermitian` |
-| L7222 | `theorem` | `DPTheory.HG06.orthProjector_eigenvalues_zero_or_one` |
-| L7260 | `theorem` | `DPTheory.HG06.orthProjector_card_ones` |
-| L7276 | `theorem` | `DPTheory.HG06.spikedCov_posDef` |
-| L7293 | `theorem` | `DPTheory.HG06.compl_mul_spikedCov_mul_compl` |
-| L7305 | `theorem` | `DPTheory.HG06.preconditioner_sandwich_iff` |
-| L7739 | `theorem` | `DPTheory.HG06.preconditioner_to_projector_overlap` |
-| L7880 | `theorem` | `DPTheory.HG06.precondSuccess_implies_overlap` |
-| L7915 | `theorem` | `DPTheory.HG06.trace_mul_orthProjector_nonneg` |
-| L7931 | `theorem` | `DPTheory.HG06.trace_mul_orthProjector_le` |
 | L8072 | `def` | `DPTheory.HG06.instMeasurableSpaceMatrixReal` |
-| L8076 | `theorem` | `DPTheory.HG06.instBorelSpaceMatrixReal` |
-| L8604 | `theorem` | `DPTheory.HG06.logistic_link_satisfies_LinkSpec` |
-| L9139 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureBoolSignLaw` |
-| L9141 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureProdBoolBinaryLaw` |
-| L9148 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureForallFinProdBoolBinaryIID` |
-| L9152 | `theorem` | `DPTheory.HG06.binaryData_measurable` |
-| L9155 | `theorem` | `DPTheory.HG06.binary_design_isotropic` |
-| L9163 | `theorem` | `DPTheory.HG06.binary_response_mean` |
-| L9170 | `def` | `DPTheory.HG06.binaryScore` |
-| L9173 | `theorem` | `DPTheory.HG06.binaryScore_mean` |
-| L9181 | `theorem` | `DPTheory.HG06.binaryScore_tail` |
-| L9243 | `theorem` | `DPTheory.HG06.scalarNorm` |
-| L9246 | `theorem` | `DPTheory.HG06.binaryGram` |
-| L9254 | `theorem` | `DPTheory.HG06.scalarOrder` |
-| L9260 | `theorem` | `DPTheory.HG06.binaryGood` |
-| L9340 | `def` | `DPTheory.HG06.binaryGoodSet` |
-| L9344 | `theorem` | `DPTheory.HG06.binaryIID_bad_design` |
-| L9356 | `theorem` | `DPTheory.HG06.bind_failure_bound` |
-| L9395 | `theorem` | `DPTheory.HG06.scalarFailure_measurable` |
-| L9429 | `theorem` | `DPTheory.HG06.logisticLink_odd` |
-| L9458 | `theorem` | `DPTheory.HG06.logisticIID_no_constant` |
-| L9477 | `theorem` | `DPTheory.HG06.requiredSampleSize_interpolate` |
-| L9523 | `theorem` | `DPTheory.HG06.binaryIID_above_threshold` |
-| L9571 | `theorem` | `DPTheory.HG06.lintegral_exp_neg_sq_gaussianReal` |
-| L9595 | `theorem` | `DPTheory.HG06.gaussianProjector_moment` |
-| L9674 | `theorem` | `DPTheory.HG06.gaussianLine_projector` |
-| L9694 | `theorem` | `DPTheory.HG06.gaussianLine_measurable` |
-| L9707 | `theorem` | `DPTheory.HG06.gaussianLine_trace` |
-| L9721 | `theorem` | `DPTheory.HG06.gaussianLine_overlap_tail` |
-| L9760 | `theorem` | `DPTheory.HG06.lineSamples_covariance_factor` |
-| L9809 | `theorem` | `DPTheory.HG06.eucNorm_neg` |
-| L9813 | `theorem` | `DPTheory.HG06.packing_quarter_separated_le` |
-| L9910 | `theorem` | `DPTheory.HG06.exists_quarter_net` |
-| L9972 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureForallFinIidRows` |
-| L9974 | `theorem` | `DPTheory.HG06.iidDataset_measurable` |
-| L9977 | `theorem` | `DPTheory.HG06.iid_bernstein_side` |
-| L10017 | `theorem` | `DPTheory.HG06.iid_bernstein_net` |
-| L10059 | `theorem` | `DPTheory.HG06.eucNorm_of_net` |
-| L10079 | `theorem` | `DPTheory.HG06.matrix_bound_of_net` |
-| L10096 | `def` | `DPTheory.HG06.sampleScore` |
-| L10103 | `theorem` | `DPTheory.HG06.goodDesign_of_bounded` |
-| L10224 | `theorem` | `DPTheory.HG06.boundedIID_bad_design` |
-| L10337 | `theorem` | `DPTheory.HG06.glmFailure_measurable` |
-| L10390 | `theorem` | `DPTheory.HG06.gaussianReal_stein` |
-| L10426 | `theorem` | `DPTheory.HG06.gaussianReal_second` |
-| L10437 | `theorem` | `DPTheory.HG06.iid_coord_moments` |
-| L10466 | `abbrev` | `DPTheory.HG06.BlockIndex` |
-| L10470 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureProdForallFinRealBlockLaw` |
-| L10472 | `def` | `DPTheory.HG06.blockEntry` |
-| L10474 | `theorem` | `DPTheory.HG06.blockEntry_moments` |
-| L10498 | `theorem` | `DPTheory.HG06.sum_square_orthogonal` |
-| L10521 | `theorem` | `DPTheory.HG06.abs_integral_bound_of_square` |
-| L10534 | `def` | `DPTheory.HG06.blockScore` |
-| L10537 | `theorem` | `DPTheory.HG06.gaussian_replacement_moments` |
-| L10562 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureForallFinProdForallRealBlockDataset` |
-| L10564 | `theorem` | `DPTheory.HG06.gaussian_block_energy` |
-| L10588 | `theorem` | `DPTheory.HG06.integral_abs_of_sq_le` |
-| L10601 | `theorem` | `DPTheory.HG06.gaussian_block_envelope` |
-| L10627 | `theorem` | `DPTheory.HG06.gaussian_nonprivate_sum` |
-| L10654 | `theorem` | `DPTheory.HG06.gaussian_independent_replacement` |
-| L10685 | `def` | `DPTheory.HG06.projectorBlock` |
-| L10691 | `theorem` | `DPTheory.HG06.sum_split_block` |
-| L10696 | `theorem` | `DPTheory.HG06.projectorBlock_frobenius` |
-| L10709 | `theorem` | `DPTheory.HG06.projectorBlock_envelope` |
-| L10762 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureSubtypeMatrixFinRealMemSubmonoidRotationRotationLaw` |
-| L10765 | `theorem` | `DPTheory.HG06.instIsMulLeftInvariantSubtypeMatrixFinRealMemSubmonoidRotationRotationLaw` |
-| L10769 | `def` | `DPTheory.HG06.permRot` |
-| L10773 | `theorem` | `DPTheory.HG06.rot_transpose` |
-| L10778 | `def` | `DPTheory.HG06.rotDiag` |
-| L10781 | `theorem` | `DPTheory.HG06.rotDiag_perm` |
-| L10795 | `def` | `DPTheory.HG06.hitSpace` |
-| L10798 | `theorem` | `DPTheory.HG06.rotDiag_cont` |
-| L10803 | `theorem` | `DPTheory.HG06.hitSpace_meas` |
-| L10807 | `theorem` | `DPTheory.HG06.hitSpace_perm` |
-| L10812 | `theorem` | `DPTheory.HG06.hitSpace_eq_prob` |
-| L10822 | `theorem` | `DPTheory.HG06.hitSpace_eq_integral` |
-| L10846 | `theorem` | `DPTheory.HG06.hitSpace_tangent` |
-| L10896 | `theorem` | `DPTheory.HG06.gaussianSample_spectral` |
-| L10937 | `theorem` | `DPTheory.HG06.rotDiag_test` |
-| L10944 | `theorem` | `DPTheory.HG06.hitSpace_le_mgf` |
-| L10960 | `theorem` | `DPTheory.HG06.sampleTest_integral` |
-| L10994 | `theorem` | `DPTheory.HG06.haar_hitSpace_bound` |
-| L11033 | `theorem` | `DPTheory.HG06.haarPlane_measurable` |
-| L11038 | `theorem` | `DPTheory.HG06.haarPlane_trace` |
-| L11045 | `theorem` | `DPTheory.HG06.haarPlane_projector` |
-| L11065 | `theorem` | `DPTheory.HG06.haarPlane_overlap_tail` |
-| L11075 | `theorem` | `DPTheory.HG06.spikeFactor_covariance` |
-| L11088 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinRealMemSubmonoidRotationForallForallSpikedExperiment` |
-| L11096 | `theorem` | `DPTheory.HG06.spikedData_measurable` |
-| L11136 | `def` | `DPTheory.HG06.givens` |
-| L11142 | `theorem` | `DPTheory.HG06.givens_mul` |
-| L11155 | `def` | `DPTheory.HG06.planeRot` |
-| L11165 | `def` | `DPTheory.HG06.rotEntry` |
-| L11168 | `theorem` | `DPTheory.HG06.rotEntry_symm` |
-| L11175 | `theorem` | `DPTheory.HG06.rotEntry_shift` |
-| L11183 | `theorem` | `DPTheory.HG06.mul_givens` |
-| L11193 | `def` | `DPTheory.HG06.tilt` |
-| L11196 | `theorem` | `DPTheory.HG06.rotated_tilt` |
-| L11221 | `theorem` | `DPTheory.HG06.rotated_entry` |
-| L11233 | `theorem` | `DPTheory.HG06.compact_haar_derivative` |
-| L11253 | `theorem` | `DPTheory.HG06.tilt_cont` |
-| L11259 | `theorem` | `DPTheory.HG06.haar_cross_derivative` |
-| L11308 | `theorem` | `DPTheory.HG06.haar_rotation_stein` |
-| L11361 | `theorem` | `DPTheory.HG06.pi_density` |
-| L11399 | `theorem` | `DPTheory.HG06.scalar_scale_density` |
-| L11418 | `theorem` | `DPTheory.HG06.map_tilt` |
-| L11434 | `def` | `DPTheory.HG06.spikeDensity` |
-| L11438 | `theorem` | `DPTheory.HG06.spikeDraw_map` |
-| L11472 | `def` | `DPTheory.HG06.spikeScatter` |
-| L11475 | `theorem` | `DPTheory.HG06.spikeScatter_entry` |
-| L11483 | `theorem` | `DPTheory.HG06.spikeDensity_dataset` |
-| L11495 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureForallFinForallRealNormalRows` |
-| L11497 | `theorem` | `DPTheory.HG06.spikeRows_map` |
-| L11509 | `theorem` | `DPTheory.HG06.joint_tilt_map` |
-| L11531 | `theorem` | `DPTheory.HG06.integral_tilt_zero` |
-| L11561 | `def` | `DPTheory.HG06.lowAxes` |
-| L11564 | `theorem` | `DPTheory.HG06.highAxes_card` |
-| L11566 | `theorem` | `DPTheory.HG06.highAxes_compl` |
-| L11574 | `theorem` | `DPTheory.HG06.joinBlock_preserving` |
-| L11592 | `theorem` | `DPTheory.HG06.decode_cont` |
-| L11608 | `theorem` | `DPTheory.HG06.decode_map` |
-| L11619 | `theorem` | `DPTheory.HG06.matrixSecondCountable` |
-| L11626 | `theorem` | `DPTheory.HG06.projector_mem_box` |
-| L11640 | `theorem` | `DPTheory.HG06.projector_integrable` |
-| L11653 | `def` | `DPTheory.HG06.scoreGap` |
-| L11657 | `theorem` | `DPTheory.HG06.averaged_stein` |
-| L11682 | `def` | `DPTheory.HG06.blockQ` |
-| L11685 | `theorem` | `DPTheory.HG06.rot_projector` |
-| L11695 | `def` | `DPTheory.HG06.spikeG` |
-| L11697 | `theorem` | `DPTheory.HG06.scatter_cross` |
-| L11714 | `theorem` | `DPTheory.HG06.scoreGap_decode` |
-| L11736 | `abbrev` | `DPTheory.HG06.PairSpace` |
-| L11739 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinHAddNatRealMemSubmonoidRotationForallForallFitLaw` |
-| L11740 | `theorem` | `DPTheory.HG06.instIsProbabilityMeasureProdSubtypeMatrixFinHAddNatRealMemSubmonoidRotationForallForallPairLaw` |
-| L11742 | `def` | `DPTheory.HG06.omitRow` |
-| L11745 | `theorem` | `DPTheory.HG06.omitRow_preserving` |
-| L11769 | `theorem` | `DPTheory.HG06.preserving_integral` |
-| L11775 | `theorem` | `DPTheory.HG06.score_kernel_meas` |
-| L11784 | `def` | `DPTheory.HG06.rowScore` |
-| L11787 | `def` | `DPTheory.HG06.rowEnvelope` |
-| L11790 | `theorem` | `DPTheory.HG06.designP_proj` |
-| L11793 | `theorem` | `DPTheory.HG06.rowScore_le` |
-| L11799 | `theorem` | `DPTheory.HG06.rowEnvelope_moment` |
-| L11810 | `theorem` | `DPTheory.HG06.compose_second_meas` |
-| L11822 | `theorem` | `DPTheory.HG06.fitData_meas` |
-| L11824 | `theorem` | `DPTheory.HG06.rowScore_measurable` |
-| L11831 | `theorem` | `DPTheory.HG06.score_orig_int` |
-| L11842 | `theorem` | `DPTheory.HG06.score_one_int` |
-| L11850 | `theorem` | `DPTheory.HG06.overlap_int` |
-| L11865 | `def` | `DPTheory.HG06.gapMean` |
-| L11869 | `theorem` | `DPTheory.HG06.gapMean_meas` |
-| L11879 | `theorem` | `DPTheory.HG06.gapMean_zero` |
-| L11893 | `theorem` | `DPTheory.HG06.spiked_score_identity` |
-| L11941 | `theorem` | `DPTheory.HG06.replaced_moments` |
-| L12023 | `theorem` | `DPTheory.HG06.spiked_nonprivate_bound` |
-| L12073 | `theorem` | `DPTheory.HG06.fixed_score_meas` |
-| L12081 | `theorem` | `DPTheory.HG06.spikeScale_spec` |
-| L12090 | `theorem` | `DPTheory.HG06.spikedGaussianScore_verified` |
-| L12166 | `theorem` | `DPTheory.HG06.decode_covariance_factor` |
-| L12205 | `theorem` | `DPTheory.HG06.measurable_fiber_max` |
-| L12228 | `theorem` | `DPTheory.HG06.select_coords` |
-| L12258 | `theorem` | `DPTheory.HG06.closed_feasibleTop` |
-| L12274 | `theorem` | `DPTheory.HG06.invGram_measurable` |
-| L12283 | `theorem` | `DPTheory.HG06.invGram_psd` |
-| L12287 | `theorem` | `DPTheory.HG06.topProjector_domination` |
-| L12339 | `theorem` | `DPTheory.HG06.optimal_feasible_top` |
-| L12373 | `theorem` | `DPTheory.HG06.measurable_top_projector` |

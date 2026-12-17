@@ -104,7 +104,7 @@ LEAN_NUM_THREADS=1 lake env leanchecker DPTheory.Audit
 LEAN_NUM_THREADS=1 lake env leanchecker DPTheory.Papers.HG05_TurnstileQuarterPower
 ```
 
-Machine-extracted statement-only theorem and transitive definition dumps across 44 audited modules (353,782 lines, 29,618 kernel declarations, 258 compiled witnesses, 168 negative controls) are provided in [`lean/SPEC_LEDGER.md`](lean/SPEC_LEDGER.md) and [`lean/spec_ledger/`](lean/spec_ledger/).
+Machine-extracted statement-only theorem and transitive definition dumps across 44 audited modules (361,709 lines, 30,768 kernel declarations, 8,867 full public theorem types, 0 index-only theorems, 267 compiled witnesses, 168 negative controls) are provided in [`lean/SPEC_LEDGER.md`](lean/SPEC_LEDGER.md) and [`lean/spec_ledger/`](lean/spec_ledger/).
 
 ---
 

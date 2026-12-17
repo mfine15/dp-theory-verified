@@ -8,26 +8,26 @@
 |---|---|
 | File | `DPTheory/Papers/TwoPartyKLBarriers.lean` |
 | Module | `DPTheory.Papers.TwoPartyKLBarriers` |
-| SHA-256 | `a0e58df59869712aa4a109203001f8e92a047dac3852ee03e100b3c5a7cc2c8c` |
-| Line Count | 1,344 |
-| Total Local Kernel Declarations | 410 |
-| User-Visible Declarations | 132 (132 public, 0 private) |
+| SHA-256 | `05a1cb6ef70ec781ac9319efa993588b53e673ceb600b37b8635fceb55f3f331` |
+| Line Count | 2,135 |
+| Total Local Kernel Declarations | 570 |
+| User-Visible Declarations | 212 (212 public, 0 private) |
 | Transitive Axioms Union | `Classical.choice`, `Quot.sound`, `propext` (OK ⊆ {propext, Classical.choice, Quot.sound}) |
 | `sorry` (`sorryAx`) | 0 |
 | Custom `axiom` | 0 |
 | `opaque` | 0 |
 | `unsafe` (user / compiler `ctorIdx._impl`) | 0 / 3 |
-| `partial` (user / compiler `_unsafe_rec`) | 0 / 4 |
+| `partial` (user / compiler `_unsafe_rec`) | 0 / 5 |
 | `extern` | 0 |
 | `implemented_by` (user / compiler `ctorIdx`) | 0 / 3 |
-| Headline Transitive Local Defs Included | 52 / 52 (0 omitted) |
-| Compiled Non-Vacuity Witnesses | 2 |
+| Headline Transitive Local Defs Included | 89 / 89 (0 omitted) |
+| Compiled Non-Vacuity Witnesses | 3 |
 | Negative-Control / Anti-Gaming Theorems | 3 |
 | Witness / Neg-Control Gate | **PASS (Witness + NegCtrl)** |
 
-## 1. Key Definitions & Transitive Headline Dependencies (56)
+## 1. Key Definitions & Transitive Headline Dependencies (90)
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Law` (`def`, L63)
+### `DPTheory.Papers.TwoPartyKLBarriers.Law` (`def`, L70)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.Law :
@@ -36,7 +36,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.Law :
 fun {Ω} [Fintype Ω] p => (∀ (x : Ω), 0 ≤ p x) ∧ ∑ x, p x = 1
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.iid` (`def`, L65)
+### `DPTheory.Papers.TwoPartyKLBarriers.iid` (`def`, L72)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.iid :
@@ -45,7 +45,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.iid :
 fun {Ω} n p x => ∏ i, p (x i)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.bern` (`def`, L110)
+### `DPTheory.Papers.TwoPartyKLBarriers.bern` (`def`, L117)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.bern :
@@ -54,7 +54,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.bern :
 fun v b => if b = true then v else 1 - v
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.mix` (`def`, L118)
+### `DPTheory.Papers.TwoPartyKLBarriers.mix` (`def`, L125)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.mix :
@@ -63,7 +63,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.mix :
 fun {Ω} q a b i => q * a i + (1 - q) * b i
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.post` (`def`, L154)
+### `DPTheory.Papers.TwoPartyKLBarriers.post` (`def`, L161)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.post :
@@ -72,7 +72,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.post :
 fun v r => v * (1 + r) / (1 + (2 * v - 1) * r)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.repeated` (`def`, L215)
+### `DPTheory.Papers.TwoPartyKLBarriers.repeated` (`def`, L222)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.repeated :
@@ -86,7 +86,7 @@ fun n v r q =>
       (DPTheory.Papers.TwoPartyKLBarriers.bern (DPTheory.Papers.TwoPartyKLBarriers.post v (-r))))
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.mismatch` (`def`, L272)
+### `DPTheory.Papers.TwoPartyKLBarriers.mismatch` (`def`, L279)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.mismatch :
@@ -95,7 +95,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.mismatch :
 fun p v => v * p / (v * p + (1 - v) * (1 - p))
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.interval` (`def`, L289)
+### `DPTheory.Papers.TwoPartyKLBarriers.interval` (`def`, L296)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.interval :
@@ -104,7 +104,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.interval :
 fun k a flip => if flip = true then (0, a) else (a, 2 ^ k)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.bucket` (`def`, L299)
+### `DPTheory.Papers.TwoPartyKLBarriers.bucket` (`def`, L306)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.bucket :
@@ -113,7 +113,16 @@ def DPTheory.Papers.TwoPartyKLBarriers.bucket :
 fun B m i => B / m + if ↑i < B % m then 1 else 0
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.independent` (`def`, L382)
+### `DPTheory.Papers.TwoPartyKLBarriers.rounded` (`def`, L321)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.rounded :
+ℕ → (m : ℕ) → Fin m → ℝ
+:=
+fun B m i => ↑(DPTheory.Papers.TwoPartyKLBarriers.bucket B m i) / ↑B
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.independent` (`def`, L389)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.independent :
@@ -122,7 +131,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.independent :
 fun {A B} a b x => a x.1 * b x.2
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.expVal` (`def`, L392)
+### `DPTheory.Papers.TwoPartyKLBarriers.expVal` (`def`, L399)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.expVal :
@@ -131,7 +140,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.expVal :
 fun {Ω} [Fintype Ω] p f => ∑ x, p x * f x
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.splitRows` (`def`, L403)
+### `DPTheory.Papers.TwoPartyKLBarriers.splitRows` (`def`, L410)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.splitRows :
@@ -142,7 +151,7 @@ fun {A B} t =>
     left_inv := ⋯, right_inv := ⋯ }
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Tree` (`inductive`, L426)
+### `DPTheory.Papers.TwoPartyKLBarriers.Tree` (`inductive`, L433)
 
 ```lean
 inductive DPTheory.Papers.TwoPartyKLBarriers.Tree : Type → Type → ℕ → ℕ → Type
@@ -166,7 +175,7 @@ inductive DPTheory.Papers.TwoPartyKLBarriers.Tree : Type → Type → ℕ → �
         DPTheory.Papers.TwoPartyKLBarriers.Tree X Y t m
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.startedRows` (`def`, L432)
+### `DPTheory.Papers.TwoPartyKLBarriers.startedRows` (`def`, L439)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.startedRows :
@@ -175,7 +184,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.startedRows :
 fun {X} {m t} h x i => x (Fin.castLE h i)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.hit` (`def`, L435)
+### `DPTheory.Papers.TwoPartyKLBarriers.hit` (`def`, L442)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.hit :
@@ -184,7 +193,7 @@ Bool → Bool → ℝ
 fun x y => if x = y then 1 else 0
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.best` (`def`, L437)
+### `DPTheory.Papers.TwoPartyKLBarriers.best` (`def`, L444)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.best :
@@ -198,7 +207,7 @@ fun {A} [Fintype A] a f =>
   else false
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.restrictWeight` (`def`, L445)
+### `DPTheory.Papers.TwoPartyKLBarriers.restrictWeight` (`def`, L452)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.restrictWeight :
@@ -207,7 +216,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.restrictWeight :
 fun {X} a s c x => if s x = c then a x else 0
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Result` (`structure`, L448)
+### `DPTheory.Papers.TwoPartyKLBarriers.Result` (`structure`, L455)
 
 ```lean
 structure DPTheory.Papers.TwoPartyKLBarriers.Result : Type where
@@ -217,7 +226,7 @@ structure DPTheory.Papers.TwoPartyKLBarriers.Result : Type where
   .predicted : DPTheory.Papers.TwoPartyKLBarriers.Result → Bool
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.play` (`def`, L456)
+### `DPTheory.Papers.TwoPartyKLBarriers.play` (`def`, L463)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.play :
@@ -237,7 +246,18 @@ fun {A B} [inst : Fintype A] {t m} a branch x y T h =>
     (@DPTheory.Papers.TwoPartyKLBarriers.play._f A B inst t branch x y) a h
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.run` (`def`, L535)
+### `DPTheory.Papers.TwoPartyKLBarriers.Result.gap` (`def`, L475)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Result.gap :
+DPTheory.Papers.TwoPartyKLBarriers.Result → ℝ
+:=
+fun r =>
+  DPTheory.Papers.TwoPartyKLBarriers.hit r.target r.decoded -
+    DPTheory.Papers.TwoPartyKLBarriers.hit r.target r.predicted
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.run` (`def`, L542)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.run :
@@ -253,7 +273,7 @@ fun {A B} [Fintype A] {t} T a branch x =>
     ((DPTheory.Papers.TwoPartyKLBarriers.splitRows t) x).2 T ⋯
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.success` (`def`, L538)
+### `DPTheory.Papers.TwoPartyKLBarriers.success` (`def`, L545)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.success :
@@ -268,7 +288,7 @@ fun {A B} [Fintype A] [Fintype B] {t} T p a =>
     DPTheory.Papers.TwoPartyKLBarriers.hit r.target r.decoded
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.predict` (`def`, L543)
+### `DPTheory.Papers.TwoPartyKLBarriers.predict` (`def`, L550)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.predict :
@@ -283,7 +303,7 @@ fun {A B} [Fintype A] [Fintype B] {t} T p a branch =>
     DPTheory.Papers.TwoPartyKLBarriers.hit r.target r.predicted
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Cube` (`abbrev`, L575)
+### `DPTheory.Papers.TwoPartyKLBarriers.Cube` (`abbrev`, L582)
 
 ```lean
 abbrev DPTheory.Papers.TwoPartyKLBarriers.Cube :
@@ -292,7 +312,7 @@ abbrev DPTheory.Papers.TwoPartyKLBarriers.Cube :
 fun n => Fin n → Bool
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.uniformInputs` (`def`, L578)
+### `DPTheory.Papers.TwoPartyKLBarriers.uniformInputs` (`def`, L585)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.uniformInputs :
@@ -302,7 +322,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.uniformInputs :
 fun n => PMF.ofFintype (fun x => ENNReal.ofReal (1 / (2 ^ n * 2 ^ n))) ⋯
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.contribution` (`def`, L584)
+### `DPTheory.Papers.TwoPartyKLBarriers.contribution` (`def`, L591)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.contribution :
@@ -311,7 +331,7 @@ Bool → Bool → Bool → ℤ
 fun sign x y => if (if sign = true then x == y else x && y) = true then 1 else 0
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.count` (`def`, L587)
+### `DPTheory.Papers.TwoPartyKLBarriers.count` (`def`, L594)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.count :
@@ -321,7 +341,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.count :
 fun {n} sign y x => ∑ i, DPTheory.Papers.TwoPartyKLBarriers.contribution sign (x i) (y i)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.estimate` (`def`, L589)
+### `DPTheory.Papers.TwoPartyKLBarriers.estimate` (`def`, L596)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.estimate :
@@ -330,7 +350,19 @@ Bool → ℕ → ℤ → ℤ
 fun sign n w => if sign = true then 2 * w - ↑n else w
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.aliceView` (`def`, L616)
+### `DPTheory.Papers.TwoPartyKLBarriers.inner` (`def`, L598)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.inner :
+{n : ℕ} →
+  Bool → DPTheory.Papers.TwoPartyKLBarriers.Cube n → DPTheory.Papers.TwoPartyKLBarriers.Cube n → ℤ
+:=
+fun {n} sign x y =>
+  DPTheory.Papers.TwoPartyKLBarriers.estimate sign n
+    (DPTheory.Papers.TwoPartyKLBarriers.count sign y x)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.aliceView` (`def`, L623)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.aliceView :
@@ -346,7 +378,7 @@ fun {n} η x y =>
     (MeasureTheory.Measure.pi fun i => (DPTheory.rrBoolPMF η (y i)).toMeasure)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.bobView` (`def`, L619)
+### `DPTheory.Papers.TwoPartyKLBarriers.bobView` (`def`, L626)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.bobView :
@@ -364,7 +396,7 @@ fun {n} sign {ε} he x y =>
         DPTheory.Papers.TwoPartyKLBarriers.bobView._proof_1 ε he x)).toMeasure
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.channel` (`def`, L632)
+### `DPTheory.Papers.TwoPartyKLBarriers.channel` (`def`, L639)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.channel :
@@ -385,7 +417,7 @@ fun {n} sign η {ε} he x y =>
     (DPTheory.Papers.TwoPartyKLBarriers.bobView sign he x y)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Forced` (`inductive`, L680)
+### `DPTheory.Papers.TwoPartyKLBarriers.Forced` (`inductive`, L687)
 
 ```lean
 inductive DPTheory.Papers.TwoPartyKLBarriers.Forced : Type → ℕ → Type
@@ -402,7 +434,7 @@ inductive DPTheory.Papers.TwoPartyKLBarriers.Forced : Type → ℕ → Type
         DPTheory.Papers.TwoPartyKLBarriers.Forced X (s + 1)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.mass` (`def`, L685)
+### `DPTheory.Papers.TwoPartyKLBarriers.mass` (`def`, L692)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.mass :
@@ -411,7 +443,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.mass :
 fun {A} [Fintype A] a => ∑ x, a x
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.normalize` (`def`, L686)
+### `DPTheory.Papers.TwoPartyKLBarriers.normalize` (`def`, L693)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.normalize :
@@ -420,7 +452,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.normalize :
 fun {A} [Fintype A] a x => a x / DPTheory.Papers.TwoPartyKLBarriers.mass a
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.SubLaw` (`def`, L696)
+### `DPTheory.Papers.TwoPartyKLBarriers.SubLaw` (`def`, L703)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.SubLaw :
@@ -429,7 +461,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.SubLaw :
 fun {X} a p => ∀ (i : X), 0 ≤ p i ∧ (a i = 0 ∨ a i = p i)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.forcedKL` (`def`, L752)
+### `DPTheory.Papers.TwoPartyKLBarriers.forcedKL` (`def`, L759)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.forcedKL :
@@ -441,7 +473,7 @@ fun {A} [inst : Fintype A] {s} T a p =>
     (@DPTheory.Papers.TwoPartyKLBarriers.forcedKL._f A inst) a p
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.asPMF` (`def`, L796)
+### `DPTheory.Papers.TwoPartyKLBarriers.asPMF` (`def`, L803)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.asPMF :
@@ -450,7 +482,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.asPMF :
 fun {Ω} [Fintype Ω] p hp => PMF.ofFintype (fun i => ENNReal.ofReal (p i)) ⋯
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.mutualInfo` (`def`, L808)
+### `DPTheory.Papers.TwoPartyKLBarriers.mutualInfo` (`def`, L815)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.mutualInfo :
@@ -461,7 +493,7 @@ fun {A B} [Fintype A] [Fintype B] p =>
     (DPTheory.Papers.TwoPartyKLBarriers.independent (fun x => ∑ y, p (x, y)) fun y => ∑ x, p (x, y))
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.fair` (`def`, L811)
+### `DPTheory.Papers.TwoPartyKLBarriers.fair` (`def`, L818)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.fair :
@@ -470,7 +502,7 @@ Bool → ℝ
 DPTheory.Papers.TwoPartyKLBarriers.bern (1 / 2)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.trials` (`def`, L817)
+### `DPTheory.Papers.TwoPartyKLBarriers.trials` (`def`, L824)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.trials :
@@ -479,7 +511,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.trials :
 fun n v r i => DPTheory.Papers.TwoPartyKLBarriers.repeated n v r (if i = true then 1 else 0)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.signalRow` (`def`, L820)
+### `DPTheory.Papers.TwoPartyKLBarriers.signalRow` (`def`, L827)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.signalRow :
@@ -490,7 +522,7 @@ fun n v r z =>
     DPTheory.Papers.TwoPartyKLBarriers.trials n v r z.1 z.2
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Sender` (`abbrev`, L889)
+### `DPTheory.Papers.TwoPartyKLBarriers.Sender` (`abbrev`, L896)
 
 ```lean
 abbrev DPTheory.Papers.TwoPartyKLBarriers.Sender :
@@ -499,7 +531,7 @@ abbrev DPTheory.Papers.TwoPartyKLBarriers.Sender :
 fun n R => DPTheory.Papers.TwoPartyKLBarriers.Cube n × DPTheory.Papers.TwoPartyKLBarriers.Cube n × R
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Tape` (`abbrev`, L890)
+### `DPTheory.Papers.TwoPartyKLBarriers.Tape` (`abbrev`, L897)
 
 ```lean
 abbrev DPTheory.Papers.TwoPartyKLBarriers.Tape :
@@ -508,7 +540,7 @@ abbrev DPTheory.Papers.TwoPartyKLBarriers.Tape :
 fun n k S => DPTheory.Papers.TwoPartyKLBarriers.Cube n × (Fin n → Fin (2 ^ k)) × S
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Receiver` (`abbrev`, L891)
+### `DPTheory.Papers.TwoPartyKLBarriers.Receiver` (`abbrev`, L898)
 
 ```lean
 abbrev DPTheory.Papers.TwoPartyKLBarriers.Receiver :
@@ -517,7 +549,7 @@ abbrev DPTheory.Papers.TwoPartyKLBarriers.Receiver :
 fun n k S Z => DPTheory.Papers.TwoPartyKLBarriers.Tape n k S × Z
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.report` (`def`, L893)
+### `DPTheory.Papers.TwoPartyKLBarriers.report` (`def`, L900)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.report :
@@ -526,7 +558,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.report :
 fun {k} a y tape => y ^^ decide (↑tape < ↑a)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Addresses` (`abbrev`, L896)
+### `DPTheory.Papers.TwoPartyKLBarriers.Addresses` (`abbrev`, L903)
 
 ```lean
 abbrev DPTheory.Papers.TwoPartyKLBarriers.Addresses :
@@ -535,7 +567,7 @@ abbrev DPTheory.Papers.TwoPartyKLBarriers.Addresses :
 fun n => Finset (ℕ × Fin n)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.holes` (`def`, L898)
+### `DPTheory.Papers.TwoPartyKLBarriers.holes` (`def`, L905)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.holes :
@@ -546,7 +578,7 @@ def DPTheory.Papers.TwoPartyKLBarriers.holes :
 fun {n} X Y r => {i | (r, i) ∉ X ∧ (r, i) ∉ Y}.card
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Reveal` (`inductive`, L901)
+### `DPTheory.Papers.TwoPartyKLBarriers.Reveal` (`inductive`, L908)
 
 ```lean
 inductive DPTheory.Papers.TwoPartyKLBarriers.Reveal : (n : ℕ) →
@@ -620,7 +652,7 @@ inductive DPTheory.Papers.TwoPartyKLBarriers.Reveal : (n : ℕ) →
               DPTheory.Papers.TwoPartyKLBarriers.Reveal n k t s₀ h R S Z m s (b + 1) j X Y
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Reveal.tree` (`def`, L929)
+### `DPTheory.Papers.TwoPartyKLBarriers.Reveal.tree` (`def`, L936)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.Reveal.tree :
@@ -640,7 +672,7 @@ fun {t n} {R S Z} {k s₀ h} a {m s b j} {X Y} T =>
     (@DPTheory.Papers.TwoPartyKLBarriers.Reveal.tree._f t n R S Z k s₀ h a)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Reveal.freeze` (`def`, L943)
+### `DPTheory.Papers.TwoPartyKLBarriers.Reveal.freeze` (`def`, L950)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.Reveal.freeze :
@@ -663,7 +695,7 @@ fun {t n} {R S Z} {k s₀ h} y {m s b j} {X Y} T hm =>
     T (@DPTheory.Papers.TwoPartyKLBarriers.Reveal.freeze._f t n R S Z k s₀ h y) hm
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.overlap` (`def`, L982)
+### `DPTheory.Papers.TwoPartyKLBarriers.overlap` (`def`, L989)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.overlap :
@@ -672,7 +704,25 @@ def DPTheory.Papers.TwoPartyKLBarriers.overlap :
 fun {A} [Fintype A] {K} w r i j => ∑ v, w v * r i v * r j v
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.coin` (`def`, L1162)
+### `DPTheory.Papers.TwoPartyKLBarriers.flips` (`def`, L1068)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.flips :
+{n : ℕ} → DPTheory.Papers.TwoPartyKLBarriers.Cube n → ℝ
+:=
+fun {n} x => ∑ i, if x i = true then 1 else 0
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.bits` (`def`, L1069)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.bits :
+{n : ℕ} → (Fin n → ℝ) → DPTheory.Papers.TwoPartyKLBarriers.Cube n → ℝ
+:=
+fun {n} p x => ∏ i, DPTheory.Papers.TwoPartyKLBarriers.bern (p i) (x i)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.coin` (`def`, L1169)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.coin :
@@ -681,7 +731,7 @@ Bool → Bool → ℝ
 fun x y => if x = y then 33 / 64 else 31 / 64
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.Pair` (`abbrev`, L1167)
+### `DPTheory.Papers.TwoPartyKLBarriers.Pair` (`abbrev`, L1174)
 
 ```lean
 abbrev DPTheory.Papers.TwoPartyKLBarriers.Pair :
@@ -690,7 +740,7 @@ Type
 Bool × Bool
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.row` (`def`, L1169)
+### `DPTheory.Papers.TwoPartyKLBarriers.row` (`def`, L1176)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.row :
@@ -701,7 +751,7 @@ fun v =>
     DPTheory.Papers.TwoPartyKLBarriers.coin (v.1.1 && v.2.1) v.2.2
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.flat` (`def`, L1172)
+### `DPTheory.Papers.TwoPartyKLBarriers.flat` (`def`, L1179)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.flat :
@@ -710,7 +760,7 @@ DPTheory.Papers.TwoPartyKLBarriers.Pair → ℝ
 fun x => 1 / 4
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.rowPMF` (`def`, L1186)
+### `DPTheory.Papers.TwoPartyKLBarriers.rowPMF` (`def`, L1193)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.rowPMF :
@@ -720,7 +770,7 @@ DPTheory.Papers.TwoPartyKLBarriers.asPMF DPTheory.Papers.TwoPartyKLBarriers.row
   DPTheory.Papers.TwoPartyKLBarriers.rowLaw
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.coinPMF` (`def`, L1188)
+### `DPTheory.Papers.TwoPartyKLBarriers.coinPMF` (`def`, L1195)
 
 ```lean
 def DPTheory.Papers.TwoPartyKLBarriers.coinPMF :
@@ -729,9 +779,357 @@ Bool → PMF Bool
 fun x => DPTheory.Papers.TwoPartyKLBarriers.asPMF (DPTheory.Papers.TwoPartyKLBarriers.coin x) ⋯
 ```
 
-## 2. Headline Theorems / Lemmas / Propositions / Corollaries (20)
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube` (`abbrev`, L1283)
 
-### `DPTheory.Papers.TwoPartyKLBarriers.chi_repeat` (`theorem`, L93)
+```lean
+abbrev DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube :
+ℕ → Type
+:=
+fun d => Fin d → Bool
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit` (`def`, L1286)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit :
+Bool → ℝ
+:=
+fun b => if b = true then -1 else 1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh` (`def`, L1288)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh :
+{d : ℕ} →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d →
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ
+:=
+fun {d} w s => ∏ i, DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (w i && s i)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff` (`def`, L1290)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff :
+{d : ℕ} →
+  (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ) →
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ
+:=
+fun {d} g w =>
+  (↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)))⁻¹ *
+    ∑ s, DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh w s * g s
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.single` (`def`, L1339)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.single :
+{d : ℕ} → Fin d → DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d
+:=
+fun {d} j i => decide (i = j)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff` (`def`, L1349)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff :
+{d : ℕ} → (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℂ) → Fin d → ℂ
+:=
+fun {d} g j =>
+  (↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)))⁻¹ *
+    ∑ s, ↑(DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (s j)) * g s
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.constantCoeff` (`def`, L1352)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.constantCoeff :
+{d : ℕ} → (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℂ) → ℂ
+:=
+fun {d} g => (↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)))⁻¹ * ∑ s, g s
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.flipSign` (`def`, L1380)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.flipSign :
+{d : ℕ} →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d →
+    Fin d → DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d
+:=
+fun {d} z j i => if i = j then !z i else z i
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.dotSigns` (`def`, L1382)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.dotSigns :
+{d : ℕ} →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d →
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ
+:=
+fun {d} z s =>
+  ∑ i,
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (z i) *
+      DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (s i)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase` (`def`, L1384)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase :
+{d : ℕ} →
+  (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ) →
+    ℝ →
+      DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d →
+        DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℂ
+:=
+fun {d} f t z s =>
+  Complex.exp (↑(t * (f s - DPTheory.Papers.TwoPartyKLBarriers.Compiler.dotSigns z s)) * Complex.I)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.hashBit` (`def`, L1634)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.hashBit :
+{d : ℕ} →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d →
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → Bool
+:=
+fun {d} w s => decide (DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh w s = -1)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.pairTest` (`def`, L1696)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.pairTest :
+{Ω : Type} → [Fintype Ω] → (Ω → ℝ) → (Ω → ℝ) → (Ω → Ω → ℝ) → ℝ
+:=
+fun {Ω} [Fintype Ω] p q D => ∑ i, p i * ∑ j, q j * D i j
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.ciphertext` (`def`, L1724)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.ciphertext :
+(Bool → Bool) → (Bool → Bool) → Bool → Bool → Bool → Bool
+:=
+fun x A c C i => x i ^^ A (i ^^ (c ^^ C))
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares` (`def`, L1739)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares :
+Bool → Bool → Bool → Fin 3 → Bool
+:=
+fun x a b => ![a, b, x ^^ a ^^ b]
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.parity` (`def`, L1741)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.parity :
+(Fin 3 → Bool) → Bool
+:=
+fun v => v 0 ^^ v 1 ^^ v 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.selectShare` (`def`, L1752)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.selectShare :
+Bool → Bool → (Fin 3 → Bool) → (Fin 3 → Bool) → Fin 3 → Bool
+:=
+fun x₀ x₁ u c j => u j ^^ c j && (x₀ ^^ x₁)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority` (`def`, L1800)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority :
+Bool → Bool → Bool → Bool
+:=
+fun a b c => a && b || a && c || b && c
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.markWeight` (`def`, L1805)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.markWeight :
+ℝ → Bool → ℝ
+:=
+fun p b => if b = true then p else 1 - p
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.tripleRisk` (`def`, L1807)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.tripleRisk :
+ℝ → ℝ → ℝ → (Bool → Bool → Bool → Bool) → ℝ
+:=
+fun p q r bad =>
+  ∑ a,
+    ∑ b,
+      ∑ c,
+        if bad a b c = true then
+          DPTheory.Papers.TwoPartyKLBarriers.Compiler.markWeight p a *
+              DPTheory.Papers.TwoPartyKLBarriers.Compiler.markWeight q b *
+            DPTheory.Papers.TwoPartyKLBarriers.Compiler.markWeight r c
+        else 0
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds` (`structure`, L1828)
+
+```lean
+structure DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds : Type where
+  .p : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds → ℝ
+  .q : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds → ℝ
+  .r : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds → ℝ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.messageSharing` (`def`, L1833)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.messageSharing :
+DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds
+:=
+fun b => { p := 3 * b.p, q := b.q ^ 3, r := 3 * b.r }
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.choiceSharing` (`def`, L1834)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.choiceSharing :
+DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds
+:=
+fun b => { p := b.p ^ 3, q := 3 * b.q, r := 3 * b.r }
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.correctErrors` (`def`, L1835)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.correctErrors :
+DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds
+:=
+fun b => { p := 3 * b.p, q := 3 * b.q, r := 3 * b.r ^ 2 }
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplify` (`def`, L1836)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplify :
+DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds →
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds
+:=
+fun b =>
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.correctErrors
+    (DPTheory.Papers.TwoPartyKLBarriers.Compiler.choiceSharing
+      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.messageSharing b))
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial` (`def`, L1843)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial :
+DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds
+:=
+{ p := 3e-3, q := 41e-3, r := 2e-3 }
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels` (`def`, L1845)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels :
+ℕ → DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds
+:=
+fun x => Nat.brecOn x DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels._f
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate` (`def`, L1849)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate :
+ℕ → ℝ
+:=
+fun t => (1 / 2) ^ 2 ^ t
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth` (`def`, L1880)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth :
+ℕ → ℕ
+:=
+fun κ => (Nat.log 2 κ).succ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaves` (`def`, L1881)
+
+```lean
+def DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaves :
+ℕ → ℕ
+:=
+fun t => 27 ^ t
+```
+
+## 2. Headline Theorems / Lemmas / Propositions / Corollaries (116)
+
+### `DPTheory.Papers.TwoPartyKLBarriers.sum_iid` (`theorem`, L74)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.sum_iid :
+∀ {Ω : Type} [inst : Fintype Ω] (n : ℕ) (p : Ω → ℝ),
+  ∑ x, DPTheory.Papers.TwoPartyKLBarriers.iid n p x = (∑ i, p i) ^ n
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Law.iidLaw` (`theorem`, L78)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Law.iidLaw :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (n : ℕ), DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.iid n p)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.iid_pos` (`theorem`, L82)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.iid_pos :
+∀ {Ω : Type} {p : Ω → ℝ},
+  (∀ (i : Ω), 0 < p i) → ∀ (n : ℕ) (x : Fin n → Ω), 0 < DPTheory.Papers.TwoPartyKLBarriers.iid n p x
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.chi_second` (`theorem`, L85)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.chi_second :
+∀ {Ω : Type} [inst : Fintype Ω] {p q : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    DPTheory.Papers.TwoPartyKLBarriers.Law q →
+      (∀ (i : Ω), 0 < q i) → 1 + DPTheory.chiSqFin p q = ∑ i, p i ^ 2 / q i
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.chi_product` (`theorem`, L94)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.chi_product :
+∀ {Ω : Type} [inst : Fintype Ω] {p q : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    DPTheory.Papers.TwoPartyKLBarriers.Law q →
+      (∀ (i : Ω), 0 < q i) →
+        ∀ (n : ℕ),
+          1 +
+              DPTheory.chiSqFin (DPTheory.Papers.TwoPartyKLBarriers.iid n p)
+                (DPTheory.Papers.TwoPartyKLBarriers.iid n q) =
+            (1 + DPTheory.chiSqFin p q) ^ n
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.chi_repeat` (`theorem`, L100)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.chi_repeat :
@@ -748,7 +1146,80 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.chi_repeat :
                   50 * ↑n * r ^ 2
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.repeated_posterior_KL` (`theorem`, L218)
+### `DPTheory.Papers.TwoPartyKLBarriers.bernLaw` (`theorem`, L119)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.bernLaw :
+∀ {v : ℝ},
+  v ∈ Set.Icc 0 1 →
+    DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.bern v)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.mixLaw` (`theorem`, L127)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.mixLaw :
+∀ {Ω : Type} [inst : Fintype Ω] {a b : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law a →
+    DPTheory.Papers.TwoPartyKLBarriers.Law b →
+      ∀ {q : ℝ},
+        q ∈ Set.Icc 0 1 →
+          DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.mix q a b)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.mix_pos` (`theorem`, L134)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.mix_pos :
+∀ {Ω : Type} {a b : Ω → ℝ},
+  (∀ (i : Ω), 0 < a i) →
+    (∀ (i : Ω), 0 < b i) →
+      ∀ {q : ℝ}, q ∈ Set.Icc 0 1 → ∀ (i : Ω), 0 < DPTheory.Papers.TwoPartyKLBarriers.mix q a b i
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.chi_mix` (`theorem`, L142)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.chi_mix :
+∀ {Ω : Type} [inst : Fintype Ω] {a b : Ω → ℝ},
+  (∀ (i : Ω), 0 < a i) →
+    (∀ (i : Ω), 0 < b i) →
+      ∀ {q : ℝ},
+        q ∈ Set.Icc 0 1 →
+          ∀ (u : ℝ),
+            DPTheory.chiSqFin (DPTheory.Papers.TwoPartyKLBarriers.mix u a b)
+                (DPTheory.Papers.TwoPartyKLBarriers.mix q a b) ≤
+              (u - q) ^ 2 * (q * DPTheory.chiSqFin b a + (1 - q) * DPTheory.chiSqFin a b)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.post_bounds` (`theorem`, L163)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.post_bounds :
+∀ {v r : ℝ},
+  v ∈ Set.Ioo 0 1 →
+    |r| ≤ 1 / 4 →
+      3 / 4 ≤ 1 + (2 * v - 1) * r ∧
+        ∀ (i : Bool),
+          0 <
+            DPTheory.Papers.TwoPartyKLBarriers.bern (DPTheory.Papers.TwoPartyKLBarriers.post v r) i
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.chi_post` (`theorem`, L180)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.chi_post :
+∀ {v r : ℝ},
+  v ∈ Set.Ioo 0 1 →
+    |r| ≤ 1 / 4 →
+      DPTheory.chiSqFin
+          (DPTheory.Papers.TwoPartyKLBarriers.bern (DPTheory.Papers.TwoPartyKLBarriers.post v r))
+          (DPTheory.Papers.TwoPartyKLBarriers.bern
+            (DPTheory.Papers.TwoPartyKLBarriers.post v (-r))) ≤
+        25 * r ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.repeated_posterior_KL` (`theorem`, L225)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.repeated_posterior_KL :
@@ -768,7 +1239,18 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.repeated_posterior_KL :
                     (DPTheory.Papers.TwoPartyKLBarriers.bern q)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.tape_interval` (`theorem`, L293)
+### `DPTheory.Papers.TwoPartyKLBarriers.posterior_mismatch` (`theorem`, L282)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.posterior_mismatch :
+∀ {p r : ℝ},
+  p ∈ Set.Icc 0 1 →
+    |r| ≤ 1 / 4 →
+      DPTheory.Papers.TwoPartyKLBarriers.mismatch p ((1 + r) / 2) ≤ 5 * p / (3 + 2 * p) ∧
+        5 * p / (3 + 2 * p) ≤ 5 / 3 * p
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.tape_interval` (`theorem`, L300)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.tape_interval :
@@ -784,7 +1266,56 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.tape_interval :
               ↑x < (DPTheory.Papers.TwoPartyKLBarriers.interval k a flip).2
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.iid_KL` (`theorem`, L364)
+### `DPTheory.Papers.TwoPartyKLBarriers.bucket_sum` (`theorem`, L310)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.bucket_sum :
+∀ (B m : ℕ), 0 < m → ∑ i, DPTheory.Papers.TwoPartyKLBarriers.bucket B m i = B
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.roundedLaw` (`theorem`, L323)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.roundedLaw :
+∀ {B m : ℕ},
+  0 < B →
+    0 < m → DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.rounded B m)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.bucket_error` (`theorem`, L328)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.bucket_error :
+∀ {B m : ℕ},
+  0 < B →
+    0 < m → ∀ (i : Fin m), |DPTheory.Papers.TwoPartyKLBarriers.rounded B m i - 1 / ↑m| ≤ 1 / ↑B
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.threshold_interval_budget` (`theorem`, L346)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.threshold_interval_budget :
+∀ {m k : ℕ},
+  0 < m →
+    m ≤ 2 ^ k →
+      ∀ (n : ℕ),
+        DPTheory.Papers.TwoPartyKLBarriers.Law
+            (DPTheory.Papers.TwoPartyKLBarriers.rounded (2 ^ (k + n ^ 2)) m) ∧
+          ∑ i, |DPTheory.Papers.TwoPartyKLBarriers.rounded (2 ^ (k + n ^ 2)) m i - 1 / ↑m| ≤
+            1 / 2 ^ n ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.iid_expect` (`theorem`, L358)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.iid_expect :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ {n : ℕ} (i : Fin n) (f : Ω → ℝ),
+      ∑ x, DPTheory.Papers.TwoPartyKLBarriers.iid n p x * f (x i) = ∑ a, p a * f a
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.iid_KL` (`theorem`, L371)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.iid_KL :
@@ -797,7 +1328,27 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.iid_KL :
           ↑n * DPTheory.klDivFin p q
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.independent_sum` (`theorem`, L410)
+### `DPTheory.Papers.TwoPartyKLBarriers.independentLaw` (`theorem`, L394)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.independentLaw :
+∀ {A B : Type} [inst : Fintype A] [inst_1 : Fintype B] {a : A → ℝ} {b : B → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law a →
+    DPTheory.Papers.TwoPartyKLBarriers.Law b →
+      DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.independent a b)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.transfer` (`theorem`, L401)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.transfer :
+∀ {Ω : Type} [inst : Fintype Ω] {p q f : Ω → ℝ},
+  (∀ (x : Ω), |f x| ≤ 1) →
+    DPTheory.Papers.TwoPartyKLBarriers.expVal p f - DPTheory.Papers.TwoPartyKLBarriers.expVal q f ≤
+      2 * DPTheory.tvFin p q
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.independent_sum` (`theorem`, L417)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.independent_sum :
@@ -816,7 +1367,66 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.independent_sum :
           f x y
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.finite_call_barrier` (`theorem`, L548)
+### `DPTheory.Papers.TwoPartyKLBarriers.best_spec` (`theorem`, L447)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.best_spec :
+∀ {A : Type} [inst : Fintype A] (a : A → ℝ) (f : A → Bool) (b : Bool),
+  ∑ i, a i * DPTheory.Papers.TwoPartyKLBarriers.hit (f i) b ≤
+    ∑ i,
+      a i *
+        DPTheory.Papers.TwoPartyKLBarriers.hit (f i) (DPTheory.Papers.TwoPartyKLBarriers.best a f)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Result.bound` (`theorem`, L477)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Result.bound :
+∀ (r : DPTheory.Papers.TwoPartyKLBarriers.Result), |r.gap| ≤ 1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.public_count` (`theorem`, L482)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.public_count :
+∀ {A B : Type} [inst : Fintype A] {t m : ℕ} (a : (Fin t → A) → ℝ) (branch : Bool) (x : Fin t → A)
+  (y : Fin t → B) (T : DPTheory.Papers.TwoPartyKLBarriers.Tree A B t m) (h : m ≤ t),
+  m ≤ (DPTheory.Papers.TwoPartyKLBarriers.play a branch x y T h).started ∧
+    (DPTheory.Papers.TwoPartyKLBarriers.play a branch x y T h).started ≤ t
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.split_alice` (`theorem`, L493)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.split_alice :
+∀ {A B : Type} [inst : Fintype A] [inst_1 : Fintype B] (a : A → ℝ) (b : B → ℝ) (s : A → Bool)
+  (f : Bool → A → B → ℝ),
+  ∑ x, ∑ y, a x * b y * f (s x) x y =
+    ∑ c, ∑ x, ∑ y, DPTheory.Papers.TwoPartyKLBarriers.restrictWeight a s c x * b y * f c x y
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.split_bob` (`theorem`, L501)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.split_bob :
+∀ {A B : Type} [inst : Fintype A] [inst_1 : Fintype B] (a : A → ℝ) (b : B → ℝ) (s : B → Bool)
+  (f : Bool → A → B → ℝ),
+  ∑ x, ∑ y, a x * b y * f (s y) x y =
+    ∑ c, ∑ x, ∑ y, a x * DPTheory.Papers.TwoPartyKLBarriers.restrictWeight b s c y * f c x y
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.independent_prediction` (`theorem`, L512)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.independent_prediction :
+∀ {A B : Type} [inst : Fintype A] [inst_1 : Fintype B] {t m : ℕ}
+  (T : DPTheory.Papers.TwoPartyKLBarriers.Tree A B t m) (h : m ≤ t) (a : (Fin t → A) → ℝ)
+  (b : (Fin t → B) → ℝ),
+  (∀ (i : Fin t → B), 0 ≤ b i) →
+    ∑ x, ∑ y, a x * b y * (DPTheory.Papers.TwoPartyKLBarriers.play a false x y T h).gap ≤ 0
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.finite_call_barrier` (`theorem`, L555)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.finite_call_barrier :
@@ -834,7 +1444,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.finite_call_barrier :
                 √(2 * ↑t * DPTheory.klDivFin p (DPTheory.Papers.TwoPartyKLBarriers.independent a b))
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.adjacent_cases` (`theorem`, L593)
+### `DPTheory.Papers.TwoPartyKLBarriers.adjacent_cases` (`theorem`, L600)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.adjacent_cases :
@@ -842,7 +1452,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.adjacent_cases :
   DPTheory.HammingAdj x y → (∀ (i : Fin n), x i = y i) ∨ ∃ i, ∀ (j : Fin n), j ≠ i → x j = y j
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.sensitivity` (`theorem`, L604)
+### `DPTheory.Papers.TwoPartyKLBarriers.sensitivity` (`theorem`, L611)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.sensitivity :
@@ -853,7 +1463,23 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.sensitivity :
       ↑1
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.asymmetric_privacy` (`theorem`, L636)
+### `DPTheory.Papers.TwoPartyKLBarriers.alice_prob` (`theorem`, L631)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.alice_prob :
+∀ {n : ℕ} (η : ℝ) (x y : DPTheory.Papers.TwoPartyKLBarriers.Cube n),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.Papers.TwoPartyKLBarriers.aliceView η x y)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.bob_prob` (`theorem`, L636)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.bob_prob :
+∀ {n : ℕ} (sign : Bool) {ε : ℝ} (he : 0 < ε) (x y : DPTheory.Papers.TwoPartyKLBarriers.Cube n),
+  MeasureTheory.IsProbabilityMeasure (DPTheory.Papers.TwoPartyKLBarriers.bobView sign he x y)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.asymmetric_privacy` (`theorem`, L643)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.asymmetric_privacy :
@@ -867,7 +1493,64 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.asymmetric_privacy :
           DPTheory.HammingAdj ε
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.forced_leaf` (`theorem`, L726)
+### `DPTheory.Papers.TwoPartyKLBarriers.estimate_tail` (`theorem`, L661)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.estimate_tail :
+∀ {n : ℕ} (sign : Bool) {ε : ℝ} (he : 0 < ε) (x y : DPTheory.Papers.TwoPartyKLBarriers.Cube n)
+  (k : ℕ),
+  (DPTheory.Papers.TwoPartyKLBarriers.bobView sign he x y)
+      {v | 2 * ↑k < |v.2 - DPTheory.Papers.TwoPartyKLBarriers.inner sign x y|} ≤
+    ENNReal.ofReal (Real.exp (-ε * ↑k))
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.split_mass` (`theorem`, L695)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.split_mass :
+∀ {A : Type} [inst : Fintype A] (a : A → ℝ) (s : A → Bool),
+  DPTheory.Papers.TwoPartyKLBarriers.mass
+        (DPTheory.Papers.TwoPartyKLBarriers.restrictWeight a s true) +
+      DPTheory.Papers.TwoPartyKLBarriers.mass
+        (DPTheory.Papers.TwoPartyKLBarriers.restrictWeight a s false) =
+    DPTheory.Papers.TwoPartyKLBarriers.mass a
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.SubLaw.split` (`theorem`, L707)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.SubLaw.split :
+∀ {A : Type} {a p : A → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.SubLaw a p →
+    ∀ (f : A → Bool) (c : Bool),
+      DPTheory.Papers.TwoPartyKLBarriers.SubLaw
+          (DPTheory.Papers.TwoPartyKLBarriers.restrictWeight a f c)
+          (DPTheory.Papers.TwoPartyKLBarriers.restrictWeight p f c) ∧
+        DPTheory.Papers.TwoPartyKLBarriers.SubLaw
+          (DPTheory.Papers.TwoPartyKLBarriers.restrictWeight a f c) p
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.SubLaw.bounds` (`theorem`, L716)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.SubLaw.bounds :
+∀ {A : Type} [inst : Fintype A] {a p : A → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.SubLaw a p →
+    0 ≤ DPTheory.Papers.TwoPartyKLBarriers.mass a ∧
+      DPTheory.Papers.TwoPartyKLBarriers.mass a ≤ DPTheory.Papers.TwoPartyKLBarriers.mass p
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.normalized_law` (`theorem`, L726)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.normalized_law :
+∀ {A : Type} [inst : Fintype A] {a : A → ℝ},
+  (∀ (i : A), 0 ≤ a i) →
+    0 < DPTheory.Papers.TwoPartyKLBarriers.mass a →
+      DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.normalize a)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.forced_leaf` (`theorem`, L733)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.forced_leaf :
@@ -886,7 +1569,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.forced_leaf :
                   DPTheory.Papers.TwoPartyKLBarriers.mass a)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.forced_potential` (`theorem`, L758)
+### `DPTheory.Papers.TwoPartyKLBarriers.forced_potential` (`theorem`, L765)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.forced_potential :
@@ -901,7 +1584,53 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.forced_potential :
             DPTheory.Papers.TwoPartyKLBarriers.mass a
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.signal_marginals` (`theorem`, L832)
+### `DPTheory.Papers.TwoPartyKLBarriers.forced_tree_KL` (`theorem`, L797)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.forced_tree_KL :
+∀ {A : Type} [inst : Fintype A] {s : ℕ} (T : DPTheory.Papers.TwoPartyKLBarriers.Forced A s)
+  {p : A → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    DPTheory.Papers.TwoPartyKLBarriers.forcedKL T p p ≤ ↑s * Real.log 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.asPMF_real` (`theorem`, L808)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.asPMF_real :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ} (hp : DPTheory.Papers.TwoPartyKLBarriers.Law p) (x : Ω),
+  ((DPTheory.Papers.TwoPartyKLBarriers.asPMF p hp) x).toReal = p x
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.fair_law` (`theorem`, L820)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.fair_law :
+DPTheory.Papers.TwoPartyKLBarriers.Law DPTheory.Papers.TwoPartyKLBarriers.fair
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.fair_pos` (`theorem`, L822)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.fair_pos :
+∀ (i : Bool), 0 < DPTheory.Papers.TwoPartyKLBarriers.fair i
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.trials_law` (`theorem`, L830)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.trials_law :
+∀ {v r : ℝ},
+  v ∈ Set.Ioo 0 1 →
+    |r| ≤ 1 / 4 →
+      ∀ (n : ℕ),
+        ∀ u ∈ Set.Icc 0 1,
+          DPTheory.Papers.TwoPartyKLBarriers.Law
+              (DPTheory.Papers.TwoPartyKLBarriers.repeated n v r u) ∧
+            ∀ (z : Fin n → Bool), 0 < DPTheory.Papers.TwoPartyKLBarriers.repeated n v r u z
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.signal_marginals` (`theorem`, L839)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.signal_marginals :
@@ -917,7 +1646,20 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.signal_marginals :
               DPTheory.Papers.TwoPartyKLBarriers.repeated n v r (1 / 2)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.posterior_call_barrier` (`theorem`, L873)
+### `DPTheory.Papers.TwoPartyKLBarriers.signal_mutual_information` (`theorem`, L852)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.signal_mutual_information :
+∀ {n : ℕ} {v r : ℝ},
+  v ∈ Set.Ioo 0 1 →
+    |r| ≤ 1 / 4 →
+      25 * ↑n * r ^ 2 ≤ 1 →
+        DPTheory.Papers.TwoPartyKLBarriers.mutualInfo
+            (DPTheory.Papers.TwoPartyKLBarriers.signalRow n v r) ≤
+          25 * ↑n * r ^ 2 * Real.log 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.posterior_call_barrier` (`theorem`, L880)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.posterior_call_barrier :
@@ -942,7 +1684,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.posterior_call_barrier :
             √(2 * ↑t * (25 * ↑n * r ^ 2 * Real.log 2))
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.reveal_forced_budget` (`theorem`, L957)
+### `DPTheory.Papers.TwoPartyKLBarriers.reveal_forced_budget` (`theorem`, L964)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.reveal_forced_budget :
@@ -956,7 +1698,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.reveal_forced_budget :
       ↑s * Real.log 2
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.reveal_information_barrier` (`theorem`, L964)
+### `DPTheory.Papers.TwoPartyKLBarriers.reveal_information_barrier` (`theorem`, L971)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.reveal_information_barrier :
@@ -982,7 +1724,16 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.reveal_information_barrier :
             √(2 * ↑t * DPTheory.Papers.TwoPartyKLBarriers.mutualInfo p)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.delivery_overlap` (`theorem`, L990)
+### `DPTheory.Papers.TwoPartyKLBarriers.overlap_comm` (`theorem`, L992)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.overlap_comm :
+∀ {A : Type} [inst : Fintype A] {K : ℕ} (w : A → ℝ) (r : Fin K → A → ℝ) (i j : Fin K),
+  DPTheory.Papers.TwoPartyKLBarriers.overlap w r i j =
+    DPTheory.Papers.TwoPartyKLBarriers.overlap w r j i
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.delivery_overlap` (`theorem`, L997)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.delivery_overlap :
@@ -1000,7 +1751,69 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.delivery_overlap :
                       (↑K / W - 1) / (↑K - 1) ≤ DPTheory.Papers.TwoPartyKLBarriers.overlap w r i j
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.coin_privacy` (`theorem`, L1194)
+### `DPTheory.Papers.TwoPartyKLBarriers.bits_law` (`theorem`, L1071)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.bits_law :
+∀ {n : ℕ} {p : Fin n → ℝ},
+  (∀ (i : Fin n), p i ∈ Set.Icc 0 1) →
+    DPTheory.Papers.TwoPartyKLBarriers.Law (DPTheory.Papers.TwoPartyKLBarriers.bits p)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.flip_tail` (`theorem`, L1078)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.flip_tail :
+∀ {n : ℕ} {p : Fin n → ℝ},
+  (∀ (i : Fin n), p i ∈ Set.Icc 0 1) →
+    ∀ (J : ℝ),
+      (∑ x,
+          if J < DPTheory.Papers.TwoPartyKLBarriers.flips x then
+            DPTheory.Papers.TwoPartyKLBarriers.bits p x
+          else 0) ≤
+        Real.exp (2 * ∑ i, p i - J)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.mismatch_range` (`theorem`, L1104)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.mismatch_range :
+∀ {p v : ℝ},
+  p ∈ Set.Icc 0 1 → v ∈ Set.Icc 0 1 → DPTheory.Papers.TwoPartyKLBarriers.mismatch p v ∈ Set.Icc 0 1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.posterior_distance_tail` (`theorem`, L1115)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.posterior_distance_tail :
+∀ {n : ℕ} {p : ℝ},
+  p ∈ Set.Icc 0 1 →
+    ∀ (r : Fin n → ℝ),
+      (∀ (i : Fin n), |r i| ≤ 1 / 4) →
+        ∀ (J : ℝ),
+          (∑ x,
+              if J < DPTheory.Papers.TwoPartyKLBarriers.flips x then
+                DPTheory.Papers.TwoPartyKLBarriers.bits
+                  (fun i => DPTheory.Papers.TwoPartyKLBarriers.mismatch p ((1 + r i) / 2)) x
+              else 0) ≤
+            Real.exp (6 * ↑n * p - J)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.flatLaw` (`theorem`, L1181)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.flatLaw :
+DPTheory.Papers.TwoPartyKLBarriers.Law DPTheory.Papers.TwoPartyKLBarriers.flat
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.rowLaw` (`theorem`, L1186)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.rowLaw :
+DPTheory.Papers.TwoPartyKLBarriers.Law DPTheory.Papers.TwoPartyKLBarriers.row
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.coin_privacy` (`theorem`, L1201)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.coin_privacy :
@@ -1008,7 +1821,17 @@ DPTheory.ProbPureDP (fun x => (DPTheory.Papers.TwoPartyKLBarriers.coinPMF x).toM
   (fun x x_1 => True) (Real.log (33 / 31))
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.row_cost` (`theorem`, L1210)
+### `DPTheory.Papers.TwoPartyKLBarriers.row_factor` (`theorem`, L1212)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.row_factor :
+∀ (x y u z : Bool),
+  (DPTheory.Papers.TwoPartyKLBarriers.rowPMF ((x, u), y, z)).toReal =
+    1 / 4 * ((DPTheory.Papers.TwoPartyKLBarriers.coinPMF y) u).toReal *
+      ((DPTheory.Papers.TwoPartyKLBarriers.coinPMF (x && y)) z).toReal
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.row_cost` (`theorem`, L1217)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.row_cost :
@@ -1018,7 +1841,7 @@ DPTheory.klDivFin DPTheory.Papers.TwoPartyKLBarriers.row
   1 / 256
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.eight_call_exclusion` (`theorem`, L1216)
+### `DPTheory.Papers.TwoPartyKLBarriers.eight_call_exclusion` (`theorem`, L1223)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.eight_call_exclusion :
@@ -1039,7 +1862,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.eight_call_exclusion :
           11 / 20)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.contracted_exclusion` (`theorem`, L1232)
+### `DPTheory.Papers.TwoPartyKLBarriers.contracted_exclusion` (`theorem`, L1239)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.contracted_exclusion :
@@ -1059,16 +1882,666 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.contracted_exclusion :
           11 / 20)
 ```
 
-## 3. Compiled Non-Vacuity Witnesses (2)
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.quarter_power_budget` (`theorem`, L1259)
 
-### `DPTheory.Papers.TwoPartyKLBarriers.mismatch_witness` (`theorem`, L1142)
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.quarter_power_budget :
+∀ {D E L n : ℝ},
+  1 ≤ D →
+    D ≤ E →
+      E ≤ 4 * D ^ 2 →
+        1 ≤ L →
+          (200 * 10 ^ 19) ^ 4 * D ^ 6 * L ^ 4 ≤ n →
+            have k := 10 ^ 38 * E * L ^ 2;
+            1 ≤ k ∧ (5000 * D * k) ^ 2 ≤ n ∧ 10 ^ 30 * D * (1000 * L) ^ 2 ≤ k / 4
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_orthogonal` (`theorem`, L1293)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_orthogonal :
+∀ {d : ℕ} (s t : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d),
+  ∑ w,
+      DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh w s *
+        DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh w t =
+    if s = t then ↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)) else 0
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_parseval` (`theorem`, L1310)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_parseval :
+∀ {d : ℕ} (g : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ),
+  ∑ w, DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff g w ^ 2 =
+    (↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)))⁻¹ * ∑ s, g s ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_single` (`theorem`, L1341)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_single :
+∀ {d : ℕ} (j : Fin d) (s : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh
+      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.single j) s =
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (s j)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.singleton_parseval` (`theorem`, L1355)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.singleton_parseval :
+∀ {d : ℕ} (g : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℂ),
+  (∀ (s : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d), ‖g s‖ = 1) →
+    ∑ j, ‖DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff g j‖ ^ 2 ≤ 1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.fourier_flip` (`theorem`, L1387)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.fourier_flip :
+∀ {d : ℕ} (f : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ) (t : ℝ)
+  (z : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d) (j : Fin d),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff
+      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f t
+        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.flipSign z j))
+      j =
+    ↑(Real.cos (2 * t)) *
+        DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff
+          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f t z) j +
+      Complex.I * ↑(DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (z j)) *
+          ↑(Real.sin (2 * t)) *
+        DPTheory.Papers.TwoPartyKLBarriers.Compiler.constantCoeff
+          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f t z)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.flip_separation` (`theorem`, L1419)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.flip_separation :
+∀ {B C : ℂ} {t h : ℝ} (z : Bool),
+  0 < h →
+    ‖B‖ ≤ 3 * h →
+      8 * h ≤ |Real.sin (2 * t)| * ‖C‖ →
+        h <
+          ‖↑(Real.cos (2 * t)) * B +
+              Complex.I * ↑(DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit z) *
+                  ↑(Real.sin (2 * t)) *
+                C‖
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.sin_frequency` (`theorem`, L1430)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.sin_frequency :
+∀ {t : ℝ}, |t| ≤ 1 → 0.8 * |t| ≤ |Real.sin (2 * t)|
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.flipped_acceptance` (`theorem`, L1443)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.flipped_acceptance :
+∀ {d : ℕ} (f : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ)
+  (z : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d) (j : Fin d) {t a : ℝ},
+  1 ≤ a →
+    |t| ≤ 1 →
+      10 ^ (-5) / a ≤ |t| →
+        ∀ (B C : ℂ),
+          ‖B‖ ≤ 2 * (10 ^ (-10) / a) →
+            15e-5 ≤ ‖C‖ →
+              ‖DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff
+                        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f t z) j -
+                      B‖ ≤
+                  10 ^ (-10) / a →
+                ‖C -
+                        DPTheory.Papers.TwoPartyKLBarriers.Compiler.constantCoeff
+                          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f t z)‖ ≤
+                    10 ^ (-10) / a →
+                  10 ^ (-10) / a <
+                    ‖DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff
+                        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f t
+                          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.flipSign z j))
+                        j‖
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.difference_kernel` (`theorem`, L1467)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.difference_kernel :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ} (x : Ω → ℝ),
+  ∑ u, p u * ∑ v, p v * Real.cos (x u - x v) =
+    (∑ u, p u * Real.cos (x u)) ^ 2 + (∑ u, p u * Real.sin (x u)) ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.small_ball_kernel` (`theorem`, L1474)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.small_ball_kernel :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (x : Ω → ℝ) (close : Prop) [inst_1 : Decidable close],
+      (close → ∀ (u v : Ω), |x u - x v| ≤ 1) →
+        (if close then 1 / 2 else 0) ≤ ∑ u, p u * ∑ v, p v * Real.cos (x u - x v)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.small_ball_mass` (`theorem`, L1492)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.small_ball_mass :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (C : Ω → ℂ),
+      (∀ (i : Ω), ‖C i‖ ≤ 1) →
+        9e-4 / 2 ≤ ∑ i, p i * (C i).re → 25e-5 ≤ ∑ i, p i * if 2e-4 ≤ ‖C i‖ then 1 else 0
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.singleton_tail` (`theorem`, L1503)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.singleton_tail :
+∀ {d : ℕ} (g : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℂ),
+  (∀ (s : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d), ‖g s‖ = 1) →
+    ∀ {h : ℝ},
+      0 < h →
+        ↑{j | h < ‖DPTheory.Papers.TwoPartyKLBarriers.Compiler.singletonCoeff g j‖}.card * h ^ 2 ≤ 1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.small_ball_fourier` (`theorem`, L1513)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.small_ball_fourier :
+∀ {Ω : Type} [inst : Fintype Ω] {d : ℕ} {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (freq : Ω → ℝ) (f : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ)
+      (z : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d) (a : ℝ),
+      (∀ (u v : Ω), |freq u - freq v| * a ≤ 1) →
+        ((↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)))⁻¹ *
+            ∑ s,
+              if |f s - DPTheory.Papers.TwoPartyKLBarriers.Compiler.dotSigns z s| ≤ a then 1 / 2
+              else 0) ≤
+          ∑ u,
+            p u *
+              ∑ v,
+                p v *
+                  (DPTheory.Papers.TwoPartyKLBarriers.Compiler.constantCoeff
+                      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.phase f (freq u - freq v) z)).re
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.reconstruction_gap` (`theorem`, L1541)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.reconstruction_gap :
+∀ {a E m realAcc flipAcc : ℝ},
+  1 ≤ a →
+    1 ≤ E →
+      10 ^ 30 * E * a ^ 2 ≤ m →
+        25e-5 - 23e-6 - (1 / (m * (10 ^ (-10) / a) ^ 2) + 1 / m) ≤ realAcc →
+          flipAcc ≤ 1 / (m * (10 ^ (-10) / a) ^ 2) + 1 / m → 1 / m ≤ realAcc - E * flipAcc
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.erasure_simulation` (`theorem`, L1565)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.erasure_simulation :
+∀ {d : ℕ} {H U : Finset (Fin d)},
+  H ⊆ U →
+    ∀ (x y s : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)
+      (estimate : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → ℝ),
+      have y' := fun i => if i ∈ H then s i else y i;
+      estimate y' -
+            ∑ i ∈ U \ H,
+              DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (x i) *
+                DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (y i) -
+          ∑ i ∈ H,
+            DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (x i) *
+              DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (s i) =
+        estimate y' -
+          ∑ i ∈ U,
+            DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (x i) *
+              DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (y' i)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.erasure_accuracy` (`theorem`, L1580)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.erasure_accuracy :
+∀ {success fail simulated : ℝ},
+  1e-3 < success → fail ≤ 1e-4 → success - fail ≤ simulated → 9e-4 < simulated
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.erasure_privacy_gap` (`theorem`, L1584)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.erasure_privacy_gap :
+∀ {n m E δ realAcc flipAcc : ℝ},
+  0 < n →
+    0 < m →
+      δ ≤ 1 / (3 * n) →
+        1 / m ≤ realAcc - E * flipAcc →
+          1 / (2 * n) - 1 / (3 * n) = 1 / (6 * n) ∧
+            1 / (6 * n) ≤ m / (2 * n) * realAcc - E * (m / (2 * n) * flipAcc) - δ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.local_to_global` (`theorem`, L1594)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.local_to_global :
+∀ {n m : ℕ},
+  0 < m →
+    ∀ (H : Fin m ↪ Fin n) (accept : Fin n → ℝ),
+      (∑ i, if i ∈ Finset.image (⇑H) Finset.univ then accept i / 2 else 0) / ↑n =
+        ↑m / (2 * ↑n) * ((∑ j, accept (H j)) / ↑m)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.erased_value_security` (`theorem`, L1607)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.erased_value_security :
+∀ {n m E a δ success fail simulated realAcc flipAcc : ℝ},
+  0 < n →
+    1 ≤ a →
+      1 ≤ E →
+        10 ^ 30 * E * a ^ 2 ≤ m →
+          δ ≤ 1 / (3 * n) →
+            fail ≤ 1e-4 →
+              success - fail ≤ simulated →
+                (9e-4 < simulated →
+                    25e-5 - 23e-6 - (1 / (m * (10 ^ (-10) / a) ^ 2) + 1 / m) ≤ realAcc ∧
+                      flipAcc ≤ 1 / (m * (10 ^ (-10) / a) ^ 2) + 1 / m) →
+                  m / (2 * n) * realAcc ≤ E * (m / (2 * n) * flipAcc) + δ → success ≤ 1e-3
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.decoder_law` (`theorem`, L1626)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.decoder_law :
+∀ {d : ℕ} (predict : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → Bool),
+  DPTheory.Papers.TwoPartyKLBarriers.Law fun w =>
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff
+        (fun s => DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (predict s)) w ^
+      2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_sign` (`theorem`, L1636)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh_sign :
+∀ {d : ℕ} (w s : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh w s = 1 ∨
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.walsh w s = -1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.coefficient_bias` (`theorem`, L1646)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.coefficient_bias :
+∀ {d : ℕ} (predict : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → Bool)
+  (w : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff
+      (fun s => DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (predict s)) w =
+    2 *
+        ((↑(Fintype.card (DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d)))⁻¹ *
+          ∑ s,
+            if predict s = DPTheory.Papers.TwoPartyKLBarriers.Compiler.hashBit w s then 1 else 0) -
+      1
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.squared_bias_success` (`theorem`, L1660)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.squared_bias_success :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (b : Ω → ℝ), (∑ i, p i * b i) ^ 2 ≤ ∑ i, p i * b i ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.erased_bit_bias` (`theorem`, L1670)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.erased_bit_bias :
+∀ {Ω : Type} [inst : Fintype Ω] {d : ℕ} {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (predict : Ω → DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d → Bool)
+      (w : Ω → DPTheory.Papers.TwoPartyKLBarriers.Compiler.Cube d),
+      ∑ i,
+            p i *
+              DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff
+                  (fun s => DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (predict i s))
+                  (w i) ^
+                2 ≤
+          1e-3 →
+        |∑ i,
+              p i *
+                DPTheory.Papers.TwoPartyKLBarriers.Compiler.coeff
+                  (fun s => DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (predict i s))
+                  (w i)| ≤
+          4e-2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.bin_accuracy` (`theorem`, L1679)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.bin_accuracy :
+∀ {L Δ err : ℝ}, 0 < L → Δ ≤ L → err ≤ 1e-3 → err + Δ / (1000 * L) ≤ 2e-3
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.bin_recovery` (`theorem`, L1684)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.bin_recovery :
+∀ (x u M : ℤ), 0 < M → |x - ((x + u) / M * M - u)| < M
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.average_abs` (`theorem`, L1690)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.average_abs :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ {f : Ω → ℝ} {a : ℝ}, (∀ (i : Ω), |f i| ≤ a) → |∑ i, p i * f i| ≤ a
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.orientation_hybrid` (`theorem`, L1698)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.orientation_hybrid :
+∀ {Ω : Type} [inst : Fintype Ω] {p₀ p₁ : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p₁ →
+    ∀ (D : Ω → Ω → ℝ),
+      (∀ (j : Ω), |∑ i, p₀ i * D i j - ∑ i, p₁ i * D i j| ≤ 1e-3) →
+        (∀ (i : Ω), |∑ j, p₁ j * D i j - ∑ j, p₀ j * D i j| ≤ 1e-3) →
+          |DPTheory.Papers.TwoPartyKLBarriers.Compiler.pairTest p₀ p₁ D -
+                DPTheory.Papers.TwoPartyKLBarriers.Compiler.pairTest p₁ p₀ D| ≤
+            2e-3
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.chosen_input_bias` (`theorem`, L1714)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.chosen_input_bias :
+∀ {Ω : Type} [inst : Fintype Ω] {S V : Type} [inst_1 : Fintype S] {p : S → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (q : Ω → ℝ) (erased : Ω → Bool) (view : Ω → V) (chosen : S → Bool),
+      (∀ (g : V → Bool),
+          |∑ j,
+                q j *
+                  (DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (erased j) *
+                    DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (g (view j)))| ≤
+            4e-2) →
+        ∀ (test : S → Bool → V → Bool),
+          |∑ i,
+                p i *
+                  ∑ j,
+                    q j *
+                      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (erased j) *
+                        DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit
+                          (test i (chosen i) (view j)))| ≤
+            4e-2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.chosen_input_correct` (`theorem`, L1726)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.chosen_input_correct :
+∀ (x A : Bool → Bool) (c C B : Bool),
+  ((DPTheory.Papers.TwoPartyKLBarriers.Compiler.ciphertext x A c C c ^^ decide (B = x c)) = true ↔
+      B = A C) ∧
+    (DPTheory.Papers.TwoPartyKLBarriers.Compiler.ciphertext x A c C !c) = (x !c ^^ A !C)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.fair_mask` (`theorem`, L1732)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.fair_mask :
+∀ (test : Bool → ℝ) (x y : Bool), ∑ b, test (x ^^ b) = ∑ b, test (y ^^ b)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.share_correct` (`theorem`, L1743)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.share_correct :
+∀ (x a b : Bool),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.parity
+      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares x a b) =
+    x
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.strict_subset_parity` (`theorem`, L1745)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.strict_subset_parity :
+∀ (x : Bool) (j : Fin 3) (test : Bool → Bool → ℝ),
+  ∑ a,
+      ∑ b,
+        test (DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares x a b (j + 1))
+          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares x a b (j + 2)) =
+    ∑ a, ∑ b, test a b
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.choice_share_correct` (`theorem`, L1755)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.choice_share_correct :
+∀ (x₀ x₁ a b : Bool) (c : Fin 3 → Bool),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.selectShare x₀ x₁
+      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares x₀ a b) c =
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares
+      (if DPTheory.Papers.TwoPartyKLBarriers.Compiler.parity c = true then x₁ else x₀)
+      (a ^^ c 0 && (x₀ ^^ x₁)) (b ^^ c 1 && (x₀ ^^ x₁))
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.choice_share_uniform` (`theorem`, L1766)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.choice_share_uniform :
+∀ (x₀ x₁ : Bool) (c : Fin 3 → Bool) (test : (Fin 3 → Bool) → ℝ),
+  ∑ a,
+      ∑ b,
+        test
+          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.selectShare x₀ x₁
+            (DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares x₀ a b) c) =
+    ∑ a,
+      ∑ b,
+        test
+          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.shares
+            (if DPTheory.Papers.TwoPartyKLBarriers.Compiler.parity c = true then x₁ else x₀) a b)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.model_test_gap` (`theorem`, L1774)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.model_test_gap :
+∀ {Ω : Type} [inst : Fintype Ω] (p H h : Ω → ℝ) (D : Ω → Bool → ℝ) {τ : ℝ},
+  |∑ i, p i * ((H i - h i) * ((D i true - D i false) / 2))| ≤ τ →
+    |∑ i, p i * ((1 + H i) / 2 * D i true + (1 - H i) / 2 * D i false) -
+          ∑ i, p i * ((1 + h i) / 2 * D i true + (1 - h i) / 2 * D i false)| ≤
+      τ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.model_energy_drop` (`theorem`, L1784)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.model_energy_drop :
+∀ {Ω : Type} [inst : Fintype Ω] {p : Ω → ℝ},
+  DPTheory.Papers.TwoPartyKLBarriers.Law p →
+    ∀ (H h f next : Ω → ℝ) {τ : ℝ},
+      0 < τ →
+        (∀ (i : Ω), |f i| ≤ 1) →
+          (∀ (i : Ω), (H i - next i) ^ 2 ≤ (H i - (h i + τ * f i)) ^ 2) →
+            τ < ∑ i, p i * ((H i - h i) * f i) →
+              ∑ i, p i * (H i - next i) ^ 2 < ∑ i, p i * (H i - h i) ^ 2 - τ ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority_errors` (`theorem`, L1802)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority_errors :
+∀ (x a b c : Bool),
+  (DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority a b c ^^ x) =
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority (a ^^ x) (b ^^ x) (c ^^ x)
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.triple_bounds` (`theorem`, L1810)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.triple_bounds :
+∀ {p q r u : ℝ},
+  0 ≤ p →
+    0 ≤ q →
+      0 ≤ r →
+        p ≤ u →
+          q ≤ u →
+            r ≤ u →
+              r ≤ 1 →
+                (DPTheory.Papers.TwoPartyKLBarriers.Compiler.tripleRisk p q r fun a b c =>
+                      a || b || c) ≤
+                    3 * u ∧
+                  (DPTheory.Papers.TwoPartyKLBarriers.Compiler.tripleRisk p q r fun a b c =>
+                        a && b && c) ≤
+                      u ^ 3 ∧
+                    DPTheory.Papers.TwoPartyKLBarriers.Compiler.tripleRisk p q r
+                        DPTheory.Papers.TwoPartyKLBarriers.Compiler.majority ≤
+                      3 * u ^ 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplification_step` (`theorem`, L1838)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplification_step :
+∀ (b : DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplify b =
+    { p := 81 * b.p ^ 3, q := 9 * b.q ^ 3, r := 243 * b.r ^ 2 }
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate_half` (`theorem`, L1851)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate_half :
+∀ (t : ℕ),
+  0 < DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate t ∧
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate t ≤ 1 / 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplification_decay` (`theorem`, L1855)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplification_decay :
+∀ (t : ℕ),
+  0 ≤ 9 * (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels t).p ∧
+    9 * (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels t).p <
+        DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate t ∧
+      0 ≤ 3 * (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels t).q ∧
+        3 * (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels t).q <
+            DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate t ∧
+          0 ≤ 243 * (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels t).r ∧
+            243 * (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels t).r <
+              DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate t
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.polynomial_overhead` (`theorem`, L1883)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.polynomial_overhead :
+∀ (κ : ℕ),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaves
+        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ) ≤
+      (2 * (κ + 1)) ^ 5 ∧
+    DPTheory.Papers.TwoPartyKLBarriers.Compiler.rate
+        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ) <
+      (1 / 2) ^ κ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.mark_mixture` (`theorem`, L1897)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.mark_mixture :
+∀ (h : ℝ), |h| ≤ 1 → 0 ≤ 1 - |h| ∧ (|h| * if 0 ≤ h then 1 else 0) + (1 - |h|) / 2 = (1 + h) / 2
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.mark_bound` (`theorem`, L1906)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.mark_bound :
+∀ {Ω : Type} [inst : Fintype Ω] (p H h : Ω → ℝ) {b τ : ℝ},
+  (∀ (g : Ω → Bool),
+      |∑ i, p i * (H i * DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (g i))| ≤ b) →
+    ∑ i,
+          p i *
+            ((h i - H i) * DPTheory.Papers.TwoPartyKLBarriers.Compiler.signBit (decide (h i < 0))) ≤
+        τ →
+      ∑ i, p i * |h i| ≤ b + τ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaf_bounds` (`theorem`, L1919)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaf_bounds :
+∀ {p q r τ : ℝ},
+  p ≤ 2e-3 + τ →
+    q ≤ 4e-2 + τ →
+      r ≤ 1e-3 + 1e-3 →
+        τ ≤ 1e-3 →
+          p ≤ DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial.p ∧
+            q ≤ DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial.q ∧
+              r ≤ DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial.r
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.compiler_convergence` (`theorem`, L1925)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.compiler_convergence :
+∀ (κ : ℕ),
+  DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaves
+        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ) ≤
+      (2 * (κ + 1)) ^ 5 ∧
+    (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels
+            (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).p <
+        (1 / 2) ^ κ ∧
+      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels
+              (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).q <
+          (1 / 2) ^ κ ∧
+        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels
+              (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).r <
+          (1 / 2) ^ κ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.recursive_security` (`theorem`, L1935)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.recursive_security :
+∀ (b : ℕ → DPTheory.Papers.TwoPartyKLBarriers.Compiler.Bounds),
+  (∀ (t : ℕ), 0 ≤ (b t).p ∧ 0 ≤ (b t).q ∧ 0 ≤ (b t).r) →
+    (b 0).p ≤ DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial.p ∧
+        (b 0).q ≤ DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial.q ∧
+          (b 0).r ≤ DPTheory.Papers.TwoPartyKLBarriers.Compiler.initial.r →
+      (∀ (t : ℕ),
+          (b (t + 1)).p ≤ (DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplify (b t)).p ∧
+            (b (t + 1)).q ≤ (DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplify (b t)).q ∧
+              (b (t + 1)).r ≤ (DPTheory.Papers.TwoPartyKLBarriers.Compiler.amplify (b t)).r) →
+        ∀ (κ : ℕ),
+          (b (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).p < (1 / 2) ^ κ ∧
+            (b (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).q < (1 / 2) ^ κ ∧
+              (b (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).r < (1 / 2) ^ κ
+```
+
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.replacement_hybrid` (`theorem`, L1961)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.replacement_hybrid :
+∀ {N : ℕ} (a b : ℕ → ℝ) {τ η : ℝ},
+  (∀ i < N, |a i - a (i + 1)| ≤ τ) →
+    (∀ i < N, |b i - b (i + 1)| ≤ τ) → |a N - b N| ≤ η → |a 0 - b 0| ≤ 2 * ↑N * τ + η
+```
+
+## 3. Compiled Non-Vacuity Witnesses (3)
+
+### `DPTheory.Papers.TwoPartyKLBarriers.mismatch_witness` (`theorem`, L1149)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.mismatch_witness :
 DPTheory.Papers.TwoPartyKLBarriers.mismatch (1 / 8) (5 / 8) = 5 / 26 ∧ 5 / 26 < 5 / 3 * (1 / 8)
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.contraction_witness` (`theorem`, L1146)
+### `DPTheory.Papers.TwoPartyKLBarriers.contraction_witness` (`theorem`, L1153)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.contraction_witness :
@@ -1082,16 +2555,44 @@ DPTheory.klDivFin (DPTheory.Papers.TwoPartyKLBarriers.repeated 4 (1 / 2) (1 / 20
       (DPTheory.Papers.TwoPartyKLBarriers.bern (1 / 2))
 ```
 
+### `DPTheory.Papers.TwoPartyKLBarriers.Compiler.compiler_witness` (`theorem`, L1976)
+
+```lean
+theorem DPTheory.Papers.TwoPartyKLBarriers.Compiler.compiler_witness :
+∃ n L k m,
+  n = 2 ^ 400 ∧
+    L = 400 ∧
+      k = 10 ^ 38 * L ^ 2 ∧
+        4 * m = k ∧
+          0 < m ∧
+            (5000 * k) ^ 2 ≤ n ∧
+              10 ^ 30 * (1000 * L) ^ 2 ≤ m ∧
+                (400 * 10 ^ 19 * L) ^ 4 ≤ n ∧
+                  ∀ (κ : ℕ),
+                    DPTheory.Papers.TwoPartyKLBarriers.Compiler.leaves
+                          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ) ≤
+                        (2 * (κ + 1)) ^ 5 ∧
+                      (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels
+                              (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).p <
+                          (1 / 2) ^ κ ∧
+                        (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels
+                                (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).q <
+                            (1 / 2) ^ κ ∧
+                          (DPTheory.Papers.TwoPartyKLBarriers.Compiler.levels
+                                (DPTheory.Papers.TwoPartyKLBarriers.Compiler.depth κ)).r <
+                            (1 / 2) ^ κ
+```
+
 ## 4. Negative-Control / Anti-Gaming Theorems (3)
 
-### `DPTheory.Papers.TwoPartyKLBarriers.zero_rejected` (`theorem`, L1124)
+### `DPTheory.Papers.TwoPartyKLBarriers.zero_rejected` (`theorem`, L1131)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.zero_rejected :
 ∀ (ε δ : ℝ), ¬DPTheory.ProbApproxDP (fun x => 0) (fun x x_1 => True) ε δ
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.identity_rejected` (`theorem`, L1130)
+### `DPTheory.Papers.TwoPartyKLBarriers.identity_rejected` (`theorem`, L1137)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.identity_rejected :
@@ -1099,7 +2600,7 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.identity_rejected :
   δ < 1 → ¬DPTheory.ProbApproxDP (fun x => MeasureTheory.Measure.dirac x) (fun x x_1 => True) ε δ
 ```
 
-### `DPTheory.Papers.TwoPartyKLBarriers.full_reveal_rejected` (`theorem`, L1136)
+### `DPTheory.Papers.TwoPartyKLBarriers.full_reveal_rejected` (`theorem`, L1143)
 
 ```lean
 theorem DPTheory.Papers.TwoPartyKLBarriers.full_reveal_rejected :
@@ -1109,58 +2610,6 @@ theorem DPTheory.Papers.TwoPartyKLBarriers.full_reveal_rejected :
       ¬DPTheory.ProbApproxDP (fun x => MeasureTheory.Measure.dirac (f x, x)) (fun x x_1 => True) ε δ
 ```
 
-## 5. Index of Remaining Public Declarations (51)
+## 5. Index of Remaining Public Declarations (0)
 
-| Line | Kind | Declaration |
-|---:|---|---|
-| L67 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.sum_iid` |
-| L71 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.Law.iidLaw` |
-| L75 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.iid_pos` |
-| L78 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.chi_second` |
-| L87 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.chi_product` |
-| L112 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.bernLaw` |
-| L120 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.mixLaw` |
-| L127 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.mix_pos` |
-| L135 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.chi_mix` |
-| L156 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.post_bounds` |
-| L173 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.chi_post` |
-| L275 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.posterior_mismatch` |
-| L303 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.bucket_sum` |
-| L314 | `def` | `DPTheory.Papers.TwoPartyKLBarriers.rounded` |
-| L316 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.roundedLaw` |
-| L321 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.bucket_error` |
-| L339 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.threshold_interval_budget` |
-| L351 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.iid_expect` |
-| L387 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.independentLaw` |
-| L394 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.transfer` |
-| L440 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.best_spec` |
-| L468 | `def` | `DPTheory.Papers.TwoPartyKLBarriers.Result.gap` |
-| L470 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.Result.bound` |
-| L475 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.public_count` |
-| L486 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.split_alice` |
-| L494 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.split_bob` |
-| L505 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.independent_prediction` |
-| L591 | `def` | `DPTheory.Papers.TwoPartyKLBarriers.inner` |
-| L624 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.alice_prob` |
-| L629 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.bob_prob` |
-| L654 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.estimate_tail` |
-| L688 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.split_mass` |
-| L700 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.SubLaw.split` |
-| L709 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.SubLaw.bounds` |
-| L719 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.normalized_law` |
-| L790 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.forced_tree_KL` |
-| L801 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.asPMF_real` |
-| L813 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.fair_law` |
-| L815 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.fair_pos` |
-| L823 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.trials_law` |
-| L845 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.signal_mutual_information` |
-| L985 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.overlap_comm` |
-| L1061 | `def` | `DPTheory.Papers.TwoPartyKLBarriers.flips` |
-| L1062 | `def` | `DPTheory.Papers.TwoPartyKLBarriers.bits` |
-| L1064 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.bits_law` |
-| L1071 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.flip_tail` |
-| L1097 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.mismatch_range` |
-| L1108 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.posterior_distance_tail` |
-| L1174 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.flatLaw` |
-| L1179 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.rowLaw` |
-| L1205 | `theorem` | `DPTheory.Papers.TwoPartyKLBarriers.row_factor` |
+_None._
